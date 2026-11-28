@@ -285,7 +285,7 @@ class CourseColorUtilTest {
     }
 
     @Test fun `GROUP 行写入组色后渲染走 hasCustomColor 优先回落`() {
-        // setGroupSourceColor 落库后的渲染路径: GROUP 行 color=组色 → 渲染消费 color 而非 stableHue
+        // 编辑页保存组色草稿(applyGroupColorDraft)落库后的渲染路径: GROUP 行 color=组色, 渲染消费 color 而非 stableHue
         val rows = listOf(
             multiCourse(1, color = "#FF6750A4", colorMode = com.lingion.sleepy.data.entity.CourseColorMode.GROUP),
             multiCourse(2, color = "#FF6750A4", colorMode = com.lingion.sleepy.data.entity.CourseColorMode.GROUP)
@@ -294,7 +294,7 @@ class CourseColorUtilTest {
         val before = CourseColorUtil.pickCourseColorComposeWithGroupRows(
             row = rows[0], groupRows = rows, isDark = false, neutralColor = neutral
         )
-        // 模拟 setGroupSourceColor 落库后的行
+        // 模拟保存组色草稿落库后的行
         val after = rows.map { it.copy(color = "#FF123456") }
         val afterColor = CourseColorUtil.pickCourseColorComposeWithGroupRows(
             row = after[0], groupRows = after, isDark = false, neutralColor = neutral
