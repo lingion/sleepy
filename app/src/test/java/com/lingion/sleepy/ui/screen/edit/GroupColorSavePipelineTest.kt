@@ -1,18 +1,24 @@
 package com.lingion.sleepy.ui.screen.edit
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
@@ -31,6 +37,7 @@ import com.lingion.sleepy.ui.component.liquidglass.LocalDockInputTimeNanos
 import com.lingion.sleepy.ui.screen.schedule.ScheduleViewModel
 import com.lingion.sleepy.ui.theme.SleepyThemeProvider
 import com.lingion.sleepy.util.AppPrefs
+import com.lingion.sleepy.util.CourseColorUtil
 import com.lingion.sleepy.widget.notification.ReminderRescheduler
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
@@ -49,16 +56,18 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * 编辑课程页「改组色」的保存管线 (用户转述报障 2026-11-28: 改了组色点保存没有任何生效;
- * 不保存直接退出编辑页面, 改组色反而生效)。
+ * 课程编辑页和新建课程页「改组色」的保存管线。
+ * 起因是编辑课程页的报障 (2026-11-28): 改了组色点保存没有任何生效;
+ * 不保存直接退出编辑页面, 改组色反而生效。
  *
- * 锁定契约:
- * 1. 改组色并确认后点保存课程: 跟随组色的行落新色, 自定义色行和自动散色行原样不动,
- *    改色与这次保存是同一份撤回快照;
- * 2. 改组色并确认后直接返回, 不保存: 库里一行不动, 也不留下撤回快照;
- * 3. 确认对话框点取消: 页面和库都保持原组色, 之后保存也不改色;
+ * 锁定契约 (编辑课程页和新建课程页走同一条改组色逻辑, 两个页面各锁一遍):
+ * 1. 改组色并确认后保存课程 / 创建课程: 跟随组色的行落新色, 自定义色行和自动散色行
+ *    原样不动; 编辑页里改色与这次保存是同一份撤回快照;
+ * 2. 改组色并确认后直接返回, 不保存 / 不创建: 库里一行不动, 也不留下撤回快照;
+ * 3. 确认对话框点取消: 页面和库都保持原组色, 之后保存 / 创建也不改色;
  * 4. 没碰组色直接保存: 行与保存前逐字节一致;
- * 5. 新建课程页的「改组色」保持原样: 确认后不预览、不写库 (本次只修编辑课程)。
+ * 5. 新建课程页从确认到点「创建课程」之间只进草稿: 页面预览新色, 库里不写任何东西;
+ * 6. 新课与已有课程同名、创建后并进同一个组时, 组色只写进新课自己的时段, 已有课程的行不变。
  *
  * 全程走真实界面 (AddCourseScreen) + 真实 ScheduleViewModel + 内存库 + 真实仓库。
  */
@@ -210,6 +219,71 @@ class GroupColorSavePipelineTest {
         waitFor { saved }
     }
 
+    // ── 新建课程页的公共步骤 ──
+
+    /** 滚到某个控件: performScrollToNode 保证它已组合, performScrollTo 保证它露在屏幕里。 */
+    private fun scrollTo(matcher: SemanticsMatcher): SemanticsNodeInteraction {
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(matcher)
+        return compose.onNode(matcher).performScrollTo()
+    }
+
+    private fun slotTitle(n: Int) = app.getString(R.string.slot_n, n)
+
+    /** 新建课程页: 首张时段卡落在周一 1-2 节, 先清空旧课避免撞车确认框。 */
+    private fun showNewCoursePage() {
+        runBlocking { db.courseDao().replaceAll(table.id, emptyList()) }
+        show(editingCourse = null)
+    }
+
+    private fun typeName(name: String) {
+        compose.onNode(hasSetTextAction() and hasText(app.getString(R.string.course_name_required)))
+            .performTextReplacement(name)
+    }
+
+    private fun createCourse() {
+        scrollTo(hasText(app.getString(R.string.create_course_btn))).performClick()
+        waitFor { saved }
+    }
+
+    private fun back() {
+        compose.onNodeWithContentDescription(app.getString(R.string.back)).performClick()
+        assertTrue(backed)
+    }
+
+    /** 收起「时段 1」: 之后页面上只剩第二张卡的颜色开关, 不会点错卡。 */
+    private fun collapseFirstSlot() {
+        scrollTo(hasText(slotTitle(1))).performClick()
+        compose.onAllNodesWithTag("course-color-custom-switch").assertCountEquals(0)
+    }
+
+    /** 点「新增一个上课时段」: 新卡落在周二 3-4 节, 与首卡不重叠。 */
+    private fun addSecondSlot() {
+        scrollTo(hasText(app.getString(R.string.add_slot))).performClick()
+        scrollTo(hasText(slotTitle(2)))
+    }
+
+    private fun turnSecondSlotToAutomatic() {
+        scrollTo(hasTestTag("course-color-custom-switch"))
+        compose.onAllNodesWithTag("course-color-custom-switch").assertCountEquals(1)
+        compose.onNodeWithTag("course-color-custom-switch").performClick()
+        scrollTo(hasTestTag("course-color-auto"))
+    }
+
+    /**
+     * 第二张卡拨到自动散色后点自定义色块, 在取色盘把色相滑条点到四分之一处再确定。
+     * 返回它自己的色值 (与点在滑条正中得到的组色不同)。
+     */
+    private fun giveSecondSlotItsOwnColor(picked: String): String {
+        turnSecondSlotToAutomatic()
+        scrollTo(hasTestTag("course-color-custom")).performClick()
+        compose.onNodeWithTag("color-hue-slider").performTouchInput { click(Offset(width * 0.25f, height / 2f)) }
+        compose.waitForIdle()
+        val own = hexTexts().single { it != picked }
+        compose.onNodeWithText(app.getString(R.string.ok)).performClick()
+        scrollTo(hasText(own))
+        return own
+    }
+
     @Test fun savingAfterChangingTheGroupColorKeepsTheNewColorOnRowsThatFollowTheGroup() {
         show()
         val picked = pickAnotherGroupColor()
@@ -263,32 +337,117 @@ class GroupColorSavePipelineTest {
         assertEquals(originals.toSet(), rows().toSet())
     }
 
-    /**
-     * 新建课程页也有「改组色」按钮, 但确认后一直不生效。本次只修编辑课程,
-     * 这里锁住新建课程的行为没有被动到: 不预览新色, 不写库, 建出来的课仍是默认组色。
-     */
-    @Test fun creatingACourseKeepsBehavingAsBefore() {
-        // 新课默认落在周一 1-2 节, 先清空旧课避免撞车确认框
-        runBlocking { db.courseDao().replaceAll(table.id, emptyList()) }
-        show(editingCourse = null)
+    // ── 新建课程页: 与编辑课程页同一套规则 ──
 
+    /**
+     * 新建课程页的「改组色」同样生效: 确认后先进草稿并在页面预览, 点「创建课程」时
+     * 写进新课里跟随组色的行。确认到创建之间库里不写任何东西。
+     */
+    @Test fun creatingACourseAppliesThePickedGroupColorToRowsThatFollowTheGroup() {
+        showNewCoursePage()
+        typeName("Physics")
         val picked = pickAnotherGroupColor()
         compose.onNodeWithText(app.getString(R.string.action_confirm)).performClick()
         compose.onNodeWithText(app.getString(R.string.group_color_confirm_title)).assertDoesNotExist()
-        compose.waitForIdle()
-        assertTrue(picked !in hexTexts())
+        // 确认后只进草稿: 页面预览新色, 库里一行没有, 也不留撤回快照
+        waitFor { picked in hexTexts() }
         assertTrue(rows().isEmpty())
         assertFalse(repo.canUndo)
 
-        compose.onNode(hasSetTextAction() and hasText(app.getString(R.string.course_name_required)))
-            .performTextReplacement("Physics")
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(app.getString(R.string.create_course_btn)))
-        compose.onNodeWithText(app.getString(R.string.create_course_btn)).performClick()
-        waitFor { saved }
+        createCourse()
 
         val created = rows().single()
         assertEquals("Physics", created.courseName)
         assertEquals(CourseColorMode.GROUP, created.colorMode)
-        assertEquals("#FF6750A4", created.color)
+        assertEquals(picked, created.color)
+    }
+
+    /** 新建课程页: 改了组色, 只有跟随组色的时段落新色, 自动散色的时段保持自动。 */
+    @Test fun creatingACourseKeepsTheSlotOnAutomaticColorAutomatic() {
+        showNewCoursePage()
+        typeName("Physics")
+        val picked = pickAnotherGroupColor()
+        confirmGroupColor(picked)
+
+        collapseFirstSlot()
+        addSecondSlot()
+        turnSecondSlotToAutomatic()
+        createCourse()
+
+        assertEquals(picked, rows().single { it.day == 1 }.color)
+        val automatic = rows().single { it.day == 2 }
+        assertEquals(CourseColorMode.AUTO, automatic.colorMode)
+        assertEquals("", automatic.color)
+    }
+
+    /** 新建课程页: 改了组色, 自定义色的时段保持自己的颜色。 */
+    @Test fun creatingACourseKeepsTheSlotWithItsOwnColorOnItsOwnColor() {
+        showNewCoursePage()
+        typeName("Physics")
+        val picked = pickAnotherGroupColor()
+        confirmGroupColor(picked)
+
+        collapseFirstSlot()
+        addSecondSlot()
+        val own = giveSecondSlotItsOwnColor(picked)
+        createCourse()
+
+        assertEquals(picked, rows().single { it.day == 1 }.color)
+        val custom = rows().single { it.day == 2 }
+        assertEquals(CourseColorMode.CUSTOM, custom.colorMode)
+        assertEquals(own, custom.color)
+    }
+
+    /**
+     * 新课与已有课程同名, 创建后并进同一个组: 选的组色只写进新课自己的时段,
+     * 已有课程的行逐字节不变。
+     */
+    @Test fun creatingACourseNamedLikeAnExistingOneColorsOnlyItsOwnSlots() {
+        // 只留一行旧课在周三 3-4 节, 与新课默认的周一 1-2 节不重叠
+        runBlocking { db.courseDao().replaceAll(table.id, listOf(originals[1])) }
+        show(editingCourse = null)
+        typeName("Math")
+        val picked = pickAnotherGroupColor()
+        confirmGroupColor(picked)
+        createCourse()
+
+        assertEquals(originals[1], rows().single { it.day == 3 })
+        val created = rows().single { it.day == 1 }
+        assertEquals("math", created.groupId)
+        assertEquals(CourseColorMode.GROUP, created.colorMode)
+        assertEquals(picked, created.color)
+    }
+
+    /** 新建课程页: 改了组色不点「创建课程」直接返回, 什么都不留。 */
+    @Test fun leavingTheNewCoursePageWithoutCreatingDiscardsTheGroupColorChange() {
+        showNewCoursePage()
+        typeName("Physics")
+        val picked = pickAnotherGroupColor()
+        confirmGroupColor(picked)
+        back()
+
+        settle()
+        assertTrue(rows().isEmpty())
+        assertFalse("不创建就退出, 不得留下撤回快照", repo.canUndo)
+    }
+
+    /** 新建课程页: 确认对话框点取消, 之后创建出来的课仍是自动色。 */
+    @Test fun cancellingTheConfirmationInTheNewCoursePageKeepsTheAutomaticColorEvenAfterCreating() {
+        showNewCoursePage()
+        typeName("Physics")
+        val picked = pickAnotherGroupColor()
+        compose.onNodeWithText(app.getString(R.string.cancel)).performClick()
+        compose.onNodeWithText(app.getString(R.string.group_color_confirm_title)).assertDoesNotExist()
+        compose.waitForIdle()
+
+        assertTrue(picked !in hexTexts())
+        assertTrue(rows().isEmpty())
+        assertFalse(repo.canUndo)
+
+        createCourse()
+
+        val created = rows().single()
+        assertEquals(CourseColorMode.GROUP, created.colorMode)
+        assertFalse(CourseColorUtil.hasCustomColor(created))
     }
 }

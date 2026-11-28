@@ -279,6 +279,7 @@ fun AddCourseScreen(
     // 改组色草稿(用户报障 2026-11-28: 改了组色点保存不生效, 不保存直接退出反而生效)。
     // 组色和课程名、地点一样是编辑页的草稿: 确认后只进内存, 点保存时随整组草稿一起落库,
     // 不保存直接退出就丢弃。此前是确认即写库, 保存时各时段卡还带着旧色, 又把旧色写了回去。
+    // 新建课程页同理: 确认后进草稿, 创建课程时写入。
     var draftGroupColorHex by remember(editingCourse?.id) { mutableStateOf<String?>(null) }
     // 组色源色值 — UI 显示 + 改组色弹层初值: 有草稿显示草稿, 否则显示已落库的组色。
     val groupSourceColorHex = draftGroupColorHex ?: savedGroupColorHex
@@ -453,8 +454,8 @@ fun AddCourseScreen(
     }
 
     // ── 改组色弹层(issue#22 spec §6.2/§6.3 恢复): 调色盘 + 全组影响确认 ──
-    // 编辑模式和新建模式都会弹(基础信息卡的「改组色」按钮两种模式下都在);
-    // 确认后只有编辑课程才进草稿, 新建课程点了不生效(原有行为, 本次未改)。
+    // 编辑模式和新建模式都会弹(基础信息卡的「改组色」按钮两种模式下都在),
+    // 确认后都进草稿, 保存或创建课程时写入跟随组色的行。
     if (showGroupColorPicker) {
         ColorPickerDialog(
             initialHex = groupSourceColorHex.ifBlank { "#FF6750A4" },
@@ -472,9 +473,8 @@ fun AddCourseScreen(
                 onConfirm = {
                     pendingGroupColorHex = null
                     // 只进草稿, 不写库: 点保存课程时随整组草稿一起落库(见 applyGroupColorDraft),
-                    // 不保存直接退出就丢弃。
-                    // 新建课程没有已存在的课程组, 这个入口保持原样不生效(本次只修编辑课程)。
-                    if (editingCourse != null) draftGroupColorHex = hex
+                    // 不保存直接退出就丢弃。编辑已有课程和新建课程一样处理。
+                    draftGroupColorHex = hex
                 },
                 dismissText = stringResource(R.string.cancel),
                 onDismiss = { pendingGroupColorHex = null }
@@ -1833,7 +1833,7 @@ private fun SlotEditDialog(
 }
 
 /** 组色 — 课程级色源(基础信息卡): 整组统一色的唯一编辑入口
- *  (弹调色盘+全组确认; 选定的组色先进编辑页草稿, 点保存课程时写进所有跟随组色的行,
+ *  (弹调色盘+全组确认; 选定的组色先进编辑页草稿, 点保存或创建课程时写进所有跟随组色的行,
  *  不保存直接退出不生效)。
  *  2026-09-15 用户令二次修正: 前面放组色一档, 各节次卡保留自己的颜色行。 */
 @Composable
