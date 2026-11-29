@@ -56,6 +56,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -65,12 +66,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -79,6 +85,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lingion.sleepy.SleepyApp
 import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.data.entity.TimeTableEntity
+import com.lingion.sleepy.data.repository.importNameKey
 import com.lingion.sleepy.ui.screen.schedule.ScheduleViewModel
 import com.lingion.sleepy.ui.component.SegmentedSwitcher
 import com.lingion.sleepy.ui.component.TimePickerField
@@ -206,7 +213,20 @@ private data class ValidationIssue(
 
 data class InitialCourseSlot(val tableId: Long, val week: Int, val day: Int, val node: Int, val step: Int = 1)
 
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+/** 新建页还没有转成任何一门已有课程的编辑页时, 编辑器用的 key (真实课程 id 从 1 起, 不会撞) */
+private const val NEW_COURSE_KEY = -1L
+
+/** 「在同名课程基础上修改」从新建页带进编辑页的草稿: 已填的时段卡、组色草稿、
+ *  待落库的槽位新建与默认时间修改 (前者按发起的卡片编号记归属, 所以卡片原样带过去, 编号不变)。 */
+internal class CarriedDraft(
+    val blocks: List<MeetingBlockDraft>,
+    val groupColorHex: String?,
+    val edgeInserts: List<PendingEdgeInsert>,
+    val edgeEdits: List<EdgeSlotEdit>
+)
+
+private class AdoptedCourse(val course: CourseEntity, val draft: CarriedDraft)
+
 @Composable
 fun AddCourseScreen(
     onBack: () -> Unit,
@@ -215,7 +235,36 @@ fun AddCourseScreen(
     initialSlot: InitialCourseSlot? = null,
     viewModel: ScheduleViewModel = viewModel()
 ) {
+    // 同名课程 (用户定令 2026-11-29): 新建页上点「在同名课程基础上修改」, 本页就地转成那门课的编辑页。
+    // 换 key 等于把编辑器整个重建: 页面状态从零开始 (课名、别名取那门课的), 只带回带过去的草稿。
+    var adopted by remember { mutableStateOf<AdoptedCourse?>(null) }
+    val editing = editingCourse ?: adopted?.course
+    key(editing?.id ?: NEW_COURSE_KEY) {
+        CourseEditor(
+            onBack = onBack,
+            onSaved = onSaved,
+            editingCourse = editing,
+            carried = adopted?.draft,
+            initialSlot = initialSlot,
+            viewModel = viewModel,
+            onAdoptExisting = { course, draft -> adopted = AdoptedCourse(course, draft) }
+        )
+    }
+}
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun CourseEditor(
+    onBack: () -> Unit,
+    onSaved: () -> Unit,
+    editingCourse: CourseEntity?,
+    carried: CarriedDraft?,
+    initialSlot: InitialCourseSlot?,
+    viewModel: ScheduleViewModel,
+    onAdoptExisting: (CourseEntity, CarriedDraft) -> Unit
+) {
     val state by viewModel.state.collectAsState()
+    val carriedBlocks = carried?.blocks.orEmpty()
     val colors = MaterialTheme.colorScheme
     val nativeActions = LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
     val context = LocalContext.current
@@ -229,12 +278,13 @@ fun AddCourseScreen(
     }
 
     // issue#23 逐卡: 待落库的新建槽位 / 已有槽位默认时间编辑 — UI 工作副本,
-    // 落库前不污染 timeJson; 保存时串接 insertEdgeNode / updateEdgeNodeTimes 后一次性 updateTable
+    // 落库前不污染 timeJson; 保存时串接 insertEdgeNode / updateEdgeNodeTimes 后一次性 updateTable。
+    // 从新建页转过来时, 那边暂存的槽位一起带过来
     val pendingEdgeInserts = remember(editingCourse?.id) {
-        mutableStateListOf<PendingEdgeInsert>()
+        mutableStateListOf<PendingEdgeInsert>().apply { addAll(carried?.edgeInserts.orEmpty()) }
     }
     val pendingEdgeEdits = remember(editingCourse?.id) {
-        mutableStateListOf<EdgeSlotEdit>()
+        mutableStateListOf<EdgeSlotEdit>().apply { addAll(carried?.edgeEdits.orEmpty()) }
     }
 
     // issue#9/issue#23: 生效时间表 = 课表 timeJson + 本次会话暂存的新建槽位 + 槽位时间编辑。
@@ -279,15 +329,18 @@ fun AddCourseScreen(
     // 组色和课程名、地点一样是编辑页的草稿: 确认后只进内存, 点保存时随整组草稿一起落库,
     // 不保存直接退出就丢弃。此前是确认即写库, 保存时各时段卡还带着旧色, 又把旧色写了回去。
     // 新建课程页同理: 确认后进草稿, 创建课程时写入。
-    var draftGroupColorHex by remember(editingCourse?.id) { mutableStateOf<String?>(null) }
+    // 从新建页转进来时, 初值是那边选过的组色草稿。
+    var draftGroupColorHex by remember(editingCourse?.id) { mutableStateOf(carried?.groupColorHex) }
     // 组色源色值 — UI 显示 + 改组色弹层初值: 有草稿显示草稿, 否则显示已落库的组色。
     val groupSourceColorHex = draftGroupColorHex ?: savedGroupColorHex
     // 改组色两段式: 先在调色盘选色并暂存, 再弹确认对话框(spec §6.3"组色会影响本组所有跟随组色的节次"),
     // 确认后进草稿
     var pendingGroupColorHex by remember { mutableStateOf<String?>(null) }
 
+    // 带着草稿转进来时, 带过来的时段卡先排在占位卡后面; 本课的时段回填完成后,
+    // 它们跟着排回已有时段的后面 (见下面的回填 effect)
     val meetingBlocks = remember(editingCourse?.id) {
-        mutableStateListOf(initialMeetingBlock(editingCourse).apply {
+        mutableStateListOf(initialMeetingBlock(editingCourse, freshBlockId(carriedBlocks)).apply {
             if (editingCourse == null && initialSlot != null) {
                 days.clear(); days.add(initialSlot.day)
                 this.startWeek = initialSlot.week; this.endWeek = initialSlot.week
@@ -295,13 +348,16 @@ fun AddCourseScreen(
                 isIrregularNode = initialSlot.node < 1 || initialSlot.node > maxStd
                 selectedEdgeNode = initialSlot.node
             }
-        })
+        }).apply { addAll(carriedBlocks) }
     }
 
     // 用户从周/网格/今日视图点开某门课 → 编辑页要自动落到那颗胶囊所在时段卡。
     // 同一门课可能挂 N 个时段(groupSlotsForEdit 切块), 默认顺序是 HashMap 迭代序 —
     // 没有这一跳, 用户在 100+ 块里要手翻很久。
     val listState = rememberLazyListState()
+
+    // 落地守卫 (见下方 effect): 记「已经落到过的那张卡」的对象身份, 同一张卡不重复展开和滚动
+    var autoExpandedBlock by remember(editingCourse?.id) { mutableStateOf<MeetingBlockDraft?>(null) }
 
     // 编辑模式：查同 groupId 全部课程，按时段分组回填多个 block (issue#22 分组规则不变)
     LaunchedEffect(editingCourse?.groupId) {
@@ -314,7 +370,8 @@ fun AddCourseScreen(
                 savedGroupColorHex = CourseColorUtil.groupSourceColorHex(groupCourses)
                 val slots = groupSlotsForEdit(groupCourses)
                 meetingBlocks.clear()
-                var bid = 1
+                // 带过来的卡保留原来的编号, 本课回填出来的卡接着它们往下编, 编号不重复
+                var bid = freshBlockId(carriedBlocks)
                 // issue#23 §4.3: startNode 落在边缘槽位 → 点亮该卡「非常规节次」;
                 // ownTime=true → 点亮「非常规时间」并预填课程起止 (旧 ByClock 并入此开关)
                 val edgeNodes = TimeTableUtils.parseTimeSlotRows(
@@ -356,6 +413,12 @@ fun AddCourseScreen(
                         b.durationText = minutesBetween(b.startTime, b.endTime)?.toString() ?: ""
                     }
                 }
+                // 带过来的时段卡刚才跟着 clear 一起没了: 排回本课已有的时段之后。
+                // 落地守卫清一下, 下面的 effect 会按它的新位置重新落到这张卡上
+                if (carriedBlocks.isNotEmpty()) {
+                    autoExpandedBlock = null
+                    meetingBlocks.addAll(carriedBlocks)
+                }
             }
         }
     }
@@ -371,9 +434,9 @@ fun AddCourseScreen(
     // v4(用户定令 2026-11-09): 命中卡默认展开, 其余保持折叠。守卫记"块对象身份"
     // 而非 course id — group 回填会 clear+重建块(对象换了, 必须再展开再滚),
     // 而用户手动收起后新增时段触发的 size 跳变块对象不变, 不得把收起的卡强行撑开。
-    var autoExpandedBlock by remember(editingCourse?.id) { mutableStateOf<MeetingBlockDraft?>(null) }
+    // 带着草稿从新建页转进来时, 落的是带过来的第一张卡, 不是点进来的那一行 (见 landingBlockIndex)。
     LaunchedEffect(editingCourse?.id, meetingBlocks.size) {
-        val targetIdx = findTargetBlockIndex(meetingBlocks, editingCourse)
+        val targetIdx = landingBlockIndex(meetingBlocks, carried, editingCourse)
         if (targetIdx >= 0) {
             if (autoExpandedBlock !== meetingBlocks[targetIdx]) {
                 autoExpandedBlock = meetingBlocks[targetIdx]
@@ -386,7 +449,27 @@ fun AddCourseScreen(
         }
     }
 
-    val canSave = courseName.isNotBlank() && meetingBlocks.isNotEmpty()
+    // 同名课程 (用户定令 2026-11-29): 新建课程时课名与当前课表里已有的课同名, 不再直接创建
+    // 另一门同名课。课名下面出红字提示, 只给「改名」和「在同名课程基础上修改」两条路。
+    // 同名时「创建课程」不可点 (见 canSave, 两个保存按钮都受它管); 编辑已有课程时不查 (editingCourse 非空)。
+    val sameNameCourse = remember(courseName, state.courses) {
+        if (editingCourse == null) findSameNameCourse(state.courses, courseName) else null
+    }
+    val nameFocus = remember(editingCourse?.id) { FocusRequester() }
+    val canSave = courseName.isNotBlank() && meetingBlocks.isNotEmpty() && sameNameCourse == null
+
+    /** 「在同名课程基础上修改」: 本页已填的时段、组色草稿、暂存的槽位一起带过去, 页面转成那门课的编辑页。 */
+    fun adoptExisting(existing: CourseEntity) {
+        onAdoptExisting(
+            existing,
+            CarriedDraft(
+                blocks = meetingBlocks.toList(),
+                groupColorHex = draftGroupColorHex,
+                edgeInserts = pendingEdgeInserts.toList(),
+                edgeEdits = pendingEdgeEdits.toList()
+            )
+        )
+    }
 
     // 星期名(1=周一..7=周日), 冲突明细文案取用;模板在此取(stringResource 不能进协程)
     val dayNames = context.resources.getStringArray(R.array.day_names)
@@ -570,7 +653,8 @@ fun AddCourseScreen(
             scheduleSummary = summary, validationMessages = validationIssues.map { it.message },
             saving = saving, canSave = canSave && currentTable != null,
             onBack = onBack, onSave = { performSave() },
-            onMore = { showFullEditor = true }
+            onMore = { showFullEditor = true },
+            sameNameCourse = sameNameCourse, onModifyExisting = { adoptExisting(it) }
         )
         return
     }
@@ -621,10 +705,17 @@ fun AddCourseScreen(
                             onValueChange = { courseName = it },
                             label = { Text(stringResource(R.string.course_name_required)) },
                             singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().focusRequester(nameFocus),
                             shape = fieldShape,
                             colors = fieldColors
                         )
+                        // 同名课程提示: 永远紧跟课名输入框下方, 排在别名输入框之前
+                        sameNameCourse?.let { existing ->
+                            SameNameCoursePrompt(
+                                onRename = { nameFocus.requestFocus() },
+                                onModifyExisting = { adoptExisting(existing) }
+                            )
+                        }
                         // issue#26: 别名输入(可选) — 空 = 原名; 语义是"展示名", 不参与身份/匹配
                         TextField(
                             value = courseAlias,
@@ -750,7 +841,7 @@ fun AddCourseScreen(
                             MeetingBlockDraft(
                                 // 接着当前最后一张卡往下编: 校验提示和新建的槽位都按这个编号认卡,
                                 // 与已有的卡同号会挂到别的卡上
-                                id = (meetingBlocks.maxOfOrNull { it.id } ?: 0) + 1,
+                                id = freshBlockId(meetingBlocks),
                                 days = mutableStateListOf(2),
                                 startNode = 3,
                                 step = 2,
@@ -877,10 +968,73 @@ internal fun findTargetBlockIndex(
     return blocks.indexOfFirst { block -> eg.id in block.sourceIds }
 }
 
-private fun initialMeetingBlock(course: CourseEntity?): MeetingBlockDraft {
+/** 进页面时自动展开并滚到的那张卡: 带着草稿转进来时是带过来的第一张卡 (按对象身份找),
+ *  否则是点进来的那一行所在的卡。 */
+private fun landingBlockIndex(
+    blocks: List<MeetingBlockDraft>,
+    carried: CarriedDraft?,
+    editingCourse: CourseEntity?
+): Int {
+    val carriedFirst = carried?.blocks?.firstOrNull()
+        ?: return findTargetBlockIndex(blocks, editingCourse)
+    return blocks.indexOfFirst { it === carriedFirst }
+}
+
+/** 新卡的编号: 永远接着当前最后一张往下编。校验提示和新建的槽位都按编号认卡, 编号不能重复。 */
+private fun freshBlockId(blocks: List<MeetingBlockDraft>): Int =
+    (blocks.maxOfOrNull { it.id } ?: 0) + 1
+
+/** 当前课表里与 [courseName] 同名的那门课 (取 id 最小的那一行); 没有同名课或课名为空时返回 null。
+ *  同名的口径与导入归组一致 ([importNameKey]): 忽略大小写、首尾空格和连续空格的数量,
+ *  中间有没有空格算不同名。 */
+internal fun findSameNameCourse(existing: List<CourseEntity>, courseName: String): CourseEntity? {
+    if (courseName.isBlank()) return null
+    val wanted = importNameKey(courseName)
+    return existing.filter { importNameKey(it.courseName) == wanted }.minByOrNull { it.id }
+}
+
+/** 同名课程提示 (用户定令 2026-11-29): 两行红字, 下面两个按钮; 「改名」永远在前,
+ *  「在同名课程基础上修改」永远在后。放进页面时永远紧跟课名输入框下方。 */
+@Composable
+internal fun SameNameCoursePrompt(onRename: () -> Unit, onModifyExisting: () -> Unit) {
+    Column(
+        // 读屏软件: 提示是打字过程中冒出来的, 礼貌地读一遍
+        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.course_name_exists),
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodyMedium
+        )
+        Text(
+            text = stringResource(R.string.course_name_exists_ask),
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodySmall
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilledTonalButton(
+                onClick = onRename,
+                modifier = Modifier.height(SleepyTheme.Buttons.regularHeight),
+                shape = glassButtonShape(SleepyTheme.Buttons.shape)
+            ) {
+                Text(stringResource(R.string.course_name_rename))
+            }
+            FilledTonalButton(
+                onClick = onModifyExisting,
+                modifier = Modifier.height(SleepyTheme.Buttons.regularHeight),
+                shape = glassButtonShape(SleepyTheme.Buttons.shape)
+            ) {
+                Text(stringResource(R.string.course_name_modify_existing))
+            }
+        }
+    }
+}
+
+private fun initialMeetingBlock(course: CourseEntity?, id: Int = 1): MeetingBlockDraft {
     if (course == null) {
         return MeetingBlockDraft(
-            id = 1,
+            id = id,
             days = androidx.compose.runtime.mutableStateListOf(1),
             startNode = 1,
             step = 2,
@@ -892,7 +1046,7 @@ private fun initialMeetingBlock(course: CourseEntity?): MeetingBlockDraft {
     }
     val days = androidx.compose.runtime.mutableStateListOf(course.day)
     return MeetingBlockDraft(
-        id = 1,
+        id = id,
         sourceIds = listOf(course.id),
         days = days,
         startNode = course.startNode,
