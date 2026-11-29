@@ -179,7 +179,6 @@ class SameNameCourseTest {
         .fetchSemanticsNodes().flatMap { node -> node.config[SemanticsProperties.Text].map { it.text } }
 
     private val warning get() = app.getString(R.string.course_name_exists)
-    private val ask get() = app.getString(R.string.course_name_exists_ask)
     private val renameText get() = app.getString(R.string.course_name_rename)
     private val modifyText get() = app.getString(R.string.course_name_modify_existing)
 
@@ -315,7 +314,7 @@ class SameNameCourseTest {
         waitFor { picked in hexTexts() }
         return picked
     }
-    // ── 1. 位置、颜色与顺序 (两行字是红色另见 SameNameCoursePromptTest) ──
+    // ── 1. 位置与顺序 (提示是不是红色另见 SameNameCoursePromptTest) ──
 
     @Test fun thePromptSitsRightUnderTheNameFieldAndOffersRenamingFirst() {
         show()
@@ -324,14 +323,13 @@ class SameNameCourseTest {
 
         val name = nameField().getBoundsInRoot()
         val warningBounds = warningNode().getBoundsInRoot()
-        val askBounds = compose.onNodeWithText(ask).getBoundsInRoot()
         val rename = renameNode().getBoundsInRoot()
         val modify = modifyNode().getBoundsInRoot()
         val alias = aliasField().getBoundsInRoot()
         // 提示是课名输入框和别名输入框之间的那一段, 与课名框的间距就是表单的行距
         assertEquals(12f, (warningBounds.top - name.bottom).value, 0.5f)
-        assertTrue(warningBounds.bottom <= askBounds.top)
-        assertTrue(askBounds.bottom <= rename.top)
+        // 提示在前, 两个选项在后。只锁提示的第一行, 不去数它一共几行 (那是 SameNameCoursePromptTest 的事)
+        assertTrue(warningBounds.bottom <= rename.top)
         assertTrue(modify.bottom <= alias.top)
         // 「改名」在前: 同一行时在左边, 放不下换行时在上边
         val renameFirst = rename.top < modify.top || (rename.top == modify.top && rename.left < modify.left)
