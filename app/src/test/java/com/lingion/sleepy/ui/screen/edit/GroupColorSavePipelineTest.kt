@@ -67,8 +67,10 @@ import org.robolectric.annotation.GraphicsMode
  * 3. 确认对话框点取消: 页面和库都保持原组色, 之后保存 / 创建也不改色;
  * 4. 没碰组色直接保存: 行与保存前逐字节一致;
  * 5. 新建课程页从确认到点「创建课程」之间只进草稿: 页面预览新色, 库里不写任何东西;
- * 6. 新课与已有课程同名、创建后并进同一个组时, 组色只写进新课自己的时段, 已有课程的行不变;
- * 7. 编辑课程时新增的时段跟随已落库的组色: 没改组色也要把组色写给「跟随组色却没有颜色值」的行。
+ * 6. 编辑课程时新增的时段跟随已落库的组色: 没改组色也要把组色写给「跟随组色却没有颜色值」的行。
+ *
+ * 新课与已有课程同名时走同名课程模式 (2026-11-29): 新建页不再直接创建同名课,
+ * 「在同名课程基础上修改」带过去的时段算这门课新增的时段, 落的是上面第 6 条和第 1 条的规则。
  *
  * 全程走真实界面 (AddCourseScreen) + 真实 ScheduleViewModel + 内存库 + 真实仓库。
  */
@@ -479,26 +481,6 @@ class GroupColorSavePipelineTest {
         val custom = rows().single { it.day == 2 }
         assertEquals(CourseColorMode.CUSTOM, custom.colorMode)
         assertEquals(own, custom.color)
-    }
-
-    /**
-     * 新课与已有课程同名, 创建后并进同一个组: 选的组色只写进新课自己的时段,
-     * 已有课程的行逐字节不变。
-     */
-    @Test fun creatingACourseNamedLikeAnExistingOneColorsOnlyItsOwnSlots() {
-        // 只留一行旧课在周三 3-4 节, 与新课默认的周一 1-2 节不重叠
-        runBlocking { db.courseDao().replaceAll(table.id, listOf(originals[1])) }
-        show(editingCourse = null)
-        typeName("Math")
-        val picked = pickAnotherGroupColor()
-        confirmGroupColor(picked)
-        createCourse()
-
-        assertEquals(originals[1], rows().single { it.day == 3 })
-        val created = rows().single { it.day == 1 }
-        assertEquals("math", created.groupId)
-        assertEquals(CourseColorMode.GROUP, created.colorMode)
-        assertEquals(picked, created.color)
     }
 
     /** 新建课程页: 改了组色不点「创建课程」直接返回, 什么都不留。 */

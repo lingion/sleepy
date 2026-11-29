@@ -312,6 +312,10 @@
     <string name="mode_by_node">By Period</string>
     <string name="mode_by_time">By Time</string>
     <string name="course_name_empty">Course name is required</string>
+    <string name="course_name_exists">A course with this name already exists</string>
+    <string name="course_name_exists_ask">What would you like to do?</string>
+    <string name="course_name_rename">Rename</string>
+    <string name="course_name_modify_existing">Edit the existing course</string>
     <string name="week_must_be_positive">Week must be greater than 0</string>
     <string name="slot_at_least_one_day">Slot %1$d must have at least one day</string>
     <string name="slot_start_node_positive">Slot %1$d start period must be greater than 0</string>
