@@ -1019,7 +1019,7 @@ internal fun findSameNameCourse(existing: List<CourseEntity>, courseName: String
     return existing.filter { importNameKey(it.courseName) == wanted }.minByOrNull { it.id }
 }
 
-/** 同名课程提示 (用户定令 2026-11-29): 两行红字, 下面两个按钮; 「改名」永远在前,
+/** 同名课程提示 (用户定令 2026-11-29): 单段统一字号红字, 下面两个按钮; 「改名」永远在前,
  *  「在同名课程基础上修改」永远在后。放进页面时永远紧跟课名输入框下方。
  *  点「改名」时光标回到课名框 (由放进页面的一方做), 键盘也跟着回来。 */
 @Composable
@@ -1029,19 +1029,17 @@ internal fun SameNameCoursePrompt(onRename: () -> Unit, onModifyExisting: () -> 
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // 读屏软件: 提示是打字过程中冒出来的, 礼貌地读这一行。标记挂在这一行自己身上, 不带上后面的按钮
+        // 读屏软件: 提示是打字过程中冒出来的, 礼貌地读这一句。标记挂在提示文字自己身上, 不带上后面的按钮
         Text(
             text = stringResource(R.string.course_name_exists),
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.bodyMedium
-        )
-        Text(
-            text = stringResource(R.string.course_name_exists_ask),
-            color = MaterialTheme.colorScheme.error,
             style = MaterialTheme.typography.bodySmall
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             FilledTonalButton(
                 onClick = {
                     onRename()

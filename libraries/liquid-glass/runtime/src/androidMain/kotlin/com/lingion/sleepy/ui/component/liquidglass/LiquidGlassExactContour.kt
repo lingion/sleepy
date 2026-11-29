@@ -153,7 +153,9 @@ class LiquidGlassExactContour private constructor(
             if (operations.size != 19 || operations.last() != LiquidGlassSuperellipse.PathOp.Close ||
                 operations.subList(1, 17).any { it !is LiquidGlassSuperellipse.PathOp.Cubic } ||
                 operations[17] !is LiquidGlassSuperellipse.PathOp.Line ||
-                !center.x.isFinite() || !center.y.isFinite()) return null
+                !center.x.isFinite() || !center.y.isFinite()) {
+                return fromMixedOperations(operations, center)
+            }
             val closing = operations[17] as LiquidGlassSuperellipse.PathOp.Line
             if (closing.x != move.x || closing.y != move.y) return null
             val packed = FloatArray(LIQUID_GLASS_EXACT_FLOATS)

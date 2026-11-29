@@ -328,8 +328,7 @@
     <string name="mode_by_node">按节次</string>
     <string name="mode_by_time">按时间</string>
     <string name="course_name_empty">课程名不能为空</string>
-    <string name="course_name_exists">已存在同名课程</string>
-    <string name="course_name_exists_ask">接下来怎么做？</string>
+    <string name="course_name_exists">已存在同名课程，接下来怎么做？</string>
     <string name="course_name_rename">改名</string>
     <string name="course_name_modify_existing">在同名课程基础上修改</string>
     <string name="week_must_be_positive">周次必须大于 0</string>

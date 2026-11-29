@@ -312,8 +312,7 @@
     <string name="mode_by_node">By Period</string>
     <string name="mode_by_time">By Time</string>
     <string name="course_name_empty">Course name is required</string>
-    <string name="course_name_exists">A course with this name already exists</string>
-    <string name="course_name_exists_ask">What would you like to do?</string>
+    <string name="course_name_exists">A course with this name already exists. What would you like to do?</string>
     <string name="course_name_rename">Rename</string>
     <string name="course_name_modify_existing">Edit the existing course</string>
     <string name="week_must_be_positive">Week must be greater than 0</string>
