@@ -35,8 +35,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * 同名课程提示本身 (同名课程新模式, 用户定令 2026-11-29): 两行字是红色, 「改名」在前,
- * 两个按钮各发各的动作; 点「改名」同时拉起键盘; 读屏软件盯的是「已存在同名课程」这一行。
+ * 同名课程提示本身 (同名课程新模式, 用户定令 2026-11-29): 单段统一字号红字, 「改名」在前,
+ * 两个按钮各发各的动作; 点「改名」同时拉起键盘; 读屏软件盯的是提示文字自己。
  * 它在页面里永远紧跟课名输入框下方, 这一条由走完整页面的测试来锁。
  */
 @RunWith(RobolectricTestRunner::class)
@@ -90,12 +90,11 @@ class SameNameCoursePromptTest {
         return counts.filterKeys { it != background }.maxByOrNull { it.value }!!.key
     }
 
-    @Test fun bothLinesAreDrawnInTheErrorRed() {
+    @Test fun promptTextIsSingleParagraphAndDrawnInErrorRed() {
         val warning = inkColorOf(R.string.course_name_exists)
-        val ask = inkColorOf(R.string.course_name_exists_ask)
         assertEquals(errorColor, warning)
-        assertEquals(errorColor, ask)
         assertTrue("红色不能和普通文字色相同", errorColor != otherTextColor)
+        assertTrue("提示文字不应强制换行", !text(R.string.course_name_exists).contains('\n'))
     }
 
     @Test fun renameComesBeforeModifyingTheExistingCourse() {

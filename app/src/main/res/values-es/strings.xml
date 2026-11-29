@@ -295,8 +295,7 @@
     <string name="mode_by_node">Por período</string>
     <string name="mode_by_time">Por hora</string>
     <string name="course_name_empty">Nombre del curso requerido</string>
-    <string name="course_name_exists">Ya existe un curso con este nombre</string>
-    <string name="course_name_exists_ask">¿Qué quieres hacer?</string>
+    <string name="course_name_exists">Ya existe un curso con este nombre. ¿Qué quieres hacer?</string>
     <string name="course_name_rename">Cambiar el nombre</string>
     <string name="course_name_modify_existing">Editar el curso existente</string>
     <string name="week_must_be_positive">La semana debe ser mayor que 0</string>

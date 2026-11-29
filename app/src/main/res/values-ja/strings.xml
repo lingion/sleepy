@@ -295,8 +295,7 @@
     <string name="mode_by_node">時限で</string>
     <string name="mode_by_time">時刻で</string>
     <string name="course_name_empty">授業名が必要です</string>
-    <string name="course_name_exists">同じ名前の授業がすでにあります</string>
-    <string name="course_name_exists_ask">どうしますか？</string>
+    <string name="course_name_exists">同じ名前の授業がすでにあります。どうしますか？</string>
     <string name="course_name_rename">名前を変更</string>
     <string name="course_name_modify_existing">既存の授業を編集</string>
     <string name="week_must_be_positive">週は0より大きくなければなりません</string>
