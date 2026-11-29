@@ -67,7 +67,8 @@ import org.robolectric.annotation.GraphicsMode
  * 3. 确认对话框点取消: 页面和库都保持原组色, 之后保存 / 创建也不改色;
  * 4. 没碰组色直接保存: 行与保存前逐字节一致;
  * 5. 新建课程页从确认到点「创建课程」之间只进草稿: 页面预览新色, 库里不写任何东西;
- * 6. 新课与已有课程同名、创建后并进同一个组时, 组色只写进新课自己的时段, 已有课程的行不变。
+ * 6. 新课与已有课程同名、创建后并进同一个组时, 组色只写进新课自己的时段, 已有课程的行不变;
+ * 7. 编辑课程时新增的时段跟随已落库的组色: 没改组色也要把组色写给「跟随组色却没有颜色值」的行。
  *
  * 全程走真实界面 (AddCourseScreen) + 真实 ScheduleViewModel + 内存库 + 真实仓库。
  */
@@ -89,6 +90,8 @@ class GroupColorSavePipelineTest {
     companion object {
         private const val GROUP_COLOR = "#FF3399DD"
         private const val OWN_COLOR = "#FFAA0000"
+        /** 「未设置」的占位色值 */
+        private const val UNSET = "#FF6750A4"
         private val HEX = Regex("^#[0-9A-F]{8}$")
     }
 
@@ -193,6 +196,34 @@ class GroupColorSavePipelineTest {
         }
     }
 
+    /** 换一批已落库的行再进编辑页, 点开的是其中第一行; 等回填完成 (组色一栏显示 shownGroupColorHex)。 */
+    private fun showCourseEditing(rows: List<CourseEntity>, shownGroupColorHex: String) {
+        runBlocking { db.courseDao().replaceAll(table.id, rows) }
+        compose.waitUntil(10_000) {
+            shadowOf(android.os.Looper.getMainLooper()).idle()
+            model.state.value.effectiveCurrentTable?.id == table.id
+        }
+        saved = false
+        backed = false
+        compose.setContent {
+            CompositionLocalProvider(LocalDockInputTimeNanos provides { compose.mainClock.currentTime * 1_000_000L }) {
+                SleepyThemeProvider(darkTheme = false, themeKey = "default") {
+                    AddCourseScreen(
+                        onBack = { backed = true },
+                        onSaved = { saved = true },
+                        editingCourse = rows.first(),
+                        viewModel = model,
+                    )
+                }
+            }
+        }
+        waitFor { shownGroupColorHex in hexTexts() }
+    }
+
+    /** 课表给这一行上的色 (亮色主题, 按行取色的入口)。 */
+    private fun rendered(row: CourseEntity) =
+        CourseColorUtil.pickCourseColorIntWithGroupRows(row, rows(), isDark = false, neutralColorInt = 0)
+
     /** 点「改组色」, 在取色盘点一下色相滑条正中, 点确定; 停在「确认修改组色」对话框。返回选中色。 */
     private fun pickAnotherGroupColor(): String {
         compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(app.getString(R.string.change_group_color)))
@@ -257,8 +288,14 @@ class GroupColorSavePipelineTest {
     }
 
     /** 点「新增一个上课时段」: 新卡落在周二 3-4 节, 与首卡不重叠。 */
-    private fun addSecondSlot() {
+    private fun clickAddSlot() {
         scrollTo(hasText(app.getString(R.string.add_slot))).performClick()
+        compose.waitForIdle()
+    }
+
+    /** 点「新增一个上课时段」, 再滚到新加的「时段 2」。 */
+    private fun addSecondSlot() {
+        clickAddSlot()
         scrollTo(hasText(slotTitle(2)))
     }
 
@@ -335,6 +372,52 @@ class GroupColorSavePipelineTest {
         show()
         save()
         assertEquals(originals.toSet(), rows().toSet())
+    }
+
+    /**
+     * 编辑课程时点「新增一个上课时段」, 新卡默认「跟随组色」但没有自己的颜色值。
+     * 本课组色是自定义色时, 新卡保存后必须也是这个色; 否则它落成「未设置」, 课表上显示成另一种颜色。
+     */
+    @Test fun aSlotAddedWhileEditingFollowsTheSavedGroupColor() {
+        show()
+        addSecondSlot()
+        save()
+
+        val added = rows().single { it.day == 2 && it.startNode == 3 }
+        assertEquals(CourseColorMode.GROUP, added.colorMode)
+        assertEquals(GROUP_COLOR, added.color)
+        // 课表上这一段和这门课的其它节次是同一个颜色
+        assertEquals(rendered(rowById(1)), rendered(added))
+        assertEquals(originals.toSet(), rows().filter { it.id <= 4L }.toSet())
+    }
+
+    /** 库里已有「跟随组色却没有颜色值」的行 (旧版本新增时段留下的), 保存课程时补上组色。 */
+    @Test fun savingFillsRowsThatFollowTheGroupWithoutAColor() {
+        runBlocking { db.courseDao().insert(row(5, day = 4, node = 1, color = UNSET, mode = CourseColorMode.GROUP)) }
+        show()
+        save()
+
+        assertEquals(GROUP_COLOR, rowById(5).color)
+        assertEquals(originals.toSet(), rows().filter { it.id <= 4L }.toSet())
+    }
+
+    /**
+     * 本课的节次都不跟随组色时, 组色一栏显示的是第一节自己的颜色。
+     * 新增的时段在页面上预览的就是这个色, 保存后也落在它上面, 不能变成另一种自动色。
+     */
+    @Test fun aSlotAddedToACourseWithoutSlotsFollowingTheGroupTakesTheColorShownAsGroupColor() {
+        val existing = listOf(
+            row(1, day = 1, node = 1, color = OWN_COLOR, mode = CourseColorMode.CUSTOM),
+            row(2, day = 3, node = 3, color = "", mode = CourseColorMode.AUTO),
+        )
+        showCourseEditing(existing, shownGroupColorHex = OWN_COLOR)
+        clickAddSlot()
+        save()
+
+        val added = rows().single { it.day == 2 && it.startNode == 3 }
+        assertEquals(CourseColorMode.GROUP, added.colorMode)
+        assertEquals(OWN_COLOR, added.color)
+        assertEquals(existing.toSet(), rows().filter { it.id <= 2L }.toSet())
     }
 
     // ── 新建课程页: 与编辑课程页同一套规则 ──
