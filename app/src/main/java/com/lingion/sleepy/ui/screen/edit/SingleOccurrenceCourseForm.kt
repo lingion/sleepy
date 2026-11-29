@@ -15,11 +15,14 @@ import com.lingion.sleepy.ui.component.liquidglass.GlassTonalButton as FilledTon
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.R
+import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.ui.theme.SleepyTheme
 
 /** A compact entry form sharing the full editor's draft and save/confirmation pipeline. */
@@ -39,9 +42,13 @@ internal fun SingleOccurrenceCourseForm(
     onBack: () -> Unit,
     onSave: () -> Unit,
     onMore: () -> Unit,
+    // 同名课程 (用户定令 2026-11-29): 课名与当前课表里已有的课同名时, 课名输入框下方出提示
+    sameNameCourse: CourseEntity? = null,
+    onModifyExisting: (CourseEntity) -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
     val keyboard = LocalSoftwareKeyboardController.current
+    val nameFocus = remember { FocusRequester() }
     Scaffold(
         modifier = Modifier.imePadding().testTag("single-occurrence-form"),
         containerColor = colors.background,
@@ -87,7 +94,14 @@ internal fun SingleOccurrenceCourseForm(
                     Text(validationMessages.joinToString("\n"), color = colors.error)
                 }
                 SingleOccurrenceField(courseName, onCourseNameChange, stringResource(R.string.course_name_required),
-                    "single-occurrence-name", enabled = !saving)
+                    "single-occurrence-name", enabled = !saving, modifier = Modifier.focusRequester(nameFocus))
+                // 同名课程提示: 与完整编辑页一样, 永远紧跟课名输入框下方
+                sameNameCourse?.let {
+                    SameNameCoursePrompt(
+                        onRename = { nameFocus.requestFocus() },
+                        onModifyExisting = { onModifyExisting(it) }
+                    )
+                }
                 SingleOccurrenceField(alias, onAliasChange, stringResource(R.string.course_alias),
                     "single-occurrence-alias", enabled = !saving)
                 SingleOccurrenceField(block.teacherState, { block.teacherState = it }, stringResource(R.string.course_teacher),
@@ -105,10 +119,10 @@ internal fun SingleOccurrenceCourseForm(
 @Composable
 private fun SingleOccurrenceField(
     value: String, onValueChange: (String) -> Unit, label: String, tag: String,
-    enabled: Boolean, multiline: Boolean = false,
+    enabled: Boolean, multiline: Boolean = false, modifier: Modifier = Modifier,
 ) {
     TextField(value, onValueChange, label = { Text(label) }, enabled = enabled,
         singleLine = !multiline, minLines = if (multiline) 2 else 1,
-        modifier = Modifier.fillMaxWidth().testTag(tag),
+        modifier = modifier.fillMaxWidth().testTag(tag),
         shape = SleepyTheme.fieldShape, colors = SleepyTheme.fieldColors())
 }
