@@ -295,6 +295,10 @@
     <string name="mode_by_node">按節次</string>
     <string name="mode_by_time">按時間</string>
     <string name="course_name_empty">課程名不能為空</string>
+    <string name="course_name_exists">已存在同名課程</string>
+    <string name="course_name_exists_ask">接下來怎麼做？</string>
+    <string name="course_name_rename">改名</string>
+    <string name="course_name_modify_existing">在同名課程基礎上修改</string>
     <string name="week_must_be_positive">週次必須大於 0</string>
     <string name="slot_at_least_one_day">時段 %1$d 至少選擇一天</string>
     <string name="slot_start_node_positive">時段 %1$d 的開始節必須大於 0</string>
