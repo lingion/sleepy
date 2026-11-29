@@ -71,6 +71,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
@@ -194,6 +195,10 @@ internal class MeetingBlockDraft(
      *  新建首卡/「新增时段」新卡=true (用户进来就是要填这张)。跳转 effect 命中后置 true。 */
     var expanded by mutableStateOf(expanded)
 
+    /** 新建出来的卡刚建好时保存会写出的行。null 表示这张卡一建出来就算用户填的内容 (回填出来的卡、
+     *  从空格子点进来的卡)。「在同名课程基础上修改」靠它认出没动过的空白卡, 这样的卡不带进已有的课。 */
+    var blankRows: List<CourseEntity>? = null
+
     /** §3.3 契约: 本卡生效起止 = 覆盖值 / 槽位默认 / 标准节次时间, 单一出口 */
     fun effectiveRange(timeJson: String): Pair<String, String>? =
         TimeTableUtils.effectiveCourseTime(
@@ -216,7 +221,7 @@ data class InitialCourseSlot(val tableId: Long, val week: Int, val day: Int, val
 /** 新建页还没有转成任何一门已有课程的编辑页时, 编辑器用的 key (真实课程 id 从 1 起, 不会撞) */
 private const val NEW_COURSE_KEY = -1L
 
-/** 「在同名课程基础上修改」从新建页带进编辑页的草稿: 已填的时段卡、组色草稿、
+/** 「在同名课程基础上修改」从新建页带进编辑页的草稿: 填过的时段卡 (没动过的空白卡不带)、组色草稿、
  *  待落库的槽位新建与默认时间修改 (前者按发起的卡片编号记归属, 所以卡片原样带过去, 编号不变)。 */
 internal class CarriedDraft(
     val blocks: List<MeetingBlockDraft>,
@@ -347,6 +352,9 @@ private fun CourseEditor(
                 startNode = initialSlot.node; step = initialSlot.step
                 isIrregularNode = initialSlot.node < 1 || initialSlot.node > maxStd
                 selectedEdgeNode = initialSlot.node
+            } else if (editingCourse == null) {
+                // 从「添加课程」进来的空白卡: 记下它刚建出来的样子
+                blankRows = savedRowsOf(this)
             }
         }).apply { addAll(carriedBlocks) }
     }
@@ -358,6 +366,8 @@ private fun CourseEditor(
 
     // 落地守卫 (见下方 effect): 记「已经落到过的那张卡」的对象身份, 同一张卡不重复展开和滚动
     var autoExpandedBlock by remember(editingCourse?.id) { mutableStateOf<MeetingBlockDraft?>(null) }
+    // 回填完成的次数。本课只有一个时段时回填前后卡数不变, 落地 effect 不能只靠卡数知道回填结束了
+    var backfills by remember(editingCourse?.id) { mutableIntStateOf(0) }
 
     // 编辑模式：查同 groupId 全部课程，按时段分组回填多个 block (issue#22 分组规则不变)
     LaunchedEffect(editingCourse?.groupId) {
@@ -419,6 +429,9 @@ private fun CourseEditor(
                     autoExpandedBlock = null
                     meetingBlocks.addAll(carriedBlocks)
                 }
+                // 回填出来的卡是新对象, 落地 effect 要重新落到它上面。
+                // 本课只有一个时段时回填前后卡数不变, 所以不靠卡数, 单独记一笔
+                backfills++
             }
         }
     }
@@ -435,7 +448,9 @@ private fun CourseEditor(
     // 而非 course id — group 回填会 clear+重建块(对象换了, 必须再展开再滚),
     // 而用户手动收起后新增时段触发的 size 跳变块对象不变, 不得把收起的卡强行撑开。
     // 带着草稿从新建页转进来时, 落的是带过来的第一张卡, 不是点进来的那一行 (见 landingBlockIndex)。
-    LaunchedEffect(editingCourse?.id, meetingBlocks.size) {
+    // v5: 回填完成的次数也当 key。本课只有一个时段时回填前后卡数不变 (占位卡换成回填出来的那张),
+    // 只看卡数不会重新落地: 打开的课是收起的, 守卫还指着换掉的占位卡, 用户新增时段时它被撑开。
+    LaunchedEffect(editingCourse?.id, meetingBlocks.size, backfills) {
         val targetIdx = landingBlockIndex(meetingBlocks, carried, editingCourse)
         if (targetIdx >= 0) {
             if (autoExpandedBlock !== meetingBlocks[targetIdx]) {
@@ -458,12 +473,13 @@ private fun CourseEditor(
     val nameFocus = remember(editingCourse?.id) { FocusRequester() }
     val canSave = courseName.isNotBlank() && meetingBlocks.isNotEmpty() && sameNameCourse == null
 
-    /** 「在同名课程基础上修改」: 本页已填的时段、组色草稿、暂存的槽位一起带过去, 页面转成那门课的编辑页。 */
+    /** 「在同名课程基础上修改」: 本页填过的时段、组色草稿、暂存的槽位一起带过去, 页面转成那门课的编辑页。 */
     fun adoptExisting(existing: CourseEntity) {
         onAdoptExisting(
             existing,
             CarriedDraft(
-                blocks = meetingBlocks.toList(),
+                // 没动过的空白卡不算填过的时段, 不带过去
+                blocks = meetingBlocks.filterNot(::isUntouchedBlankCard),
                 groupColorHex = draftGroupColorHex,
                 edgeInserts = pendingEdgeInserts.toList(),
                 edgeEdits = pendingEdgeEdits.toList()
@@ -854,7 +870,7 @@ private fun CourseEditor(
                                 teacher = previous?.teacherState.orEmpty(),
                                 // 新卡立刻要填 — 展开, 不等用户再点一次
                                 expanded = true
-                            )
+                            ).apply { blankRows = savedRowsOf(this) }
                         )
                     },
                     modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.regularHeight),
@@ -984,6 +1000,16 @@ private fun landingBlockIndex(
 private fun freshBlockId(blocks: List<MeetingBlockDraft>): Int =
     (blocks.maxOfOrNull { it.id } ?: 0) + 1
 
+/** 这张卡现在保存会写出的行。课表、课名、别名都取固定值: 只用来比较同一张卡前后是不是一样。 */
+private fun savedRowsOf(block: MeetingBlockDraft): List<CourseEntity> =
+    block.days.sorted().map { day -> buildCourseEntity(0L, "", "", block, day) }
+
+/** 用户新建课时没动过的空白卡: 刚建出来是什么样, 现在还是什么样。它不算填过的时段。 */
+private fun isUntouchedBlankCard(block: MeetingBlockDraft): Boolean {
+    val blank = block.blankRows ?: return false
+    return savedRowsOf(block) == blank
+}
+
 /** 当前课表里与 [courseName] 同名的那门课 (取 id 最小的那一行); 没有同名课或课名为空时返回 null。
  *  同名的口径与导入归组一致 ([importNameKey]): 忽略大小写、首尾空格和连续空格的数量,
  *  中间有没有空格算不同名。 */
@@ -994,16 +1020,19 @@ internal fun findSameNameCourse(existing: List<CourseEntity>, courseName: String
 }
 
 /** 同名课程提示 (用户定令 2026-11-29): 两行红字, 下面两个按钮; 「改名」永远在前,
- *  「在同名课程基础上修改」永远在后。放进页面时永远紧跟课名输入框下方。 */
+ *  「在同名课程基础上修改」永远在后。放进页面时永远紧跟课名输入框下方。
+ *  点「改名」时光标回到课名框 (由放进页面的一方做), 键盘也跟着回来。 */
 @Composable
 internal fun SameNameCoursePrompt(onRename: () -> Unit, onModifyExisting: () -> Unit) {
+    val keyboard = LocalSoftwareKeyboardController.current
     Column(
-        // 读屏软件: 提示是打字过程中冒出来的, 礼貌地读一遍
-        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+        // 读屏软件: 提示是打字过程中冒出来的, 礼貌地读这一行。标记挂在这一行自己身上, 不带上后面的按钮
         Text(
             text = stringResource(R.string.course_name_exists),
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             color = MaterialTheme.colorScheme.error,
             style = MaterialTheme.typography.bodyMedium
         )
@@ -1014,7 +1043,10 @@ internal fun SameNameCoursePrompt(onRename: () -> Unit, onModifyExisting: () -> 
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilledTonalButton(
-                onClick = onRename,
+                onClick = {
+                    onRename()
+                    keyboard?.show()
+                },
                 modifier = Modifier.height(SleepyTheme.Buttons.regularHeight),
                 shape = glassButtonShape(SleepyTheme.Buttons.shape)
             ) {

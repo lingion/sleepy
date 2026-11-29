@@ -5,6 +5,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -38,6 +39,7 @@ import com.lingion.sleepy.ui.screen.schedule.ScheduleViewModel
 import com.lingion.sleepy.ui.theme.SleepyThemeProvider
 import com.lingion.sleepy.util.AppPrefs
 import com.lingion.sleepy.util.CourseColorUtil
+import com.lingion.sleepy.util.DateUtils
 import com.lingion.sleepy.widget.notification.ReminderRescheduler
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
@@ -70,7 +72,8 @@ import org.robolectric.annotation.GraphicsMode
  * 6. 编辑课程时新增的时段跟随已落库的组色: 没改组色也要把组色写给「跟随组色却没有颜色值」的行。
  *
  * 新课与已有课程同名时走同名课程模式 (2026-11-29): 新建页不再直接创建同名课,
- * 「在同名课程基础上修改」带过去的时段算这门课新增的时段, 落的是上面第 6 条和第 1 条的规则。
+ * 「在同名课程基础上修改」带过去的时段算这门课新增的时段, 落的是上面第 6 条和第 1 条的规则;
+ * 带过去的是填过的时段卡, 没动过的空白卡不带 (见文末「同名课程」一节)。
  *
  * 全程走真实界面 (AddCourseScreen) + 真实 ScheduleViewModel + 内存库 + 真实仓库。
  */
@@ -200,6 +203,12 @@ class GroupColorSavePipelineTest {
 
     /** 换一批已落库的行再进编辑页, 点开的是其中第一行; 等回填完成 (组色一栏显示 shownGroupColorHex)。 */
     private fun showCourseEditing(rows: List<CourseEntity>, shownGroupColorHex: String) {
+        enterCourseEditing(rows)
+        waitFor { shownGroupColorHex in hexTexts() }
+    }
+
+    /** 换一批已落库的行再进编辑页, 点开的是其中第一行。回填是异步的, 调用方自己等。 */
+    private fun enterCourseEditing(rows: List<CourseEntity>) {
         runBlocking { db.courseDao().replaceAll(table.id, rows) }
         compose.waitUntil(10_000) {
             shadowOf(android.os.Looper.getMainLooper()).idle()
@@ -219,7 +228,6 @@ class GroupColorSavePipelineTest {
                 }
             }
         }
-        waitFor { shownGroupColorHex in hexTexts() }
     }
 
     /** 课表给这一行上的色 (亮色主题, 按行取色的入口)。 */
@@ -514,5 +522,150 @@ class GroupColorSavePipelineTest {
         val created = rows().single()
         assertEquals(CourseColorMode.GROUP, created.colorMode)
         assertFalse(CourseColorUtil.hasCustomColor(created))
+    }
+
+    // ── 同名课程: 带进已有课程的是填过的时段 ──
+
+    private val modifyExistingText get() = app.getString(R.string.course_name_modify_existing)
+    private val sunday get() = DateUtils.localizedDay(7, app)
+
+    /** 新建课程页, 库里先放好一门「Math」。同名提示看的是 ViewModel 装进来的课程, 先等它装好。 */
+    private fun showNewCoursePageNextTo(existing: List<CourseEntity>) {
+        runBlocking { db.courseDao().replaceAll(table.id, existing) }
+        compose.waitUntil(10_000) {
+            shadowOf(android.os.Looper.getMainLooper()).idle()
+            model.state.value.effectiveCurrentTable?.id == table.id &&
+                model.state.value.courses.map { it.id }.toSet() == existing.map { it.id }.toSet()
+        }
+        show(editingCourse = null)
+    }
+
+    /** 输入与已有课程同名的课名, 等同名提示出来。 */
+    private fun typeTheSameName() {
+        typeName("Math")
+        compose.waitUntil(10_000) {
+            shadowOf(android.os.Looper.getMainLooper()).idle()
+            compose.waitForIdle()
+            compose.onAllNodesWithText(modifyExistingText).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    /** 点「在同名课程基础上修改」, 等页面转成那门课的编辑页、时段回填完成。 */
+    private fun modifyTheExistingCourse() {
+        scrollTo(hasText(modifyExistingText)).performClick()
+        compose.onNodeWithText(app.getString(R.string.edit_course)).assertExists()
+        // 回填完成后组色一栏才显示已落库的组色; 落地滚动可能把组色一栏滚出屏幕, 所以每次先滚回去看
+        compose.waitUntil(10_000) {
+            shadowOf(android.os.Looper.getMainLooper()).idle()
+            compose.onNode(hasScrollToNodeAction())
+                .performScrollToNode(hasText(app.getString(R.string.change_group_color)))
+            GROUP_COLOR in hexTexts()
+        }
+    }
+
+    private fun switchToTheExistingCourse() {
+        typeTheSameName()
+        modifyTheExistingCourse()
+    }
+
+    /** 「与已有课程时间冲突」弹窗是否在屏幕上。 */
+    private fun conflictDialogIsShown(): Boolean =
+        compose.onAllNodesWithText(app.getString(R.string.conflict_detail_title)).fetchSemanticsNodes().isNotEmpty()
+
+    /** 新建页开头那张卡是周一 1-2 节的空白卡。只输了课名就转去修改已有的课、再保存: 它不算填过的时段, 不往已有的课里加。 */
+    @Test fun anUntouchedDefaultCardIsNotAddedToTheExistingCourse() {
+        val existing = originals.filter { it.day != 1 }
+        showNewCoursePageNextTo(existing)
+        switchToTheExistingCourse()
+        save()
+
+        assertEquals(existing.toSet(), rows().toSet())
+    }
+
+    /** 已有的课在周一 1-2 节本来就有一节课: 没动过的空白卡不算另一节课, 保存直接完成, 不被撞车明细挡住, 库里一行不动。 */
+    @Test fun anUntouchedDefaultCardDoesNotClashWithTheSlotTheCourseAlreadyHas() {
+        val existing = originals.map {
+            if (it.day == 1) it.copy(room = "A101", teacher = "Ms. Li", note = "Bring the book",
+                color = OWN_COLOR, colorMode = CourseColorMode.CUSTOM) else it
+        }
+        showNewCoursePageNextTo(existing)
+        switchToTheExistingCourse()
+        scrollTo(hasText(app.getString(R.string.save_course))).performClick()
+        // 保存要么直接完成, 要么被撞车明细挡住: 等到其中一种, 再看是哪一种
+        compose.waitUntil(10_000) {
+            shadowOf(android.os.Looper.getMainLooper()).idle()
+            compose.waitForIdle()
+            saved || conflictDialogIsShown()
+        }
+
+        assertTrue("保存应直接完成", saved)
+        assertFalse("没动过的空白卡不该和本课已有的时段撞车", conflictDialogIsShown())
+        assertEquals(existing.toSet(), rows().toSet())
+    }
+
+    /** 「新增一个上课时段」加上去、一直没填的第二张卡同样不带; 填过的那张 (加了周日) 照常带过去。 */
+    @Test fun aSecondSlotThatWasAddedButNeverFilledIsNotCarriedEither() {
+        val existing = originals.filter { it.day != 1 }
+        showNewCoursePageNextTo(existing)
+        typeTheSameName()
+        scrollTo(hasText(sunday)).performClick()
+        clickAddSlot()
+        modifyTheExistingCourse()
+        save()
+
+        val added = rows().filter { it.id !in existing.map { it.id } }
+        assertEquals(setOf(1, 7), added.map { it.day }.toSet())
+        assertEquals("周一和周日各一行, 没有周二 3-4 节", 2, added.size)
+        assertEquals(existing.toSet(), rows().filter { it.id in existing.map { it.id } }.toSet())
+    }
+
+    // ── 回填之后的落地 ──
+
+    /** 只有一个时段的课 (库里一行, 回填成一张卡): 回填前后卡数不变。 */
+    private val oneSlotCourse = listOf(row(1, day = 3, node = 3, color = GROUP_COLOR, mode = CourseColorMode.GROUP))
+
+    private fun assertExpanded(title: String) = compose.onNodeWithText(title)
+        .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, app.getString(R.string.accordion_expanded)))
+    private fun assertCollapsed(title: String) = compose.onNodeWithText(title)
+        .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, app.getString(R.string.accordion_collapsed)))
+
+    /**
+     * 本课只有一个时段时, 回填前后卡数不变 (占位卡换成回填出来的那张), 只看卡数的话落地那一步不会再跑:
+     * 打开时这张卡是收起的, 落地守卫还指着已经换掉的占位卡; 用户展开它、再收起、点「新增一个上课时段」,
+     * 它又被强行撑开。现在回填完重新落一次地: 打开时这张卡是展开的, 收起之后新增时段也不再被撑开。
+     */
+    @Test fun theOnlySlotOfACourseOpensExpandedAndStaysCollapsedAfterASlotIsAdded() {
+        enterCourseEditing(oneSlotCourse)
+        // 页面落在时段卡上, 基础信息卡在屏幕外: 滚回去, 等组色一栏显示已落库的组色 (回填完成)
+        waitFor {
+            compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(app.getString(R.string.change_group_color)))
+            GROUP_COLOR in hexTexts()
+        }
+
+        scrollTo(hasText(slotTitle(1)))
+        assertExpanded(slotTitle(1))
+        compose.onNodeWithText(slotTitle(1)).performClick()
+        clickAddSlot()
+
+        scrollTo(hasText(slotTitle(1)))
+        assertCollapsed(slotTitle(1))
+        assertExpanded(slotTitle(2))
+    }
+
+    /** 带着一张填过的卡转进只有一个时段的课, 道理相同: 带过来的卡落地后保持展开, 用户收起它再新增时段, 它不会被强行撑开。 */
+    @Test fun aCarriedCardStaysCollapsedAfterASlotIsAddedToACourseWithOneSlot() {
+        showNewCoursePageNextTo(oneSlotCourse)
+        typeTheSameName()
+        scrollTo(hasText(sunday)).performClick()
+        modifyTheExistingCourse()
+
+        scrollTo(hasText(slotTitle(2)))
+        assertExpanded(slotTitle(2))
+        compose.onNodeWithText(slotTitle(2)).performClick()
+        clickAddSlot()
+
+        scrollTo(hasText(slotTitle(2)))
+        assertCollapsed(slotTitle(2))
+        assertExpanded(slotTitle(3))
     }
 }
