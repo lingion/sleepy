@@ -153,7 +153,7 @@ class SameNameCourseTest {
             .setQueryExecutor(loggedRoomExecutor())
             .setQueryCallback(
                 RoomDatabase.QueryCallback { sql, args ->
-                    roomLog.add("${System.nanoTime()} t${Thread.currentThread().id} ${oneLine(sql)} [${args.joinToString(",")}]")
+                    roomLog.add("${System.nanoTime()} t${Thread.currentThread().threadId()} ${oneLine(sql)} [${args.joinToString(",")}]")
                 },
                 Executor { it.run() },
             )
@@ -262,7 +262,7 @@ class SameNameCourseTest {
                     val finished = System.nanoTime()
                     val waited = (started - queued) / 1_000_000
                     val ran = (finished - started) / 1_000_000
-                    roomLog.add("$finished t${Thread.currentThread().id} finished (queued $waited ms, ran $ran ms)")
+                    roomLog.add("$finished t${Thread.currentThread().threadId()} finished (queued $waited ms, ran $ran ms)")
                 }
             }
         }
