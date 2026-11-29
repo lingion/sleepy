@@ -125,6 +125,9 @@ class SameNameCourseTest {
 
         /** 等待期间多久记一次页面的样子。 */
         private const val SAMPLE_PAGE_EVERY_NS = 150_000_000L
+
+        /** 临时 (查清后删): 一次等待拖过这么久才成立, 就带着现场报失败。 */
+        private const val SLOW_WAIT_MS = 3_000L
     }
 
     private fun row(id: Long, day: Int, node: Int, color: String, mode: Int) = CourseEntity(
@@ -139,8 +142,11 @@ class SameNameCourseTest {
     )
 
     @Before fun setup() {
+        testStart = System.nanoTime()
         pageShown = false
         waits = 0
+        quietWaits = false
+        lastWait = null
         pageChanges.clear()
         roomLog.clear()
         app = ApplicationProvider.getApplicationContext()
@@ -233,13 +239,38 @@ class SameNameCourseTest {
                         waitReport(), e)
             }
         }
+        val runtime = Runtime.getRuntime()
+        val pool = runCatching { roomPool() }.getOrNull()
+        lastWaitStart = start
+        val tookMs = (System.nanoTime() - start) / 1_000_000
+        lastWait =
+            "met after $tookMs ms: $checks checks, longest pause $longestPauseMs ms, " +
+                "main clock advanced ${compose.mainClock.currentTime - clockAtStart} ms, gc " + gcSince(gcAtStart) +
+                ", heap used ${(runtime.totalMemory() - runtime.freeMemory()) / MB} of ${runtime.maxMemory() / MB} MB" +
+                (pool?.let { ", pool ${it.poolSize} threads, ${it.activeCount} busy, ${it.queue.size} queued" } ?: "") +
+                ", queries ${roomLog.size - queriesBefore}"
+        // 临时 (查清后删): 成功的等待也打一行, 量 CI 上每次等待的真实耗时、堆和线程池占用, 带上页面此刻的样子
+        if (!quietWaits) {
+            println("WAIT $waits (+${(System.nanoTime() - testStart) / 1_000_000} ms since setup) $lastWait, page " +
+                (if (pageShown) lastPageState ?: "unreadable" else "not shown yet"))
+        }
+        // 临时 (查清后删): 拖过 3 秒才成立的等待, 带着现场直接报失败 (CI 只在测试失败时才打印它的输出)
+        if (tookMs > SLOW_WAIT_MS) {
+            throw AssertionError("Condition met, but only after $tookMs ms (normally well below one second). $lastWait.\n" +
+                "Backfill query (the existing course's slots):\n  " + guarded { backfillQueryState(start) } + "\n" +
+                waitReport())
+        }
     }
 
     private val pageChanges = ArrayDeque<String>()
     private val roomLog = ConcurrentLinkedQueue<String>()
     private var lastPageState: String? = null
+    private var lastWait: String? = null
+    private var lastWaitStart = 0L
     private var waits = 0
     private var pageShown = false
+    private var testStart = System.nanoTime()
+    private var quietWaits = false
 
     private fun oneLine(sql: String) = sql.replace(Regex("\\s+"), " ").take(120)
     private fun nanoOf(entry: String) = entry.substringBefore(' ').toLong()
@@ -892,6 +923,61 @@ class SameNameCourseTest {
         scrollTo(hasText(app.getString(R.string.save_course))).assertIsEnabled()
     }
 
+    // ── 临时 (查清后删): CI 上量这一步切换的真实耗时。320dp 下把 CI 上超时的那一条的步骤原样走 40 轮。
+    //    CI 只在测试失败时才打印测试的输出, 所以只要有一轮拖过 1 秒, 就带着每一轮的数据报失败 ──
+
+    @Config(qualifiers = "zh-rUS-w320dp-h800dp-mdpi")
+    @Test fun tmpRepeatedSwitchAt320dp() {
+        val round = androidx.compose.runtime.mutableIntStateOf(0)
+        waitFor {
+            model.state.value.effectiveCurrentTable?.id == table.id &&
+                model.state.value.courses.map { it.id }.toSet() == existing.map { it.id }.toSet()
+        }
+        compose.setContent {
+            CompositionLocalProvider(LocalDockInputTimeNanos provides { compose.mainClock.currentTime * 1_000_000L }) {
+                SleepyThemeProvider(darkTheme = false, themeKey = "default") {
+                    androidx.compose.runtime.key(round.intValue) {
+                        AddCourseScreen(
+                            onBack = {},
+                            onSaved = {},
+                            editingCourse = null,
+                            initialSlot = null,
+                            viewModel = model,
+                        )
+                    }
+                }
+            }
+        }
+        pageShown = true
+        quietWaits = true
+        val rounds = mutableListOf<String>()
+        var slowRounds = 0
+        repeat(40) { i ->
+            if (i > 0) compose.runOnIdle { round.intValue++ }
+            compose.onNodeWithText(app.getString(R.string.create_course)).assertExists()
+            scrollTo(hasText(app.getString(R.string.irregular_options_section))).performClick()
+            turnOnIrregularNodes()
+            compose.onNodeWithText(app.getString(R.string.irregular_node_new, 0)).performClick()
+            pickTimeWithTheDefault(app.getString(R.string.edge_insert_start_label))
+            pickTimeWithTheDefault(app.getString(R.string.edge_insert_end_label))
+            compose.onNodeWithText(app.getString(R.string.edge_insert_ok)).performClick()
+            compose.onNodeWithText(app.getString(R.string.irregular_node_new_title, 0)).assertDoesNotExist()
+            scrollTo(hasSetTextAction() and hasText(app.getString(R.string.course_name_required)))
+                .performTextReplacement("Math")
+            waitForPrompt()
+            lastWait = null
+            val began = System.nanoTime()
+            try {
+                switchToTheExistingCourse()
+            } catch (e: AssertionError) {
+                throw AssertionError(e.message + "\nRounds before this one:\n  " + rounds.joinToString("\n  "), e)
+            }
+            val tookMs = (System.nanoTime() - began) / 1_000_000
+            if (tookMs > 1_000) slowRounds++
+            rounds += "round $i: switch $tookMs ms; its wait $lastWait; backfill query ${backfillQueryState(lastWaitStart)}"
+        }
+        assertTrue("$slowRounds of ${rounds.size} switches took longer than 1 s.\n  " + rounds.joinToString("\n  "), slowRounds == 0)
+    }
 }
 
 /** 一次慢等待里主线程的时间花在哪: 每 50 毫秒看一眼它的调用栈, 按最里面的几帧归并计数。 */
