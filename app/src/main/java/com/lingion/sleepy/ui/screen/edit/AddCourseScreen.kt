@@ -194,6 +194,10 @@ internal class MeetingBlockDraft(
      *  新建首卡/「新增时段」新卡=true (用户进来就是要填这张)。跳转 effect 命中后置 true。 */
     var expanded by mutableStateOf(expanded)
 
+    /** 新建出来的卡刚建好时保存会写出的行。null 表示这张卡一建出来就算用户填的内容 (回填出来的卡、
+     *  从空格子点进来的卡)。「在同名课程基础上修改」靠它认出没动过的空白卡, 这样的卡不带进已有的课。 */
+    var blankRows: List<CourseEntity>? = null
+
     /** §3.3 契约: 本卡生效起止 = 覆盖值 / 槽位默认 / 标准节次时间, 单一出口 */
     fun effectiveRange(timeJson: String): Pair<String, String>? =
         TimeTableUtils.effectiveCourseTime(
@@ -216,7 +220,7 @@ data class InitialCourseSlot(val tableId: Long, val week: Int, val day: Int, val
 /** 新建页还没有转成任何一门已有课程的编辑页时, 编辑器用的 key (真实课程 id 从 1 起, 不会撞) */
 private const val NEW_COURSE_KEY = -1L
 
-/** 「在同名课程基础上修改」从新建页带进编辑页的草稿: 已填的时段卡、组色草稿、
+/** 「在同名课程基础上修改」从新建页带进编辑页的草稿: 填过的时段卡 (没动过的空白卡不带)、组色草稿、
  *  待落库的槽位新建与默认时间修改 (前者按发起的卡片编号记归属, 所以卡片原样带过去, 编号不变)。 */
 internal class CarriedDraft(
     val blocks: List<MeetingBlockDraft>,
@@ -347,6 +351,9 @@ private fun CourseEditor(
                 startNode = initialSlot.node; step = initialSlot.step
                 isIrregularNode = initialSlot.node < 1 || initialSlot.node > maxStd
                 selectedEdgeNode = initialSlot.node
+            } else if (editingCourse == null) {
+                // 从「添加课程」进来的空白卡: 记下它刚建出来的样子
+                blankRows = savedRowsOf(this)
             }
         }).apply { addAll(carriedBlocks) }
     }
@@ -458,12 +465,13 @@ private fun CourseEditor(
     val nameFocus = remember(editingCourse?.id) { FocusRequester() }
     val canSave = courseName.isNotBlank() && meetingBlocks.isNotEmpty() && sameNameCourse == null
 
-    /** 「在同名课程基础上修改」: 本页已填的时段、组色草稿、暂存的槽位一起带过去, 页面转成那门课的编辑页。 */
+    /** 「在同名课程基础上修改」: 本页填过的时段、组色草稿、暂存的槽位一起带过去, 页面转成那门课的编辑页。 */
     fun adoptExisting(existing: CourseEntity) {
         onAdoptExisting(
             existing,
             CarriedDraft(
-                blocks = meetingBlocks.toList(),
+                // 没动过的空白卡不算填过的时段, 不带过去
+                blocks = meetingBlocks.filterNot(::isUntouchedBlankCard),
                 groupColorHex = draftGroupColorHex,
                 edgeInserts = pendingEdgeInserts.toList(),
                 edgeEdits = pendingEdgeEdits.toList()
@@ -854,7 +862,7 @@ private fun CourseEditor(
                                 teacher = previous?.teacherState.orEmpty(),
                                 // 新卡立刻要填 — 展开, 不等用户再点一次
                                 expanded = true
-                            )
+                            ).apply { blankRows = savedRowsOf(this) }
                         )
                     },
                     modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.regularHeight),
@@ -983,6 +991,16 @@ private fun landingBlockIndex(
 /** 新卡的编号: 永远接着当前最后一张往下编。校验提示和新建的槽位都按编号认卡, 编号不能重复。 */
 private fun freshBlockId(blocks: List<MeetingBlockDraft>): Int =
     (blocks.maxOfOrNull { it.id } ?: 0) + 1
+
+/** 这张卡现在保存会写出的行。课表、课名、别名都取固定值: 只用来比较同一张卡前后是不是一样。 */
+private fun savedRowsOf(block: MeetingBlockDraft): List<CourseEntity> =
+    block.days.sorted().map { day -> buildCourseEntity(0L, "", "", block, day) }
+
+/** 用户新建课时没动过的空白卡: 刚建出来是什么样, 现在还是什么样。它不算填过的时段。 */
+private fun isUntouchedBlankCard(block: MeetingBlockDraft): Boolean {
+    val blank = block.blankRows ?: return false
+    return savedRowsOf(block) == blank
+}
 
 /** 当前课表里与 [courseName] 同名的那门课 (取 id 最小的那一行); 没有同名课或课名为空时返回 null。
  *  同名的口径与导入归组一致 ([importNameKey]): 忽略大小写、首尾空格和连续空格的数量,
