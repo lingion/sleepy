@@ -71,6 +71,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
@@ -1019,16 +1020,19 @@ internal fun findSameNameCourse(existing: List<CourseEntity>, courseName: String
 }
 
 /** 同名课程提示 (用户定令 2026-11-29): 两行红字, 下面两个按钮; 「改名」永远在前,
- *  「在同名课程基础上修改」永远在后。放进页面时永远紧跟课名输入框下方。 */
+ *  「在同名课程基础上修改」永远在后。放进页面时永远紧跟课名输入框下方。
+ *  点「改名」时光标回到课名框 (由放进页面的一方做), 键盘也跟着回来。 */
 @Composable
 internal fun SameNameCoursePrompt(onRename: () -> Unit, onModifyExisting: () -> Unit) {
+    val keyboard = LocalSoftwareKeyboardController.current
     Column(
-        // 读屏软件: 提示是打字过程中冒出来的, 礼貌地读一遍
-        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+        // 读屏软件: 提示是打字过程中冒出来的, 礼貌地读这一行。标记挂在这一行自己身上, 不带上后面的按钮
         Text(
             text = stringResource(R.string.course_name_exists),
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             color = MaterialTheme.colorScheme.error,
             style = MaterialTheme.typography.bodyMedium
         )
@@ -1039,7 +1043,10 @@ internal fun SameNameCoursePrompt(onRename: () -> Unit, onModifyExisting: () -> 
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilledTonalButton(
-                onClick = onRename,
+                onClick = {
+                    onRename()
+                    keyboard?.show()
+                },
                 modifier = Modifier.height(SleepyTheme.Buttons.regularHeight),
                 shape = glassButtonShape(SleepyTheme.Buttons.shape)
             ) {
