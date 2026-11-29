@@ -1,7 +1,12 @@
 package com.lingion.sleepy.ui.screen.edit
 
+import androidx.arch.core.executor.ArchTaskExecutor
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
@@ -29,6 +34,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.viewModelScope
 import androidx.room.Room
+import androidx.room.RoomDatabase
 import androidx.test.core.app.ApplicationProvider
 import com.lingion.sleepy.R
 import com.lingion.sleepy.SleepyApp
@@ -60,6 +66,13 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowLog
+import java.io.Closeable
+import java.lang.management.ManagementFactory
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.Executor
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.abs
 
 /**
@@ -69,7 +82,7 @@ import kotlin.math.abs
  * 没动过的空白卡不算填过 (这一条和回填后的落地由 GroupColorSavePipelineTest 锁)。
  *
  * 锁定契约:
- * 1. 提示永远紧跟课名输入框下方 (排在别名输入框之前), 两行字都是红色, 「改名」在前,
+ * 1. 提示永远紧跟课名输入框下方 (排在别名输入框之前), 字是红色, 「改名」在前,
  *    「在同名课程基础上修改」在后;
  * 2. 同名口径与归组一致: 忽略大小写和首尾空格; 只看当前课表;
  * 3. 课名仍然同名时「创建课程」不可点, 改名后提示消失、按钮恢复;
@@ -104,7 +117,14 @@ class SameNameCourseTest {
     companion object {
         private const val GROUP_COLOR = "#FF3399DD"
         private const val OWN_COLOR = "#FFAA0000"
+        private const val MB = 1024 * 1024
         private val HEX = Regex("^#[0-9A-F]{8}$")
+
+        /** 一次等待拖过这么久还不成立, 才开始看主线程停在哪 (正常等待远短于此, 不去打扰)。 */
+        private const val SAMPLE_STACKS_AFTER_NS = 2_000_000_000L
+
+        /** 等待期间多久记一次页面的样子。 */
+        private const val SAMPLE_PAGE_EVERY_NS = 150_000_000L
     }
 
     private fun row(id: Long, day: Int, node: Int, color: String, mode: Int) = CourseEntity(
@@ -119,9 +139,25 @@ class SameNameCourseTest {
     )
 
     @Before fun setup() {
+        pageShown = false
+        waits = 0
+        pageChanges.clear()
+        roomLog.clear()
         app = ApplicationProvider.getApplicationContext()
         SleepyApp::class.java.getDeclaredField("instance").apply { isAccessible = true }.set(null, app)
-        db = Room.inMemoryDatabaseBuilder(app, AppDatabase::class.java).allowMainThreadQueries().build()
+        // 每件活排进线程池、每条查询真正开跑、每件活跑完, 三个时刻各记一笔 (第几纳秒、哪个线程、哪条语句)。
+        // 线程池还是 Room 默认的那一池: 整个测试进程共用, 别的测试留下的活也占着它, 要看的就是它忙不忙。
+        // (协程跑在线程池线程上时线程名会被改成 @COROUTINE#N, 所以记线程编号)
+        db = Room.inMemoryDatabaseBuilder(app, AppDatabase::class.java)
+            .allowMainThreadQueries()
+            .setQueryExecutor(loggedRoomExecutor())
+            .setQueryCallback(
+                RoomDatabase.QueryCallback { sql, args ->
+                    roomLog.add("${System.nanoTime()} t${Thread.currentThread().id} ${oneLine(sql)} [${args.joinToString(",")}]")
+                },
+                Executor { it.run() },
+            )
+            .build()
         repo = ScheduleRepository(db)
         SleepyApp::class.java.getDeclaredField("repository\$delegate").apply { isAccessible = true }.set(app, lazyOf(repo))
         ReminderRescheduler.resetForTest()
@@ -147,13 +183,274 @@ class SameNameCourseTest {
         UndoManager.clear()
     }
 
+    /**
+     * 等条件成立, 最多 10 秒 (真实时间)。超时不是只报一句「没等到」: 把这几秒里检查了多少次、
+     * 时间花在哪、页面停在哪、数据库收到了哪些查询、数据库线程在干什么一起写进报错。
+     * CI 只留日志的最后几百行, 也不上传测试报告, 所以这些信息跟着失败信息走。
+     */
     private fun waitFor(predicate: () -> Boolean) {
-        compose.waitUntil(10_000) {
-            shadowOf(android.os.Looper.getMainLooper()).idle()
-            compose.waitForIdle()
-            predicate()
+        val start = System.nanoTime()
+        var checks = 0
+        var longestPauseMs = 0L
+        var lastCheck = start
+        var lastSample = start
+        val gcAtStart = gcSnapshot()
+        val clockAtStart = compose.mainClock.currentTime
+        val queriesBefore = roomLog.size
+        val logsBefore = runCatching { ShadowLog.getLogs().size }.getOrDefault(-1)
+        waits++
+        lastPageState = null
+        MainThreadSampler(start + SAMPLE_STACKS_AFTER_NS).use { sampler ->
+            try {
+                compose.waitUntil(10_000) {
+                    val now = System.nanoTime()
+                    if (checks > 0) longestPauseMs = maxOf(longestPauseMs, (now - lastCheck) / 1_000_000)
+                    lastCheck = now
+                    checks++
+                    shadowOf(android.os.Looper.getMainLooper()).idle()
+                    val met = predicate()
+                    // 页面挂上去之前不查语义树: 没有页面根时查一次先空等两秒
+                    if (pageShown && (met || now - lastSample >= SAMPLE_PAGE_EVERY_NS)) {
+                        lastSample = now
+                        notePageState("$waits, +${(now - start) / 1_000_000} ms${if (met) ", condition met" else ""}")
+                    }
+                    met
+                }
+            } catch (e: ComposeTimeoutException) {
+                throw AssertionError(
+                    "Condition still not satisfied after 10 s: $checks checks over " +
+                        "${(System.nanoTime() - start) / 1_000_000} ms, longest pause between two checks " +
+                        "$longestPauseMs ms, main clock advanced ${compose.mainClock.currentTime - clockAtStart} ms. " +
+                        "Garbage collection during the wait: " + gcSince(gcAtStart) + ".\n" +
+                        "Main thread during the wait:\n  " + sampler.report() + "\n" +
+                        "Page changes over the recent waits (the first two and the last twelve):\n  " +
+                        recentPageChanges().joinToString("\n  ").ifEmpty { "none recorded" } + "\n" +
+                        "Queries (queued to the database's thread pool, started, finished; from two seconds before " +
+                        "the wait until now):\n  " + guarded { queryTimeline(start) } + "\n" +
+                        "Backfill query (the existing course's slots):\n  " + guarded { backfillQueryState(start) } + "\n" +
+                        "Warnings and errors logged during the wait:\n  " +
+                        guarded { warningsSince(logsBefore) } + "\n" +
+                        waitReport(), e)
+            }
         }
     }
+
+    private val pageChanges = ArrayDeque<String>()
+    private val roomLog = ConcurrentLinkedQueue<String>()
+    private var lastPageState: String? = null
+    private var waits = 0
+    private var pageShown = false
+
+    private fun oneLine(sql: String) = sql.replace(Regex("\\s+"), " ").take(120)
+    private fun nanoOf(entry: String) = entry.substringBefore(' ').toLong()
+    private fun threadOf(entry: String) = entry.split(' ')[1]
+
+    /**
+     * Room 默认那池线程原样用, 只是在每件活排进池时和跑完时各记一笔。跑完那一笔带着它在池里等了多久、跑了多久。
+     * (保存事务里的查询在事务自己的线程上直接执行, 不经过这里, 只有开跑的那一笔)
+     */
+    private fun loggedRoomExecutor(): Executor {
+        val shared = ArchTaskExecutor.getIOThreadExecutor()
+        return Executor { work ->
+            val queued = System.nanoTime()
+            roomLog.add("$queued queued")
+            shared.execute {
+                val started = System.nanoTime()
+                try {
+                    work.run()
+                } finally {
+                    val finished = System.nanoTime()
+                    val waited = (started - queued) / 1_000_000
+                    val ran = (finished - started) / 1_000_000
+                    roomLog.add("$finished t${Thread.currentThread().id} finished (queued $waited ms, ran $ran ms)")
+                }
+            }
+        }
+    }
+
+    /** 等待开始前两秒到此刻的查询记录, 最后 [limit] 笔: 相对等待开始的毫秒数 (负数是等待开始前的)。 */
+    private fun queryTimeline(start: Long, limit: Int = 24): String {
+        val entries = roomLog.toList().dropWhile { nanoOf(it) < start - 2_000_000_000L }
+        if (entries.isEmpty()) return "none (not even in the two seconds before the wait)"
+        val head = "${entries.size} since two seconds before the wait" + (if (entries.size > limit) ", last $limit:" else ":")
+        return head + "\n  " + entries.takeLast(limit).joinToString("\n  ") {
+            val ms = (nanoOf(it) - start) / 1_000_000
+            (if (ms < 0) "$ms ms " else "+$ms ms ") + it.substringAfter(' ')
+        }
+    }
+
+    /** 回填同名课靠的那条查询 (按课程组查课程) 的下落: 等待开始前还是开始后开跑的, 跑完没有。 */
+    private fun backfillQueryState(start: Long): String {
+        val entries = roomLog.toList()
+        val index = entries.indexOfLast { it.contains("FROM courses") && it.contains("groupId") }
+        if (index < 0) return "never started in this test (neither before nor during the wait)"
+        val query = entries[index]
+        val ms = (nanoOf(query) - start) / 1_000_000
+        val whenText = if (ms < 0) "${-ms} ms before the wait began" else "+$ms ms into the wait"
+        val end = entries.drop(index + 1).firstOrNull { threadOf(it) == threadOf(query) }
+        val after = (if (end == null) System.nanoTime() else nanoOf(end)) - nanoOf(query)
+        return when {
+            end == null -> "started $whenText, still running after ${after / 1_000_000} ms"
+            end.contains(" finished (") -> "started $whenText, finished after ${after / 1_000_000} ms"
+            else -> "started $whenText, the thread moved on to another query after ${after / 1_000_000} ms " +
+                "(inside a save transaction the end of a query leaves no mark)"
+        }
+    }
+
+    /** 等待开始以来系统日志里的警告和错误, 最后 12 条。别的测试可能关掉了 Robolectric 的日志记录, 那就照实说。 */
+    private fun warningsSince(from: Int): String {
+        if (from < 0) return "not counted (log capture is off in this process)"
+        return ShadowLog.getLogs().drop(from).filter { it.type >= android.util.Log.WARN }
+            .takeLast(12)
+            .joinToString("\n  ") { item ->
+                val error = item.throwable?.let { " (${it.javaClass.name}: ${it.message?.take(160)})" } ?: ""
+                "[${item.tag}] ${item.msg?.take(220)}$error"
+            }
+            .ifEmpty { "none" }
+    }
+
+    /** 一节读不出来不影响其余的。 */
+    private fun guarded(body: () -> String): String =
+        try { body() } catch (e: Throwable) { "not available (${e.javaClass.simpleName}: ${e.message?.take(160)})" }
+
+    /** 每次等待里页面每变一次样子就记一笔, 只留最近 40 笔, 超时时随失败信息报出来。 */
+    private fun notePageState(tag: String) {
+        val state = try {
+            pageState()
+        } catch (e: IllegalStateException) {
+            if (e.message?.contains("compose hierarchies") == true) "no page yet" else "unreadable (${e.javaClass.simpleName})"
+        } catch (e: Throwable) {
+            "unreadable (${e.javaClass.simpleName})"
+        }
+        if (state == lastPageState) return
+        lastPageState = state
+        pageChanges.addLast("wait $tag: $state")
+        if (pageChanges.size > 40) pageChanges.removeFirst()
+    }
+
+    /** 最近记下的页面变化: 最早的两笔和最近的十二笔。CI 日志只留最后几百行, 报错不能太长。 */
+    private fun recentPageChanges(): List<String> {
+        val all = pageChanges.toList()
+        return (all.take(2) + all.takeLast(12)).distinct()
+    }
+
+    /** 此刻是哪一页, 每张时段卡的标题和它在页面里的纵向位置 (px), 以及列表的滚动位置和可滚动高度 (px)。整棵语义树只取一次。 */
+    private fun pageState(): String {
+        val prefix = slotTitle(0).substringBefore('0')
+        val nodes = semanticsTree()
+        fun texts(node: SemanticsNode) = node.config.getOrNull(SemanticsProperties.Text)?.map { it.text }.orEmpty()
+        val titles = nodes.mapNotNull { node ->
+            val title = texts(node).firstOrNull { it.startsWith(prefix) } ?: return@mapNotNull null
+            val top = node.positionInRoot.y.toInt()
+            "$title[y $top, height ${node.size.height}]"
+        }.distinct()
+        val list = nodes.firstOrNull { it.config.contains(SemanticsActions.ScrollToIndex) }
+        val range = list?.config?.getOrNull(SemanticsProperties.VerticalScrollAxisRange)
+        val scroll = range?.let { "${it.value.invoke().toInt()}/${it.maxValue.invoke().toInt()}" } ?: "no list"
+        val page = when {
+            nodes.any { app.getString(R.string.edit_course) in texts(it) } -> "edit page"
+            nodes.any { app.getString(R.string.create_course) in texts(it) } -> "new page"
+            else -> "no page title"
+        }
+        return "$page: titles {" + titles.joinToString(", ").ifEmpty { "no card" } + "}, scroll $scroll"
+    }
+
+    private fun semanticsTree(): List<SemanticsNode> {
+        fun collect(node: SemanticsNode, out: MutableList<SemanticsNode>) {
+            out += node
+            node.children.forEach { collect(it, out) }
+        }
+        val out = mutableListOf<SemanticsNode>()
+        compose.onAllNodes(SemanticsMatcher("any") { true }).fetchSemanticsNodes().forEach { collect(it, out) }
+        return out
+    }
+
+    private fun gcSnapshot(): Map<String, Pair<Long, Long>> =
+        ManagementFactory.getGarbageCollectorMXBeans().associate { it.name to (it.collectionCount to it.collectionTime) }
+
+    /** 这段时间里各路垃圾回收各收了几次、一共停了多久; 一次没收就直说。 */
+    private fun gcSince(before: Map<String, Pair<Long, Long>>): String =
+        ManagementFactory.getGarbageCollectorMXBeans().mapNotNull { bean ->
+            val old = before[bean.name] ?: (0L to 0L)
+            val count = bean.collectionCount - old.first
+            if (count <= 0L) null
+            else "${bean.name}: $count collection${if (count == 1L) "" else "s"}, ${bean.collectionTime - old.second} ms"
+        }.joinToString("; ").ifEmpty { "no collections" }
+
+    /**
+     * 等待超时时页面停在哪、数据库线程在干什么。CI 日志只留最后几百行, 也不上传测试报告,
+     * 所以这些信息跟着失败信息一起出来。每一节单独保护, 一节读不出来不影响其余的。
+     * 线程池的情况先看, 最后才向数据库发探测查询 (它自己也要排进这个池)。
+     */
+    private fun waitReport(): String {
+        val memory = Runtime.getRuntime()
+        return listOf(
+            "Page now: " + guarded { pageState() },
+            "Compose: " + guarded { if (compose.hasPendingWork()) "still has pending work" else "no pending work" },
+            "ViewModel: " + guarded {
+                "selected table ${model.state.value.selectedTableId}, current table ${model.state.value.effectiveCurrentTable?.id}, " +
+                    "${model.state.value.courses.size} courses"
+            },
+            "Heap: " + guarded { "max ${memory.maxMemory() / MB} MB, used ${(memory.totalMemory() - memory.freeMemory()) / MB} MB" },
+            "Room thread pool (shared by the whole test process; this database's queries are queued there):\n  " + guarded {
+                val pool = roomPool()
+                "${pool.poolSize} threads, ${pool.activeCount} busy, ${pool.queue.size} queued, largest so far ${pool.largestPoolSize}"
+            },
+            "Room threads:\n  " + guarded { roomThreads() },
+            "Database: " + guarded { databaseProbe() },
+        ).joinToString("\n")
+    }
+
+    /**
+     * 问一次数据库多久能回话。线程池被占满时这条查询自己也回不来, 带超时也一样
+     * (取消要等排到它才生效), 所以放到另一条线程上等, 最多等两秒。
+     */
+    private fun databaseProbe(): String {
+        val probe = java.util.concurrent.FutureTask { runBlocking { repo.getGroupCourses(table.id, "math").size } }
+        Thread(probe, "report-database-probe").apply { isDaemon = true }.start()
+        val started = System.nanoTime()
+        return try {
+            val rows = probe.get(2, java.util.concurrent.TimeUnit.SECONDS)
+            "group query returned $rows rows in ${(System.nanoTime() - started) / 1_000_000} ms"
+        } catch (e: java.util.concurrent.TimeoutException) {
+            "no answer within 2 s"
+        }
+    }
+
+    /** Room 默认把查询交给整个测试进程共用的一池线程 (名字从 arch_disk_io_0 起), 别的测试留下的活会占着它。 */
+    private fun roomPool(): java.util.concurrent.ThreadPoolExecutor {
+        val shared = ArchTaskExecutor.getInstance()
+        val owners = listOf(shared) + shared.javaClass.declaredFields
+            .filter { androidx.arch.core.executor.TaskExecutor::class.java.isAssignableFrom(it.type) }
+            .map { it.apply { isAccessible = true }.get(shared) }
+        for (owner in owners) {
+            val field = owner.javaClass.declaredFields
+                .firstOrNull { java.util.concurrent.ExecutorService::class.java.isAssignableFrom(it.type) } ?: continue
+            return field.apply { isAccessible = true }.get(owner) as java.util.concurrent.ThreadPoolExecutor
+        }
+        error("no thread pool inside ${shared.javaClass.name}")
+    }
+
+    private fun roomThreads(): String {
+        val me = Thread.currentThread()
+        return Thread.getAllStackTraces().filter { (thread, frames) ->
+            thread !== me && (thread.name.startsWith("arch_") || frames.any {
+                it.className.startsWith("androidx.room") || it.className.contains("sqlite", ignoreCase = true) ||
+                    it.className.startsWith("com.lingion.sleepy")
+            })
+        }.entries.sortedBy { it.key.name }.take(14)
+            .joinToString("\n  ") { (thread, frames) -> "${thread.name} [${thread.state}]: " + brief(frames) }
+            .ifEmpty { "none" }
+    }
+
+    /** 一条线程栈只留应用和数据库这几帧, 虚拟机和线程池自己的帧不报。 */
+    private fun brief(frames: Array<StackTraceElement>): String =
+        frames.filterNot {
+            it.className.startsWith("java.util.concurrent") || it.className == "java.lang.Thread" ||
+                it.className.startsWith("jdk.internal") || it.className.startsWith("java.lang.ref.")
+        }.take(6)
+            .joinToString(" <- ") { "${it.className.substringAfterLast('.')}.${it.methodName}(${it.fileName}:${it.lineNumber})" }
+            .ifEmpty { "waiting for work" }
 
     /** 让可能还在飞行中的写库协程跑完, 之后的「什么都没发生」断言才作数。 */
     private fun settle() {
@@ -212,6 +509,7 @@ class SameNameCourseTest {
                 }
             }
         }
+        pageShown = true
         if (initialSlot == null) {
             compose.onNodeWithText(app.getString(if (editingCourse != null) R.string.edit_course else R.string.create_course))
                 .assertExists()
@@ -593,4 +891,38 @@ class SameNameCourseTest {
         warningNode().assertDoesNotExist()
         scrollTo(hasText(app.getString(R.string.save_course))).assertIsEnabled()
     }
+
+}
+
+/** 一次慢等待里主线程的时间花在哪: 每 50 毫秒看一眼它的调用栈, 按最里面的几帧归并计数。 */
+private class MainThreadSampler(private val sampleFrom: Long) : Closeable {
+    private val main = Thread.currentThread()
+    private val stacks = ConcurrentHashMap<String, Int>()
+    private val closed = AtomicBoolean(false)
+    private val thread = Thread({
+        while (!closed.get()) {
+            if (System.nanoTime() >= sampleFrom) stacks.merge(where(main.stackTrace), 1, Int::plus)
+            Thread.sleep(50)
+        }
+    }, "wait-sampler").apply { isDaemon = true; start() }
+
+    override fun close() {
+        closed.set(true)
+    }
+
+    /** 出现最多的四种位置, 每种带次数。 */
+    fun report(): String = stacks.entries.sortedByDescending { it.value }.take(4)
+        .joinToString("\n  ") { "x${it.value} ${it.key}" }
+        .ifEmpty { "no sample (the test thread was busy elsewhere)" }
+
+    /** 虚拟机、线程池和测试框架自身的帧不算, 从第一帧应用或界面库的帧起留六帧。 */
+    private fun where(frames: Array<StackTraceElement>) = frames
+        .filterNot {
+            val name = it.className
+            name.startsWith("java.") || name.startsWith("jdk.") || name.startsWith("sun.") ||
+                name.startsWith("kotlin.coroutines") || name.startsWith("kotlinx.coroutines.internal") ||
+                name.startsWith("org.junit")
+        }
+        .take(6)
+        .joinToString(" <- ") { "${it.className.substringAfterLast('.')}.${it.methodName}(${it.fileName}:${it.lineNumber})" }
 }
