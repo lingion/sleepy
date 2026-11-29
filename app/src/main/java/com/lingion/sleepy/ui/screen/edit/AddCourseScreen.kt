@@ -404,7 +404,12 @@ fun AddCourseScreen(
         }
         val groupId = editingCourse?.groupId ?: java.util.UUID.randomUUID().toString()
         val draftTimeJson = effectiveTimeJson
-        val drafts = applyGroupColorDraft(meetingBlocks.flatMap { block ->
+        // 编辑已有课程时, 「跟随组色却没有颜色值」的行 (这次新增的时段) 补上已落库的组色,
+        // 与页面上给这张卡预览的颜色一致
+        val savedFollowColorHex = if (editingCourse != null) {
+            savedGroupColorHex.takeIf { CourseColorUtil.hasCustomColorHex(it) }
+        } else null
+        val drafts = applySavedGroupColorToUncoloredRows(applyGroupColorDraft(meetingBlocks.flatMap { block ->
             block.days.sorted().map { day ->
                 val row = buildCourseEntity(tid ?: 0, groupId, courseName.trim(), block, day, courseAlias.trim(), draftTimeJson)
                 // Existing fixed-date blocks remain fixed after ordinary group editing.
@@ -416,7 +421,7 @@ fun AddCourseScreen(
                     row.copy(fixedDate = DateUtils.dateOfWeek(currentTable.startDate, block.startWeek, day).toString())
                 } else row
             }
-        }, draftGroupColorHex)
+        }, draftGroupColorHex), savedFollowColorHex)
         saving = true
         saveError = null
         scope.launch {
@@ -926,6 +931,26 @@ internal fun applyGroupColorDraft(
     return drafts.map { draft ->
         if (draft.colorMode == com.lingion.sleepy.data.entity.CourseColorMode.GROUP) draft.copy(color = groupColorHex)
         else draft
+    }
+}
+
+/**
+ * 编辑已有课程时, 给「跟随组色却没有颜色值」的待保存行补上已落库的组色。
+ *
+ * 编辑页点「新增一个上课时段」加的卡默认跟随组色, 卡上没有颜色值, 落库是「未设置」。
+ * 本课组色是自定义色时, 课表上每一行只看自己带的颜色值, 这个新时段就显示成另一种颜色。
+ * 保存课程时把组色写给这样的行, 新时段才和这门课的其它节次同一个颜色。
+ * 自己带着颜色值的行、自动散色行、自定义色行原样返回; groupColorHex 为 null 时整份原样返回。
+ */
+internal fun applySavedGroupColorToUncoloredRows(
+    drafts: List<CourseEntity>,
+    groupColorHex: String?,
+): List<CourseEntity> {
+    if (groupColorHex == null) return drafts
+    return drafts.map { draft ->
+        val uncolored = draft.colorMode == com.lingion.sleepy.data.entity.CourseColorMode.GROUP &&
+            !CourseColorUtil.hasCustomColor(draft)
+        if (uncolored) draft.copy(color = groupColorHex) else draft
     }
 }
 
