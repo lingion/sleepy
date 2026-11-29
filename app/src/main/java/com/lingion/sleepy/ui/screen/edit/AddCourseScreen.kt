@@ -260,7 +260,6 @@ fun AddCourseScreen(
     // issue#22: teacher/room/note/color/colorMode 已下沉到 MeetingBlockDraft(每个时段独立编辑)
     var startWeek by remember(editingCourse?.id) { mutableIntStateOf(editingCourse?.startWeek ?: initialSlot?.week ?: 1) }
     var endWeek by remember(editingCourse?.id) { mutableIntStateOf(editingCourse?.endWeek ?: initialSlot?.week ?: 16) }
-    var nextBlockId by remember(editingCourse?.id) { mutableIntStateOf(2) }
     var validationIssues by remember { mutableStateOf<List<ValidationIssue>>(emptyList()) }
     // issue#23 逐卡: 三个弹层目标 — 顶层持状态, 内容按卡片渲染
     var edgePickTarget by remember { mutableStateOf<MeetingBlockDraft?>(null) }
@@ -749,7 +748,9 @@ fun AddCourseScreen(
                         val previous = meetingBlocks.lastOrNull()
                         meetingBlocks.add(
                             MeetingBlockDraft(
-                                id = nextBlockId,
+                                // 接着当前最后一张卡往下编: 校验提示和新建的槽位都按这个编号认卡,
+                                // 与已有的卡同号会挂到别的卡上
+                                id = (meetingBlocks.maxOfOrNull { it.id } ?: 0) + 1,
                                 days = mutableStateListOf(2),
                                 startNode = 3,
                                 step = 2,
@@ -764,7 +765,6 @@ fun AddCourseScreen(
                                 expanded = true
                             )
                         )
-                        nextBlockId += 1
                     },
                     modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.regularHeight),
                     shape = glassButtonShape(SleepyTheme.Buttons.shape),
