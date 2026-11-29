@@ -273,10 +273,18 @@ fun AddCourseScreen(
     var saveError by remember { mutableStateOf<String?>(null) }
     // 改组色弹层状态(issue#22 spec §6.2 恢复): 编辑模式才有组色源, 新建模式无组
     var showGroupColorPicker by remember { mutableStateOf(false) }
-    // 组色源色值: 同组 colorMode=GROUP 中 id 最小行的 color — UI 显示 + 改组色弹层初值。
-    // 编辑回填 LaunchedEffect 里更新;新建模式恒空串(显示"自动(黄金角)",不显示改组色入口)
-    var groupSourceColorHex by remember { mutableStateOf("") }
-    // 改组色两段式: 调色盘选中 → 暂存 → 确认对话框(spec §6.3"组色会影响本组所有跟随组色的节次")→ 落库
+    // 已落库的组色源色值: 同组 colorMode=GROUP 中 id 最小行的 color。
+    // 编辑回填 LaunchedEffect 里更新;新建模式恒空串(显示"自动(黄金角)")
+    var savedGroupColorHex by remember { mutableStateOf("") }
+    // 改组色草稿(用户报障 2026-11-28: 改了组色点保存不生效, 不保存直接退出反而生效)。
+    // 组色和课程名、地点一样是编辑页的草稿: 确认后只进内存, 点保存时随整组草稿一起落库,
+    // 不保存直接退出就丢弃。此前是确认即写库, 保存时各时段卡还带着旧色, 又把旧色写了回去。
+    // 新建课程页同理: 确认后进草稿, 创建课程时写入。
+    var draftGroupColorHex by remember(editingCourse?.id) { mutableStateOf<String?>(null) }
+    // 组色源色值 — UI 显示 + 改组色弹层初值: 有草稿显示草稿, 否则显示已落库的组色。
+    val groupSourceColorHex = draftGroupColorHex ?: savedGroupColorHex
+    // 改组色两段式: 先在调色盘选色并暂存, 再弹确认对话框(spec §6.3"组色会影响本组所有跟随组色的节次"),
+    // 确认后进草稿
     var pendingGroupColorHex by remember { mutableStateOf<String?>(null) }
 
     val meetingBlocks = remember(editingCourse?.id) {
@@ -304,7 +312,7 @@ fun AddCourseScreen(
             val groupCourses = SleepyApp.get().repository.getGroupCourses(tid, eg.groupId)
             if (groupCourses.isNotEmpty()) {
                 // 组色源: 同组 colorMode=GROUP 中 id 最小行的 color (CourseColorUtil 单点)
-                groupSourceColorHex = CourseColorUtil.groupSourceColorHex(groupCourses)
+                savedGroupColorHex = CourseColorUtil.groupSourceColorHex(groupCourses)
                 val slots = groupSlotsForEdit(groupCourses)
                 meetingBlocks.clear()
                 var bid = 1
@@ -396,7 +404,7 @@ fun AddCourseScreen(
         }
         val groupId = editingCourse?.groupId ?: java.util.UUID.randomUUID().toString()
         val draftTimeJson = effectiveTimeJson
-        val drafts = meetingBlocks.flatMap { block ->
+        val drafts = applyGroupColorDraft(meetingBlocks.flatMap { block ->
             block.days.sorted().map { day ->
                 val row = buildCourseEntity(tid ?: 0, groupId, courseName.trim(), block, day, courseAlias.trim(), draftTimeJson)
                 // Existing fixed-date blocks remain fixed after ordinary group editing.
@@ -408,7 +416,7 @@ fun AddCourseScreen(
                     row.copy(fixedDate = DateUtils.dateOfWeek(currentTable.startDate, block.startWeek, day).toString())
                 } else row
             }
-        }
+        }, draftGroupColorHex)
         saving = true
         saveError = null
         scope.launch {
@@ -446,7 +454,8 @@ fun AddCourseScreen(
     }
 
     // ── 改组色弹层(issue#22 spec §6.2/§6.3 恢复): 调色盘 + 全组影响确认 ──
-    // 编辑模式才弹(新建模式无 groupId, showGroupColorPicker 永远不会置 true)
+    // 编辑模式和新建模式都会弹(基础信息卡的「改组色」按钮两种模式下都在),
+    // 确认后都进草稿, 保存或创建课程时写入跟随组色的行。
     if (showGroupColorPicker) {
         ColorPickerDialog(
             initialHex = groupSourceColorHex.ifBlank { "#FF6750A4" },
@@ -462,17 +471,10 @@ fun AddCourseScreen(
             com.lingion.sleepy.ui.component.DialogActionButtons(
                 confirmText = stringResource(R.string.action_confirm),
                 onConfirm = {
-                    val gid = editingCourse?.groupId
-                    val tid = state.selectedTableId
                     pendingGroupColorHex = null
-                    if (gid != null && tid != null) {
-                        scope.launch {
-                            SleepyApp.get().repository.setGroupSourceColor(tid, gid, hex)
-                            // 组色源变了 → 刷新编辑回填的组色源显示
-                            val fresh = SleepyApp.get().repository.getGroupCourses(tid, gid)
-                            if (fresh.isNotEmpty()) groupSourceColorHex = CourseColorUtil.groupSourceColorHex(fresh)
-                        }
-                    }
+                    // 只进草稿, 不写库: 点保存课程时随整组草稿一起落库(见 applyGroupColorDraft),
+                    // 不保存直接退出就丢弃。编辑已有课程和新建课程一样处理。
+                    draftGroupColorHex = hex
                 },
                 dismissText = stringResource(R.string.cancel),
                 onDismiss = { pendingGroupColorHex = null }
@@ -907,6 +909,24 @@ private fun initialMeetingBlock(course: CourseEntity?): MeetingBlockDraft {
         initialStartWeek = course.startWeek,
         initialEndWeek = course.endWeek,
     )
+}
+
+/**
+ * 把改组色草稿写进待保存的草稿行(用户报障 2026-11-28: 改组色后点保存不生效)。
+ *
+ * 只写跟随组色的行(colorMode=GROUP), 口径与原先「改组色」直接落库一致: AUTO 行的色相输入
+ * 就是组色源, 组色变了自动跟随, 不需要写;CUSTOM 行是独立色, 不跟组。
+ * groupColorHex 为 null 表示这次没有改组色, 原样返回, 保存行为与之前逐字节一致。
+ */
+internal fun applyGroupColorDraft(
+    drafts: List<CourseEntity>,
+    groupColorHex: String?,
+): List<CourseEntity> {
+    if (groupColorHex == null) return drafts
+    return drafts.map { draft ->
+        if (draft.colorMode == com.lingion.sleepy.data.entity.CourseColorMode.GROUP) draft.copy(color = groupColorHex)
+        else draft
+    }
 }
 
 /** issue#26: internal 以便 BuildCourseEntityAliasTest 同包直测保存路径 */
@@ -1813,7 +1833,8 @@ private fun SlotEditDialog(
 }
 
 /** 组色 — 课程级色源(基础信息卡): 整组统一色的唯一编辑入口
- *  (弹调色盘+全组确认, 只写组色源; 跟随组色的节次渲染随之更新)。
+ *  (弹调色盘+全组确认; 选定的组色先进编辑页草稿, 点保存或创建课程时写进所有跟随组色的行,
+ *  不保存直接退出不生效)。
  *  2026-09-15 用户令二次修正: 前面放组色一档, 各节次卡保留自己的颜色行。 */
 @Composable
 private fun GroupColorSection(
