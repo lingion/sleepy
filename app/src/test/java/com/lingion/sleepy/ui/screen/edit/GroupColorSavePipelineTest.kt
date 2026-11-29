@@ -5,6 +5,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -202,6 +203,12 @@ class GroupColorSavePipelineTest {
 
     /** 换一批已落库的行再进编辑页, 点开的是其中第一行; 等回填完成 (组色一栏显示 shownGroupColorHex)。 */
     private fun showCourseEditing(rows: List<CourseEntity>, shownGroupColorHex: String) {
+        enterCourseEditing(rows)
+        waitFor { shownGroupColorHex in hexTexts() }
+    }
+
+    /** 换一批已落库的行再进编辑页, 点开的是其中第一行。回填是异步的, 调用方自己等。 */
+    private fun enterCourseEditing(rows: List<CourseEntity>) {
         runBlocking { db.courseDao().replaceAll(table.id, rows) }
         compose.waitUntil(10_000) {
             shadowOf(android.os.Looper.getMainLooper()).idle()
@@ -221,7 +228,6 @@ class GroupColorSavePipelineTest {
                 }
             }
         }
-        waitFor { shownGroupColorHex in hexTexts() }
     }
 
     /** 课表给这一行上的色 (亮色主题, 按行取色的入口)。 */
@@ -611,5 +617,55 @@ class GroupColorSavePipelineTest {
         assertEquals(setOf(1, 7), added.map { it.day }.toSet())
         assertEquals("周一和周日各一行, 没有周二 3-4 节", 2, added.size)
         assertEquals(existing.toSet(), rows().filter { it.id in existing.map { it.id } }.toSet())
+    }
+
+    // ── 回填之后的落地 ──
+
+    /** 只有一个时段的课 (库里一行, 回填成一张卡): 回填前后卡数不变。 */
+    private val oneSlotCourse = listOf(row(1, day = 3, node = 3, color = GROUP_COLOR, mode = CourseColorMode.GROUP))
+
+    private fun assertExpanded(title: String) = compose.onNodeWithText(title)
+        .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, app.getString(R.string.accordion_expanded)))
+    private fun assertCollapsed(title: String) = compose.onNodeWithText(title)
+        .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, app.getString(R.string.accordion_collapsed)))
+
+    /**
+     * 本课只有一个时段时, 回填前后卡数不变 (占位卡换成回填出来的那张), 只看卡数的话落地那一步不会再跑:
+     * 打开时这张卡是收起的, 落地守卫还指着已经换掉的占位卡; 用户展开它、再收起、点「新增一个上课时段」,
+     * 它又被强行撑开。现在回填完重新落一次地: 打开时这张卡是展开的, 收起之后新增时段也不再被撑开。
+     */
+    @Test fun theOnlySlotOfACourseOpensExpandedAndStaysCollapsedAfterASlotIsAdded() {
+        enterCourseEditing(oneSlotCourse)
+        // 页面落在时段卡上, 基础信息卡在屏幕外: 滚回去, 等组色一栏显示已落库的组色 (回填完成)
+        waitFor {
+            compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(app.getString(R.string.change_group_color)))
+            GROUP_COLOR in hexTexts()
+        }
+
+        scrollTo(hasText(slotTitle(1)))
+        assertExpanded(slotTitle(1))
+        compose.onNodeWithText(slotTitle(1)).performClick()
+        clickAddSlot()
+
+        scrollTo(hasText(slotTitle(1)))
+        assertCollapsed(slotTitle(1))
+        assertExpanded(slotTitle(2))
+    }
+
+    /** 带着一张填过的卡转进只有一个时段的课, 道理相同: 带过来的卡落地后保持展开, 用户收起它再新增时段, 它不会被强行撑开。 */
+    @Test fun aCarriedCardStaysCollapsedAfterASlotIsAddedToACourseWithOneSlot() {
+        showNewCoursePageNextTo(oneSlotCourse)
+        typeTheSameName()
+        scrollTo(hasText(sunday)).performClick()
+        modifyTheExistingCourse()
+
+        scrollTo(hasText(slotTitle(2)))
+        assertExpanded(slotTitle(2))
+        compose.onNodeWithText(slotTitle(2)).performClick()
+        clickAddSlot()
+
+        scrollTo(hasText(slotTitle(2)))
+        assertCollapsed(slotTitle(2))
+        assertExpanded(slotTitle(3))
     }
 }

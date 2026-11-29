@@ -365,6 +365,8 @@ private fun CourseEditor(
 
     // 落地守卫 (见下方 effect): 记「已经落到过的那张卡」的对象身份, 同一张卡不重复展开和滚动
     var autoExpandedBlock by remember(editingCourse?.id) { mutableStateOf<MeetingBlockDraft?>(null) }
+    // 回填完成的次数。本课只有一个时段时回填前后卡数不变, 落地 effect 不能只靠卡数知道回填结束了
+    var backfills by remember(editingCourse?.id) { mutableIntStateOf(0) }
 
     // 编辑模式：查同 groupId 全部课程，按时段分组回填多个 block (issue#22 分组规则不变)
     LaunchedEffect(editingCourse?.groupId) {
@@ -426,6 +428,9 @@ private fun CourseEditor(
                     autoExpandedBlock = null
                     meetingBlocks.addAll(carriedBlocks)
                 }
+                // 回填出来的卡是新对象, 落地 effect 要重新落到它上面。
+                // 本课只有一个时段时回填前后卡数不变, 所以不靠卡数, 单独记一笔
+                backfills++
             }
         }
     }
@@ -442,7 +447,9 @@ private fun CourseEditor(
     // 而非 course id — group 回填会 clear+重建块(对象换了, 必须再展开再滚),
     // 而用户手动收起后新增时段触发的 size 跳变块对象不变, 不得把收起的卡强行撑开。
     // 带着草稿从新建页转进来时, 落的是带过来的第一张卡, 不是点进来的那一行 (见 landingBlockIndex)。
-    LaunchedEffect(editingCourse?.id, meetingBlocks.size) {
+    // v5: 回填完成的次数也当 key。本课只有一个时段时回填前后卡数不变 (占位卡换成回填出来的那张),
+    // 只看卡数不会重新落地: 打开的课是收起的, 守卫还指着换掉的占位卡, 用户新增时段时它被撑开。
+    LaunchedEffect(editingCourse?.id, meetingBlocks.size, backfills) {
         val targetIdx = landingBlockIndex(meetingBlocks, carried, editingCourse)
         if (targetIdx >= 0) {
             if (autoExpandedBlock !== meetingBlocks[targetIdx]) {
