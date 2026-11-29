@@ -100,7 +100,19 @@ class LiquidGlassExactContourTest {
     }
 
     @Test fun unsupportedCommandsAndInvalidDensityRetainTheLegacyGenericPath() {
-        val unsupported = LiquidGlassContourOutline(raw(Rect(0f, 0f, 200f, 100f), 0f))
+        // More than 17 segments exceeds the exact-contour uniform budget and must fall back to the legacy profile.
+        val tooManySegments = buildList {
+            add(LiquidGlassSuperellipse.PathOp.Move(100f, 0f))
+            for (i in 1..20) {
+                val angle = (2.0 * Math.PI * i / 20.0) - Math.PI / 2.0
+                add(LiquidGlassSuperellipse.PathOp.Line(
+                    (100.0 + 100.0 * kotlin.math.cos(angle)).toFloat(),
+                    (50.0 + 50.0 * kotlin.math.sin(angle)).toFloat(),
+                ))
+            }
+            add(LiquidGlassSuperellipse.PathOp.Close)
+        }
+        val unsupported = LiquidGlassContourOutline(tooManySegments)
         assertNull(unsupported.exact)
         val supported = LiquidGlassContourOutline(raw(Rect(0f, 0f, 200f, 100f), 24f))
         assertNotNull(supported.exact)
@@ -108,6 +120,17 @@ class LiquidGlassExactContourTest {
         assertNull(supported.exact?.pack(Float.NaN))
         assertEquals(1f, uniforms(unsupported).getValue("uOutlined")[0], 0f)
         assertEquals(4f, uniforms(supported).getValue("uOutlined")[0], 0f)
+    }
+
+    @Test fun topRoundedZeroBottomSheetContourUsesExactFormat2InsteadOfRadialProfile() {
+        val topSection = LiquidGlassContourOutline(raw(Rect(0f, 0f, 344f, 80f), top = 36f, bottom = 0f))
+        val exact = checkNotNull(topSection.exact)
+        val packed = checkNotNull(exact.pack(1f))
+        assertEquals(2f, packed[6], 0f)
+        assertTrue(packed.all { it.isFinite() })
+        val bound = uniforms(topSection)
+        assertEquals(4f, bound.getValue("uOutlined")[0], 0f)
+        assertEquals(2f, bound.getValue("uExact1")[6], 0f)
     }
 
     private fun raw(rect: Rect, top: Float, bottom: Float = top) = LiquidGlassSuperellipse.buildPath(
