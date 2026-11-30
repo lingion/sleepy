@@ -87,6 +87,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
+import com.lingion.sleepy.ui.theme.LocalUiStyle
+import com.lingion.sleepy.ui.theme.UiStyle
 
 /**
  * 外观按模式、主题色彩、底部导航和课程配色排序。
@@ -409,12 +412,12 @@ private fun SystemThemeCard(selected: Boolean, onClick: () -> Unit) {
     // 2026-08-25 用户指令: 全 app 纯色块禁描线 — 选中态只用色块层级+对勾表达
     val bgColor = if (selected) colors.primaryContainer else colors.surfaceContainer
     Surface(
-        modifier = Modifier.fillMaxWidth().clip(SleepyTheme.shapes.large).noRippleClickable(onClick)
+        modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large).noRippleClickable(onClick)
             .dbgTag("settings_theme", text = "system", role = "button"),
         color = bgColor, shape = SleepyTheme.shapes.large
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(56.dp).clip(SleepyTheme.shapes.large).background(colors.primaryContainer), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(56.dp).clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large).background(colors.primaryContainer), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.AutoAwesome, null, tint = colors.onPrimaryContainer, modifier = Modifier.size(28.dp))
             }
             Spacer(Modifier.width(16.dp))
@@ -435,7 +438,7 @@ internal fun PresetThemeCard(preset: ThemePreset, selected: Boolean, onClick: ()
     // 2026-08-25 用户指令: 全 app 纯色块禁描线 — 选中态只用色块层级+对勾表达
     val bgColor = if (selected) colors.primaryContainer else colors.surfaceContainer
     Surface(
-        modifier = Modifier.fillMaxWidth().clip(SleepyTheme.shapes.large).noRippleClickable(onClick)
+        modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large).noRippleClickable(onClick)
             .dbgTag("settings_theme", text = stringResource(preset.nameRes), role = "button"),
         color = bgColor, shape = SleepyTheme.shapes.large
     ) {
@@ -538,7 +541,7 @@ internal fun CustomThemeCard(
     val bgColor = if (selected) colors.primaryContainer else colors.surfaceContainer
     val backing = rememberGlassMaterialScope(SleepyTheme.shapes.large)
     Surface(
-        modifier = Modifier.fillMaxWidth().clip(SleepyTheme.shapes.large).noRippleClickable(onClick)
+        modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large).noRippleClickable(onClick)
             .then(if (backing == null) Modifier else Modifier.glassSurfaceBackground(bgColor, SleepyTheme.shapes.large, materialScope = backing))
             .dbgTag("settings_theme", text = theme.name, role = "button"),
         color = bgColor, shape = SleepyTheme.shapes.large

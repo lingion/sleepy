@@ -123,7 +123,6 @@ fun MineScreen(
                 )
             }
 
-            item { SectionHeader(stringResource(R.string.settings_schedule_management)) }
             item {
                 SettingsSection(
                     title = stringResource(R.string.settings_schedule_management),

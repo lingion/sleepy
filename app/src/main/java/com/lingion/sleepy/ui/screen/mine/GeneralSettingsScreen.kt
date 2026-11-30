@@ -46,6 +46,9 @@ import com.lingion.sleepy.ui.component.settingsSection
 import com.lingion.sleepy.ui.component.SegmentedSwitcher
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.util.AppPrefs
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
+import com.lingion.sleepy.ui.theme.LocalUiStyle
+import com.lingion.sleepy.ui.theme.UiStyle
 
 /** Application language, performance and editing preferences. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -114,7 +117,7 @@ fun GeneralSettingsScreen(onBack: () -> Unit) {
                 var highRefresh by remember { mutableStateOf(AppPrefs.isHighRefresh(context)) }
                 val colors = MaterialTheme.colorScheme
                 Row(
-                    modifier = Modifier.fillMaxWidth().clip(SleepyTheme.shapes.large).background(colors.surfaceContainer)
+                    modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large).background(colors.surfaceContainer)
                         .padding(horizontal = SettingsLayout.cardInset, vertical = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -145,7 +148,7 @@ fun GeneralSettingsScreen(onBack: () -> Unit) {
             }
 
             settingsSection(R.string.settings_editing) {
-                Column(modifier = Modifier.fillMaxWidth().clip(SleepyTheme.shapes.large).background(colors.surfaceContainer).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large).background(colors.surfaceContainer).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                         Text(stringResource(R.string.settings_undo_depth), style = SettingsLayout.headingStyle)
                         Text(stringResource(R.string.settings_undo_experiment), style = SettingsLayout.descriptionStyle, color = colors.onSurfaceVariant)

@@ -107,6 +107,7 @@ import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
 import kotlinx.coroutines.launch
 import com.lingion.sleepy.util.AppClock
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 
 /** 全屏导入入口：新建课表或向指定课表添加课程。 */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -442,7 +443,7 @@ fun AddTableScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(SleepyTheme.shapes.large)
+                    .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                     .background(colors.surfaceContainer)
                     .padding(14.dp)
             ) {
@@ -757,7 +758,7 @@ private fun ImportMethodRow(
             expanded = expanded,
             onToggle = onClick,
             enabled = enabled,
-            modifier = Modifier.clip(SleepyTheme.shapes.medium)
+            modifier = Modifier.clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
                 .then(dbgTag?.let { Modifier.dbgTag(it, text = label, role = "button") } ?: Modifier),
             contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
         ) {
@@ -776,7 +777,7 @@ private fun ImportMethodRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(SleepyTheme.shapes.medium)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
             .clickable(enabled = enabled, onClick = onClick)
             .then(dbgTag?.let { Modifier.dbgTag(it, text = label, role = "button") } ?: Modifier)
             .padding(vertical = 14.dp, horizontal = 4.dp),
@@ -809,7 +810,7 @@ private fun ImportMethodRow(
 private fun ImportMethodIcon(icon: ImageVector) {
     val colors = MaterialTheme.colorScheme
     Box(
-        modifier = Modifier.size(40.dp).clip(SleepyTheme.shapes.medium).background(colors.primaryContainer),
+        modifier = Modifier.size(40.dp).clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium).background(colors.primaryContainer),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = null, tint = colors.onPrimaryContainer, modifier = Modifier.size(20.dp))
@@ -1005,7 +1006,7 @@ private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
                     color = colors.onSurface,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(SleepyTheme.shapes.medium)
+                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
                         .background(colors.surfaceContainer)
                         .padding(12.dp)
                 )
@@ -1014,7 +1015,7 @@ private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(SleepyTheme.shapes.large)
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                             .background(colors.primaryContainer)
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -1035,7 +1036,7 @@ private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
                             color = colors.onPrimaryContainer,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(SleepyTheme.shapes.medium)
+                                .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
                                 .background(colors.surfaceContainer)
                                 .padding(10.dp)
                         )
@@ -1183,7 +1184,7 @@ internal fun ImportPreviewDialog(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(SleepyTheme.shapes.large)
+                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                         .background(colors.surfaceContainer)
                         .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -1204,7 +1205,7 @@ internal fun ImportPreviewDialog(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(SleepyTheme.shapes.large)
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                             .background(colors.secondaryContainer)
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -1237,7 +1238,7 @@ internal fun ImportPreviewDialog(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(SleepyTheme.shapes.large)
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                             .background(colors.surfaceContainer)
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -1269,7 +1270,7 @@ internal fun ImportPreviewDialog(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(SleepyTheme.shapes.large)
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                             .background(colors.errorContainer)
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -1306,7 +1307,7 @@ internal fun ImportPreviewDialog(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(SleepyTheme.shapes.large)
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                             .background(colors.secondaryContainer)
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -1462,7 +1463,7 @@ private fun PreviewMetricCard(
 ) {
     Column(
         modifier = modifier
-            .clip(SleepyTheme.shapes.large)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
             .background(bg)
             .padding(vertical = 12.dp, horizontal = 10.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
