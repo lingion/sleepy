@@ -428,7 +428,8 @@ internal fun JwImportGlassToolbar(
             .padding(horizontal = 8.dp, vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        // 第一行：收起态为 [返回 + 学校名称 + 展开箭头]；展开态在中间弹性弹出 [地址框 + 编辑/适配/UA/刷新]。
+        // 第一行：锚定最右 (x = 1) 侧；收起态为 [返回 + 学校名称 + 右侧折叠/展开按钮]，
+        // 展开时整组向下弹开，并从右侧 (Alignment.End) 向左“吐”出 [地址框 + 编辑/适配/UA/刷新]。
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -466,9 +467,9 @@ internal fun JwImportGlassToolbar(
             AnimatedVisibility(
                 visible = !effectiveCollapsed,
                 modifier = Modifier.weight(1f),
-                enter = expandHorizontally(animationSpec = expandSpecSize, expandFrom = Alignment.Start) +
+                enter = expandHorizontally(animationSpec = expandSpecSize, expandFrom = Alignment.End) +
                     fadeIn(animationSpec = expandSpecFloat),
-                exit = shrinkHorizontally(animationSpec = shrinkSpecSize, shrinkTowards = Alignment.Start) +
+                exit = shrinkHorizontally(animationSpec = shrinkSpecSize, shrinkTowards = Alignment.End) +
                     fadeOut(animationSpec = shrinkSpecFloat),
             ) {
                 JwImportGlassAddressField(
@@ -546,7 +547,7 @@ internal fun JwImportGlassToolbar(
                 )
             }
         }
-        // 第二行：仅在展开态弹性弹出，左侧学校名称，最右侧为折叠按钮（随弹簧阻尼向下回弹落位）。
+        // 第二行：展开态随弹簧向下弹开，左侧学校名称，最右侧 (x = 1) 为折叠收起按钮。
         AnimatedVisibility(
             visible = !effectiveCollapsed,
             enter = expandVertically(animationSpec = expandSpecSize, expandFrom = Alignment.Top) +

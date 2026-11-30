@@ -65,6 +65,7 @@ import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.noRippleClickable
 import kotlin.random.Random
 import com.lingion.sleepy.util.AppClock
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 
 /**
  * 自定义主题创建/微调编辑器 — 外观页弹出(overlay 全屏页,样式仿现有 Screen)。
@@ -341,7 +342,7 @@ private fun ActionEntry(
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(
-        modifier = Modifier.fillMaxWidth().clip(SleepyTheme.shapes.large)
+        modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
             .then(if (expanded == null) Modifier.noRippleClickable(onClick) else Modifier),
         color = colors.surfaceContainer, shape = SleepyTheme.shapes.large
     ) {
@@ -372,7 +373,7 @@ private fun RoleRow(title: String, desc: String, swatchHex: String, onClick: () 
             .getOrDefault(colors.surfaceVariant)
     }
     Row(
-        modifier = Modifier.fillMaxWidth().clip(SleepyTheme.shapes.medium)
+        modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
             .background(colors.surfaceContainer).noRippleClickable(onClick).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -396,7 +397,7 @@ private fun DraftPreview(draft: CustomTheme) {
     val scheme = remember(draft, isDark) { CustomSchemeDeriver.derive(draft, isDark) }
 
     Column(
-        modifier = Modifier.fillMaxWidth().clip(SleepyTheme.shapes.large).background(scheme.surface)
+        modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large).background(scheme.surface)
     ) {
         // 顶栏条
         Row(
@@ -424,7 +425,7 @@ private fun DraftPreview(draft: CustomTheme) {
             }
             // 课程卡样例(secondaryContainer 底 + tertiary 节次 chip)
             Column(
-                modifier = Modifier.fillMaxWidth().clip(SleepyTheme.shapes.medium).background(scheme.secondaryContainer).padding(10.dp)
+                modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium).background(scheme.secondaryContainer).padding(10.dp)
             ) {
                 Text(
                     stringResource(R.string.theme_editor_preview_card_title),

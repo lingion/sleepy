@@ -89,6 +89,7 @@ import com.lingion.sleepy.util.UpdateNotifier
 import com.lingion.sleepy.util.AppPrefs
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -743,7 +744,7 @@ private fun UpdateBanner(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(SleepyTheme.shapes.large)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
             .background(colors.primary.copy(alpha = 0.12f))
             .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)
     ) {

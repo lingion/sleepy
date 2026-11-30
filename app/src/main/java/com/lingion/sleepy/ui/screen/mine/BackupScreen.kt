@@ -63,6 +63,7 @@ import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 
 /** Complete backups preserve database, preferences and per-widget configuration. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -331,7 +332,7 @@ fun BackupScreen(onBack: () -> Unit) {
             }
             item {
                 Column(
-                    modifier = Modifier.fillMaxWidth().clip(SleepyTheme.shapes.large).background(colors.surfaceContainer)
+                    modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large).background(colors.surfaceContainer)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth()
