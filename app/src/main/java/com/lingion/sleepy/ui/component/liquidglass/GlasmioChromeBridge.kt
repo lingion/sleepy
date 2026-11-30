@@ -251,13 +251,26 @@ internal fun GlasmioIsolatedIconButton(
     iconSize: Dp = 20.dp,
     tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
-    GlasmioIconButton(
-        onClick = onClick,
-        size = size,
-        groupSurfaceSeparation = { 0f },
-        modifier = modifier,
-    ) {
-        Icon(icon, contentDescription, Modifier.size(iconSize), tint = tint)
+    val backdrop = rememberLayerBackdrop()
+    val surfaceColor = MaterialTheme.colorScheme.background
+    ProvideSleepyGlasmioTheme {
+        GlasmioBackdropProvider(backdrop = backdrop) {
+            Box(modifier = modifier) {
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .layerBackdrop(backdrop)
+                        .background(surfaceColor),
+                )
+                GlasmioIconButton(
+                    onClick = onClick,
+                    size = size,
+                    groupSurfaceSeparation = { 0f },
+                ) {
+                    Icon(icon, contentDescription, Modifier.size(iconSize), tint = tint)
+                }
+            }
+        }
     }
 }
 
