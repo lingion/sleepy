@@ -38,6 +38,7 @@ import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.OutlinedCard
 import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton as TextButton
 import androidx.compose.material3.CircularProgressIndicator
@@ -469,7 +470,7 @@ private fun RecentSchoolsCard(
 ) {
     val colors = MaterialTheme.colorScheme
     OutlinedCard(
-        shape = if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else androidx.compose.material3.CardDefaults.outlinedCardShape,
+        shape = if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else CardDefaults.outlinedShape,
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp)
@@ -513,7 +514,7 @@ private fun PossibleSchoolsCard(
     LaunchedEffect(expanded, city) {
         if (!expanded) schoolsState.scrollToItem(0)
     }
-    OutlinedCard(shape = if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else androidx.compose.material3.CardDefaults.outlinedCardShape, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+    OutlinedCard(shape = if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else CardDefaults.outlinedShape, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
