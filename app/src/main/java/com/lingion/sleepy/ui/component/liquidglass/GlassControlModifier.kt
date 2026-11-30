@@ -138,7 +138,7 @@ fun Modifier.glassControl(
             }
         }
     val rim = when (role) {
-        GlassMaterialRole.Regular -> LiquidGlassRim.regular(dark)
+        GlassMaterialRole.Regular -> null
         GlassMaterialRole.Menu -> LiquidGlassRim.menu(dark)
         GlassMaterialRole.Alert -> LiquidGlassRim.alert(dark).let {
             if (dark) it else it.copy(side = 0.0, corner = 0.0, flat = 0.06,
@@ -239,8 +239,8 @@ fun Modifier.glassControl(
                     rim = rim,
                     glow = LiquidGlassGlow(
                         center = interaction.origin / density,
-                        reach = (28f + 3f * motion.lift.value.coerceIn(0f, 1f)).toDouble(),
-                        strength = (0.06f * motion.lift.value.coerceIn(0f, 1f)).toDouble(),
+                        reach = (30f + 6f * motion.lift.value.coerceIn(0f, 1f)).toDouble(),
+                        strength = (0.16f * motion.lift.value.coerceIn(0f, 1f)).toDouble(),
                         wash = (0.7f * motion.lift.value.coerceIn(0f, 1f)).toDouble(),
                     ),
                 )

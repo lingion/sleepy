@@ -425,31 +425,38 @@ data class LiquidGlassStyle(
                 )
             }
 
-        /**
-         * Calibrated regular control material aligned with the newer sheet/alert optical pipeline:
-         * 5 dp blur, moderated saturation, translucent neutral backing, lateral refraction, and
-         * analytic rim stroke via [LiquidGlassRim.regular].
-         */
         fun calibratedRegular(colorScheme: ColorScheme, dark: Boolean): LiquidGlassStyle =
             if (dark) {
                 LiquidGlassStyle(
-                    tint = Color(0x45242426),
-                    contrast = -0.12,
-                    blur = 5.0,
-                    saturation = 1.35,
-                    brightness = 0.92,
-                    rim = 0.0,
-                    lateralRefractionGain = 0.25,
+                    tint = colorScheme.surfaceContainerHighest.copy(alpha = 0.36f),
+                    contrast = -0.25,
+                    blur = 2.5,
+                    saturation = 1.95,
+                    brightness = 1.04,
+                    rim = 0.34,
+                    rimWidth = 1.4,
+                    rimTail = 0.22,
+                    rimFocus = 1.0,
+                    rimAdded = 0.45,
+                    hairline = 0.0,
+                    hairlineSide = 0.75,
+                    refractionLimit = 1.25,
                 )
             } else {
                 LiquidGlassStyle(
-                    tint = Color(0x38FFFFFF),
-                    contrast = 0.12,
-                    blur = 5.0,
-                    saturation = 1.25,
-                    brightness = 1.0,
-                    rim = 0.0,
-                    lateralRefractionGain = 0.25,
+                    tint = Color(0x4DFDFDFD),
+                    contrast = 0.25,
+                    blur = 2.5,
+                    saturation = 1.65,
+                    brightness = 1.02,
+                    rim = 0.34,
+                    rimWidth = 1.4,
+                    rimTail = 0.22,
+                    rimFocus = 1.0,
+                    rimAdded = 0.45,
+                    hairline = 0.25,
+                    hairlineSide = 0.75,
+                    refractionLimit = 1.25,
                 )
             }
 
@@ -680,22 +687,6 @@ data class LiquidGlassRim(
         /** Empirical system-sheet edge fit through optical shine, without a painted hairline. */
         fun sheet(): LiquidGlassRim =
             LiquidGlassRim(side = 0.0, corner = 0.0, flat = 0.0, shine = 0.24, minimumShine = 0.10)
-
-        /** Calibrated analytic edge stroke and directional shine for regular glass controls. */
-        fun regular(dark: Boolean): LiquidGlassRim =
-            if (dark) {
-                LiquidGlassRim(
-                    side = 0.0, corner = 0.0, flat = 0.0,
-                    shine = 0.22, minimumShine = 0.08,
-                    screenMinimumShine = true, analyticStroke = true,
-                )
-            } else {
-                LiquidGlassRim(
-                    side = 0.0, corner = 0.0, flat = 0.06,
-                    shine = 0.18, minimumShine = 0.08,
-                    screenMinimumShine = true, analyticStroke = true,
-                )
-            }
 
         fun alert(dark: Boolean): LiquidGlassRim =
             if (dark) {

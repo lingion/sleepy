@@ -798,7 +798,7 @@ internal fun TopBar(
                             .size(groupedLabelWidth, 32.dp)
                             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = openWeek)
                         else Modifier
-                            .glassControl(shape = weekShape, selected = isOnActual)
+                            .glassControl(shape = weekShape)
                             .clip(weekShape)
                             .background(
                                 controlFill(
@@ -817,11 +817,7 @@ internal fun TopBar(
                             Text(
                                 text = if (mode == WeekControlDensity.Full) weekLabel else numberLabel,
                                 style = labelStyle, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                color = when {
-                                    isOnActual && !grouped && weekGlass -> colors.onPrimary
-                                    isOnActual && !grouped -> colors.onPrimaryContainer
-                                    else -> colors.primary
-                                },
+                                color = if (isOnActual && !grouped && !weekGlass) colors.onPrimaryContainer else colors.primary,
                             )
                         }
                     }
