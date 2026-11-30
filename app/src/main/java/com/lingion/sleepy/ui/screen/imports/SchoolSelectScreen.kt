@@ -35,6 +35,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedCard
@@ -92,7 +93,10 @@ import com.lingion.sleepy.data.jw.SchoolLocationState
 import com.lingion.sleepy.data.jw.RecentJwSchools
 import com.lingion.sleepy.util.AppPrefs
 import com.lingion.sleepy.console.ui.dbgTag
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
+import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.SleepyTheme
+import com.lingion.sleepy.ui.theme.UiStyle
 import com.lingion.sleepy.ui.theme.noRippleClickable
 import kotlinx.coroutines.launch
 
@@ -465,6 +469,7 @@ private fun RecentSchoolsCard(
 ) {
     val colors = MaterialTheme.colorScheme
     OutlinedCard(
+        shape = if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else androidx.compose.material3.CardDefaults.outlinedCardShape,
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp)
@@ -508,7 +513,7 @@ private fun PossibleSchoolsCard(
     LaunchedEffect(expanded, city) {
         if (!expanded) schoolsState.scrollToItem(0)
     }
-    OutlinedCard(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+    OutlinedCard(shape = if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else androidx.compose.material3.CardDefaults.outlinedCardShape, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
@@ -728,19 +733,28 @@ private fun SchoolRow(school: JwSchoolInfo, onClick: () -> Unit) {
             .padding(vertical = 14.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .clip(SleepyTheme.shapes.small)
-                .background(colors.primaryContainer),
-            contentAlignment = Alignment.Center
-        ) {
+        if (LocalUiStyle.current == UiStyle.LiquidGlass) {
             Icon(
-                imageVector = Icons.Outlined.School,
+                imageVector = Icons.Rounded.School,
                 contentDescription = null,
-                tint = colors.onPrimaryContainer,
-                modifier = Modifier.size(20.dp)
+                tint = colors.primary,
+                modifier = Modifier.size(24.dp),
             )
+        } else {
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(SleepyTheme.shapes.small)
+                    .background(colors.primaryContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.School,
+                    contentDescription = null,
+                    tint = colors.onPrimaryContainer,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
         }
         Spacer(modifier = Modifier.size(12.dp))
         Column(modifier = Modifier.weight(1f)) {
