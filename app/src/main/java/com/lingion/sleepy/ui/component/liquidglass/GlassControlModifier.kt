@@ -128,7 +128,7 @@ fun Modifier.glassControl(
     val colors = MaterialTheme.colorScheme
     val material = if ((enabled || selected) && (tint != null || selected)) LiquidGlassStyle.tinted(colors, tint ?: colors.primary, dark)
         else when (role) {
-            GlassMaterialRole.Regular -> LiquidGlassStyle.regular(colors, dark)
+            GlassMaterialRole.Regular -> LiquidGlassStyle.calibratedRegular(colors, dark)
             GlassMaterialRole.Menu -> LiquidGlassStyle.menu(colors, dark)
             GlassMaterialRole.Alert -> LiquidGlassStyle.alert(colors, dark).let {
                 if (dark) it else it.copy(blur = 8.0, edgeFrostWidth = 1.1, edgeFrostBlur = 26.0)
@@ -138,7 +138,7 @@ fun Modifier.glassControl(
             }
         }
     val rim = when (role) {
-        GlassMaterialRole.Regular -> null
+        GlassMaterialRole.Regular -> LiquidGlassRim.regular(dark)
         GlassMaterialRole.Menu -> LiquidGlassRim.menu(dark)
         GlassMaterialRole.Alert -> LiquidGlassRim.alert(dark).let {
             if (dark) it else it.copy(side = 0.0, corner = 0.0, flat = 0.06,

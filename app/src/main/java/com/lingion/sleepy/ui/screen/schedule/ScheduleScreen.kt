@@ -792,13 +792,20 @@ internal fun TopBar(
                         Spacer(Modifier.width(gap))
                     }
                     Box(Modifier.widthIn(max = if (grouped) groupedLabelWidth else labelMaxWidth)) {
+                        val weekGlass = liquidGlassControlsEnabled()
+                        val weekShape = if (weekGlass) CircleShape else SleepyTheme.shapes.medium
                         val labelModifier = if (grouped) Modifier
                             .size(groupedLabelWidth, 32.dp)
                             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = openWeek)
                         else Modifier
-                            .glassControl(shape = SleepyTheme.shapes.medium)
-                            .clip(SleepyTheme.shapes.medium)
-                            .background(if (isOnActual) colors.primaryContainer else colors.primaryContainer.copy(alpha = SleepyTheme.Alpha.inactive))
+                            .glassControl(shape = weekShape, selected = isOnActual)
+                            .clip(weekShape)
+                            .background(
+                                controlFill(
+                                    if (isOnActual) colors.primaryContainer
+                                    else colors.primaryContainer.copy(alpha = SleepyTheme.Alpha.inactive),
+                                ),
+                            )
                             .noRippleGlassClickable(onClick = openWeek)
                         Box(
                             labelModifier
@@ -810,7 +817,11 @@ internal fun TopBar(
                             Text(
                                 text = if (mode == WeekControlDensity.Full) weekLabel else numberLabel,
                                 style = labelStyle, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                color = if (isOnActual && !grouped) colors.onPrimaryContainer else colors.primary,
+                                color = when {
+                                    isOnActual && !grouped && weekGlass -> colors.onPrimary
+                                    isOnActual && !grouped -> colors.onPrimaryContainer
+                                    else -> colors.primary
+                                },
                             )
                         }
                     }

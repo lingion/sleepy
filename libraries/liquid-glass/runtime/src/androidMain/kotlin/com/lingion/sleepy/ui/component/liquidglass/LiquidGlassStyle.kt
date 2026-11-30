@@ -426,6 +426,34 @@ data class LiquidGlassStyle(
             }
 
         /**
+         * Calibrated regular control material aligned with the newer sheet/alert optical pipeline:
+         * 5 dp blur, moderated saturation, translucent neutral backing, lateral refraction, and
+         * analytic rim stroke via [LiquidGlassRim.regular].
+         */
+        fun calibratedRegular(colorScheme: ColorScheme, dark: Boolean): LiquidGlassStyle =
+            if (dark) {
+                LiquidGlassStyle(
+                    tint = Color(0x45242426),
+                    contrast = -0.12,
+                    blur = 5.0,
+                    saturation = 1.35,
+                    brightness = 0.92,
+                    rim = 0.0,
+                    lateralRefractionGain = 0.25,
+                )
+            } else {
+                LiquidGlassStyle(
+                    tint = Color(0x38FFFFFF),
+                    contrast = 0.12,
+                    blur = 5.0,
+                    saturation = 1.25,
+                    brightness = 1.0,
+                    rim = 0.0,
+                    lateralRefractionGain = 0.25,
+                )
+            }
+
+        /**
          * A 1.5x cap is a provisional positive-refraction candidate. It still needs
          * same-world native/device capture validation; it is not a fitted native
          * material result. The other optical coefficients remain unchanged.
@@ -652,6 +680,22 @@ data class LiquidGlassRim(
         /** Empirical system-sheet edge fit through optical shine, without a painted hairline. */
         fun sheet(): LiquidGlassRim =
             LiquidGlassRim(side = 0.0, corner = 0.0, flat = 0.0, shine = 0.24, minimumShine = 0.10)
+
+        /** Calibrated analytic edge stroke and directional shine for regular glass controls. */
+        fun regular(dark: Boolean): LiquidGlassRim =
+            if (dark) {
+                LiquidGlassRim(
+                    side = 0.0, corner = 0.0, flat = 0.0,
+                    shine = 0.22, minimumShine = 0.08,
+                    screenMinimumShine = true, analyticStroke = true,
+                )
+            } else {
+                LiquidGlassRim(
+                    side = 0.0, corner = 0.0, flat = 0.06,
+                    shine = 0.18, minimumShine = 0.08,
+                    screenMinimumShine = true, analyticStroke = true,
+                )
+            }
 
         fun alert(dark: Boolean): LiquidGlassRim =
             if (dark) {
