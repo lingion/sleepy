@@ -38,7 +38,6 @@ import com.lingion.sleepy.ui.theme.UiStyle
 import com.lingion.sleepy.console.ui.dbgTag
 import io.github.neoruaa.glasmio.core.GlassAppearance
 import io.github.neoruaa.glasmio.core.GlassDimensions
-import io.github.neoruaa.glasmio.core.GlassEmphasis
 import io.github.neoruaa.glasmio.core.GlasmioShapes
 import io.github.neoruaa.glasmio.core.GlasmioSpacing
 import io.github.neoruaa.glasmio.core.LocalGlassAppearance
@@ -50,6 +49,7 @@ import io.github.neoruaa.glasmio.core.LocalGlasmioSpacing
 import io.github.neoruaa.glasmio.core.LocalGlasmioTextStyles
 import io.github.neoruaa.glasmio.core.defaultGlassColors
 import io.github.neoruaa.glasmio.core.rememberGlasmioTextStyles
+import io.github.neoruaa.glasmio.glass.GlassEmphasis
 import io.github.neoruaa.glasmio.glass.GlassSurface
 import io.github.neoruaa.glasmio.glass.GlasmioBackdropHost
 import io.github.neoruaa.glasmio.glass.GlasmioBackdropProvider
