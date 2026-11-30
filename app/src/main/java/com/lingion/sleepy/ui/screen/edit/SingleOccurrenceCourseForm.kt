@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.*
 import com.lingion.sleepy.ui.component.liquidglass.GlassTopAppBar as TopAppBar
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
@@ -56,7 +56,7 @@ internal fun SingleOccurrenceCourseForm(
             TopAppBar(title = { Text(stringResource(R.string.occurrence_add_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, enabled = !saving) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back))
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(

@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import com.lingion.sleepy.ui.component.liquidglass.GlassSwitch as Switch
@@ -226,7 +226,7 @@ fun DisplayModeOption(
             modifier = Modifier.testTag("display-mode-check"),
         ) {
             // 徽标只伴随 selected 态存在 (含退场插帧), tint 恒 primary — 显隐交 popup 家族。
-            Icon(Icons.Rounded.Check, null, tint = colors.primary, modifier = Modifier.size(20.dp))
+            Icon(Icons.Outlined.Check, null, tint = colors.primary, modifier = Modifier.size(20.dp))
         }
     }
 }

@@ -12,11 +12,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Share
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDialog
 import com.lingion.sleepy.ui.component.liquidglass.GlassButton as Button
 import com.lingion.sleepy.ui.component.liquidglass.glassButtonShape
@@ -170,13 +170,13 @@ fun PeriodTableEditScreen(
                             onBack()
                         }
                     }) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 actions = {
                     // v1.0.56 T11: 分享作息表(原生格式 / JSON 二选一)
                     IconButton(onClick = { showShareSheet = true }) {
-                        Icon(Icons.Rounded.Share, contentDescription = stringResource(R.string.period_table_share_sheet_title), tint = colors.onBackground)
+                        Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.period_table_share_sheet_title), tint = colors.onBackground)
                     }
                     // v1.0.56 T8: 复制先弹命名框, 确认后才落库; 成功回管理页
                     IconButton(onClick = {
@@ -188,7 +188,7 @@ fun PeriodTableEditScreen(
                             }
                         }
                     }) {
-                        Icon(Icons.Rounded.ContentCopy, contentDescription = stringResource(R.string.period_table_copy), tint = colors.onBackground)
+                        Icon(Icons.Outlined.ContentCopy, contentDescription = stringResource(R.string.period_table_copy), tint = colors.onBackground)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -325,7 +325,7 @@ fun PeriodTableEditScreen(
                     modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.ctaHeight),
                     shape = glassButtonShape(SleepyTheme.Buttons.shape)
                 ) {
-                    Icon(Icons.Rounded.Check, contentDescription = null)
+                    Icon(Icons.Outlined.Check, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(stringResource(R.string.edit_table_save))
                 }
@@ -344,7 +344,7 @@ fun PeriodTableEditScreen(
                             containerColor = colors.errorContainer
                         )
                     ) {
-                        Icon(Icons.Rounded.Delete, contentDescription = null, tint = colors.onErrorContainer)
+                        Icon(Icons.Outlined.Delete, contentDescription = null, tint = colors.onErrorContainer)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(stringResource(R.string.period_table_delete_confirm), color = colors.onErrorContainer)
                     }

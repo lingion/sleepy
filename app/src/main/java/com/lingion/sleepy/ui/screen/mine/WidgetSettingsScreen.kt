@@ -12,9 +12,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.lingion.sleepy.ui.component.liquidglass.GlassTonalButton as FilledTonalButton
 import com.lingion.sleepy.ui.component.liquidglass.glassButtonShape
@@ -119,7 +119,7 @@ fun WidgetSettingsScreen(
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                            imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
                             contentDescription = stringResource(R.string.back)
                         )
                     }
@@ -162,7 +162,7 @@ fun WidgetSettingsScreen(
                         )
                     }
                     Icon(
-                        Icons.Rounded.ChevronRight,
+                        Icons.Outlined.ChevronRight,
                         contentDescription = null,
                         tint = colors.onSurfaceVariant,
                         modifier = Modifier.size(20.dp)
@@ -216,7 +216,7 @@ fun WidgetSettingsScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.onSurfaceVariant)
                     }
-                    Icon(Icons.Rounded.ChevronRight, contentDescription = null,
+                    Icon(Icons.Outlined.ChevronRight, contentDescription = null,
                         tint = colors.onSurfaceVariant, modifier = Modifier.size(20.dp))
                 }
             }
@@ -251,7 +251,7 @@ fun WidgetSettingsScreen(
                         modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.regularHeight),
                         shape = glassButtonShape(SleepyTheme.Buttons.shape)
                     ) {
-                        Icon(Icons.Rounded.Refresh, contentDescription = null)
+                        Icon(Icons.Outlined.Refresh, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(stringResource(R.string.mine_refresh_widgets))
                     }

@@ -40,16 +40,16 @@ import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Computer
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
-import androidx.compose.material.icons.rounded.PhoneAndroid
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Computer
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
+import androidx.compose.material.icons.outlined.PhoneAndroid
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.School
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -449,7 +449,7 @@ internal fun JwImportGlassToolbar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             JwImportGlassIconButton(
-                icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                icon = Icons.AutoMirrored.Outlined.ArrowBack,
                 label = stringResource(R.string.back),
                 tag = "jw_back",
                 onClick = onBack,
@@ -510,7 +510,7 @@ internal fun JwImportGlassToolbar(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     JwImportGlassIconButton(
-                        icon = if (editingUrl) Icons.Rounded.Check else Icons.Rounded.Edit,
+                        icon = if (editingUrl) Icons.Outlined.Check else Icons.Outlined.Edit,
                         label = editLabel,
                         tag = "jw_url_edit",
                         enabled = enabled,
@@ -519,7 +519,7 @@ internal fun JwImportGlassToolbar(
                     )
                     if (showAdapter) {
                         JwImportGlassIconButton(
-                            icon = Icons.Rounded.School,
+                            icon = Icons.Outlined.School,
                             label = stringResource(R.string.jw_select_academic_adapter),
                             tag = "jw_select_adapter",
                             enabled = enabled,
@@ -528,7 +528,7 @@ internal fun JwImportGlassToolbar(
                         )
                     }
                     JwImportGlassIconButton(
-                        icon = if (desktopUa) Icons.Rounded.PhoneAndroid else Icons.Rounded.Computer,
+                        icon = if (desktopUa) Icons.Outlined.PhoneAndroid else Icons.Outlined.Computer,
                         label = stringResource(if (desktopUa) R.string.jw_toggle_mobile_ua else R.string.jw_toggle_desktop_ua),
                         tag = "jw_toggle_ua",
                         enabled = enabled,
@@ -536,7 +536,7 @@ internal fun JwImportGlassToolbar(
                         modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.ToggleUa, dragHost),
                     )
                     JwImportGlassIconButton(
-                        icon = Icons.Rounded.Refresh,
+                        icon = Icons.Outlined.Refresh,
                         label = stringResource(R.string.jw_refresh),
                         tag = "jw_refresh",
                         enabled = enabled,
@@ -553,7 +553,7 @@ internal fun JwImportGlassToolbar(
                     fadeOut(animationSpec = shrinkSpecFloat),
             ) {
                 JwImportGlassIconButton(
-                    icon = Icons.Rounded.KeyboardArrowDown,
+                    icon = Icons.Outlined.KeyboardArrowDown,
                     label = stringResource(R.string.expand),
                     tag = "jw_toolbar_collapse_toggle",
                     onClick = { collapsed = false },
@@ -590,7 +590,7 @@ internal fun JwImportGlassToolbar(
                     )
                 }
                 JwImportGlassIconButton(
-                    icon = Icons.Rounded.KeyboardArrowUp,
+                    icon = Icons.Outlined.KeyboardArrowUp,
                     label = stringResource(R.string.collapse),
                     tag = "jw_toolbar_collapse_toggle",
                     onClick = { collapsed = true },
@@ -804,7 +804,7 @@ internal fun JwImportGlassCaptureBar(
                 .dbgTag("jw_capture", text = stringResource(R.string.jw_import_page), role = "button"),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
         ) {
-            Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(20.dp))
+            Icon(Icons.Outlined.CheckCircle, contentDescription = null, modifier = Modifier.size(20.dp))
             Text(stringResource(R.string.jw_import_page), modifier = Modifier.padding(start = 6.dp))
         }
     }

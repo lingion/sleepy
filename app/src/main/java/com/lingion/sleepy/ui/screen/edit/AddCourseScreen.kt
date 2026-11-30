@@ -31,12 +31,12 @@ import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Close
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDialog
 import com.lingion.sleepy.ui.component.liquidglass.GlassButton as Button
 import com.lingion.sleepy.ui.component.liquidglass.glassButtonShape
@@ -682,7 +682,7 @@ private fun CourseEditor(
                 title = { Text(stringResource(if (editingCourse != null) R.string.edit_course else R.string.create_course)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -877,7 +877,7 @@ private fun CourseEditor(
                     modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.regularHeight),
                     shape = glassButtonShape(SleepyTheme.Buttons.shape),
                 ) {
-                    Icon(Icons.Rounded.Add, contentDescription = null)
+                    Icon(Icons.Outlined.Add, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(stringResource(R.string.add_slot))
                 }
@@ -892,7 +892,7 @@ private fun CourseEditor(
                         .height(SleepyTheme.Buttons.ctaHeight),
                     shape = glassButtonShape(SleepyTheme.Buttons.shape)
                 ) {
-                    Icon(Icons.Rounded.Check, contentDescription = null)
+                    Icon(Icons.Outlined.Check, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(stringResource(if (editingCourse != null) R.string.save_course else R.string.create_course_btn))
                 }
@@ -910,7 +910,7 @@ private fun CourseEditor(
                         shape = glassButtonShape(SleepyTheme.Buttons.shape),
                         colors = ButtonDefaults.buttonColors(containerColor = colors.errorContainer)
                     ) {
-                        Icon(Icons.Rounded.Delete, contentDescription = null, tint = colors.onErrorContainer)
+                        Icon(Icons.Outlined.Delete, contentDescription = null, tint = colors.onErrorContainer)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(stringResource(R.string.delete_course), color = colors.onErrorContainer)
                     }
@@ -1429,7 +1429,7 @@ internal fun MeetingBlockEditor(
                 if (canRemove) {
                     IconButton(onClick = onRemove) {
                         Icon(
-                            Icons.Rounded.Close,
+                            Icons.Outlined.Close,
                             contentDescription = stringResource(R.string.delete_slot),
                             tint = colors.onSurfaceVariant
                         )
@@ -1786,7 +1786,7 @@ private fun IrregularOptionsSection(
                         if (selected != null && selected.exists) {
                             IconButton(onClick = { onEditSlot(selected.node, selected.start, selected.end) }) {
                                 Icon(
-                                    Icons.Rounded.Edit,
+                                    Icons.Outlined.Edit,
                                     contentDescription = stringResource(R.string.irregular_slot_edit_title),
                                     tint = colors.onSurfaceVariant
                                 )

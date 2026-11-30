@@ -19,11 +19,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Tune
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDialog
 import com.lingion.sleepy.ui.component.liquidglass.GlassButton as Button
 import com.lingion.sleepy.ui.component.liquidglass.glassButtonShape
@@ -122,7 +122,7 @@ fun CustomThemeEditorScreen(
                 title = { Text(stringResource(if (editing == null) R.string.theme_new else R.string.theme_custom_edit)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back))
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -159,20 +159,20 @@ fun CustomThemeEditorScreen(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)) {
                     ActionEntry(
-                        icon = { Icon(Icons.Rounded.Palette, null, tint = colors.primary, modifier = Modifier.size(24.dp)) },
+                        icon = { Icon(Icons.Outlined.Palette, null, tint = colors.primary, modifier = Modifier.size(24.dp)) },
                         title = stringResource(R.string.theme_editor_from_seed),
                         desc = stringResource(R.string.theme_editor_from_seed_desc),
                         onClick = { pickingRole = ROLE_SEED_PRIMARY }
                     )
                     ActionEntry(
-                        icon = { Icon(Icons.Rounded.AutoAwesome, null, tint = colors.primary, modifier = Modifier.size(24.dp)) },
+                        icon = { Icon(Icons.Outlined.AutoAwesome, null, tint = colors.primary, modifier = Modifier.size(24.dp)) },
                         title = stringResource(R.string.theme_editor_random),
                         desc = stringResource(R.string.theme_editor_random_desc),
                         onClick = { draft = randomDraft(draft) }
                     )
                     Column {
                         ActionEntry(
-                            icon = { Icon(Icons.Rounded.Tune, null, tint = colors.primary, modifier = Modifier.size(24.dp)) },
+                            icon = { Icon(Icons.Outlined.Tune, null, tint = colors.primary, modifier = Modifier.size(24.dp)) },
                             title = stringResource(R.string.theme_editor_manual),
                             desc = stringResource(R.string.theme_editor_manual_desc),
                             expanded = manualExpanded,
@@ -240,7 +240,7 @@ fun CustomThemeEditorScreen(
                         shape = glassButtonShape(SleepyTheme.Buttons.shape),
                         modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.regularHeight)
                     ) {
-                        Icon(Icons.Rounded.Delete, null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Outlined.Delete, null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.delete))
                     }

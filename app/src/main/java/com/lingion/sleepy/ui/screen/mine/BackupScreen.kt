@@ -13,8 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.ChevronRight
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -307,7 +307,7 @@ fun BackupScreen(onBack: () -> Unit) {
                 title = { Text(stringResource(R.string.settings_backup)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.dbgTag("backup_back", role = "button")) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -356,7 +356,7 @@ fun BackupScreen(onBack: () -> Unit) {
                             )
                         }
                         Icon(
-                            Icons.Rounded.ChevronRight,
+                            Icons.Outlined.ChevronRight,
                             contentDescription = null,
                             tint = colors.onSurfaceVariant
                         )
@@ -386,7 +386,7 @@ fun BackupScreen(onBack: () -> Unit) {
                             )
                         }
                         Icon(
-                            Icons.Rounded.ChevronRight,
+                            Icons.Outlined.ChevronRight,
                             contentDescription = null,
                             tint = colors.onSurfaceVariant
                         )

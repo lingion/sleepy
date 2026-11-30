@@ -31,10 +31,10 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.AccessTime
-import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.AccessTime
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.School
 import com.lingion.sleepy.ui.component.liquidglass.GlassButton as Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -576,7 +576,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                 title = { Text(stringResource(R.string.reminder_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -604,7 +604,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.weight(1f)
                         ) {
-                            IconBox(icon = Icons.Rounded.Notifications, color = colors.primary)
+                            IconBox(icon = Icons.Outlined.Notifications, color = colors.primary)
                             Spacer(modifier = Modifier.size(12.dp))
                             Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                                 Text(
@@ -657,7 +657,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                                IconBox(icon = Icons.Rounded.School, color = colors.primary)
+                                IconBox(icon = Icons.Outlined.School, color = colors.primary)
                                 Spacer(modifier = Modifier.size(12.dp))
                                 Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                                     Text(
@@ -1017,7 +1017,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                             modifier = Modifier.fillMaxWidth().heightIn(min = SettingsLayout.minRowHeight).padding(vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            IconBox(icon = Icons.Rounded.AccessTime, color = colors.primary)
+                            IconBox(icon = Icons.Outlined.AccessTime, color = colors.primary)
                             Spacer(modifier = Modifier.size(12.dp))
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                                 Text(
