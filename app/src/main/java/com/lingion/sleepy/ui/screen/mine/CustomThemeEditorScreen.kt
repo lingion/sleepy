@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Delete
@@ -66,6 +67,7 @@ import com.lingion.sleepy.ui.theme.noRippleClickable
 import kotlin.random.Random
 import com.lingion.sleepy.util.AppClock
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 
@@ -124,7 +126,7 @@ fun CustomThemeEditorScreen(
                 title = { Text(stringResource(if (editing == null) R.string.theme_new else R.string.theme_custom_edit)) },
                 navigationIcon = {
                     if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
+                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
                     } else {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back))
@@ -218,7 +220,7 @@ fun CustomThemeEditorScreen(
 
             // ── 底部动作:保存 ──
             item {
-                Button(
+                SleepyGlassActionButton(
                     onClick = {
                         val id = draft.id.ifBlank { java.util.UUID.randomUUID().toString() }
                         onSaved(draft.copy(id = id))
@@ -228,7 +230,7 @@ fun CustomThemeEditorScreen(
                         contentColor = colors.onPrimary
                     ),
                     shape = glassButtonShape(SleepyTheme.Buttons.shape),
-                    modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.ctaHeight)
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(stringResource(R.string.save), style = MaterialTheme.typography.titleMedium)
                 }
@@ -237,14 +239,15 @@ fun CustomThemeEditorScreen(
             // ── 删除区(仅微调既有主题时;displayed errorContainer 整宽色块,禁描边) ──
             if (editing != null) {
                 item {
-                    Button(
+                    SleepyGlassActionButton(
                         onClick = { showDeleteConfirm = true },
+                        tintColor = colors.error,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = colors.errorContainer,
                             contentColor = colors.onErrorContainer
                         ),
                         shape = glassButtonShape(SleepyTheme.Buttons.shape),
-                        modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.regularHeight)
+                        modifier = Modifier.fillMaxWidth()
                     ) {
                         Icon(Icons.Outlined.Delete, null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))

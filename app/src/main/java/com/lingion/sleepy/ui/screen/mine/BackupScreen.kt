@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.ChevronRight
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDialog
@@ -310,7 +311,7 @@ fun BackupScreen(onBack: () -> Unit) {
                 navigationIcon = {
                     if (glasmioChromeEnabled()) {
                         GlasmioIsolatedIconButton(
-                            Icons.AutoMirrored.Outlined.ArrowBack,
+                            Icons.AutoMirrored.Rounded.ArrowBack,
                             stringResource(R.string.back),
                             onBack,
                             modifier = Modifier.dbgTag("backup_back", role = "button"),

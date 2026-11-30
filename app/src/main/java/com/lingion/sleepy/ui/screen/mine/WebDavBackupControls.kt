@@ -50,6 +50,11 @@ import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.noRippleClickable
 import java.util.Locale
 import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
 
@@ -105,7 +110,7 @@ internal fun WebDavBackupCard(
                         color = colors.error,
                     )
                 }
-                Button(onClick = onUpload, enabled = !busy && !settings.passwordNeedsReentry, modifier = Modifier.fillMaxWidth()) {
+                SleepyGlassActionButton(onClick = onUpload, enabled = !busy && !settings.passwordNeedsReentry, modifier = Modifier.fillMaxWidth()) {
                     if (busy) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                     else Text(stringResource(R.string.webdav_upload))
                     if (busy) {
@@ -212,13 +217,24 @@ internal fun WebDavSettingsDialog(
                     visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     trailingIcon = {
-                        IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                            Icon(
-                                imageVector = if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                        if (glasmioChromeEnabled()) {
+                            GlasmioIsolatedIconButton(
+                                icon = if (passwordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
                                 contentDescription = stringResource(
                                     if (passwordVisible) R.string.webdav_password_hide else R.string.webdav_password_show
                                 ),
+                                onClick = { passwordVisible = !passwordVisible },
+                                modifier = Modifier,
                             )
+                        } else {
+                            IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                                Icon(
+                                    imageVector = if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                    contentDescription = stringResource(
+                                        if (passwordVisible) R.string.webdav_password_hide else R.string.webdav_password_show
+                                    ),
+                                )
+                            }
                         }
                     },
                 )

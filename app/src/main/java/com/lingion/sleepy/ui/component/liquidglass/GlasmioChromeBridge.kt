@@ -8,15 +8,21 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -26,9 +32,11 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
@@ -40,9 +48,11 @@ import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.ui.component.LocalNavExtraBottomPadding
 import com.lingion.sleepy.ui.component.NavDockSpec
 import com.lingion.sleepy.ui.theme.LocalDarkTheme
+import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
 import com.lingion.sleepy.console.ui.dbgTag
+import io.github.neoruaa.glasmio.core.GlasmioMotion
 import io.github.neoruaa.glasmio.core.GlassAppearance
 import io.github.neoruaa.glasmio.core.GlassDimensions
 import io.github.neoruaa.glasmio.core.GlasmioShapes
@@ -67,6 +77,8 @@ import io.github.neoruaa.glasmio.icons.GlasmioIconResolver
 import io.github.neoruaa.glasmio.icons.MaterialGlasmioIconResolver
 import io.github.neoruaa.glasmio.icons.SfSymbol
 import io.github.neoruaa.glasmio.ui.GlasmioButton
+import io.github.neoruaa.glasmio.ui.GlasmioButtonDefaults
+import io.github.neoruaa.glasmio.ui.GlasmioButtonSize
 import io.github.neoruaa.glasmio.ui.GlasmioIconButton
 import io.github.neoruaa.glasmio.ui.GlasmioNavigationBar
 import io.github.neoruaa.glasmio.ui.GlasmioTabItem
@@ -75,6 +87,10 @@ import io.github.neoruaa.glasmio.ui.GlasmioTabItem
 @Composable
 internal fun glasmioChromeEnabled(): Boolean =
     Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && LocalUiStyle.current == UiStyle.LiquidGlass
+
+internal fun <T> glasmioSpring() = GlasmioMotion.spring<T>()
+
+private val LocalSleepyGlasmioHosted = staticCompositionLocalOf { false }
 
 /**
  * Provides Glasmio's optical CompositionLocals synced to Sleepy's active MaterialTheme
@@ -160,7 +176,10 @@ internal fun <T> SleepyGlasmioDockHost(
     } else NavDockSpec.capsuleHeight + NavDockSpec.bottomFloat
 
     ProvideSleepyGlasmioTheme(iconResolver = resolver) {
-        CompositionLocalProvider(LocalNavExtraBottomPadding provides dockExtraDp) {
+        CompositionLocalProvider(
+            LocalNavExtraBottomPadding provides dockExtraDp,
+            LocalSleepyGlasmioHosted provides true,
+        ) {
             GlasmioBackdropHost(
                 modifier = Modifier
                     .fillMaxSize()
@@ -213,15 +232,17 @@ internal fun SleepyGlasmioPageHost(
     val backdrop = rememberLayerBackdrop()
     val surfaceColor = MaterialTheme.colorScheme.background
     ProvideSleepyGlasmioTheme {
-        GlasmioBackdropProvider(backdrop = backdrop) {
-            Box(Modifier.fillMaxSize()) {
-                Box(
-                    Modifier
-                        .matchParentSize()
-                        .layerBackdrop(backdrop)
-                        .background(surfaceColor),
-                )
-                content()
+        CompositionLocalProvider(LocalSleepyGlasmioHosted provides true) {
+            GlasmioBackdropProvider(backdrop = backdrop) {
+                Box(Modifier.fillMaxSize()) {
+                    Box(
+                        Modifier
+                            .matchParentSize()
+                            .layerBackdrop(backdrop)
+                            .background(surfaceColor),
+                    )
+                    content()
+                }
             }
         }
     }
@@ -238,15 +259,17 @@ internal fun SleepyGlasmioTopBarHost(
 ) {
     val backdrop = rememberLayerBackdrop()
     ProvideSleepyGlasmioTheme {
-        GlasmioBackdropProvider(backdrop = backdrop) {
-            Box {
-                Box(
-                    Modifier
-                        .matchParentSize()
-                        .layerBackdrop(backdrop)
-                        .background(surfaceColor),
-                )
-                content()
+        CompositionLocalProvider(LocalSleepyGlasmioHosted provides true) {
+            GlasmioBackdropProvider(backdrop = backdrop) {
+                Box {
+                    Box(
+                        Modifier
+                            .matchParentSize()
+                            .layerBackdrop(backdrop)
+                            .background(surfaceColor),
+                    )
+                    content()
+                }
             }
         }
     }
@@ -284,6 +307,19 @@ internal fun GlasmioIsolatedIconButton(
     // Reuse the page's shared Glasmio backdrop. Creating a per-button source here and
     // painting MaterialTheme.background into its bounds produced a visible square tile
     // behind every icon, especially obvious in dark mode.
+    if (!LocalSleepyGlasmioHosted.current) {
+        SleepyGlasmioTopBarHost(surfaceColor = MaterialTheme.colorScheme.surfaceContainer) {
+            GlasmioIconButton(
+                onClick = onClick,
+                modifier = modifier,
+                size = size,
+                groupSurfaceSeparation = { 0f },
+            ) {
+                Icon(icon, contentDescription, Modifier.size(iconSize), tint = tint)
+            }
+        }
+        return
+    }
     GlasmioIconButton(
         onClick = onClick,
         modifier = modifier,
@@ -299,15 +335,97 @@ internal fun GlasmioProminentActionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    size: GlasmioButtonSize = GlasmioButtonSize.Large,
+    tintColor: Color = Color.Unspecified,
     content: @Composable RowScope.() -> Unit,
 ) {
-    GlasmioButton(
-        onClick = onClick,
-        modifier = modifier,
-        enabled = enabled,
-        emphasis = GlassEmphasis.Prominent,
-        content = content,
-    )
+    val targetHeight = when (size) {
+        GlasmioButtonSize.Small -> GlasmioButtonDefaults.SmallHeight
+        GlasmioButtonSize.Medium -> GlasmioButtonDefaults.MediumHeight
+        GlasmioButtonSize.Large -> GlasmioButtonDefaults.LargeHeight
+    }
+    if (!LocalSleepyGlasmioHosted.current) {
+        SleepyGlasmioTopBarHost(surfaceColor = MaterialTheme.colorScheme.surfaceContainer) {
+            GlasmioProminentActionButton(
+                onClick = onClick,
+                modifier = modifier,
+                enabled = enabled,
+                size = size,
+                tintColor = tintColor,
+                content = content,
+            )
+        }
+        return
+    }
+    if (tintColor != Color.Unspecified) {
+        val isDark = LocalDarkTheme.current
+        val overrideColors = remember(isDark, tintColor) { defaultGlassColors(isDark, tintColor) }
+        CompositionLocalProvider(LocalGlassColors provides overrideColors) {
+            GlasmioButton(
+                onClick = onClick,
+                modifier = modifier.heightIn(min = targetHeight),
+                enabled = enabled,
+                emphasis = GlassEmphasis.Prominent,
+                size = size,
+                content = content,
+            )
+        }
+    } else {
+        GlasmioButton(
+            onClick = onClick,
+            modifier = modifier.heightIn(min = targetHeight),
+            enabled = enabled,
+            emphasis = GlassEmphasis.Prominent,
+            size = size,
+            content = content,
+        )
+    }
+}
+
+@Composable
+internal fun SleepyGlassActionButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    tonal: Boolean = false,
+    size: GlasmioButtonSize = GlasmioButtonSize.Large,
+    tintColor: Color = Color.Unspecified,
+    shape: Shape? = glassButtonShape(SleepyTheme.Buttons.shape),
+    colors: ButtonColors? = null,
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val resolvedShape = shape ?: SleepyTheme.Buttons.shape
+    if (glasmioChromeEnabled()) {
+        GlasmioProminentActionButton(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            size = size,
+            tintColor = tintColor,
+            content = content,
+        )
+    } else if (tonal) {
+        FilledTonalButton(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            shape = resolvedShape,
+            colors = colors ?: ButtonDefaults.filledTonalButtonColors(),
+            contentPadding = contentPadding,
+            content = content,
+        )
+    } else {
+        Button(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            shape = resolvedShape,
+            colors = colors ?: ButtonDefaults.buttonColors(),
+            contentPadding = contentPadding,
+            content = content,
+        )
+    }
 }
 
 @Composable

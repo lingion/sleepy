@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.BugReport
@@ -90,7 +93,11 @@ import com.lingion.sleepy.util.AppPrefs
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Download
 import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -256,7 +263,7 @@ fun AboutScreen(
                 title = { Text(stringResource(R.string.about_title)) },
                 navigationIcon = {
                     if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier.dbgTag("about_back", role = "button"))
+                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier.dbgTag("about_back", role = "button"))
                     } else {
                     IconButton(
                         onClick = onBack,
@@ -390,12 +397,12 @@ fun AboutScreen(
                             )
                         }
                     }
-                    Button(
+                    SleepyGlassActionButton(
                         onClick = { checkUpdate() },
                         enabled = uiState !is UpdateUiState.Checking,
                         modifier = Modifier.fillMaxWidth().dbgTag("about_update_check", role = "button")
                     ) {
-                        Icon(Icons.Outlined.Download, contentDescription = null)
+                        Icon(if (glasmioChromeEnabled()) Icons.Rounded.Download else Icons.Outlined.Download, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(stringResource(
                             if (uiState is UpdateUiState.Checking) R.string.about_update_checking
@@ -467,7 +474,7 @@ fun AboutScreen(
                         )
                     }
                     if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = stringResource(R.string.about_feedback_github), onClick = { openGitHubFeedback() }, modifier = Modifier.dbgTag("about_feedback_github", role = "button"), tint = colors.primary)
+                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = stringResource(R.string.about_feedback_github), onClick = { openGitHubFeedback() }, modifier = Modifier.dbgTag("about_feedback_github", role = "button"), tint = colors.primary)
                     } else {
                     IconButton(
                         modifier = Modifier.dbgTag("about_feedback_github", role = "button"),
@@ -481,7 +488,7 @@ fun AboutScreen(
                     }
                     }
                     if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(icon = Icons.Outlined.Email, contentDescription = stringResource(R.string.about_feedback_email), onClick = { openEmailFeedback() }, modifier = Modifier.dbgTag("about_feedback_email", role = "button"), tint = colors.primary)
+                        GlasmioIsolatedIconButton(icon = Icons.Rounded.Email, contentDescription = stringResource(R.string.about_feedback_email), onClick = { openEmailFeedback() }, modifier = Modifier.dbgTag("about_feedback_email", role = "button"), tint = colors.primary)
                     } else {
                     IconButton(
                         modifier = Modifier.dbgTag("about_feedback_email", role = "button"),
@@ -528,7 +535,7 @@ fun AboutScreen(
                         )
                     }
                     if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(icon = Icons.Outlined.ContentCopy, contentDescription = stringResource(R.string.about_qq_copy_action), onClick = { joinQqGroup() }, modifier = Modifier.dbgTag("about_qq_copy", role = "button"), tint = colors.primary)
+                        GlasmioIsolatedIconButton(icon = Icons.Rounded.ContentCopy, contentDescription = stringResource(R.string.about_qq_copy_action), onClick = { joinQqGroup() }, modifier = Modifier.dbgTag("about_qq_copy", role = "button"), tint = colors.primary)
                     } else {
                     IconButton(
                         modifier = Modifier.dbgTag("about_qq_copy", role = "button"),
@@ -569,15 +576,25 @@ fun AboutScreen(
                         )
                     }
                     // IconButton 而非裸 Icon+clickable — 裸 20dp 图标的涟漪半径过小且无 48dp 最小触达区
-                    IconButton(modifier = Modifier.dbgTag("about_author_link", role = "button"), onClick = {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/lingion")))
-                    }) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(
+                            icon = Icons.AutoMirrored.Rounded.OpenInNew,
                             contentDescription = null,
+                            onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/lingion"))) },
+                            modifier = Modifier.dbgTag("about_author_link", role = "button"),
                             tint = colors.primary,
-                            modifier = Modifier.size(20.dp)
                         )
+                    } else {
+                        IconButton(modifier = Modifier.dbgTag("about_author_link", role = "button"), onClick = {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/lingion")))
+                        }) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+                                contentDescription = null,
+                                tint = colors.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -737,14 +754,25 @@ private fun AboutExternalLinkCard(
                     textDecoration = TextDecoration.Underline,
                 )
             }
-            IconButton(
-                modifier = Modifier.dbgTag(actionTag, text = title, role = "button"),
-                onClick = onOpen,
-            ) {
-                Icon(
-                    Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = title,
-                    tint = colors.primary, modifier = Modifier.size(20.dp),
+            if (glasmioChromeEnabled()) {
+                GlasmioIsolatedIconButton(
+                    icon = Icons.AutoMirrored.Rounded.OpenInNew,
+                    contentDescription = title,
+                    onClick = onOpen,
+                    modifier = Modifier.dbgTag(actionTag, text = title, role = "button"),
+                    size = 48.dp,
+                    tint = colors.primary,
                 )
+            } else {
+                IconButton(
+                    modifier = Modifier.dbgTag(actionTag, text = title, role = "button"),
+                    onClick = onOpen,
+                ) {
+                    Icon(
+                        Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = title,
+                        tint = colors.primary, modifier = Modifier.size(20.dp),
+                    )
+                }
             }
         }
     }
@@ -793,14 +821,24 @@ private fun UpdateBanner(
                 modifier = Modifier.size(18.dp)
             )
         }
-        IconButton(
-            modifier = Modifier.dbgTag("about_update_dismiss", role = "button"),
-            onClick = onDismiss) {
-            Icon(
-                imageVector = Icons.Outlined.Close,
+        if (glasmioChromeEnabled()) {
+            GlasmioIsolatedIconButton(
+                icon = Icons.Rounded.Close,
                 contentDescription = stringResource(R.string.about_update_dismiss),
+                onClick = onDismiss,
+                modifier = Modifier.dbgTag("about_update_dismiss", role = "button"),
                 tint = colors.primary,
             )
+        } else {
+            IconButton(
+                modifier = Modifier.dbgTag("about_update_dismiss", role = "button"),
+                onClick = onDismiss) {
+                Icon(
+                    imageVector = Icons.Outlined.Close,
+                    contentDescription = stringResource(R.string.about_update_dismiss),
+                    tint = colors.primary,
+                )
+            }
         }
     }
 }

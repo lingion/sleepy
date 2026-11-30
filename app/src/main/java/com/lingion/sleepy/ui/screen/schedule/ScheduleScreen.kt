@@ -1093,21 +1093,38 @@ private fun NoCourseState(
             style = MaterialTheme.typography.bodyMedium,
             color = colors.onSurfaceVariant
         )
-        Button(
-            onClick = onAddCourse,
-            modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.ctaHeight).dbgTag("schedule_add", role = "button"),
-            shape = glassButtonShape(SleepyTheme.Buttons.shape),
-        ) {
-            Text(stringResource(R.string.schedule_manual_first))
-        }
-        // [intentional custom] FilledTonalButton + ctaHeight: 官方变体自带动效/形状,
-        // 仅保留 Sleepy 的 56dp CTA 高度档位(官方无此 token)。
-        FilledTonalButton(
-            onClick = onImport,
-            modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.ctaHeight).dbgTag("schedule_import", role = "button"),
-            shape = glassButtonShape(SleepyTheme.Buttons.shape),
-        ) {
-            Text(stringResource(R.string.schedule_go_manage))
+        if (glasmioChromeEnabled()) {
+            SleepyGlasmioTopBarHost(surfaceColor = colors.surfaceContainer) {
+                GlasmioProminentActionButton(
+                    onClick = onAddCourse,
+                    modifier = Modifier.fillMaxWidth().dbgTag("schedule_add", role = "button"),
+                ) {
+                    Text(stringResource(R.string.schedule_manual_first))
+                }
+            }
+            SleepyGlasmioTopBarHost(surfaceColor = colors.surfaceContainer) {
+                GlasmioProminentActionButton(
+                    onClick = onImport,
+                    modifier = Modifier.fillMaxWidth().dbgTag("schedule_import", role = "button"),
+                ) {
+                    Text(stringResource(R.string.schedule_go_manage))
+                }
+            }
+        } else {
+            Button(
+                onClick = onAddCourse,
+                modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.ctaHeight).dbgTag("schedule_add", role = "button"),
+                shape = glassButtonShape(SleepyTheme.Buttons.shape),
+            ) {
+                Text(stringResource(R.string.schedule_manual_first))
+            }
+            FilledTonalButton(
+                onClick = onImport,
+                modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.ctaHeight).dbgTag("schedule_import", role = "button"),
+                shape = glassButtonShape(SleepyTheme.Buttons.shape),
+            ) {
+                Text(stringResource(R.string.schedule_go_manage))
+            }
         }
     }
 }
@@ -1143,7 +1160,7 @@ private fun EmptyState(
             SleepyGlasmioTopBarHost(surfaceColor = colors.surfaceContainer) {
                 GlasmioProminentActionButton(
                     onClick = onGoImport,
-                    modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.ctaHeight).dbgTag("schedule_go_import", role = "button"),
+                    modifier = Modifier.fillMaxWidth().dbgTag("schedule_go_import", role = "button"),
                 ) {
                     Text(stringResource(R.string.schedule_empty_import))
                 }
@@ -1163,7 +1180,7 @@ private fun EmptyState(
             SleepyGlasmioTopBarHost(surfaceColor = colors.surfaceContainer) {
                 GlasmioProminentActionButton(
                     onClick = onCreateTable,
-                    modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.ctaHeight).dbgTag("schedule_create_table", role = "button"),
+                    modifier = Modifier.fillMaxWidth().dbgTag("schedule_create_table", role = "button"),
                 ) {
                     Text(stringResource(R.string.schedule_empty_create_table))
                 }

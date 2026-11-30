@@ -49,7 +49,15 @@ import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.util.TimeTableUtils
 import kotlinx.coroutines.launch
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
+import com.lingion.sleepy.ui.theme.LocalUiStyle
+import com.lingion.sleepy.ui.theme.UiStyle
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Edit
 
 /**
  * 独立时间节次表管理页(issue#40 设计 §4.1) — 我的页入口, 只管时间表增删改查,
@@ -85,7 +93,7 @@ fun PeriodTablesScreen(
                 title = { Text(stringResource(R.string.all_period_tables)) },
                 navigationIcon = {
                     if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
+                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
                     } else {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
@@ -104,6 +112,7 @@ fun PeriodTablesScreen(
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)
         ) {
+            val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
             LazyColumn(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -113,7 +122,7 @@ fun PeriodTablesScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(SleepyTheme.shapes.extraLarge)
+                            .clip(if (isLiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.extraLarge)
                             .background(colors.surfaceContainer)
                             .padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -132,7 +141,7 @@ fun PeriodTablesScreen(
                         }
                         if (glasmioChromeEnabled()) {
                             GlasmioIsolatedIconButton(
-                                icon = Icons.Outlined.Edit,
+                                icon = Icons.Rounded.Edit,
                                 contentDescription = stringResource(R.string.edit_table_title),
                                 onClick = { onOpenEdit(pt.id) },
                                 tint = colors.onSurfaceVariant,
@@ -144,7 +153,7 @@ fun PeriodTablesScreen(
                         }
                         if (glasmioChromeEnabled()) {
                             GlasmioIsolatedIconButton(
-                                icon = Icons.Outlined.ContentCopy,
+                                icon = Icons.Rounded.ContentCopy,
                                 contentDescription = stringResource(R.string.period_table_copy),
                                 onClick = {
                                     scope.launch {
@@ -155,6 +164,22 @@ fun PeriodTablesScreen(
                                         }
                                     }
                                 },
+                                tint = colors.onSurfaceVariant,
+                            )
+                        } else if (glasmioChromeEnabled()) {
+                            GlasmioIsolatedIconButton(
+                                icon = Icons.Rounded.ContentCopy,
+                                contentDescription = stringResource(R.string.period_table_copy),
+                                onClick = {
+                                    scope.launch {
+                                        val suggested = viewModel.suggestPeriodTableCopyName(pt.id)
+                                        if (suggested != null) {
+                                            copyTarget = pt
+                                            copyName = suggested
+                                        }
+                                    }
+                                },
+                                modifier = Modifier,
                                 tint = colors.onSurfaceVariant,
                             )
                         } else {
@@ -176,12 +201,12 @@ fun PeriodTablesScreen(
                 }
                 item { Spacer(modifier = Modifier.height(80.dp)) }
             }
-            Button(
+            SleepyGlassActionButton(
                 onClick = onCreateNew,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp).height(SleepyTheme.Buttons.ctaHeight),
+                modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
                 shape = glassButtonShape(SleepyTheme.Buttons.shape)
             ) {
-                Icon(Icons.Outlined.Add, contentDescription = null)
+                Icon(if (glasmioChromeEnabled()) Icons.Rounded.Add else Icons.Outlined.Add, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(stringResource(R.string.period_table_new))
             }

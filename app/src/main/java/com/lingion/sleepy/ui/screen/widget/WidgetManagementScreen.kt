@@ -18,7 +18,14 @@ import com.lingion.sleepy.ui.component.liquidglass.GlassTonalButton as FilledTon
 import androidx.compose.material3.Icon
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
+import com.lingion.sleepy.ui.theme.LocalUiStyle
+import com.lingion.sleepy.ui.theme.UiStyle
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -76,7 +83,7 @@ fun WidgetManagementScreen(
                 title = { Text(stringResource(R.string.widget_manage_title)) },
                 navigationIcon = {
                     if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), onBack)
+                        GlasmioIsolatedIconButton(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back), onBack)
                     } else {
                         IconButton(onClick = onBack) {
                             Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
@@ -85,7 +92,7 @@ fun WidgetManagementScreen(
                 },
                 actions = {
                     if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(Icons.Outlined.Add, stringResource(R.string.widget_gallery_title), onOpenWidgetGallery)
+                        GlasmioIsolatedIconButton(Icons.Rounded.Add, stringResource(R.string.widget_gallery_title), onOpenWidgetGallery)
                     } else {
                         IconButton(onClick = onOpenWidgetGallery) {
                             Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.widget_gallery_title))
@@ -119,7 +126,8 @@ fun WidgetManagementScreen(
                             style = MaterialTheme.typography.bodyLarge,
                             color = colors.onSurfaceVariant
                         )
-                        FilledTonalButton(onClick = onOpenWidgetGallery,
+                        SleepyGlassActionButton(onClick = onOpenWidgetGallery,
+                            tonal = true,
                             modifier = Modifier.padding(top = 16.dp)) {
                             Text(stringResource(R.string.widget_gallery_title))
                         }
@@ -144,7 +152,9 @@ fun WidgetManagementScreen(
 @Composable
 private fun PlacedWidgetRow(item: PlacedWidgetItem, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
+    val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
     Card(
+        shape = if (isLiquidGlass) FlClashGlassShape(26f) else MaterialTheme.shapes.medium,
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
@@ -152,7 +162,7 @@ private fun PlacedWidgetRow(item: PlacedWidgetItem, onClick: () -> Unit) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
+                .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
@@ -168,6 +178,9 @@ private fun PlacedWidgetRow(item: PlacedWidgetItem, onClick: () -> Unit) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant
                 )
+            }
+            if (isLiquidGlass) {
+                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.onSurfaceVariant.copy(alpha = 0.65f))
             }
         }
     }

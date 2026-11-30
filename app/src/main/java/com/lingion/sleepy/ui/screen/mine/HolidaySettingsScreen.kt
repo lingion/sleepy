@@ -24,6 +24,9 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.ChevronLeft
@@ -93,8 +96,11 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import com.lingion.sleepy.util.AppClock
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Refresh
 
 private sealed interface HolidayUiState {
     data object Loading : HolidayUiState
@@ -254,7 +260,7 @@ fun HolidaySettingsScreen(
                 title = { Text(stringResource(R.string.settings_holiday_title_rules)) },
                 navigationIcon = {
                     if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
+                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
                     } else {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
@@ -285,7 +291,7 @@ fun HolidaySettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (glasmioChromeEnabled() && (year > MIN_YEAR)) {
-                        GlasmioIsolatedIconButton(icon = Icons.Outlined.ChevronLeft, contentDescription = stringResource(R.string.holiday_year_prev), onClick = { year-- }, modifier = Modifier)
+                        GlasmioIsolatedIconButton(icon = Icons.Rounded.ChevronLeft, contentDescription = stringResource(R.string.holiday_year_prev), onClick = { year-- }, modifier = Modifier)
                     } else {
                     IconButton(
                         onClick = { year-- },
@@ -301,7 +307,7 @@ fun HolidaySettingsScreen(
                         modifier = Modifier.padding(horizontal = 16.dp)
                     )
                     if (glasmioChromeEnabled() && (year < MAX_YEAR)) {
-                        GlasmioIsolatedIconButton(icon = Icons.Outlined.ChevronRight, contentDescription = stringResource(R.string.holiday_year_next), onClick = { year++ }, modifier = Modifier)
+                        GlasmioIsolatedIconButton(icon = Icons.Rounded.ChevronRight, contentDescription = stringResource(R.string.holiday_year_next), onClick = { year++ }, modifier = Modifier)
                     } else {
                     IconButton(
                         onClick = { year++ },
@@ -449,7 +455,7 @@ fun HolidaySettingsScreen(
                                         onEdit = { editing = resolveEditTarget(seg, userRangeIds) }
                                     )
                                 }
-                                FilledTonalButton(
+                                SleepyGlassActionButton(
                                     onClick = {
                                         editing = EditingTarget(
                                             HolidayRange(
@@ -463,7 +469,8 @@ fun HolidaySettingsScreen(
                                             isNew = true
                                         )
                                     },
-                                    modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.regularHeight),
+                                    tonal = true,
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = SleepyTheme.Buttons.regularHeight),
                                     shape = glassButtonShape(SleepyTheme.Buttons.shape)
                                 ) { Text(stringResource(R.string.holiday_add_entry)) }
                             }
@@ -544,13 +551,23 @@ internal fun HolidayDataSourceAction(isLoading: Boolean, onRefresh: () -> Unit) 
                 strokeWidth = 2.dp,
             )
         } else {
-            IconButton(onClick = onRefresh, modifier = Modifier.size(48.dp)) {
-                Icon(
-                    Icons.Outlined.Refresh,
+            val refreshIcon = if (glasmioChromeEnabled()) Icons.Rounded.Refresh else Icons.Outlined.Refresh
+            if (glasmioChromeEnabled()) {
+                GlasmioIsolatedIconButton(
+                    icon = refreshIcon,
                     contentDescription = stringResource(R.string.holiday_data_refresh),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
+                    onClick = onRefresh,
+                    modifier = Modifier,
                 )
+            } else {
+                IconButton(onClick = onRefresh, modifier = Modifier.size(48.dp)) {
+                    Icon(
+                        refreshIcon,
+                        contentDescription = stringResource(R.string.holiday_data_refresh),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
             }
         }
     }
@@ -607,10 +624,19 @@ private fun HolidayDateManagementRow(segment: HolidayRange, onEdit: () -> Unit) 
                 color = colors.onSurfaceVariant
             )
         }
-        IconButton(onClick = onEdit) {
-            Icon(Icons.Outlined.Edit,
+        if (glasmioChromeEnabled()) {
+            GlasmioIsolatedIconButton(
+                icon = Icons.Rounded.Edit,
                 contentDescription = stringResource(R.string.holiday_transfer_edit_segment),
-                tint = colors.onSurfaceVariant)
+                onClick = onEdit,
+                modifier = Modifier,
+            )
+        } else {
+            IconButton(onClick = onEdit) {
+                Icon(Icons.Outlined.Edit,
+                    contentDescription = stringResource(R.string.holiday_transfer_edit_segment),
+                    tint = colors.onSurfaceVariant)
+            }
         }
     }
 }

@@ -33,6 +33,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.rounded.School
@@ -288,7 +289,7 @@ fun SchoolSelectScreen(
                 navigationIcon = {
                     if (glasmioChromeEnabled()) {
                         GlasmioIsolatedIconButton(
-                            icon = Icons.AutoMirrored.Outlined.ArrowBack,
+                            icon = Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = stringResource(R.string.back),
                             onClick = onBack,
                             modifier = Modifier.dbgTag("school_back", role = "button"),

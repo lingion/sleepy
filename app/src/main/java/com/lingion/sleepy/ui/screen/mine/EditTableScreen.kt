@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Delete
@@ -22,9 +23,13 @@ import com.lingion.sleepy.ui.component.liquidglass.GlassButton as Button
 import com.lingion.sleepy.ui.component.liquidglass.glassButtonShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.Color
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextField
 import androidx.compose.material3.Scaffold
@@ -234,7 +239,7 @@ fun EditTableScreen(
                 title = { Text(stringResource(R.string.edit_table_title)) },
                 navigationIcon = {
                     if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), handleBack)
+                        GlasmioIsolatedIconButton(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back), handleBack)
                     } else {
                         IconButton(onClick = handleBack) {
                             Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
@@ -407,21 +412,20 @@ fun EditTableScreen(
 
             // 保存
             item {
-                Button(
-                    onClick = {
+                val onSaveClick: () -> Unit = saveAction@{
                         val maxWeek = maxWeekText.toIntOrNull()
                         if (maxWeek == null || maxWeek < 1) {
                             error = weekCountErrorMessage
-                            return@Button
+                            return@saveAction
                         }
                         if (!startDate.matches(Regex("\\d{4}-\\d{2}-\\d{2}"))) {
                             error = validationErrorMessage
-                            return@Button
+                            return@saveAction
                         }
                         val validation = TimeTableUtils.validatePeriodRows(slotRows.toList())
                         if (validation !is TimeTableUtils.PeriodValidationResult.Valid) {
                             error = validation.errorMessage(context)
-                            return@Button
+                            return@saveAction
                         }
                         // 绑定保持不变时, 有效作息数据尚未加载 = 流还在初始化, 禁止把过期
                         // 兼容列当真值写回共享作息表; 用户主动改绑(含解绑)时编辑区已切到
@@ -429,7 +433,7 @@ fun EditTableScreen(
                         val bindChanged = pendingBind != table.periodTableId
                         if (!bindChanged && table.periodTableId != null && effectivePeriodTable == null) {
                             error = context.getString(R.string.edit_table_period_loading)
-                            return@Button
+                            return@saveAction
                         }
                         error = null
                         val smartConfigJson = com.lingion.sleepy.ui.component.encodeMatchingSmartPeriodConfig(
@@ -453,7 +457,7 @@ fun EditTableScreen(
                                 smartConfigJson = smartConfigJson,
                                 nodesPerDay = slotRows.size.coerceAtLeast(1)
                             )
-                            return@Button
+                            return@saveAction
                         }
                         // 甲案 §2.2: 绑定共享作息表时改了作息 → 保存先过三选项闸门。
                         // ①改了作息+无策略 → 弹窗(invariant ②; 选择后再改的策略已被
@@ -480,10 +484,10 @@ fun EditTableScreen(
                                     )
                                 }
                                 showConflictSheet = true
-                                return@Button
+                                return@saveAction
                             }
                             if (policyForSave != SchedulePolicy.NONE) {
-                                if (!beginSave()) return@Button
+                                if (!beginSave()) return@saveAction
                                 viewModel.executePolicyAndSave(
                                     tableId = table.id,
                                     editedTable = updated,
@@ -492,10 +496,10 @@ fun EditTableScreen(
                                     nodesPerDay = slotRows.size.coerceAtLeast(1),
                                     onFinish = onSaved
                                 )?.let(onSaveJob)
-                                return@Button
+                                return@saveAction
                             }
                         }
-                        if (!beginSave()) return@Button
+                        if (!beginSave()) return@saveAction
                         scope.launch {
                             if (bindChanged) {
                                 // 解绑: 元数据+时间域(解绑后兼容列是真值)+periodTableId=null,
@@ -520,12 +524,14 @@ fun EditTableScreen(
                             }
                             onSaved()
                         }
-                    },
+                }
+                SleepyGlassActionButton(
+                    onClick = onSaveClick,
                     enabled = !saving,
-                    modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.ctaHeight),
+                    modifier = Modifier.fillMaxWidth(),
                     shape = glassButtonShape(SleepyTheme.Buttons.shape)
                 ) {
-                    Icon(Icons.Outlined.Check, contentDescription = null)
+                    Icon(if (glasmioChromeEnabled()) Icons.Rounded.Check else Icons.Outlined.Check, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(stringResource(R.string.edit_table_save))
                 }
@@ -537,15 +543,17 @@ fun EditTableScreen(
                 item {
                     // [intentional custom] 官方 Button 无 error 语义变体; 沿用 errorContainer
                     // 色块 = Sleepy 视觉语言(同 AddCourseScreen 删除键)。
-                    Button(
+                    SleepyGlassActionButton(
                         onClick = { showDeleteConfirm = true },
-                        modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.regularHeight),
+                        modifier = Modifier.fillMaxWidth(),
+                        tintColor = colors.error,
                         shape = glassButtonShape(SleepyTheme.Buttons.shape),
                         colors = ButtonDefaults.buttonColors(containerColor = colors.errorContainer)
                     ) {
-                        Icon(Icons.Outlined.Delete, contentDescription = null, tint = colors.onErrorContainer)
+                        val deleteTint = if (glasmioChromeEnabled()) Color.Unspecified else colors.onErrorContainer
+                        Icon(if (glasmioChromeEnabled()) Icons.Rounded.Delete else Icons.Outlined.Delete, contentDescription = null, tint = deleteTint)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.edit_table_delete), color = colors.onErrorContainer)
+                        Text(stringResource(R.string.edit_table_delete), color = deleteTint)
                     }
                 }
             }

@@ -58,6 +58,15 @@ import com.lingion.sleepy.data.entity.SmartPeriodConfig
 import com.lingion.sleepy.ui.component.TimeSlotEditor
 import com.lingion.sleepy.ui.screen.schedule.ScheduleViewModel
 import com.lingion.sleepy.ui.theme.SleepyTheme
+import androidx.compose.ui.graphics.Color
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Share
 import com.lingion.sleepy.util.TimeTableUtils
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
@@ -159,27 +168,31 @@ fun PeriodTableEditScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.period_tables_title)) },
                 navigationIcon = {
-                    IconButton(onClick = {
-                        // issue#40: 未保存的新表返回 = 放弃 — 清掉建表残留行, 与
-                        // 课表侧 discardNewTable 同语义(§4.2 新建取消不遗留空壳)
-                        if (saving) return@IconButton
-                        if (unsavedNew && onDiscardPending != null) {
-                            onDiscardPending()
-                        } else {
-                            if (unsavedNew) viewModel.discardNewPeriodTable(periodTableId)
-                            onBack()
+                    val handlePeriodBack: () -> Unit = {
+                        if (!saving) {
+                            if (unsavedNew && onDiscardPending != null) {
+                                onDiscardPending()
+                            } else {
+                                if (unsavedNew) viewModel.discardNewPeriodTable(periodTableId)
+                                onBack()
+                            }
                         }
-                    }) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
+                    }
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(
+                            icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = stringResource(R.string.back),
+                            onClick = handlePeriodBack,
+                            modifier = Modifier,
+                        )
+                    } else {
+                        IconButton(onClick = handlePeriodBack) {
+                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
+                        }
                     }
                 },
                 actions = {
-                    // v1.0.56 T11: 分享作息表(原生格式 / JSON 二选一)
-                    IconButton(onClick = { showShareSheet = true }) {
-                        Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.period_table_share_sheet_title), tint = colors.onBackground)
-                    }
-                    // v1.0.56 T8: 复制先弹命名框, 确认后才落库; 成功回管理页
-                    IconButton(onClick = {
+                    val handleCopy: () -> Unit = {
                         scope.launch {
                             val suggested = viewModel.suggestPeriodTableCopyName(periodTable.id)
                             if (suggested != null) {
@@ -187,8 +200,29 @@ fun PeriodTableEditScreen(
                                 showCopyDialog = true
                             }
                         }
-                    }) {
-                        Icon(Icons.Outlined.ContentCopy, contentDescription = stringResource(R.string.period_table_copy), tint = colors.onBackground)
+                    }
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(
+                            icon = Icons.Rounded.Share,
+                            contentDescription = stringResource(R.string.period_table_share_sheet_title),
+                            onClick = { showShareSheet = true },
+                            modifier = Modifier,
+                            tint = colors.onBackground,
+                        )
+                        GlasmioIsolatedIconButton(
+                            icon = Icons.Rounded.ContentCopy,
+                            contentDescription = stringResource(R.string.period_table_copy),
+                            onClick = handleCopy,
+                            modifier = Modifier,
+                            tint = colors.onBackground,
+                        )
+                    } else {
+                        IconButton(onClick = { showShareSheet = true }) {
+                            Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.period_table_share_sheet_title), tint = colors.onBackground)
+                        }
+                        IconButton(onClick = handleCopy) {
+                            Icon(Icons.Outlined.ContentCopy, contentDescription = stringResource(R.string.period_table_copy), tint = colors.onBackground)
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -289,13 +323,12 @@ fun PeriodTableEditScreen(
 
             // 保存 — 先预览后确认(§5.2)
             item {
-                Button(
+                SleepyGlassActionButton(
                     onClick = {
                         val validation = TimeTableUtils.validatePeriodRows(slotRows.toList())
                         if (validation !is TimeTableUtils.PeriodValidationResult.Valid) {
                             error = validation.errorMessage(context)
-                            return@Button
-                        }
+                        } else {
                         error = null
                         val smartConfigJson = com.lingion.sleepy.ui.component.encodeMatchingSmartPeriodConfig(
                             slotRows.toList(), smartConfig.value
@@ -320,12 +353,13 @@ fun PeriodTableEditScreen(
                             val oldJson = periodTable.timeJson
                             pendingPreview = TimeTableUtils.previewPeriodTableChange(oldJson, newTimeJson, allCourses)
                         }
+                        }
                     },
                     enabled = !saving,
-                    modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.ctaHeight),
+                    modifier = Modifier.fillMaxWidth(),
                     shape = glassButtonShape(SleepyTheme.Buttons.shape)
                 ) {
-                    Icon(Icons.Outlined.Check, contentDescription = null)
+                    Icon(if (glasmioChromeEnabled()) Icons.Rounded.Check else Icons.Outlined.Check, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(stringResource(R.string.edit_table_save))
                 }
@@ -336,17 +370,19 @@ fun PeriodTableEditScreen(
             // 删除成功后回管理页，绑定课表的作息在仓库事务内保留。
             if (!unsavedNew) {
                 item {
-                    Button(
+                    SleepyGlassActionButton(
                         onClick = { showDeleteConfirm = true },
-                        modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.regularHeight),
+                        modifier = Modifier.fillMaxWidth(),
+                        tintColor = colors.error,
                         shape = glassButtonShape(SleepyTheme.Buttons.shape),
                         colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                             containerColor = colors.errorContainer
                         )
                     ) {
-                        Icon(Icons.Outlined.Delete, contentDescription = null, tint = colors.onErrorContainer)
+                        val deleteTint = if (glasmioChromeEnabled()) Color.Unspecified else colors.onErrorContainer
+                        Icon(if (glasmioChromeEnabled()) Icons.Rounded.Delete else Icons.Outlined.Delete, contentDescription = null, tint = deleteTint)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.period_table_delete_confirm), color = colors.onErrorContainer)
+                        Text(stringResource(R.string.period_table_delete_confirm), color = deleteTint)
                     }
                 }
             }

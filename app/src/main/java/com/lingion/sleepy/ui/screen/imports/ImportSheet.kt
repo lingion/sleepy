@@ -31,7 +31,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.FileUpload
+import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.ContentCopy
@@ -98,6 +107,8 @@ import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.component.liquidglass.NativeGlassAlertActionMetrics
 import com.lingion.sleepy.ui.component.liquidglass.nativeGlassAlertActionGroupLayout
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
+import com.lingion.sleepy.ui.component.liquidglass.glassButtonShape
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 import com.lingion.sleepy.ui.component.TimeSlotEditor
 import com.lingion.sleepy.ui.component.resolveAutoPeriodConfig
@@ -299,7 +310,7 @@ fun AddTableScreen(
                 navigationIcon = {
                     if (glasmioChromeEnabled()) {
                         GlasmioIsolatedIconButton(
-                            icon = Icons.AutoMirrored.Outlined.ArrowBack,
+                            icon = Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = stringResource(R.string.back),
                             onClick = onBack,
                             modifier = Modifier.dbgTag("import_back", role = "button"),
@@ -325,9 +336,21 @@ fun AddTableScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 8.dp)
         ) {
+            val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
+            Column(
+                modifier = if (isLiquidGlass) {
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(FlClashGlassShape(26f))
+                        .background(colors.surfaceContainer)
+                        .padding(horizontal = 12.dp, vertical = 4.dp)
+                } else {
+                    Modifier.fillMaxWidth()
+                }
+            ) {
             if (addingCourses) {
                 ImportMethodRow(
-                    icon = Icons.Outlined.ContentCopy,
+                    icon = if (isLiquidGlass) Icons.Rounded.ContentCopy else Icons.Outlined.ContentCopy,
                     label = stringResource(R.string.add_course_from_existing),
                     enabled = canImport,
                     dbgTag = "import_existing",
@@ -342,7 +365,7 @@ fun AddTableScreen(
 
             // 行 1：教务直连
             ImportMethodRow(
-                icon = Icons.Outlined.QrCode2,
+                icon = if (isLiquidGlass) Icons.Rounded.QrCode2 else Icons.Outlined.QrCode2,
                 label = stringResource(R.string.import_jw),
                 enabled = canImport,
                 dbgTag = "import_jw",
@@ -354,7 +377,7 @@ fun AddTableScreen(
 
             // 行 2：从文本导入（可折叠）
             ImportMethodRow(
-                icon = Icons.Outlined.Description,
+                icon = if (isLiquidGlass) Icons.Rounded.Description else Icons.Outlined.Description,
                 label = stringResource(R.string.import_paste),
                 expanded = textExpanded,
                 enabled = canImport,
@@ -380,7 +403,7 @@ fun AddTableScreen(
                         shape = SleepyTheme.fieldShape,
                         colors = fieldColors
                     )
-                    Button(
+                    SleepyGlassActionButton(
                         onClick = {
                             scope.launch {
                                 isLoading = true
@@ -401,7 +424,7 @@ fun AddTableScreen(
                             .then(if (nativeActions) Modifier else Modifier.height(SleepyTheme.Buttons.regularHeight))
                             .dbgTag("import_parse", role = "button"),
                         enabled = canImport && inputText.isNotBlank(),
-                        shape = if (nativeActions) null else SleepyTheme.Buttons.shape,
+                        shape = glassButtonShape(SleepyTheme.Buttons.shape),
                     ) {
                         Text(
                             text = if (isLoading) stringResource(R.string.import_parsing) else stringResource(R.string.import_preview),
@@ -414,7 +437,7 @@ fun AddTableScreen(
 
             // AI 截图转换: 复制提示词 → 用户自选识图 AI 连同截图发送 → 把回复粘贴到上方「粘贴课表文本」
             ImportMethodRow(
-                icon = Icons.Outlined.AutoAwesome,
+                icon = if (isLiquidGlass) Icons.Rounded.AutoAwesome else Icons.Outlined.AutoAwesome,
                 label = stringResource(R.string.import_ai_title),
                 subtitle = stringResource(R.string.import_ai_subtitle),
                 enabled = canImport,
@@ -429,7 +452,7 @@ fun AddTableScreen(
             // 位置固定在「粘贴课表文本」折叠块之后、「从文件导入」之前。
             // 加课模式 = 手动添加课程(跳课程录入页); 新建模式 = 新建空白课表。
             ImportMethodRow(
-                icon = Icons.Outlined.Add,
+                icon = if (isLiquidGlass) Icons.Rounded.Add else Icons.Outlined.Add,
                 label = stringResource(if (addingCourses) R.string.add_course_manual else R.string.manage_create_blank_table),
                 enabled = canImport,
                 dbgTag = "import_manual",
@@ -438,7 +461,7 @@ fun AddTableScreen(
 
             // 行 3：从文件导入
             ImportMethodRow(
-                icon = Icons.Outlined.FileUpload,
+                icon = if (isLiquidGlass) Icons.Rounded.FileUpload else Icons.Outlined.FileUpload,
                 label = stringResource(R.string.import_file),
                 enabled = canImport,
                 dbgTag = "import_file",
@@ -447,6 +470,7 @@ fun AddTableScreen(
                     filePicker.launch(arrayOf("application/json", "text/plain", "text/csv", "text/html", "*/*"))
                 }
             )
+            }
 
             Spacer(modifier = Modifier.height(20.dp))
 
@@ -813,6 +837,8 @@ private fun ImportMethodRow(
         }
         if (trailing != null) {
             Icon(trailing, contentDescription = null, tint = colors.onSurfaceVariant)
+        } else if (LocalUiStyle.current == UiStyle.LiquidGlass) {
+            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.onSurfaceVariant.copy(alpha = 0.65f))
         }
     }
 }
@@ -898,7 +924,7 @@ private fun FormatRow(name: String, desc: String, dbgTag: String? = null, onDeta
                 .then(dbgTag?.let { Modifier.dbgTag(it, text = name, role = "button") } ?: Modifier)
             if (glasmioChromeEnabled()) {
                 GlasmioIsolatedIconButton(
-                    icon = Icons.Outlined.Info,
+                    icon = Icons.Rounded.Info,
                     contentDescription = stringResource(R.string.format_detail_content_desc),
                     onClick = onDetail,
                     modifier = detailModifier,

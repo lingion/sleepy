@@ -31,6 +31,7 @@ import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
@@ -103,8 +104,14 @@ import kotlinx.coroutines.launch
 import org.json.JSONArray
 import java.time.LocalTime
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
 
 /** issue#23 逐卡: UI 工作副本 — 卡片勾「非常规节次」新建槽位时暂存,
  *  落库前不污染 timeJson, 保存时串接 [TimeTableUtils.insertEdgeNode] 一次性写回。
@@ -684,7 +691,7 @@ private fun CourseEditor(
                 title = { Text(stringResource(if (editingCourse != null) R.string.edit_course else R.string.create_course)) },
                 navigationIcon = {
                     if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
+                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
                     } else {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
@@ -855,7 +862,7 @@ private fun CourseEditor(
 
             // 新增时段按钮
             item {
-                FilledTonalButton(
+                SleepyGlassActionButton(
                     onClick = {
                         // 新时段沿用上一张卡的老师/地点,减少重复输入;
                         // 时间、星期、周次仍采用新卡默认值,避免误复制上一卡的时段。
@@ -880,25 +887,26 @@ private fun CourseEditor(
                             ).apply { blankRows = savedRowsOf(this) }
                         )
                     },
-                    modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.regularHeight),
+                    tonal = true,
+                    modifier = Modifier.fillMaxWidth(),
                     shape = glassButtonShape(SleepyTheme.Buttons.shape),
                 ) {
-                    Icon(Icons.Outlined.Add, contentDescription = null)
+                    Icon(if (glasmioChromeEnabled()) Icons.Rounded.Add else Icons.Outlined.Add, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(stringResource(R.string.add_slot))
                 }
             }
 
             item {
-                Button(
+                SleepyGlassActionButton(
                     onClick = { performSave() },
                     enabled = canSave && !saving,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(SleepyTheme.Buttons.ctaHeight),
+                        ,
                     shape = glassButtonShape(SleepyTheme.Buttons.shape)
                 ) {
-                    Icon(Icons.Outlined.Check, contentDescription = null)
+                    Icon(if (glasmioChromeEnabled()) Icons.Rounded.Check else Icons.Outlined.Check, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(stringResource(if (editingCourse != null) R.string.save_course else R.string.create_course_btn))
                 }
@@ -910,15 +918,17 @@ private fun CourseEditor(
 
                     // [intentional custom] 官方 Button 无 error 语义变体(MD3 规范删除动作用
                     // TextButton+error 文字色); 此处沿用 errorContainer 色块 = Sleepy 视觉语言。
-                    Button(
+                    SleepyGlassActionButton(
                         onClick = { showDeleteConfirm = true },
-                        modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.regularHeight),
+                        modifier = Modifier.fillMaxWidth(),
+                        tintColor = colors.error,
                         shape = glassButtonShape(SleepyTheme.Buttons.shape),
                         colors = ButtonDefaults.buttonColors(containerColor = colors.errorContainer)
                     ) {
-                        Icon(Icons.Outlined.Delete, contentDescription = null, tint = colors.onErrorContainer)
+                        val deleteTint = if (glasmioChromeEnabled()) Color.Unspecified else colors.onErrorContainer
+                        Icon(if (glasmioChromeEnabled()) Icons.Rounded.Delete else Icons.Outlined.Delete, contentDescription = null, tint = deleteTint)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.delete_course), color = colors.onErrorContainer)
+                        Text(stringResource(R.string.delete_course), color = deleteTint)
                     }
 
                     if (showDeleteConfirm) {
@@ -1433,12 +1443,22 @@ internal fun MeetingBlockEditor(
             contentPadding = PaddingValues(0.dp),
             actions = {
                 if (canRemove) {
-                    IconButton(onClick = onRemove) {
-                        Icon(
-                            Icons.Outlined.Close,
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(
+                            icon = Icons.Rounded.Close,
                             contentDescription = stringResource(R.string.delete_slot),
+                            onClick = onRemove,
+                            modifier = Modifier,
                             tint = colors.onSurfaceVariant
                         )
+                    } else {
+                        IconButton(onClick = onRemove) {
+                            Icon(
+                                Icons.Outlined.Close,
+                                contentDescription = stringResource(R.string.delete_slot),
+                                tint = colors.onSurfaceVariant
+                            )
+                        }
                     }
                 }
             },
@@ -1790,12 +1810,22 @@ private fun IrregularOptionsSection(
                             modifier = Modifier.weight(1f)
                         )
                         if (selected != null && selected.exists) {
-                            IconButton(onClick = { onEditSlot(selected.node, selected.start, selected.end) }) {
-                                Icon(
-                                    Icons.Outlined.Edit,
+                            if (glasmioChromeEnabled()) {
+                                GlasmioIsolatedIconButton(
+                                    icon = Icons.Rounded.Edit,
                                     contentDescription = stringResource(R.string.irregular_slot_edit_title),
+                                    onClick = { onEditSlot(selected.node, selected.start, selected.end) },
+                                    modifier = Modifier,
                                     tint = colors.onSurfaceVariant
                                 )
+                            } else {
+                                IconButton(onClick = { onEditSlot(selected.node, selected.start, selected.end) }) {
+                                    Icon(
+                                        Icons.Outlined.Edit,
+                                        contentDescription = stringResource(R.string.irregular_slot_edit_title),
+                                        tint = colors.onSurfaceVariant
+                                    )
+                                }
                             }
                         }
                     }

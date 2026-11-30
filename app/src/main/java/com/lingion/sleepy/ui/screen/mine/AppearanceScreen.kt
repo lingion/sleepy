@@ -88,6 +88,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Edit
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
 
@@ -168,8 +173,17 @@ fun AppearanceScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.mine_appearance)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack, modifier = Modifier.dbgTag("settings_back", role = "button")) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back))
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(
+                            icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = stringResource(R.string.back),
+                            onClick = onBack,
+                            modifier = Modifier.dbgTag("settings_back", role = "button"),
+                        )
+                    } else {
+                        IconButton(onClick = onBack, modifier = Modifier.dbgTag("settings_back", role = "button")) {
+                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back))
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.background, titleContentColor = colors.onBackground, navigationIconContentColor = colors.onBackground)
@@ -558,17 +572,28 @@ internal fun CustomThemeCard(
                         ColorSwatch(scheme.secondary, Modifier.weight(1f, fill = false))
                         ColorSwatch(scheme.tertiary, Modifier.weight(1f, fill = false))
                     }
-                    IconButton(
-                        onClick = onEdit,
-                        colors = IconButtonDefaults.iconButtonColors(containerColor = colors.surfaceContainerHighest),
-                        modifier = Modifier.dbgTag("settings_theme_edit", text = theme.name, role = "button")
-                    ) {
-                        Icon(
-                            Icons.Outlined.Edit,
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(
+                            icon = Icons.Rounded.Edit,
                             contentDescription = stringResource(R.string.theme_custom_edit),
+                            onClick = onEdit,
+                            modifier = Modifier.dbgTag("settings_theme_edit", text = theme.name, role = "button"),
                             tint = colors.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp)
+                            iconSize = 18.dp,
                         )
+                    } else {
+                        IconButton(
+                            onClick = onEdit,
+                            colors = IconButtonDefaults.iconButtonColors(containerColor = colors.surfaceContainerHighest),
+                            modifier = Modifier.dbgTag("settings_theme_edit", text = theme.name, role = "button")
+                        ) {
+                            Icon(
+                                Icons.Outlined.Edit,
+                                contentDescription = stringResource(R.string.theme_custom_edit),
+                                tint = colors.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
                     }
                 }
                 Spacer(Modifier.height(12.dp))
@@ -733,9 +758,10 @@ internal fun CourseColorSection(
             }
             if (!colorless) {
                 Spacer(Modifier.height(8.dp))
-                FilledTonalButton(
+                SleepyGlassActionButton(
                     onClick = onRecalc,
-                    modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.regularHeight)
+                    tonal = true,
+                    modifier = Modifier.fillMaxWidth()
                         .dbgTag("settings_recalc_button", role = "button"),
                     shape = glassButtonShape(SleepyTheme.Buttons.shape),
                 ) {
