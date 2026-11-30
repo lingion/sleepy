@@ -857,6 +857,7 @@ internal fun TopBar(
                 if (grouped && useGlasmioTopBar) {
                     GlasmioScheduleCapsule(
                         modifier = Modifier.height(32.dp).dbgTag("schedule_week_group"),
+                        interactionSource = interaction,
                     ) {
                         weekRowContent()
                     }
@@ -1056,7 +1057,10 @@ private fun UndoRedoCapsule(
     }
     }
     if (useGlasmio) {
-        GlasmioScheduleCapsule(modifier = Modifier.height(halfSize)) { capsuleRow() }
+        GlasmioScheduleCapsule(
+            modifier = Modifier.height(halfSize),
+            interactionSource = interaction,
+        ) { capsuleRow() }
     } else {
         capsuleRow()
     }

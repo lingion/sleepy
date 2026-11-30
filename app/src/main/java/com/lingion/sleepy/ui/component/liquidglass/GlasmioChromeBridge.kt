@@ -1,7 +1,11 @@
 package com.lingion.sleepy.ui.component.liquidglass
 
 import android.os.Build
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.WindowInsets
@@ -24,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -237,10 +242,22 @@ internal fun GlasmioScheduleCapsule(
     modifier: Modifier = Modifier,
     prominent: Boolean = false,
     onClick: (() -> Unit)? = null,
+    interactionSource: MutableInteractionSource? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    val pressed = interactionSource?.collectIsPressedAsState()?.value == true
+    val liftScale by animateFloatAsState(
+        targetValue = if (onClick == null && pressed) 1.08f else 1f,
+        animationSpec = spring(dampingRatio = 0.72f, stiffness = 420f),
+        label = "GlasmioScheduleCapsuleLift",
+    )
     GlassSurface(
-        modifier = modifier,
+        modifier = modifier.graphicsLayer {
+            if (liftScale != 1f) {
+                scaleX = liftScale
+                scaleY = liftScale
+            }
+        },
         shape = CircleShape,
         emphasis = if (prominent) GlassEmphasis.Prominent else GlassEmphasis.Regular,
         onClick = onClick,
