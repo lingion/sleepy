@@ -37,7 +37,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
@@ -471,7 +471,7 @@ fun DatePickerField(
                 .then(dbgTag?.let { Modifier.dbgTag("${it}_pick", role = "button") } ?: Modifier)
         ) {
             Icon(
-                Icons.Outlined.CalendarMonth,
+                Icons.Rounded.CalendarMonth,
                 contentDescription = stringResource(R.string.select_date),
                 tint = colors.primary,
                 modifier = Modifier.size(24.dp)

@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
@@ -26,16 +26,16 @@ import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Widgets
-import androidx.compose.material.icons.outlined.DateRange
-import androidx.compose.material.icons.outlined.SaveAlt
+import androidx.compose.material.icons.rounded.DateRange
+import androidx.compose.material.icons.rounded.SaveAlt
 import com.lingion.sleepy.ui.component.SectionHeader
-import androidx.compose.material.icons.outlined.Widgets
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.rounded.Widgets
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -129,11 +129,11 @@ fun MineScreen(
                     isLiquidGlass = isLiquidGlass,
                 ) {
                     SettingsGroup {
-                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.Edit else Icons.Outlined.Edit, label = stringResource(R.string.all_tables), onClick = onOpenAllTables)
+                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.Edit else Icons.Rounded.Edit, label = stringResource(R.string.all_tables), onClick = onOpenAllTables)
                         Divider()
-                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.Schedule else Icons.Outlined.Schedule, label = stringResource(R.string.mine_period_tables), onClick = onOpenPeriodTables)
+                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.Schedule else Icons.Rounded.Schedule, label = stringResource(R.string.mine_period_tables), onClick = onOpenPeriodTables)
                         Divider()
-                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.DateRange else Icons.Outlined.DateRange, label = stringResource(R.string.settings_holidays), onClick = onOpenHoliday)
+                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.DateRange else Icons.Rounded.DateRange, label = stringResource(R.string.settings_holidays), onClick = onOpenHoliday)
                     }
                 }
             }
@@ -143,15 +143,15 @@ fun MineScreen(
                     isLiquidGlass = isLiquidGlass,
                 ) {
                     SettingsGroup {
-                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.Notifications else Icons.Outlined.Notifications, label = stringResource(R.string.reminder_title), onClick = onOpenReminder)
+                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.Notifications else Icons.Rounded.Notifications, label = stringResource(R.string.reminder_title), onClick = onOpenReminder)
                         Divider()
-                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.Palette else Icons.Outlined.Palette, label = stringResource(R.string.mine_appearance), onClick = onOpenAppearance)
+                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.Palette else Icons.Rounded.Palette, label = stringResource(R.string.mine_appearance), onClick = onOpenAppearance)
                         Divider()
-                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.DateRange else Icons.Outlined.DateRange, label = stringResource(R.string.mine_schedule_settings), onClick = onOpenScheduleDisplay)
+                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.DateRange else Icons.Rounded.DateRange, label = stringResource(R.string.mine_schedule_settings), onClick = onOpenScheduleDisplay)
                         Divider()
-                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.Tune else Icons.Outlined.Tune, label = stringResource(R.string.mine_general), onClick = onOpenGeneral)
+                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.Tune else Icons.Rounded.Tune, label = stringResource(R.string.mine_general), onClick = onOpenGeneral)
                         Divider()
-                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.Widgets else Icons.Outlined.Widgets, label = stringResource(R.string.mine_widget), onClick = onOpenWidgetSettings)
+                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.Widgets else Icons.Rounded.Widgets, label = stringResource(R.string.mine_widget), onClick = onOpenWidgetSettings)
                     }
                 }
             }
@@ -161,13 +161,13 @@ fun MineScreen(
                     isLiquidGlass = isLiquidGlass,
                 ) {
                     SettingsGroup {
-                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.SaveAlt else Icons.Outlined.SaveAlt, label = stringResource(R.string.settings_backup), onClick = onOpenBackup)
+                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.SaveAlt else Icons.Rounded.SaveAlt, label = stringResource(R.string.settings_backup), onClick = onOpenBackup)
                     }
                 }
             }
             item {
                 SettingsGroup {
-                    SettingsItem(icon = if (isLiquidGlass) Icons.Filled.Info else Icons.Outlined.Info, label = stringResource(R.string.about_title), onClick = onOpenAbout, highlighted = updateNoticeVisible)
+                    SettingsItem(icon = if (isLiquidGlass) Icons.Filled.Info else Icons.Rounded.Info, label = stringResource(R.string.about_title), onClick = onOpenAbout, highlighted = updateNoticeVisible)
                 }
             }
 

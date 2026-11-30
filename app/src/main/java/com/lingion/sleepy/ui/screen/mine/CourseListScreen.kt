@@ -15,10 +15,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Class
-import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Class
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
@@ -85,7 +85,7 @@ fun CourseListScreen(
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
-                            Icons.AutoMirrored.Outlined.ArrowBack,
+                            Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = stringResource(R.string.back)
                         )
                     }
@@ -142,11 +142,11 @@ private fun CourseGroupCard(group: CourseGroup) {
             color = colors.onSurface
         )
         if (group.teacher.isNotBlank()) {
-            MetaRow(icon = Icons.Outlined.Person, text = group.teacher)
+            MetaRow(icon = Icons.Rounded.Person, text = group.teacher)
         }
         group.locations.forEach { location ->
             if (location.room.isNotBlank()) {
-                MetaRow(icon = Icons.Outlined.LocationOn, text = location.room)
+                MetaRow(icon = Icons.Rounded.LocationOn, text = location.room)
             }
             Text(
                 text = stringResource(R.string.course_list_arrangements, location.rows.size),
@@ -200,7 +200,7 @@ private fun ArrangementRow(row: CourseEntity) {
     val weekRangeLabel = stringResource(R.string.course_week_range, nodeLabel, row.startWeek, row.endWeek)
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(
-            Icons.Outlined.Class,
+            Icons.Rounded.Class,
             contentDescription = null,
             tint = colors.onSurfaceVariant,
             modifier = Modifier.size(12.dp)

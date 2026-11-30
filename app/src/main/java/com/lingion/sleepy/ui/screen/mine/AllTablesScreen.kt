@@ -16,12 +16,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Refresh
 import com.lingion.sleepy.ui.component.liquidglass.GlassTonalButton as FilledTonalButton
 import com.lingion.sleepy.ui.component.liquidglass.glassButtonShape
 import androidx.compose.material3.Icon
@@ -90,7 +90,7 @@ fun AllTablesScreen(
                 title = { Text(stringResource(R.string.all_tables)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -143,7 +143,7 @@ fun AllTablesScreen(
                         Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
                             if (isCurrent) {
                                 Icon(
-                                    Icons.Outlined.CheckCircle,
+                                    Icons.Rounded.CheckCircle,
                                     contentDescription = null,
                                     tint = colors.primary,
                                     modifier = Modifier.size(markerSize)
@@ -193,7 +193,7 @@ fun AllTablesScreen(
                                 copyTarget = table
                             }) {
                                 Icon(
-                                    Icons.Outlined.ContentCopy,
+                                    Icons.Rounded.ContentCopy,
                                     contentDescription = stringResource(R.string.all_tables_duplicate),
                                     tint = colors.onSurfaceVariant,
                                     modifier = Modifier.size(20.dp)
@@ -201,12 +201,12 @@ fun AllTablesScreen(
                             }
                             if (jwSourceSchool != null) {
                                 IconButton(onClick = { onUpdateFromJw(table.id) }) {
-                                    Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.update_from_jw), tint = colors.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                                    Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.update_from_jw), tint = colors.onSurfaceVariant, modifier = Modifier.size(20.dp))
                                 }
                             }
                             IconButton(onClick = { onOpenEditTable(table.id) }) {
                                 Icon(
-                                    Icons.Outlined.Settings,
+                                    Icons.Rounded.Settings,
                                     contentDescription = stringResource(R.string.action_settings),
                                     tint = colors.onSurfaceVariant,
                                     modifier = Modifier.size(20.dp)
@@ -248,7 +248,7 @@ fun AllTablesScreen(
                     modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.regularHeight),
                     shape = glassButtonShape(SleepyTheme.Buttons.shape)
                 ) {
-                    Icon(Icons.Outlined.Add, contentDescription = null)
+                    Icon(Icons.Rounded.Add, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(stringResource(R.string.all_tables_new))
                 }

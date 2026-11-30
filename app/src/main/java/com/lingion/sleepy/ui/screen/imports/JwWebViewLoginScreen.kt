@@ -21,14 +21,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Computer
-import androidx.compose.material.icons.outlined.PhoneAndroid
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Computer
+import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.KeyboardActionHandler
@@ -502,7 +502,7 @@ fun JwWebViewLoginScreen(
                             if (editingUrl) editingUrl = false else { cancelCapture(); onBack() }
                         }
                     ) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 actions = {
@@ -523,7 +523,7 @@ fun JwWebViewLoginScreen(
                         enabled = webViewRef != null
                     ) {
                         Icon(
-                            if (editingUrl) Icons.Outlined.Check else Icons.Outlined.Edit,
+                            if (editingUrl) Icons.Rounded.Check else Icons.Rounded.Edit,
                             contentDescription = stringResource(
                                 if (editingUrl) R.string.jw_url_submit else R.string.jw_edit_url
                             )
@@ -536,7 +536,7 @@ fun JwWebViewLoginScreen(
                                 onClick = { webViewRef?.let(::chooseSgAdapter) },
                                 enabled = webViewRef != null,
                             ) {
-                                Icon(Icons.Outlined.School, contentDescription = selectAdapterMsg)
+                                Icon(Icons.Rounded.School, contentDescription = selectAdapterMsg)
                             }
                         }
                         // #18: 部分门户 (UCAS SEP 等) 手机 UA 下不显示"个人课表"入口,
@@ -557,7 +557,7 @@ fun JwWebViewLoginScreen(
                             // 图标随状态切换: 当前手机 UA → 显示 Computer (点了变桌面);
                             // 当前桌面 UA → 显示 PhoneAndroid (点了回手机)
                             Icon(
-                                if (desktopUa) Icons.Outlined.PhoneAndroid else Icons.Outlined.Computer,
+                                if (desktopUa) Icons.Rounded.PhoneAndroid else Icons.Rounded.Computer,
                                 contentDescription = stringResource(
                                     if (desktopUa) R.string.jw_toggle_mobile_ua
                                     else R.string.jw_toggle_desktop_ua
@@ -570,7 +570,7 @@ fun JwWebViewLoginScreen(
                             enabled = webViewRef != null
                         ) {
                             Icon(
-                                Icons.Outlined.Refresh,
+                                Icons.Rounded.Refresh,
                                 contentDescription = stringResource(R.string.jw_refresh)
                             )
                         }
@@ -1107,7 +1107,7 @@ private fun CaptureBar(enabled: Boolean, navigationHint: String? = null, onCaptu
             shape = glassButtonShape(SleepyTheme.shapes.extraLarge),
         ) {
             Icon(
-                imageVector = Icons.Outlined.CheckCircle,
+                imageVector = Icons.Rounded.CheckCircle,
                 contentDescription = null,
                 modifier = Modifier.padding(end = 6.dp)
             )
