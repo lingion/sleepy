@@ -1,7 +1,6 @@
 package com.lingion.sleepy.ui.screen.imports
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandHorizontally
@@ -402,8 +401,9 @@ internal fun JwImportGlassToolbar(
     val collapseFraction by animateFloatAsState(
         targetValue = if (effectiveCollapsed) 1f else 0f,
         animationSpec = spring(
-            dampingRatio = 0.62f,
-            stiffness = Spring.StiffnessMediumLow,
+            // Match Glasmio's UIKit toolbar transaction: Spring(duration: .416, bounce: .25).
+            dampingRatio = 0.75f,
+            stiffness = 228.125102f,
         ),
         label = "JwImportGlassToolbarSpring",
     )
@@ -417,20 +417,20 @@ internal fun JwImportGlassToolbar(
         translationX = 10.dp.toPx() * collapsedProgress
     }
     val expandSpecFloat = spring<Float>(
-        dampingRatio = 0.62f,
-        stiffness = Spring.StiffnessMediumLow,
+        dampingRatio = 0.75f,
+        stiffness = 228.125102f,
     )
     val shrinkSpecFloat = spring<Float>(
-        dampingRatio = 0.78f,
-        stiffness = Spring.StiffnessMedium,
+        dampingRatio = 0.75f,
+        stiffness = 228.125102f,
     )
     val expandSpecSize = spring<androidx.compose.ui.unit.IntSize>(
-        dampingRatio = 0.62f,
-        stiffness = Spring.StiffnessMediumLow,
+        dampingRatio = 0.75f,
+        stiffness = 228.125102f,
     )
     val shrinkSpecSize = spring<androidx.compose.ui.unit.IntSize>(
-        dampingRatio = 0.78f,
-        stiffness = Spring.StiffnessMedium,
+        dampingRatio = 0.75f,
+        stiffness = 228.125102f,
     )
     Column(
         modifier = modifier
