@@ -21,8 +21,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -381,7 +381,7 @@ private fun EmptyToday(semesterStatus: DateUtils.SemesterStatus = DateUtils.Seme
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Icon(
-            imageVector = Icons.Rounded.Schedule,
+            imageVector = Icons.Outlined.Schedule,
             contentDescription = null,
             tint = colors.onSurfaceVariant,
             modifier = Modifier.size(48.dp)
@@ -529,7 +529,7 @@ private fun PeriodConflictBanner(message: String) {
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Icon(
-            imageVector = Icons.Rounded.Notifications,
+            imageVector = Icons.Outlined.Notifications,
             contentDescription = null,
             tint = colors.onErrorContainer,
             modifier = Modifier.size(20.dp)

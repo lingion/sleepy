@@ -4,10 +4,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.Code
-import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -65,7 +65,7 @@ fun ShareScheduleSheet(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
             )
             ExportItem(
-                icon = Icons.Rounded.Star,
+                icon = Icons.Outlined.Star,
                 title = stringResource(R.string.export_native_title),
                 subtitle = stringResource(R.string.export_native_subtitle),
                 onClick = {
@@ -90,7 +90,7 @@ fun ShareScheduleSheet(
                 color = colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline)
             )
             ExportItem(
-                icon = Icons.Rounded.Share,
+                icon = Icons.Outlined.Share,
                 title = stringResource(R.string.export_share_title),
                 subtitle = stringResource(R.string.export_share_subtitle),
                 onClick = {
@@ -114,7 +114,7 @@ fun ShareScheduleSheet(
                 color = colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline)
             )
             ExportItem(
-                icon = Icons.Rounded.Code,
+                icon = Icons.Outlined.Code,
                 title = stringResource(R.string.export_json_title),
                 subtitle = stringResource(R.string.export_json_subtitle),
                 onClick = {
@@ -136,7 +136,7 @@ fun ShareScheduleSheet(
                 color = colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline)
             )
             ExportItem(
-                icon = Icons.Rounded.CalendarMonth,
+                icon = Icons.Outlined.CalendarMonth,
                 title = stringResource(R.string.export_ics_title),
                 subtitle = stringResource(R.string.export_ics_subtitle),
                 onClick = {

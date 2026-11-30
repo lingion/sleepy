@@ -22,11 +22,11 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.lingion.sleepy.ui.component.liquidglass.GlassTonalButton as FilledTonalButton
 import com.lingion.sleepy.ui.component.liquidglass.glassButtonShape
@@ -169,7 +169,7 @@ fun AppearanceScreen(
                 title = { Text(stringResource(R.string.mine_appearance)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.dbgTag("settings_back", role = "button")) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back))
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.background, titleContentColor = colors.onBackground, navigationIconContentColor = colors.onBackground)
@@ -418,7 +418,7 @@ private fun SystemThemeCard(selected: Boolean, onClick: () -> Unit) {
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(56.dp).clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large).background(colors.primaryContainer), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.AutoAwesome, null, tint = colors.onPrimaryContainer, modifier = Modifier.size(28.dp))
+                Icon(Icons.Outlined.AutoAwesome, null, tint = colors.onPrimaryContainer, modifier = Modifier.size(28.dp))
             }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
@@ -426,7 +426,7 @@ private fun SystemThemeCard(selected: Boolean, onClick: () -> Unit) {
                 Spacer(Modifier.height(2.dp))
                 Text(stringResource(R.string.theme_system_desc), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             }
-            if (selected) Icon(Icons.Rounded.Check, stringResource(R.string.selected), tint = colors.primary, modifier = Modifier.size(24.dp))
+            if (selected) Icon(Icons.Outlined.Check, stringResource(R.string.selected), tint = colors.primary, modifier = Modifier.size(24.dp))
         }
     }
 }
@@ -463,7 +463,7 @@ internal fun PresetThemeCard(preset: ThemePreset, selected: Boolean, onClick: ()
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(preset.nameRes), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium), color = colors.onSurface, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
-                    if (selected) Icon(Icons.Rounded.Check, stringResource(R.string.selected), tint = colors.primary, modifier = Modifier.size(20.dp))
+                    if (selected) Icon(Icons.Outlined.Check, stringResource(R.string.selected), tint = colors.primary, modifier = Modifier.size(20.dp))
                 }
             }
         }
@@ -515,7 +515,7 @@ private fun DashedCircleWithPlus(size: androidx.compose.ui.unit.Dp, strokeColor:
             )
         }
         Icon(
-            androidx.compose.material.icons.Icons.Rounded.Add,
+            androidx.compose.material.icons.Icons.Outlined.Add,
             contentDescription = stringResource(R.string.theme_new),
             tint = tint,
             modifier = Modifier.size(size / 2)
@@ -564,7 +564,7 @@ internal fun CustomThemeCard(
                         modifier = Modifier.dbgTag("settings_theme_edit", text = theme.name, role = "button")
                     ) {
                         Icon(
-                            Icons.Rounded.Edit,
+                            Icons.Outlined.Edit,
                             contentDescription = stringResource(R.string.theme_custom_edit),
                             tint = colors.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
@@ -585,7 +585,7 @@ internal fun CustomThemeCard(
                     Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
                         if (selected) {
                             Icon(
-                                Icons.Rounded.Check,
+                                Icons.Outlined.Check,
                                 stringResource(R.string.selected),
                                 tint = colors.primary,
                                 modifier = Modifier.size(20.dp)

@@ -31,15 +31,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material.icons.rounded.FileUpload
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.QrCode2
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.FileUpload
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.QrCode2
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.Scaffold
 import com.lingion.sleepy.ui.component.liquidglass.GlassTopAppBar as TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -299,7 +299,7 @@ fun AddTableScreen(
                         onClick = onBack,
                         modifier = Modifier.dbgTag("import_back", role = "button")
                     ) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.background)
@@ -316,7 +316,7 @@ fun AddTableScreen(
         ) {
             if (addingCourses) {
                 ImportMethodRow(
-                    icon = Icons.Rounded.ContentCopy,
+                    icon = Icons.Outlined.ContentCopy,
                     label = stringResource(R.string.add_course_from_existing),
                     enabled = canImport,
                     dbgTag = "import_existing",
@@ -331,7 +331,7 @@ fun AddTableScreen(
 
             // 行 1：教务直连
             ImportMethodRow(
-                icon = Icons.Rounded.QrCode2,
+                icon = Icons.Outlined.QrCode2,
                 label = stringResource(R.string.import_jw),
                 enabled = canImport,
                 dbgTag = "import_jw",
@@ -343,7 +343,7 @@ fun AddTableScreen(
 
             // 行 2：从文本导入（可折叠）
             ImportMethodRow(
-                icon = Icons.Rounded.Description,
+                icon = Icons.Outlined.Description,
                 label = stringResource(R.string.import_paste),
                 expanded = textExpanded,
                 enabled = canImport,
@@ -403,7 +403,7 @@ fun AddTableScreen(
 
             // AI 截图转换: 复制提示词 → 用户自选识图 AI 连同截图发送 → 把回复粘贴到上方「粘贴课表文本」
             ImportMethodRow(
-                icon = Icons.Rounded.AutoAwesome,
+                icon = Icons.Outlined.AutoAwesome,
                 label = stringResource(R.string.import_ai_title),
                 subtitle = stringResource(R.string.import_ai_subtitle),
                 enabled = canImport,
@@ -418,7 +418,7 @@ fun AddTableScreen(
             // 位置固定在「粘贴课表文本」折叠块之后、「从文件导入」之前。
             // 加课模式 = 手动添加课程(跳课程录入页); 新建模式 = 新建空白课表。
             ImportMethodRow(
-                icon = Icons.Rounded.Add,
+                icon = Icons.Outlined.Add,
                 label = stringResource(if (addingCourses) R.string.add_course_manual else R.string.manage_create_blank_table),
                 enabled = canImport,
                 dbgTag = "import_manual",
@@ -427,7 +427,7 @@ fun AddTableScreen(
 
             // 行 3：从文件导入
             ImportMethodRow(
-                icon = Icons.Rounded.FileUpload,
+                icon = Icons.Outlined.FileUpload,
                 label = stringResource(R.string.import_file),
                 enabled = canImport,
                 dbgTag = "import_file",
@@ -889,7 +889,7 @@ private fun FormatRow(name: String, desc: String, dbgTag: String? = null, onDeta
                     .then(dbgTag?.let { Modifier.dbgTag(it, text = name, role = "button") } ?: Modifier)
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Info,
+                    imageVector = Icons.Outlined.Info,
                     contentDescription = stringResource(R.string.format_detail_content_desc),
                     tint = colors.onSurfaceVariant,
                     modifier = Modifier.size(20.dp),
@@ -1054,7 +1054,7 @@ private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
                                 )
                             ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.ContentCopy,
+                                    imageVector = Icons.Outlined.ContentCopy,
                                     contentDescription = null,
                                     tint = if (nativeActions) LocalContentColor.current else colors.onPrimaryContainer,
                                     modifier = Modifier.size(16.dp)

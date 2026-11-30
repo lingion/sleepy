@@ -17,20 +17,20 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.rounded.BugReport
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.Code
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material.icons.rounded.Email
-import androidx.compose.material.icons.rounded.Groups
-import androidx.compose.material.icons.rounded.NewReleases
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.NewReleases
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.Close
 import com.lingion.sleepy.ui.component.liquidglass.GlassSwitch as Switch
 import androidx.compose.material3.SwitchDefaults
 import com.lingion.sleepy.ui.component.liquidglass.GlassButton as Button
@@ -257,7 +257,7 @@ fun AboutScreen(
                         onClick = onBack,
                         modifier = Modifier.dbgTag("about_back", role = "button")
                     ) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -330,7 +330,7 @@ fun AboutScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.NewReleases,
+                        imageVector = Icons.Outlined.NewReleases,
                         contentDescription = null,
                         tint = colors.primary,
                         modifier = Modifier.size(24.dp)
@@ -365,7 +365,7 @@ fun AboutScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            imageVector = Icons.Rounded.Download,
+                            imageVector = Icons.Outlined.Download,
                             contentDescription = null,
                             tint = colors.primary,
                             modifier = Modifier.size(24.dp)
@@ -389,7 +389,7 @@ fun AboutScreen(
                         enabled = uiState !is UpdateUiState.Checking,
                         modifier = Modifier.fillMaxWidth().dbgTag("about_update_check", role = "button")
                     ) {
-                        Icon(Icons.Rounded.Download, contentDescription = null)
+                        Icon(Icons.Outlined.Download, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(stringResource(
                             if (uiState is UpdateUiState.Checking) R.string.about_update_checking
@@ -442,7 +442,7 @@ fun AboutScreen(
             InfoCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        imageVector = Icons.Rounded.BugReport,
+                        imageVector = Icons.Outlined.BugReport,
                         contentDescription = null,
                         tint = colors.primary,
                         modifier = Modifier.size(24.dp)
@@ -464,7 +464,7 @@ fun AboutScreen(
                         modifier = Modifier.dbgTag("about_feedback_github", role = "button"),
                         onClick = { openGitHubFeedback() }) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                            imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
                             contentDescription = stringResource(R.string.about_feedback_github),
                             tint = colors.primary,
                             modifier = Modifier.size(20.dp)
@@ -474,7 +474,7 @@ fun AboutScreen(
                         modifier = Modifier.dbgTag("about_feedback_email", role = "button"),
                         onClick = { openEmailFeedback() }) {
                         Icon(
-                            imageVector = Icons.Rounded.Email,
+                            imageVector = Icons.Outlined.Email,
                             contentDescription = stringResource(R.string.about_feedback_email),
                             tint = colors.primary,
                             modifier = Modifier.size(20.dp)
@@ -495,7 +495,7 @@ fun AboutScreen(
                         .dbgTag("about_qq_group", role = "button")
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Groups,
+                        imageVector = Icons.Outlined.Groups,
                         contentDescription = null,
                         tint = colors.primary,
                         modifier = Modifier.size(24.dp)
@@ -517,7 +517,7 @@ fun AboutScreen(
                         modifier = Modifier.dbgTag("about_qq_copy", role = "button"),
                         onClick = { joinQqGroup() }) {
                         Icon(
-                            imageVector = Icons.Rounded.ContentCopy,
+                            imageVector = Icons.Outlined.ContentCopy,
                             contentDescription = stringResource(R.string.about_qq_copy_action),
                             tint = colors.primary,
                             modifier = Modifier.size(20.dp)
@@ -532,7 +532,7 @@ fun AboutScreen(
             InfoCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        imageVector = Icons.Rounded.Person,
+                        imageVector = Icons.Outlined.Person,
                         contentDescription = null,
                         tint = colors.primary,
                         modifier = Modifier.size(24.dp)
@@ -555,7 +555,7 @@ fun AboutScreen(
                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/lingion")))
                     }) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                            imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
                             contentDescription = null,
                             tint = colors.primary,
                             modifier = Modifier.size(20.dp)
@@ -635,7 +635,7 @@ internal fun AboutExternalLinks(
             title = stringResource(R.string.about_source),
             detail = stringResource(R.string.about_source_url),
             destination = SourceCodeUrl,
-            leadingIcon = Icons.Rounded.Code,
+            leadingIcon = Icons.Outlined.Code,
             actionTag = "about_source_link",
             onOpen = onOpenSource,
         )
@@ -645,7 +645,7 @@ internal fun AboutExternalLinks(
                 title = stringResource(R.string.about_license_title),
                 detail = stringResource(R.string.about_license_detail),
                 destination = OpenSourceNoticesUrl,
-                leadingIcon = Icons.Rounded.Description,
+                leadingIcon = Icons.Outlined.Description,
                 actionTag = "about_license_entry",
                 onOpen = onOpenLicenses,
             )
@@ -666,7 +666,7 @@ internal fun AboutExternalLinks(
                         Text(stringResource(R.string.about_license_detail), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                     }
                     Icon(
-                        Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null,
+                        Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null,
                         tint = colors.onSurfaceVariant, modifier = Modifier.size(20.dp),
                     )
                 }
@@ -681,7 +681,7 @@ internal fun AboutPrivacyCard(onOpenPrivacy: () -> Unit, modifier: Modifier = Mo
         title = stringResource(R.string.about_privacy),
         detail = stringResource(R.string.about_privacy_url),
         destination = PrivacyPolicyUrl,
-        leadingIcon = Icons.Rounded.Shield,
+        leadingIcon = Icons.Outlined.Shield,
         actionTag = "about_privacy_link",
         onOpen = onOpenPrivacy,
         modifier = modifier,
@@ -724,7 +724,7 @@ private fun AboutExternalLinkCard(
                 onClick = onOpen,
             ) {
                 Icon(
-                    Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = title,
+                    Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = title,
                     tint = colors.primary, modifier = Modifier.size(20.dp),
                 )
             }
@@ -756,7 +756,7 @@ private fun UpdateBanner(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                imageVector = Icons.Rounded.NewReleases,
+                imageVector = Icons.Outlined.NewReleases,
                 contentDescription = null,
                 tint = colors.primary,
                 modifier = Modifier.size(20.dp)
@@ -769,7 +769,7 @@ private fun UpdateBanner(
                 modifier = Modifier.weight(1f)
             )
             Icon(
-                imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
                 contentDescription = null,
                 tint = colors.primary,
                 modifier = Modifier.size(18.dp)
@@ -779,7 +779,7 @@ private fun UpdateBanner(
             modifier = Modifier.dbgTag("about_update_dismiss", role = "button"),
             onClick = onDismiss) {
             Icon(
-                imageVector = Icons.Rounded.Close,
+                imageVector = Icons.Outlined.Close,
                 contentDescription = stringResource(R.string.about_update_dismiss),
                 tint = colors.primary,
             )

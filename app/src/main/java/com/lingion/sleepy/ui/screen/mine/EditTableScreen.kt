@@ -14,9 +14,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Delete
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDialog
 import com.lingion.sleepy.ui.component.liquidglass.GlassButton as Button
 import com.lingion.sleepy.ui.component.liquidglass.glassButtonShape
@@ -232,7 +232,7 @@ fun EditTableScreen(
                 title = { Text(stringResource(R.string.edit_table_title)) },
                 navigationIcon = {
                     IconButton(onClick = handleBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -519,7 +519,7 @@ fun EditTableScreen(
                     modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.ctaHeight),
                     shape = glassButtonShape(SleepyTheme.Buttons.shape)
                 ) {
-                    Icon(Icons.Rounded.Check, contentDescription = null)
+                    Icon(Icons.Outlined.Check, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(stringResource(R.string.edit_table_save))
                 }
@@ -537,7 +537,7 @@ fun EditTableScreen(
                         shape = glassButtonShape(SleepyTheme.Buttons.shape),
                         colors = ButtonDefaults.buttonColors(containerColor = colors.errorContainer)
                     ) {
-                        Icon(Icons.Rounded.Delete, contentDescription = null, tint = colors.onErrorContainer)
+                        Icon(Icons.Outlined.Delete, contentDescription = null, tint = colors.onErrorContainer)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(stringResource(R.string.edit_table_delete), color = colors.onErrorContainer)
                     }

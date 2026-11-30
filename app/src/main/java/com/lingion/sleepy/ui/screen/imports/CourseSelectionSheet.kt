@@ -14,8 +14,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.LocationOn
-import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -186,9 +186,9 @@ fun CourseSelectionSheet(
                                 color = colors.onSurface
                             )
                             if (group.teacher.isNotBlank()) {
-                                MetaLine(icon = Icons.Rounded.Person, text = group.teacher)
+                                MetaLine(icon = Icons.Outlined.Person, text = group.teacher)
                             }
-                            group.rooms.forEach { room -> MetaLine(icon = Icons.Rounded.LocationOn, text = room) }
+                            group.rooms.forEach { room -> MetaLine(icon = Icons.Outlined.LocationOn, text = room) }
                             Text(
                                 text = stringResource(R.string.course_list_arrangements, group.rows.size),
                                 style = MaterialTheme.typography.labelSmall,

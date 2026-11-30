@@ -14,10 +14,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Today
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Today
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
@@ -235,10 +235,10 @@ internal enum class Tab(
     val icon: ImageVector,
     val motionKey: NavIconMotionKey,
 ) {
-    Schedule(R.string.tab_schedule, Icons.Rounded.CalendarMonth, NavIconMotionKey.PageFlip),
-    Today(R.string.tab_today, Icons.Rounded.Today, NavIconMotionKey.Hop),
-    Manage(R.string.tab_manage, Icons.Rounded.Settings, NavIconMotionKey.GearSpin),
-    Mine(R.string.tab_mine, Icons.Rounded.Person, NavIconMotionKey.Jelly)
+    Schedule(R.string.tab_schedule, Icons.Outlined.CalendarMonth, NavIconMotionKey.PageFlip),
+    Today(R.string.tab_today, Icons.Outlined.Today, NavIconMotionKey.Hop),
+    Manage(R.string.tab_manage, Icons.Outlined.Settings, NavIconMotionKey.GearSpin),
+    Mine(R.string.tab_mine, Icons.Outlined.Person, NavIconMotionKey.Jelly)
 }
 
 @Composable

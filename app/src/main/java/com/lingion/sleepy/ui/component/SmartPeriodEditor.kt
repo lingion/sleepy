@@ -20,8 +20,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Close
 import com.lingion.sleepy.ui.component.liquidglass.GlassFilterChip as FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -430,7 +430,7 @@ private fun AssignmentGroupSection(
                 modifier = Modifier.size(GlassControlLayout.touchTarget)
                     .then(tagPrefix?.let { Modifier.dbgTag("${it}_del", text = stringResource(R.string.delete), role = "button") } ?: Modifier)) {
                 Icon(
-                    Icons.Rounded.Close,
+                    Icons.Outlined.Close,
                     contentDescription = stringResource(R.string.delete),
                     tint = colors.onSurfaceVariant,
                     modifier = Modifier.size(18.dp)
@@ -654,7 +654,7 @@ private fun AddBreakChip(
             label = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        Icons.Rounded.Add,
+                        Icons.Outlined.Add,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp),
                         tint = color

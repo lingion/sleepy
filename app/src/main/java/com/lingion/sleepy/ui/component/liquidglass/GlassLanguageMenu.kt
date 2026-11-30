@@ -14,8 +14,8 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -297,7 +297,7 @@ private fun ChoiceCardContent(title: String, label: String, modifier: Modifier =
             horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End)) {
             Text(label, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.bodyLarge.copy(lineHeight = (58f / 3f).sp),
                 color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Icon(Icons.Rounded.ExpandMore, null, Modifier.size(16.dp), tint = colors.onSurfaceVariant)
+            Icon(Icons.Outlined.ExpandMore, null, Modifier.size(16.dp), tint = colors.onSurfaceVariant)
         }
     }
 }
@@ -492,7 +492,7 @@ private fun LanguagePopup(
                                 }.padding(start = 3.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically) {
                                 Box(Modifier.width(30.dp)) {
-                                    if (code == (session.pickedCode ?: selectedId)) Icon(Icons.Rounded.Check, null,
+                                    if (code == (session.pickedCode ?: selectedId)) Icon(Icons.Outlined.Check, null,
                                         Modifier.size(17.dp), tint = colors.onSurface)
                                 }
                                 Text(label, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, lineHeight = 20.sp), color = colors.onSurface)
