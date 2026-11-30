@@ -5,6 +5,10 @@ import com.lingion.sleepy.ui.component.liquidglass.glassControl
 import com.lingion.sleepy.ui.component.liquidglass.glassSurfaceBackground
 import com.lingion.sleepy.ui.component.liquidglass.rememberGlassMaterialScope
 import com.lingion.sleepy.ui.component.liquidglass.controlFill
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioScheduleCapsule
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioScheduleIconButton
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlasmioTopBarHost
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -724,9 +728,14 @@ internal fun TopBar(
         if (isOnActual) menuOpen = true else onJumpToActual()
     }
     val toolbarBacking = rememberGlassMaterialScope(androidx.compose.ui.graphics.RectangleShape)
+    val useGlasmioTopBar = glasmioChromeEnabled()
+    val renderToolbar: @Composable () -> Unit = {
     ScheduleToolbarLayout(
         modifier = Modifier.fillMaxWidth()
-            .glassSurfaceBackground(colors.surface, androidx.compose.ui.graphics.RectangleShape, materialScope = toolbarBacking)
+            .then(
+                if (useGlasmioTopBar) Modifier
+                else Modifier.glassSurfaceBackground(colors.surface, androidx.compose.ui.graphics.RectangleShape, materialScope = toolbarBacking),
+            )
             .padding(vertical = 6.dp),
         materialScope = toolbarBacking,
         centerWidths = mapOf(
@@ -776,14 +785,15 @@ internal fun TopBar(
             val grouped = mode == WeekControlDensity.Grouped
             val interaction = remember { MutableInteractionSource() }
             val gap = 8.dp
-            val groupModifier = if (grouped) Modifier
+            val groupModifier = if (grouped && !useGlasmioTopBar) Modifier
                 .height(32.dp)
                 .glassControl(grouped = true, interactionSource = interaction)
                 .clip(CircleShape).background(controlFill(colors.surfaceContainerHigh))
                 .dbgTag("schedule_week_group") else Modifier
             BoxWithConstraints {
                 val labelMaxWidth = (maxWidth - actionSize * 2 - gap * 2).coerceAtLeast(0.dp)
-                Row(groupModifier, verticalAlignment = Alignment.CenterVertically) {
+                val weekRowContent: @Composable () -> Unit = {
+                Row(if (grouped && useGlasmioTopBar) Modifier.height(32.dp) else groupModifier, verticalAlignment = Alignment.CenterVertically) {
                     if (grouped) {
                         GroupedWeekArrow(Icons.Outlined.ChevronLeft, "schedule_prev_week", interaction, onPrevWeek)
                         WeekGroupDivider()
@@ -792,26 +802,47 @@ internal fun TopBar(
                         Spacer(Modifier.width(gap))
                     }
                     Box(Modifier.widthIn(max = if (grouped) groupedLabelWidth else labelMaxWidth)) {
-                        val labelModifier = if (grouped) Modifier
-                            .size(groupedLabelWidth, 32.dp)
-                            .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = openWeek)
-                        else Modifier
-                            .glassControl(shape = SleepyTheme.shapes.medium)
-                            .clip(SleepyTheme.shapes.medium)
-                            .background(if (isOnActual) colors.primaryContainer else colors.primaryContainer.copy(alpha = SleepyTheme.Alpha.inactive))
-                            .noRippleGlassClickable(onClick = openWeek)
-                        Box(
-                            labelModifier
-                                .semantics { contentDescription = weekDescription }
-                                .dbgTag("schedule_week_label", text = weekLabel, role = "button")
-                                .then(if (grouped) Modifier else Modifier.padding(horizontal = 14.dp, vertical = 4.dp)),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = if (mode == WeekControlDensity.Full) weekLabel else numberLabel,
-                                style = labelStyle, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                color = if (isOnActual && !grouped) colors.onPrimaryContainer else colors.primary,
-                            )
+                        if (!grouped && useGlasmioTopBar) {
+                            GlasmioScheduleCapsule(
+                                modifier = Modifier
+                                    .semantics { contentDescription = weekDescription }
+                                    .dbgTag("schedule_week_label", text = weekLabel, role = "button"),
+                                prominent = isOnActual,
+                                onClick = openWeek,
+                            ) {
+                                Box(
+                                    Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(
+                                        text = if (mode == WeekControlDensity.Full) weekLabel else numberLabel,
+                                        style = labelStyle, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                        color = if (isOnActual) colors.onPrimary else colors.primary,
+                                    )
+                                }
+                            }
+                        } else {
+                            val labelModifier = if (grouped) Modifier
+                                .size(groupedLabelWidth, 32.dp)
+                                .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = openWeek)
+                            else Modifier
+                                .glassControl(shape = SleepyTheme.shapes.medium)
+                                .clip(SleepyTheme.shapes.medium)
+                                .background(if (isOnActual) colors.primaryContainer else colors.primaryContainer.copy(alpha = SleepyTheme.Alpha.inactive))
+                                .noRippleGlassClickable(onClick = openWeek)
+                            Box(
+                                labelModifier
+                                    .semantics { contentDescription = weekDescription }
+                                    .dbgTag("schedule_week_label", text = weekLabel, role = "button")
+                                    .then(if (grouped) Modifier else Modifier.padding(horizontal = 14.dp, vertical = 4.dp)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = if (mode == WeekControlDensity.Full) weekLabel else numberLabel,
+                                    style = labelStyle, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                    color = if (isOnActual && !grouped) colors.onPrimaryContainer else colors.primary,
+                                )
+                            }
                         }
                     }
                     if (grouped) {
@@ -821,6 +852,16 @@ internal fun TopBar(
                         Spacer(Modifier.width(gap))
                         WeekNavButton(Icons.Outlined.ChevronRight, "schedule_next_week", onNextWeek)
                     }
+                }
+                }
+                if (grouped && useGlasmioTopBar) {
+                    GlasmioScheduleCapsule(
+                        modifier = Modifier.height(32.dp).dbgTag("schedule_week_group"),
+                    ) {
+                        weekRowContent()
+                    }
+                } else {
+                    weekRowContent()
                 }
             }
         },
@@ -840,6 +881,12 @@ internal fun TopBar(
             }
         },
     )
+    }
+    if (useGlasmioTopBar) {
+        SleepyGlasmioTopBarHost(surfaceColor = colors.surface) { renderToolbar() }
+    } else {
+        renderToolbar()
+    }
     if (menuOpen) {
         ScheduleWeekPicker(
             currentWeek = currentWeek,
@@ -878,6 +925,16 @@ private fun WeekNavButton(
                 Icon(icon, contentDescriptionRes?.let { stringResource(it) }, Modifier.size(20.dp * scale), tint = colors.onSurfaceVariant)
             }
         }
+        return
+    }
+    if (glasmioChromeEnabled()) {
+        GlasmioScheduleIconButton(
+            icon = icon,
+            tag = tag,
+            contentDescription = contentDescriptionRes?.let { stringResource(it) },
+            scale = scale,
+            onClick = onClick,
+        )
         return
     }
     val interaction = remember { MutableInteractionSource() }
@@ -940,12 +997,18 @@ private fun UndoRedoCapsule(
     ) else Modifier.noRippleGlassClickable(enabled = showRedo, onClick = onRedo)
     val halfSize = 32.dp * scale
     val dividerHeight = 14.dp * scale
+    val useGlasmio = glasmioChromeEnabled()
+    val capsuleRow: @Composable () -> Unit = {
     Row(
         modifier = Modifier
             .height(halfSize)
-            .glassControl(grouped = true, interactionSource = interaction)
-            .clip(CircleShape)
-            .background(controlFill(colors.surfaceContainerHigh)),
+            .then(
+                if (useGlasmio) Modifier
+                else Modifier
+                    .glassControl(grouped = true, interactionSource = interaction)
+                    .clip(CircleShape)
+                    .background(controlFill(colors.surfaceContainerHigh)),
+            ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // 左半: 撤回 — 无可撤回时半透明禁用(占位保形, 双侧共存才像一体胶囊)
@@ -990,6 +1053,12 @@ private fun UndoRedoCapsule(
                 modifier = Modifier.size(20.dp * scale)
             )
         }
+    }
+    }
+    if (useGlasmio) {
+        GlasmioScheduleCapsule(modifier = Modifier.height(halfSize)) { capsuleRow() }
+    } else {
+        capsuleRow()
     }
 }
 

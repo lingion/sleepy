@@ -1,0 +1,249 @@
+package com.lingion.sleepy.ui.component.liquidglass
+
+import android.os.Build
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import com.lingion.sleepy.ui.component.LocalNavExtraBottomPadding
+import com.lingion.sleepy.ui.component.NavDockSpec
+import com.lingion.sleepy.ui.theme.LocalDarkTheme
+import com.lingion.sleepy.ui.theme.LocalUiStyle
+import com.lingion.sleepy.ui.theme.UiStyle
+import com.lingion.sleepy.util.dbgTag
+import io.github.neoruaa.glasmio.core.GlassAppearance
+import io.github.neoruaa.glasmio.core.GlassDimensions
+import io.github.neoruaa.glasmio.core.GlassEmphasis
+import io.github.neoruaa.glasmio.core.GlasmioShapes
+import io.github.neoruaa.glasmio.core.GlasmioSpacing
+import io.github.neoruaa.glasmio.core.LocalGlassAppearance
+import io.github.neoruaa.glasmio.core.LocalGlassColors
+import io.github.neoruaa.glasmio.core.LocalGlassDimensions
+import io.github.neoruaa.glasmio.core.LocalGlasmioLetterSpacing
+import io.github.neoruaa.glasmio.core.LocalGlasmioShapes
+import io.github.neoruaa.glasmio.core.LocalGlasmioSpacing
+import io.github.neoruaa.glasmio.core.LocalGlasmioTextStyles
+import io.github.neoruaa.glasmio.core.defaultGlassColors
+import io.github.neoruaa.glasmio.core.rememberGlasmioTextStyles
+import io.github.neoruaa.glasmio.glass.GlassSurface
+import io.github.neoruaa.glasmio.glass.GlasmioBackdropHost
+import io.github.neoruaa.glasmio.glass.GlasmioBackdropProvider
+import io.github.neoruaa.glasmio.glass.render.backdrops.layerBackdrop
+import io.github.neoruaa.glasmio.glass.render.backdrops.rememberLayerBackdrop
+import io.github.neoruaa.glasmio.icons.GlasmioIconProvider
+import io.github.neoruaa.glasmio.icons.GlasmioIconResolver
+import io.github.neoruaa.glasmio.icons.MaterialGlasmioIconResolver
+import io.github.neoruaa.glasmio.icons.SfSymbol
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
+import io.github.neoruaa.glasmio.ui.GlasmioNavigationBar
+import io.github.neoruaa.glasmio.ui.GlasmioTabItem
+
+/** Glasmio Dock & TopBar controls require Android 12 (API 31) and LiquidGlass UI style. */
+@Composable
+internal fun glasmioChromeEnabled(): Boolean =
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && LocalUiStyle.current == UiStyle.LiquidGlass
+
+/**
+ * Provides Glasmio's optical CompositionLocals synced to Sleepy's active MaterialTheme
+ * without replacing Sleepy's Material color scheme or typography.
+ */
+@Composable
+internal fun ProvideSleepyGlasmioTheme(
+    iconResolver: GlasmioIconResolver = MaterialGlasmioIconResolver,
+    content: @Composable () -> Unit,
+) {
+    val isDark = LocalDarkTheme.current
+    val accent = MaterialTheme.colorScheme.primary
+    val typography = MaterialTheme.typography
+    val glassColors = remember(isDark, accent) { defaultGlassColors(isDark, accent) }
+    val appearance = remember { GlassAppearance() }
+    val dimensions = remember { GlassDimensions() }
+    val shapes = remember { GlasmioShapes() }
+    val spacing = remember { GlasmioSpacing() }
+    val textStyles = rememberGlasmioTextStyles(null, typography, TextUnit.Unspecified)
+    CompositionLocalProvider(
+        LocalGlassColors provides glassColors,
+        LocalGlassAppearance provides appearance,
+        LocalGlassDimensions provides dimensions,
+        LocalGlasmioShapes provides shapes,
+        LocalGlasmioSpacing provides spacing,
+        LocalGlasmioTextStyles provides textStyles,
+        LocalGlasmioLetterSpacing provides TextUnit.Unspecified,
+    ) {
+        GlasmioIconProvider(resolver = iconResolver, content = content)
+    }
+}
+
+internal data class GlasmioDockTabEntry<T>(
+    val key: T,
+    val label: String,
+    val icon: ImageVector,
+)
+
+private val DockSymbolSlots = listOf(
+    SfSymbol.House,
+    SfSymbol.Clock,
+    SfSymbol.Settings,
+    SfSymbol.PersonFilled,
+    SfSymbol.Star,
+)
+
+/**
+ * Replaces Sleepy's floating Dock with Glasmio's [GlasmioNavigationBar], preserving
+ * bottom inset padding and Sleepy's exact Material tab icons via a custom [GlasmioIconResolver].
+ */
+@Composable
+internal fun <T> SleepyGlasmioDockHost(
+    tabs: List<GlasmioDockTabEntry<T>>,
+    selectedKey: T,
+    onSelect: (T) -> Unit,
+    pageContent: @Composable () -> Unit,
+) {
+    val iconMap = remember(tabs) {
+        tabs.mapIndexed { index, entry ->
+            DockSymbolSlots[index % DockSymbolSlots.size].systemName to entry.icon
+        }.toMap()
+    }
+    val glasmioItems = remember(tabs) {
+        tabs.mapIndexed { index, entry ->
+            GlasmioTabItem(
+                key = entry.key,
+                label = entry.label,
+                symbol = DockSymbolSlots[index % DockSymbolSlots.size],
+                contentDescription = entry.label,
+            )
+        }
+    }
+    val resolver = remember(iconMap) {
+        GlasmioIconResolver { systemName ->
+            iconMap[systemName] ?: MaterialGlasmioIconResolver.resolve(systemName)
+        }
+    }
+    val compactProgress = remember { mutableFloatStateOf(0f) }
+    var dockOverlayPx by remember { mutableIntStateOf(0) }
+    val density = LocalDensity.current
+    val dockExtraDp = if (dockOverlayPx > 0) {
+        with(density) { dockOverlayPx.toDp() }
+    } else NavDockSpec.capsuleHeight + NavDockSpec.bottomFloat
+
+    ProvideSleepyGlasmioTheme(iconResolver = resolver) {
+        CompositionLocalProvider(LocalNavExtraBottomPadding provides dockExtraDp) {
+            GlasmioBackdropHost(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background)
+                    .windowInsetsPadding(WindowInsets.statusBars),
+                sampledContent = { _ ->
+                    Box(Modifier.fillMaxSize()) {
+                        pageContent()
+                    }
+                },
+                overlayContent = { backdrop ->
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .onSizeChanged { dockOverlayPx = it.height }
+                            .windowInsetsPadding(WindowInsets.navigationBars)
+                            .padding(horizontal = 16.dp)
+                            .padding(bottom = NavDockSpec.bottomFloat),
+                    ) {
+                        GlasmioNavigationBar(
+                            items = glasmioItems,
+                            selectedKey = selectedKey,
+                            onSelected = onSelect,
+                            onExpand = {},
+                            compactProgress = compactProgress,
+                            compactSize = 62.dp,
+                            modifier = Modifier.testTag("app_navigation_dock"),
+                            backdrop = backdrop,
+                        )
+                    }
+                },
+            )
+        }
+    }
+}
+
+/**
+ * Supplies an isolated Glasmio backdrop recording [surfaceColor] for the schedule TopBar so
+ * Glasmio controls render consistently both in-app and in standalone layout tests.
+ */
+@Composable
+internal fun SleepyGlasmioTopBarHost(
+    surfaceColor: Color,
+    content: @Composable () -> Unit,
+) {
+    val backdrop = rememberLayerBackdrop()
+    ProvideSleepyGlasmioTheme {
+        GlasmioBackdropProvider(backdrop = backdrop) {
+            Box {
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .layerBackdrop(backdrop)
+                        .background(surfaceColor),
+                )
+                content()
+            }
+        }
+    }
+}
+
+@Composable
+internal fun GlasmioScheduleIconButton(
+    icon: ImageVector,
+    tag: String,
+    contentDescription: String?,
+    scale: Float,
+    onClick: () -> Unit,
+) {
+    val tint = MaterialTheme.colorScheme.onSurfaceVariant
+    GlasmioIconButton(
+        onClick = onClick,
+        size = 36.dp * scale,
+        modifier = Modifier.dbgTag(tag, role = "button"),
+    ) {
+        Icon(icon, contentDescription, Modifier.size(20.dp * scale), tint = tint)
+    }
+}
+
+@Composable
+internal fun GlasmioScheduleCapsule(
+    modifier: Modifier = Modifier,
+    prominent: Boolean = false,
+    onClick: (() -> Unit)? = null,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    GlassSurface(
+        modifier = modifier,
+        shape = CircleShape,
+        emphasis = if (prominent) GlassEmphasis.Prominent else GlassEmphasis.Regular,
+        onClick = onClick,
+        content = content,
+    )
+}
