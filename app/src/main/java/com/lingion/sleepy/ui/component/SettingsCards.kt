@@ -36,6 +36,7 @@ import com.lingion.sleepy.console.ui.dbgTag
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 import com.lingion.sleepy.ui.component.liquidglass.glassSurfaceBackground
 import com.lingion.sleepy.ui.component.liquidglass.GlassMaterialContent
 import com.lingion.sleepy.ui.component.liquidglass.rememberGlassMaterialScope
@@ -72,10 +73,12 @@ fun SettingsCard(
     content: @Composable () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val backing = rememberGlassMaterialScope(SleepyTheme.shapes.large)
+    val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
+    val cardShape = if (isLiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large
+    val backing = rememberGlassMaterialScope(cardShape)
     Column(
-        modifier = Modifier.fillMaxWidth().clip(SleepyTheme.shapes.large)
-            .glassSurfaceBackground(colors.surfaceContainer, SleepyTheme.shapes.large, materialScope = backing),
+        modifier = Modifier.fillMaxWidth().clip(cardShape)
+            .glassSurfaceBackground(colors.surfaceContainer, cardShape, materialScope = backing),
         verticalArrangement = Arrangement.Top
     ) {
         GlassMaterialContent(backing) {
@@ -119,14 +122,16 @@ fun SettingsFlatCard(
     content: @Composable ColumnScope.() -> Unit = {}
 ) {
     val colors = MaterialTheme.colorScheme
-    val backing = rememberGlassMaterialScope(SleepyTheme.shapes.large)
+    val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
+    val cardShape = if (isLiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large
+    val backing = rememberGlassMaterialScope(cardShape)
     Column(
         // The backing owns its rounded shape; a lifted glass lens may overflow it.
         modifier = Modifier.fillMaxWidth()
-            .then(if (LocalUiStyle.current == UiStyle.LiquidGlass) Modifier else Modifier.clip(SleepyTheme.shapes.large))
-            .glassSurfaceBackground(colors.surfaceContainer, SleepyTheme.shapes.large, materialScope = backing)
-            .padding(horizontal = SettingsLayout.cardInset, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(SettingsLayout.headerGap),
+            .then(if (isLiquidGlass) Modifier else Modifier.clip(cardShape))
+            .glassSurfaceBackground(colors.surfaceContainer, cardShape, materialScope = backing)
+            .padding(horizontal = SettingsLayout.cardInset, vertical = if (isLiquidGlass) 10.dp else 8.dp),
+        verticalArrangement = Arrangement.spacedBy(if (isLiquidGlass) 10.dp else SettingsLayout.headerGap),
     ) {
         GlassMaterialContent(backing) {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -236,7 +241,15 @@ fun SettingToggleRow(
     dbg: String? = null,
 ) {
     val colors = MaterialTheme.colorScheme
-    Row(modifier = Modifier.fillMaxWidth().heightIn(min = SettingsLayout.minRowHeight).padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap), verticalAlignment = Alignment.CenterVertically) {
+    val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = if (isLiquidGlass) 52.dp else SettingsLayout.minRowHeight)
+            .padding(vertical = if (isLiquidGlass) 6.dp else 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
             Text(text = label, style = SettingsLayout.itemStyle, color = colors.onSurface)
             if (!subtitle.isNullOrBlank()) {
