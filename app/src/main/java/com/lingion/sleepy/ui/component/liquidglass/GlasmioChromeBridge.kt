@@ -199,8 +199,8 @@ internal fun <T> SleepyGlasmioDockHost(
 
 /**
  * Hosts standalone full-screen pages (such as [JwImportActivity]) inside a shared
- * [GlasmioBackdropHost] and [ProvideSleepyGlasmioTheme] so [GlasmioIsolatedIconButton]
- * has a valid backdrop without creating per-button square tiles.
+ * [GlasmioBackdropProvider] and [ProvideSleepyGlasmioTheme] so [GlasmioIsolatedIconButton]
+ * has a valid non-cyclic backdrop without creating per-button square tiles.
  */
 @Composable
 internal fun SleepyGlasmioPageHost(
@@ -210,18 +210,20 @@ internal fun SleepyGlasmioPageHost(
         content()
         return
     }
+    val backdrop = rememberLayerBackdrop()
+    val surfaceColor = MaterialTheme.colorScheme.background
     ProvideSleepyGlasmioTheme {
-        GlasmioBackdropHost(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background),
-            sampledContent = { _ ->
-                Box(Modifier.fillMaxSize()) {
-                    content()
-                }
-            },
-            overlayContent = { _ -> },
-        )
+        GlasmioBackdropProvider(backdrop = backdrop) {
+            Box(Modifier.fillMaxSize()) {
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .layerBackdrop(backdrop)
+                        .background(surfaceColor),
+                )
+                content()
+            }
+        }
     }
 }
 
