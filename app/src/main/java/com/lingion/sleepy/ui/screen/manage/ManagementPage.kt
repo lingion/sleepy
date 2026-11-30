@@ -16,11 +16,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.FileUpload
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.FileUpload
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -141,25 +142,25 @@ fun ManagementPage(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(if (isLiquidGlass) 10.dp else 12.dp)) {
                     ManageCard(
-                        icon = Icons.Outlined.FileUpload,
+                        icon = if (isLiquidGlass) Icons.Filled.FileUpload else Icons.Outlined.FileUpload,
                         title = stringResource(R.string.manage_add_table),
                         subtitle = stringResource(R.string.manage_add_table_sub),
                         onClick = onAddTable
                     )
                     ManageCard(
-                        icon = Icons.Outlined.Add,
+                        icon = if (isLiquidGlass) Icons.Filled.Add else Icons.Outlined.Add,
                         title = stringResource(R.string.manage_manual_add),
                         subtitle = stringResource(R.string.manage_manual_add_sub),
                         onClick = onManualAdd
                     )
                     ManageCard(
-                        icon = Icons.Outlined.Schedule,
+                        icon = if (isLiquidGlass) Icons.Filled.Schedule else Icons.Outlined.Schedule,
                         title = stringResource(R.string.manage_period_tables),
                         subtitle = stringResource(R.string.manage_period_tables_sub),
                         onClick = onOpenPeriodTables
                     )
                     ManageCard(
-                        icon = Icons.Outlined.Share,
+                        icon = if (isLiquidGlass) Icons.Filled.Share else Icons.Outlined.Share,
                         title = stringResource(R.string.manage_export),
                         subtitle = stringResource(R.string.manage_export_sub),
                         onClick = onExportRequested
@@ -180,7 +181,6 @@ private fun ManageCard(
     val colors = MaterialTheme.colorScheme
     val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
     val cardShape = if (isLiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large
-    val iconShape = if (isLiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -191,19 +191,23 @@ private fun ManageCard(
             .padding(horizontal = 16.dp, vertical = if (isLiquidGlass) 14.dp else 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(if (isLiquidGlass) 40.dp else 44.dp)
-                .clip(iconShape)
-                .background(colors.primaryContainer),
-            contentAlignment = Alignment.Center
-        ) {
+        if (isLiquidGlass) {
             Icon(
                 icon,
                 contentDescription = null,
-                tint = colors.onPrimaryContainer,
-                modifier = Modifier.size(if (isLiquidGlass) 20.dp else 22.dp),
+                tint = colors.primary,
+                modifier = Modifier.size(24.dp),
             )
+        } else {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(SleepyTheme.shapes.medium)
+                    .background(colors.primaryContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(icon, contentDescription = null, tint = colors.onPrimaryContainer, modifier = Modifier.size(22.dp))
+            }
         }
         Column(modifier = Modifier.weight(1f).padding(start = 14.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold), color = colors.onSurface)
@@ -213,7 +217,7 @@ private fun ManageCard(
         if (isLiquidGlass) {
             Spacer(modifier = Modifier.width(8.dp))
             Icon(
-                imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
                 tint = colors.onSurfaceVariant.copy(alpha = 0.55f),
                 modifier = Modifier.size(20.dp),
