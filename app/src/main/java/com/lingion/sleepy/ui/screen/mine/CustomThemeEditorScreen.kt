@@ -65,6 +65,8 @@ import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.noRippleClickable
 import kotlin.random.Random
 import com.lingion.sleepy.util.AppClock
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 
 /**
  * 自定义主题创建/微调编辑器 — 外观页弹出(overlay 全屏页,样式仿现有 Screen)。
@@ -120,8 +122,12 @@ fun CustomThemeEditorScreen(
             TopAppBar(
                 title = { Text(stringResource(if (editing == null) R.string.theme_new else R.string.theme_custom_edit)) },
                 navigationIcon = {
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
+                    } else {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back))
+                    }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(

@@ -102,6 +102,8 @@ import com.lingion.sleepy.util.TimeTableUtils
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import java.time.LocalTime
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 
 /** issue#23 逐卡: UI 工作副本 — 卡片勾「非常规节次」新建槽位时暂存,
  *  落库前不污染 timeJson, 保存时串接 [TimeTableUtils.insertEdgeNode] 一次性写回。
@@ -680,8 +682,12 @@ private fun CourseEditor(
             TopAppBar(
                 title = { Text(stringResource(if (editingCourse != null) R.string.edit_course else R.string.create_course)) },
                 navigationIcon = {
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
+                    } else {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
+                    }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(

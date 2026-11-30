@@ -24,6 +24,8 @@ import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.R
 import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.ui.theme.SleepyTheme
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 
 /** A compact entry form sharing the full editor's draft and save/confirmation pipeline. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -55,8 +57,12 @@ internal fun SingleOccurrenceCourseForm(
         topBar = {
             TopAppBar(title = { Text(stringResource(R.string.occurrence_add_title)) },
                 navigationIcon = {
+                    if (glasmioChromeEnabled() && (!saving)) {
+                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
+                    } else {
                     IconButton(onClick = onBack, enabled = !saving) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back))
+                    }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(

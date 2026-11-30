@@ -36,6 +36,8 @@ import com.lingion.sleepy.ui.component.SettingsSection
 import com.lingion.sleepy.ui.component.SegmentedSwitcher
 import com.lingion.sleepy.util.AppPrefs
 import kotlin.math.roundToInt
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 
 enum class DisplayStyleSection { ALL, WEEK, GRID, CONFLICT }
 
@@ -183,8 +185,12 @@ fun ScheduleDisplayScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.mine_schedule_settings)) },
                 navigationIcon = {
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
+                    } else {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
+                    }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),

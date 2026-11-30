@@ -55,6 +55,8 @@ import com.lingion.sleepy.util.AppPrefs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 
 /** Database state remains authoritative; one in-flight write per timetable. */
 class TableReminderViewModel internal constructor(
@@ -111,8 +113,12 @@ fun TableReminderScreen(onBack: () -> Unit, vm: TableReminderViewModel = viewMod
             TopAppBar(
                 title = { Text(stringResource(R.string.settings_table_reminder_scope)) },
                 navigationIcon = {
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
+                    } else {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back))
+                    }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.background)
