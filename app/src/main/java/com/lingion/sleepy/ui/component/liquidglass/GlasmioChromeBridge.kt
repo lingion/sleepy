@@ -251,26 +251,16 @@ internal fun GlasmioIsolatedIconButton(
     iconSize: Dp = 20.dp,
     tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
-    val backdrop = rememberLayerBackdrop()
-    val surfaceColor = MaterialTheme.colorScheme.background
-    ProvideSleepyGlasmioTheme {
-        GlasmioBackdropProvider(backdrop = backdrop) {
-            Box(modifier = modifier) {
-                Box(
-                    Modifier
-                        .matchParentSize()
-                        .layerBackdrop(backdrop)
-                        .background(surfaceColor),
-                )
-                GlasmioIconButton(
-                    onClick = onClick,
-                    size = size,
-                    groupSurfaceSeparation = { 0f },
-                ) {
-                    Icon(icon, contentDescription, Modifier.size(iconSize), tint = tint)
-                }
-            }
-        }
+    // Reuse the page's shared Glasmio backdrop. Creating a per-button source here and
+    // painting MaterialTheme.background into its bounds produced a visible square tile
+    // behind every icon, especially obvious in dark mode.
+    GlasmioIconButton(
+        onClick = onClick,
+        modifier = modifier,
+        size = size,
+        groupSurfaceSeparation = { 0f },
+    ) {
+        Icon(icon, contentDescription, Modifier.size(iconSize), tint = tint)
     }
 }
 
