@@ -81,4 +81,13 @@ class JwImportGlassDragTest {
             )
         }
     }
+
+    @Test
+    fun `expanded toolbar controls spring from the right edge`() {
+        val chrome = readProjectSource("app/src/main/java/com/lingion/sleepy/ui/screen/imports/JwImportGlassChrome.kt")
+
+        assertTrue(chrome.contains("TransformOrigin(1f, 0.5f)"))
+        assertTrue(chrome.contains("translationX = 10.dp.toPx() * collapsedProgress"))
+        assertTrue(chrome.contains("expandFrom = Alignment.End"))
+    }
 }
