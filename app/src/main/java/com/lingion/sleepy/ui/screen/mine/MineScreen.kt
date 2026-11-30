@@ -15,7 +15,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.SaveAlt
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.SaveAlt
 import com.lingion.sleepy.ui.component.SectionHeader
@@ -120,11 +130,11 @@ fun MineScreen(
                     isLiquidGlass = isLiquidGlass,
                 ) {
                     SettingsGroup {
-                        SettingsItem(icon = Icons.Outlined.Edit, label = stringResource(R.string.all_tables), onClick = onOpenAllTables)
+                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.Edit else Icons.Outlined.Edit, label = stringResource(R.string.all_tables), onClick = onOpenAllTables)
                         Divider()
-                        SettingsItem(icon = Icons.Outlined.Schedule, label = stringResource(R.string.mine_period_tables), onClick = onOpenPeriodTables)
+                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.Schedule else Icons.Outlined.Schedule, label = stringResource(R.string.mine_period_tables), onClick = onOpenPeriodTables)
                         Divider()
-                        SettingsItem(icon = Icons.Outlined.DateRange, label = stringResource(R.string.settings_holidays), onClick = onOpenHoliday)
+                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.DateRange else Icons.Outlined.DateRange, label = stringResource(R.string.settings_holidays), onClick = onOpenHoliday)
                     }
                 }
             }
@@ -134,15 +144,15 @@ fun MineScreen(
                     isLiquidGlass = isLiquidGlass,
                 ) {
                     SettingsGroup {
-                        SettingsItem(icon = Icons.Outlined.Notifications, label = stringResource(R.string.reminder_title), onClick = onOpenReminder)
+                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.Notifications else Icons.Outlined.Notifications, label = stringResource(R.string.reminder_title), onClick = onOpenReminder)
                         Divider()
-                        SettingsItem(icon = Icons.Outlined.Palette, label = stringResource(R.string.mine_appearance), onClick = onOpenAppearance)
+                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.Palette else Icons.Outlined.Palette, label = stringResource(R.string.mine_appearance), onClick = onOpenAppearance)
                         Divider()
-                        SettingsItem(icon = Icons.Outlined.DateRange, label = stringResource(R.string.mine_schedule_settings), onClick = onOpenScheduleDisplay)
+                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.DateRange else Icons.Outlined.DateRange, label = stringResource(R.string.mine_schedule_settings), onClick = onOpenScheduleDisplay)
                         Divider()
-                        SettingsItem(icon = Icons.Outlined.Tune, label = stringResource(R.string.mine_general), onClick = onOpenGeneral)
+                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.Tune else Icons.Outlined.Tune, label = stringResource(R.string.mine_general), onClick = onOpenGeneral)
                         Divider()
-                        SettingsItem(icon = Icons.Outlined.Widgets, label = stringResource(R.string.mine_widget), onClick = onOpenWidgetSettings)
+                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.Widgets else Icons.Outlined.Widgets, label = stringResource(R.string.mine_widget), onClick = onOpenWidgetSettings)
                     }
                 }
             }
@@ -152,13 +162,13 @@ fun MineScreen(
                     isLiquidGlass = isLiquidGlass,
                 ) {
                     SettingsGroup {
-                        SettingsItem(icon = Icons.Outlined.SaveAlt, label = stringResource(R.string.settings_backup), onClick = onOpenBackup)
+                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.SaveAlt else Icons.Outlined.SaveAlt, label = stringResource(R.string.settings_backup), onClick = onOpenBackup)
                     }
                 }
             }
             item {
                 SettingsGroup {
-                    SettingsItem(icon = Icons.Outlined.Info, label = stringResource(R.string.about_title), onClick = onOpenAbout, highlighted = updateNoticeVisible)
+                    SettingsItem(icon = if (isLiquidGlass) Icons.Filled.Info else Icons.Outlined.Info, label = stringResource(R.string.about_title), onClick = onOpenAbout, highlighted = updateNoticeVisible)
                 }
             }
 
@@ -218,7 +228,6 @@ private fun SettingsItem(
 ) {
     val colors = MaterialTheme.colorScheme
     val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
-    val iconShape = if (isLiquidGlass) FlClashGlassShape(10f) else SleepyTheme.shapes.medium
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -228,14 +237,18 @@ private fun SettingsItem(
             .padding(horizontal = 16.dp, vertical = if (isLiquidGlass) 10.dp else 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(if (isLiquidGlass) 36.dp else 40.dp)
-                .clip(iconShape)
-                .background(colors.primaryContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(icon, null, tint = colors.onPrimaryContainer, modifier = Modifier.size(if (isLiquidGlass) 19.dp else 20.dp))
+        if (isLiquidGlass) {
+            Icon(icon, null, tint = colors.primary, modifier = Modifier.size(23.dp))
+        } else {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(SleepyTheme.shapes.medium)
+                    .background(colors.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, null, tint = colors.onPrimaryContainer, modifier = Modifier.size(20.dp))
+            }
         }
         Column(modifier = Modifier.weight(1f).padding(start = 16.dp)) {
             Text(label, style = MaterialTheme.typography.bodyLarge, color = colors.onSurface)
@@ -246,7 +259,7 @@ private fun SettingsItem(
         if (isLiquidGlass) {
             Spacer(modifier = Modifier.width(8.dp))
             Icon(
-                imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
                 tint = colors.onSurfaceVariant.copy(alpha = 0.55f),
                 modifier = Modifier.size(20.dp),
@@ -285,7 +298,7 @@ private fun SettingsSection(
 @Composable
 private fun Divider(vertical: Boolean = false) {
     val colors = MaterialTheme.colorScheme
-    val startInset = if (LocalUiStyle.current == UiStyle.LiquidGlass) 68.dp else 72.dp
+    val startInset = if (LocalUiStyle.current == UiStyle.LiquidGlass) 55.dp else 72.dp
     if (vertical) androidx.compose.material3.VerticalDivider(Modifier.height(36.dp).width(1.dp), color = colors.outline.copy(alpha = SleepyTheme.Alpha.hairline))
     else androidx.compose.material3.HorizontalDivider(Modifier.padding(start = startInset), color = colors.outline.copy(alpha = SleepyTheme.Alpha.hairline))
 }
