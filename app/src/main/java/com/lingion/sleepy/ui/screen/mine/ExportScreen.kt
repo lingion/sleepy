@@ -569,18 +569,14 @@ internal fun ExportItem(
         Box(
             modifier = Modifier
                 .size(44.dp)
-                .then(
-                    if (LocalUiStyle.current == UiStyle.LiquidGlass) Modifier
-                    else Modifier
-                        .clip(SleepyTheme.shapes.medium)
-                        .background(colors.primaryContainer)
-                ),
+                .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
+                .background(colors.primaryContainer),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (LocalUiStyle.current == UiStyle.LiquidGlass) colors.onSurfaceVariant else colors.onPrimaryContainer,
+                tint = colors.onPrimaryContainer,
             )
         }
         Spacer(modifier = Modifier.size(SettingsLayout.controlGap))

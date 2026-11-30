@@ -13,10 +13,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Person
@@ -329,20 +325,11 @@ internal fun MainTabs(
     onViewModeChange: (ViewMode) -> Unit,
     onCreateNewTable: () -> Unit,
     holder: SaveableStateHolder,
-    todayListState: LazyListState = rememberLazyListState(),
-    manageListState: LazyListState = rememberLazyListState(),
-    mineListState: LazyListState = rememberLazyListState(),
-    navigationScrollConnection: NestedScrollConnection? = null,
     updateNoticeVisible: Boolean = false
 ) {
     // 每次只组合当前 tab。SaveableStateProvider 保存离场页面状态, 返回时恢复。
     // scheduleViewMode 会话态仍由 AppRoot 持有(§1.4 契约), 此处只管组合作用域。
     val session = navigator.session
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .then(navigationScrollConnection?.let { Modifier.nestedScroll(it) } ?: Modifier)
-    ) {
     MainTabContent(currentTab) { currentTab ->
         when (currentTab) {
             Tab.Schedule -> holder.SaveableStateProvider(currentTab.name) {
@@ -357,7 +344,7 @@ internal fun MainTabs(
                     onEditCourse = { course -> session.beginEditCourse(course); navigator.openAddCourse(course.id, editing = true) })
             }
             Tab.Today -> holder.SaveableStateProvider(currentTab.name) {
-                TodayScreen(viewModel = mainVm, listState = todayListState, onEditCourse = { course -> session.beginEditCourse(course); navigator.openAddCourse(course.id, editing = true) })
+                TodayScreen(viewModel = mainVm, onEditCourse = { course -> session.beginEditCourse(course); navigator.openAddCourse(course.id, editing = true) })
             }
             Tab.Manage -> holder.SaveableStateProvider(currentTab.name) {
                 ManagementPage(
@@ -367,7 +354,6 @@ internal fun MainTabs(
                     onOpenPeriodTables = { navigator.openPeriodTables() },
                     onExportRequested = { navigator.openExport() },
                     onOpenAllTables = { navigator.openAllTables() },
-                    listState = manageListState,
                     viewModel = mainVm,
                 )
             }
@@ -385,11 +371,9 @@ internal fun MainTabs(
                     onOpenWidgetSettings = { navigator.openWidgetSettings() },
                     onOpenReminder = { navigator.openReminder() },
                     onOpenAbout = { navigator.openAbout() },
-                    listState = mineListState,
                     updateNoticeVisible = updateNoticeVisible)
             }
         }
-    }
     }
 }
 

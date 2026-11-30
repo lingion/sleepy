@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
 import com.lingion.sleepy.ui.component.CopyNameDialog
@@ -244,7 +245,7 @@ fun PeriodTableEditScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(SleepyTheme.shapes.extraLarge)
+                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.extraLarge)
                         .background(colors.surfaceContainer)
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -266,7 +267,7 @@ fun PeriodTableEditScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(SleepyTheme.shapes.extraLarge)
+                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.extraLarge)
                         .background(colors.surfaceContainer)
                 ) {
                     AccordionHeader(

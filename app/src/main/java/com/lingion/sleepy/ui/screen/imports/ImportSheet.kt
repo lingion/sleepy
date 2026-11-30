@@ -860,7 +860,7 @@ private fun ImportMethodIcon(icon: ImageVector) {
         Icon(
             icon,
             contentDescription = null,
-            tint = if (LocalUiStyle.current == UiStyle.LiquidGlass) colors.onSurfaceVariant else colors.onPrimaryContainer,
+            tint = if (LocalUiStyle.current == UiStyle.LiquidGlass) colors.primary else colors.onPrimaryContainer,
             modifier = Modifier.size(20.dp),
         )
     }

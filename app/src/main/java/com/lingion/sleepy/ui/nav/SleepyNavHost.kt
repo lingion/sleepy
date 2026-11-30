@@ -21,8 +21,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -33,8 +31,6 @@ import com.lingion.sleepy.ui.component.liquidglass.GlasmioDockTabEntry
 import com.lingion.sleepy.ui.component.liquidglass.SleepyGlasmioDockHost
 import com.lingion.sleepy.ui.component.liquidglass.SleepyGlasmioPageHost
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
-import com.lingion.sleepy.ui.component.liquidglass.SleepyGlasmioNavigationScrollState
-import com.lingion.sleepy.ui.component.liquidglass.rememberSleepyGlasmioNavigationScrollState
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
@@ -618,20 +614,6 @@ private fun MainRoute(
         else listOf(Tab.Schedule, Tab.Today, Tab.Manage, Tab.Mine)
     }
     val navItems = orderedTabs.map { PillNavItemSpec(it.icon, stringResource(it.labelRes), badge = updateNoticeVisible && it == Tab.Mine, motionKey = it.motionKey) }
-    // Glasmio owns one shared compact-progress clock. Each primary page keeps its
-    // own LazyListState so switching tabs does not reset the bar or the page scroll.
-    val todayListState = rememberLazyListState()
-    val manageListState = rememberLazyListState()
-    val mineListState = rememberLazyListState()
-    val activeScrollState = when (currentTab) {
-        Tab.Today -> todayListState
-        Tab.Manage -> manageListState
-        Tab.Mine -> mineListState
-        Tab.Schedule -> null
-    }
-    val navigationScrollState = if (glasmioChromeEnabled()) {
-        rememberSleepyGlasmioNavigationScrollState(scrollState = activeScrollState)
-    } else null
     // 双击退出只在默认主页生效;其它 tab 第一次返回回默认主页。
     var lastBackAt by remember { mutableStateOf(0L) }
     BackHandler(enabled = currentTab != homeTab) {
@@ -849,7 +831,6 @@ private fun MainRoute(
                 tabs = dockTabs,
                 selectedKey = currentTab,
                 onSelect = setCurrentTab,
-                navigationScrollState = navigationScrollState,
             ) {
                 MainTabs(
                     currentTab = currentTab,
@@ -857,10 +838,6 @@ private fun MainRoute(
                     navigator = navigator,
                     mainVm = mainVm,
                     mainScope = mainScope,
-                    todayListState = todayListState,
-                    manageListState = manageListState,
-                    mineListState = mineListState,
-                    navigationScrollConnection = navigationScrollState?.nestedScrollConnection,
                     viewMode = scheduleViewMode,
                     onViewModeChange = onScheduleViewModeChange,
                     onCreateNewTable = onCreateNewTable,
@@ -896,9 +873,6 @@ private fun MainRoute(
                         navigator = navigator,
                         mainVm = mainVm,
                         mainScope = mainScope,
-                    todayListState = todayListState,
-                    manageListState = manageListState,
-                    mineListState = mineListState,
                         viewMode = scheduleViewMode,
                         onViewModeChange = onScheduleViewModeChange,
                         onCreateNewTable = onCreateNewTable,
@@ -962,9 +936,6 @@ private fun MainRoute(
                             navigator = navigator,
                             mainVm = mainVm,
                             mainScope = mainScope,
-                    todayListState = todayListState,
-                    manageListState = manageListState,
-                    mineListState = mineListState,
                             viewMode = scheduleViewMode,
                             onViewModeChange = onScheduleViewModeChange,
                             onCreateNewTable = onCreateNewTable,
@@ -1016,9 +987,6 @@ private fun MainRoute(
                         navigator = navigator,
                         mainVm = mainVm,
                         mainScope = mainScope,
-                    todayListState = todayListState,
-                    manageListState = manageListState,
-                    mineListState = mineListState,
                         viewMode = scheduleViewMode,
                         onViewModeChange = onScheduleViewModeChange,
                         onCreateNewTable = onCreateNewTable,

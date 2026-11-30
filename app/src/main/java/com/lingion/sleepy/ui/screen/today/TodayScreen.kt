@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -65,7 +63,6 @@ fun TodayScreen(
     // JVM 像素 golden 需要钉死日期 (Robolectric 无法回拨 System.currentTimeMillis);
     // 生产调用点不传 = 行为不变。同款先例: FullWeekView.todayDate。
     today: LocalDate = LocalDate.now(AppClock),
-    listState: LazyListState = rememberLazyListState(),
 ) {
     val state by viewModel.state.collectAsState()
     // issue#44: 取课走反向查(补班日=sourceDate 的课, 放假日=无课), 未映射走自然星期
@@ -95,7 +92,6 @@ fun TodayScreen(
     // Dock 悬浮底栏: 滚动尾部多留 Dock 总高, 最后一项能滚到 Dock 上方(FAB 语义)
     val navExtra = com.lingion.sleepy.ui.component.LocalNavExtraBottomPadding.current
     LazyColumn(
-        state = listState,
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
