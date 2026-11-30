@@ -39,6 +39,8 @@ import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedCard
 import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton as TextButton
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
@@ -279,10 +281,19 @@ fun SchoolSelectScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.select_school)) },
                 navigationIcon = {
-                    IconButton(
-                        modifier = Modifier.dbgTag("school_back", role = "button"),
-                        onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(
+                            icon = Icons.AutoMirrored.Outlined.ArrowBack,
+                            contentDescription = stringResource(R.string.back),
+                            onClick = onBack,
+                            modifier = Modifier.dbgTag("school_back", role = "button"),
+                        )
+                    } else {
+                        IconButton(
+                            modifier = Modifier.dbgTag("school_back", role = "button"),
+                            onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(

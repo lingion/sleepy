@@ -97,6 +97,8 @@ import com.lingion.sleepy.ui.component.liquidglass.GlassAlertActionScope
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.component.liquidglass.NativeGlassAlertActionMetrics
 import com.lingion.sleepy.ui.component.liquidglass.nativeGlassAlertActionGroupLayout
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 import com.lingion.sleepy.ui.component.TimeSlotEditor
 import com.lingion.sleepy.ui.component.resolveAutoPeriodConfig
 import com.lingion.sleepy.ui.component.AccordionHeader
@@ -294,11 +296,20 @@ fun AddTableScreen(
             TopAppBar(
                 title = { Text(stringResource(if (addingCourses) R.string.add_course_title else R.string.create_table_title)) },
                 navigationIcon = {
-                    IconButton(
-                        onClick = onBack,
-                        modifier = Modifier.dbgTag("import_back", role = "button")
-                    ) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(
+                            icon = Icons.AutoMirrored.Outlined.ArrowBack,
+                            contentDescription = stringResource(R.string.back),
+                            onClick = onBack,
+                            modifier = Modifier.dbgTag("import_back", role = "button"),
+                        )
+                    } else {
+                        IconButton(
+                            onClick = onBack,
+                            modifier = Modifier.dbgTag("import_back", role = "button")
+                        ) {
+                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.background)
@@ -882,17 +893,28 @@ private fun FormatRow(name: String, desc: String, dbgTag: String? = null, onDeta
                 nameText(Modifier.width(nameWidth))
                 descriptionText(Modifier.weight(1f))
             }
-            IconButton(
-                onClick = onDetail,
-                modifier = Modifier
-                    .then(dbgTag?.let { Modifier.dbgTag(it, text = name, role = "button") } ?: Modifier)
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Info,
+            val detailModifier = Modifier
+                .then(dbgTag?.let { Modifier.dbgTag(it, text = name, role = "button") } ?: Modifier)
+            if (glasmioChromeEnabled()) {
+                GlasmioIsolatedIconButton(
+                    icon = Icons.Outlined.Info,
                     contentDescription = stringResource(R.string.format_detail_content_desc),
+                    onClick = onDetail,
+                    modifier = detailModifier,
                     tint = colors.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
                 )
+            } else {
+                IconButton(
+                    onClick = onDetail,
+                    modifier = detailModifier,
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Info,
+                        contentDescription = stringResource(R.string.format_detail_content_desc),
+                        tint = colors.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
             }
         }
     }
