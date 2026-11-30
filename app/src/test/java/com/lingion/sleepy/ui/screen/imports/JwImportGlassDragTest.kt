@@ -72,6 +72,7 @@ class JwImportGlassDragTest {
         val screen = readProjectSource("app/src/main/java/com/lingion/sleepy/ui/screen/imports/JwWebViewLoginScreen.kt")
 
         assertTrue(screen.contains("JwImportGlassOverlay("))
+        assertTrue(chrome.contains("R.string.jw_glass_drag_hint"))
         JwGlassControlId.entries.forEach { id ->
             assertTrue(
                 "Missing draggable wiring for $id",

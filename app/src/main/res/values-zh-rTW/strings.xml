@@ -523,6 +523,7 @@
     <string name="jw_page_not_loaded">頁面尚未完全載入</string>
     <string name="jw_after_login">完成登入後</string>
     <string name="jw_nav_hint">導航到「個人課表」頁，再點右側按鈕</string>
+    <string name="jw_glass_drag_hint">如遇控制項遮擋問題，可以長按拖曳</string>
     <string name="jw_import_page">匯入此頁</string>
     <string name="jw_fetch_timeout">抓取逾時：教務伺服器長時間無回應，請檢查網路後重試</string>
     <string name="jw_fetch_fallback_periods">節次時間介面未回傳，已按西南交通大學標準作息自動填入</string>

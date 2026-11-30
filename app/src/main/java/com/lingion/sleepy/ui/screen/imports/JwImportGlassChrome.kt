@@ -626,6 +626,13 @@ internal fun JwImportGlassCaptureBar(
                 ),
                 color = colors.onSurface,
             )
+            Text(
+                text = stringResource(R.string.jw_glass_drag_hint),
+                style = MaterialTheme.typography.bodySmall.copy(
+                    shadow = floatingTextShadow(colors.onSurfaceVariant),
+                ),
+                color = colors.onSurfaceVariant,
+            )
         }
         GlassButton(
             onClick = onCapture,

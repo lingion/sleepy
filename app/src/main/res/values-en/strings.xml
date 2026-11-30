@@ -540,6 +540,7 @@
     <string name="jw_page_not_loaded">Page not fully loaded</string>
     <string name="jw_after_login">After logging in</string>
     <string name="jw_nav_hint">Navigate to "My Schedule" page, then tap the button on the right</string>
+    <string name="jw_glass_drag_hint">Long-press and drag any control if it blocks the page</string>
     <string name="jw_import_page">Import This Page</string>
     <string name="jw_fetch_timeout">Fetch timed out: the server did not respond for a long time. Check your network and retry</string>
     <string name="jw_fetch_fallback_periods">Period times were not returned by the portal; filled in automatically with the SWJTU standard timetable</string>
