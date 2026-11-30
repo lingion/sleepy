@@ -641,6 +641,7 @@
     <string name="jw_page_not_loaded">页面尚未完全加载</string>
     <string name="jw_after_login">完成登录后</string>
     <string name="jw_nav_hint">导航到「个人课表」页，再点右侧按钮</string>
+    <string name="jw_glass_drag_hint">如遇控件遮挡问题，可以长按拖拽</string>
     <string name="jw_import_page">导入此页</string>
     <string name="jw_fetch_timeout">抓取超时：教务服务器长时间无响应，请检查网络后重试</string>
     <string name="jw_fetch_fallback_periods">节次时间接口未返回，已按西南交通大学标准作息自动填入</string>
