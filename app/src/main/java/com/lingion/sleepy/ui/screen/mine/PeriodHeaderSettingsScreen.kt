@@ -60,6 +60,9 @@ import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.util.AppPrefs
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
+import com.lingion.sleepy.ui.theme.LocalUiStyle
+import com.lingion.sleepy.ui.theme.UiStyle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -258,7 +261,7 @@ private fun HeaderStylePreviews(
                     modifier = Modifier
                         .widthIn(min = 76.dp)
                         .glassControl(shape = SleepyTheme.shapes.medium, tint = if (value == selectedStyle) colors.primaryContainer else null)
-                        .clip(SleepyTheme.shapes.medium)
+                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
                         .noRippleGlassClickable { onStyleSelected(value) },
                     color = if (value == selectedStyle) colors.primaryContainer else controlFill(colors.surfaceContainer),
                     shape = SleepyTheme.shapes.medium,

@@ -63,6 +63,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
+import com.lingion.sleepy.ui.theme.LocalUiStyle
+import com.lingion.sleepy.ui.theme.UiStyle
 
 /**
  * 小组件设置：管理入口、全局外观、共享课表显示入口、高级选项、刷新动作。
@@ -147,7 +150,7 @@ fun WidgetSettingsScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(SleepyTheme.shapes.large)
+                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                         .background(colors.surfaceContainer)
                         .noRippleClickable(onOpenWidgetManagement)
                         .padding(SettingsLayout.cardInset),
@@ -202,7 +205,7 @@ fun WidgetSettingsScreen(
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth()
-                        .clip(SleepyTheme.shapes.large)
+                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                         .background(colors.surfaceContainer)
                         .noRippleClickable(onOpenScheduleDisplay)
                         .padding(16.dp),
@@ -222,7 +225,7 @@ fun WidgetSettingsScreen(
             }
             settingsSection(R.string.settings_widget_advanced) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().clip(SleepyTheme.shapes.large)
+                    modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                         .background(colors.surfaceContainer).padding(SettingsLayout.cardInset)
                 ) {
                     SettingToggleRow(

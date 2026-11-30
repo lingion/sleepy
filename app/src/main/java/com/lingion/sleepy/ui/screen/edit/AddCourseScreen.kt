@@ -104,6 +104,7 @@ import org.json.JSONArray
 import java.time.LocalTime
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 
 /** issue#23 逐卡: UI 工作副本 — 卡片勾「非常规节次」新建槽位时暂存,
  *  落库前不污染 timeJson, 保存时串接 [TimeTableUtils.insertEdgeNode] 一次性写回。
@@ -1302,7 +1303,7 @@ private fun ValidationCard(issues: List<ValidationIssue>) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(SleepyTheme.shapes.large)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
             .background(colors.errorContainer)
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -1417,7 +1418,7 @@ internal fun MeetingBlockEditor(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(SleepyTheme.shapes.large)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
             // 错误态: errorContainer 色块底替代 error 描边 (2026-08-25 色块统一)
             .background(if (issues.isNotEmpty()) colors.errorContainer else colors.surfaceContainerHigh)
             .padding(14.dp),
@@ -1701,7 +1702,7 @@ private fun IrregularOptionsSection(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(SleepyTheme.shapes.medium)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
             .background(colors.surfaceContainerHighest)
     ) {
         // 栏头: 标题 + 摘要 + chevron, 整行可点
@@ -1905,7 +1906,7 @@ private fun EdgeCandidatePickerDialog(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(SleepyTheme.shapes.medium)
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
                             .background(
                                 if (c.exists) MaterialTheme.colorScheme.secondaryContainer
                                 else MaterialTheme.colorScheme.surfaceContainerHighest
@@ -2250,7 +2251,7 @@ private fun MultiDayPicker(
                             .weight(1f)
                             .height(40.dp)
                             .glassControl(shape = SleepyTheme.shapes.medium, selected = selected)
-                            .clip(SleepyTheme.shapes.medium)
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
                             .background(if (selected) colors.primary else controlFill(colors.surfaceContainerHighest))
                             .noRippleGlassClickable { onToggleDay(day) },
                         contentAlignment = Alignment.Center

@@ -198,6 +198,34 @@ internal fun <T> SleepyGlasmioDockHost(
 }
 
 /**
+ * Hosts standalone full-screen pages (such as [JwImportActivity]) inside a shared
+ * [GlasmioBackdropHost] and [ProvideSleepyGlasmioTheme] so [GlasmioIsolatedIconButton]
+ * has a valid backdrop without creating per-button square tiles.
+ */
+@Composable
+internal fun SleepyGlasmioPageHost(
+    content: @Composable () -> Unit,
+) {
+    if (!glasmioChromeEnabled()) {
+        content()
+        return
+    }
+    ProvideSleepyGlasmioTheme {
+        GlasmioBackdropHost(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background),
+            sampledContent = { _ ->
+                Box(Modifier.fillMaxSize()) {
+                    content()
+                }
+            },
+            overlayContent = { _ -> },
+        )
+    }
+}
+
+/**
  * Supplies an isolated Glasmio backdrop recording [surfaceColor] for the schedule TopBar so
  * Glasmio controls render consistently both in-app and in standalone layout tests.
  */

@@ -82,6 +82,9 @@ import java.util.Date
 import java.util.Locale
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
+import com.lingion.sleepy.ui.theme.LocalUiStyle
+import com.lingion.sleepy.ui.theme.UiStyle
 
 /**
  * 导出页 — 2026-09-16 用户重构:
@@ -210,7 +213,7 @@ fun ExportScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(SleepyTheme.shapes.large)
+                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                         .background(colors.primaryContainer)
                         .noRippleGlassClickable { showTablePicker = true }
                         .padding(20.dp)
@@ -249,7 +252,7 @@ fun ExportScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(SleepyTheme.shapes.large)
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                             .background(colors.surfaceContainer)
                     ) {
                         ExportItem(
@@ -293,7 +296,7 @@ fun ExportScreen(
                 settingsSection(R.string.settings_export_sharing) {
                     Column(
                         modifier = Modifier.fillMaxWidth()
-                            .clip(SleepyTheme.shapes.large)
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                             .background(colors.surfaceContainer)
                     ) {
                         ExportItem(
@@ -373,7 +376,7 @@ fun ExportScreen(
                 settingsSection(R.string.settings_export_calendar_assistants) {
                     Column(
                         modifier = Modifier.fillMaxWidth()
-                            .clip(SleepyTheme.shapes.large)
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                             .background(colors.surfaceContainer)
                     ) {
                         ExportItem(
@@ -564,7 +567,7 @@ internal fun ExportItem(
         Box(
             modifier = Modifier
                 .size(44.dp)
-                .clip(SleepyTheme.shapes.medium)
+                .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
                 // 对齐 MineScreen.SettingsItem 同语义图标容器（primaryContainer），
                 // 之前 primary.copy(0.12f) 与本文件顶部信息卡的 primaryContainer 也不一致
                 .background(colors.primaryContainer),

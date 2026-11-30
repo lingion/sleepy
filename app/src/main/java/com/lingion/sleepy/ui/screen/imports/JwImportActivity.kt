@@ -75,6 +75,7 @@ import com.lingion.sleepy.ui.component.resolveAutoPeriodConfig
 import com.lingion.sleepy.ui.screen.schedule.ScheduleViewModel
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.SleepyThemeProvider
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlasmioPageHost
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
 import android.webkit.WebView
@@ -601,6 +602,7 @@ class JwImportActivity : ComponentActivity() {
                     }
                 }
 
+                SleepyGlasmioPageHost {
                 when {
                     updateMode && !updateSourceChecked -> {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -1149,6 +1151,7 @@ class JwImportActivity : ComponentActivity() {
                             )
                         } // end SaveableStateProvider("WebViewLogin") (school != null)
                     }
+                }
                 }
 
                 shsmuStartReply?.let { reply ->
