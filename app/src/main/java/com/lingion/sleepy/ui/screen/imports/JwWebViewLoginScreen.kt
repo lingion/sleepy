@@ -461,27 +461,17 @@ fun JwWebViewLoginScreen(
         } ?: onBack()
     }
 
+    val captureNavigationHint = when (school.type) {
+        JwProtocol.TYPE_THU -> thuNavHintMsg
+        JwProtocol.TYPE_KINGO_NEW -> kingoNavHintMsg
+        else -> null
+    }
+    val captureActionRef = remember { java.util.concurrent.atomic.AtomicReference<(() -> Unit)?>(null) }
+
     Scaffold(
         modifier = if (nativeGlass) Modifier.imePadding() else Modifier,
         topBar = {
-            if (nativeGlass) {
-                JwImportGlassToolbar(
-                    schoolName = school.name, currentUrl = currentUrl, urlDraft = urlDraft,
-                    editingUrl = editingUrl, enabled = webViewRef != null,
-                    showAdapter = sgAdapters.size > 1, desktopUa = desktopUa,
-                    onBack = { if (editingUrl) editingUrl = false else { cancelCapture(); onBack() } },
-                    onEditOrSubmit = {
-                        if (editingUrl) submitUrl() else {
-                            urlDraft.edit { replace(0, length, currentUrl) }
-                            editingUrl = true
-                        }
-                    },
-                    onSubmit = ::submitUrl,
-                    onChooseAdapter = { webViewRef?.let(::chooseSgAdapter) },
-                    onToggleUa = { cancelCapture(); desktopUa = !desktopUa; uaSwitchReload++ },
-                    onRefresh = { cancelCapture(); webViewRef?.reload() },
-                )
-            } else TopAppBar(
+            if (!nativeGlass) TopAppBar(
                 title = {
                     if (editingUrl) {
                         OutlinedTextField(
@@ -599,257 +589,257 @@ fun JwWebViewLoginScreen(
             SnackbarHost(snackbar)
         },
         bottomBar = {
-            CaptureBar(
-                navigationHint = when (school.type) {
-                    JwProtocol.TYPE_THU -> thuNavHintMsg
-                    JwProtocol.TYPE_KINGO_NEW -> kingoNavHintMsg
-                    else -> null
-                },
-                enabled = webViewRef != null,
-                onCapture = {
-                    val wv = webViewRef
-                    if (wv == null) {
-                        Log.w("JwWebView", "capture tapped but webViewRef is null")
+            val onCapturePage: () -> Unit = CaptureBar@{
+                val wv = webViewRef
+                if (wv == null) {
+                    Log.w("JwWebView", "capture tapped but webViewRef is null")
+                    onCaptureError(
+                        FrameCaptureResult(null, "", emptyList(),
+                            status = FrameCaptureStatus.UNKNOWN,
+                            diagnosticHint = webviewNotReadyMsg),
+                        webviewNotReadyMsg,
+                    )
+                    return@CaptureBar
+                }
+                if (school.type == JwProtocol.TYPE_CHAOXING_SHARE ||
+                    JwChaoxingShareCapture.isShareUrl(wv.url.orEmpty())) {
+                    evaluateFetchWithTimeout(wv, JwChaoxingShareCapture.FETCH_JS)
+                    return@CaptureBar
+                }
+                val url = wv.url ?: ""
+                Log.d("JwWebView", "capture tapped, current url=$url")
+                scope.launch { snackbar.showSnackbar(fetchingMsg) }
+                JwTreewiseJsonCapture.scriptFor(school.type)?.let { script ->
+                    evaluateFetchWithTimeout(wv, script)
+                    return@CaptureBar
+                }
+                JwPagedSchoolCapture.scriptFor(school.type)?.let { script ->
+                    evaluateFetchWithTimeout(wv, script, 65_000L)
+                    return@CaptureBar
+                }
+                JwJsonSchoolCapture.scriptFor(school.type)?.let { script ->
+                    evaluateFetchWithTimeout(wv, script, 65_000L)
+                    return@CaptureBar
+                }
+                JwBuaaCapture.scriptFor(school.type)?.let { script ->
+                    evaluateFetchWithTimeout(wv, script)
+                    return@CaptureBar
+                }
+                JwUstcCapture.scriptFor(school.type)?.let { script ->
+                    evaluateFetchWithTimeout(wv, script)
+                    return@CaptureBar
+                }
+                if (school.type == JwProtocol.TYPE_FDU) {
+                    evaluateFetchWithTimeout(wv, JwFduCapture.FETCH_JS)
+                    return@CaptureBar
+                }
+                JwSchoolApiCapture.scriptFor(school.type)?.let { script ->
+                    evaluateFetchWithTimeout(wv, script)
+                    return@CaptureBar
+                }
+                // sg_asset (拾光适配脚本通用通路, 上游 shiguang_warehouse MIT):
+                // 按 vendor manifest 取该校拾光 JS, 前置桥接 shim 后整段 evaluate。
+                // 解码唯一落点 = JwSgAssetParser (shim 只传输)。脚本可跑数十秒,
+                // 超时闸放宽到 SG_ASSET_TIMEOUT_MS; manifest 无条目直接明错,
+                // 不悄悄落 outerHTML 抓取 (避免把「没适配」伪装成「没课表」)。
+                if (school.type == JwProtocol.TYPE_SG_ASSET) {
+                    val candidates = sgAdapters
+                    val selected = sgAdapterChoice?.takeIf { it in candidates }
+                    if (selected == null && candidates.isNotEmpty()) {
+                        chooseSgAdapter(wv)
+                        return@CaptureBar
+                    }
+                    sgAdapterChoice = selected
+                    if (sgDocumentUsed) {
+                        cancelCapture()
+                        wv.reload()
+                        scope.launch { snackbar.showSnackbar("正在重新加载页面，请加载完成后再次导入") }
+                        return@CaptureBar
+                    }
+                    val captureId = java.util.UUID.randomUUID().toString()
+                    val js = JwSgAssetBridge.bridgeJs(sgContext, school.name, captureId, selected)
+                    if (js == null) {
+                        val msg = fetchFailedFmt.format("该校暂无拾光适配脚本")
                         onCaptureError(
                             FrameCaptureResult(null, "", emptyList(),
                                 status = FrameCaptureStatus.UNKNOWN,
-                                diagnosticHint = webviewNotReadyMsg),
-                            webviewNotReadyMsg,
+                                diagnosticHint = msg),
+                            msg,
                         )
-                        return@CaptureBar
+                    } else {
+                        sgDocumentUsed = true
+                        evaluateFetchWithTimeout(wv, js, SG_ASSET_TIMEOUT_MS, captureId, sgAsset = true)
                     }
-                    if (school.type == JwProtocol.TYPE_CHAOXING_SHARE ||
-                        JwChaoxingShareCapture.isShareUrl(wv.url.orEmpty())) {
-                        evaluateFetchWithTimeout(wv, JwChaoxingShareCapture.FETCH_JS)
-                        return@CaptureBar
-                    }
-                    val url = wv.url ?: ""
-                    Log.d("JwWebView", "capture tapped, current url=$url")
-                    scope.launch { snackbar.showSnackbar(fetchingMsg) }
-                    JwTreewiseJsonCapture.scriptFor(school.type)?.let { script ->
-                        evaluateFetchWithTimeout(wv, script)
-                        return@CaptureBar
-                    }
-                    JwPagedSchoolCapture.scriptFor(school.type)?.let { script ->
-                        evaluateFetchWithTimeout(wv, script, 65_000L)
-                        return@CaptureBar
-                    }
-                    JwJsonSchoolCapture.scriptFor(school.type)?.let { script ->
-                        evaluateFetchWithTimeout(wv, script, 65_000L)
-                        return@CaptureBar
-                    }
-                    JwBuaaCapture.scriptFor(school.type)?.let { script ->
-                        evaluateFetchWithTimeout(wv, script)
-                        return@CaptureBar
-                    }
-                    JwUstcCapture.scriptFor(school.type)?.let { script ->
-                        evaluateFetchWithTimeout(wv, script)
-                        return@CaptureBar
-                    }
-                    if (school.type == JwProtocol.TYPE_FDU) {
-                        evaluateFetchWithTimeout(wv, JwFduCapture.FETCH_JS)
-                        return@CaptureBar
-                    }
-                    JwSchoolApiCapture.scriptFor(school.type)?.let { script ->
-                        evaluateFetchWithTimeout(wv, script)
-                        return@CaptureBar
-                    }
-                    // sg_asset (拾光适配脚本通用通路, 上游 shiguang_warehouse MIT):
-                    // 按 vendor manifest 取该校拾光 JS, 前置桥接 shim 后整段 evaluate。
-                    // 解码唯一落点 = JwSgAssetParser (shim 只传输)。脚本可跑数十秒,
-                    // 超时闸放宽到 SG_ASSET_TIMEOUT_MS; manifest 无条目直接明错,
-                    // 不悄悄落 outerHTML 抓取 (避免把「没适配」伪装成「没课表」)。
-                    if (school.type == JwProtocol.TYPE_SG_ASSET) {
-                        val candidates = sgAdapters
-                        val selected = sgAdapterChoice?.takeIf { it in candidates }
-                        if (selected == null && candidates.isNotEmpty()) {
-                            chooseSgAdapter(wv)
-                            return@CaptureBar
-                        }
-                        sgAdapterChoice = selected
-                        if (sgDocumentUsed) {
-                            cancelCapture()
-                            wv.reload()
-                            scope.launch { snackbar.showSnackbar("正在重新加载页面，请加载完成后再次导入") }
-                            return@CaptureBar
-                        }
-                        val captureId = java.util.UUID.randomUUID().toString()
-                        val js = JwSgAssetBridge.bridgeJs(sgContext, school.name, captureId, selected)
-                        if (js == null) {
-                            val msg = fetchFailedFmt.format("该校暂无拾光适配脚本")
-                            onCaptureError(
-                                FrameCaptureResult(null, "", emptyList(),
-                                    status = FrameCaptureStatus.UNKNOWN,
-                                    diagnosticHint = msg),
-                                msg,
-                            )
-                        } else {
-                            sgDocumentUsed = true
-                            evaluateFetchWithTimeout(wv, js, SG_ASSET_TIMEOUT_MS, captureId, sgAsset = true)
-                        }
-                        return@CaptureBar
-                    }
-                    // THU 的登录/门户页不含课表脚本。用户登录后先打开“整体课表”并
-                    // 选择学期，再点“导入此页”；下方通用 frame 抓取识别 setInitValue。
-                    // 不根据当前日期猜 p_xnxq，也不在未验证的 URL 上自动请求。
-                    // wisedu (金智 jwapp)：课表数据在 JSON API 不在页面 HTML，改用 fetch 拿 JSON（结果走 JS 桥回调）
-                    if (school.type == JwProtocol.TYPE_WISEDU) {
-                        evaluateFetchWithTimeout(wv, WISEDU_FETCH_JS)
-                        return@CaptureBar
-                    }
-                    // 东北大学新版金智教务：课表只在 homeapp 的 mobile JSON API 中，
-                    // 页面 HTML 不含 arrangedList，必须主动取当前学期、校区和课表详情。
-                    if (school.type == JwProtocol.TYPE_NEU) {
-                        evaluateFetchWithTimeout(wv, NEU_FETCH_JS)
-                        return@CaptureBar
-                    }
-                    // 东南大学（ehall.seu.edu.cn/jwapp 网关）：课表在 wdkb 模块 JSON API 中，
-                    // 页面 HTML 不含课程数据，需主动取学期和课表详情。
-                    if (school.type == JwProtocol.TYPE_SEU) {
-                        evaluateFetchWithTimeout(wv, WISEDU_FETCH_JS.replace(
-                            "var pathOk = location.pathname.indexOf('/jwapp/') >= 0;",
-                            "var pathOk = location.pathname.indexOf('/jwapp/') >= 0 || location.hostname.toLowerCase() === 'ehall.seu.edu.cn';",
-                        ).replace(
-                            "var selects = document.querySelectorAll('select');",
-                            """var selected = document.querySelector('#dqxnxq2');
-      if (!selected) {
-        var frames = document.querySelectorAll('iframe');
-        for (var fi = 0; fi < frames.length && !selected; fi++) {
-          try { selected = frames[fi].contentDocument.querySelector('#dqxnxq2'); }
-          catch(e) { /* cross-origin frame cannot expose its selected term */ }
-        }
-      }
-      var selectedCode = selected && (selected.value || selected.getAttribute('value'));
-      if (selectedCode) xnxq = String(selectedCode);
-      var selects = document.querySelectorAll('select');""",
-                        ))
-                        return@CaptureBar
-                    }
-                    if (school.type == JwProtocol.TYPE_NUIT) {
-                        evaluateFetchWithTimeout(wv, NUIT_FETCH_JS)
-                        return@CaptureBar
-                    }
-                    if (school.type == JwProtocol.TYPE_KUST) {
-                        evaluateFetchWithTimeout(wv, KUST_FETCH_JS)
-                        return@CaptureBar
-                    }
-                    // SWJTU YETHAN 逐专平台：登录后从 cookie 取 ytoken（getItem 兜底），
-                    // 同源 GET 课表 JSON；不发送采集包中的真实 token。
-                    // 取不到 token 也照发请求，靠 Cookie 自动携带 + 接口码判登录态。
-                    if (school.type == JwProtocol.TYPE_YETHAN) {
-                        evaluateFetchWithTimeout(wv, YETHAN_FETCH_JS)
-                        return@CaptureBar
-                    }
-                    // CQU（重庆大学门户）：同走 JS 桥 fetch 四个 REST API，Bearer token 取自 localStorage
-                    if (school.type == JwProtocol.TYPE_CQU) {
-                        evaluateFetchWithTimeout(wv, CQU_FETCH_JS)
-                        return@CaptureBar
-                    }
-                    // 新青果 NTSS (江西中医药大学等, /new/student/xsgrkb): 课表数据只在
-                    // FullCalendar 的 getCalendarWeekDatas JSON 接口里, 页面 HTML 无课程数据。
-                    // WebView 内逐周并行 POST 1..22 周合并 (每行自带全学期周次串,
-                    // JwCfNewParser 按唯一键去重), businessHours 节次时间与
-                    // getDatesOfWeek 开学日随 payload 回传。
-                    if (school.type == JwProtocol.TYPE_CF_NEW) {
-                        evaluateFetchWithTimeout(wv, CF_NEW_FETCH_JS)
-                        return@CaptureBar
-                    }
+                    return@CaptureBar
+                }
+                // THU 的登录/门户页不含课表脚本。用户登录后先打开“整体课表”并
+                // 选择学期，再点“导入此页”；下方通用 frame 抓取识别 setInitValue。
+                // 不根据当前日期猜 p_xnxq，也不在未验证的 URL 上自动请求。
+                // wisedu (金智 jwapp)：课表数据在 JSON API 不在页面 HTML，改用 fetch 拿 JSON（结果走 JS 桥回调）
+                if (school.type == JwProtocol.TYPE_WISEDU) {
+                    evaluateFetchWithTimeout(wv, WISEDU_FETCH_JS)
+                    return@CaptureBar
+                }
+                // 东北大学新版金智教务：课表只在 homeapp 的 mobile JSON API 中，
+                // 页面 HTML 不含 arrangedList，必须主动取当前学期、校区和课表详情。
+                if (school.type == JwProtocol.TYPE_NEU) {
+                    evaluateFetchWithTimeout(wv, NEU_FETCH_JS)
+                    return@CaptureBar
+                }
+                // 东南大学（ehall.seu.edu.cn/jwapp 网关）：课表在 wdkb 模块 JSON API 中，
+                // 页面 HTML 不含课程数据，需主动取学期和课表详情。
+                if (school.type == JwProtocol.TYPE_SEU) {
+                    evaluateFetchWithTimeout(wv, WISEDU_FETCH_JS.replace(
+                        "var pathOk = location.pathname.indexOf('/jwapp/') >= 0;",
+                        "var pathOk = location.pathname.indexOf('/jwapp/') >= 0 || location.hostname.toLowerCase() === 'ehall.seu.edu.cn';",
+                    ).replace(
+                        "var selects = document.querySelectorAll('select');",
+                        """var selected = document.querySelector('#dqxnxq2');
+  if (!selected) {
+    var frames = document.querySelectorAll('iframe');
+    for (var fi = 0; fi < frames.length && !selected; fi++) {
+      try { selected = frames[fi].contentDocument.querySelector('#dqxnxq2'); }
+      catch(e) { /* cross-origin frame cannot expose its selected term */ }
+    }
+  }
+  var selectedCode = selected && (selected.value || selected.getAttribute('value'));
+  if (selectedCode) xnxq = String(selectedCode);
+  var selects = document.querySelectorAll('select');""",
+                    ))
+                    return@CaptureBar
+                }
+                if (school.type == JwProtocol.TYPE_NUIT) {
+                    evaluateFetchWithTimeout(wv, NUIT_FETCH_JS)
+                    return@CaptureBar
+                }
+                if (school.type == JwProtocol.TYPE_KUST) {
+                    evaluateFetchWithTimeout(wv, KUST_FETCH_JS)
+                    return@CaptureBar
+                }
+                // SWJTU YETHAN 逐专平台：登录后从 cookie 取 ytoken（getItem 兜底），
+                // 同源 GET 课表 JSON；不发送采集包中的真实 token。
+                // 取不到 token 也照发请求，靠 Cookie 自动携带 + 接口码判登录态。
+                if (school.type == JwProtocol.TYPE_YETHAN) {
+                    evaluateFetchWithTimeout(wv, YETHAN_FETCH_JS)
+                    return@CaptureBar
+                }
+                // CQU（重庆大学门户）：同走 JS 桥 fetch 四个 REST API，Bearer token 取自 localStorage
+                if (school.type == JwProtocol.TYPE_CQU) {
+                    evaluateFetchWithTimeout(wv, CQU_FETCH_JS)
+                    return@CaptureBar
+                }
+                // 新青果 NTSS (江西中医药大学等, /new/student/xsgrkb): 课表数据只在
+                // FullCalendar 的 getCalendarWeekDatas JSON 接口里, 页面 HTML 无课程数据。
+                // WebView 内逐周并行 POST 1..22 周合并 (每行自带全学期周次串,
+                // JwCfNewParser 按唯一键去重), businessHours 节次时间与
+                // getDatesOfWeek 开学日随 payload 回传。
+                if (school.type == JwProtocol.TYPE_CF_NEW) {
+                    evaluateFetchWithTimeout(wv, CF_NEW_FETCH_JS)
+                    return@CaptureBar
+                }
 
-                    // WHUT（武汉理工）：金智 jwapp 变体 — kcbcxby 微应用三段 fetch
-                    // (currentUser 学号+学期 → cxjcs 开学日期/总周数 → jcjcx 节次映射 → cxxskcb 课表)
-                    if (school.type == JwProtocol.TYPE_WHUT) {
-                        evaluateFetchWithTimeout(wv, WHUT_FETCH_JS)
-                        return@CaptureBar
+                // WHUT（武汉理工）：金智 jwapp 变体 — kcbcxby 微应用三段 fetch
+                // (currentUser 学号+学期 → cxjcs 开学日期/总周数 → jcjcx 节次映射 → cxxskcb 课表)
+                if (school.type == JwProtocol.TYPE_WHUT) {
+                    evaluateFetchWithTimeout(wv, WHUT_FETCH_JS)
+                    return@CaptureBar
+                }
+                // 超星综合教务 (Powered by ChaoXing): getMenuList 取学期 →
+                // queryKbForGrdb 个人课表 (无参, session 态) → getZclistByXnxq 节次时间
+                if (school.type == JwProtocol.TYPE_CHAOXING) {
+                    evaluateFetchWithTimeout(wv, CHAOXING_FETCH_JS)
+                    return@CaptureBar
+                }
+                // 博雅研究生平台 (/pp/ 前端, 首校燕山大学研究生): term 列表取学期+开学日 →
+                // setting/current 取节次时间 → 逐周 byStudent 全学期排课行
+                if (school.type == JwProtocol.TYPE_BOYA_PP) {
+                    evaluateFetchWithTimeout(wv, BOYA_PP_FETCH_JS)
+                    return@CaptureBar
+                }
+                // 强智移动教务 SPA: 课表只在移动 JSON API 里 (token header 鉴权), 页面 HTML
+                // 无课程数据。先 GET /dist/serverconfig.json (免鉴权) 发现 ApiUrl (前缀
+                // 各校部署可不同, 禁硬编码), 再带 sessionStorage.Token POST 课表。
+                if (school.type == JwProtocol.TYPE_QZ_APP) {
+                    evaluateFetchWithTimeout(wv, QZ_APP_FETCH_JS)
+                    return@CaptureBar
+                }
+                // 北京交通大学 AA 平台 (issue #19): 课表 HTML 在 /course_selection/ 双端点
+                // (无学期/周次参数, 服务端按会话返回)。WebView 内同源 fetch 两段 HTML
+                // 拼组合源 (<!--sleepy-bjtu-doc:label--> 标记), JwBjtuParser 切段解析,
+                // 节次时间从行首格 [HH:MM-HH:MM] 抽出随 periods 回传。
+                if (school.type == JwProtocol.TYPE_BJTU) {
+                    evaluateFetchWithTimeout(wv, BJTU_FETCH_JS)
+                    return@CaptureBar
+                }
+                // NBCC 经典正方 EAMS 形态B (2026-10-26 批B): 两条件分支原样 (批B Ruling 修订),
+                // 门户停留 hint 在 JS 内部 (复刻 EAMS5 one.hfut.edu.cn 门户拦截模式)。
+                // 48 校 enableFetch 恒 false → 零影响 (批A 已证)。
+                if (school.type == JwProtocol.TYPE_CLASSIC_EAMS && school.enableFetch) {
+                    evaluateFetchWithTimeout(wv, CLASSIC_EAMS_FETCH_JS)
+                    return@CaptureBar
+                }
+                // 合工大 EAMS5: 四段 fetch (course-table → info/<sid> → get-data → POST schedule-table/datum)
+                // 用户已在 WebView 走完 CAS 登录并落到教务域。supwisdom 新版部署
+                // 前缀分两形态：合工大 /eams5-student、安大/矿大北京 /student —
+                // 按学校 URL 推断后替换模板占位符。
+                if (school.type == JwProtocol.TYPE_EAMS5) {
+                    val prefix = eams5PathPrefixFor(school.url)
+                    // 安徽大学自建'新教务'走金智 EAMS 新版 GET 路径, 复用 EAMS5 type
+                    // 学期选择与采集校验由独立 JwAhuCapture 处理。
+                    val js = if (school.url.contains("ahu.edu.cn", ignoreCase = true) ||
+                        (wv.url ?: "").contains("ahu.edu.cn", ignoreCase = true)
+                    ) {
+                        JwAhuCapture.FETCH_JS.replace(EAMS5_PREFIX_PLACEHOLDER, prefix)
+                    } else {
+                        EAMS5_FETCH_JS.replace(EAMS5_PREFIX_PLACEHOLDER, prefix)
                     }
-                    // 超星综合教务 (Powered by ChaoXing): getMenuList 取学期 →
-                    // queryKbForGrdb 个人课表 (无参, session 态) → getZclistByXnxq 节次时间
-                    if (school.type == JwProtocol.TYPE_CHAOXING) {
-                        evaluateFetchWithTimeout(wv, CHAOXING_FETCH_JS)
-                        return@CaptureBar
-                    }
-                    // 博雅研究生平台 (/pp/ 前端, 首校燕山大学研究生): term 列表取学期+开学日 →
-                    // setting/current 取节次时间 → 逐周 byStudent 全学期排课行
-                    if (school.type == JwProtocol.TYPE_BOYA_PP) {
-                        evaluateFetchWithTimeout(wv, BOYA_PP_FETCH_JS)
-                        return@CaptureBar
-                    }
-                    // 强智移动教务 SPA: 课表只在移动 JSON API 里 (token header 鉴权), 页面 HTML
-                    // 无课程数据。先 GET /dist/serverconfig.json (免鉴权) 发现 ApiUrl (前缀
-                    // 各校部署可不同, 禁硬编码), 再带 sessionStorage.Token POST 课表。
-                    if (school.type == JwProtocol.TYPE_QZ_APP) {
-                        evaluateFetchWithTimeout(wv, QZ_APP_FETCH_JS)
-                        return@CaptureBar
-                    }
-                    // 北京交通大学 AA 平台 (issue #19): 课表 HTML 在 /course_selection/ 双端点
-                    // (无学期/周次参数, 服务端按会话返回)。WebView 内同源 fetch 两段 HTML
-                    // 拼组合源 (<!--sleepy-bjtu-doc:label--> 标记), JwBjtuParser 切段解析,
-                    // 节次时间从行首格 [HH:MM-HH:MM] 抽出随 periods 回传。
-                    if (school.type == JwProtocol.TYPE_BJTU) {
-                        evaluateFetchWithTimeout(wv, BJTU_FETCH_JS)
-                        return@CaptureBar
-                    }
-                    // NBCC 经典正方 EAMS 形态B (2026-10-26 批B): 两条件分支原样 (批B Ruling 修订),
-                    // 门户停留 hint 在 JS 内部 (复刻 EAMS5 one.hfut.edu.cn 门户拦截模式)。
-                    // 48 校 enableFetch 恒 false → 零影响 (批A 已证)。
-                    if (school.type == JwProtocol.TYPE_CLASSIC_EAMS && school.enableFetch) {
-                        evaluateFetchWithTimeout(wv, CLASSIC_EAMS_FETCH_JS)
-                        return@CaptureBar
-                    }
-                    // 合工大 EAMS5: 四段 fetch (course-table → info/<sid> → get-data → POST schedule-table/datum)
-                    // 用户已在 WebView 走完 CAS 登录并落到教务域。supwisdom 新版部署
-                    // 前缀分两形态：合工大 /eams5-student、安大/矿大北京 /student —
-                    // 按学校 URL 推断后替换模板占位符。
-                    if (school.type == JwProtocol.TYPE_EAMS5) {
-                        val prefix = eams5PathPrefixFor(school.url)
-                        // 安徽大学自建'新教务'走金智 EAMS 新版 GET 路径, 复用 EAMS5 type
-                        // 学期选择与采集校验由独立 JwAhuCapture 处理。
-                        val js = if (school.url.contains("ahu.edu.cn", ignoreCase = true) ||
-                            (wv.url ?: "").contains("ahu.edu.cn", ignoreCase = true)
-                        ) {
-                            JwAhuCapture.FETCH_JS.replace(EAMS5_PREFIX_PLACEHOLDER, prefix)
-                        } else {
-                            EAMS5_FETCH_JS.replace(EAMS5_PREFIX_PLACEHOLDER, prefix)
-                        }
-                        evaluateFetchWithTimeout(wv, js)
-                        return@CaptureBar
-                    }
-                    // T5: 新版正方 — WebView 内 fetch kbList JSON
-                    // 路径指纹: school.type 显式 zf_new, 或 URL 含 /jwglxt/、/kbcx/ (广东医科等新版), 或 WebVPN /http/<hex>/ 重写形态
-                    val currentUrl = wv.url ?: ""
-                    if (shouldUseZfNewFetch(school.type, currentUrl)) {
-                        evaluateFetchWithTimeout(wv, ZF_NEW_FETCH_JS)
-                        return@CaptureBar
-                    }
-                    // T7: DFS frame 抓取 + ready 重试, 决策在 JVM 层(可测可日志)
-                    captureWithRetry(wv, 0, school.type) { r ->
-                        Log.d("JwWebView", "captured frame=${r.selectedFramePath} anchors=${r.matchedAnchors} status=${r.status}")
-                        // #18: UCAS 入口是 SEP 门户, 学生登录后常停在 SEP 应用列表页点导入
-                        // (还没跳到 xkgo 课表页) → hint 换成精确动线指引, Activity 对
-                        // WRONG_PAGE 且 hint 非空时优先展示 hint
-                        val hint = if (r.status == FrameCaptureStatus.WRONG_PAGE &&
-                            school.type == JwProtocol.TYPE_THU
-                        ) {
-                            thuPageHintMsg
-                        } else if (r.status == FrameCaptureStatus.WRONG_PAGE &&
-                            school.type == JwProtocol.TYPE_UCAS &&
-                            (wv.url ?: "").contains("sep.ucas.ac.cn")
-                        ) {
-                            sepPortalHintMsg
-                        } else r.diagnosticHint
-                        when (r.status) {
-                            FrameCaptureStatus.OK, FrameCaptureStatus.EMPTY_SEMESTER ->
-                                deliverPageCapture(r.html)
-                            FrameCaptureStatus.SESSION_EXPIRED,
-                            FrameCaptureStatus.CROSS_DOMAIN_IFRAME_BLOCKED,
-                            FrameCaptureStatus.CONTAINER_EMPTY_AFTER_DELAY,
-                            FrameCaptureStatus.IFRAME_NAV_PENDING,
-                            FrameCaptureStatus.WRONG_PAGE,
-                            FrameCaptureStatus.UNKNOWN ->
-                                onCaptureError(r, hint)    // 不走 onHtmlCaptured, 避免伪"0 课"
-                        }
+                    evaluateFetchWithTimeout(wv, js)
+                    return@CaptureBar
+                }
+                // T5: 新版正方 — WebView 内 fetch kbList JSON
+                // 路径指纹: school.type 显式 zf_new, 或 URL 含 /jwglxt/、/kbcx/ (广东医科等新版), 或 WebVPN /http/<hex>/ 重写形态
+                val currentUrl = wv.url ?: ""
+                if (shouldUseZfNewFetch(school.type, currentUrl)) {
+                    evaluateFetchWithTimeout(wv, ZF_NEW_FETCH_JS)
+                    return@CaptureBar
+                }
+                // T7: DFS frame 抓取 + ready 重试, 决策在 JVM 层(可测可日志)
+                captureWithRetry(wv, 0, school.type) { r ->
+                    Log.d("JwWebView", "captured frame=${r.selectedFramePath} anchors=${r.matchedAnchors} status=${r.status}")
+                    // #18: UCAS 入口是 SEP 门户, 学生登录后常停在 SEP 应用列表页点导入
+                    // (还没跳到 xkgo 课表页) → hint 换成精确动线指引, Activity 对
+                    // WRONG_PAGE 且 hint 非空时优先展示 hint
+                    val hint = if (r.status == FrameCaptureStatus.WRONG_PAGE &&
+                        school.type == JwProtocol.TYPE_THU
+                    ) {
+                        thuPageHintMsg
+                    } else if (r.status == FrameCaptureStatus.WRONG_PAGE &&
+                        school.type == JwProtocol.TYPE_UCAS &&
+                        (wv.url ?: "").contains("sep.ucas.ac.cn")
+                    ) {
+                        sepPortalHintMsg
+                    } else r.diagnosticHint
+                    when (r.status) {
+                        FrameCaptureStatus.OK, FrameCaptureStatus.EMPTY_SEMESTER ->
+                            deliverPageCapture(r.html)
+                        FrameCaptureStatus.SESSION_EXPIRED,
+                        FrameCaptureStatus.CROSS_DOMAIN_IFRAME_BLOCKED,
+                        FrameCaptureStatus.CONTAINER_EMPTY_AFTER_DELAY,
+                        FrameCaptureStatus.IFRAME_NAV_PENDING,
+                        FrameCaptureStatus.WRONG_PAGE,
+                        FrameCaptureStatus.UNKNOWN ->
+                            onCaptureError(r, hint)    // 不走 onHtmlCaptured, 避免伪"0 课"
                     }
                 }
-            )
+            }
+            captureActionRef.set(onCapturePage)
+            if (!nativeGlass) {
+                CaptureBar(
+                    navigationHint = captureNavigationHint,
+                    enabled = webViewRef != null,
+                    onCapture = onCapturePage,
+                )
+            }
         },
         containerColor = colors.background
     ) { padding ->
@@ -907,6 +897,32 @@ fun JwWebViewLoginScreen(
                         trackColor = colors.surfaceContainer
                     )
                 }
+            }
+
+            if (nativeGlass) {
+                JwImportGlassOverlay(
+                    schoolName = school.name,
+                    currentUrl = currentUrl,
+                    urlDraft = urlDraft,
+                    editingUrl = editingUrl,
+                    enabled = webViewRef != null,
+                    showAdapter = sgAdapters.size > 1,
+                    desktopUa = desktopUa,
+                    navigationHint = captureNavigationHint,
+                    onBack = { if (editingUrl) editingUrl = false else { cancelCapture(); onBack() } },
+                    onEditOrSubmit = {
+                        if (editingUrl) submitUrl() else {
+                            urlDraft.edit { replace(0, length, currentUrl) }
+                            editingUrl = true
+                        }
+                    },
+                    onSubmit = ::submitUrl,
+                    onChooseAdapter = { webViewRef?.let(::chooseSgAdapter) },
+                    onToggleUa = { cancelCapture(); desktopUa = !desktopUa; uaSwitchReload++ },
+                    onRefresh = { cancelCapture(); webViewRef?.reload() },
+                    onCapture = { captureActionRef.get()?.invoke() },
+                    modifier = Modifier.matchParentSize(),
+                )
             }
         }
     }

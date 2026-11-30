@@ -523,6 +523,7 @@
     <string name="jw_page_not_loaded">ページが完全に読み込まれていません</string>
     <string name="jw_after_login">ログイン後</string>
     <string name="jw_nav_hint">「個人時間割」ページに移動し、右のボタンをタップ</string>
+    <string name="jw_glass_drag_hint">コントロールがページを隠す場合は長押しでドラッグできます</string>
     <string name="jw_import_page">このページをインポート</string>
     <string name="jw_fetch_timeout">取得がタイムアウトしました：サーバーが長時間応答しません。ネットワークを確認して再試行してください</string>
     <string name="jw_fetch_fallback_periods">ポータルが時限の時刻を返さなかったため、西南交通大学の標準時間割で自動補完しました</string>
