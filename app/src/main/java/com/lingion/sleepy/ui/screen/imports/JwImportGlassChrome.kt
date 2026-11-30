@@ -1,5 +1,11 @@
 package com.lingion.sleepy.ui.screen.imports
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -34,6 +40,8 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Computer
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.School
@@ -48,6 +56,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -99,6 +108,7 @@ internal enum class JwGlassControlId {
     ToggleUa,
     Refresh,
     SchoolName,
+    ToggleCollapse,
     HintCard,
     Capture,
 }
@@ -112,7 +122,13 @@ private val TOP_ROW_CONTROL_IDS = listOf(
     JwGlassControlId.Refresh,
 )
 
-private val TOOLBAR_CONTROL_IDS = TOP_ROW_CONTROL_IDS + JwGlassControlId.SchoolName
+private val SECOND_ROW_CONTROL_IDS = listOf(JwGlassControlId.SchoolName, JwGlassControlId.ToggleCollapse)
+private val COLLAPSED_ROW_CONTROL_IDS = listOf(
+    JwGlassControlId.Back,
+    JwGlassControlId.SchoolName,
+    JwGlassControlId.ToggleCollapse,
+)
+private val TOOLBAR_CONTROL_IDS = TOP_ROW_CONTROL_IDS + SECOND_ROW_CONTROL_IDS
 private val CAPTURE_BAR_CONTROL_IDS = listOf(JwGlassControlId.HintCard, JwGlassControlId.Capture)
 
 /**
@@ -374,95 +390,182 @@ internal fun JwImportGlassToolbar(
 ) {
     val colors = MaterialTheme.colorScheme
     val editLabel = stringResource(if (editingUrl) R.string.jw_url_submit else R.string.jw_edit_url)
+    var collapsed by rememberSaveable { mutableStateOf(false) }
+    val effectiveCollapsed = collapsed && !editingUrl
     Column(
-        modifier = modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars)
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .windowInsetsPadding(WindowInsets.statusBars)
+            .padding(horizontal = 8.dp, vertical = 4.dp)
+            .animateContentSize(animationSpec = spring(dampingRatio = 0.82f, stiffness = 420f)),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .zIndex(dragHost.maxZOrderOf(TOP_ROW_CONTROL_IDS)),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            JwImportGlassIconButton(
-                icon = Icons.AutoMirrored.Outlined.ArrowBack,
-                label = stringResource(R.string.back),
-                tag = "jw_back",
-                onClick = onBack,
-                modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.Back, dragHost),
-            )
-            JwImportGlassAddressField(
-                currentUrl = currentUrl,
-                state = urlDraft,
-                editing = editingUrl,
-                enabled = enabled,
-                onStartEditing = onEditOrSubmit,
-                onSubmit = onSubmit,
-                modifier = Modifier
-                    .weight(1f)
-                    .jwDraggableGlassControl(JwGlassControlId.Address, dragHost, enabled = !editingUrl),
-            )
-            JwImportGlassIconButton(
-                icon = if (editingUrl) Icons.Outlined.Check else Icons.Outlined.Edit,
-                label = editLabel,
-                tag = "jw_url_edit",
-                enabled = enabled,
-                onClick = onEditOrSubmit,
-                modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.EditUrl, dragHost),
-            )
-            if (showAdapter) {
-                JwImportGlassIconButton(
-                    icon = Icons.Outlined.School,
-                    label = stringResource(R.string.jw_select_academic_adapter),
-                    tag = "jw_select_adapter",
-                    enabled = enabled,
-                    onClick = onChooseAdapter,
-                    modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.Adapter, dragHost),
-                )
-            }
-            JwImportGlassIconButton(
-                icon = if (desktopUa) Icons.Outlined.PhoneAndroid else Icons.Outlined.Computer,
-                label = stringResource(if (desktopUa) R.string.jw_toggle_mobile_ua else R.string.jw_toggle_desktop_ua),
-                tag = "jw_toggle_ua",
-                enabled = enabled,
-                onClick = onToggleUa,
-                modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.ToggleUa, dragHost),
-            )
-            JwImportGlassIconButton(
-                icon = Icons.Outlined.Refresh,
-                label = stringResource(R.string.jw_refresh),
-                tag = "jw_refresh",
-                enabled = enabled,
-                onClick = onRefresh,
-                modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.Refresh, dragHost),
-            )
-        }
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 2.dp)
-                .zIndex(dragHost.zOrderOf(JwGlassControlId.SchoolName)),
-        ) {
-            Text(
-                text = schoolName,
-                modifier = Modifier
-                    .jwDraggableGlassControl(JwGlassControlId.SchoolName, dragHost)
-                    .glassControl(
-                        shape = CircleShape,
-                        role = GlassMaterialRole.Menu,
+        AnimatedContent(
+            targetState = effectiveCollapsed,
+            transitionSpec = {
+                fadeIn(animationSpec = spring(stiffness = 480f)) togetherWith
+                    fadeOut(animationSpec = spring(stiffness = 520f))
+            },
+            label = "JwImportGlassToolbarCollapse",
+        ) { isCollapsed ->
+            if (isCollapsed) {
+                // 收起态：最左上角返回 + 学校名称 + 最右侧展开按钮。
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .zIndex(dragHost.maxZOrderOf(COLLAPSED_ROW_CONTROL_IDS)),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    JwImportGlassIconButton(
+                        icon = Icons.AutoMirrored.Outlined.ArrowBack,
+                        label = stringResource(R.string.back),
+                        tag = "jw_back",
+                        onClick = onBack,
+                        modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.Back, dragHost),
                     )
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                style = MaterialTheme.typography.titleSmall.copy(
-                    shadow = floatingTextShadow(colors.onSurface),
-                ),
-                color = colors.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .zIndex(dragHost.zOrderOf(JwGlassControlId.SchoolName)),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        JwImportSchoolNameChip(
+                            schoolName = schoolName,
+                            colors = colors,
+                            dragHost = dragHost,
+                        )
+                    }
+                    JwImportGlassIconButton(
+                        icon = Icons.Outlined.KeyboardArrowDown,
+                        label = stringResource(R.string.expand),
+                        tag = "jw_toolbar_collapse_toggle",
+                        onClick = { collapsed = false },
+                        modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.ToggleCollapse, dragHost),
+                    )
+                }
+            } else {
+                // 展开态：第一行完整工具栏；第二行左侧学校名称，最右侧折叠按钮往下挪一行。
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .zIndex(dragHost.maxZOrderOf(TOP_ROW_CONTROL_IDS)),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        JwImportGlassIconButton(
+                            icon = Icons.AutoMirrored.Outlined.ArrowBack,
+                            label = stringResource(R.string.back),
+                            tag = "jw_back",
+                            onClick = onBack,
+                            modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.Back, dragHost),
+                        )
+                        JwImportGlassAddressField(
+                            currentUrl = currentUrl,
+                            state = urlDraft,
+                            editing = editingUrl,
+                            enabled = enabled,
+                            onStartEditing = onEditOrSubmit,
+                            onSubmit = onSubmit,
+                            modifier = Modifier
+                                .weight(1f)
+                                .jwDraggableGlassControl(JwGlassControlId.Address, dragHost, enabled = !editingUrl),
+                        )
+                        JwImportGlassIconButton(
+                            icon = if (editingUrl) Icons.Outlined.Check else Icons.Outlined.Edit,
+                            label = editLabel,
+                            tag = "jw_url_edit",
+                            enabled = enabled,
+                            onClick = onEditOrSubmit,
+                            modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.EditUrl, dragHost),
+                        )
+                        if (showAdapter) {
+                            JwImportGlassIconButton(
+                                icon = Icons.Outlined.School,
+                                label = stringResource(R.string.jw_select_academic_adapter),
+                                tag = "jw_select_adapter",
+                                enabled = enabled,
+                                onClick = onChooseAdapter,
+                                modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.Adapter, dragHost),
+                            )
+                        }
+                        JwImportGlassIconButton(
+                            icon = if (desktopUa) Icons.Outlined.PhoneAndroid else Icons.Outlined.Computer,
+                            label = stringResource(if (desktopUa) R.string.jw_toggle_mobile_ua else R.string.jw_toggle_desktop_ua),
+                            tag = "jw_toggle_ua",
+                            enabled = enabled,
+                            onClick = onToggleUa,
+                            modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.ToggleUa, dragHost),
+                        )
+                        JwImportGlassIconButton(
+                            icon = Icons.Outlined.Refresh,
+                            label = stringResource(R.string.jw_refresh),
+                            tag = "jw_refresh",
+                            enabled = enabled,
+                            onClick = onRefresh,
+                            modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.Refresh, dragHost),
+                        )
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 2.dp)
+                            .zIndex(dragHost.maxZOrderOf(SECOND_ROW_CONTROL_IDS)),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .zIndex(dragHost.zOrderOf(JwGlassControlId.SchoolName)),
+                            contentAlignment = Alignment.CenterStart,
+                        ) {
+                            JwImportSchoolNameChip(
+                                schoolName = schoolName,
+                                colors = colors,
+                                dragHost = dragHost,
+                            )
+                        }
+                        JwImportGlassIconButton(
+                            icon = Icons.Outlined.KeyboardArrowUp,
+                            label = stringResource(R.string.collapse),
+                            tag = "jw_toolbar_collapse_toggle",
+                            onClick = { collapsed = true },
+                            modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.ToggleCollapse, dragHost),
+                        )
+                    }
+                }
+            }
         }
     }
+}
+
+@Composable
+private fun JwImportSchoolNameChip(
+    schoolName: String,
+    colors: androidx.compose.material3.ColorScheme,
+    dragHost: JwGlassDragHostState,
+) {
+    Text(
+        text = schoolName,
+        modifier = Modifier
+            .jwDraggableGlassControl(JwGlassControlId.SchoolName, dragHost)
+            .glassControl(
+                shape = CircleShape,
+                role = GlassMaterialRole.Menu,
+            )
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        style = MaterialTheme.typography.titleSmall.copy(
+            shadow = floatingTextShadow(colors.onSurface),
+        ),
+        color = colors.onSurface,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 @Composable
