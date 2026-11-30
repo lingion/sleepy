@@ -83,11 +83,13 @@ class JwImportGlassDragTest {
     }
 
     @Test
-    fun `expanded toolbar controls spring from the right edge`() {
+    fun `expanded toolbar uses one shared Glasmio spring transition`() {
         val chrome = readProjectSource("app/src/main/java/com/lingion/sleepy/ui/screen/imports/JwImportGlassChrome.kt")
 
-        assertTrue(chrome.contains("TransformOrigin(1f, 0.5f)"))
-        assertTrue(chrome.contains("translationX = 10.dp.toPx() * collapsedProgress"))
-        assertTrue(chrome.contains("expandFrom = Alignment.End"))
+        assertTrue(chrome.contains("TransformOrigin(1f, 0f)"))
+        assertTrue(chrome.contains("AnimatedContent("))
+        assertTrue(chrome.contains("SizeTransform("))
+        assertTrue(chrome.contains("JwImportGlassToolbarSharedSpring"))
+        assertTrue(chrome.contains("JwImportGlassDragLift"))
     }
 }

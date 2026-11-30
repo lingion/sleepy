@@ -447,6 +447,7 @@ fun ExportScreen(
     if (showTablePicker) {
         AlertDialog(
             onDismissRequest = { showTablePicker = false },
+            matchMaterialLayout = true,
             titleContentColor = colors.onSurface,
             textContentColor = colors.onSurfaceVariant,
             title = { Text(stringResource(R.string.export_pick_table)) },
@@ -454,9 +455,9 @@ fun ExportScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(max = 480.dp)
+                        .heightIn(max = 360.dp)
                         .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     // ---- 上半: 全部课表 ----
                     tables.forEach { t ->
@@ -562,22 +563,24 @@ internal fun ExportItem(
         modifier = Modifier
             .fillMaxWidth()
             .noRippleGlassClickable(onClick)
-            .padding(horizontal = 16.dp, vertical = 16.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
                 .size(44.dp)
-                .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
-                // 对齐 MineScreen.SettingsItem 同语义图标容器（primaryContainer），
-                // 之前 primary.copy(0.12f) 与本文件顶部信息卡的 primaryContainer 也不一致
-                .background(colors.primaryContainer),
+                .then(
+                    if (LocalUiStyle.current == UiStyle.LiquidGlass) Modifier
+                    else Modifier
+                        .clip(SleepyTheme.shapes.medium)
+                        .background(colors.primaryContainer)
+                ),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = colors.onPrimaryContainer
+                tint = if (LocalUiStyle.current == UiStyle.LiquidGlass) colors.onSurfaceVariant else colors.onPrimaryContainer,
             )
         }
         Spacer(modifier = Modifier.size(SettingsLayout.controlGap))

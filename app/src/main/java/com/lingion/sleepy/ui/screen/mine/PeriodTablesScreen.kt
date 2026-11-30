@@ -139,60 +139,49 @@ fun PeriodTablesScreen(
                                 color = colors.onSurfaceVariant
                             )
                         }
-                        if (glasmioChromeEnabled()) {
-                            GlasmioIsolatedIconButton(
-                                icon = Icons.Rounded.Edit,
-                                contentDescription = stringResource(R.string.edit_table_title),
-                                onClick = { onOpenEdit(pt.id) },
-                                tint = colors.onSurfaceVariant,
-                            )
-                        } else {
-                            IconButton(onClick = { onOpenEdit(pt.id) }) {
-                                Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.edit_table_title), tint = colors.onSurfaceVariant)
-                            }
-                        }
-                        if (glasmioChromeEnabled()) {
-                            GlasmioIsolatedIconButton(
-                                icon = Icons.Rounded.ContentCopy,
-                                contentDescription = stringResource(R.string.period_table_copy),
-                                onClick = {
-                                    scope.launch {
-                                        val suggested = viewModel.suggestPeriodTableCopyName(pt.id)
-                                        if (suggested != null) {
-                                            copyTarget = pt
-                                            copyName = suggested
-                                        }
-                                    }
-                                },
-                                tint = colors.onSurfaceVariant,
-                            )
-                        } else if (glasmioChromeEnabled()) {
-                            GlasmioIsolatedIconButton(
-                                icon = Icons.Rounded.ContentCopy,
-                                contentDescription = stringResource(R.string.period_table_copy),
-                                onClick = {
-                                    scope.launch {
-                                        val suggested = viewModel.suggestPeriodTableCopyName(pt.id)
-                                        if (suggested != null) {
-                                            copyTarget = pt
-                                            copyName = suggested
-                                        }
-                                    }
-                                },
-                                modifier = Modifier,
-                                tint = colors.onSurfaceVariant,
-                            )
-                        } else {
-                            IconButton(onClick = {
-                                scope.launch {
-                                    val suggested = viewModel.suggestPeriodTableCopyName(pt.id)
-                                    if (suggested != null) {
-                                        copyTarget = pt
-                                        copyName = suggested
-                                    }
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (glasmioChromeEnabled()) {
+                                GlasmioIsolatedIconButton(
+                                    icon = Icons.Rounded.Edit,
+                                    contentDescription = stringResource(R.string.edit_table_title),
+                                    onClick = { onOpenEdit(pt.id) },
+                                    tint = colors.onSurfaceVariant,
+                                )
+                            } else {
+                                IconButton(onClick = { onOpenEdit(pt.id) }) {
+                                    Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.edit_table_title), tint = colors.onSurfaceVariant)
                                 }
-                            }) {
-                                Icon(Icons.Outlined.ContentCopy, contentDescription = stringResource(R.string.period_table_copy), tint = colors.onSurfaceVariant)
+                            }
+                            if (glasmioChromeEnabled()) {
+                                GlasmioIsolatedIconButton(
+                                    icon = Icons.Rounded.ContentCopy,
+                                    contentDescription = stringResource(R.string.period_table_copy),
+                                    onClick = {
+                                        scope.launch {
+                                            val suggested = viewModel.suggestPeriodTableCopyName(pt.id)
+                                            if (suggested != null) {
+                                                copyTarget = pt
+                                                copyName = suggested
+                                            }
+                                        }
+                                    },
+                                    tint = colors.onSurfaceVariant,
+                                )
+                            } else {
+                                IconButton(onClick = {
+                                    scope.launch {
+                                        val suggested = viewModel.suggestPeriodTableCopyName(pt.id)
+                                        if (suggested != null) {
+                                            copyTarget = pt
+                                            copyName = suggested
+                                        }
+                                    }
+                                }) {
+                                    Icon(Icons.Outlined.ContentCopy, contentDescription = stringResource(R.string.period_table_copy), tint = colors.onSurfaceVariant)
+                                }
                             }
                         }
                         // v1.0.56 T7: 删除键从列表行挪到编辑页底部(用户 2026-09-16);

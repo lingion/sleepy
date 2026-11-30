@@ -4,6 +4,7 @@ import android.os.Build
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
@@ -27,21 +28,33 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.unit.Velocity
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -75,11 +88,11 @@ import io.github.neoruaa.glasmio.glass.render.backdrops.rememberLayerBackdrop
 import io.github.neoruaa.glasmio.icons.GlasmioIconProvider
 import io.github.neoruaa.glasmio.icons.GlasmioIconResolver
 import io.github.neoruaa.glasmio.icons.MaterialGlasmioIconResolver
+import io.github.neoruaa.glasmio.icons.SfIcon
 import io.github.neoruaa.glasmio.icons.SfSymbol
 import io.github.neoruaa.glasmio.ui.GlasmioButton
 import io.github.neoruaa.glasmio.ui.GlasmioButtonDefaults
 import io.github.neoruaa.glasmio.ui.GlasmioButtonSize
-import io.github.neoruaa.glasmio.ui.GlasmioIconButton
 import io.github.neoruaa.glasmio.ui.GlasmioNavigationBar
 import io.github.neoruaa.glasmio.ui.GlasmioTabItem
 
@@ -89,6 +102,92 @@ internal fun glasmioChromeEnabled(): Boolean =
     Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && LocalUiStyle.current == UiStyle.LiquidGlass
 
 internal fun <T> glasmioSpring() = GlasmioMotion.spring<T>()
+
+/**
+ * Sleepy's adapter for Glasmio's navigation contract. The published UI artifact
+ * contains the bar but not the scaffold scroll helper, so this keeps the same
+ * single target, .8 damping / .3 response spring and shared nested-scroll clock.
+ */
+@Stable
+internal class SleepyGlasmioNavigationScrollState {
+    var isCompact by mutableStateOf(false)
+        private set
+    var compactProgress: State<Float> = mutableFloatStateOf(0f)
+        internal set
+    var scrollHintProgress: State<Float> = mutableFloatStateOf(0f)
+        internal set
+
+    private var enabled = false
+    private var distance = 0f
+    private var tracking = false
+    private var scrollState: ScrollableState? = null
+    private val expandDistancePx = 64f
+
+    val nestedScrollConnection = object : NestedScrollConnection {
+        override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+            if (!enabled || source != NestedScrollSource.UserInput || available.y == 0f) return Offset.Zero
+            if (!tracking) {
+                tracking = true
+                distance = 0f
+            }
+            distance = (distance - available.y).coerceAtLeast(0f)
+            if (available.y < 0f && distance >= expandDistancePx) isCompact = true
+            if (available.y > 0f && scrollState?.canScrollBackward != true) {
+                isCompact = false
+                distance = 0f
+            }
+            return Offset.Zero
+        }
+
+        override suspend fun onPreFling(available: Velocity): Velocity {
+            finishGesture()
+            return Velocity.Zero
+        }
+
+        override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+            finishGesture()
+            return Velocity.Zero
+        }
+    }
+
+    fun bind(scrollState: ScrollableState?, enabled: Boolean) {
+        this.scrollState = scrollState
+        this.enabled = enabled && scrollState != null
+        if (!this.enabled) finishGesture()
+    }
+
+    fun expand() {
+        isCompact = false
+        distance = 0f
+        tracking = false
+    }
+
+    fun finishGesture() {
+        tracking = false
+        distance = 0f
+    }
+}
+
+@Composable
+internal fun rememberSleepyGlasmioNavigationScrollState(
+    scrollState: ScrollableState?,
+    enabled: Boolean = true,
+): SleepyGlasmioNavigationScrollState {
+    val state = remember { SleepyGlasmioNavigationScrollState() }
+    SideEffect { state.bind(scrollState, enabled) }
+    LaunchedEffect(state, scrollState, enabled) {
+        snapshotFlow { scrollState?.isScrollInProgress == true }.collect { scrolling ->
+            if (!scrolling) state.finishGesture()
+        }
+    }
+    state.compactProgress = animateFloatAsState(
+        targetValue = if (state.isCompact) 1f else 0f,
+        animationSpec = spring(dampingRatio = .8f, stiffness = 438.649f),
+        label = "GlasmioNavigationCompact",
+    )
+    state.scrollHintProgress = state.compactProgress
+    return state
+}
 
 private val LocalSleepyGlasmioHosted = staticCompositionLocalOf { false }
 
@@ -146,6 +245,7 @@ internal fun <T> SleepyGlasmioDockHost(
     tabs: List<GlasmioDockTabEntry<T>>,
     selectedKey: T,
     onSelect: (T) -> Unit,
+    navigationScrollState: SleepyGlasmioNavigationScrollState? = null,
     pageContent: @Composable () -> Unit,
 ) {
     val iconMap = remember(tabs) {
@@ -168,7 +268,8 @@ internal fun <T> SleepyGlasmioDockHost(
             iconMap[systemName] ?: MaterialGlasmioIconResolver.resolve(systemName)
         }
     }
-    val compactProgress = remember { mutableFloatStateOf(0f) }
+    val compactProgress = navigationScrollState?.compactProgress
+        ?: remember { mutableFloatStateOf(0f) }
     var dockOverlayPx by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
     val dockExtraDp = if (dockOverlayPx > 0) {
@@ -203,10 +304,20 @@ internal fun <T> SleepyGlasmioDockHost(
                             items = glasmioItems,
                             selectedKey = selectedKey,
                             onSelected = onSelect,
-                            onExpand = {},
+                            onExpand = { navigationScrollState?.expand() },
                             compactProgress = compactProgress,
                             compactSize = 62.dp,
-                            modifier = Modifier.testTag("app_navigation_dock"),
+                            modifier = Modifier
+                                .testTag("app_navigation_dock")
+                                .then(
+                                    navigationScrollState?.let {
+                                        Modifier.graphicsLayer {
+                                            val scale = 1f - .05f * it.scrollHintProgress.value
+                                            scaleX = scale
+                                            scaleY = scale
+                                        }
+                                    } ?: Modifier
+                                ),
                             backdrop = backdrop,
                         )
                     }
@@ -284,13 +395,66 @@ internal fun GlasmioScheduleIconButton(
     onClick: () -> Unit,
 ) {
     val tint = MaterialTheme.colorScheme.onSurfaceVariant
-    GlasmioIconButton(
+    GlasmioPlainIconButton(
+        icon = icon,
+        contentDescription = contentDescription,
         onClick = onClick,
-        size = 36.dp * scale,
-        groupSurfaceSeparation = { 0f },
+        size = 44.dp * scale,
+        iconSize = 20.dp * scale,
+        tint = tint,
         modifier = Modifier.dbgTag(tag, role = "button"),
+    )
+}
+
+/** A native icon hit target without a painted glass surface. */
+@Composable
+internal fun GlasmioPlainIconButton(
+    icon: ImageVector,
+    contentDescription: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    size: Dp = 44.dp,
+    iconSize: Dp = 20.dp,
+    tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+) {
+    Box(
+        modifier = modifier
+            .size(if (size < 44.dp) 44.dp else size)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription, Modifier.size(20.dp * scale), tint = tint)
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            modifier = Modifier.size(iconSize),
+            tint = if (enabled) tint else tint.copy(alpha = .38f),
+        )
+    }
+}
+
+/** The iOS disclosure glyph, kept as a plain control rather than a glass disc. */
+@Composable
+internal fun GlasmioPlainDisclosureButton(
+    expanded: Boolean,
+    contentDescription: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+) {
+    Box(
+        modifier = modifier
+            .size(48.dp)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        SfIcon(
+            systemName = if (expanded) "chevron.up" else "chevron.down",
+            contentDescription = contentDescription,
+            tint = if (enabled) tint else tint.copy(alpha = .38f),
+            size = 20.dp,
+        )
     }
 }
 
@@ -304,30 +468,15 @@ internal fun GlasmioIsolatedIconButton(
     iconSize: Dp = 20.dp,
     tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
-    // Reuse the page's shared Glasmio backdrop. Creating a per-button source here and
-    // painting MaterialTheme.background into its bounds produced a visible square tile
-    // behind every icon, especially obvious in dark mode.
-    if (!LocalSleepyGlasmioHosted.current) {
-        SleepyGlasmioTopBarHost(surfaceColor = MaterialTheme.colorScheme.surfaceContainer) {
-            GlasmioIconButton(
-                onClick = onClick,
-                modifier = modifier,
-                size = size,
-                groupSurfaceSeparation = { 0f },
-            ) {
-                Icon(icon, contentDescription, Modifier.size(iconSize), tint = tint)
-            }
-        }
-        return
-    }
-    GlasmioIconButton(
+    GlasmioPlainIconButton(
+        icon = icon,
+        contentDescription = contentDescription,
         onClick = onClick,
         modifier = modifier,
         size = size,
-        groupSurfaceSeparation = { 0f },
-    ) {
-        Icon(icon, contentDescription, Modifier.size(iconSize), tint = tint)
-    }
+        iconSize = iconSize,
+        tint = tint,
+    )
 }
 
 @Composable

@@ -847,10 +847,22 @@ private fun ImportMethodRow(
 private fun ImportMethodIcon(icon: ImageVector) {
     val colors = MaterialTheme.colorScheme
     Box(
-        modifier = Modifier.size(40.dp).clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium).background(colors.primaryContainer),
+        modifier = Modifier
+            .size(40.dp)
+            .then(
+                if (LocalUiStyle.current == UiStyle.LiquidGlass) Modifier
+                else Modifier
+                    .clip(SleepyTheme.shapes.medium)
+                    .background(colors.primaryContainer)
+            ),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = null, tint = colors.onPrimaryContainer, modifier = Modifier.size(20.dp))
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = if (LocalUiStyle.current == UiStyle.LiquidGlass) colors.onSurfaceVariant else colors.onPrimaryContainer,
+            modifier = Modifier.size(20.dp),
+        )
     }
 }
 

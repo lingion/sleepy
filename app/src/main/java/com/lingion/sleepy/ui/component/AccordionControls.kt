@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.R
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton
 import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioPlainDisclosureButton
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
 
@@ -98,16 +99,30 @@ fun AccordionIconButton(
 ) {
     val action = stringResource(if (expanded) R.string.collapse else R.string.expand)
     val state = stringResource(if (expanded) R.string.accordion_expanded else R.string.accordion_collapsed)
-    GlassIconButton(
-        onClick = onToggle,
-        modifier = modifier.size(48.dp).semantics {
-            stateDescription = state
-            contentDescription = action
-        },
-        enabled = enabled,
-        interactionSource = interactionSource,
-    ) {
-        AccordionChevron(expanded)
+    if (LocalUiStyle.current == UiStyle.LiquidGlass) {
+        GlasmioPlainDisclosureButton(
+            expanded = expanded,
+            contentDescription = action,
+            onClick = onToggle,
+            modifier = modifier.semantics {
+                stateDescription = state
+                contentDescription = action
+            },
+            enabled = enabled,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    } else {
+        GlassIconButton(
+            onClick = onToggle,
+            modifier = modifier.size(48.dp).semantics {
+                stateDescription = state
+                contentDescription = action
+            },
+            enabled = enabled,
+            interactionSource = interactionSource,
+        ) {
+            AccordionChevron(expanded)
+        }
     }
 }
 

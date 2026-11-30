@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -57,6 +59,7 @@ fun ManagementPage(
     onOpenPeriodTables: () -> Unit,
     onExportRequested: () -> Unit,
     onOpenAllTables: () -> Unit,
+    listState: LazyListState = rememberLazyListState(),
     viewModel: ScheduleViewModel = viewModel()
 ) {
     val liveState by viewModel.state.collectAsState()
@@ -75,6 +78,7 @@ fun ManagementPage(
         // contentPadding(非 Modifier.padding): 内容能滚到屏幕边缘自然滑出, 禁列表整体内缩硬裁
         val navExtra = com.lingion.sleepy.ui.component.LocalNavExtraBottomPadding.current
         LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
                 start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + navExtra

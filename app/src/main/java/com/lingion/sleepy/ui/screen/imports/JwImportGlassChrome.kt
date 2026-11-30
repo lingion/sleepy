@@ -1,16 +1,13 @@
 package com.lingion.sleepy.ui.screen.imports
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -179,6 +176,7 @@ internal fun clampJwGlassDragOffset(
 internal class JwGlassDragHostState {
     private val offsets = mutableStateMapOf<JwGlassControlId, Offset>()
     private val zOrders = mutableStateMapOf<JwGlassControlId, Float>()
+    private val dragging = mutableStateMapOf<JwGlassControlId, Boolean>()
     private var nextZ by mutableFloatStateOf(1f)
 
     var containerOriginInRoot by mutableStateOf(Offset.Zero)
@@ -202,6 +200,12 @@ internal class JwGlassDragHostState {
         zOrders[id] = nextZ
         nextZ += 1f
     }
+
+    fun setDragging(id: JwGlassControlId, value: Boolean) {
+        dragging[id] = value
+    }
+
+    fun isDragging(id: JwGlassControlId): Boolean = dragging[id] == true
 
     fun clampOffset(offset: Offset, baseTopLeft: Offset, controlSize: IntSize): Offset =
         clampJwGlassDragOffset(
@@ -237,6 +241,11 @@ internal fun Modifier.jwDraggableGlassControl(
     var layoutCoords by remember(id) { mutableStateOf<LayoutCoordinates?>(null) }
 
     val rawOffset = dragHost.offsetOf(id)
+    val liftScale by animateFloatAsState(
+        targetValue = if (dragHost.isDragging(id)) 1.08f else 1f,
+        animationSpec = androidx.compose.animation.core.spring(dampingRatio = .72f, stiffness = 420f),
+        label = "JwImportGlassDragLift",
+    )
     val clampedOffset = if (hasBaseLayout) {
         dragHost.clampOffset(rawOffset, baseTopLeft, controlSize)
     } else {
@@ -256,6 +265,10 @@ internal fun Modifier.jwDraggableGlassControl(
             hasBaseLayout = true
         }
         .offset { IntOffset(clampedOffset.x.roundToInt(), clampedOffset.y.roundToInt()) }
+        .graphicsLayer {
+            scaleX = liftScale
+            scaleY = liftScale
+        }
         .onGloballyPositioned { coords ->
             layoutCoords = coords
         }
@@ -286,6 +299,7 @@ internal fun Modifier.jwDraggableGlassControl(
 
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 dragHost.bringToFront(id)
+                dragHost.setDragging(id, true)
                 var lastRoot = currentRoot
                 while (true) {
                     val event = awaitPointerEvent(PointerEventPass.Initial)
@@ -305,6 +319,7 @@ internal fun Modifier.jwDraggableGlassControl(
                         dragHost.setOffset(id, updated)
                     }
                 }
+                dragHost.setDragging(id, false)
             }
         }
 }
@@ -404,107 +419,97 @@ internal fun JwImportGlassToolbar(
     val editLabel = stringResource(if (editingUrl) R.string.jw_url_submit else R.string.jw_edit_url)
     var collapsed by rememberSaveable { mutableStateOf(true) }
     val effectiveCollapsed = collapsed && !editingUrl
-    val collapseFraction by animateFloatAsState(
-        targetValue = if (effectiveCollapsed) 1f else 0f,
-        animationSpec = glasmioSpring(),
-        label = "JwImportGlassToolbarSpring",
-    )
-    val rightAnchoredExpandModifier = Modifier.graphicsLayer {
-        val collapsedProgress = collapseFraction.coerceIn(0f, 1f)
-        transformOrigin = TransformOrigin(1f, 0.5f)
-        scaleX = 1f - 0.08f * collapsedProgress
-        scaleY = 1f - 0.06f * collapsedProgress
-        translationX = 10.dp.toPx() * collapsedProgress
-    }
-    val expandSpecFloat = glasmioSpring<Float>()
-    val shrinkSpecFloat = glasmioSpring<Float>()
-    val expandSpecSize = glasmioSpring<IntSize>()
-    val shrinkSpecSize = glasmioSpring<IntSize>()
-    Column(
+
+    // One transition owns the toolbar's geometry. Glasmio's bar morphs one shared
+    // surface with one spring; separate AnimatedVisibility clocks made this toolbar
+    // arrive in pieces and caused the address/actions row to lag the second row.
+    AnimatedContent(
+        targetState = effectiveCollapsed,
         modifier = modifier
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.statusBars)
-            .animateContentSize(animationSpec = glasmioSpring())
-            // Keep the trailing toolbar action anchored to the physical screen edge.
             .padding(start = 8.dp, end = 0.dp, top = 4.dp, bottom = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        // 第一行：锚定最右 (x = 1) 侧；收起态为 [返回 + 学校名称 + 右侧折叠/展开按钮]，
-        // 展开时整组向下弹开，并从右侧 (Alignment.End) 向左“吐”出 [地址框 + 编辑/适配/UA/刷新]。
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .zIndex(dragHost.maxZOrderOf(TOP_ROW_CONTROL_IDS)),
-            horizontalArrangement = Arrangement.spacedBy(if (effectiveCollapsed) 6.dp else 2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            JwImportGlassIconButton(
-                icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                label = stringResource(R.string.back),
-                tag = "jw_back",
-                onClick = onBack,
-                modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.Back, dragHost),
-            )
-            AnimatedVisibility(
-                visible = effectiveCollapsed,
-                modifier = Modifier.weight(1f),
-                enter = expandHorizontally(animationSpec = expandSpecSize, expandFrom = Alignment.Start) +
-                    scaleIn(animationSpec = expandSpecFloat, initialScale = 0.92f, transformOrigin = TransformOrigin(0f, 0.5f)) +
-                    fadeIn(animationSpec = expandSpecFloat),
-                exit = shrinkHorizontally(animationSpec = shrinkSpecSize, shrinkTowards = Alignment.Start) +
-                    scaleOut(animationSpec = shrinkSpecFloat, targetScale = 0.92f, transformOrigin = TransformOrigin(0f, 0.5f)) +
-                    fadeOut(animationSpec = shrinkSpecFloat),
+        transitionSpec = {
+            (fadeIn(animationSpec = glasmioSpring<Float>()) +
+                scaleIn(
+                    animationSpec = glasmioSpring<Float>(),
+                    initialScale = .96f,
+                    transformOrigin = TransformOrigin(1f, 0f),
+                )) togetherWith
+                (fadeOut(animationSpec = glasmioSpring<Float>()) +
+                    scaleOut(
+                        animationSpec = glasmioSpring<Float>(),
+                        targetScale = .96f,
+                        transformOrigin = TransformOrigin(1f, 0f),
+                    )) using SizeTransform(
+                        clip = false,
+                        sizeAnimationSpec = { _, _ -> glasmioSpring<IntSize>() },
+                    )
+        },
+        contentAlignment = Alignment.TopCenter,
+        label = "JwImportGlassToolbarSharedSpring",
+    ) { isCollapsed ->
+        if (isCollapsed) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .zIndex(dragHost.maxZOrderOf(COLLAPSED_ROW_CONTROL_IDS)),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
+                JwImportGlassIconButton(
+                    icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                    label = stringResource(R.string.back),
+                    tag = "jw_back",
+                    onClick = onBack,
+                    modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.Back, dragHost),
+                )
                 Box(
                     modifier = Modifier
+                        .weight(1f)
                         .zIndex(dragHost.zOrderOf(JwGlassControlId.SchoolName)),
                     contentAlignment = Alignment.CenterStart,
                 ) {
-                    JwImportSchoolNameChip(
-                        schoolName = schoolName,
-                        colors = colors,
-                        dragHost = dragHost,
-                    )
+                    JwImportSchoolNameChip(schoolName, colors, dragHost)
                 }
-            }
-            AnimatedVisibility(
-                visible = !effectiveCollapsed,
-                modifier = Modifier
-                    .weight(1f)
-                    .then(rightAnchoredExpandModifier),
-                enter = expandHorizontally(animationSpec = expandSpecSize, expandFrom = Alignment.End) +
-                    scaleIn(animationSpec = expandSpecFloat, initialScale = 0.85f, transformOrigin = TransformOrigin(1f, 0.5f)) +
-                    fadeIn(animationSpec = expandSpecFloat),
-                exit = shrinkHorizontally(animationSpec = shrinkSpecSize, shrinkTowards = Alignment.End) +
-                    scaleOut(animationSpec = shrinkSpecFloat, targetScale = 0.85f, transformOrigin = TransformOrigin(1f, 0.5f)) +
-                    fadeOut(animationSpec = shrinkSpecFloat),
-            ) {
-                JwImportGlassAddressField(
-                    currentUrl = currentUrl,
-                    state = urlDraft,
-                    editing = editingUrl,
-                    enabled = enabled,
-                    onStartEditing = onEditOrSubmit,
-                    onSubmit = onSubmit,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .jwDraggableGlassControl(JwGlassControlId.Address, dragHost, enabled = !editingUrl),
+                JwImportGlassIconButton(
+                    icon = Icons.Rounded.KeyboardArrowDown,
+                    label = stringResource(R.string.expand),
+                    tag = "jw_toolbar_collapse_toggle",
+                    onClick = { collapsed = false },
+                    modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.ToggleCollapse, dragHost),
                 )
             }
-            AnimatedVisibility(
-                visible = !effectiveCollapsed,
-                modifier = rightAnchoredExpandModifier,
-                enter = expandHorizontally(animationSpec = expandSpecSize, expandFrom = Alignment.End) +
-                    scaleIn(animationSpec = expandSpecFloat, initialScale = 0.82f, transformOrigin = TransformOrigin(1f, 0.5f)) +
-                    fadeIn(animationSpec = expandSpecFloat),
-                exit = shrinkHorizontally(animationSpec = shrinkSpecSize, shrinkTowards = Alignment.End) +
-                    scaleOut(animationSpec = shrinkSpecFloat, targetScale = 0.82f, transformOrigin = TransformOrigin(1f, 0.5f)) +
-                    fadeOut(animationSpec = shrinkSpecFloat),
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .zIndex(dragHost.maxZOrderOf(TOOLBAR_CONTROL_IDS)),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Row(
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    JwImportGlassIconButton(
+                        icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                        label = stringResource(R.string.back),
+                        tag = "jw_back",
+                        onClick = onBack,
+                        modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.Back, dragHost),
+                    )
+                    JwImportGlassAddressField(
+                        currentUrl = currentUrl,
+                        state = urlDraft,
+                        editing = editingUrl,
+                        enabled = enabled,
+                        onStartEditing = onEditOrSubmit,
+                        onSubmit = onSubmit,
+                        modifier = Modifier
+                            .weight(1f)
+                            .jwDraggableGlassControl(JwGlassControlId.Address, dragHost, enabled = !editingUrl),
+                    )
                     JwImportGlassIconButton(
                         icon = if (editingUrl) Icons.Rounded.Check else Icons.Rounded.Edit,
                         label = editLabel,
@@ -540,64 +545,32 @@ internal fun JwImportGlassToolbar(
                         modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.Refresh, dragHost),
                     )
                 }
-            }
-            AnimatedVisibility(
-                visible = effectiveCollapsed,
-                enter = expandHorizontally(animationSpec = expandSpecSize, expandFrom = Alignment.End) +
-                    scaleIn(animationSpec = expandSpecFloat, initialScale = 0.82f, transformOrigin = TransformOrigin(1f, 0.5f)) +
-                    fadeIn(animationSpec = expandSpecFloat),
-                exit = shrinkHorizontally(animationSpec = shrinkSpecSize, shrinkTowards = Alignment.End) +
-                    scaleOut(animationSpec = shrinkSpecFloat, targetScale = 0.82f, transformOrigin = TransformOrigin(1f, 0.5f)) +
-                    fadeOut(animationSpec = shrinkSpecFloat),
-            ) {
-                JwImportGlassIconButton(
-                    icon = Icons.Rounded.KeyboardArrowDown,
-                    label = stringResource(R.string.expand),
-                    tag = "jw_toolbar_collapse_toggle",
-                    onClick = { collapsed = false },
-                    modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.ToggleCollapse, dragHost),
-                )
-            }
-        }
-        // 第二行：展开态随弹簧向下弹开，左侧学校名称，最右侧 (x = 1) 为折叠收起按钮。
-        AnimatedVisibility(
-            visible = !effectiveCollapsed,
-            enter = expandVertically(animationSpec = expandSpecSize, expandFrom = Alignment.Top) +
-                scaleIn(animationSpec = expandSpecFloat, initialScale = 0.92f, transformOrigin = TransformOrigin(1f, 0f)) +
-                fadeIn(animationSpec = expandSpecFloat),
-            exit = shrinkVertically(animationSpec = shrinkSpecSize, shrinkTowards = Alignment.Top) +
-                scaleOut(animationSpec = shrinkSpecFloat, targetScale = 0.92f, transformOrigin = TransformOrigin(1f, 0f)) +
-                fadeOut(animationSpec = shrinkSpecFloat),
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 2.dp)
-                    .zIndex(dragHost.maxZOrderOf(SECOND_ROW_CONTROL_IDS)),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
+                Row(
                     modifier = Modifier
-                        .weight(1f)
-                        .zIndex(dragHost.zOrderOf(JwGlassControlId.SchoolName)),
-                    contentAlignment = Alignment.CenterStart,
+                        .fillMaxWidth()
+                        .padding(start = 2.dp)
+                        .zIndex(dragHost.maxZOrderOf(SECOND_ROW_CONTROL_IDS)),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    JwImportSchoolNameChip(
-                        schoolName = schoolName,
-                        colors = colors,
-                        dragHost = dragHost,
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .zIndex(dragHost.zOrderOf(JwGlassControlId.SchoolName)),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        JwImportSchoolNameChip(schoolName, colors, dragHost)
+                    }
+                    JwImportGlassIconButton(
+                        icon = Icons.Rounded.KeyboardArrowUp,
+                        label = stringResource(R.string.collapse),
+                        tag = "jw_toolbar_collapse_toggle",
+                        onClick = { collapsed = true },
+                        modifier = Modifier
+                            .widthIn(min = 36.dp)
+                            .jwDraggableGlassControl(JwGlassControlId.ToggleCollapse, dragHost),
                     )
                 }
-                JwImportGlassIconButton(
-                    icon = Icons.Rounded.KeyboardArrowUp,
-                    label = stringResource(R.string.collapse),
-                    tag = "jw_toolbar_collapse_toggle",
-                    onClick = { collapsed = true },
-                    modifier = Modifier
-                        .widthIn(min = 36.dp)
-                        .jwDraggableGlassControl(JwGlassControlId.ToggleCollapse, dragHost),
-                )
             }
         }
     }

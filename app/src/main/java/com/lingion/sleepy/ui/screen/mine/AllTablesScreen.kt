@@ -194,7 +194,11 @@ fun AllTablesScreen(
                         }
                     }
                     val tableActions: @Composable (Modifier) -> Unit = { modifier ->
-                        Row(modifier = modifier) {
+                        Row(
+                            modifier = modifier,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
                             // 与复制作息表一致：先命名，确认后才创建副本。
                             if (glasmioChromeEnabled()) {
                                 GlasmioIsolatedIconButton(icon = Icons.Rounded.ContentCopy, contentDescription = stringResource(R.string.all_tables_duplicate), onClick = {
