@@ -18,10 +18,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.FileUpload
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.FileUpload
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.FileUpload
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -142,25 +146,25 @@ fun ManagementPage(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(if (isLiquidGlass) 10.dp else 12.dp)) {
                     ManageCard(
-                        icon = if (isLiquidGlass) Icons.Filled.FileUpload else Icons.Outlined.FileUpload,
+                        icon = if (isLiquidGlass) Icons.Rounded.FileUpload else Icons.Outlined.FileUpload,
                         title = stringResource(R.string.manage_add_table),
                         subtitle = stringResource(R.string.manage_add_table_sub),
                         onClick = onAddTable
                     )
                     ManageCard(
-                        icon = if (isLiquidGlass) Icons.Filled.Add else Icons.Outlined.Add,
+                        icon = if (isLiquidGlass) Icons.Rounded.Add else Icons.Outlined.Add,
                         title = stringResource(R.string.manage_manual_add),
                         subtitle = stringResource(R.string.manage_manual_add_sub),
                         onClick = onManualAdd
                     )
                     ManageCard(
-                        icon = if (isLiquidGlass) Icons.Filled.Schedule else Icons.Outlined.Schedule,
+                        icon = if (isLiquidGlass) Icons.Rounded.Schedule else Icons.Outlined.Schedule,
                         title = stringResource(R.string.manage_period_tables),
                         subtitle = stringResource(R.string.manage_period_tables_sub),
                         onClick = onOpenPeriodTables
                     )
                     ManageCard(
-                        icon = if (isLiquidGlass) Icons.Filled.Share else Icons.Outlined.Share,
+                        icon = if (isLiquidGlass) Icons.Rounded.Share else Icons.Outlined.Share,
                         title = stringResource(R.string.manage_export),
                         subtitle = stringResource(R.string.manage_export_sub),
                         onClick = onExportRequested
