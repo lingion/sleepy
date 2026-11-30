@@ -35,7 +35,7 @@ import com.lingion.sleepy.ui.component.NavDockSpec
 import com.lingion.sleepy.ui.theme.LocalDarkTheme
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
-import com.lingion.sleepy.util.dbgTag
+import com.lingion.sleepy.console.ui.dbgTag
 import io.github.neoruaa.glasmio.core.GlassAppearance
 import io.github.neoruaa.glasmio.core.GlassDimensions
 import io.github.neoruaa.glasmio.core.GlassEmphasis
