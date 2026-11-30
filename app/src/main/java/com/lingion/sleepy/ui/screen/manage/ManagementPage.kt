@@ -9,10 +9,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Schedule
@@ -34,7 +38,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lingion.sleepy.R
 import com.lingion.sleepy.ui.screen.schedule.ScheduleViewModel
+import com.kyant.capsule.ContinuousRoundedRectangle
+import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.SleepyTheme
+import com.lingion.sleepy.ui.theme.UiStyle
 import com.lingion.sleepy.ui.theme.noRippleClickable
 
 @Composable
@@ -51,6 +58,8 @@ fun ManagementPage(
     val state = com.lingion.sleepy.ui.nav.rememberNavigationEntrySnapshot(liveState)
     val colors = MaterialTheme.colorScheme
     val table = state.currentTable
+    val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
+    val cardShape = if (isLiquidGlass) ContinuousRoundedRectangle(26.dp) else SleepyTheme.shapes.large
 
     Box(
         modifier = Modifier
@@ -79,7 +88,7 @@ fun ManagementPage(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(SleepyTheme.shapes.large)
+                        .clip(cardShape)
                         .background(colors.surfaceContainer),
                     verticalAlignment = Alignment.Top
                 ) {
@@ -112,7 +121,12 @@ fun ManagementPage(
                     }
                     TextButton(
                         onClick = onOpenAllTables,
-                        modifier = Modifier.padding(top = 4.dp, end = 8.dp)
+                        modifier = if (isLiquidGlass) {
+                            Modifier.padding(top = 8.dp, end = 10.dp).heightIn(min = 28.dp)
+                        } else {
+                            Modifier.padding(top = 4.dp, end = 8.dp)
+                        },
+                        shape = if (isLiquidGlass) CircleShape else MaterialTheme.shapes.small
                     ) {
                         Text(
                             text = stringResource(R.string.manage_view_all_tables),
@@ -125,7 +139,7 @@ fun ManagementPage(
 
             // 添加课表、添加课程、作息表管理、备份与导出。
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(if (isLiquidGlass) 10.dp else 12.dp)) {
                     ManageCard(
                         icon = Icons.Outlined.FileUpload,
                         title = stringResource(R.string.manage_add_table),
@@ -164,28 +178,46 @@ private fun ManageCard(
     onClick: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
+    val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
+    val cardShape = if (isLiquidGlass) ContinuousRoundedRectangle(26.dp) else SleepyTheme.shapes.large
+    val iconShape = if (isLiquidGlass) ContinuousRoundedRectangle(12.dp) else SleepyTheme.shapes.medium
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(SleepyTheme.shapes.large)
+            .then(if (isLiquidGlass) Modifier.heightIn(min = 68.dp) else Modifier)
+            .clip(cardShape)
             .background(colors.surfaceContainer)
             .noRippleClickable(onClick)
-            .padding(16.dp),
+            .padding(horizontal = 16.dp, vertical = if (isLiquidGlass) 14.dp else 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
-                .size(44.dp)
-                .clip(SleepyTheme.shapes.medium)
+                .size(if (isLiquidGlass) 40.dp else 44.dp)
+                .clip(iconShape)
                 .background(colors.primaryContainer),
             contentAlignment = Alignment.Center
         ) {
-            Icon(icon, contentDescription = null, tint = colors.onPrimaryContainer, modifier = Modifier.size(22.dp))
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = colors.onPrimaryContainer,
+                modifier = Modifier.size(if (isLiquidGlass) 20.dp else 22.dp),
+            )
         }
         Column(modifier = Modifier.weight(1f).padding(start = 14.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold), color = colors.onSurface)
             Spacer(modifier = Modifier.height(2.dp))
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        }
+        if (isLiquidGlass) {
+            Spacer(modifier = Modifier.width(8.dp))
+            Icon(
+                imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                contentDescription = null,
+                tint = colors.onSurfaceVariant.copy(alpha = 0.55f),
+                modifier = Modifier.size(20.dp),
+            )
         }
     }
 }

@@ -73,6 +73,7 @@ class JwImportGlassDragTest {
 
         assertTrue(screen.contains("JwImportGlassOverlay("))
         assertTrue(chrome.contains("R.string.jw_glass_drag_hint"))
+        assertTrue(chrome.contains("jw_toolbar_collapse_toggle"))
         JwGlassControlId.entries.forEach { id ->
             assertTrue(
                 "Missing draggable wiring for $id",
