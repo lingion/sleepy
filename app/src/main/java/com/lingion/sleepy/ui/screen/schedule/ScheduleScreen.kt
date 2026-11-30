@@ -7,6 +7,7 @@ import com.lingion.sleepy.ui.component.liquidglass.rememberGlassMaterialScope
 import com.lingion.sleepy.ui.component.liquidglass.controlFill
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioScheduleCapsule
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioScheduleIconButton
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioProminentActionButton
 import com.lingion.sleepy.ui.component.liquidglass.SleepyGlasmioTopBarHost
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 import androidx.compose.animation.core.MutableTransitionState
@@ -1138,21 +1139,43 @@ private fun EmptyState(
             color = colors.onSurfaceVariant
         )
         // 主按钮 = 导入第一张课表 (用户反馈: "前往课表管理"引导性不足)
-        Button(
-            onClick = onGoImport,
-            modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.ctaHeight).dbgTag("schedule_go_import", role = "button"),
-            shape = glassButtonShape(SleepyTheme.Buttons.shape),
-        ) {
-            Text(stringResource(R.string.schedule_empty_import))
+        if (glasmioChromeEnabled()) {
+            SleepyGlasmioTopBarHost(surfaceColor = colors.surfaceContainer) {
+                GlasmioProminentActionButton(
+                    onClick = onGoImport,
+                    modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.ctaHeight).dbgTag("schedule_go_import", role = "button"),
+                ) {
+                    Text(stringResource(R.string.schedule_empty_import))
+                }
+            }
+        } else {
+            Button(
+                onClick = onGoImport,
+                modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.ctaHeight).dbgTag("schedule_go_import", role = "button"),
+                shape = glassButtonShape(SleepyTheme.Buttons.shape),
+            ) {
+                Text(stringResource(R.string.schedule_empty_import))
+            }
         }
         // 副按钮 = 手动创建第一张课表 (建表流, 非加课 — 无表载体时"创建第一门课"无从谈起)
         // [intentional custom] FilledTonalButton + ctaHeight: 同上, 仅保留 56dp CTA 档位。
-        FilledTonalButton(
-            onClick = onCreateTable,
-            modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.ctaHeight).dbgTag("schedule_create_table", role = "button"),
-            shape = glassButtonShape(SleepyTheme.Buttons.shape),
-        ) {
-            Text(stringResource(R.string.schedule_empty_create_table))
+        if (glasmioChromeEnabled()) {
+            SleepyGlasmioTopBarHost(surfaceColor = colors.surfaceContainer) {
+                GlasmioProminentActionButton(
+                    onClick = onCreateTable,
+                    modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.ctaHeight).dbgTag("schedule_create_table", role = "button"),
+                ) {
+                    Text(stringResource(R.string.schedule_empty_create_table))
+                }
+            }
+        } else {
+            FilledTonalButton(
+                onClick = onCreateTable,
+                modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.ctaHeight).dbgTag("schedule_create_table", role = "button"),
+                shape = glassButtonShape(SleepyTheme.Buttons.shape),
+            ) {
+                Text(stringResource(R.string.schedule_empty_create_table))
+            }
         }
     }
 }

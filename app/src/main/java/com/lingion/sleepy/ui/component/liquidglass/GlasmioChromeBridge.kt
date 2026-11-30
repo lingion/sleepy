@@ -8,6 +8,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
@@ -64,6 +65,7 @@ import io.github.neoruaa.glasmio.icons.GlasmioIconProvider
 import io.github.neoruaa.glasmio.icons.GlasmioIconResolver
 import io.github.neoruaa.glasmio.icons.MaterialGlasmioIconResolver
 import io.github.neoruaa.glasmio.icons.SfSymbol
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import io.github.neoruaa.glasmio.ui.GlasmioIconButton
 import io.github.neoruaa.glasmio.ui.GlasmioNavigationBar
 import io.github.neoruaa.glasmio.ui.GlasmioTabItem
@@ -231,10 +233,48 @@ internal fun GlasmioScheduleIconButton(
     GlasmioIconButton(
         onClick = onClick,
         size = 36.dp * scale,
+        groupSurfaceSeparation = { 0f },
         modifier = Modifier.dbgTag(tag, role = "button"),
     ) {
         Icon(icon, contentDescription, Modifier.size(20.dp * scale), tint = tint)
     }
+}
+
+@Composable
+internal fun GlasmioIsolatedIconButton(
+    icon: ImageVector,
+    contentDescription: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    size: Dp = 36.dp,
+    iconSize: Dp = 20.dp,
+    tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+) {
+    GlasmioIconButton(
+        onClick = onClick,
+        size = size,
+        groupSurfaceSeparation = { 0f },
+        modifier = modifier,
+    ) {
+        Icon(icon, contentDescription, Modifier.size(iconSize), tint = tint)
+    }
+}
+
+@Composable
+internal fun GlasmioProminentActionButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable RowScope.() -> Unit,
+) {
+    GlasmioButton(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        emphasis = GlassEmphasis.Prominent,
+        groupSurfaceSeparation = { 0f },
+        content = content,
+    )
 }
 
 @Composable

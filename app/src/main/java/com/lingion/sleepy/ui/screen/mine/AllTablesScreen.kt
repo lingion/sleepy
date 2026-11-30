@@ -58,6 +58,8 @@ import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.noRippleClickable
 import com.lingion.sleepy.util.TimeTableUtils
 import kotlinx.coroutines.launch
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
@@ -86,8 +88,12 @@ fun AllTablesScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.all_tables)) },
                 navigationIcon = {
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
+                    } else {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
+                    }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -181,6 +187,16 @@ fun AllTablesScreen(
                     val tableActions: @Composable (Modifier) -> Unit = { modifier ->
                         Row(modifier = modifier) {
                             // 与复制作息表一致：先命名，确认后才创建副本。
+                            if (glasmioChromeEnabled()) {
+                                GlasmioIsolatedIconButton(icon = Icons.Outlined.ContentCopy, contentDescription = stringResource(R.string.all_tables_duplicate), onClick = {
+                                copyName = TimeTableUtils.suggestUniqueName(
+                                    table.name,
+                                    state.tables.map { it.name },
+                                    periodTables.map { it.name }
+                                )
+                                copyTarget = table
+                            }, modifier = Modifier, tint = colors.onSurfaceVariant)
+                            } else {
                             IconButton(onClick = {
                                 copyName = TimeTableUtils.suggestUniqueName(
                                     table.name,
@@ -196,11 +212,19 @@ fun AllTablesScreen(
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
+                            }
                             if (jwSourceSchool != null) {
+                                if (glasmioChromeEnabled()) {
+                                    GlasmioIsolatedIconButton(icon = Icons.Outlined.Refresh, contentDescription = stringResource(R.string.update_from_jw), onClick = { onUpdateFromJw(table.id) }, modifier = Modifier, tint = colors.onSurfaceVariant)
+                                } else {
                                 IconButton(onClick = { onUpdateFromJw(table.id) }) {
                                     Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.update_from_jw), tint = colors.onSurfaceVariant, modifier = Modifier.size(20.dp))
                                 }
+                                }
                             }
+                            if (glasmioChromeEnabled()) {
+                                GlasmioIsolatedIconButton(icon = Icons.Outlined.Settings, contentDescription = stringResource(R.string.action_settings), onClick = { onOpenEditTable(table.id) }, modifier = Modifier, tint = colors.onSurfaceVariant)
+                            } else {
                             IconButton(onClick = { onOpenEditTable(table.id) }) {
                                 Icon(
                                     Icons.Outlined.Settings,
@@ -208,6 +232,7 @@ fun AllTablesScreen(
                                     tint = colors.onSurfaceVariant,
                                     modifier = Modifier.size(20.dp)
                                 )
+                            }
                             }
                         }
                     }

@@ -80,6 +80,8 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 
 /**
  * 导出页 — 2026-09-16 用户重构:
@@ -170,11 +172,15 @@ fun ExportScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.export_title), fontWeight = FontWeight.SemiBold) },
                 navigationIcon = {
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
+                    } else {
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
                             contentDescription = stringResource(R.string.back)
                         )
+                    }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(

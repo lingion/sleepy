@@ -92,6 +92,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import com.lingion.sleepy.util.AppClock
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 
 private sealed interface HolidayUiState {
     data object Loading : HolidayUiState
@@ -250,8 +252,12 @@ fun HolidaySettingsScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.settings_holiday_title_rules)) },
                 navigationIcon = {
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
+                    } else {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
+                    }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -277,11 +283,15 @@ fun HolidaySettingsScreen(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    if (glasmioChromeEnabled() && (year > MIN_YEAR)) {
+                        GlasmioIsolatedIconButton(icon = Icons.Outlined.ChevronLeft, contentDescription = stringResource(R.string.holiday_year_prev), onClick = { year-- }, modifier = Modifier)
+                    } else {
                     IconButton(
                         onClick = { year-- },
                         enabled = year > MIN_YEAR
                     ) {
                         Icon(Icons.Outlined.ChevronLeft, contentDescription = stringResource(R.string.holiday_year_prev))
+                    }
                     }
                     Text(
                         text = year.toString(),
@@ -289,11 +299,15 @@ fun HolidaySettingsScreen(
                         color = colors.onSurface,
                         modifier = Modifier.padding(horizontal = 16.dp)
                     )
+                    if (glasmioChromeEnabled() && (year < MAX_YEAR)) {
+                        GlasmioIsolatedIconButton(icon = Icons.Outlined.ChevronRight, contentDescription = stringResource(R.string.holiday_year_next), onClick = { year++ }, modifier = Modifier)
+                    } else {
                     IconButton(
                         onClick = { year++ },
                         enabled = year < MAX_YEAR
                     ) {
                         Icon(Icons.Outlined.ChevronRight, contentDescription = stringResource(R.string.holiday_year_next))
+                    }
                     }
                 }
             }
