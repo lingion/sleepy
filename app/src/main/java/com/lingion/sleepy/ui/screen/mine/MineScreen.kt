@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lingion.sleepy.R
 import com.lingion.sleepy.ui.screen.schedule.ScheduleViewModel
-import com.kyant.capsule.ContinuousRoundedRectangle
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.UiStyle
@@ -176,7 +176,7 @@ private fun StatsCard(
     onOpenPeriodTables: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
-    val cardShape = if (LocalUiStyle.current == UiStyle.LiquidGlass) ContinuousRoundedRectangle(26.dp) else SleepyTheme.shapes.large
+    val cardShape = if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large
     Row(
         modifier = Modifier.fillMaxWidth().clip(cardShape).background(colors.surfaceContainer).padding(vertical = 18.dp, horizontal = 8.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
@@ -218,7 +218,7 @@ private fun SettingsItem(
 ) {
     val colors = MaterialTheme.colorScheme
     val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
-    val iconShape = if (isLiquidGlass) ContinuousRoundedRectangle(10.dp) else SleepyTheme.shapes.medium
+    val iconShape = if (isLiquidGlass) FlClashGlassShape(10f) else SleepyTheme.shapes.medium
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -292,7 +292,7 @@ private fun Divider(vertical: Boolean = false) {
 
 @Composable
 private fun SettingsGroup(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
-    val groupShape = if (LocalUiStyle.current == UiStyle.LiquidGlass) ContinuousRoundedRectangle(26.dp) else SleepyTheme.shapes.large
+    val groupShape = if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large
     Column(
         modifier = Modifier.fillMaxWidth().clip(groupShape).background(MaterialTheme.colorScheme.surfaceContainer),
         content = content,
