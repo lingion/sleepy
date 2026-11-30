@@ -35,6 +35,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.ui.component.LocalNavExtraBottomPadding
 import com.lingion.sleepy.ui.component.NavDockSpec
@@ -272,7 +273,6 @@ internal fun GlasmioProminentActionButton(
         modifier = modifier,
         enabled = enabled,
         emphasis = GlassEmphasis.Prominent,
-        groupSurfaceSeparation = { 0f },
         content = content,
     )
 }
