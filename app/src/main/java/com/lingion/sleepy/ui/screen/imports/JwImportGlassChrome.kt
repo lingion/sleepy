@@ -71,6 +71,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -405,6 +407,15 @@ internal fun JwImportGlassToolbar(
         ),
         label = "JwImportGlassToolbarSpring",
     )
+    // Expanded controls grow from the right edge instead of appearing around the row center.
+    // The small rightward offset is released by the same spring as the vertical toolbar motion.
+    val rightAnchoredExpandModifier = Modifier.graphicsLayer {
+        val collapsedProgress = collapseFraction.coerceIn(0f, 1f)
+        transformOrigin = TransformOrigin(1f, 0.5f)
+        scaleX = 1f - 0.035f * collapsedProgress
+        scaleY = 1f - 0.02f * collapsedProgress
+        translationX = 10.dp.toPx() * collapsedProgress
+    }
     val expandSpecFloat = spring<Float>(
         dampingRatio = 0.62f,
         stiffness = Spring.StiffnessMediumLow,
@@ -466,7 +477,9 @@ internal fun JwImportGlassToolbar(
             }
             AnimatedVisibility(
                 visible = !effectiveCollapsed,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .then(rightAnchoredExpandModifier),
                 enter = expandHorizontally(animationSpec = expandSpecSize, expandFrom = Alignment.End) +
                     fadeIn(animationSpec = expandSpecFloat),
                 exit = shrinkHorizontally(animationSpec = shrinkSpecSize, shrinkTowards = Alignment.End) +
@@ -486,6 +499,7 @@ internal fun JwImportGlassToolbar(
             }
             AnimatedVisibility(
                 visible = !effectiveCollapsed,
+                modifier = rightAnchoredExpandModifier,
                 enter = expandHorizontally(animationSpec = expandSpecSize, expandFrom = Alignment.End) +
                     fadeIn(animationSpec = expandSpecFloat),
                 exit = shrinkHorizontally(animationSpec = shrinkSpecSize, shrinkTowards = Alignment.End) +
@@ -586,8 +600,6 @@ internal fun JwImportGlassToolbar(
                 )
             }
         }
-        // 保持 collapseFraction 被读取以驱动外层弹簧状态同步。
-        if (collapseFraction < -1f) Box(Modifier.size(0.dp))
     }
 }
 
