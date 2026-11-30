@@ -436,7 +436,8 @@ internal fun JwImportGlassToolbar(
         modifier = modifier
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.statusBars)
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            // Keep the trailing toolbar action anchored to the physical screen edge.
+            .padding(start = 8.dp, end = 0.dp, top = 4.dp, bottom = 4.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         // 第一行：锚定最右 (x = 1) 侧；收起态为 [返回 + 学校名称 + 右侧折叠/展开按钮]，
@@ -457,7 +458,7 @@ internal fun JwImportGlassToolbar(
             )
             AnimatedVisibility(
                 visible = effectiveCollapsed,
-                modifier = Modifier.weight(1f, fill = false),
+                modifier = Modifier.weight(1f),
                 enter = expandHorizontally(animationSpec = expandSpecSize, expandFrom = Alignment.Start) +
                     fadeIn(animationSpec = expandSpecFloat),
                 exit = shrinkHorizontally(animationSpec = shrinkSpecSize, shrinkTowards = Alignment.Start) +
