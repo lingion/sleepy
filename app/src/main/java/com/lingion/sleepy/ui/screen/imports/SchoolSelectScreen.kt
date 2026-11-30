@@ -33,10 +33,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.School
-import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.OutlinedCard
@@ -287,7 +287,7 @@ fun SchoolSelectScreen(
                     IconButton(
                         modifier = Modifier.dbgTag("school_back", role = "button"),
                         onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -614,7 +614,7 @@ private fun CustomUrlEntryRow(onClick: () -> Unit) {
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = Icons.Outlined.Link,
+                imageVector = Icons.Rounded.Link,
                 contentDescription = null,
                 tint = colors.onPrimary,
                 modifier = Modifier.size(20.dp)
@@ -750,7 +750,7 @@ private fun SchoolRow(school: JwSchoolInfo, onClick: () -> Unit) {
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.School,
+                    imageVector = Icons.Rounded.School,
                     contentDescription = null,
                     tint = colors.onPrimaryContainer,
                     modifier = Modifier.size(20.dp)
@@ -856,7 +856,7 @@ private fun UrlDirectRow(url: String, protocolType: String?, matchedSchool: JwSc
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = Icons.Outlined.Link,
+                imageVector = Icons.Rounded.Link,
                 contentDescription = null,
                 tint = colors.onPrimary,
                 modifier = Modifier.size(20.dp)

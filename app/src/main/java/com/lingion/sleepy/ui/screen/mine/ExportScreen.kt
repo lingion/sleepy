@@ -20,14 +20,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Code
-import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.SmartToy
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.SmartToy
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Check
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDialog
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -175,7 +175,7 @@ fun ExportScreen(
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = stringResource(R.string.back)
                         )
                     }
@@ -221,7 +221,7 @@ fun ExportScreen(
                             modifier = Modifier.weight(1f)
                         )
                         Icon(
-                            imageVector = Icons.Outlined.ExpandMore,
+                            imageVector = Icons.Rounded.ExpandMore,
                             contentDescription = stringResource(R.string.export_pick_table),
                             tint = colors.onPrimaryContainer
                         )
@@ -250,7 +250,7 @@ fun ExportScreen(
                             .background(colors.surfaceContainer)
                     ) {
                         ExportItem(
-                            icon = Icons.Outlined.Star,
+                            icon = Icons.Rounded.Star,
                             title = stringResource(R.string.period_table_share_native_title),
                             subtitle = stringResource(R.string.period_table_share_native_sub),
                             onClick = {
@@ -268,7 +268,7 @@ fun ExportScreen(
                         )
                         Divider(colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
                         ExportItem(
-                            icon = Icons.Outlined.Code,
+                            icon = Icons.Rounded.Code,
                             title = stringResource(R.string.period_table_share_json_title),
                             subtitle = stringResource(R.string.period_table_share_json_sub),
                             onClick = {
@@ -294,7 +294,7 @@ fun ExportScreen(
                             .background(colors.surfaceContainer)
                     ) {
                         ExportItem(
-                            icon = Icons.Outlined.Star,
+                            icon = Icons.Rounded.Star,
                             title = stringResource(R.string.settings_export_native_file_title),
                             subtitle = stringResource(R.string.settings_export_native_file_sub),
                             onClick = {
@@ -329,7 +329,7 @@ fun ExportScreen(
                         )
                         Divider(colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
                         ExportItem(
-                            icon = Icons.Outlined.Share,
+                            icon = Icons.Rounded.Share,
                             title = stringResource(R.string.export_share_title),
                             subtitle = stringResource(R.string.export_share_subtitle),
                             onClick = {
@@ -349,7 +349,7 @@ fun ExportScreen(
                         )
                         Divider(colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
                         ExportItem(
-                            icon = Icons.Outlined.Code,
+                            icon = Icons.Rounded.Code,
                             title = stringResource(R.string.export_json_title),
                             subtitle = stringResource(R.string.export_json_subtitle),
                             onClick = {
@@ -374,7 +374,7 @@ fun ExportScreen(
                             .background(colors.surfaceContainer)
                     ) {
                         ExportItem(
-                            icon = Icons.Outlined.CalendarMonth,
+                            icon = Icons.Rounded.CalendarMonth,
                             title = stringResource(R.string.calendar_import_title),
                             subtitle = if (effectiveId != state.selectedTableId && loadedCourses == null)
                                 stringResource(R.string.calendar_import_loading)
@@ -396,7 +396,7 @@ fun ExportScreen(
                         )
                         Divider(colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
                         ExportItem(
-                            icon = Icons.Outlined.CalendarMonth,
+                            icon = Icons.Rounded.CalendarMonth,
                             title = stringResource(R.string.export_ics_title),
                             subtitle = stringResource(R.string.export_ics_subtitle),
                             onClick = {
@@ -414,7 +414,7 @@ fun ExportScreen(
                         )
                         Divider(colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
                         ExportItem(
-                            icon = Icons.Outlined.SmartToy,
+                            icon = Icons.Rounded.SmartToy,
                             title = stringResource(R.string.export_xiaoai_title),
                             subtitle = stringResource(R.string.export_xiaoai_subtitle),
                             onClick = {
@@ -533,7 +533,7 @@ private fun PickerRow(title: String, subtitle: String?, isSelected: Boolean, onC
         }
         if (isSelected) {
             Icon(
-                imageVector = Icons.Outlined.Check,
+                imageVector = Icons.Rounded.Check,
                 contentDescription = null,
                 tint = colors.primary,
                 modifier = Modifier.size(18.dp)

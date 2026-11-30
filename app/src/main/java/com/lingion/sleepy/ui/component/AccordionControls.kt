@@ -26,7 +26,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -81,7 +81,7 @@ fun AccordionChevron(
         label = "accordion-chevron",
     )
     Icon(
-        imageVector = Icons.Outlined.ExpandMore,
+        imageVector = Icons.Rounded.ExpandMore,
         contentDescription = null,
         tint = tint,
         modifier = modifier.size(24.dp).rotate(rotation),

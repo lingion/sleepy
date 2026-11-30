@@ -14,10 +14,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Edit
 import com.lingion.sleepy.ui.component.liquidglass.GlassButton as Button
 import com.lingion.sleepy.ui.component.liquidglass.glassButtonShape
 import androidx.compose.material3.Icon
@@ -83,7 +83,7 @@ fun PeriodTablesScreen(
                 title = { Text(stringResource(R.string.all_period_tables)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -125,7 +125,7 @@ fun PeriodTablesScreen(
                             )
                         }
                         IconButton(onClick = { onOpenEdit(pt.id) }) {
-                            Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.edit_table_title), tint = colors.onSurfaceVariant)
+                            Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.edit_table_title), tint = colors.onSurfaceVariant)
                         }
                         IconButton(onClick = {
                             scope.launch {
@@ -136,7 +136,7 @@ fun PeriodTablesScreen(
                                 }
                             }
                         }) {
-                            Icon(Icons.Outlined.ContentCopy, contentDescription = stringResource(R.string.period_table_copy), tint = colors.onSurfaceVariant)
+                            Icon(Icons.Rounded.ContentCopy, contentDescription = stringResource(R.string.period_table_copy), tint = colors.onSurfaceVariant)
                         }
                         // v1.0.56 T7: 删除键从列表行挪到编辑页底部(用户 2026-09-16);
                         // 行内只留 编辑+复制, 删除弹窗与绑定拦截逻辑整体迁至 PeriodTableEditScreen
@@ -149,7 +149,7 @@ fun PeriodTablesScreen(
                 modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp).height(SleepyTheme.Buttons.ctaHeight),
                 shape = glassButtonShape(SleepyTheme.Buttons.shape)
             ) {
-                Icon(Icons.Outlined.Add, contentDescription = null)
+                Icon(Icons.Rounded.Add, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(stringResource(R.string.period_table_new))
             }

@@ -28,10 +28,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.DragHandle
-import androidx.compose.material.icons.outlined.RemoveCircleOutline
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.DragHandle
+import androidx.compose.material.icons.rounded.RemoveCircleOutline
 import com.lingion.sleepy.ui.component.liquidglass.GlassButton as Button
 import com.lingion.sleepy.ui.component.liquidglass.glassButtonShape
 import androidx.compose.material3.ButtonDefaults
@@ -343,7 +343,7 @@ private fun BindChoiceRow(title: String, selected: Boolean, onClick: () -> Unit,
         if (selected) {
             Spacer(modifier = Modifier.width(8.dp))
             Icon(
-                Icons.Outlined.Check,
+                Icons.Rounded.Check,
                 contentDescription = null,
                 tint = colors.onPrimaryContainer,
                 modifier = Modifier.size(18.dp)
@@ -411,7 +411,7 @@ private fun ManualTimeSlotEditor(
                     ),
                 ) {
                     Icon(
-                        Icons.Outlined.Add,
+                        Icons.Rounded.Add,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp)
                     )
@@ -716,7 +716,7 @@ private fun TimeSlotRowItem(
                             ?: Modifier.testTag("timeslot-delete"))
                 ) {
                     Icon(
-                        Icons.Outlined.RemoveCircleOutline,
+                        Icons.Rounded.RemoveCircleOutline,
                         contentDescription = stringResource(R.string.delete_period),
                         tint = if (dropInvalid) colors.onErrorContainer else colors.error,
                         modifier = Modifier.size(20.dp)

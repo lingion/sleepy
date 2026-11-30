@@ -35,14 +35,14 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Redo
-import androidx.compose.material.icons.automirrored.outlined.Undo
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ChevronLeft
-import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material.icons.outlined.IosShare
+import androidx.compose.material.icons.automirrored.rounded.Redo
+import androidx.compose.material.icons.automirrored.rounded.Undo
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.IosShare
 import kotlinx.coroutines.launch
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDialog
 import androidx.compose.foundation.rememberScrollState
@@ -656,7 +656,7 @@ internal fun TableSwitcherDialog(
                         )
                         if (isCurrent) {
                             Icon(
-                                imageVector = Icons.Outlined.Check,
+                                imageVector = Icons.Rounded.Check,
                                 contentDescription = null,
                                 tint = colors.primary,
                                 modifier = Modifier.size(18.dp)
@@ -746,7 +746,7 @@ internal fun TopBar(
             val gap = side.gap * side.scale
             Row(verticalAlignment = Alignment.CenterVertically) {
                 WeekNavButton(
-                    icon = Icons.Outlined.CalendarMonth, tag = "schedule_switch_table",
+                    icon = Icons.Rounded.CalendarMonth, tag = "schedule_switch_table",
                     contentDescriptionRes = R.string.schedule_switch_table,
                     scale = side.scale, onClick = onSwitchTable,
                 )
@@ -765,7 +765,7 @@ internal fun TopBar(
                 if (scaleUncommitted) {
                     Spacer(Modifier.width(gap))
                     WeekNavButton(
-                        icon = Icons.Outlined.Check, tag = "schedule_scale_keep",
+                        icon = Icons.Rounded.Check, tag = "schedule_scale_keep",
                         contentDescriptionRes = R.string.schedule_scale_keep,
                         scale = side.scale, onClick = onScaleCommit,
                     )
@@ -785,10 +785,10 @@ internal fun TopBar(
                 val labelMaxWidth = (maxWidth - actionSize * 2 - gap * 2).coerceAtLeast(0.dp)
                 Row(groupModifier, verticalAlignment = Alignment.CenterVertically) {
                     if (grouped) {
-                        GroupedWeekArrow(Icons.Outlined.ChevronLeft, "schedule_prev_week", interaction, onPrevWeek)
+                        GroupedWeekArrow(Icons.Rounded.ChevronLeft, "schedule_prev_week", interaction, onPrevWeek)
                         WeekGroupDivider()
                     } else {
-                        WeekNavButton(Icons.Outlined.ChevronLeft, "schedule_prev_week", onPrevWeek)
+                        WeekNavButton(Icons.Rounded.ChevronLeft, "schedule_prev_week", onPrevWeek)
                         Spacer(Modifier.width(gap))
                     }
                     Box(Modifier.widthIn(max = if (grouped) groupedLabelWidth else labelMaxWidth)) {
@@ -816,10 +816,10 @@ internal fun TopBar(
                     }
                     if (grouped) {
                         WeekGroupDivider()
-                        GroupedWeekArrow(Icons.Outlined.ChevronRight, "schedule_next_week", interaction, onNextWeek)
+                        GroupedWeekArrow(Icons.Rounded.ChevronRight, "schedule_next_week", interaction, onNextWeek)
                     } else {
                         Spacer(Modifier.width(gap))
-                        WeekNavButton(Icons.Outlined.ChevronRight, "schedule_next_week", onNextWeek)
+                        WeekNavButton(Icons.Rounded.ChevronRight, "schedule_next_week", onNextWeek)
                     }
                 }
             }
@@ -827,13 +827,13 @@ internal fun TopBar(
         end = { side ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 WeekNavButton(
-                    icon = Icons.Outlined.Add, tag = "schedule_add_course",
+                    icon = Icons.Rounded.Add, tag = "schedule_add_course",
                     contentDescriptionRes = R.string.schedule_add_course,
                     scale = side.scale, onClick = onAddCourse,
                 )
                 Spacer(Modifier.width(side.gap * side.scale))
                 WeekNavButton(
-                    icon = Icons.Outlined.IosShare, tag = "schedule_share",
+                    icon = Icons.Rounded.IosShare, tag = "schedule_share",
                     contentDescriptionRes = R.string.schedule_share_table,
                     scale = side.scale, onClick = onShare,
                 )
@@ -960,7 +960,7 @@ private fun UndoRedoCapsule(
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = Icons.AutoMirrored.Outlined.Undo,
+                imageVector = Icons.AutoMirrored.Rounded.Undo,
                 contentDescription = stringResource(R.string.schedule_undo),
                 tint = colors.onSurfaceVariant.copy(alpha = if (showUndo) 1f else 0.38f),
                 modifier = Modifier.size(20.dp * scale)
@@ -984,7 +984,7 @@ private fun UndoRedoCapsule(
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = Icons.AutoMirrored.Outlined.Redo,
+                imageVector = Icons.AutoMirrored.Rounded.Redo,
                 contentDescription = stringResource(R.string.schedule_redo),
                 tint = colors.onSurfaceVariant.copy(alpha = if (showRedo) 1f else 0.38f),
                 modifier = Modifier.size(20.dp * scale)

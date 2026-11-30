@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material3.*
 import com.lingion.sleepy.ui.component.liquidglass.GlassButton as Button
 import com.lingion.sleepy.ui.component.liquidglass.GlassTonalButton as FilledTonalButton
@@ -162,7 +162,7 @@ internal fun OccurrenceEditor(occurrence: CourseOccurrence, table: TimeTableEnti
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(date.format(dateFormatter), style = MaterialTheme.typography.bodyLarge)
                         }
-                        Icon(Icons.Outlined.CalendarMonth, contentDescription = context.getString(R.string.select_date),
+                        Icon(Icons.Rounded.CalendarMonth, contentDescription = context.getString(R.string.select_date),
                             tint = MaterialTheme.colorScheme.primary)
                     }
                 }

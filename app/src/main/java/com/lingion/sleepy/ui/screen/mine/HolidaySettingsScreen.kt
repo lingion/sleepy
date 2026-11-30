@@ -24,12 +24,12 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.ArrowForward
-import androidx.compose.material.icons.outlined.ChevronLeft
-import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Refresh
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDialog
 import com.lingion.sleepy.ui.component.liquidglass.GlassDatePickerDialog as DatePickerDialog
 import com.lingion.sleepy.ui.component.liquidglass.GlassButton as Button
@@ -252,7 +252,7 @@ fun HolidaySettingsScreen(
                 title = { Text(stringResource(R.string.settings_holiday_title_rules)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -282,7 +282,7 @@ fun HolidaySettingsScreen(
                         onClick = { year-- },
                         enabled = year > MIN_YEAR
                     ) {
-                        Icon(Icons.Outlined.ChevronLeft, contentDescription = stringResource(R.string.holiday_year_prev))
+                        Icon(Icons.Rounded.ChevronLeft, contentDescription = stringResource(R.string.holiday_year_prev))
                     }
                     Text(
                         text = year.toString(),
@@ -294,7 +294,7 @@ fun HolidaySettingsScreen(
                         onClick = { year++ },
                         enabled = year < MAX_YEAR
                     ) {
-                        Icon(Icons.Outlined.ChevronRight, contentDescription = stringResource(R.string.holiday_year_next))
+                        Icon(Icons.Rounded.ChevronRight, contentDescription = stringResource(R.string.holiday_year_next))
                     }
                 }
             }
@@ -532,7 +532,7 @@ internal fun HolidayDataSourceAction(isLoading: Boolean, onRefresh: () -> Unit) 
         } else {
             IconButton(onClick = onRefresh, modifier = Modifier.size(48.dp)) {
                 Icon(
-                    Icons.Outlined.Refresh,
+                    Icons.Rounded.Refresh,
                     contentDescription = stringResource(R.string.holiday_data_refresh),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp),
@@ -594,7 +594,7 @@ private fun HolidayDateManagementRow(segment: HolidayRange, onEdit: () -> Unit) 
             )
         }
         IconButton(onClick = onEdit) {
-            Icon(Icons.Outlined.Edit,
+            Icon(Icons.Rounded.Edit,
                 contentDescription = stringResource(R.string.holiday_transfer_edit_segment),
                 tint = colors.onSurfaceVariant)
         }
@@ -762,7 +762,7 @@ private fun HolidayTransferRow(
             modifier = Modifier.weight(1f)
         )
         Icon(
-            Icons.AutoMirrored.Outlined.ArrowForward,
+            Icons.AutoMirrored.Rounded.ArrowForward,
             contentDescription = null,
             tint = colors.onSurfaceVariant,
             modifier = Modifier.size(18.dp)
