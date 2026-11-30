@@ -461,27 +461,17 @@ fun JwWebViewLoginScreen(
         } ?: onBack()
     }
 
+    val captureNavigationHint = when (school.type) {
+        JwProtocol.TYPE_THU -> thuNavHintMsg
+        JwProtocol.TYPE_KINGO_NEW -> kingoNavHintMsg
+        else -> null
+    }
+    val captureActionRef = remember { java.util.concurrent.atomic.AtomicReference<(() -> Unit)?>(null) }
+
     Scaffold(
         modifier = if (nativeGlass) Modifier.imePadding() else Modifier,
         topBar = {
-            if (nativeGlass) {
-                JwImportGlassToolbar(
-                    schoolName = school.name, currentUrl = currentUrl, urlDraft = urlDraft,
-                    editingUrl = editingUrl, enabled = webViewRef != null,
-                    showAdapter = sgAdapters.size > 1, desktopUa = desktopUa,
-                    onBack = { if (editingUrl) editingUrl = false else { cancelCapture(); onBack() } },
-                    onEditOrSubmit = {
-                        if (editingUrl) submitUrl() else {
-                            urlDraft.edit { replace(0, length, currentUrl) }
-                            editingUrl = true
-                        }
-                    },
-                    onSubmit = ::submitUrl,
-                    onChooseAdapter = { webViewRef?.let(::chooseSgAdapter) },
-                    onToggleUa = { cancelCapture(); desktopUa = !desktopUa; uaSwitchReload++ },
-                    onRefresh = { cancelCapture(); webViewRef?.reload() },
-                )
-            } else TopAppBar(
+            if (!nativeGlass) TopAppBar(
                 title = {
                     if (editingUrl) {
                         OutlinedTextField(
@@ -599,15 +589,8 @@ fun JwWebViewLoginScreen(
             SnackbarHost(snackbar)
         },
         bottomBar = {
-            CaptureBar(
-                navigationHint = when (school.type) {
-                    JwProtocol.TYPE_THU -> thuNavHintMsg
-                    JwProtocol.TYPE_KINGO_NEW -> kingoNavHintMsg
-                    else -> null
-                },
-                enabled = webViewRef != null,
-                onCapture = {
-                    val wv = webViewRef
+            val onCapturePage: () -> Unit = CaptureBar@{
+                val wv = webViewRef
                     if (wv == null) {
                         Log.w("JwWebView", "capture tapped but webViewRef is null")
                         onCaptureError(
@@ -848,8 +831,15 @@ fun JwWebViewLoginScreen(
                                 onCaptureError(r, hint)    // 不走 onHtmlCaptured, 避免伪"0 课"
                         }
                     }
-                }
-            )
+            }
+            captureActionRef.set(onCapturePage)
+            if (!nativeGlass) {
+                CaptureBar(
+                    navigationHint = captureNavigationHint,
+                    enabled = webViewRef != null,
+                    onCapture = onCapturePage,
+                )
+            }
         },
         containerColor = colors.background
     ) { padding ->
@@ -907,6 +897,32 @@ fun JwWebViewLoginScreen(
                         trackColor = colors.surfaceContainer
                     )
                 }
+            }
+
+            if (nativeGlass) {
+                JwImportGlassOverlay(
+                    schoolName = school.name,
+                    currentUrl = currentUrl,
+                    urlDraft = urlDraft,
+                    editingUrl = editingUrl,
+                    enabled = webViewRef != null,
+                    showAdapter = sgAdapters.size > 1,
+                    desktopUa = desktopUa,
+                    navigationHint = captureNavigationHint,
+                    onBack = { if (editingUrl) editingUrl = false else { cancelCapture(); onBack() } },
+                    onEditOrSubmit = {
+                        if (editingUrl) submitUrl() else {
+                            urlDraft.edit { replace(0, length, currentUrl) }
+                            editingUrl = true
+                        }
+                    },
+                    onSubmit = ::submitUrl,
+                    onChooseAdapter = { webViewRef?.let(::chooseSgAdapter) },
+                    onToggleUa = { cancelCapture(); desktopUa = !desktopUa; uaSwitchReload++ },
+                    onRefresh = { cancelCapture(); webViewRef?.reload() },
+                    onCapture = { captureActionRef.get()?.invoke() },
+                    modifier = Modifier.matchParentSize(),
+                )
             }
         }
     }

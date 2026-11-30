@@ -1,6 +1,8 @@
 package com.lingion.sleepy.ui.screen.imports
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,8 +10,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -36,7 +42,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -47,6 +59,15 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -57,13 +78,280 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import com.lingion.sleepy.R
 import com.lingion.sleepy.console.ui.dbgTag
 import com.lingion.sleepy.ui.component.liquidglass.GlassButton
 import com.lingion.sleepy.ui.component.liquidglass.GlassMaterialRole
 import com.lingion.sleepy.ui.component.liquidglass.glassControl
+import kotlin.math.roundToInt
+
+/** 教务导入页液态玻璃可独立拖拽的控件标识。 */
+internal enum class JwGlassControlId {
+    Back,
+    Address,
+    EditUrl,
+    Adapter,
+    ToggleUa,
+    Refresh,
+    SchoolName,
+    HintCard,
+    Capture,
+}
+
+private val TOP_ROW_CONTROL_IDS = listOf(
+    JwGlassControlId.Back,
+    JwGlassControlId.Address,
+    JwGlassControlId.EditUrl,
+    JwGlassControlId.Adapter,
+    JwGlassControlId.ToggleUa,
+    JwGlassControlId.Refresh,
+)
+
+private val TOOLBAR_CONTROL_IDS = TOP_ROW_CONTROL_IDS + JwGlassControlId.SchoolName
+private val CAPTURE_BAR_CONTROL_IDS = listOf(JwGlassControlId.HintCard, JwGlassControlId.Capture)
+
+/**
+ * 将单个玻璃控件的拖拽偏移钳制在全屏安全区内；松手直接驻留原地，不回弹。
+ *
+ * [baseTopLeft] 为控件未应用偏移时在全屏 overlay 容器中的左上角像素坐标。
+ */
+internal fun clampJwGlassDragOffset(
+    offset: Offset,
+    baseTopLeft: Offset,
+    controlSize: IntSize,
+    containerSize: IntSize,
+    safeTop: Float,
+    safeBottom: Float,
+    safeStart: Float,
+    safeEnd: Float,
+): Offset {
+    if (containerSize.width <= 0 || containerSize.height <= 0 ||
+        controlSize.width <= 0 || controlSize.height <= 0
+    ) {
+        return offset
+    }
+    val minX = safeStart - baseTopLeft.x
+    val maxX = (containerSize.width - safeEnd - controlSize.width - baseTopLeft.x)
+        .coerceAtLeast(minX)
+    val minY = safeTop - baseTopLeft.y
+    val maxY = (containerSize.height - safeBottom - controlSize.height - baseTopLeft.y)
+        .coerceAtLeast(minY)
+    return Offset(
+        x = offset.x.coerceIn(minX, maxX),
+        y = offset.y.coerceIn(minY, maxY),
+    )
+}
+
+/** 教务导入页所有独立液态玻璃控件共享的拖拽位置与层叠顺序状态。 */
+internal class JwGlassDragHostState {
+    private val offsets = mutableStateMapOf<JwGlassControlId, Offset>()
+    private val zOrders = mutableStateMapOf<JwGlassControlId, Float>()
+    private var nextZ by mutableFloatStateOf(1f)
+
+    var containerOriginInRoot by mutableStateOf(Offset.Zero)
+    var containerSize by mutableStateOf(IntSize.Zero)
+    var safeTop by mutableFloatStateOf(0f)
+    var safeBottom by mutableFloatStateOf(0f)
+    var safeStart by mutableFloatStateOf(0f)
+    var safeEnd by mutableFloatStateOf(0f)
+
+    fun offsetOf(id: JwGlassControlId): Offset = offsets[id] ?: Offset.Zero
+
+    fun setOffset(id: JwGlassControlId, offset: Offset) {
+        offsets[id] = offset
+    }
+
+    fun zOrderOf(id: JwGlassControlId): Float = zOrders[id] ?: 0f
+
+    fun maxZOrderOf(ids: List<JwGlassControlId>): Float = ids.maxOfOrNull { zOrderOf(it) } ?: 0f
+
+    fun bringToFront(id: JwGlassControlId) {
+        zOrders[id] = nextZ
+        nextZ += 1f
+    }
+
+    fun clampOffset(offset: Offset, baseTopLeft: Offset, controlSize: IntSize): Offset =
+        clampJwGlassDragOffset(
+            offset = offset,
+            baseTopLeft = baseTopLeft,
+            controlSize = controlSize,
+            containerSize = containerSize,
+            safeTop = safeTop,
+            safeBottom = safeBottom,
+            safeStart = safeStart,
+            safeEnd = safeEnd,
+        )
+}
+
+/**
+ * 长按触发自由拖拽、松手原地停靠的修饰符。
+ *
+ * - 等待长按阶段在 [PointerEventPass.Initial] 仅观察不消费，保证短按正常触发 [clickable]。
+ * - 达到长按阈值后震动提示并消费后续指针事件，阻断松手误触发点击。
+ * - 使用 [Modifier.offset] 真实移动布局与命中区，控件挪走后原位置直接点穿到底层 WebView。
+ */
+@Composable
+internal fun Modifier.jwDraggableGlassControl(
+    id: JwGlassControlId,
+    dragHost: JwGlassDragHostState,
+    enabled: Boolean = true,
+): Modifier {
+    val haptic = LocalHapticFeedback.current
+    val latestEnabled by rememberUpdatedState(enabled)
+    var baseTopLeft by remember(id) { mutableStateOf(Offset.Zero) }
+    var controlSize by remember(id) { mutableStateOf(IntSize.Zero) }
+    var hasBaseLayout by remember(id) { mutableStateOf(false) }
+    var layoutCoords by remember(id) { mutableStateOf<LayoutCoordinates?>(null) }
+
+    val rawOffset = dragHost.offsetOf(id)
+    val clampedOffset = if (hasBaseLayout) {
+        dragHost.clampOffset(rawOffset, baseTopLeft, controlSize)
+    } else {
+        rawOffset
+    }
+    LaunchedEffect(clampedOffset, hasBaseLayout) {
+        if (hasBaseLayout && clampedOffset != rawOffset) {
+            dragHost.setOffset(id, clampedOffset)
+        }
+    }
+
+    return this
+        .zIndex(dragHost.zOrderOf(id))
+        .onGloballyPositioned { coords ->
+            controlSize = coords.size
+            baseTopLeft = coords.positionInRoot() - dragHost.containerOriginInRoot
+            hasBaseLayout = true
+        }
+        .offset { IntOffset(clampedOffset.x.roundToInt(), clampedOffset.y.roundToInt()) }
+        .onGloballyPositioned { coords ->
+            layoutCoords = coords
+        }
+        .pointerInput(id, dragHost) {
+            awaitEachGesture {
+                if (!latestEnabled) return@awaitEachGesture
+                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                val coordsAtDown = layoutCoords ?: return@awaitEachGesture
+                val downRoot = coordsAtDown.localToRoot(down.position)
+                val pointerId = down.id
+                val slop = viewConfiguration.touchSlop
+                var currentRoot = downRoot
+
+                val endedBeforeLongPress = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        val change = event.changes.firstOrNull { it.id == pointerId }
+                            ?: return@withTimeoutOrNull true
+                        if (!change.pressed) return@withTimeoutOrNull true
+                        val liveCoords = layoutCoords ?: return@withTimeoutOrNull true
+                        currentRoot = liveCoords.localToRoot(change.position)
+                        if ((currentRoot - downRoot).getDistance() > slop) {
+                            return@withTimeoutOrNull true
+                        }
+                    }
+                }
+                if (endedBeforeLongPress == true || !latestEnabled) return@awaitEachGesture
+
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                dragHost.bringToFront(id)
+                var lastRoot = currentRoot
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    event.changes.forEach { it.consume() }
+                    val change = event.changes.firstOrNull { it.id == pointerId }
+                    if (change == null || !change.pressed) break
+                    val liveCoords = layoutCoords ?: break
+                    val nextRoot = liveCoords.localToRoot(change.position)
+                    val delta = nextRoot - lastRoot
+                    lastRoot = nextRoot
+                    if (delta != Offset.Zero) {
+                        val updated = dragHost.clampOffset(
+                            offset = dragHost.offsetOf(id) + delta,
+                            baseTopLeft = baseTopLeft,
+                            controlSize = controlSize,
+                        )
+                        dragHost.setOffset(id, updated)
+                    }
+                }
+            }
+        }
+}
+
+/** 教务导入页液态玻璃全屏浮层：顶部与底部每个玻璃控件共享同一坐标系，可长按自由拖至任意位置停靠。 */
+@Composable
+internal fun JwImportGlassOverlay(
+    schoolName: String,
+    currentUrl: String,
+    urlDraft: TextFieldState,
+    editingUrl: Boolean,
+    enabled: Boolean,
+    showAdapter: Boolean,
+    desktopUa: Boolean,
+    navigationHint: String?,
+    onBack: () -> Unit,
+    onEditOrSubmit: () -> Unit,
+    onSubmit: () -> Unit,
+    onChooseAdapter: () -> Unit,
+    onToggleUa: () -> Unit,
+    onRefresh: () -> Unit,
+    onCapture: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val dragHost = remember { JwGlassDragHostState() }
+    val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
+    val statusTopPx = WindowInsets.statusBars.getTop(density).toFloat()
+    val navBottomPx = WindowInsets.navigationBars.getBottom(density).toFloat()
+    val navLeftPx = WindowInsets.navigationBars.getLeft(density, layoutDirection).toFloat()
+    val navRightPx = WindowInsets.navigationBars.getRight(density, layoutDirection).toFloat()
+    dragHost.safeTop = statusTopPx
+    dragHost.safeBottom = navBottomPx
+    dragHost.safeStart = navLeftPx
+    dragHost.safeEnd = navRightPx
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .onGloballyPositioned { coords ->
+                dragHost.containerOriginInRoot = coords.positionInRoot()
+                dragHost.containerSize = coords.size
+            },
+    ) {
+        JwImportGlassToolbar(
+            schoolName = schoolName,
+            currentUrl = currentUrl,
+            urlDraft = urlDraft,
+            editingUrl = editingUrl,
+            enabled = enabled,
+            showAdapter = showAdapter,
+            desktopUa = desktopUa,
+            onBack = onBack,
+            onEditOrSubmit = onEditOrSubmit,
+            onSubmit = onSubmit,
+            onChooseAdapter = onChooseAdapter,
+            onToggleUa = onToggleUa,
+            onRefresh = onRefresh,
+            dragHost = dragHost,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .zIndex(dragHost.maxZOrderOf(TOOLBAR_CONTROL_IDS)),
+        )
+        JwImportGlassCaptureBar(
+            enabled = enabled,
+            navigationHint = navigationHint,
+            onCapture = onCapture,
+            dragHost = dragHost,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .zIndex(dragHost.maxZOrderOf(CAPTURE_BAR_CONTROL_IDS)),
+        )
+    }
+}
 
 /** Browser chrome only: each control owns its material; there is no enclosing glass panel. */
 @Composable
@@ -82,6 +370,7 @@ internal fun JwImportGlassToolbar(
     onToggleUa: () -> Unit,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
+    dragHost: JwGlassDragHostState = remember { JwGlassDragHostState() },
 ) {
     val colors = MaterialTheme.colorScheme
     val editLabel = stringResource(if (editingUrl) R.string.jw_url_submit else R.string.jw_edit_url)
@@ -91,7 +380,9 @@ internal fun JwImportGlassToolbar(
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .zIndex(dragHost.maxZOrderOf(TOP_ROW_CONTROL_IDS)),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -100,6 +391,7 @@ internal fun JwImportGlassToolbar(
                 label = stringResource(R.string.back),
                 tag = "jw_back",
                 onClick = onBack,
+                modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.Back, dragHost),
             )
             JwImportGlassAddressField(
                 currentUrl = currentUrl,
@@ -108,7 +400,9 @@ internal fun JwImportGlassToolbar(
                 enabled = enabled,
                 onStartEditing = onEditOrSubmit,
                 onSubmit = onSubmit,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .jwDraggableGlassControl(JwGlassControlId.Address, dragHost, enabled = !editingUrl),
             )
             JwImportGlassIconButton(
                 icon = if (editingUrl) Icons.Outlined.Check else Icons.Outlined.Edit,
@@ -116,6 +410,7 @@ internal fun JwImportGlassToolbar(
                 tag = "jw_url_edit",
                 enabled = enabled,
                 onClick = onEditOrSubmit,
+                modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.EditUrl, dragHost),
             )
             if (showAdapter) {
                 JwImportGlassIconButton(
@@ -124,6 +419,7 @@ internal fun JwImportGlassToolbar(
                     tag = "jw_select_adapter",
                     enabled = enabled,
                     onClick = onChooseAdapter,
+                    modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.Adapter, dragHost),
                 )
             }
             JwImportGlassIconButton(
@@ -132,6 +428,7 @@ internal fun JwImportGlassToolbar(
                 tag = "jw_toggle_ua",
                 enabled = enabled,
                 onClick = onToggleUa,
+                modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.ToggleUa, dragHost),
             )
             JwImportGlassIconButton(
                 icon = Icons.Outlined.Refresh,
@@ -139,15 +436,24 @@ internal fun JwImportGlassToolbar(
                 tag = "jw_refresh",
                 enabled = enabled,
                 onClick = onRefresh,
+                modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.Refresh, dragHost),
             )
         }
-        Box(Modifier.fillMaxWidth().padding(horizontal = 2.dp)) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 2.dp)
+                .zIndex(dragHost.zOrderOf(JwGlassControlId.SchoolName)),
+        ) {
             Text(
                 text = schoolName,
-                modifier = Modifier.glassControl(
-                    shape = CircleShape,
-                    role = GlassMaterialRole.Menu,
-                ).padding(horizontal = 12.dp, vertical = 8.dp),
+                modifier = Modifier
+                    .jwDraggableGlassControl(JwGlassControlId.SchoolName, dragHost)
+                    .glassControl(
+                        shape = CircleShape,
+                        role = GlassMaterialRole.Menu,
+                    )
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
                 style = MaterialTheme.typography.titleSmall.copy(
                     shadow = floatingTextShadow(colors.onSurface),
                 ),
@@ -245,11 +551,12 @@ private fun JwImportGlassIconButton(
     tag: String,
     onClick: () -> Unit,
     enabled: Boolean = true,
+    modifier: Modifier = Modifier,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val colors = MaterialTheme.colorScheme
     Box(
-        modifier = Modifier.size(48.dp).dbgTag(tag, text = label, role = "button")
+        modifier = modifier.size(48.dp).dbgTag(tag, text = label, role = "button")
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -285,6 +592,7 @@ internal fun JwImportGlassCaptureBar(
     navigationHint: String?,
     onCapture: () -> Unit,
     modifier: Modifier = Modifier,
+    dragHost: JwGlassDragHostState = remember { JwGlassDragHostState() },
 ) {
     val colors = MaterialTheme.colorScheme
     Row(
@@ -293,10 +601,14 @@ internal fun JwImportGlassCaptureBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(
-            modifier = Modifier.weight(1f).glassControl(
-                shape = RoundedCornerShape(20.dp),
-                role = GlassMaterialRole.Menu,
-            ).padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier
+                .weight(1f)
+                .jwDraggableGlassControl(JwGlassControlId.HintCard, dragHost)
+                .glassControl(
+                    shape = RoundedCornerShape(20.dp),
+                    role = GlassMaterialRole.Menu,
+                )
+                .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
@@ -318,7 +630,9 @@ internal fun JwImportGlassCaptureBar(
         GlassButton(
             onClick = onCapture,
             enabled = enabled,
-            modifier = Modifier.dbgTag("jw_capture", text = stringResource(R.string.jw_import_page), role = "button"),
+            modifier = Modifier
+                .jwDraggableGlassControl(JwGlassControlId.Capture, dragHost)
+                .dbgTag("jw_capture", text = stringResource(R.string.jw_import_page), role = "button"),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
         ) {
             Icon(Icons.Outlined.CheckCircle, contentDescription = null, modifier = Modifier.size(20.dp))
