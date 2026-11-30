@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lingion.sleepy.R
 import com.lingion.sleepy.ui.screen.schedule.ScheduleViewModel
-import com.kyant.capsule.ContinuousRoundedRectangle
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.UiStyle
@@ -59,7 +59,7 @@ fun ManagementPage(
     val colors = MaterialTheme.colorScheme
     val table = state.currentTable
     val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
-    val cardShape = if (isLiquidGlass) ContinuousRoundedRectangle(26.dp) else SleepyTheme.shapes.large
+    val cardShape = if (isLiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large
 
     Box(
         modifier = Modifier
@@ -179,8 +179,8 @@ private fun ManageCard(
 ) {
     val colors = MaterialTheme.colorScheme
     val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
-    val cardShape = if (isLiquidGlass) ContinuousRoundedRectangle(26.dp) else SleepyTheme.shapes.large
-    val iconShape = if (isLiquidGlass) ContinuousRoundedRectangle(12.dp) else SleepyTheme.shapes.medium
+    val cardShape = if (isLiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large
+    val iconShape = if (isLiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium
     Row(
         modifier = Modifier
             .fillMaxWidth()
