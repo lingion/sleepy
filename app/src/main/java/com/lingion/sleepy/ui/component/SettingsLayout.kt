@@ -76,14 +76,18 @@ object SettingsLayout {
 
     /** Primary grouped-list row text. Glasmio maps this to iOS Body. */
     val itemStyle @Composable get() = if (isGlasmioSettings) {
-        LocalGlasmioTextStyles.current.body
+        // Glasmio's native Body token is 17sp. Sleepy's settings rows also carry
+        // switches, sliders, and long Chinese labels, so use the compact iOS
+        // settings reading size while keeping sp units tied to Android's
+        // system fontScale and nonlinear font scaling.
+        LocalGlasmioTextStyles.current.body.copy(fontSize = 16.sp, lineHeight = 21.sp)
     } else {
         MaterialTheme.typography.bodyMedium
     }
 
     /** Supporting copy maps to iOS Subheadline rather than a tiny Material caption. */
     val descriptionStyle @Composable get() = if (isGlasmioSettings) {
-        LocalGlasmioTextStyles.current.subheadline
+        LocalGlasmioTextStyles.current.subheadline.copy(fontSize = 14.sp, lineHeight = 18.sp)
     } else {
         MaterialTheme.typography.bodySmall
     }
@@ -210,7 +214,7 @@ fun SettingsFooter(text: String) {
 @Composable
 fun SettingsGroupedContent(
     horizontalInset: androidx.compose.ui.unit.Dp = 16.dp,
-    verticalInset: androidx.compose.ui.unit.Dp = 12.dp,
+    verticalInset: androidx.compose.ui.unit.Dp = 16.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(

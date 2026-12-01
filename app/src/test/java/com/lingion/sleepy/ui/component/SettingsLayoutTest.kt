@@ -356,7 +356,10 @@ class SettingsLayoutTest {
         assertTrue("说明应远离圆角左缘", description.left >= group.left + inset)
         assertTrue("标题应远离圆角右缘", label.right <= group.right - inset)
         assertTrue("说明应远离圆角右缘", description.right <= group.right - inset)
+        assertTrue("复杂分组标题应远离上方圆角", label.top >= group.top + inset)
+        assertTrue("复杂分组说明应远离下方圆角", description.bottom <= group.bottom - inset)
         assertTrue("长说明应自然换行而不覆盖相邻文字", label.bottom <= description.top)
         screenshot("glass-rich-content-inset")
     }
+
 }

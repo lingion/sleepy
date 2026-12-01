@@ -31,6 +31,7 @@ import com.lingion.sleepy.ui.component.SettingsCard
 import com.lingion.sleepy.ui.component.SettingsFlatCard
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SettingsGroupedList
+import com.lingion.sleepy.ui.component.SettingsGroupedContent
 import com.lingion.sleepy.ui.component.SettingsFooter
 import com.lingion.sleepy.ui.component.SettingsSectionTitle
 import com.lingion.sleepy.ui.component.TimePickerField
@@ -42,9 +43,22 @@ import kotlinx.coroutines.launch
 
 /** A settings group only supplies the existing surface treatment, never another navigation layer. */
 @Composable
-internal fun DisplaySettingsGroup(content: @Composable ColumnScope.() -> Unit) {
+internal fun DisplaySettingsGroup(
+    richContent: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     if (SettingsLayout.isGlasmioSettings) {
-        SettingsGroupedList(content)
+        SettingsGroupedList {
+            if (richContent) {
+                SettingsGroupedContent(
+                    horizontalInset = 20.dp,
+                    verticalInset = 16.dp,
+                    content = content,
+                )
+            } else {
+                content()
+            }
+        }
     } else {
         Surface(shape = SleepyTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
             Column(
@@ -92,7 +106,7 @@ internal fun CommonDisplaySettings() {
                 AppPrefs.setStartView(context, startView)
             },
         )
-        DisplaySettingsGroup {
+        DisplaySettingsGroup(richContent = true) {
             SettingToggleRow(
                 label = stringResource(R.string.settings_show_view_switcher),
                 checked = showViewSwitcher,
@@ -121,7 +135,7 @@ internal fun CommonDisplaySettings() {
                 )
             }
         }
-        DisplaySettingsGroup {
+        DisplaySettingsGroup(richContent = true) {
             SettingToggleRow(
                 label = stringResource(R.string.settings_appearance_header_date),
                 subtitle = stringResource(R.string.settings_appearance_header_date_sub),
@@ -140,7 +154,7 @@ internal fun CommonDisplaySettings() {
                 refreshWidgets()
             },
         )
-        DisplaySettingsGroup {
+        DisplaySettingsGroup(richContent = true) {
             SettingToggleRow(
                 label = stringResource(R.string.settings_nearest_busy_day),
                 subtitle = stringResource(R.string.settings_nearest_busy_day_sub),
@@ -158,10 +172,9 @@ internal fun WeekDisplaySettings() {
     var twoColumnMode by remember { mutableStateOf(AppPrefs.getWeekTwoColumnMode(context)) }
     var hideEmpty by remember { mutableStateOf(AppPrefs.isWeekHideEmptyDays(context)) }
     var useAlias by remember { mutableStateOf(AppPrefs.isWeekUseAlias(context)) }
-    DisplaySettingsGroup {
+    DisplaySettingsGroup(richContent = true) {
         ScheduleDisplayContent(
             section = DisplayStyleSection.WEEK,
-            modifier = if (SettingsLayout.isGlasmioSettings) Modifier.padding(horizontal = 20.dp) else Modifier,
         )
         SettingToggleRow(
             label = stringResource(R.string.settings_week_two_column),
@@ -204,13 +217,12 @@ internal fun GridDisplaySettings() {
     var eveningStart by remember { mutableStateOf(AppPrefs.getGridEveningStart(context)) }
     var separators by remember { mutableStateOf(AppPrefs.isGridShowSeparators(context)) }
     var longBreakSpacing by remember { mutableStateOf(AppPrefs.isGridLongBreakSpacing(context)) }
-    DisplaySettingsGroup {
+    DisplaySettingsGroup(richContent = true) {
         ScheduleDisplayContent(
             section = DisplayStyleSection.GRID,
-            modifier = if (SettingsLayout.isGlasmioSettings) Modifier.padding(horizontal = 20.dp) else Modifier,
         )
         Text(stringResource(R.string.settings_grid_sub_info), style = SettingsLayout.itemStyle,
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+            modifier = Modifier.padding(vertical = 12.dp))
         SegmentedSwitcher(
             options = listOf(
                 "room" to stringResource(R.string.settings_grid_sub_room),
@@ -219,7 +231,7 @@ internal fun GridDisplaySettings() {
             ),
             selected = subInfo,
             onSelect = { subInfo = it; AppPrefs.setGridSubInfo(context, it); refreshWidgets() },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+            modifier = Modifier.fillMaxWidth(),
             containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
         )
         SettingToggleRow(
@@ -250,7 +262,7 @@ internal fun GridDisplaySettings() {
         )
         if (autoHideEvening) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
+                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                 Text(stringResource(R.string.settings_grid_evening_start), modifier = Modifier.weight(1f), style = SettingsLayout.itemStyle)
                 TimePickerField(
                     value = eveningStart,
@@ -281,7 +293,7 @@ internal fun HolidayDisplaySettings() {
     var weekendGrey by remember { mutableStateOf(AppPrefs.isHolidayGreyWeekend(context)) }
     var ignoreWorkday by remember { mutableStateOf(AppPrefs.isHolidayIgnoreWorkday(context)) }
     var style by remember { mutableStateOf(AppPrefs.getHolidayStyle(context)) }
-    DisplaySettingsGroup {
+    DisplaySettingsGroup(richContent = true) {
         SettingToggleRow(
             label = stringResource(R.string.settings_holiday_holiday),
             subtitle = stringResource(R.string.settings_holiday_holiday_sub), checked = holidayGrey,
@@ -308,7 +320,7 @@ internal fun HolidayDisplaySettings() {
             ),
             selected = style,
             onSelect = { style = it; AppPrefs.setHolidayStyle(context, it) },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
             containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
         )
     }

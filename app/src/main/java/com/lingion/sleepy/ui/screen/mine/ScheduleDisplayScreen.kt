@@ -220,7 +220,7 @@ fun ScheduleDisplayScreen(
                 onClick = onOpenPeriodHeaderSettings,
             )
             SettingsSection(stringResource(R.string.settings_conflict_style)) {
-                DisplaySettingsGroup {
+                DisplaySettingsGroup(richContent = true) {
                     ScheduleDisplayContent(
                         section = DisplayStyleSection.CONFLICT,
                     )
