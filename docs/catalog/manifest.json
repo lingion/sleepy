@@ -1,14 +1,13 @@
 {
   "generatedAsOf": "2026-10-14",
   "baselineCount": 353,
-  "catalogCount": 4140,
+  "catalogCount": 2891,
+  "prunedNoEntryCount": 1249,
   "statusCounts": {
     "supported": 354,
     "grad_supported": 3,
-    "unverified": 2477,
-    "grad_pending": 253,
-    "pending": 1006,
-    "grad_unverified": 47
+    "unverified": 2482,
+    "grad_unverified": 52
   },
   "sourceCounts": {
     "official": 3377,
@@ -38,7 +37,7 @@
     },
     {
       "path": "scripts/data/school_import_admissions.json",
-      "sha256": "6fc89dc1b102ac6bc00ead24677c443feb284fa7cc255a8aad382dc4aac8e3b2"
+      "sha256": "d52e601fb5cf03769edadccfff2074bd626215520c8aa183df5f8b16ca775897"
     },
     {
       "path": "scripts/data/school_catalog_renames.json",
@@ -51,6 +50,10 @@
     {
       "path": "scripts/data/school_catalog_domain_reference.json",
       "sha256": "ca321dd555eb669f50bef366f245e8bade4f1d57cd28c57f551cc024a5d9005f"
+    },
+    {
+      "path": "scripts/data/school_recovery_accepts.json",
+      "sha256": "86fc84e40b1112b169db5b3727c3b06b6074a2de69e961813d0bd0f4afefe323"
     }
   ],
   "matchingPolicy": "Exact trimmed full names plus reviewed school_catalog_renames.json; no fuzzy aliases or graduate/campus suffix removal. Historical source rows remain independently traceable.",

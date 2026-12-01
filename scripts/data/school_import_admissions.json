@@ -5888,7 +5888,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "ctgu",
+    "mappedType": "classic_eams",
     "probe": {
       "url": "https://jw.tgcep.edu.cn/eams/loginExt.action;jsessionid=REDACTED",
       "checkedAt": "2026-10-16",
@@ -6020,7 +6020,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "kingo_new",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://jw.smxpt.edu.cn/cas/login.action",
       "checkedAt": "2026-10-16",
@@ -6514,7 +6514,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.sicp.edu.cn/lyuapServer/login",
       "checkedAt": "2026-10-16",
@@ -6914,7 +6914,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://sso.sjdc.net.cn/",
       "checkedAt": "2026-10-16",
@@ -7040,7 +7040,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "sg_asset",
+    "mappedType": "classic_eams",
     "probe": {
       "url": "https://course.shnu.edu.cn/",
       "checkedAt": "2026-10-27",
@@ -7586,14 +7586,14 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "ziyan",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "10.11.11.81",
       "checkedAt": "2026-10-16",
       "status": "pending",
       "fingerprints": [],
       "http": 0,
-      "finalUrl": "http://10.11.11.81",
+      "finalUrl": "",
       "bytes": 0,
       "title": "",
       "urlHints": [],
@@ -7616,7 +7616,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "http://ids.scst.edu.cn/authserver/login?service=http%3A%2F%2Fehall.scst.edu.cn%2Femap%2Fsys%2Fxsfwdt%2F*default%2Findex.do",
       "checkedAt": "2026-10-16",
@@ -7725,7 +7725,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "sg_asset",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://jw.shiep.edu.cn/eams/index.action",
       "checkedAt": "2026-10-27",
@@ -8039,7 +8039,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://srwsxxedu.cn:1880/login",
       "checkedAt": "2026-10-16",
@@ -10461,7 +10461,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.ynvct.com/lyuapServer/login",
       "checkedAt": "2026-10-16",
@@ -11105,7 +11105,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://v32237.kaoshi.chaoxing.com/login",
       "checkedAt": "2026-10-16",
@@ -11230,7 +11230,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "http://ynxdxy.ynbys.cn/user/login?referer=/home/index",
       "checkedAt": "2026-10-16",
@@ -11386,7 +11386,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "qz",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.ynart.edu.cn/lyuapServer/login?service=https://portal.ynart.edu.cn/shiro-cas",
       "checkedAt": "2026-10-16",
@@ -11536,7 +11536,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "qz",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://ynczy.jw.chaoxing.com/admin/login",
       "checkedAt": "2026-10-16",
@@ -11625,7 +11625,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "qz",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://ynczy.jw.chaoxing.com/admin/login",
       "checkedAt": "2026-10-16",
@@ -11654,7 +11654,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "yl",
+    "mappedType": "wisedu",
     "probe": {
       "url": "https://authserver.jgsu.edu.cn/authserver/login?service=https%3A%2F%2Fehall.jgsu.edu.cn%2Flogin%3Fservice%3Dhttps%3A%2F%2Fehall.jgsu.edu.cn%2Fywtb-portal%2Fofficial%2Findex.html",
       "checkedAt": "2026-10-16",
@@ -11996,7 +11996,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "sg_asset",
+    "mappedType": "wisedu",
     "probe": {
       "url": "https://100.fosu.edu.cn/",
       "checkedAt": "2026-10-27",
@@ -12190,7 +12190,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "classic_eams",
     "probe": {
       "url": "https://jw.xykj.edu.cn/eams/localLogin.action",
       "checkedAt": "2026-10-16",
@@ -12748,7 +12748,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "http://124.152.76.142:8388/api/oauth/login",
       "checkedAt": "2026-10-16",
@@ -13144,7 +13144,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "zf_new",
+    "mappedType": "qz",
     "probe": {
       "url": "https://tpass.njtc.edu.cn/frontend/center_portal_njtc/home/index.html#/home/index",
       "checkedAt": "2026-10-16",
@@ -13202,7 +13202,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://jw.immu.edu.cn/admin/login",
       "checkedAt": "2026-10-16",
@@ -15882,7 +15882,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "sg_asset",
+    "mappedType": "kingo_new",
     "probe": {
       "url": "https://jwxtbk.ncut.edu.cn/jsxsd/",
       "checkedAt": "2026-10-27",
@@ -16471,7 +16471,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "cumtb",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "http://jwgl.njucm.edu.cn/student/login",
       "checkedAt": "2026-10-16",
@@ -16785,7 +16785,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "nau",
+    "mappedType": "zf",
     "probe": {
       "url": "http://njwxt.naujsc.edu.cn/jwc/",
       "checkedAt": "2026-10-16",
@@ -17400,7 +17400,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "qz",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.usc.edu.cn/lyuapServer/login",
       "checkedAt": "2026-10-16",
@@ -17488,7 +17488,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "kingo_new",
     "probe": {
       "url": "http://jw.gxsy.edu.cn",
       "checkedAt": "2026-10-16",
@@ -17765,7 +17765,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "qz",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "http://qzjwxt.stcnchu.edu.cn:800/jsxsd/",
       "checkedAt": "2026-10-27",
@@ -17823,7 +17823,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://iam.pt.ouchn.cn/am/UI/Login?realm=%2F&service=initService&goto=https%3A%2F%2Fiam.pt.ouchn.cn%2Fam%2Foauth2%2Fauthorize%3Fservice%3DinitService%26response_type%3Dcode%26client_id%3D345fcbaf076a4f8a%26scope%3Dall%26redirect_uri%3Dhttps%253A%252F%252Fmenhu.pt.ouchn.cn%252Fouchnapp%252Fwap%252Flogin%252Findex%26decision%3DAllow",
       "checkedAt": "2026-10-16",
@@ -18098,7 +18098,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "sg_asset",
+    "mappedType": "wisedu",
     "probe": {
       "url": "https://vpn.nynu.edu.cn/https/77726476706e69737468656265737421f1e2559434357a467b1ac7a2815b367bc2c79eb4f6aa/authserver/login?service=https%3A%2F%2Fvpn.nynu.edu.cn%2Flogin%3Fcas_login%3Dtrue",
       "checkedAt": "2026-10-27",
@@ -18522,7 +18522,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "kingo_new",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://jw.xmcu.edu.cn/",
       "checkedAt": "2026-10-16",
@@ -19174,7 +19174,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "zf_new",
+    "mappedType": "yl",
     "probe": {
       "url": "https://vpn.hfue.edu.cn:8443/https/webvpnc380013bd70394826ced621b793ef23ac8d91eada09f2baa26eec6b87634ed25/lyuapServer/login?service=https://vpn.hfue.edu.cn:8443/enlink/api/client/callback/cas",
       "checkedAt": "2026-10-16",
@@ -19446,7 +19446,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://www.jlcsxy.com/",
       "checkedAt": "2026-10-16",
@@ -20436,7 +20436,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "sg_asset",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://1.tongji.edu.cn/",
       "checkedAt": "2026-10-27",
@@ -20707,7 +20707,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://work.greathiit.com/user/login?redirect=https://work.greathiit.com/",
       "checkedAt": "2026-10-16",
@@ -20975,7 +20975,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "http://www.hyyzy.com/jwxt/",
       "checkedAt": "2026-10-16",
@@ -21480,7 +21480,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "kingo_new",
     "probe": {
       "url": "http://jwxt.tskjzy.edu.cn:8081/",
       "checkedAt": "2026-10-16",
@@ -21575,7 +21575,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "xatu_shuwei",
+    "mappedType": "zf",
     "probe": {
       "url": "https://sqxy.jijiaox.com/mg/login/",
       "checkedAt": "2026-10-16",
@@ -21615,7 +21615,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "classic_eams",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://sqnu.jijiaox.com/mg/login",
       "checkedAt": "2026-10-16",
@@ -21644,7 +21644,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "classic_eams",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://cas.sqxy.edu.cn/cas/login?service=https%3A%2F%2Fmy.sqxy.edu.cn%2Fportal-web%2Fj_spring_cas_security_check",
       "checkedAt": "2026-10-16",
@@ -22100,7 +22100,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://jwc.scsw.edu.cn/page/1089172/show",
       "checkedAt": "2026-10-16",
@@ -23420,7 +23420,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://sso.scrc.edu.cn/",
       "checkedAt": "2026-10-16",
@@ -23451,7 +23451,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://spnz.yxbyun.com/#/login",
       "checkedAt": "2026-10-16",
@@ -23544,7 +23544,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://iam.pt.ouchn.cn/am/UI/Login?realm=%2F&service=initService&goto=https%3A%2F%2Fiam.pt.ouchn.cn%2Fam%2Foauth2%2Fauthorize%3Fservice%3DinitService%26response_type%3Dcode%26client_id%3D8bffb566ae114fba%26scope%3Dall%26decision%3DAllow%26redirect_uri%3Dhttps%253A%252F%252Fzf.pt.ouchn.cn%252Fmanage%252F%2523%252Flogin",
       "checkedAt": "2026-10-16",
@@ -24040,7 +24040,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.dlhlzyxy.edu.cn/lyuapServer/login?service=https://portal.dlhlzyxy.edu.cn/shiro-cas",
       "checkedAt": "2026-10-16",
@@ -24374,7 +24374,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "xatu_shuwei",
+    "mappedType": "wisedu",
     "probe": {
       "url": "https://id.dlmu.edu.cn/login?service=https:%2F%2Fid.dlmu.edu.cn%2Foauth2.0%2FcallbackAuthorize%3Fclient_id%3DEVvlF08Y4ujiPiuGuTYj%26redirect_uri%3Dhttps%253A%252F%252Fhall.dlmu.edu.cn%252Fportal%252Fsso%252Fcallback%26response_type%3Dcode%26client_name%3DCasOAuthClient",
       "checkedAt": "2026-10-16",
@@ -24442,7 +24442,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "cumtb",
+    "mappedType": "classic_eams",
     "probe": {
       "url": "http://jxgl.dlut.edu.cn/student/home",
       "checkedAt": "2026-10-16",
@@ -24831,7 +24831,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "xatu_shuwei",
+    "mappedType": "classic_eams",
     "probe": {
       "url": "http://jwxt.tjau.edu.cn/",
       "checkedAt": "2026-10-16",
@@ -25284,7 +25284,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "zf_new",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://vpn.tjtc.edu.cn/portal/#!/login",
       "checkedAt": "2026-10-16",
@@ -25688,7 +25688,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://www.tqzyxy.com/",
       "checkedAt": "2026-10-16",
@@ -26273,7 +26273,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "urp",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "http://202.207.247.50:808/login/logindefault",
       "checkedAt": "2026-10-16",
@@ -26424,7 +26424,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://v220838.kaoshi.chaoxing.com/login",
       "checkedAt": "2026-10-16",
@@ -26487,7 +26487,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "http://authserver.nxtc.edu.cn/authserver/login?service=http%3A%2F%2Fehall.nxtc.edu.cn%2Flogin%3Fservice%3Dhttp%3A%2F%2Fehall.nxtc.edu.cn%2Fnew%2Findex.html",
       "checkedAt": "2026-10-16",
@@ -26518,7 +26518,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://jw.nxpec.edu.cn:12380/admin/login",
       "checkedAt": "2026-10-16",
@@ -26793,7 +26793,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.nxcy.edu.cn:4103/lyuapServer/login?service=https://portal.nxcy.edu.cn/shiro-cas",
       "checkedAt": "2026-10-16",
@@ -26824,7 +26824,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.nxmzy.com.cn/safe/jsp/login.jsp",
       "checkedAt": "2026-10-16",
@@ -27471,7 +27471,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "kingo_new",
     "probe": {
       "url": "http://jw.ahpc.edu.cn/cas/login.action",
       "checkedAt": "2026-10-16",
@@ -27606,7 +27606,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "qz",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "http://authserver.ahyz.cn/authserver/login?service=http://fysso.chaoxing.com/cassso/ahyz1537",
       "checkedAt": "2026-10-16",
@@ -27636,7 +27636,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "sg_asset",
+    "mappedType": "wisedu",
     "probe": {
       "url": "https://authserver.ahzyygz.edu.cn/authserver/login?service=http://jwxt.ahzyygz.edu.cn/ahzyygzjw/caslogin",
       "checkedAt": "2026-10-27",
@@ -28072,7 +28072,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://www2.ahtvu.ah.cn/admin/#/auth/login?redirect=%252Fuser%252Flist",
       "checkedAt": "2026-10-16",
@@ -28893,7 +28893,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "ziyan",
+    "mappedType": "kingo_new",
     "probe": {
       "url": "https://sso.ayzy.cn/sso/login;jsessionid=REDACTED",
       "checkedAt": "2026-10-16",
@@ -29171,7 +29171,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.ycyesf.cn:9882/lyuapServer/login?service=https://swzx.ycyesf.cn:9688/shiro-cas",
       "checkedAt": "2026-10-16",
@@ -29202,7 +29202,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.jxycu.edu.cn/lyuapServer/login",
       "checkedAt": "2026-10-16",
@@ -29291,7 +29291,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://sso.xcvtc.edu.cn/casv5/login?service=https%3A%2F%2Fjwxt.xcvtc.edu.cn%2Fjwgl%2Flogin.jsp",
       "checkedAt": "2026-10-16",
@@ -29380,7 +29380,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.sqsf.cn/lyuapServer/login?service=http://120.195.56.24:801",
       "checkedAt": "2026-10-16",
@@ -29700,7 +29700,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "qz",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://cas.sdmc.edu.cn/login?service=https%3A%2F%2Fmh.sdmc.edu.cn%2Flogin\nhttp://authserver.sdmcjn.edu.cn/authserver/login?service=http%3A%2F%2Fehall.sdmcjn.edu.cn%2Fnew%2Findex.html",
       "checkedAt": "2026-10-16",
@@ -30013,7 +30013,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "qz_with_node",
+    "mappedType": "qz",
     "probe": {
       "url": "http://bkzhjx.wh.sdu.edu.cn/sso.jsp",
       "checkedAt": "2026-10-16",
@@ -30043,7 +30043,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "kingo_new",
+    "mappedType": "qz",
     "probe": {
       "url": "http://jwxt.sduc.edu.cn/sdcjjw/cas/login.action",
       "checkedAt": "2026-10-16",
@@ -30337,7 +30337,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://ca.sdvcst.edu.cn/cas/login?service=https%3A%2F%2Flloa.sdvcst.edu.cn%3A8080%2Fsys%2Fportal%2Fpage.jsp",
       "checkedAt": "2026-10-16",
@@ -30428,7 +30428,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "zf_new",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "http://zhtj.sdse.cn:6107/jwglxt/xtgl/login_slogin.html",
       "checkedAt": "2026-10-16",
@@ -30605,7 +30605,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://jwc.sdou.edu.cn/jsearchfront/visit/link.do?url=http%3A%2F%2F218.57.132.19%2Fsdtvu%2Fdeptadmin%2Ftitleaccdown.action%3FfileName%3D1368669664953.rar&q=%E6%95%99%E5%8A%A1%E7%B3%BB%E7%BB%9F&websiteid=123700005000000&title=%E6%96%B0%E6%95%99%E5%8A%A1%E7%B3%BB%E7%BB%9F%EF%BC%88CPS1.0%EF%BC%89%E6%8F%92%E4%BB%B6",
       "checkedAt": "2026-10-16",
@@ -30637,7 +30637,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "http://ca.sdcw.net/cas/login?service=http%3A%2F%2Fport.sdcw.net%2F",
       "checkedAt": "2026-10-16",
@@ -31041,7 +31041,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "urp_new",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "http://service.sdua.edu.cn/EIP/nonlogin/onewebsitehande/toPersonalCenterPage.htm?activePersonalHomeTab=false",
       "checkedAt": "2026-10-16",
@@ -31230,7 +31230,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "219.243.131.120",
       "checkedAt": "2026-10-16",
@@ -31851,7 +31851,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "sg_asset",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://sxevc.jw.chaoxing.com/admin/login",
       "checkedAt": "2026-10-27",
@@ -32250,7 +32250,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "http://ehall.sxphc.cn/portal/",
       "checkedAt": "2026-10-16",
@@ -32586,7 +32586,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://www.shaolinkungfu.edu.cn/",
       "checkedAt": "2026-10-16",
@@ -33084,7 +33084,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "http://weixin.cdkjzy.com.cn:18000/",
       "checkedAt": "2026-10-16",
@@ -33179,7 +33179,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "http://jw.pvcca.edu.cn/admin/login",
       "checkedAt": "2026-10-16",
@@ -34097,7 +34097,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "qz",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.gdsspt.edu.cn/lyuapServer/login?service=https%3A%2F%2Fjwc.gdsspt.edu.cn%2F",
       "checkedAt": "2026-10-16",
@@ -34158,7 +34158,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.gdstpec.edu.cn:1443/lyuapServer/login",
       "checkedAt": "2026-10-16",
@@ -34283,7 +34283,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.jmpec.edu.cn/lyuapServer/login",
       "checkedAt": "2026-10-16",
@@ -34446,7 +34446,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://gfgyzgxs.ytccr.com/#/login",
       "checkedAt": "2026-10-16",
@@ -34638,7 +34638,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "sg_asset",
+    "mappedType": "qz",
     "probe": {
       "url": "https://aic.gdkm.edu.cn/cas_server/login",
       "checkedAt": "2026-10-27",
@@ -35857,7 +35857,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "http://ougz.xs.ytccr.com/#/login?systemType=4",
       "checkedAt": "2026-10-16",
@@ -36991,7 +36991,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.gxuie.cn/lyuapServer/login",
       "checkedAt": "2026-10-16",
@@ -37775,7 +37775,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "kingo_new",
     "probe": {
       "url": "http://61.155.1.9:18008/index.aspx",
       "checkedAt": "2026-10-16",
@@ -38206,7 +38206,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "qz",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.zjjxy-zhxy.net/lyuapServer/login",
       "checkedAt": "2026-10-16",
@@ -38360,7 +38360,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.zjjhy.edu.cn/lyuapServer/login",
       "checkedAt": "2026-10-16",
@@ -38486,7 +38486,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "sg_asset",
+    "mappedType": "zf_new",
     "probe": {
       "url": "http://211.64.47.165/jwglxt/xtgl/login_slogin.html",
       "checkedAt": "2026-10-27",
@@ -39343,7 +39343,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "http://jiaowu.cdnkxy.edu.cn/eams",
       "checkedAt": "2026-10-16",
@@ -39374,7 +39374,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://qxym.cdszgdx.com/pc/#/",
       "checkedAt": "2026-10-16",
@@ -39439,7 +39439,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "sg_asset",
+    "mappedType": "kingo_new",
     "probe": {
       "url": "http://jwgl.hhvtc.com.cn/cas/login.action",
       "checkedAt": "2026-10-27",
@@ -39588,7 +39588,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "sg_asset",
+    "mappedType": "wisedu",
     "probe": {
       "url": "https://jwxt.cap.edu.cn/jwapp/sys/homeapp/home/index.html?av=&contextPath=/jwapp#/",
       "checkedAt": "2026-10-27",
@@ -39799,7 +39799,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "kingo_new",
     "probe": {
       "url": "http://112.84.180.170:8090/jwweb/_data/login_home_jd.aspx",
       "checkedAt": "2026-10-16",
@@ -39922,7 +39922,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.yzpc.edu.cn/lyuapServer/login?service=http%3A%2F%2Fjw.yzpc.edu.cn%2Feams%2FlocalLogin.action",
       "checkedAt": "2026-10-16",
@@ -39953,7 +39953,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.yzpc.edu.cn/lyuapServer/login?service=https://my.yzpc.edu.cn/shiro-cas",
       "checkedAt": "2026-10-16",
@@ -39984,7 +39984,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "wisedu",
     "probe": {
       "url": "https://ehall.cdct.edu.cn/ywtb-portal/official/index.html#/",
       "checkedAt": "2026-10-16",
@@ -40105,7 +40105,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "chaoxing",
+    "mappedType": "wisedu",
     "probe": {
       "url": "http://cas.fzpec.cn/authserver/login?service=http%3A%2F%2Fehall.fzpec.cn%2Flogin%3Fservice%3Dhttp%3A%2F%2Fehall.fzpec.cn%2Fywtb-portal%2Fstandard%2Findex.html#/hall",
       "checkedAt": "2026-10-16",
@@ -40174,7 +40174,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://pt.fzmu.edu.cn:4100/lyuapServer/login?service=https://pt.fzmu.edu.cn:4106/shiro-cas",
       "checkedAt": "2026-10-16",
@@ -40268,7 +40268,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://pxzy.gzkz.chaoxing.com/login",
       "checkedAt": "2026-10-16",
@@ -40360,7 +40360,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.wsu.edu.cn:4433/lyuapServer/login?service=https://home.wsu.edu.cn:4433/shiro-cas",
       "checkedAt": "2026-10-16",
@@ -40788,7 +40788,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://www.nxtc.edu.cn/",
       "checkedAt": "2026-10-16",
@@ -41171,7 +41171,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "http://47.92.153.86:15005/login",
       "checkedAt": "2026-10-16",
@@ -42067,7 +42067,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "qz",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "http://jwxt.caskm.cn/",
       "checkedAt": "2026-10-16",
@@ -42225,7 +42225,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://www.cjpt.edu.cn/#",
       "checkedAt": "2026-10-16",
@@ -42287,7 +42287,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.btkyzy.edu.cn/cas/login?service=https%3A%2F%2Fportal.btkyzy.edu.cn%2F",
       "checkedAt": "2026-10-16",
@@ -42733,7 +42733,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "sg_asset",
+    "mappedType": "classic_eams",
     "probe": {
       "url": "https://jwc.jdzvua.edu.cn/",
       "checkedAt": "2026-10-27",
@@ -42912,7 +42912,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://jwc.cynu.edu.cn/jxgl/jwxt.htm",
       "checkedAt": "2026-10-16",
@@ -43476,7 +43476,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://zzzg.web2.superchutou.com/#/login",
       "checkedAt": "2026-10-16",
@@ -43567,7 +43567,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://www.glc.edu.cn/kstd/jxfw.htm",
       "checkedAt": "2026-10-16",
@@ -44815,7 +44815,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.whvcse.edu.cn/lyuapServer/login",
       "checkedAt": "2026-10-16",
@@ -45583,7 +45583,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "qz",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.whetc.com/lyuapServer/login?service=http://xxmh.whetc.com:8081/",
       "checkedAt": "2026-10-16",
@@ -46470,7 +46470,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "qz_with_node",
+    "mappedType": "qz",
     "probe": {
       "url": "https://i.jsnu.edu.cn/home",
       "checkedAt": "2026-10-27",
@@ -46723,7 +46723,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "zf_new",
+    "mappedType": "yl",
     "probe": {
       "url": "https://cas.jsut.edu.cn/lyuapServer/login?service=https%3A%2F%2Fportal.jsut.edu.cn%2Fc%2Fportal%2Flogin%3Fredirect%3D%252F%26p_l_id%3D70131",
       "checkedAt": "2026-10-16",
@@ -46812,7 +46812,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "sg_asset",
+    "mappedType": "wisedu",
     "probe": {
       "url": "https://authserver.jstc.edu.cn/authserver/login?service=https%3A%2F%2Fjwxt.jstc.edu.cn%2Fstudent%2Fsso%2Flogin",
       "checkedAt": "2026-10-27",
@@ -47346,7 +47346,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "qz",
+    "mappedType": "yl",
     "probe": {
       "url": "https://vpn.jsfpc.edu.cn/https/webvpn2604be0f1f74730d10aec1615e514e9d7d08be594bd2f10e73086b20e4bd842f/lyuapServer/login?service=https%3A%2F%2Fvpn.jsfpc.edu.cn%2Fenlink%2Fapi%2Fclient%2Fcallback%2Fcas",
       "checkedAt": "2026-10-16",
@@ -47467,7 +47467,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://www.jxue.guolianrobot.com/WEB/#/login?redirect=%2F",
       "checkedAt": "2026-10-16",
@@ -47741,7 +47741,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "sg_asset",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://jwc.jxnu.edu.cn/Portal/Index.aspx",
       "checkedAt": "2026-10-27",
@@ -48043,7 +48043,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "qz",
     "probe": {
       "url": "https://eapp2.juwp.edu.cn:9443/cas/login?service=http%3A%2F%2Fportal.juwp.edu.cn%2Fcas%2Flogin_portal",
       "checkedAt": "2026-10-16",
@@ -48653,7 +48653,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "sg_asset",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://jw.jhzyedu.cn/xtgl/login_slogin.html?ydType=0",
       "checkedAt": "2026-10-27",
@@ -48745,7 +48745,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://jwmis.jxqy.edu.cn:8443/admin/login",
       "checkedAt": "2026-10-16",
@@ -49181,7 +49181,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "zf_new",
+    "mappedType": "yl",
     "probe": {
       "url": "https://ivpn.jypc.edu.cn/https/webvpnb9d827a6a41954e4133d0718847709004672ce7d2dcd555a43da0f4b8eb49f26/lyuapServer/login?service=https%3A%2F%2Fivpn.jypc.edu.cn%2Fenlink%2Fapi%2Fclient%2Fcallback%2Fcas",
       "checkedAt": "2026-10-16",
@@ -50217,7 +50217,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "http://111.11.83.182:8090/login",
       "checkedAt": "2026-10-16",
@@ -50308,7 +50308,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://vpn.hebpu.edu.cn/authn/base/96c1a0d3-acda-4f7f-816e-833e51943d74",
       "checkedAt": "2026-10-16",
@@ -50339,7 +50339,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://vpn.hebpu.edu.cn/authn/base/96c1a0d3-acda-4f7f-816e-833e51943d74",
       "checkedAt": "2026-10-16",
@@ -50894,7 +50894,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "kingo_new",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://qgjw.xxmu.edu.cn/rump_frontend/access_forbidden/",
       "checkedAt": "2026-10-16",
@@ -51286,7 +51286,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://sso.hnjs.edu.cn/cas/login?service=https%3A%2F%2Fe.hnjs.edu.cn%2Fpc%2Flogin",
       "checkedAt": "2026-10-16",
@@ -51386,7 +51386,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "qz_crazy",
+    "mappedType": "hniu",
     "probe": {
       "url": "https://v2.hbfu.edu.cn/webvpn/LjE1My4yMTguMjEzLjIxMy4xNzI=/LjE2MC4xOTkuMTQzLjIwNS4xNTUuMTU5LjE2OC4xNDQuMjAzLjE1MC4yMTYuOTguMTQ4LjE2MA==/backstage/cas/login?service=https%3A%2F%2Fv2.hbfu.edu.cn%2Frump_frontend%2FloginFromCas%2F",
       "checkedAt": "2026-10-16",
@@ -51799,7 +51799,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "xatu_shuwei",
+    "mappedType": "classic_eams",
     "probe": {
       "url": "https://uia.hpu.edu.cn/cas/login?service=https%3A%2F%2Fwebvpn.hpu.edu.cn%2Fhuauauth%2Fcaslogin",
       "checkedAt": "2026-10-27",
@@ -52163,7 +52163,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "qz",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://jwgl.qzuie.edu.cn/Logon.do?method=logon&issso=1",
       "checkedAt": "2026-10-16",
@@ -52223,7 +52223,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "kingo_new",
     "probe": {
       "url": "https://jwgl.hgu.cn/qzhgjw/cas/login.action",
       "checkedAt": "2026-10-16",
@@ -52980,7 +52980,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://stu.jxjypt.cn/#/login?id=518",
       "checkedAt": "2026-10-16",
@@ -53191,7 +53191,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "zf_new",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "http://10.1.9.216/jwglxt/xtgl/login_slogin.html",
       "checkedAt": "2026-10-16",
@@ -54636,7 +54636,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "kingo_new",
     "probe": {
       "url": "http://es.zjczxy.cn/",
       "checkedAt": "2026-10-16",
@@ -54874,7 +54874,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "http://jwgl.hnkd.hainbz.cn/user/login?redirect=%2F",
       "checkedAt": "2026-10-16",
@@ -55087,7 +55087,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://lygt.web2.superchutou.com/#/login",
       "checkedAt": "2026-10-16",
@@ -55975,7 +55975,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "yl",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.hbzyy.net/data/share/dev04/ssl/assets/cab/gaikuang.docx:/usr/share/nginx/html/assets/cab/jiaowu.docx",
       "checkedAt": "2026-10-16",
@@ -56186,7 +56186,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "qz",
+    "mappedType": "yl",
     "probe": {
       "url": "https://sso.hubu.edu.cn/lyuapServer/login?service=https://one.hubu.edu.cn/shiro-cas",
       "checkedAt": "2026-10-16",
@@ -56321,7 +56321,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://authserver.hubstc.com.cn/authserver/login?service=https%3A%2F%2Fehall.hubstc.edu.cn%2Flogin",
       "checkedAt": "2026-10-16",
@@ -56386,7 +56386,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://authserver.hubstc.com.cn/authserver/login?service=https%3A%2F%2Fehall.hubstc.edu.cn%2Flogin",
       "checkedAt": "2026-10-16",
@@ -56537,7 +56537,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "sg_asset",
+    "mappedType": "wisedu",
     "probe": {
       "url": "https://cas.huat.edu.cn/authserver/login?service=http%3A%2F%2Fneweas.huat.edu.cn%2Flogin",
       "checkedAt": "2026-10-27",
@@ -56566,7 +56566,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "sg_asset",
+    "mappedType": "zf",
     "probe": {
       "url": "https://jwgl.hbmzu.edu.cn/edu/",
       "checkedAt": "2026-10-27",
@@ -56658,7 +56658,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "wisedu",
     "probe": {
       "url": "http://authserver.hb-green.com:8036/authserver/login?service=http%3A%2F%2Fjwxt.hb-green.com%3A8036%2Fjwapp%2Fsys%2Fhomeapp%2Findex.do",
       "checkedAt": "2026-10-16",
@@ -56723,7 +56723,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "qz",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://hbuas.jw.chaoxing.com/admin/login",
       "checkedAt": "2026-10-27",
@@ -57003,7 +57003,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "yl",
     "probe": {
       "url": "https://cas.hbcszyxy.edu.cn/lyuapServer/login",
       "checkedAt": "2026-10-16",
@@ -57373,7 +57373,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "zf_new",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://cas.hnhgzy.com/cas/login?service=https://wsbsdt.hnhgzy.com/login;jsessionid=REDACTED",
       "checkedAt": "2026-10-16",
@@ -58244,7 +58244,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "ziyan",
+    "mappedType": "eams5",
     "probe": {
       "url": "http://cas.hnqczy.com:8002/cas/login;jsessionid=REDACTED",
       "checkedAt": "2026-10-16",
@@ -58546,7 +58546,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://hnhkzy.web2.superchutou.com/#/login",
       "checkedAt": "2026-10-16",
@@ -58738,7 +58738,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "kingo_new",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://cas.hnrpc.com/cas/login?service=https://xgxt.hnrpc.com/zftal-xgxt-web/teacher/xtgl/index/check.zf",
       "checkedAt": "2026-10-16",
@@ -58923,7 +58923,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "qz",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.xzyesf.cn/lyuapServer/login?service=https://portal.xzyesf.cn:4106/shiro-cas",
       "checkedAt": "2026-10-16",
@@ -59424,7 +59424,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "qz",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "http://authserver.lhmc.edu.cn/authserver/login?service=http%3A%2F%2Fehall.lhmc.edu.cn%2Flogin%3Fservice%3Dhttp%3A%2F%2Fehall.lhmc.edu.cn%2Fnew%2Findex.html",
       "checkedAt": "2026-10-16",
@@ -59641,7 +59641,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "qz",
+    "mappedType": "wisedu",
     "probe": {
       "url": "https://ciap.wynu.edu.cn/authserver/login?service=https%3A%2F%2Fehall.wynu.edu.cn%2Flogin%3Fservice%3Dhttps%3A%2F%2Fehall.wynu.edu.cn%2Fnew%2Findex.html",
       "checkedAt": "2026-10-16",
@@ -60186,7 +60186,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.ytu.edu.cn/lyuapServer/login",
       "checkedAt": "2026-10-16",
@@ -60217,7 +60217,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "urp_new",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.ytu.edu.cn/lyuapServer/login",
       "checkedAt": "2026-10-28",
@@ -61224,7 +61224,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://cas.gsou.edu.cn/cas/login?service=https%3A%2F%2Fone.gsou.edu.cn%2FcasLogin",
       "checkedAt": "2026-10-16",
@@ -61500,7 +61500,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "sg_asset",
+    "mappedType": "wisedu",
     "probe": {
       "url": "https://authserver.gscmxy.edu.cn/authserver/login?service=https%3A%2F%2Fjwxt.gscmxy.edu.cn%2Fjwapp%2Fsys%2Femaphome%2Fportal%2Findex.do",
       "checkedAt": "2026-10-27",
@@ -61891,7 +61891,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.hnyyyz.com/lyuapServer/login",
       "checkedAt": "2026-10-16",
@@ -62077,7 +62077,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "qz",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://xfnhm.v.chaoxing.com/backSchool/toLogin?refer=%2Fmanage",
       "checkedAt": "2026-10-16",
@@ -62413,7 +62413,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://sjzevc.jxjy.chaoxing.com/login",
       "checkedAt": "2026-10-16",
@@ -62842,7 +62842,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.smzy.edu.cn/lyuapServer/login?service=http%3A%2F%2Fjwxt.smzy.edu.cn%2Fcaslogin",
       "checkedAt": "2026-10-16",
@@ -62904,7 +62904,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://jwcjwxt2.fzu.edu.cn:82/login.htm",
       "checkedAt": "2026-10-16",
@@ -62935,7 +62935,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://jwc.fdzcxy.edu.cn/",
       "checkedAt": "2026-10-16",
@@ -64184,7 +64184,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "scau",
+    "mappedType": "yl",
     "probe": {
       "url": "https://sso.mypt.edu.cn/lyuapServer/login?service=http%3A%2F%2Fportal.mypt.edu.cn%2Frump_frontend%2FloginFromCas%2F",
       "checkedAt": "2026-10-16",
@@ -65514,7 +65514,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "qz",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.pxc.jx.cn/lyuapServer/login?service=https://mh.pxc.jx.cn:9667/shiro-cas",
       "checkedAt": "2026-10-16",
@@ -67132,7 +67132,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "wisedu",
     "probe": {
       "url": "https://authserver.xvua.edu.cn:9804/authserver/login?service=https%3A%2F%2Fehall.xvua.edu.cn%3A9800%2Fywtb-portal%2Fstandard%2Findex.html%3Fbrowser%3Dno%23%2Fhome%2Fhome",
       "checkedAt": "2026-10-16",
@@ -67287,7 +67287,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "sg_asset",
+    "mappedType": "wisedu",
     "probe": {
       "url": "https://jiaowu.xsyu.edu.cn/admin/login",
       "checkedAt": "2026-10-27",
@@ -67376,7 +67376,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "zf_new",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://xzyedu.mh.chaoxing.com/page/665350/show",
       "checkedAt": "2026-10-16",
@@ -67716,7 +67716,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://oa.xcmc.edu.cn/xcoffice/login",
       "checkedAt": "2026-10-16",
@@ -67930,7 +67930,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://aic.xzgzy.org.cn/xsgl/xs/login/login.aspx",
       "checkedAt": "2026-10-16",
@@ -67961,7 +67961,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "zf_new",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://xhtu.com.cn/index.php?s=/Index/view/s/1/c/10/id/4209.html",
       "checkedAt": "2026-10-16",
@@ -68206,7 +68206,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://jyzd.xzeduc.cn/user/student",
       "checkedAt": "2026-10-16",
@@ -68270,7 +68270,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "classic_eams",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "http://ehall.gmc.edu.cn/new/index.html",
       "checkedAt": "2026-10-16",
@@ -68455,7 +68455,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://gzsqxy.bysjy.com.cn/login",
       "checkedAt": "2026-10-16",
@@ -69164,7 +69164,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "yl",
     "probe": {
       "url": "https://cas.gfcedu.com:8082/lyuapServer/login",
       "checkedAt": "2026-10-16",
@@ -69293,7 +69293,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://jwxt.gzzbzy.cn/admin/login",
       "checkedAt": "2026-10-16",
@@ -69384,7 +69384,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "wisedu",
     "probe": {
       "url": "http://authserver.gzcfe.edu.cn/authserver/login?service=http%3A%2F%2Fyypt.gzcfe.edu.cn%2Flogin%3Fservice%3Dhttp%3A%2F%2Fyypt.gzcfe.edu.cn%2Fywtb-portal%2Fofficial%2Findex.html",
       "checkedAt": "2026-10-16",
@@ -69567,7 +69567,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://jw.zykqxy.com/admin/login/login",
       "checkedAt": "2026-10-16",
@@ -69839,7 +69839,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "kingo_new",
     "probe": {
       "url": "http://218.64.115.158:8888/",
       "checkedAt": "2026-10-16",
@@ -70939,7 +70939,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "lngd",
+    "mappedType": "wisedu",
     "probe": {
       "url": "https://vpn.lngpi.edu.cn",
       "checkedAt": "2026-10-16",
@@ -72658,7 +72658,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "xatu_shuwei",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.s.zzu.edu.cn/cas/a/login?service=https%3A%2F%2Fjwxt.zzu.edu.cn%2Fstudent%2Fsso%2Flogin",
       "checkedAt": "2026-10-27",
@@ -72789,7 +72789,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "sg_asset",
+    "mappedType": "classic_eams",
     "probe": {
       "url": "https://cas.zzvcae.edu.cn/cas/login",
       "checkedAt": "2026-10-27",
@@ -72818,7 +72818,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "http://jw.zzcit.edu.cn:8999/",
       "checkedAt": "2026-10-16",
@@ -73096,7 +73096,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://jw.zzafa.edu.cn/admin/login",
       "checkedAt": "2026-10-16",
@@ -73470,7 +73470,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://jwc.czzy-edu.com/admin/login",
       "checkedAt": "2026-10-16",
@@ -73501,7 +73501,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "zf_new",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://passport2.chaoxing.com/login?fid=&newversion=true&refer=http%3A%2F%2Fi.chaoxing.com",
       "checkedAt": "2026-10-16",
@@ -74142,7 +74142,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "qz",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://cas.cqcvc.edu.cn/cas/WEB/index.html?service=https%3A%2F%2Fjw.cqcvc.edu.cn%2Fadmin%2Fcaslogin#/index",
       "checkedAt": "2026-10-16",
@@ -75006,7 +75006,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://jwxt.cqca.edu.cn/",
       "checkedAt": "2026-10-16",
@@ -75154,7 +75154,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "sg_asset",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://cquet.edu.cn/",
       "checkedAt": "2026-10-27",
@@ -75416,7 +75416,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.cqny.edu.cn/lyuapServer/login?service=https%3A%2F%2Fjwxt.cqny.edu.cn%2Fadmin%2Fcaslogin",
       "checkedAt": "2026-10-16",
@@ -75447,7 +75447,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://cxjw.cqkjzyxy.com/admin/login",
       "checkedAt": "2026-10-16",
@@ -75570,7 +75570,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://ywtb.cqivc.com/#/login",
       "checkedAt": "2026-10-16",
@@ -75601,7 +75601,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://jwxt.cqzhxy.cn:8003/admin/login",
       "checkedAt": "2026-10-16",
@@ -75794,7 +75794,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://rz.jhc.cn/zfca/login",
       "checkedAt": "2026-10-16",
@@ -76987,7 +76987,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "wisedu",
     "probe": {
       "url": "https://authservernew.caii.edu.cn/authserver/login?service=https%3A%2F%2Fportal.caii.edu.cn%2Fywtb-portal%2Fstandard%2Findex.html%3Fbrowser%3Dno%23%2Fhome%2Fhome",
       "checkedAt": "2026-10-16",
@@ -77932,7 +77932,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "qz",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://cas.cavtc.cn/lyuapServer/login",
       "checkedAt": "2026-10-16",
@@ -79066,7 +79066,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "http://61.185.210.173/",
       "checkedAt": "2026-10-16",
@@ -79284,7 +79284,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://authserver.snouedu.cn/authserver/login?service=http%3A%2F%2Fjwgl.snouedu.cn%2Fsso.jsp",
       "checkedAt": "2026-10-16",
@@ -79791,7 +79791,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "zf_new",
+    "mappedType": "kingo_new",
     "probe": {
       "url": "http://lnszjw.lntc.edu.cn/lnszjw/cas/login.action",
       "checkedAt": "2026-10-16",
@@ -79978,7 +79978,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://v204881.kaoshi.chaoxing.com/login",
       "checkedAt": "2026-10-16",
@@ -80167,7 +80167,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://webgate.qtc.edu.cn/login/login?externalIds=Jukfo7yN&custom=7&returnUrl=https%3A%2F%2Faic.qtc.edu.cn%2F",
       "checkedAt": "2026-10-16",
@@ -80409,14 +80409,14 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "ziyan",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "http://192.168.10.70:8877/unified_portal/index.html#/login",
       "checkedAt": "2026-10-16",
       "status": "pending",
       "fingerprints": [],
       "http": 0,
-      "finalUrl": "http://192.168.10.70:8877/unified_portal/index.html#/login",
+      "finalUrl": "",
       "bytes": 0,
       "title": "",
       "urlHints": [],
@@ -80540,7 +80540,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://my.qhvtc.edu.cn/_web/customized/innerLogin.jsp?service=http%3A%2F%2Fmy.qhvtc.edu.cn%2F",
       "checkedAt": "2026-10-16",
@@ -80920,7 +80920,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://sggxy.jxjy.chaoxing.com/login",
       "checkedAt": "2026-10-16",
@@ -81254,7 +81254,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://www.zyz.edu.cn/jwc/",
       "checkedAt": "2026-10-16",
@@ -81438,7 +81438,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "shuwei_m",
+    "mappedType": "classic_eams",
     "probe": {
       "url": "https://jwxt.masu.edu.cn/",
       "checkedAt": "2026-10-27",
@@ -82196,7 +82196,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "sg_asset",
+    "mappedType": "kingo_new",
     "probe": {
       "url": "https://yjsglxt.hlju.edu.cn/",
       "checkedAt": "2026-10-27",
@@ -82408,7 +82408,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://rz-443.webvpn.hljlzy.com/cas/login?service=https%3A%2F%2Fwebvpn.hljlzy.com%2Fusers%2Fauth%2Fcas%2Fcallback%3Furl",
       "checkedAt": "2026-10-16",
@@ -82502,7 +82502,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "zf_new",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://hljstgc.jw.chaoxing.com/admin/login",
       "checkedAt": "2026-10-16",
@@ -83065,7 +83065,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "zf_new",
+    "mappedType": "hniu",
     "probe": {
       "url": "https://app.lyun.edu.cn/lyxy/ly-app/m/index.html#/login?authorizeUrl=https://app.lyun.edu.cn/lyxy/auth/oauth/v1/authorize?clientId=44336230245131&redirectUrl=https%3A%2F%2Fapp.lyun.edu.cn%2FadminService%2FserviceHallIndex%2Fadmin%2Findex&responseType=code&scope=userInfo&state=REDACTED&sign=REDACTED",
       "checkedAt": "2026-10-16",
@@ -83171,7 +83171,7 @@
       "title": "统一身份认证"
     },
     "status": "unverified",
-    "mappedType": "sg_asset",
+    "mappedType": "zf_new",
     "verification": "Third-party ShiGuang adapter declaration; entry page confirmed live with HTTP 200 on 2026-10-27; current evidence establishes entry and parser-family assignment only, no authenticated timetable import performed."
   },
   {
@@ -83203,7 +83203,7 @@
       "title": "教务系统"
     },
     "status": "unverified",
-    "mappedType": "sg_asset",
+    "mappedType": "chaoxing",
     "verification": "Third-party ShiGuang adapter declaration; entry page confirmed live with HTTP 200 on 2026-10-27; current evidence establishes entry and parser-family assignment only, no authenticated timetable import performed."
   },
   {
@@ -83471,7 +83471,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "suda_post",
+    "mappedType": "chaoxing",
     "probe": {
       "url": "https://gmis2.hutb.edu.cn/page/756770/show",
       "checkedAt": "2026-10-28",
@@ -83792,7 +83792,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "qz",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://ehall.nju.edu.cn/ywtb-portal/official/index.html",
       "checkedAt": "2026-10-28",
@@ -83822,7 +83822,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "suda_post",
+    "mappedType": "zf_new",
     "probe": {
       "url": "http://210.43.114.81:8099/home/stulogin",
       "checkedAt": "2026-10-28",
@@ -83999,7 +83999,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "south_soft",
+    "mappedType": "zf_new",
     "probe": {
       "url": "http://yjsgl.ctgu.edu.cn/gmis5/home/stulogin",
       "checkedAt": "2026-10-28",
@@ -84265,7 +84265,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "south_soft",
+    "mappedType": "wisedu",
     "probe": {
       "url": "https://authserver.ybu.edu.cn/authserver/login",
       "checkedAt": "2026-10-28",
@@ -85055,7 +85055,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://yjs.hncu.edu.cn:1008/login",
       "checkedAt": "2026-10-28",
@@ -85182,7 +85182,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "nau",
+    "mappedType": "zf",
     "probe": {
       "url": "http://222.193.112.78/jwc",
       "checkedAt": "2026-10-28",
@@ -85221,7 +85221,7 @@
     },
     "sourceMode": "",
     "sourceMinVersion": 0,
-    "mappedType": "jw_home",
+    "mappedType": "zf_new",
     "probe": {
       "url": "https://yjsxt.qdu.edu.cn/dashboard",
       "checkedAt": "2026-10-28",
