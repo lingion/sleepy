@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.captureToImage
@@ -166,6 +167,47 @@ class SettingsLayoutTest {
             compose.onNodeWithTag("blank-description").fetchSemanticsNode().boundsInRoot.height, 1f,
         )
         screenshot("aligned-rows-light")
+    }
+
+    @Test fun expanded_weekday_preferences_render_as_seven_inset_rows() {
+        val days = listOf("周一", "周二", "周三", "周四", "周五", "周六", "周日")
+        glassPage(width = 360) {
+            Column {
+                SettingsSectionTitle("课表")
+                SettingsCard("显示星期", expanded = true, onToggle = {}) {
+                    SettingsFooter("取消勾选的星期将在课表页和小组件中隐藏")
+                    days.forEachIndexed { index, day ->
+                        SettingToggleRow(day, checked = index < 5, onCheckedChange = {})
+                    }
+                }
+            }
+        }
+
+        screenshot("glass-expanded-weekdays")
+        val cardTitle = bounds("显示星期")
+        val dayBounds = days.map(::bounds)
+        assertTrue("星期项必须各占一行，不能叠在一起", dayBounds.zipWithNext().all { (top, bottom) ->
+            top.bottom <= bottom.top
+        })
+        assertTrue("星期行必须按周一到周日的顺序排列", dayBounds.zipWithNext().all { (top, bottom) ->
+            top.center.y < bottom.center.y
+        })
+        assertEquals("子项文字应与分组标题保持同一内容边线", cardTitle.left, dayBounds.first().left, 1f)
+        assertTrue("展开内容应有七行的实际高度", dayBounds.last().bottom - dayBounds.first().top >= with(compose.density) { 7 * 40.dp.toPx() })
+
+        val pixels = compose.onNodeWithTag("settings-sample").captureToImage().toPixelMap()
+        val inset = with(compose.density) { 16.dp.roundToPx() }
+        val separatorColor = Color(0xFFE6E6E6)
+        var separatorRuns = 0
+        var previousRowWasSeparator = false
+        for (y in 0 until pixels.height) {
+            val matchingPixels = (inset until pixels.width - inset)
+                .count { x -> pixels[x, y] == separatorColor }
+            val isSeparator = matchingPixels >= (pixels.width - 2 * inset) * 9 / 10
+            if (isSeparator && !previousRowWasSeparator) separatorRuns++
+            previousRowWasSeparator = isSeparator
+        }
+        assertTrue("七个星期行必须显示 Glasmio 的横向分隔线", separatorRuns >= 7)
     }
 
     @Test fun glass_settings_keep_sleepy_surface_hierarchy_and_wrap_long_labels() {

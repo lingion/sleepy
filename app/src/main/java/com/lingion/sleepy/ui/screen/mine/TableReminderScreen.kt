@@ -39,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -201,6 +202,8 @@ internal fun TableReminderContent(
                         },
                         enabled = enabled,
                         showDisclosure = false,
+                        onClickRole = Role.Switch,
+                        toggleableState = if (table.reminderEnabled) ToggleableState.On else ToggleableState.Off,
                     )
                 } else Row(
                     modifier = Modifier.fillMaxWidth()

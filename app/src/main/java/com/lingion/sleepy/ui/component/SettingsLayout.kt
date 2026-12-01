@@ -27,6 +27,9 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
@@ -52,7 +55,6 @@ object SettingsLayout {
     val minRowHeight = 52.dp
     val groupRadius = 26.dp
     val dividerInset = 16.dp
-    val dividerAlpha = .58f
 
     val isGlasmioSettings @Composable get() =
         LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
@@ -93,7 +95,7 @@ object SettingsLayout {
 
     @Composable
     fun separatorColor(): Color = if (isGlasmioSettings) {
-        MaterialTheme.colorScheme.outlineVariant.copy(alpha = dividerAlpha)
+        LocalGlassColors.current.separator
     } else {
         MaterialTheme.colorScheme.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline)
     }
@@ -117,7 +119,9 @@ private fun SettingsGlassColors() = LocalGlassColors.current.copy(
     subtleStroke = MaterialTheme.colorScheme.outlineVariant,
     groupedBackground = MaterialTheme.colorScheme.background,
     elevatedBackground = MaterialTheme.colorScheme.surfaceContainer,
-    separator = MaterialTheme.colorScheme.outlineVariant,
+    // Grouped settings retain Glasmio's own hairline color, while their surfaces
+    // continue to use Sleepy's theme hierarchy below.
+    separator = LocalGlassColors.current.separator,
     tertiaryContent = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .72f),
     destructive = MaterialTheme.colorScheme.error,
 )
@@ -201,6 +205,8 @@ fun SettingsListRow(
     showTopSeparator: Boolean = true,
     showDisclosure: Boolean = onClick != null && trailing == null,
     titleColor: Color = Color.Unspecified,
+    onClickRole: Role = Role.Button,
+    toggleableState: ToggleableState? = null,
     modifier: Modifier = Modifier,
 ) {
     if (SettingsLayout.isGlasmioSettings) {
@@ -234,6 +240,8 @@ fun SettingsListRow(
                 }
             } else null,
             titleColor = titleColor,
+            onClickRole = onClickRole,
+            toggleableState = toggleableState,
         )
     } else {
         androidx.compose.foundation.layout.Row(
@@ -266,6 +274,8 @@ fun SettingsPreferenceEntry(
     enabled: Boolean = true,
     showTopSeparator: Boolean = true,
     titleColor: Color = Color.Unspecified,
+    onClickRole: Role = Role.Button,
+    toggleableState: ToggleableState? = null,
     modifier: Modifier = Modifier,
 ) {
     if (SettingsLayout.isGlasmioSettings) {
@@ -275,9 +285,12 @@ fun SettingsPreferenceEntry(
             verticalAlignment = Alignment.CenterVertically,
             modifier = modifier
                 .fillMaxWidth()
+                .then(if (toggleableState != null) Modifier.semantics {
+                    this.toggleableState = toggleableState
+                } else Modifier)
                 .clickable(
                     enabled = enabled && onClick != null,
-                    role = Role.Button,
+                    role = onClickRole,
                     onClick = onClick ?: {},
                 )
                 .padding(horizontal = 16.dp),

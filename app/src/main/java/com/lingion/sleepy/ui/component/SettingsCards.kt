@@ -28,11 +28,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.console.ui.dbgTag
+import com.lingion.sleepy.R
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
@@ -82,10 +87,14 @@ fun SettingsCard(
     content: @Composable () -> Unit,
 ) {
     if (SettingsLayout.isGlasmioSettings) {
+        val stateDescription = androidx.compose.ui.res.stringResource(
+            if (expanded) R.string.accordion_expanded else R.string.accordion_collapsed,
+        )
         SettingsGroupedList {
             SettingsPreferenceEntry(
                 title = title,
-                modifier = dbg?.let { Modifier.dbgTag(it, text = title, role = "button") } ?: Modifier,
+                modifier = (dbg?.let { Modifier.dbgTag(it, text = title, role = "button") } ?: Modifier)
+                    .semantics { this.stateDescription = stateDescription },
                 onClick = onToggle,
                 trailing = {
                     SfIcon(
@@ -98,7 +107,12 @@ fun SettingsCard(
                 },
                 showTopSeparator = false,
             )
-            AccordionContent(expanded = expanded) { content() }
+            // AnimatedVisibility's content is measured as a single Layout; multiple
+            // emitted settings rows otherwise overlap at the same origin. Give its
+            // children the vertical list parent they need, matching the non-Glasmio path.
+            AccordionContent(expanded = expanded) {
+                Column(Modifier.fillMaxWidth()) { content() }
+            }
         }
         return
     }
@@ -322,6 +336,8 @@ fun SettingToggleRow(
             trailing = { Switch(checked = checked, onCheckedChange = onCheckedChange) },
             onClick = { onCheckedChange(!checked) },
             titleColor = colors.content,
+            onClickRole = Role.Switch,
+            toggleableState = if (checked) ToggleableState.On else ToggleableState.Off,
         )
         return
     }
