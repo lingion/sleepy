@@ -139,7 +139,7 @@ fun PeriodTablesScreen(
                                 subtitle = stringResource(R.string.period_table_bound_count, pt.boundCount(tables.tables)),
                                 onClick = openEdit,
                                 trailing = {
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                                         GlasmioIsolatedIconButton(
                                             icon = Icons.Rounded.Edit,
                                             contentDescription = stringResource(R.string.edit_table_title),

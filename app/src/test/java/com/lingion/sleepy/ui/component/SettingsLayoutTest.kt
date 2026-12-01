@@ -3,24 +3,39 @@ package com.lingion.sleepy.ui.component
 import com.lingion.sleepy.ui.component.liquidglass.LocalDockInputTimeNanos
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Surface
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.SemanticsProperties
 import com.lingion.sleepy.ui.theme.SleepyThemeProvider
+import com.lingion.sleepy.ui.component.liquidglass.GlassHost
+import com.lingion.sleepy.ui.component.liquidglass.ProvideSleepyGlasmioTheme
+import com.lingion.sleepy.ui.theme.LocalUiStyle
+import com.lingion.sleepy.ui.theme.SleepyTypography
+import com.lingion.sleepy.ui.theme.UiStyle
+import io.github.neoruaa.glasmio.core.LocalGlassColors
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -50,6 +65,34 @@ class SettingsLayoutTest {
 
     private fun bounds(text: String) = compose.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
 
+    private fun glassPage(width: Int = 320, scale: Float = 1f, content: @Composable () -> Unit) {
+        compose.setContent {
+            CompositionLocalProvider(LocalDockInputTimeNanos provides { compose.mainClock.currentTime * 1_000_000L }) {
+                MaterialTheme(
+                    colorScheme = lightColorScheme(
+                        primary = Color(0xFF6750A4),
+                        background = Color(0xFFFFFBFF),
+                        surfaceContainer = Color(0xFFF0ECF6),
+                        surfaceContainerHighest = Color(0xFFE3DDEB),
+                        onSurface = Color(0xFF1D1B20),
+                        onSurfaceVariant = Color(0xFF49454F),
+                    ),
+                    typography = SleepyTypography,
+                ) {
+                    CompositionLocalProvider(
+                        LocalUiStyle provides UiStyle.LiquidGlass,
+                        LocalDensity provides Density(LocalDensity.current.density, scale),
+                    ) {
+                        GlassHost(Modifier.width(width.dp).testTag("settings-sample")) {
+                            ProvideSleepyGlasmioTheme { content() }
+                        }
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+    }
+
     private fun screenshot(name: String) {
         // Opt in with -PsettingsScreenshots=true; normal test runs only check layout and interaction.
         if (!System.getProperty("sleepy.test.settingsScreenshots", "false").toBoolean()) return
@@ -73,7 +116,7 @@ class SettingsLayoutTest {
     }
 
     @Test fun long_title_moves_choices_below_without_compressing_title() {
-        val title = "默认打开的课表显示方式"
+        val title = "默认打开时优先显示的课表以及页面布局方式"
         val description = "选择启动时默认展示的课表视图"
         page(width = 320) {
             SettingsFlatCard(title, subtitle = description, options = listOf("周视图", "网格"))
@@ -123,5 +166,79 @@ class SettingsLayoutTest {
             compose.onNodeWithTag("blank-description").fetchSemanticsNode().boundsInRoot.height, 1f,
         )
         screenshot("aligned-rows-light")
+    }
+
+    @Test fun glass_settings_keep_sleepy_surface_hierarchy_and_wrap_long_labels() {
+        val title = "默认打开的课表显示方式"
+        val description = "选择启动时默认展示的课表视图"
+        var selected = -1
+        var groupFill = Color.Unspecified
+        var dockFill = Color.Unspecified
+        glassPage(width = 288) {
+            dockFill = LocalGlassColors.current.container
+            Column {
+                SettingsSectionTitle("显示设置")
+                Box(Modifier.testTag("settings-group")) {
+                    SettingsFlatCard(
+                        title = title,
+                        subtitle = description,
+                        options = listOf("周视图", "网格"),
+                        selectedKey = selected.coerceAtLeast(0),
+                        onSelect = { selected = it },
+                    )
+                }
+                SettingsGroupedList {
+                    groupFill = MaterialTheme.colorScheme.surfaceContainer
+                    SettingToggleRow("底部设置项", checked = false, onCheckedChange = {})
+                }
+            }
+        }
+        assertEquals(Color(0xFFF0ECF6), groupFill)
+        assertTrue("设置组应保留 Sleepy 色阶，与底部玻璃色块区分", groupFill != dockFill)
+        assertTrue("长标题应自然换行", bounds(title).height > with(compose.density) { 20.dp.toPx() })
+        assertTrue("说明应排在标题下方", bounds(title).bottom <= bounds(description).top)
+        assertTrue(
+            "选项控件应与说明留出呼吸间距",
+            bounds("周视图").top - bounds(description).bottom >= with(compose.density) { 8.dp.toPx() },
+        )
+        val groupBounds = compose.onNodeWithTag("settings-group").fetchSemanticsNode().boundsInRoot
+        val titleBounds = compose.onNodeWithText(title, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        with(compose.density) {
+            assertTrue(
+                "标题不得被分组圆角裁切",
+                titleBounds.left >= groupBounds.left.toDp() && titleBounds.right <= groupBounds.right.toDp(),
+            )
+        }
+        compose.onNode(SemanticsMatcher("segmented control") {
+            it.config.contains(SemanticsProperties.SelectableGroup)
+        }, useUnmergedTree = true).performTouchInput {
+            val target = Offset(width * .75f, centerY)
+            down(target)
+            up()
+        }
+        assertEquals(1, selected)
+        screenshot("glass-settings-themed-long-label")
+    }
+
+    @Test fun glass_settings_large_text_grows_rows_without_clipping() {
+        val title = "选择默认课表的显示方式"
+        val subtitle = "此说明需要完整显示，并保持与选项之间的间距"
+        glassPage(width = 280, scale = 1.8f) {
+            SettingsGroupedList {
+                SettingsFlatCard(
+                    title = title,
+                    subtitle = subtitle,
+                    options = listOf("按课程数量自动平衡", "按每一天分别显示"),
+                )
+            }
+        }
+        val groupBounds = compose.onNodeWithTag("settings-sample").fetchSemanticsNode().boundsInRoot
+        val titleVisible = bounds(title)
+        val titleFull = compose.onNodeWithText(title, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val visibleTitleHeight = with(compose.density) { titleVisible.height.toDp() }
+        assertEquals("标题完整可见，不被圆角或固定行高裁切", titleFull.bottom.value - titleFull.top.value, visibleTitleHeight.value, 1.dp.value)
+        assertTrue("说明不得与标题重叠", titleVisible.bottom <= bounds(subtitle).top)
+        assertTrue("设置文案保持在屏幕内容范围内", titleVisible.right <= groupBounds.right)
+        screenshot("glass-settings-large-text")
     }
 }

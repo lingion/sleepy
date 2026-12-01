@@ -69,6 +69,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lingion.sleepy.ui.component.settingsSection
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SettingsGroupedList
+import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.R
 import com.lingion.sleepy.data.parser.ScheduleExporter
 import com.lingion.sleepy.data.parser.SleepyNativeExporter
@@ -88,8 +89,6 @@ import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
-import io.github.neoruaa.glasmio.ui.GlasmioGroupedList
-import io.github.neoruaa.glasmio.ui.GlasmioListRow
 
 /**
  * 导出页 — 2026-09-16 用户重构:
@@ -217,7 +216,7 @@ fun ExportScreen(
             item {
                 if (SettingsLayout.isGlasmioSettings) {
                     SettingsGroupedList {
-                        GlasmioListRow(
+                        SettingsListRow(
                             title = selectedPeriodTable?.name ?: table?.name ?: "",
                             subtitle = if (selectedPeriodTable != null) {
                                 periodTablesTitle + " · " +
@@ -579,9 +578,9 @@ internal fun ExportItem(
     onClick: () -> Unit,
 ) {
     if (SettingsLayout.isGlasmioSettings) {
-        GlasmioListRow(
+        com.lingion.sleepy.ui.component.SettingsPreferenceEntry(
             title = title,
-            subtitle = subtitle,
+            description = subtitle,
             leading = {
                 Icon(icon, contentDescription = null, tint = io.github.neoruaa.glasmio.core.LocalGlassColors.current.accent, modifier = Modifier.size(23.dp))
             },

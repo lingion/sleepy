@@ -228,11 +228,11 @@ private fun SettingsItem(
     highlighted: Boolean = false
 ) {
     if (SettingsLayout.isGlasmioSettings) {
-        io.github.neoruaa.glasmio.ui.GlasmioListRow(
+        com.lingion.sleepy.ui.component.SettingsPreferenceEntry(
             title = label,
             leading = { Icon(icon, contentDescription = null, tint = io.github.neoruaa.glasmio.core.LocalGlassColors.current.accent, modifier = Modifier.size(23.dp)) },
             onClick = onClick,
-            subtitle = subtitle,
+            description = subtitle,
             showTopSeparator = false,
             titleColor = if (highlighted) io.github.neoruaa.glasmio.core.LocalGlassColors.current.accent else androidx.compose.ui.graphics.Color.Unspecified,
         )

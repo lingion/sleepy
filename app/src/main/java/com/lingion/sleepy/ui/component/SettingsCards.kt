@@ -41,9 +41,7 @@ import com.lingion.sleepy.ui.component.liquidglass.glassSurfaceBackground
 import com.lingion.sleepy.ui.component.liquidglass.GlassMaterialContent
 import com.lingion.sleepy.ui.component.liquidglass.rememberGlassMaterialScope
 import io.github.neoruaa.glasmio.core.LocalGlassColors
-import io.github.neoruaa.glasmio.core.segmentedControlBackground
 import io.github.neoruaa.glasmio.icons.SfIcon
-import io.github.neoruaa.glasmio.ui.GlasmioListRow
 
 /**
  * [intentional custom] 官方 M3 无「分组标题+折叠卡+单选行+开关行」组合件;
@@ -85,7 +83,7 @@ fun SettingsCard(
 ) {
     if (SettingsLayout.isGlasmioSettings) {
         SettingsGroupedList {
-            GlasmioListRow(
+            SettingsPreferenceEntry(
                 title = title,
                 modifier = dbg?.let { Modifier.dbgTag(it, text = title, role = "button") } ?: Modifier,
                 onClick = onToggle,
@@ -99,7 +97,6 @@ fun SettingsCard(
                     )
                 },
                 showTopSeparator = false,
-                showDisclosure = false,
             )
             AccordionContent(expanded = expanded) { content() }
         }
@@ -155,30 +152,32 @@ fun SettingsFlatCard(
     content: @Composable ColumnScope.() -> Unit = {}
 ) {
     if (SettingsLayout.isGlasmioSettings) {
-        SettingsGroupedList {
-            GlasmioListRow(
+        SettingsGroupedList(allowOverflow = options.isNotEmpty()) {
+            SettingsPreferenceEntry(
                 title = title,
-                subtitle = subtitle?.takeIf { it.isNotBlank() },
                 modifier = dbg?.let { Modifier.dbgTag(it, text = title, role = "button") } ?: Modifier,
-                trailing = if (options.isNotEmpty()) {
+                description = subtitle?.takeIf { it.isNotBlank() },
+                content = if (options.isNotEmpty()) {
                     {
-                        BoxWithConstraints {
-                            val optionPairs = options.mapIndexed { index, label -> index to label }
+                        Column(
+                            modifier = Modifier.padding(top = SettingsLayout.controlGap),
+                            verticalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap),
+                        ) {
                             SegmentedSwitcher(
-                                options = optionPairs,
+                                options = options.mapIndexed { index, label -> index to label },
                                 selected = selectedKey,
                                 onSelect = onSelect,
-                                modifier = Modifier.heightIn(min = 32.dp),
-                                containerColor = LocalGlassColors.current.segmentedControlBackground,
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                                 dbgTagPrefix = dbg,
                             )
+                            content()
                         }
                     }
                 } else null,
                 showTopSeparator = false,
-                showDisclosure = false,
             )
-            content()
+            if (options.isEmpty()) content()
         }
         return
     }
@@ -265,7 +264,7 @@ fun DisplayModeOption(
 ) {
     if (SettingsLayout.isGlasmioSettings) {
         val colors = LocalGlassColors.current
-        GlasmioListRow(
+        SettingsPreferenceEntry(
             title = label,
             modifier = dbg?.let { Modifier.dbgTag(it, text = label, role = "radio") } ?: Modifier,
             onClick = onClick,
@@ -273,7 +272,6 @@ fun DisplayModeOption(
             trailing = {
                 if (selected) SfIcon("checkmark", contentDescription = null, size = 17.dp, tint = colors.accent)
             },
-            showDisclosure = false,
         )
         return
     }
@@ -317,13 +315,12 @@ fun SettingToggleRow(
 ) {
     if (SettingsLayout.isGlasmioSettings) {
         val colors = LocalGlassColors.current
-        GlasmioListRow(
+        SettingsPreferenceEntry(
             title = label,
-            subtitle = subtitle?.takeIf { it.isNotBlank() },
+            description = subtitle?.takeIf { it.isNotBlank() },
             modifier = dbg?.let { Modifier.dbgTag(it, text = label, role = "switch") } ?: Modifier,
             trailing = { Switch(checked = checked, onCheckedChange = onCheckedChange) },
             onClick = { onCheckedChange(!checked) },
-            showDisclosure = false,
             titleColor = colors.content,
         )
         return

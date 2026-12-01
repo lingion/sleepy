@@ -1,14 +1,23 @@
 package com.lingion.sleepy.ui.component
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -17,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
@@ -27,8 +37,8 @@ import io.github.neoruaa.glasmio.core.LocalGlassColors
 import io.github.neoruaa.glasmio.core.LocalGlasmioTextStyles
 import io.github.neoruaa.glasmio.ui.GlasmioGroupedList
 import io.github.neoruaa.glasmio.ui.GlasmioGroupedTableFooter
-import io.github.neoruaa.glasmio.ui.GlasmioListRow
 import io.github.neoruaa.glasmio.ui.GlasmioSectionTitle
+import io.github.neoruaa.glasmio.ui.glasmioGroupedListSeparator
 
 /** Settings-only tokens; previews and the app's global typography keep their own styles. */
 object SettingsLayout {
@@ -79,26 +89,38 @@ object SettingsLayout {
     }
 
     @Composable
-    fun groupColor(): Color = if (isGlasmioSettings) {
-        LocalGlassColors.current.groupedBackground
-    } else {
-        MaterialTheme.colorScheme.surfaceContainer
-    }
+    fun groupColor(): Color = MaterialTheme.colorScheme.surfaceContainer
 
     @Composable
     fun separatorColor(): Color = if (isGlasmioSettings) {
-        LocalGlassColors.current.separator.copy(alpha = dividerAlpha)
+        MaterialTheme.colorScheme.outlineVariant.copy(alpha = dividerAlpha)
     } else {
         MaterialTheme.colorScheme.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline)
     }
 
     @Composable
-    fun secondaryContentColor(): Color = if (isGlasmioSettings) {
-        LocalGlassColors.current.secondaryContent
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
+    fun secondaryContentColor(): Color = MaterialTheme.colorScheme.onSurfaceVariant
 }
+
+/**
+ * Glasmio's chrome is shared by the dock and settings, but Sleepy keeps its own theme palette.
+ * Scope the mapping to settings groups so the grouped cells retain Sleepy's surface hierarchy
+ * while the dock and standalone glass controls keep their native Glasmio material colors.
+ */
+@Composable
+private fun SettingsGlassColors() = LocalGlassColors.current.copy(
+    accent = MaterialTheme.colorScheme.primary,
+    content = MaterialTheme.colorScheme.onSurface,
+    secondaryContent = MaterialTheme.colorScheme.onSurfaceVariant,
+    container = MaterialTheme.colorScheme.surfaceContainerHigh,
+    prominentContainer = MaterialTheme.colorScheme.primaryContainer,
+    subtleStroke = MaterialTheme.colorScheme.outlineVariant,
+    groupedBackground = MaterialTheme.colorScheme.background,
+    elevatedBackground = MaterialTheme.colorScheme.surfaceContainer,
+    separator = MaterialTheme.colorScheme.outlineVariant,
+    tertiaryContent = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .72f),
+    destructive = MaterialTheme.colorScheme.error,
+)
 
 /**
  * The one surface primitive used by every Liquid Glass settings group.
@@ -107,9 +129,26 @@ object SettingsLayout {
  * decision here prevents individual settings screens from drifting back to Material cards.
  */
 @Composable
-fun SettingsGroupedList(content: @Composable ColumnScope.() -> Unit) {
+fun SettingsGroupedList(content: @Composable ColumnScope.() -> Unit) =
+    SettingsGroupedList(allowOverflow = false, content = content)
+
+@Composable
+fun SettingsGroupedList(
+    allowOverflow: Boolean,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     if (SettingsLayout.isGlasmioSettings) {
-        GlasmioGroupedList { content() }
+        CompositionLocalProvider(LocalGlassColors provides SettingsGlassColors()) {
+            if (allowOverflow) {
+                Column(
+                    Modifier.fillMaxWidth().background(SettingsLayout.groupColor(), SettingsLayout.groupShape()),
+                ) {
+                    GlasmioGroupedList(framed = false) { content() }
+                }
+            } else {
+                GlasmioGroupedList { content() }
+            }
+        }
     } else {
         androidx.compose.foundation.layout.Column(
             modifier = Modifier
@@ -124,7 +163,9 @@ fun SettingsGroupedList(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 fun SettingsSectionTitle(title: String) {
     if (SettingsLayout.isGlasmioSettings) {
-        GlasmioSectionTitle(title)
+        CompositionLocalProvider(LocalGlassColors provides SettingsGlassColors()) {
+            GlasmioSectionTitle(title)
+        }
     } else {
         SectionHeader(title)
     }
@@ -134,7 +175,9 @@ fun SettingsSectionTitle(title: String) {
 @Composable
 fun SettingsFooter(text: String) {
     if (SettingsLayout.isGlasmioSettings) {
-        GlasmioGroupedTableFooter(text)
+        CompositionLocalProvider(LocalGlassColors provides SettingsGlassColors()) {
+            GlasmioGroupedTableFooter(text)
+        }
     } else {
         androidx.compose.material3.Text(
             text = text,
@@ -161,18 +204,36 @@ fun SettingsListRow(
     modifier: Modifier = Modifier,
 ) {
     if (SettingsLayout.isGlasmioSettings) {
-        GlasmioListRow(
+        SettingsPreferenceEntry(
             title = title,
-            subtitle = subtitle?.takeIf { it.isNotBlank() },
-            detail = detail,
+            description = subtitle?.takeIf { it.isNotBlank() },
             leading = leading,
-            trailing = trailing,
             onClick = onClick,
             enabled = enabled,
             showTopSeparator = showTopSeparator,
-            showDisclosure = showDisclosure,
-            titleColor = titleColor,
             modifier = modifier,
+            trailing = if (!detail.isNullOrBlank() || trailing != null || showDisclosure) {
+                {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    ) {
+                        if (!detail.isNullOrBlank()) {
+                            Text(detail, style = SettingsLayout.itemStyle, color = SettingsLayout.secondaryContentColor())
+                        }
+                        trailing?.invoke()
+                        if (showDisclosure) {
+                            io.github.neoruaa.glasmio.icons.SfIcon(
+                                "chevron.forward",
+                                contentDescription = null,
+                                size = 17.dp,
+                                tint = SettingsLayout.secondaryContentColor(),
+                            )
+                        }
+                    }
+                }
+            } else null,
+            titleColor = titleColor,
         )
     } else {
         androidx.compose.foundation.layout.Row(
@@ -190,6 +251,87 @@ fun SettingsListRow(
             if (!detail.isNullOrBlank()) androidx.compose.material3.Text(detail, style = SettingsLayout.itemStyle, color = SettingsLayout.secondaryContentColor())
             trailing?.invoke()
         }
+    }
+}
+
+/** A content-aware Glasmio preference row for settings with long copy or embedded controls. */
+@Composable
+fun SettingsPreferenceEntry(
+    title: String,
+    description: String? = null,
+    leading: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+    content: (@Composable () -> Unit)? = null,
+    onClick: (() -> Unit)? = null,
+    enabled: Boolean = true,
+    showTopSeparator: Boolean = true,
+    titleColor: Color = Color.Unspecified,
+    modifier: Modifier = Modifier,
+) {
+    if (SettingsLayout.isGlasmioSettings) {
+        val colors = LocalGlassColors.current
+        val hasDescription = !description.isNullOrBlank()
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = modifier
+                .fillMaxWidth()
+                .clickable(
+                    enabled = enabled && onClick != null,
+                    role = Role.Button,
+                    onClick = onClick ?: {},
+                )
+                .padding(horizontal = 16.dp),
+        ) {
+            if (leading != null) {
+                Box(Modifier.alpha(if (enabled) 1f else .5f).padding(horizontal = 4.dp)) { leading() }
+                Spacer(Modifier.width(12.dp))
+            }
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = if (hasDescription || content != null) 68.dp else 52.dp)
+                    .glasmioGroupedListSeparator(colors.separator, visible = showTopSeparator)
+                    .alpha(if (enabled) 1f else .5f)
+                    .padding(vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(
+                    verticalArrangement = Arrangement.Center,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(
+                        text = title,
+                        style = SettingsLayout.itemStyle,
+                        color = if (titleColor == Color.Unspecified) MaterialTheme.colorScheme.onSurface else titleColor,
+                    )
+                    if (hasDescription) {
+                        Text(
+                            text = description.orEmpty(),
+                            style = SettingsLayout.descriptionStyle,
+                            color = colors.secondaryContent,
+                        )
+                    }
+                    content?.invoke()
+                }
+                if (trailing != null) {
+                    Spacer(Modifier.width(12.dp))
+                    trailing()
+                }
+            }
+        }
+    } else {
+        SettingsListRow(
+            title = title,
+            subtitle = description,
+            leading = leading,
+            trailing = trailing,
+            onClick = onClick,
+            enabled = enabled,
+            showTopSeparator = showTopSeparator,
+            titleColor = titleColor,
+            modifier = modifier,
+        )
+        content?.invoke()
     }
 }
 
