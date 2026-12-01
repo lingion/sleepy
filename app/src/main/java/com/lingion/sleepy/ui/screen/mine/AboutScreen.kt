@@ -70,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.BuildConfig
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SettingsGroupedList
+import com.lingion.sleepy.ui.component.SettingsGroupedContent
 import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.ui.component.liquidglass.GlassMaterialContent
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
@@ -336,37 +337,6 @@ fun AboutScreen(
                 )
                 Spacer(modifier = Modifier.height(24.dp))
             }
-
-            // Version info card
-            InfoCard {
-                Row(
-                    modifier = Modifier.fillMaxWidth().noRippleClickable { tapVersion() }
-                        .dbgTag("about_version_card", role = "button"),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.NewReleases,
-                        contentDescription = null,
-                        tint = colors.primary,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            text = stringResource(R.string.about_version),
-                            style = SettingsLayout.headingStyle,
-                            color = colors.onSurface
-                        )
-                        Text(
-                            text = stringResource(R.string.about_version_detail, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
-                            style = SettingsLayout.descriptionStyle,
-                            color = colors.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
 
             if (debugStatus.active) {
                 Text(stringResource(R.string.debug_unlock_active))
@@ -636,8 +606,10 @@ fun AboutScreen(
 @Composable
 private fun InfoCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     if (SettingsLayout.isGlasmioSettings) {
-        SettingsGroupedList {
-            content()
+        Column(modifier.fillMaxWidth()) {
+            SettingsGroupedList {
+                SettingsGroupedContent(horizontalInset = 20.dp, verticalInset = 16.dp) { content() }
+            }
         }
         return
     }

@@ -221,7 +221,9 @@ fun ScheduleDisplayScreen(
             )
             SettingsSection(stringResource(R.string.settings_conflict_style)) {
                 DisplaySettingsGroup {
-                    ScheduleDisplayContent(section = DisplayStyleSection.CONFLICT)
+                    ScheduleDisplayContent(
+                        section = DisplayStyleSection.CONFLICT,
+                    )
                 }
             }
             SettingsSection(stringResource(R.string.settings_appearance_holidays)) {

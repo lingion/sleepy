@@ -131,7 +131,7 @@ fun MineScreen(
                     isLiquidGlass = isLiquidGlass,
                 ) {
                     SettingsGroup {
-                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.Edit else Icons.Outlined.Edit, label = stringResource(R.string.all_tables), onClick = onOpenAllTables)
+                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.Edit else Icons.Outlined.Edit, label = stringResource(R.string.all_tables), onClick = onOpenAllTables, showTopSeparator = false)
                         Divider()
                         SettingsItem(icon = if (isLiquidGlass) Icons.Filled.Schedule else Icons.Outlined.Schedule, label = stringResource(R.string.mine_period_tables), onClick = onOpenPeriodTables)
                         Divider()
@@ -145,7 +145,7 @@ fun MineScreen(
                     isLiquidGlass = isLiquidGlass,
                 ) {
                     SettingsGroup {
-                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.Notifications else Icons.Outlined.Notifications, label = stringResource(R.string.reminder_title), onClick = onOpenReminder)
+                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.Notifications else Icons.Outlined.Notifications, label = stringResource(R.string.reminder_title), onClick = onOpenReminder, showTopSeparator = false)
                         Divider()
                         SettingsItem(icon = if (isLiquidGlass) Icons.Filled.Palette else Icons.Outlined.Palette, label = stringResource(R.string.mine_appearance), onClick = onOpenAppearance)
                         Divider()
@@ -163,13 +163,13 @@ fun MineScreen(
                     isLiquidGlass = isLiquidGlass,
                 ) {
                     SettingsGroup {
-                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.SaveAlt else Icons.Outlined.SaveAlt, label = stringResource(R.string.settings_backup), onClick = onOpenBackup)
+                        SettingsItem(icon = if (isLiquidGlass) Icons.Filled.SaveAlt else Icons.Outlined.SaveAlt, label = stringResource(R.string.settings_backup), onClick = onOpenBackup, showTopSeparator = false)
                     }
                 }
             }
             item {
                 SettingsGroup {
-                    SettingsItem(icon = if (isLiquidGlass) Icons.Filled.Info else Icons.Outlined.Info, label = stringResource(R.string.about_title), onClick = onOpenAbout, highlighted = updateNoticeVisible)
+                    SettingsItem(icon = if (isLiquidGlass) Icons.Filled.Info else Icons.Outlined.Info, label = stringResource(R.string.about_title), onClick = onOpenAbout, highlighted = updateNoticeVisible, showTopSeparator = false)
                 }
             }
 
@@ -225,15 +225,26 @@ private fun SettingsItem(
     label: String,
     onClick: () -> Unit = {},
     subtitle: String? = null,
-    highlighted: Boolean = false
+    highlighted: Boolean = false,
+    showTopSeparator: Boolean = true,
 ) {
     if (SettingsLayout.isGlasmioSettings) {
-        com.lingion.sleepy.ui.component.SettingsPreferenceEntry(
+        // Every navigation entry keeps its original themed icon. Only the disclosure
+        // accessory is rendered by SettingsListRow; the icon itself has no background.
+        com.lingion.sleepy.ui.component.SettingsListRow(
             title = label,
-            leading = { Icon(icon, contentDescription = null, tint = io.github.neoruaa.glasmio.core.LocalGlassColors.current.accent, modifier = Modifier.size(23.dp)) },
+            leading = {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(23.dp),
+                )
+            },
             onClick = onClick,
-            description = subtitle,
-            showTopSeparator = false,
+            subtitle = subtitle,
+            showTopSeparator = showTopSeparator,
+            showDisclosure = true,
             titleColor = if (highlighted) io.github.neoruaa.glasmio.core.LocalGlassColors.current.accent else androidx.compose.ui.graphics.Color.Unspecified,
         )
         return

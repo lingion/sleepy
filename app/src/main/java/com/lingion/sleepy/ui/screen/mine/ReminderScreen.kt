@@ -77,6 +77,7 @@ import androidx.core.net.toUri
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SettingsGroupedList
+import com.lingion.sleepy.ui.component.SettingsGroupedContent
 import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.theme.LocalUiStyle
@@ -1480,7 +1481,9 @@ private fun fluidPrimaryLabel(context: android.content.Context, primary: String)
 @Composable
 private fun ReminderCard(content: @Composable () -> Unit) {
     if (SettingsLayout.isGlasmioSettings) {
-        SettingsGroupedList { content() }
+        SettingsGroupedList {
+            SettingsGroupedContent { content() }
+        }
         return
     }
     val colors = MaterialTheme.colorScheme

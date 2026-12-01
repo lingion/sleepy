@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.console.ui.dbgTag
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SettingsGroupedList
+import com.lingion.sleepy.ui.component.SettingsGroupedContent
 import com.lingion.sleepy.ui.component.SettingToggleRow
 import com.lingion.sleepy.R
 import com.lingion.sleepy.data.undo.UndoManager
@@ -205,7 +206,9 @@ fun GeneralSettingsScreen(onBack: () -> Unit) {
                         )
                     }
                 }
-                if (SettingsLayout.isGlasmioSettings) SettingsGroupedList(editorContent)
+                if (SettingsLayout.isGlasmioSettings) SettingsGroupedList {
+                    SettingsGroupedContent(horizontalInset = 20.dp, verticalInset = 16.dp, content = editorContent)
+                }
                 else Column(modifier = Modifier.fillMaxWidth().clip(SleepyTheme.shapes.large).background(colors.surfaceContainer).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = editorContent)
             }
         }

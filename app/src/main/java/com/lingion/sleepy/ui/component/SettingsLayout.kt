@@ -11,11 +11,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.background
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -31,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.theme.LocalUiStyle
@@ -42,6 +45,8 @@ import io.github.neoruaa.glasmio.ui.GlasmioGroupedList
 import io.github.neoruaa.glasmio.ui.GlasmioGroupedTableFooter
 import io.github.neoruaa.glasmio.ui.GlasmioSectionTitle
 import io.github.neoruaa.glasmio.ui.glasmioGroupedListSeparator
+
+private val LocalSettingsRowsAlreadyInset = compositionLocalOf { false }
 
 /** Settings-only tokens; previews and the app's global typography keep their own styles. */
 object SettingsLayout {
@@ -180,7 +185,16 @@ fun SettingsSectionTitle(title: String) {
 fun SettingsFooter(text: String) {
     if (SettingsLayout.isGlasmioSettings) {
         CompositionLocalProvider(LocalGlassColors provides SettingsGlassColors()) {
-            GlasmioGroupedTableFooter(text)
+            if (LocalSettingsRowsAlreadyInset.current) {
+                Text(
+                    text = text,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 6.dp),
+                    style = LocalGlasmioTextStyles.current.body.copy(fontSize = 13.sp, lineHeight = 18.sp),
+                    color = LocalGlassColors.current.secondaryContent,
+                )
+            } else {
+                GlasmioGroupedTableFooter(text)
+            }
         }
     } else {
         androidx.compose.material3.Text(
@@ -189,6 +203,20 @@ fun SettingsFooter(text: String) {
             style = SettingsLayout.descriptionStyle,
             color = SettingsLayout.secondaryContentColor(),
         )
+    }
+}
+
+/** Insets rich custom content so text and controls clear a grouped surface's rounded corners. */
+@Composable
+fun SettingsGroupedContent(
+    horizontalInset: androidx.compose.ui.unit.Dp = 16.dp,
+    verticalInset: androidx.compose.ui.unit.Dp = 12.dp,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = horizontalInset, vertical = verticalInset),
+    ) {
+        CompositionLocalProvider(LocalSettingsRowsAlreadyInset provides true) { content() }
     }
 }
 
@@ -229,12 +257,19 @@ fun SettingsListRow(
                         }
                         trailing?.invoke()
                         if (showDisclosure) {
-                            io.github.neoruaa.glasmio.icons.SfIcon(
-                                "chevron.forward",
-                                contentDescription = null,
-                                size = 17.dp,
-                                tint = SettingsLayout.secondaryContentColor(),
-                            )
+                            Box(Modifier.width(8.dp).heightIn(min = 22.dp), contentAlignment = Alignment.Center) {
+                                io.github.neoruaa.glasmio.icons.SfIcon(
+                                    "chevron.forward",
+                                    contentDescription = null,
+                                    modifier = Modifier.requiredSize(22.dp),
+                                    size = 22.dp,
+                                    fontSize = 17.sp,
+                                    weight = FontWeight(590),
+                                    tint = LocalGlassColors.current.tertiaryContent,
+                                    fontFeatureSettings = "'ss15' 1",
+                                    fitGlyphToBounds = false,
+                                )
+                            }
                         }
                     }
                 }
@@ -281,6 +316,7 @@ fun SettingsPreferenceEntry(
     if (SettingsLayout.isGlasmioSettings) {
         val colors = LocalGlassColors.current
         val hasDescription = !description.isNullOrBlank()
+        val minimumHeight = if (hasDescription || content != null) 68.dp else 52.dp
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = modifier
@@ -293,7 +329,7 @@ fun SettingsPreferenceEntry(
                     role = onClickRole,
                     onClick = onClick ?: {},
                 )
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = if (LocalSettingsRowsAlreadyInset.current) 0.dp else 16.dp),
         ) {
             if (leading != null) {
                 Box(Modifier.alpha(if (enabled) 1f else .5f).padding(horizontal = 4.dp)) { leading() }
@@ -302,10 +338,10 @@ fun SettingsPreferenceEntry(
             Row(
                 modifier = Modifier
                     .weight(1f)
-                    .heightIn(min = if (hasDescription || content != null) 68.dp else 52.dp)
+                    .heightIn(min = minimumHeight)
                     .glasmioGroupedListSeparator(colors.separator, visible = showTopSeparator)
                     .alpha(if (enabled) 1f else .5f)
-                    .padding(vertical = 12.dp),
+                    .padding(vertical = if (content != null) 12.dp else 0.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(

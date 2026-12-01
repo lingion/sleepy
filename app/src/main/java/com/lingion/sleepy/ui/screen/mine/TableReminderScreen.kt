@@ -48,6 +48,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SettingsCard
 import com.lingion.sleepy.ui.component.SettingsGroupedList
+import com.lingion.sleepy.ui.component.SettingsGroupedContent
 import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.R
@@ -173,14 +174,12 @@ internal fun TableReminderContent(
     val appContext = LocalContext.current.applicationContext
     val colors = MaterialTheme.colorScheme
 
-    val content: @Composable ColumnScope.() -> Unit = {
-        if (!SettingsLayout.isGlasmioSettings) {
-            Text(
-                stringResource(if (masterEnabled) R.string.table_reminder_subtitle else R.string.table_reminder_master_off),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.onSurfaceVariant,
-            )
-        }
+    val classicContent: @Composable ColumnScope.() -> Unit = {
+        Text(
+            stringResource(if (masterEnabled) R.string.table_reminder_subtitle else R.string.table_reminder_master_off),
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.onSurfaceVariant,
+        )
         if (tables?.isEmpty() == true) {
             Text(stringResource(R.string.table_reminder_empty), color = colors.onSurfaceVariant)
         }
@@ -188,24 +187,7 @@ internal fun TableReminderContent(
             key(table.id) {
                 val enabled = table.id !in pending
                 val interactions = remember { MutableInteractionSource() }
-                if (SettingsLayout.isGlasmioSettings) {
-                    SettingsListRow(
-                        title = table.name,
-                        trailing = {
-                            Switch(checked = table.reminderEnabled, onCheckedChange = null, enabled = enabled,
-                                interactionSource = if (LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null) interactions else null)
-                        },
-                        onClick = {
-                            vm.setEnabled(table.id, !table.reminderEnabled) {
-                                Toast.makeText(appContext, R.string.table_reminder_save_failed, Toast.LENGTH_SHORT).show()
-                            }
-                        },
-                        enabled = enabled,
-                        showDisclosure = false,
-                        onClickRole = Role.Switch,
-                        toggleableState = if (table.reminderEnabled) ToggleableState.On else ToggleableState.Off,
-                    )
-                } else Row(
+                Row(
                     modifier = Modifier.fillMaxWidth()
                         .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                         .background(colors.surfaceContainer)
@@ -229,9 +211,45 @@ internal fun TableReminderContent(
             }
         }
     }
-    if (SettingsLayout.isGlasmioSettings) SettingsGroupedList(content) else Column(
+    if (SettingsLayout.isGlasmioSettings) {
+        Column {
+            if (tables?.isEmpty() == true) {
+                SettingsGroupedList {
+                    SettingsGroupedContent(horizontalInset = 20.dp, verticalInset = 12.dp) {
+                        Text(stringResource(R.string.table_reminder_empty), color = colors.onSurfaceVariant)
+                    }
+                }
+            }
+            if (tables.orEmpty().isNotEmpty()) {
+                SettingsGroupedList {
+                    tables.orEmpty().forEach { table ->
+                        key(table.id) {
+                            val enabled = table.id !in pending
+                            val interactions = remember { MutableInteractionSource() }
+                            SettingsListRow(
+                                title = table.name,
+                                trailing = {
+                                    Switch(checked = table.reminderEnabled, onCheckedChange = null, enabled = enabled,
+                                        interactionSource = if (LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null) interactions else null)
+                                },
+                                onClick = {
+                                    vm.setEnabled(table.id, !table.reminderEnabled) {
+                                        Toast.makeText(appContext, R.string.table_reminder_save_failed, Toast.LENGTH_SHORT).show()
+                                    }
+                                },
+                                enabled = enabled,
+                                showDisclosure = false,
+                                onClickRole = Role.Switch,
+                                toggleableState = if (table.reminderEnabled) ToggleableState.On else ToggleableState.Off,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    } else Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap),
-        content = content,
+        content = classicContent,
     )
 }

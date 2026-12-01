@@ -9,6 +9,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DateRange
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material3.Icon
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -23,6 +29,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
@@ -282,5 +289,74 @@ class SettingsLayoutTest {
         assertTrue("说明不得与标题重叠", titleVisible.bottom <= bounds(subtitle).top)
         assertTrue("设置文案保持在屏幕内容范围内", titleVisible.right <= groupBounds.right)
         screenshot("glass-settings-large-text")
+    }
+
+    @Test fun glasmio_navigation_rows_keep_dividers_and_room_for_disclosure() {
+        glassPage(width = 360) {
+            Column {
+                SettingsSectionTitle("课表管理")
+                SettingsGroupedList {
+                    SettingsListRow(
+                        title = "所有课表",
+                        leading = { Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.testTag("navigation-icon")) },
+                        onClick = {},
+                        showTopSeparator = false,
+                        modifier = Modifier.testTag("navigation-row-first"),
+                    )
+                    SettingsListRow(
+                        title = "作息表管理",
+                        leading = { Icon(Icons.Outlined.Schedule, contentDescription = null, modifier = Modifier.testTag("navigation-icon")) },
+                        onClick = {},
+                        modifier = Modifier.testTag("navigation-row-second"),
+                    )
+                    SettingsListRow(
+                        title = "节假日与调休",
+                        leading = { Icon(Icons.Outlined.DateRange, contentDescription = null, modifier = Modifier.testTag("navigation-icon")) },
+                        onClick = {},
+                        modifier = Modifier.testTag("navigation-row-third"),
+                    )
+                }
+            }
+        }
+        val first = compose.onNodeWithTag("navigation-row-first").fetchSemanticsNode().boundsInRoot
+        val second = compose.onNodeWithTag("navigation-row-second").fetchSemanticsNode().boundsInRoot
+        val third = compose.onNodeWithTag("navigation-row-third").fetchSemanticsNode().boundsInRoot
+        assertTrue("iOS 单行设置行至少保持 52dp", first.height >= with(compose.density) { 52.dp.toPx() })
+        assertTrue("每个导航项应独立成行", first.center.y < second.center.y && second.center.y < third.center.y)
+        assertEquals("课表管理的三行入口都必须保留前置图标", 3, compose.onAllNodesWithTag("navigation-icon", useUnmergedTree = true).fetchSemanticsNodes().size)
+
+        val image = compose.onNodeWithTag("settings-sample").captureToImage().toPixelMap()
+        val separator = Color(0xFFE6E6E6)
+        val inset = with(compose.density) { 16.dp.roundToPx() }
+        screenshot("glass-navigation-rows")
+        val matching = ((second.top.toInt() - 2).coerceAtLeast(0)..(second.top.toInt() + 2).coerceAtMost(image.height - 1))
+            .maxOf { y -> (inset until image.width - inset).count { x -> image[x, y] == separator } }
+        assertTrue("分组行之间必须保留 Glasmio 发丝分隔线", matching >= image.width / 3)
+    }
+
+    @Test fun custom_group_content_stays_inside_the_rounded_surface_inset() {
+        glassPage(width = 320) {
+            Column {
+                SettingsSectionTitle("提醒")
+                Box(Modifier.testTag("inset-group")) {
+                    SettingsGroupedList {
+                        SettingsGroupedContent {
+                            Text("权限与后台运行", modifier = Modifier.testTag("inset-label"))
+                            Text("小组件作为参考，后台活动可能受到系统限制", modifier = Modifier.testTag("inset-description"))
+                        }
+                    }
+                }
+            }
+        }
+        val group = compose.onNodeWithTag("inset-group").fetchSemanticsNode().boundsInRoot
+        val label = compose.onNodeWithTag("inset-label").fetchSemanticsNode().boundsInRoot
+        val description = compose.onNodeWithTag("inset-description").fetchSemanticsNode().boundsInRoot
+        val inset = with(compose.density) { 16.dp.toPx() }
+        assertTrue("标题应远离圆角左缘", label.left >= group.left + inset)
+        assertTrue("说明应远离圆角左缘", description.left >= group.left + inset)
+        assertTrue("标题应远离圆角右缘", label.right <= group.right - inset)
+        assertTrue("说明应远离圆角右缘", description.right <= group.right - inset)
+        assertTrue("长说明应自然换行而不覆盖相邻文字", label.bottom <= description.top)
+        screenshot("glass-rich-content-inset")
     }
 }

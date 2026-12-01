@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.Icon
@@ -173,18 +174,57 @@ fun SettingsFlatCard(
                 description = subtitle?.takeIf { it.isNotBlank() },
                 content = if (options.isNotEmpty()) {
                     {
-                        Column(
-                            modifier = Modifier.padding(top = SettingsLayout.controlGap),
-                            verticalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap),
-                        ) {
-                            SegmentedSwitcher(
-                                options = options.mapIndexed { index, label -> index to label },
-                                selected = selectedKey,
-                                onSelect = onSelect,
-                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                dbgTagPrefix = dbg,
-                            )
+                        Column(Modifier.fillMaxWidth().padding(top = SettingsLayout.controlGap)) {
+                            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                                val measurer = rememberTextMeasurer()
+                                val labelWidths = options.map { label ->
+                                    with(LocalDensity.current) {
+                                        measurer.measure(AnnotatedString(label), MaterialTheme.typography.labelLarge)
+                                            .size.width.toDp()
+                                    }
+                                }
+                                val requiredWidth = ((labelWidths.maxOrNull() ?: 0.dp) + 28.dp) * options.size
+                                if (requiredWidth <= maxWidth) {
+                                    SegmentedSwitcher(
+                                        options = options.mapIndexed { index, label -> index to label },
+                                        selected = selectedKey,
+                                        onSelect = onSelect,
+                                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                        dbgTagPrefix = dbg,
+                                    )
+                                } else {
+                                    Column(Modifier.fillMaxWidth()) {
+                                        options.forEachIndexed { index, label ->
+                                            if (index > 0) {
+                                                androidx.compose.foundation.layout.Box(
+                                                    Modifier.fillMaxWidth().height(1.dp)
+                                                        .background(LocalGlassColors.current.separator.copy(alpha = .65f)),
+                                                )
+                                            }
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth()
+                                                    .heightIn(min = SettingsLayout.minRowHeight)
+                                                    .selectable(
+                                                        selected = selectedKey == index,
+                                                        role = Role.RadioButton,
+                                                        onClick = { onSelect(index) },
+                                                    )
+                                                    .then(dbg?.let { Modifier.dbgTag("$it#$index", text = label, role = "radio") } ?: Modifier)
+                                                    .padding(horizontal = 4.dp, vertical = 10.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                            ) {
+                                                Text(label, modifier = Modifier.weight(1f), style = SettingsLayout.itemStyle,
+                                                    color = if (selectedKey == index) LocalGlassColors.current.accent else MaterialTheme.colorScheme.onSurface)
+                                                if (selectedKey == index) {
+                                                    Icon(Icons.Outlined.Check, null, tint = LocalGlassColors.current.accent,
+                                                        modifier = Modifier.padding(start = SettingsLayout.controlGap).size(20.dp))
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                             content()
                         }
                     }

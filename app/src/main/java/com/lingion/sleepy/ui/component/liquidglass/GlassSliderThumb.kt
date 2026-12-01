@@ -76,7 +76,11 @@ internal fun GlassSliderThumb(
 
     Box(
         modifier
-            .size((restingWidth * scale).dp, (restingHeight * scale).dp)
+            // Keep the carrier at Glasmio's resting 37 x 24dp geometry. The
+            // pressed lens grows inside that carrier so the parent slider keeps
+            // the same endpoint centers and hit bounds while the visual glass
+            // still gets its native lift.
+            .size(restingWidth.dp, restingHeight.dp)
             .pointerInput(enabled) {
                 if (!enabled) return@pointerInput
                 awaitEachGesture {
@@ -99,8 +103,8 @@ internal fun GlassSliderThumb(
         Box(
             Modifier.matchParentSize()
                 .then(if (range) Modifier else Modifier.graphicsLayer {
-                    scaleX = 1f + motion.stretch
-                    scaleY = 1f + motion.stretchY
+                    scaleX = scale * (1f + motion.stretch)
+                    scaleY = scale * (1f + motion.stretchY)
                 })
                 .testTag("glass-slider-thumb-carrier")
                 .shadow(2.dp, shape, clip = false)

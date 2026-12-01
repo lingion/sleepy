@@ -300,22 +300,21 @@ fun AppearanceScreen(
                 if (SettingsLayout.isGlasmioSettings) {
                     SettingsSectionTitle(stringResource(R.string.appearance_section_dock_theme))
                     SettingsGroupedList {
-                        SettingsListRow(
-                            title = stringResource(R.string.appearance_section_dock_theme),
-                            trailing = {
-                                SegmentedSwitcher(
-                                    options = listOf(
-                                        AppPrefs.DOCK_THEME_CLASSIC to stringResource(R.string.dock_theme_classic),
-                                        AppPrefs.DOCK_THEME_LIQUID_GLASS to stringResource(R.string.dock_theme_liquid_glass),
-                                    ),
-                                    selected = dockTheme,
-                                    onSelect = { newTheme -> if (newTheme != dockTheme) AppPrefs.setDockTheme(context, newTheme) },
-                                    modifier = Modifier.fillMaxWidth(),
-                                )
-                            },
-                            showTopSeparator = false,
-                            showDisclosure = false,
-                        )
+                        listOf(
+                            AppPrefs.DOCK_THEME_CLASSIC to stringResource(R.string.dock_theme_classic),
+                            AppPrefs.DOCK_THEME_LIQUID_GLASS to stringResource(R.string.dock_theme_liquid_glass),
+                        ).forEachIndexed { index, (key, label) ->
+                            SettingsListRow(
+                                title = label,
+                                onClick = { if (key != dockTheme) AppPrefs.setDockTheme(context, key) },
+                                titleColor = if (key == dockTheme) io.github.neoruaa.glasmio.core.LocalGlassColors.current.accent else androidx.compose.ui.graphics.Color.Unspecified,
+                                showTopSeparator = index > 0,
+                                showDisclosure = false,
+                                trailing = if (key == dockTheme) {
+                                    { io.github.neoruaa.glasmio.icons.SfIcon("checkmark", null, size = 17.dp, tint = io.github.neoruaa.glasmio.core.LocalGlassColors.current.accent) }
+                                } else null,
+                            )
+                        }
                     }
                 } else Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.headerGap)) {
                     Text(text = stringResource(R.string.appearance_section_dock_theme), style = SettingsLayout.headingStyle, color = colors.onSurface)

@@ -159,7 +159,10 @@ internal fun WeekDisplaySettings() {
     var hideEmpty by remember { mutableStateOf(AppPrefs.isWeekHideEmptyDays(context)) }
     var useAlias by remember { mutableStateOf(AppPrefs.isWeekUseAlias(context)) }
     DisplaySettingsGroup {
-        ScheduleDisplayContent(section = DisplayStyleSection.WEEK)
+        ScheduleDisplayContent(
+            section = DisplayStyleSection.WEEK,
+            modifier = if (SettingsLayout.isGlasmioSettings) Modifier.padding(horizontal = 20.dp) else Modifier,
+        )
         SettingToggleRow(
             label = stringResource(R.string.settings_week_two_column),
             checked = twoColumn,
@@ -202,8 +205,12 @@ internal fun GridDisplaySettings() {
     var separators by remember { mutableStateOf(AppPrefs.isGridShowSeparators(context)) }
     var longBreakSpacing by remember { mutableStateOf(AppPrefs.isGridLongBreakSpacing(context)) }
     DisplaySettingsGroup {
-        ScheduleDisplayContent(section = DisplayStyleSection.GRID)
-        Text(stringResource(R.string.settings_grid_sub_info), style = SettingsLayout.itemStyle)
+        ScheduleDisplayContent(
+            section = DisplayStyleSection.GRID,
+            modifier = if (SettingsLayout.isGlasmioSettings) Modifier.padding(horizontal = 20.dp) else Modifier,
+        )
+        Text(stringResource(R.string.settings_grid_sub_info), style = SettingsLayout.itemStyle,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
         SegmentedSwitcher(
             options = listOf(
                 "room" to stringResource(R.string.settings_grid_sub_room),
@@ -212,7 +219,7 @@ internal fun GridDisplaySettings() {
             ),
             selected = subInfo,
             onSelect = { subInfo = it; AppPrefs.setGridSubInfo(context, it); refreshWidgets() },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
             containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
         )
         SettingToggleRow(
@@ -242,7 +249,8 @@ internal fun GridDisplaySettings() {
             onCheckedChange = { autoHideEvening = it; AppPrefs.setGridAutoHideEmptyEvening(context, it) },
         )
         if (autoHideEvening) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
                 Text(stringResource(R.string.settings_grid_evening_start), modifier = Modifier.weight(1f), style = SettingsLayout.itemStyle)
                 TimePickerField(
                     value = eveningStart,
@@ -300,7 +308,7 @@ internal fun HolidayDisplaySettings() {
             ),
             selected = style,
             onSelect = { style = it; AppPrefs.setHolidayStyle(context, it) },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
             containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
         )
     }
