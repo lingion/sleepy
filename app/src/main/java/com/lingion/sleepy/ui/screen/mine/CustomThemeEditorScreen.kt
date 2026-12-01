@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
@@ -350,6 +351,27 @@ private fun ActionEntry(
     onClick: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
+    if (SettingsLayout.isGlasmioSettings) {
+        SettingsListRow(
+            title = title,
+            subtitle = desc,
+            leading = icon,
+            trailing = if (expanded != null) {
+                {
+                    io.github.neoruaa.glasmio.icons.SfIcon(
+                        if (expanded) "chevron.up" else "chevron.down",
+                        contentDescription = null,
+                        size = 17.dp,
+                        tint = io.github.neoruaa.glasmio.core.LocalGlassColors.current.tertiaryContent,
+                    )
+                }
+            } else null,
+            onClick = onClick,
+            showDisclosure = expanded == null,
+            showTopSeparator = false,
+        )
+        return
+    }
     Surface(
         modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
             .then(if (expanded == null) Modifier.noRippleClickable(onClick) else Modifier),
@@ -380,6 +402,16 @@ private fun RoleRow(title: String, desc: String, swatchHex: String, onClick: () 
     val swatch = remember(swatchHex) {
         runCatching { Color(swatchHex.toColorInt()) }
             .getOrDefault(colors.surfaceVariant)
+    }
+    if (SettingsLayout.isGlasmioSettings) {
+        SettingsListRow(
+            title = title,
+            subtitle = desc,
+            trailing = { Box(Modifier.size(32.dp).clip(CircleShape).background(swatch)) },
+            onClick = onClick,
+            showDisclosure = false,
+        )
+        return
     }
     Row(
         modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)

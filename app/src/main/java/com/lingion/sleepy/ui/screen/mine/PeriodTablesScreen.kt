@@ -44,6 +44,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lingion.sleepy.R
 import com.lingion.sleepy.data.entity.PeriodTableEntity
 import com.lingion.sleepy.ui.component.CopyNameDialog
+import com.lingion.sleepy.ui.component.SettingsGroupedList
+import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.ui.screen.schedule.ScheduleViewModel
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.util.TimeTableUtils
@@ -119,7 +122,43 @@ fun PeriodTablesScreen(
             ) {
                 item { Spacer(modifier = Modifier.height(2.dp)) }
                 items(periodTables, key = { it.id }) { pt ->
-                    Row(
+                    val openEdit = { onOpenEdit(pt.id) }
+                    val copy: () -> Unit = {
+                        scope.launch {
+                            val suggested = viewModel.suggestPeriodTableCopyName(pt.id)
+                            if (suggested != null) {
+                                copyTarget = pt
+                                copyName = suggested
+                            }
+                        }
+                    }
+                    if (SettingsLayout.isGlasmioSettings) {
+                        SettingsGroupedList {
+                            SettingsListRow(
+                                title = pt.name,
+                                subtitle = stringResource(R.string.period_table_bound_count, pt.boundCount(tables.tables)),
+                                onClick = openEdit,
+                                trailing = {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        GlasmioIsolatedIconButton(
+                                            icon = Icons.Rounded.Edit,
+                                            contentDescription = stringResource(R.string.edit_table_title),
+                                            onClick = openEdit,
+                                            tint = colors.onSurfaceVariant,
+                                        )
+                                        GlasmioIsolatedIconButton(
+                                            icon = Icons.Rounded.ContentCopy,
+                                            contentDescription = stringResource(R.string.period_table_copy),
+                                            onClick = copy,
+                                            tint = colors.onSurfaceVariant,
+                                        )
+                                    }
+                                },
+                                showTopSeparator = false,
+                                showDisclosure = false,
+                            )
+                        }
+                    } else Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(if (isLiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.extraLarge)
@@ -147,7 +186,7 @@ fun PeriodTablesScreen(
                                 GlasmioIsolatedIconButton(
                                     icon = Icons.Rounded.Edit,
                                     contentDescription = stringResource(R.string.edit_table_title),
-                                    onClick = { onOpenEdit(pt.id) },
+                                    onClick = openEdit,
                                     tint = colors.onSurfaceVariant,
                                 )
                             } else {
@@ -159,27 +198,11 @@ fun PeriodTablesScreen(
                                 GlasmioIsolatedIconButton(
                                     icon = Icons.Rounded.ContentCopy,
                                     contentDescription = stringResource(R.string.period_table_copy),
-                                    onClick = {
-                                        scope.launch {
-                                            val suggested = viewModel.suggestPeriodTableCopyName(pt.id)
-                                            if (suggested != null) {
-                                                copyTarget = pt
-                                                copyName = suggested
-                                            }
-                                        }
-                                    },
+                                    onClick = copy,
                                     tint = colors.onSurfaceVariant,
                                 )
                             } else {
-                                IconButton(onClick = {
-                                    scope.launch {
-                                        val suggested = viewModel.suggestPeriodTableCopyName(pt.id)
-                                        if (suggested != null) {
-                                            copyTarget = pt
-                                            copyName = suggested
-                                        }
-                                    }
-                                }) {
+                                IconButton(onClick = copy) {
                                     Icon(Icons.Outlined.ContentCopy, contentDescription = stringResource(R.string.period_table_copy), tint = colors.onSurfaceVariant)
                                 }
                             }
