@@ -44,6 +44,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.console.ui.dbgTag
 import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.SettingsGroupedList
+import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.R
 import com.lingion.sleepy.data.AppDatabase
 import com.lingion.sleepy.data.backup.WebDavClient
@@ -343,7 +345,23 @@ fun BackupScreen(onBack: () -> Unit) {
                 )
             }
             item {
-                Column(
+                if (SettingsLayout.isGlasmioSettings) {
+                    SettingsGroupedList {
+                        SettingsListRow(
+                            title = stringResource(R.string.settings_backup_create),
+                            subtitle = stringResource(R.string.settings_migration_export_sub),
+                            onClick = { if (!migrationBusy && !webDavBusy) onMigrationExportClick() },
+                            enabled = !migrationBusy && !webDavBusy,
+                            showTopSeparator = false,
+                        )
+                        SettingsListRow(
+                            title = stringResource(R.string.settings_backup_restore),
+                            subtitle = stringResource(R.string.settings_migration_import_sub),
+                            onClick = { if (!migrationBusy && !webDavBusy) importLauncher.launch(arrayOf("application/zip", "application/octet-stream")) },
+                            enabled = !migrationBusy && !webDavBusy,
+                        )
+                    }
+                } else Column(
                     modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large).background(colors.surfaceContainer)
                 ) {
                     Row(

@@ -72,6 +72,8 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.SettingsGroupedList
+import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.console.ui.dbgTag
 import com.lingion.sleepy.R
 import com.lingion.sleepy.ui.component.DatePickerField
@@ -665,6 +667,39 @@ internal fun HolidayTransferCard(
     val dates = remember(segment) {
         generateSequence(segment.startDate) { if (it < segment.endDate) it.plusDays(1) else null }
             .toList()
+    }
+    if (SettingsLayout.isGlasmioSettings) {
+        SettingsGroupedList {
+            SettingsListRow(
+                title = title,
+                subtitle = subtitle,
+                onClick = onToggle,
+                trailing = {
+                    io.github.neoruaa.glasmio.icons.SfIcon(
+                        if (expanded) "chevron.up" else "chevron.down",
+                        contentDescription = null,
+                        size = 17.dp,
+                        tint = io.github.neoruaa.glasmio.core.LocalGlassColors.current.tertiaryContent,
+                    )
+                },
+                showTopSeparator = false,
+                showDisclosure = false,
+            )
+            AccordionContent(expanded = expanded) {
+                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    dates.forEach { date ->
+                        HolidayTransferRow(
+                            date = date,
+                            targetDate = transfers.lastOrNull { it.sourceDate == date }?.targetDate,
+                            workdayDates = workdayDates,
+                            dayNames = dayNames,
+                            onPick = { picked -> onPick(date, picked) },
+                        )
+                    }
+                }
+            }
+        }
+        return
     }
     Column(
         modifier = Modifier

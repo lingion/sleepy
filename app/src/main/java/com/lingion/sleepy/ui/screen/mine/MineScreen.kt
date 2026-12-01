@@ -29,6 +29,8 @@ import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.SaveAlt
 import com.lingion.sleepy.ui.component.SectionHeader
+import com.lingion.sleepy.ui.component.SettingsGroupedList
+import com.lingion.sleepy.ui.component.SettingsLayout
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Info
@@ -225,6 +227,17 @@ private fun SettingsItem(
     subtitle: String? = null,
     highlighted: Boolean = false
 ) {
+    if (SettingsLayout.isGlasmioSettings) {
+        io.github.neoruaa.glasmio.ui.GlasmioListRow(
+            title = label,
+            leading = { Icon(icon, contentDescription = null, tint = io.github.neoruaa.glasmio.core.LocalGlassColors.current.accent, modifier = Modifier.size(23.dp)) },
+            onClick = onClick,
+            subtitle = subtitle,
+            showTopSeparator = false,
+            titleColor = if (highlighted) io.github.neoruaa.glasmio.core.LocalGlassColors.current.accent else androidx.compose.ui.graphics.Color.Unspecified,
+        )
+        return
+    }
     val colors = MaterialTheme.colorScheme
     val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
     Row(
@@ -275,12 +288,7 @@ private fun SettingsSection(
 ) {
     if (isLiquidGlass) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 8.dp),
-            )
+            com.lingion.sleepy.ui.component.SettingsSectionTitle(title)
             content()
         }
     } else {
@@ -299,11 +307,16 @@ private fun Divider(vertical: Boolean = false) {
     val colors = MaterialTheme.colorScheme
     val startInset = if (LocalUiStyle.current == UiStyle.LiquidGlass) 55.dp else 72.dp
     if (vertical) androidx.compose.material3.VerticalDivider(Modifier.height(36.dp).width(1.dp), color = colors.outline.copy(alpha = SleepyTheme.Alpha.hairline))
+    else if (LocalUiStyle.current == UiStyle.LiquidGlass) return
     else androidx.compose.material3.HorizontalDivider(Modifier.padding(start = startInset), color = colors.outline.copy(alpha = SleepyTheme.Alpha.hairline))
 }
 
 @Composable
 private fun SettingsGroup(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    if (SettingsLayout.isGlasmioSettings) {
+        SettingsGroupedList(content)
+        return
+    }
     val groupShape = if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large
     Column(
         modifier = Modifier.fillMaxWidth().clip(groupShape).background(MaterialTheme.colorScheme.surfaceContainer),

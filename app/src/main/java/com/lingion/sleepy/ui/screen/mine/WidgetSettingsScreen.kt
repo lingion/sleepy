@@ -52,6 +52,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.SettingsGroupedList
+import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.R
 import com.lingion.sleepy.ui.component.LocalNavExtraBottomPadding
 import com.lingion.sleepy.ui.component.settingsSection
@@ -150,7 +152,15 @@ fun WidgetSettingsScreen(
         ) {
             // 添加或管理桌面小组件: 跳「添加或管理」页(右上 ＋ 进画廊)
             item {
-                Row(
+                if (SettingsLayout.isGlasmioSettings) {
+                    SettingsGroupedList {
+                        SettingsListRow(
+                            title = stringResource(R.string.widget_manage_entry),
+                            onClick = onOpenWidgetManagement,
+                            showTopSeparator = false,
+                        )
+                    }
+                } else Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
@@ -192,7 +202,7 @@ fun WidgetSettingsScreen(
                             refreshWidgets()
                         }
                     )
-                    HorizontalDivider(color = colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
+                    if (!SettingsLayout.isGlasmioSettings) HorizontalDivider(color = colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
                     SettingToggleRow(
                         label = stringResource(R.string.settings_widget_separator),
                         subtitle = stringResource(R.string.settings_widget_separator_sub),
@@ -206,7 +216,16 @@ fun WidgetSettingsScreen(
                 }
             }
             item {
-                Row(
+                if (SettingsLayout.isGlasmioSettings) {
+                    SettingsGroupedList {
+                        SettingsListRow(
+                            title = stringResource(R.string.settings_widget_shared_display),
+                            subtitle = stringResource(R.string.settings_widget_shared_display_sub),
+                            onClick = onOpenScheduleDisplay,
+                            showTopSeparator = false,
+                        )
+                    }
+                } else Row(
                     modifier = Modifier.fillMaxWidth()
                         .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                         .background(colors.surfaceContainer)
@@ -227,7 +246,20 @@ fun WidgetSettingsScreen(
                 }
             }
             settingsSection(R.string.settings_widget_advanced) {
-                Column(
+                if (SettingsLayout.isGlasmioSettings) {
+                    SettingsGroupedList {
+                        SettingToggleRow(
+                            label = stringResource(R.string.settings_widget_vert_punct_experimental),
+                            subtitle = stringResource(R.string.settings_vert_punct_sub),
+                            checked = vertPunct,
+                            onCheckedChange = {
+                                vertPunct = it
+                                AppPrefs.setVertPunctReplace(context, it)
+                                refreshWidgets()
+                            }
+                        )
+                    }
+                } else Column(
                     modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                         .background(colors.surfaceContainer).padding(SettingsLayout.cardInset)
                 ) {

@@ -30,6 +30,9 @@ import com.lingion.sleepy.ui.component.SettingToggleRow
 import com.lingion.sleepy.ui.component.SettingsCard
 import com.lingion.sleepy.ui.component.SettingsFlatCard
 import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.SettingsGroupedList
+import com.lingion.sleepy.ui.component.SettingsFooter
+import com.lingion.sleepy.ui.component.SettingsSectionTitle
 import com.lingion.sleepy.ui.component.TimePickerField
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.util.AppPrefs
@@ -40,12 +43,16 @@ import kotlinx.coroutines.launch
 /** A settings group only supplies the existing surface treatment, never another navigation layer. */
 @Composable
 internal fun DisplaySettingsGroup(content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = SleepyTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            content = content,
-        )
+    if (SettingsLayout.isGlasmioSettings) {
+        SettingsGroupedList(content)
+    } else {
+        Surface(shape = SleepyTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                content = content,
+            )
+        }
     }
 }
 
@@ -61,7 +68,7 @@ internal fun CommonDisplaySettings() {
     var showDate by remember { mutableStateOf(AppPrefs.isShowDate(context)) }
     var displayMode by remember { mutableStateOf(AppPrefs.getDisplayMode(context)) }
     var nearestBusyDay by remember { mutableStateOf(AppPrefs.isNearestBusyDay(context)) }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(if (SettingsLayout.isGlasmioSettings) 12.dp else 12.dp)) {
         SettingsFlatCard(
             title = stringResource(R.string.settings_appearance_default_view),
             subtitle = stringResource(R.string.settings_appearance_default_view_sub),
@@ -97,7 +104,8 @@ internal fun CommonDisplaySettings() {
             expanded = daysExpanded,
             onToggle = { daysExpanded = !daysExpanded },
         ) {
-            Text(stringResource(R.string.settings_visible_days_sub), style = MaterialTheme.typography.bodySmall)
+            if (SettingsLayout.isGlasmioSettings) SettingsFooter(stringResource(R.string.settings_visible_days_sub))
+            else Text(stringResource(R.string.settings_visible_days_sub), style = MaterialTheme.typography.bodySmall)
             (1..7).forEach { day ->
                 SettingToggleRow(
                     label = DateUtils.localizedDay(day, context),
@@ -211,8 +219,10 @@ internal fun GridDisplaySettings() {
             label = stringResource(R.string.settings_grid_alias), checked = useAlias,
             onCheckedChange = { useAlias = it; AppPrefs.setGridUseAlias(context, it) },
         )
-        HorizontalDivider()
-        Text(stringResource(R.string.settings_appearance_advanced_experimental), style = MaterialTheme.typography.titleSmall)
+        if (!SettingsLayout.isGlasmioSettings) {
+            HorizontalDivider()
+            Text(stringResource(R.string.settings_appearance_advanced_experimental), style = MaterialTheme.typography.titleSmall)
+        }
         SettingToggleRow(
             label = stringResource(R.string.settings_grid_adaptive_height),
             subtitle = stringResource(R.string.settings_grid_adaptive_height_sub),
@@ -281,7 +291,8 @@ internal fun HolidayDisplaySettings() {
                 onCheckedChange = { ignoreWorkday = it; AppPrefs.setHolidayIgnoreWorkday(context, it) },
             )
         }
-        Text(stringResource(R.string.settings_holiday_style), style = SettingsLayout.itemStyle)
+        if (SettingsLayout.isGlasmioSettings) SettingsFooter(stringResource(R.string.settings_holiday_style))
+        else Text(stringResource(R.string.settings_holiday_style), style = SettingsLayout.itemStyle)
         SegmentedSwitcher(
             options = listOf(
                 "grey" to stringResource(R.string.settings_holiday_style_grey),

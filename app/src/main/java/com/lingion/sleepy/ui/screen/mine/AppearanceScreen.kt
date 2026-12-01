@@ -67,6 +67,9 @@ import com.lingion.sleepy.console.ui.dbgTag
 import com.lingion.sleepy.ui.component.HueSlider
 import com.lingion.sleepy.ui.component.SettingsFlatCard
 import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.SettingsGroupedList
+import com.lingion.sleepy.ui.component.SettingsListRow
+import com.lingion.sleepy.ui.component.SettingsSectionTitle
 import com.lingion.sleepy.ui.component.settingsSection
 import com.lingion.sleepy.ui.component.SegmentOption
 import com.lingion.sleepy.ui.component.SegmentedSwitcher
@@ -294,12 +297,28 @@ fun AppearanceScreen(
                 )
             }
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.headerGap)) {
-                    Text(
-                        text = stringResource(R.string.appearance_section_dock_theme),
-                        style = SettingsLayout.headingStyle,
-                        color = colors.onSurface,
-                    )
+                if (SettingsLayout.isGlasmioSettings) {
+                    SettingsSectionTitle(stringResource(R.string.appearance_section_dock_theme))
+                    SettingsGroupedList {
+                        SettingsListRow(
+                            title = stringResource(R.string.appearance_section_dock_theme),
+                            trailing = {
+                                SegmentedSwitcher(
+                                    options = listOf(
+                                        AppPrefs.DOCK_THEME_CLASSIC to stringResource(R.string.dock_theme_classic),
+                                        AppPrefs.DOCK_THEME_LIQUID_GLASS to stringResource(R.string.dock_theme_liquid_glass),
+                                    ),
+                                    selected = dockTheme,
+                                    onSelect = { newTheme -> if (newTheme != dockTheme) AppPrefs.setDockTheme(context, newTheme) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            },
+                            showTopSeparator = false,
+                            showDisclosure = false,
+                        )
+                    }
+                } else Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.headerGap)) {
+                    Text(text = stringResource(R.string.appearance_section_dock_theme), style = SettingsLayout.headingStyle, color = colors.onSurface)
                     val dockOptions = listOf(
                         SegmentOption(
                             value = AppPrefs.DOCK_THEME_CLASSIC,
@@ -668,11 +687,7 @@ internal fun CourseColorSection(
         planned.mapValues { (gid, hue) -> persisted[gid] ?: hue }
     }
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = SleepyTheme.shapes.large,
-        color = colors.surfaceContainer,
-    ) {
+    SettingsGroupedList {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             SegmentedSwitcher(
                 options = listOf(

@@ -76,6 +76,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.SettingsGroupedList
+import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
@@ -1368,6 +1370,16 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
 @Composable
 private fun ReminderTimeRow(label: String, time: String, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
+    if (SettingsLayout.isGlasmioSettings) {
+        SettingsListRow(
+            title = label,
+            detail = time,
+            onClick = onClick,
+            showDisclosure = false,
+            titleColor = colors.onSurface,
+        )
+        return
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1395,6 +1407,28 @@ private fun ReminderToggleRow(
     onCheckedChange: (Boolean) -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
+    if (SettingsLayout.isGlasmioSettings) {
+        SettingsListRow(
+            title = title,
+            subtitle = subtitle,
+            trailing = {
+                Switch(
+                    checked = checked,
+                    onCheckedChange = onCheckedChange,
+                    enabled = enabled,
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = colors.onPrimary,
+                        checkedTrackColor = colors.primary,
+                    ),
+                )
+            },
+            onClick = { onCheckedChange(!checked) },
+            enabled = enabled,
+            showDisclosure = false,
+            titleColor = colors.onSurface,
+        )
+        return
+    }
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap),
@@ -1445,6 +1479,10 @@ private fun fluidPrimaryLabel(context: android.content.Context, primary: String)
 
 @Composable
 private fun ReminderCard(content: @Composable () -> Unit) {
+    if (SettingsLayout.isGlasmioSettings) {
+        SettingsGroupedList { content() }
+        return
+    }
     val colors = MaterialTheme.colorScheme
     Column(
         modifier = Modifier
@@ -1459,6 +1497,10 @@ private fun ReminderCard(content: @Composable () -> Unit) {
 
 @Composable
 private fun IconBox(icon: ImageVector, color: androidx.compose.ui.graphics.Color) {
+    if (SettingsLayout.isGlasmioSettings) {
+        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(23.dp))
+        return
+    }
     val colors = MaterialTheme.colorScheme
     androidx.compose.foundation.layout.Box(
         modifier = Modifier
@@ -1479,6 +1521,7 @@ private fun IconBox(icon: ImageVector, color: androidx.compose.ui.graphics.Color
 @Composable
 private fun SubDivider() {
     val colors = MaterialTheme.colorScheme
+    if (SettingsLayout.isGlasmioSettings) return
     androidx.compose.material3.HorizontalDivider(
         color = colors.outline.copy(alpha = SleepyTheme.Alpha.hairline)
     )

@@ -69,6 +69,8 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.BuildConfig
 import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.SettingsGroupedList
+import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.ui.component.liquidglass.GlassMaterialContent
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.component.liquidglass.glassSurfaceBackground
@@ -633,6 +635,12 @@ fun AboutScreen(
 
 @Composable
 private fun InfoCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    if (SettingsLayout.isGlasmioSettings) {
+        SettingsGroupedList {
+            content()
+        }
+        return
+    }
     val colors = MaterialTheme.colorScheme
     val shape = SleepyTheme.shapes.large
     val backing = rememberGlassMaterialScope(shape)

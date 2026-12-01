@@ -42,6 +42,8 @@ import com.lingion.sleepy.data.backup.SavedWebDavSettings
 import com.lingion.sleepy.data.backup.WebDavConfig
 import com.lingion.sleepy.data.backup.WebDavRemoteBackup
 import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.SettingsGroupedList
+import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDialog
 import com.lingion.sleepy.ui.component.liquidglass.GlassButton as Button
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
@@ -67,6 +69,39 @@ internal fun WebDavBackupCard(
     onRestore: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    if (SettingsLayout.isGlasmioSettings) {
+        SettingsGroupedList {
+            SettingsListRow(
+                title = stringResource(R.string.webdav_section_title),
+                subtitle = if (settings == null) stringResource(R.string.webdav_section_sub)
+                else stringResource(R.string.webdav_configured_sub, settings.config.serverUrl),
+                onClick = onConfigure,
+                showTopSeparator = false,
+            )
+            if (settings != null) {
+                if (settings.passwordNeedsReentry) {
+                    SettingsListRow(
+                        title = stringResource(R.string.webdav_password_reentry_notice),
+                        titleColor = colors.error,
+                        showDisclosure = false,
+                    )
+                }
+                SettingsListRow(
+                    title = stringResource(R.string.webdav_upload),
+                    onClick = onUpload,
+                    enabled = !busy && !settings.passwordNeedsReentry,
+                    showDisclosure = false,
+                )
+                SettingsListRow(
+                    title = stringResource(R.string.webdav_restore),
+                    onClick = onRestore,
+                    enabled = !busy && !settings.passwordNeedsReentry,
+                    showDisclosure = false,
+                )
+            }
+        }
+        return
+    }
     Column(
         modifier = Modifier.fillMaxWidth()
             .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)

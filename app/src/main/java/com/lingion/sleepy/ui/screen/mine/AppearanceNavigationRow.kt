@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.console.ui.dbgTag
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.noRippleClickable
@@ -25,6 +26,15 @@ internal fun AppearanceNavigationRow(
     tag: String,
     onClick: () -> Unit,
 ) {
+    if (SettingsLayout.isGlasmioSettings) {
+        SettingsListRow(
+            title = title,
+            onClick = onClick,
+            showTopSeparator = false,
+            modifier = Modifier.dbgTag(tag, text = title, role = "button"),
+        )
+        return
+    }
     val colors = MaterialTheme.colorScheme
     Row(
         modifier = Modifier
