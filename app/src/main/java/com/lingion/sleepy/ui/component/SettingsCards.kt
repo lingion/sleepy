@@ -40,6 +40,10 @@ import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 import com.lingion.sleepy.ui.component.liquidglass.glassSurfaceBackground
 import com.lingion.sleepy.ui.component.liquidglass.GlassMaterialContent
 import com.lingion.sleepy.ui.component.liquidglass.rememberGlassMaterialScope
+import io.github.neoruaa.glasmio.core.LocalGlassColors
+import io.github.neoruaa.glasmio.core.segmentedControlBackground
+import io.github.neoruaa.glasmio.icons.SfIcon
+import io.github.neoruaa.glasmio.ui.GlasmioListRow
 
 /**
  * [intentional custom] 官方 M3 无「分组标题+折叠卡+单选行+开关行」组合件;
@@ -54,6 +58,13 @@ import com.lingion.sleepy.ui.component.liquidglass.rememberGlassMaterialScope
 
 @Composable
 fun SectionHeader(title: String, subtitle: String? = null) {
+    if (SettingsLayout.isGlasmioSettings) {
+        io.github.neoruaa.glasmio.ui.GlasmioSectionTitle(title)
+        if (!subtitle.isNullOrBlank()) {
+            io.github.neoruaa.glasmio.ui.GlasmioGroupedTableFooter(subtitle)
+        }
+        return
+    }
     val colors = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
         Text(title, style = SettingsLayout.headingStyle, color = colors.onBackground)
@@ -72,6 +83,28 @@ fun SettingsCard(
     dbg: String? = null,
     content: @Composable () -> Unit,
 ) {
+    if (SettingsLayout.isGlasmioSettings) {
+        SettingsGroupedList {
+            GlasmioListRow(
+                title = title,
+                modifier = dbg?.let { Modifier.dbgTag(it, text = title, role = "button") } ?: Modifier,
+                onClick = onToggle,
+                trailing = {
+                    SfIcon(
+                        if (expanded) "chevron.up" else "chevron.down",
+                        contentDescription = null,
+                        modifier = Modifier.size(22.dp),
+                        size = 17.dp,
+                        tint = LocalGlassColors.current.tertiaryContent,
+                    )
+                },
+                showTopSeparator = false,
+                showDisclosure = false,
+            )
+            AccordionContent(expanded = expanded) { content() }
+        }
+        return
+    }
     val colors = MaterialTheme.colorScheme
     val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
     val cardShape = if (isLiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large
@@ -121,6 +154,34 @@ fun SettingsFlatCard(
     dbg: String? = null,
     content: @Composable ColumnScope.() -> Unit = {}
 ) {
+    if (SettingsLayout.isGlasmioSettings) {
+        SettingsGroupedList {
+            GlasmioListRow(
+                title = title,
+                subtitle = subtitle?.takeIf { it.isNotBlank() },
+                modifier = dbg?.let { Modifier.dbgTag(it, text = title, role = "button") } ?: Modifier,
+                trailing = if (options.isNotEmpty()) {
+                    {
+                        BoxWithConstraints {
+                            val optionPairs = options.mapIndexed { index, label -> index to label }
+                            SegmentedSwitcher(
+                                options = optionPairs,
+                                selected = selectedKey,
+                                onSelect = onSelect,
+                                modifier = Modifier.heightIn(min = 32.dp),
+                                containerColor = LocalGlassColors.current.segmentedControlBackground,
+                                dbgTagPrefix = dbg,
+                            )
+                        }
+                    }
+                } else null,
+                showTopSeparator = false,
+                showDisclosure = false,
+            )
+            content()
+        }
+        return
+    }
     val colors = MaterialTheme.colorScheme
     val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
     val cardShape = if (isLiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large
@@ -202,6 +263,20 @@ fun DisplayModeOption(
     // ui-ops 语义身份(屏前缀_控件语义), null = 不打标(既有调用点行为不变)
     dbg: String? = null,
 ) {
+    if (SettingsLayout.isGlasmioSettings) {
+        val colors = LocalGlassColors.current
+        GlasmioListRow(
+            title = label,
+            modifier = dbg?.let { Modifier.dbgTag(it, text = label, role = "radio") } ?: Modifier,
+            onClick = onClick,
+            titleColor = if (selected) colors.accent else androidx.compose.ui.graphics.Color.Unspecified,
+            trailing = {
+                if (selected) SfIcon("checkmark", contentDescription = null, size = 17.dp, tint = colors.accent)
+            },
+            showDisclosure = false,
+        )
+        return
+    }
     val colors = MaterialTheme.colorScheme
     // MD3E (Task 7b): 选中态色彩/徽标切换统一走 motionScheme — 文字色 fastEffects
     // 缓动, Check 徽标弹入弹出吃 popup mini 家族 (与 T6 徽标/幽灵同族)。
@@ -240,6 +315,19 @@ fun SettingToggleRow(
     // ui-ops 语义身份(屏前缀_控件语义), null = 不打标(既有调用点行为不变)
     dbg: String? = null,
 ) {
+    if (SettingsLayout.isGlasmioSettings) {
+        val colors = LocalGlassColors.current
+        GlasmioListRow(
+            title = label,
+            subtitle = subtitle?.takeIf { it.isNotBlank() },
+            modifier = dbg?.let { Modifier.dbgTag(it, text = label, role = "switch") } ?: Modifier,
+            trailing = { Switch(checked = checked, onCheckedChange = onCheckedChange) },
+            onClick = { onCheckedChange(!checked) },
+            showDisclosure = false,
+            titleColor = colors.content,
+        )
+        return
+    }
     val colors = MaterialTheme.colorScheme
     val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
     Row(
