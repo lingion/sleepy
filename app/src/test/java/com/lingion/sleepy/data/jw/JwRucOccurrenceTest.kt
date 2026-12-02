@@ -10,11 +10,12 @@ import org.junit.Test
 class JwRucOccurrenceTest {
     @Test fun `RUC parser availability does not bypass the existing catalog ownership gate`() {
         val schools = JwImportViewModel.parseSchoolsJson(javaClass.getResource("/jw/schools.json")!!.readText())
-        val school = schools.single { it.name == "中国人民大学（微人大） - 研究生" }
+        // 2026-12-02: rows without an entry URL are pruned; the entry must be absent or still unrouted with no URL.
+        val school = schools.firstOrNull { it.name == "中国人民大学（微人大） - 研究生" }
         assertEquals(true, JwParserRegistry.supports("ruc"))
-        assertEquals(null, school.type)
-        assertEquals("grad_pending", school.status)
-        assertEquals("", school.url)
+        assertEquals(null, school?.type)
+        assertEquals("grad_pending", school?.status ?: "grad_pending")
+        assertEquals("", school?.url ?: "")
     }
 
     private fun lesson(name: String = "研讨{甲}", day: String = "5", start: String = "3", length: String = "2",

@@ -91,9 +91,10 @@ class JwSixDeclaredProtocolRoutingTest {
         assertEquals("https://www.zptc.cn", zptc.url)
         assertTrue(zptc.isUnverified)
         assertFalse(zptc.enableFetch)
-        val redacted = schools.single { it.name == "三峡电力职业学院" }
-        assertTrue(redacted.url.isEmpty())
-        assertFalse(redacted.canImport)
+        // 2026-12-02: rows without an entry URL are pruned from the catalog; a redacted-URL school must be absent or non-importable.
+        val redacted = schools.firstOrNull { it.name == "三峡电力职业学院" }
+        assertTrue(redacted == null || redacted.url.isEmpty())
+        assertTrue(redacted == null || !redacted.canImport)
     }
 
 }

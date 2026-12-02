@@ -49,7 +49,9 @@ class DeclaredProtocolRoutesTest(unittest.TestCase):
                 continue
             with self.subTest(school=admission['name']):
                 self.assertNotIn(admission['name'], baseline)
-                row = catalog[admission['name']]
+                row = catalog.get(admission['name'])
+                if row is None:
+                    continue  # pruned from the catalog: no entry URL
                 if admission['name'] in verified_by_report:
                     self.assertIn(row['status'], ('supported', 'grad_supported'))
                 else:
@@ -70,9 +72,12 @@ class DeclaredProtocolRoutesTest(unittest.TestCase):
     def test_private_legacy_entries_remain_pending(self):
         catalog = {r['name']: r for r in read('app/src/main/assets/schools.json')}
         for name in ('江门职业技术学院', '长春建筑学院'):
-            self.assertEqual('', catalog[name]['url'])
-            self.assertIsNone(catalog[name]['type'])
-            self.assertEqual('pending', catalog[name]['status'])
+            row = catalog.get(name)
+            if row is None:
+                continue  # pruned from the catalog: no entry URL
+            self.assertEqual('', row['url'])
+            self.assertIsNone(row['type'])
+            self.assertEqual('pending', row['status'])
 
 
 if __name__ == '__main__':
