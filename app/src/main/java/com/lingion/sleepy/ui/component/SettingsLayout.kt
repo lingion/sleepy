@@ -35,6 +35,7 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
+import io.github.neoruaa.glasmio.glass.GlassSurface
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.SleepyTheme
@@ -169,6 +170,41 @@ fun SettingsGroupedList(
                 .clip(SettingsLayout.groupShape())
                 .background(SettingsLayout.groupColor()),
         ) { content() }
+    }
+}
+
+/**
+ * A transparent Liquid Glass backplate for content that is richer than a normal settings
+ * group. The regular [SettingsGroupedList] intentionally keeps Sleepy's surfaceContainer
+ * hierarchy; this primitive is for places such as location recommendations where the user
+ * explicitly sees the scene through one shared frosted surface.
+ */
+@Composable
+fun SettingsGlassBackplate(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    if (SettingsLayout.isGlasmioSettings) {
+        CompositionLocalProvider(LocalGlassColors provides SettingsGlassColors()) {
+            GlassSurface(
+                modifier = modifier,
+                shape = FlClashGlassShape(SettingsLayout.groupRadius.value),
+                contentAlignment = Alignment.TopStart,
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    content = content,
+                )
+            }
+        }
+    } else {
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .clip(SettingsLayout.groupShape())
+                .background(SettingsLayout.groupColor()),
+            content = content,
+        )
     }
 }
 
