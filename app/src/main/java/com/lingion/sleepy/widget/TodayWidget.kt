@@ -84,6 +84,7 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
             WidgetBindingStore.remove(context, id)
             TodayDateNavStore.remove(context, id)
             WidgetScrollStore.remove(context, id)
+            TodayWidgetAppearanceStore.remove(context, id)
             WidgetResizeCore.remove(id)
         }
     }
@@ -158,13 +159,21 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
         fun configureTodayBar(
             context: Context, views: android.widget.RemoteViews,
             widgetId: Int, receiverClass: Class<*>?, data: WidgetData,
-            hidden: Int, wDp: Int
+            hidden: Int, wDp: Int, bottomInsetDp: Float = 0f
         ) {
             val navEnabled = receiverClass != null &&
                 TodayWidgetReceiver::class.java.isAssignableFrom(receiverClass)
             // 条背景 = 卡面同色 (与位图 bg 同一 scheme, 无缝)
             val colors = WidgetBitmapRenderers.todayNavHeaderColors(context, data)
-            views.setInt(R.id.widget_today_bar, "setBackgroundColor", colors.bg)
+            views.setInt(R.id.widget_today_bar, "setBackgroundColor", if (navEnabled) 0 else colors.bg)
+            if (navEnabled && android.os.Build.VERSION.SDK_INT >= 31) {
+                views.setViewLayoutMargin(
+                    R.id.widget_today_bar,
+                    android.widget.RemoteViews.MARGIN_BOTTOM,
+                    bottomInsetDp,
+                    android.util.TypedValue.COMPLEX_UNIT_DIP
+                )
+            }
             // 「+N」胶囊 (2026-09-14 用户定稿 + 同日 0 值定稿): 恒画 — 有隐藏课 +N,
             // 全部上完/无隐藏课「+0」。长状态行 (今日课程已结束) 整体退场, 0 就是结束
             // 标记; 恒推位图+VISIBLE 也根除 launcher 视图复用残留旧值问题。
@@ -174,7 +183,10 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
                     context, data, if (hidden > 0) "+$hidden" else "+0"
                 )
             )
-            views.setViewVisibility(R.id.widget_nav_more, android.view.View.VISIBLE)
+            views.setViewVisibility(
+                R.id.widget_nav_more,
+                if (navEnabled) android.view.View.GONE else android.view.View.VISIBLE
+            )
             views.setContentDescription(
                 R.id.widget_nav_more,
                 "capsule hidden=$hidden w=$wDp"
@@ -195,12 +207,10 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
                 R.id.widget_today_nav_prev,
                 WidgetBitmapRenderers.renderNavTriangle(context, data, pointLeft = true)
             )
-            views.setContentDescription(R.id.widget_today_nav_prev, "prev 40x28dp w=$wDp")
             views.setImageViewBitmap(
                 R.id.widget_today_nav_next,
                 WidgetBitmapRenderers.renderNavTriangle(context, data, pointLeft = false)
             )
-            views.setContentDescription(R.id.widget_today_nav_next, "next 40x28dp w=$wDp")
             // 回今天 (刷新钮) — 「要么能点要么不存在」: isToday 无回今天语义 → GONE
             views.setImageViewBitmap(
                 R.id.widget_today_nav_today,
@@ -209,9 +219,6 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
             views.setViewVisibility(
                 R.id.widget_today_nav_today,
                 if (data.isToday) android.view.View.GONE else android.view.View.VISIBLE
-            )
-            views.setContentDescription(
-                R.id.widget_today_nav_today, "refresh gone=${data.isToday} w=$wDp"
             )
             // 按钮语义: ◀▶ 翻天, nav_today = 回到今天。同 id 多 PI 必须不同 requestCode。
             val zones = listOf(
@@ -232,24 +239,16 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
             }
         }
 
-        /**
-         * 底部条宽档布局放得下判定 (纯函数, JVM 锁死; 2026-09-14 胶囊恒画改版):
-         * pad(10+10) + 胶囊(36 保守估计) + 间隙(4) + 按钮 ≤ wDp。
-         * 按钮 = 无导航 0 / 今日态 ◀▶ 80 / 导航态 ◀▶+回今天+边距 132。
-         * 放不下 → 换紧凑档 (32×26 钮、零间距), 胶囊两档都恒画 — 只降按钮规格,
-         * 不再隐藏胶囊 (用户定稿: 按钮不得盖过「+N」)。wDp≤0 → 保守用宽档。
-         */
+        /** The standard layout has 10 dp horizontal padding and 32 dp per control. */
         internal fun bottomBarWideFits(wDp: Int, isToday: Boolean, navEnabled: Boolean): Boolean {
             if (wDp <= 0) return true
-            val buttons = if (!navEnabled) 0f else if (isToday) 80f else 40f + 6f + 40f + 6f + 40f
-            return 20f + 36f + 4f + buttons <= wDp.toFloat()
+            val requiredWidth = if (navEnabled) 20 + (if (isToday) 2 else 3) * 32 else 60
+            return wDp >= requiredWidth
         }
 
-        /** 底部条布局选档: 宽档放得下胶囊+三钮用宽档, 否则紧凑档 (胶囊两档都恒画)。 */
         private fun todayBarLayout(wDp: Int, isToday: Boolean, navEnabled: Boolean): Int =
-            if (bottomBarWideFits(wDp, isToday, navEnabled))
-                com.lingion.sleepy.R.layout.widget_today_nav_static
-            else com.lingion.sleepy.R.layout.widget_today_nav_static_compact
+            if (bottomBarWideFits(wDp, isToday, navEnabled)) R.layout.widget_today_nav_static
+            else R.layout.widget_today_nav_static_compact
 
         /**
          * 今日课程推送管线(静态/可滚动闸门) — 网格小最小档与今日课程·小共用,
@@ -347,7 +346,11 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
                     com.lingion.sleepy.R.id.widget_bitmap,
                     "static ${wDp}x${hDp}dp content=$contentH id=$id"
                 )
-                configureTodayBar(context, views, id, receiverClass, data, hidden, wDp)
+                val shown = data.copy(courses = winCourses ?: data.courses)
+                val controlsEndDp = WidgetBitmapRenderers.todayContentHeightDp(shown) +
+                    TodayRowGeometry.NAV_BAR_H_DP - 8f
+                val bottomInset = (hDp - controlsEndDp).coerceAtLeast(0f)
+                configureTodayBar(context, views, id, receiverClass, data, hidden, wDp, bottomInset)
                 if (WidgetResizeCore.isStale(id, pushGen)) {
                     Log.d(TAG, "skip stale static push id=$id gen=$pushGen")
                     return
@@ -367,7 +370,8 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
                 val scrollContentH =
                     if (scrollData === data) contentH
                     else WidgetBitmapRenderers.todayContentHeightDp(scrollData)
-                val shell = WidgetBitmapRenderers.renderToday(
+                val translucent = (scrollData.appearance?.opacity ?: 100) < 100
+                val shell = if (translucent) null else WidgetBitmapRenderers.renderToday(
                     context, scrollData, wDp.toFloat(), scrollContentH, variant,
                     showBackToToday = false
                 )
@@ -376,6 +380,9 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
                     layoutRes = com.lingion.sleepy.R.layout.widget_scroll_today,
                     shellBitmap = shell,
                     scopeExtra = ScrollStripService.StripFactory.SCOPE_TODAY,
+                    configureViews = { views ->
+                        views.setViewVisibility(R.id.widget_shell, if (translucent) android.view.View.INVISIBLE else android.view.View.VISIBLE)
+                    },
                     pushGen = pushGen
                 )
                 Log.d(TAG, "pushTodayData scroll id=$id ${wDp}x${hDp}dp content=$scrollContentH forcedToday=${scrollData !== data} (v9.1+v11 形态, 单 child 整长图)")
@@ -469,7 +476,7 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
             val themeKey = com.lingion.sleepy.util.AppPrefs.getThemeKey(context)
             val themeMode = com.lingion.sleepy.util.AppPrefs.getThemeMode(context)
             Log.d("TodayWidget", "DIAG: isDark=$isDark isSystemDark=$isSystemDark themeMode=$themeMode themeKey=$themeKey")
-            return try {
+            val data = try {
                 runBlocking {
                     val source = WidgetWeekDataLoader.resolve(appWidgetId)
                     if (source == null) {
@@ -501,6 +508,7 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
             } catch (_: Throwable) {
                 WidgetData(date = target, courses = emptyList(), timeJson = TimeTableUtils.DEFAULT_TIME_JSON, hasTable = false, isDark = isDark, themeKey = themeKey, isToday = target == today)
             }
+            return data.copy(appearance = TodayWidgetAppearanceStore.read(context, appWidgetId))
         }
     }
 }
