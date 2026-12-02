@@ -80,18 +80,16 @@ object SettingsLayout {
 
     /** Primary grouped-list row text. Glasmio maps this to iOS Body. */
     val itemStyle @Composable get() = if (isGlasmioSettings) {
-        // Glasmio's native Body token is 17sp. Sleepy's settings rows also carry
-        // switches, sliders, and long Chinese labels, so use the compact iOS
-        // settings reading size while keeping sp units tied to Android's
-        // system fontScale and nonlinear font scaling.
-        LocalGlasmioTextStyles.current.body.copy(fontSize = 16.sp, lineHeight = 21.sp)
+        // Keep Glasmio's semantic Body token intact. Its host style follows Android's
+        // fontScale and nonlinear accessibility scaling; do not replace it with a fixed size.
+        LocalGlasmioTextStyles.current.body
     } else {
         MaterialTheme.typography.bodyMedium
     }
 
     /** Supporting copy maps to iOS Subheadline rather than a tiny Material caption. */
     val descriptionStyle @Composable get() = if (isGlasmioSettings) {
-        LocalGlasmioTextStyles.current.subheadline.copy(fontSize = 14.sp, lineHeight = 18.sp)
+        LocalGlasmioTextStyles.current.subheadline
     } else {
         MaterialTheme.typography.bodySmall
     }
@@ -242,7 +240,24 @@ fun SettingsGroupedRowSurface(
 fun SettingsSectionTitle(title: String) {
     if (SettingsLayout.isGlasmioSettings) {
         CompositionLocalProvider(LocalGlassColors provides SettingsGlassColors()) {
-            GlasmioSectionTitle(title)
+            if (androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.25f) {
+                GlasmioSectionTitle(title)
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 39.dp)
+                        .padding(horizontal = 16.dp)
+                        .padding(bottom = 9.dp),
+                    contentAlignment = Alignment.BottomStart,
+                ) {
+                    Text(
+                        text = title,
+                        style = LocalGlasmioTextStyles.current.body.copy(fontWeight = FontWeight(590)),
+                        color = LocalGlassColors.current.secondaryContent,
+                    )
+                }
+            }
         }
     } else {
         SectionHeader(title)
@@ -258,7 +273,7 @@ fun SettingsFooter(text: String) {
                 Text(
                     text = text,
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 6.dp),
-                    style = LocalGlasmioTextStyles.current.body.copy(fontSize = 13.sp, lineHeight = 18.sp),
+                    style = LocalGlasmioTextStyles.current.footnote,
                     color = LocalGlassColors.current.secondaryContent,
                 )
             } else {
@@ -352,6 +367,7 @@ fun SettingsListRow(
             modifier = modifier
                 .fillMaxWidth()
                 .then(if (onClick != null) Modifier.clickable(enabled = enabled, onClick = onClick) else Modifier)
+                .heightIn(min = SettingsLayout.minRowHeight)
                 .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
         ) {

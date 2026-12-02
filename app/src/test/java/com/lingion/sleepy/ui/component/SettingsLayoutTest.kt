@@ -291,6 +291,31 @@ class SettingsLayoutTest {
         screenshot("glass-settings-large-text")
     }
 
+    @Test fun large_font_glasmio_section_titles_and_rows_grow_without_overlap() {
+        val title = "这是一个需要在辅助功能字体大小下完整显示的设置项"
+        val subtitle = "说明文字也必须随系统字体大小自然换行"
+        glassPage(width = 300, scale = 2f) {
+            Column {
+                SettingsSectionTitle("应用设置")
+                SettingsGroupedList {
+                    SettingsListRow(
+                        title = title,
+                        subtitle = subtitle,
+                        onClick = {},
+                        modifier = Modifier.testTag("large-font-settings-row"),
+                    )
+                }
+            }
+        }
+        val section = bounds("应用设置")
+        val titleBounds = bounds(title)
+        val subtitleBounds = bounds(subtitle)
+        val row = compose.onNodeWithTag("large-font-settings-row").fetchSemanticsNode().boundsInRoot
+        assertTrue("大字体分组标题不得覆盖第一行", section.bottom <= row.top)
+        assertTrue("大字体设置标题不得与说明重叠", titleBounds.bottom <= subtitleBounds.top)
+        assertTrue("大字体设置行应按内容自然增高", row.height > with(compose.density) { 68.dp.toPx() })
+    }
+
     @Test fun glasmio_navigation_rows_keep_dividers_and_room_for_disclosure() {
         glassPage(width = 360) {
             Column {
