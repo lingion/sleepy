@@ -1,8 +1,11 @@
 package com.lingion.sleepy.ui.screen.widget
 
+import android.os.SystemClock
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,7 +33,9 @@ import androidx.compose.material3.Text
 import com.lingion.sleepy.ui.component.liquidglass.GlassTopAppBar as TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -39,31 +44,44 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerId
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.lingion.sleepy.R
 import com.lingion.sleepy.ui.component.AccordionHeader
 import com.lingion.sleepy.ui.component.AccordionChevron
 import com.lingion.sleepy.ui.component.accordionToggle
 import com.lingion.sleepy.ui.component.accordionSpatialSpec
 import com.lingion.sleepy.ui.component.accordionEffectsSpec
-import com.lingion.sleepy.ui.theme.noRippleClickable
+import com.lingion.sleepy.ui.component.SleepyPressScale
 import com.lingion.sleepy.widget.PinResult
 import com.lingion.sleepy.widget.WidgetGalleryData
 import com.lingion.sleepy.widget.WidgetGalleryGroup
 import com.lingion.sleepy.widget.WidgetPinRequest
 import com.lingion.sleepy.widget.WidgetVariantInfo
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** 画廊每排卡片数: 行高基准(该排大卡)按此分排, 与 2 列同源。 */
 private const val GALLERY_COLUMNS = 2
+private const val MIN_WIDGET_PRESS_HOLD_MS = 100L
 
 /**
  * 从完整标签提取基础名称，去除尺寸后缀（如"课程表 · 大" → "课程表"）
@@ -148,17 +166,74 @@ fun WidgetGalleryScreen(onBack: () -> Unit) {
     val unsupportedHint = stringResource(R.string.widget_add_unsupported_hint)
     // 每张卡 pin 后的冷却(防连点): receiverClass 名 → 冷却中
     val cooling = remember { mutableStateOf(setOf<String>()) }
+    // 每张可添加卡片独立的按压反馈状态, 支持双指同时点压并保底至少 0.1s(100ms)
+    val pressedCards = remember { mutableStateMapOf<String, Boolean>() }
+    val pressDownTimesMs = remember { mutableStateMapOf<String, Long>() }
+    val releaseJobs = remember { mutableStateMapOf<String, Job>() }
     val groups = remember { WidgetGalleryData.buildGroups() }
     var expandedGroupKey by rememberSaveable { mutableStateOf<String?>(null) }
 
-    fun pin(variant: WidgetVariantInfo) {
+    fun clearAllPressVisuals() {
+        releaseJobs.values.forEach { it.cancel() }
+        releaseJobs.clear()
+        pressDownTimesMs.clear()
+        pressedCards.keys.toList().forEach { pressedCards[it] = false }
+    }
+
+    fun beginCardPress(cardKey: String) {
+        releaseJobs.remove(cardKey)?.cancel()
+        pressDownTimesMs[cardKey] = SystemClock.elapsedRealtime()
+        pressedCards[cardKey] = true
+    }
+
+    fun endCardPress(cardKey: String, immediate: Boolean = false) {
+        releaseJobs.remove(cardKey)?.cancel()
+        if (immediate) {
+            pressDownTimesMs.remove(cardKey)
+            pressedCards[cardKey] = false
+            return
+        }
+        val downAt = pressDownTimesMs[cardKey]
+        val elapsed = if (downAt != null) (SystemClock.elapsedRealtime() - downAt).coerceAtLeast(0L) else MIN_WIDGET_PRESS_HOLD_MS
+        val remainMs = (MIN_WIDGET_PRESS_HOLD_MS - elapsed).coerceAtLeast(0L)
+        if (remainMs == 0L) {
+            pressDownTimesMs.remove(cardKey)
+            pressedCards[cardKey] = false
+        } else {
+            releaseJobs[cardKey] = scope.launch {
+                delay(remainMs)
+                releaseJobs.remove(cardKey)
+                pressDownTimesMs.remove(cardKey)
+                pressedCards[cardKey] = false
+            }
+        }
+    }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE || event == Lifecycle.Event.ON_STOP) {
+                clearAllPressVisuals()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            releaseJobs.values.forEach { it.cancel() }
+        }
+    }
+
+    fun pin(variant: WidgetVariantInfo, cardKey: String) {
         val receiverName = variant.receiverClass.name
         cooling.value = cooling.value + receiverName
+        endCardPress(cardKey, immediate = true)
         scope.launch {
             when (WidgetPinRequest.request(context, variant)) {
                 PinResult.NOT_SUPPORTED, PinResult.FAILED ->
                     snackbar.showSnackbar(unsupportedHint)
-                PinResult.REQUESTED -> { /* 系统确认弹窗接管,无副作用 */ }
+                PinResult.REQUESTED -> {
+                    clearAllPressVisuals()
+                }
             }
         }
         scope.launch {
@@ -219,8 +294,11 @@ fun WidgetGalleryScreen(onBack: () -> Unit) {
                             group = item.group,
                             modifier = animatedItem,
                             cooling = cooling.value,
+                            pressedCards = pressedCards,
+                            onPressStart = ::beginCardPress,
+                            onPressEnd = { key, immediate -> endCardPress(key, immediate = immediate) },
                             onCollapse = { expandedGroupKey = null },
-                            onPin = { pin(it) }
+                            onPin = { variant, key -> pin(variant, key) }
                         )
                     }
                     is GalleryRowItem.CollapsedRow -> {
@@ -235,11 +313,15 @@ fun WidgetGalleryScreen(onBack: () -> Unit) {
                                     group = item.first,
                                     boxAspectRatio = firstRatio,
                                     enabled = item.first.primaryVariant.receiverClass.name !in cooling.value,
+                                    pressed = pressedCards["group_${item.first.key}"] == true,
+                                    onPressStart = { beginCardPress("group_${item.first.key}") },
+                                    onPressEnd = { immediate -> endCardPress("group_${item.first.key}", immediate = immediate) },
                                     onClick = {
                                         if (item.first.isMultiSize) {
+                                            endCardPress("group_${item.first.key}", immediate = true)
                                             expandedGroupKey = item.first.key
                                         } else {
-                                            pin(item.first.primaryVariant)
+                                            pin(item.first.primaryVariant, "group_${item.first.key}")
                                         }
                                     }
                                 )
@@ -252,11 +334,15 @@ fun WidgetGalleryScreen(onBack: () -> Unit) {
                                         group = item.second,
                                         boxAspectRatio = secondRatio,
                                         enabled = item.second.primaryVariant.receiverClass.name !in cooling.value,
+                                        pressed = pressedCards["group_${item.second.key}"] == true,
+                                        onPressStart = { beginCardPress("group_${item.second.key}") },
+                                        onPressEnd = { immediate -> endCardPress("group_${item.second.key}", immediate = immediate) },
                                         onClick = {
                                             if (item.second.isMultiSize) {
+                                                endCardPress("group_${item.second.key}", immediate = true)
                                                 expandedGroupKey = item.second.key
                                             } else {
-                                                pin(item.second.primaryVariant)
+                                                pin(item.second.primaryVariant, "group_${item.second.key}")
                                             }
                                         }
                                     )
@@ -277,6 +363,9 @@ private fun CollapsedGroupItem(
     group: WidgetGalleryGroup,
     boxAspectRatio: Float,
     enabled: Boolean,
+    pressed: Boolean,
+    onPressStart: () -> Unit,
+    onPressEnd: (Boolean) -> Unit,
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -289,7 +378,15 @@ private fun CollapsedGroupItem(
             .fillMaxWidth()
             .then(if (group.isMultiSize) {
                 Modifier.accordionToggle(expanded = false, onToggle = onClick, enabled = enabled)
-            } else if (enabled) Modifier.noRippleClickable(onClick) else Modifier),
+            } else {
+                Modifier.widgetGalleryCardPressFeedback(
+                    enabled = enabled,
+                    pressed = pressed,
+                    onPressStart = onPressStart,
+                    onPressEnd = onPressEnd,
+                    onClick = onClick,
+                )
+            }),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Image(
@@ -322,8 +419,11 @@ private fun ExpandedGroupItem(
     group: WidgetGalleryGroup,
     modifier: Modifier = Modifier,
     cooling: Set<String>,
+    pressedCards: Map<String, Boolean>,
+    onPressStart: (String) -> Unit,
+    onPressEnd: (String, Boolean) -> Unit,
     onCollapse: () -> Unit,
-    onPin: (WidgetVariantInfo) -> Unit,
+    onPin: (WidgetVariantInfo, String) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     // 展开状态：标题不带"(多尺寸)"后缀，只显示基础名称
@@ -376,7 +476,10 @@ private fun ExpandedGroupItem(
                             variant = variant,
                             boxAspectRatio = boxRatio,
                             enabled = variant.receiverClass.name !in cooling,
-                            onClick = { onPin(variant) }
+                            pressed = pressedCards["variant_${variant.receiverClass.name}"] == true,
+                            onPressStart = { onPressStart("variant_${variant.receiverClass.name}") },
+                            onPressEnd = { immediate -> onPressEnd("variant_${variant.receiverClass.name}", immediate) },
+                            onClick = { onPin(variant, "variant_${variant.receiverClass.name}") }
                         )
                     }
                 }
@@ -396,13 +499,22 @@ private fun VariantItem(
     variant: WidgetVariantInfo,
     boxAspectRatio: Float,
     enabled: Boolean,
+    pressed: Boolean,
+    onPressStart: () -> Unit,
+    onPressEnd: (Boolean) -> Unit,
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (enabled) Modifier.noRippleClickable(onClick) else Modifier),
+            .widgetGalleryCardPressFeedback(
+                enabled = enabled,
+                pressed = pressed,
+                onPressStart = onPressStart,
+                onPressEnd = onPressEnd,
+                onClick = onClick,
+            ),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Image(
@@ -423,4 +535,87 @@ private fun VariantItem(
             maxLines = 2
         )
     }
+}
+
+@Composable
+private fun Modifier.widgetGalleryCardPressFeedback(
+    enabled: Boolean,
+    pressed: Boolean,
+    onPressStart: () -> Unit,
+    onPressEnd: (Boolean) -> Unit,
+    onClick: () -> Unit,
+): Modifier {
+    val scale by animateFloatAsState(
+        targetValue = if (pressed && enabled) SleepyPressScale else 1f,
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+        label = "widgetGalleryCardScale",
+    )
+    val scrimAlpha by animateFloatAsState(
+        targetValue = if (pressed && enabled) 0.14f else 0f,
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+        label = "widgetGalleryCardScrimAlpha",
+    )
+    val cardShape = RoundedCornerShape(16.dp)
+    return this
+        .graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+        }
+        .clip(cardShape)
+        .drawWithContent {
+            drawContent()
+            if (scrimAlpha > 0f) {
+                drawRect(Color.Black.copy(alpha = scrimAlpha))
+            }
+        }
+        .semantics(mergeDescendants = true) {
+            if (enabled) {
+                onClick {
+                    onClick()
+                    true
+                }
+            }
+        }
+        .pointerInput(enabled, onClick) {
+            if (!enabled) return@pointerInput
+            awaitEachGesture {
+                var activePointerId: PointerId? = null
+                var downPos = androidx.compose.ui.geometry.Offset.Zero
+                var cancelledByScroll = false
+                try {
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Main)
+                        if (activePointerId == null) {
+                            val down = event.changes.firstOrNull { it.pressed && !it.previousPressed }
+                            if (down != null) {
+                                activePointerId = down.id
+                                downPos = down.position
+                                cancelledByScroll = false
+                                onPressStart()
+                            }
+                        } else {
+                            val tracked = event.changes.firstOrNull { it.id == activePointerId }
+                            if (tracked == null || !tracked.pressed) {
+                                val wasConsumed = tracked?.isConsumed == true || cancelledByScroll
+                                activePointerId = null
+                                onPressEnd(false)
+                                if (!wasConsumed) {
+                                    onClick()
+                                }
+                                break
+                            } else if (!cancelledByScroll &&
+                                (tracked.position - downPos).getDistance() > viewConfiguration.touchSlop
+                            ) {
+                                cancelledByScroll = true
+                                onPressEnd(true)
+                            }
+                        }
+                    }
+                } finally {
+                    if (activePointerId != null) {
+                        onPressEnd(true)
+                    }
+                }
+            }
+        }
 }
