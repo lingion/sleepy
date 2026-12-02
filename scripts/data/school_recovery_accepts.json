@@ -1,15 +1,5 @@
 [
   {
-    "catalogId": "wakeup:16a0748edfb454f1dc49",
-    "name": "哈尔滨师范大学 - 研究生",
-    "url": "http://yjsjy.hrbnu.edu.cn/",
-    "type": "jw_home",
-    "evidenceLevel": "strong",
-    "category": "grad-variant",
-    "reason": "GET 200，标题『拓扑研究生教育综合管理系统』，正文页脚『版权所有：哈尔滨师范大学』(技术支持：大连拓扑伟业)，确认本校独立研究生系统；URL 与本科现有行 http://jwpt.hrbnu.edu.cn/jsxsd/ 不同，正文无 zf/qz/eams 协议指纹，故按 ledger.resolvedType 用可路由的 jw_home(登记型)承接，accept",
-    "checkedAt": "2026-12-01"
-  },
-  {
     "catalogId": "moe:4152010976",
     "name": "贵阳学院",
     "url": "https://jwxt.gyu.edu.cn/jsxsd/",

@@ -1,6 +1,6 @@
 # 学校目录
 
-> 共 2891 个目录条目：已实现配置 357；待验证、需确认后尝试 2534；待适配 0。数据基准：2026-10-14。
+> 共 2890 个目录条目：已实现配置 357；待验证、需确认后尝试 2533；待适配 0。数据基准：2026-10-14。
 
 目录收录不等于教务导入支持。已实现配置沿用历史状态，也不保证每校当前登录均已实机验证；待验证条目仅有公开入口和候选协议证据，未登录测试；待适配条目没有可启用的导入配置。
 
@@ -26,7 +26,7 @@
 | 安徽电气工程职业技术学院 | 待验证·可尝试 | anhuidianqigongchengzhiyejishuxueyuan | https://zt.aepu.com.cn/http/webvpnae4cfe98f83bc8811cc5963452fd80627ab088b1bddf3f753580a56a75a714e9/ywtb-portal/official/index.html | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134013336 |
 | 安徽电子信息职业技术学院 | 待验证·可尝试 | anhuidianzixinxizhiyejishuxueyuan | http://jwgl.ahdy.edu.cn:8084/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134012814 |
 | 安徽第二医学院 | 已实现配置 | ahyz / 安徽医科大学 / anhuierdiyiyuan | http://ehall.ahyz.cn/new/index.html | wisedu | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; A_安徽第二医学院 |
-| 安徽公安职业学院 | 待验证·可尝试 | anhuigonganzhiyexueyuan | https://jw.ahpc.edu.cn/cas/login.action | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134013847 |
+| 安徽公安职业学院 | 待验证·可尝试 | anhuigonganzhiyexueyuan | https://jw.ahpc.edu.cn/cas/login.action | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134013847 |
 | 安徽工程大学 | 待验证·可尝试 | anhuigongchengdaxue | http://xjwxt.ahpu.edu.cn/ahpu/localLogin.action | xatu_shuwei | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134010363 |
 | 安徽工贸职业技术学院 | 待验证·可尝试 | anhuigongmaozhiyejishuxueyuan | https://jwgl.ahgm.edu.cn/default2.aspx | zf | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134012811 |
 | 安徽工商职业学院 | 待验证·可尝试 | anhuigongshangzhiyexueyuan | https://jwxt.ahbvc.edu.cn/student/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134013340 |
@@ -41,7 +41,7 @@
 | 安徽交通职业技术学院 | 待验证·可尝试 | anhuijiaotongzhiyejishuxueyuan | https://authserver.acvtc.edu.cn/authserver/login | wisedu | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134012816 |
 | 安徽机电职业技术学院 | 待验证·可尝试 | anhuijidianzhiyejishuxueyuan | https://ids.ahcme.edu.cn/authserver/login | wisedu | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:103eb5bd8ebd3572f1b1 |
 | 安徽警官职业学院 | 待验证·可尝试 | anhuijingguanzhiyexueyuan | http://jw.ahjgxy.edu.cn/webxsgl/login.aspx | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134012219 |
-| 安徽开放大学 | 待验证·可尝试 | anhuikaifangdaxue | https://www2.ahtvu.ah.cn/admin/ | zf_new | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4234051388 |
+| 安徽开放大学 | 待验证·可尝试 | anhuikaifangdaxue | https://www2.ahtvu.ah.cn/admin/ | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4234051388 |
 | 安徽科技学院 | 已实现配置 | anhuikejixueyuan | http://jwxt.ahstu.edu.cn/eams/localLogin.action | classic_eams | existing-baseline; A_安徽科技学院 |
 | 安徽粮食工程职业学院 | 待验证·可尝试 | anhuiliangshigongchengzhiyexueyuan | http://174.174.174.202/jsxsd | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134014418 |
 | 安徽理工大学 | 待验证·可尝试 | anhuiligongdaxue | http://jwgl.aust.edu.cn/ | xatu_shuwei | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134010361 |
@@ -72,7 +72,7 @@
 | 安徽职业技术大学 | 待验证·可尝试 | anhuizhiyejishudaxue | https://authserver.webvpn.uta.edu.cn/authserver/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134010869 |
 | 安徽中澳科技职业学院 | 待验证·可尝试 | anhuizhongaokejizhiyexueyuan | http://ehall.acac.cn/new/index.html | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134013341 |
 | 安徽中医药大学 | 已实现配置 | anhuizhongyiyaodaxue | http://jxzx.ahtcm.edu.cn:90/eams/login.action | classic_eams | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; A_安徽中医药大学 |
-| 安徽中医药高等专科学校 | 待验证·可尝试 | anhuizhongyiyaogaodengzhuankexuexiao | https://authserver.ahzyygz.edu.cn/authserver/login?service=http://jwxt.ahzyygz.edu.cn/ahzyygzjw/caslogin | wisedu | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134012924 |
+| 安徽中医药高等专科学校 | 待验证·可尝试 | anhuizhongyiyaogaodengzhuankexuexiao | https://authserver.ahzyygz.edu.cn/authserver/login?service=http://jwxt.ahzyygz.edu.cn/ahzyygzjw/caslogin | sg_asset | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134012924 |
 | 安康学院 | 已实现配置 | ankangxueyuan | http://jwxt.aku.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; A_安康学院 |
 | 安康职业技术学院 | 待验证·可尝试 | ankangzhiyejishuxueyuan | http://authserver.akvtc.cn/authserver/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161013952 |
 | 安庆师范大学 | 待验证·可尝试 | anqingshifandaxue | https://jwxt.aqnu.edu.cn/ | cumtb | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134010372 |
@@ -115,7 +115,7 @@
 | 巴音郭楞职业技术学院 | 待验证·可尝试 | bayinguolengzhiyejishuxueyuan | https://cas.xjbyxy.cn/cas/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4165013094 |
 | 巴中职业技术学院 | 待验证·可尝试 | bazhongzhiyejishuxueyuan | https://cas.bzzyjsxy.cn/cas/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014483 |
 | 北部湾大学 | 待验证·可尝试 | beibuwandaxue | https://zhjw.bbgu.edu.cn/workspace/home | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4145011607 |
-| 北方工业大学 | 待验证·可尝试 | beifanggongyedaxue | https://jwxtbk.ncut.edu.cn/jsxsd/ | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4111010009 |
+| 北方工业大学 | 待验证·可尝试 | beifanggongyedaxue | https://jwxtbk.ncut.edu.cn/jsxsd/ | sg_asset | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4111010009 |
 | 北方民族大学 | 待验证·可尝试 | beifangminzudaxue | https://222.75.167.77/portal/ | qz_with_node | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4164011407 |
 | 北海康养职业学院 | 待验证·可尝试 | beihaikangyangzhiyexueyuan | http://cas.bhkyxy.com:9080/cas/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4145014765 |
 | 北海艺术设计学院 | 待验证·可尝试 | beihaiyishushejixueyuan | https://cas.sszss.com:8663/cas/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4145013524 |
@@ -237,7 +237,7 @@
 | 长春金融高等专科学校 | 待验证·可尝试 | changchunjinronggaodengzhuankexuexiao | https://cjgz.jw.chaoxing.com/admin/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4122011440 |
 | 长春科技学院 | 已实现配置 | changchunkejixueyuan | https://cckjxy.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; C_长春科技学院 |
 | 长春理工大学 | 待验证·可尝试 | changchunligongdaxue | https://mysso.cust.edu.cn/cas/login?service=http://wwwn.cust.edu.cn/wengine-auth/login?cas_login=true | sg_asset | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4122010186 |
-| 长春汽车职业技术大学 | 待验证·可尝试 | changchunqichezhiyejishudaxue | https://authservernew.caii.edu.cn/authserver/login | wisedu | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4122011436 |
+| 长春汽车职业技术大学 | 待验证·可尝试 | changchunqichezhiyejishudaxue | https://authservernew.caii.edu.cn/authserver/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4122011436 |
 | 长春人文学院 | 待验证·可尝试 | changchunrenwenxueyuan | http://jw.ccrw.edu.cn | cf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4122013662 |
 | 长春师范大学 | 待验证·可尝试 | changchunshifandaxue | https://www.ccsfu.edu.cn/ggfw/jwxt.htm | cnu | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4122010205 |
 | 长春师范高等专科学校 | 待验证·可尝试 | changchunshifangaodengzhuankexuexiao | https://oa.ccnc.edu.cn/frontend_static/frontend/login/index.html | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:3622000335 |
@@ -249,7 +249,7 @@
 | 长春职业技术大学 | 待验证·可尝试 | changchunzhiyejishudaxue | http://ids.cvit.edu.cn/authserver/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4122013161 |
 | 长春职业技术学院 | 待验证·可尝试 | changchunzhiyejishuxueyuan | http://ids.cvit.edu.cn/authserver/login | zf_new | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:4c5765b91563414981dc |
 | 长春中医药大学 | 待验证·可尝试 | changchunzhongyiyaodaxue | http://125.223.201.17:8071/sso/login | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4122010199 |
-| 常德科技职业技术学院 | 待验证·可尝试 | changdekejizhiyejishuxueyuan | http://weixin.cdkjzy.com.cn:18000/ | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143014814 |
+| 常德科技职业技术学院 | 待验证·可尝试 | changdekejizhiyejishuxueyuan | http://weixin.cdkjzy.com.cn:18000/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143014814 |
 | 常德学院 | 待验证·可尝试 | changdexueyuan | http://220.248.172.221:10009/cas/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143012657 |
 | 常德学院（原湖南文理学院芙蓉学院） | 待验证·可尝试 | changdexueyuanyuanhunanwenlixueyuanfurongxueyuan | https://dyjw.huas.edu.cn/jsxsd/ | qz | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:036307832c28fc4973c3 |
 | 常德职业技术学院 | 待验证·可尝试 | changdezhiyejishuxueyuan | https://jw.cdzy.cn:8001/jsxsd/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143013039 |
@@ -259,11 +259,11 @@
 | 长江师范学院 | 待验证·可尝试 | changjiangshifanxueyuan | http://authserver.yznu.cn/authserver/login | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150010647 |
 | 长江职业学院 | 待验证·可尝试 | changjiangzhiyexueyuan | http://jwxt.cjxy.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142010956 |
 | 昌吉学院 | 待验证·可尝试 | changjixueyuan | https://jwgl.cjc.edu.cn/jsxsd/framework/jsMain.htmlx | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4165010997 |
-| 昌吉职业技术学院 | 待验证·可尝试 | changjizhiyejishuxueyuan | https://www.cjpt.edu.cn/ | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4165012838 |
+| 昌吉职业技术学院 | 待验证·可尝试 | changjizhiyejishuxueyuan | https://www.cjpt.edu.cn/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4165012838 |
 | 长沙电力职业技术学院 | 待验证·可尝试 | changshadianlizhiyejishuxueyuan | http://220.168.57.4/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143013938 |
 | 长沙工业学院 | 待验证·可尝试 | changshagongyexueyuan | https://csgyxy.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143012652 |
 | 长沙工业职工大学 | 待验证·可尝试 | changshagongyezhigongdaxue | https://csgyxy.jw.chaoxing.com/admin/login | chaoxing | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4243050784 |
-| 长沙航空职业技术学院 | 待验证·可尝试 | changshahangkongzhiyejishuxueyuan | https://cas.cavtc.cn/lyuapServer/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143012055 |
+| 长沙航空职业技术学院 | 待验证·可尝试 | changshahangkongzhiyejishuxueyuan | https://cas.cavtc.cn/lyuapServer/login | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143012055 |
 | 长沙环境保护职业技术学院 | 待验证·可尝试 | changshahuanjingbaohuzhiyejishuxueyuan | http://222.240.135.72:38866/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143013031 |
 | 长沙教育学院 | 待验证·可尝试 | changshajiaoyuxueyuan | http://58.20.34.197:10115/cssfjw/cas/login.action | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4243050810 |
 | 长沙科技学院 | 待验证·可尝试 | changshakejixueyuan | https://jw.csuse.edu.cn/ | qz | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143014900 |
@@ -293,7 +293,7 @@
 | 潮汕职业技术学院 | 待验证·可尝试 | chaoshanzhiyejishuxueyuan | https://mis.cspi.edu.cn/user/login/login.html | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144010965 |
 | 潮州卫生健康职业学院 | 待验证·可尝试 | chaozhouweishengjiankangzhiyexueyuan | http://36.213.23.213:8300/NET5/Login.aspx | qz | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:b3115f85a16825a11fbf |
 | 承德护理职业学院 | 待验证·可尝试 | chengdehulizhiyexueyuan | https://authserver.cdnvc.edu.cn:10443/authserver/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113014281 |
-| 承德应用技术职业学院 | 待验证·可尝试 | chengdeyingyongjishuzhiyexueyuan | https://ehall.cdct.edu.cn/ywtb-portal/official/index.html | wisedu | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113014632 |
+| 承德应用技术职业学院 | 待验证·可尝试 | chengdeyingyongjishuzhiyexueyuan | https://ehall.cdct.edu.cn/ywtb-portal/official/index.html | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113014632 |
 | 承德医学院 | 待验证·可尝试 | chengdeyixueyuan | http://jwgl.cdmc.edu.cn/jsxsd | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113010093 |
 | 成都大学 | 已实现配置 | chengdudaxue | http://cdujx.mh.chaoxing.com | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; C_成都大学 |
 | 成都纺织高等专科学校 | 待验证·可尝试 | chengdufangzhigaodengzhuankexuexiao | https://jwnw.cdtc.edu.cn/rump_frontend/access_forbidden/ | classic_eams | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:072495d982cd5f1da30f |
@@ -302,15 +302,15 @@
 | 成都工业职工大学 | 待验证·可尝试 | chengdugongyezhigongdaxue | http://jw.cdivtc.edu.cn/eams/loginExt.action | classic_eams | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4251050913 |
 | 成都工业职业技术学院 | 待验证·可尝试 | chengdugongyezhiyejishuxueyuan | http://jw.cdivtc.edu.cn/eams/loginExt.action | xatu_shuwei | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014514 |
 | 成都轨道交通职业学院 | 待验证·可尝试 | chengduguidaojiaotongzhiyexueyuan | https://jw.gdxyedu.com:8060/jiaowu/ggs/view/ggs/homeManager/login.jsp | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014872 |
-| 成都航空职业技术大学 | 待验证·可尝试 | chengduhangkongzhiyejishudaxue | https://jwxt.cap.edu.cn/jwapp/sys/homeapp/home/index.html?av=&contextPath=/jwapp#/ | wisedu | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151012064 |
+| 成都航空职业技术大学 | 待验证·可尝试 | chengduhangkongzhiyejishudaxue | https://jwxt.cap.edu.cn/jwapp/sys/homeapp/home/index.html?av=&contextPath=/jwapp#/ | sg_asset | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151012064 |
 | 成都航空职业技术学院 | 待验证·可尝试 | chengduhangkongzhiyejishuxueyuan | https://authserver.cap.edu.cn/authserver/login | qz | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:36e55c6fbcf0467b8186 |
 | 成都锦城学院 | 待验证·可尝试 | chengdujinchengxueyuan | https://jwweb.cdjcc.edu.cn/default2.aspx | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151013903 |
 | 成都开放大学 | 待验证·可尝试 | chengdukaifangdaxue | https://oa.cdou.edu.cn/seeyon/index.jsp | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4251051886 |
 | 成都理工大学 | 待验证·可尝试 | chengduligongdaxue | https://bsdt.cdut.edu.cn/EIP/nonlogin/homePage.htm | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151010616 |
 | 成都理工大学工程技术学院 | 已实现配置 | chengduligongdaxuegongchengjishuxueyuan | https://jwgl.cdutetc.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; C_成都理工大学工程技术学院 |
-| 成都农业科技职业学院 | 待验证·可尝试 | chengdunongyekejizhiyexueyuan | https://yxt.cdnkxy.edu.cn/uias-portal/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151012965 |
+| 成都农业科技职业学院 | 待验证·可尝试 | chengdunongyekejizhiyexueyuan | https://yxt.cdnkxy.edu.cn/uias-portal/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151012965 |
 | 成都师范学院 | 待验证·可尝试 | chengdushifanxueyuan | https://jwgl.cdnu.edu.cn/default2.aspx | zf | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014389 |
-| 成都市职工大学 | 待验证·可尝试 | chengdushizhigongdaxue | https://qxym.cdszgdx.com/pc/ | zf_new | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4251051758 |
+| 成都市职工大学 | 待验证·可尝试 | chengdushizhigongdaxue | https://qxym.cdszgdx.com/pc/ | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4251051758 |
 | 成都体育学院 | 待验证·可尝试 | chengdutiyuxueyuan | https://cas-cdsu-edu-cn-s.webvpn.cdsu.edu.cn:8118/cas/WEB/index.html | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151010653 |
 | 成都外国语学院（原四川外国语大学成都学院） | 待验证·可尝试 | chengduwaiguoyuxueyuanyuansichuanwaiguoyudaxuechengduxueyuan | http://jwxt.cdisu.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:1fb73aac4b2e6f277dc5 |
 | 成都文理学院 | 待验证·可尝试 | chengduwenlixueyuan | https://cdcasjw.yinghuaonline.com/cdwlxy/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151013671 |
@@ -321,7 +321,7 @@
 | 成都职业技术学院 | 待验证·可尝试 | chengduzhiyejishuxueyuan | https://cas.cdp.edu.cn/lyuapServer/login | aic | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151012635 |
 | 成都中医药大学 | 待验证·可尝试 | chengduzhongyiyaodaxue | https://jwweb.cdutcm.edu.cn/ | cf | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151010633 |
 | 郴州思科职业学院 | 待验证·可尝试 | chenzhousikezhiyexueyuan | http://220.170.135.232:18081/cas/login.action | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143014819 |
-| 郴州职业技术学院 | 待验证·可尝试 | chenzhouzhiyejishuxueyuan | https://jwc.czzy-edu.com/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143012847 |
+| 郴州职业技术学院 | 待验证·可尝试 | chenzhouzhiyejishuxueyuan | https://jwc.czzy-edu.com/admin/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143012847 |
 | 赤峰工业职业技术学院 | 待验证·可尝试 | chifenggongyezhiyejishuxueyuan | http://222.74.246.50:8000/cas/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4115014338 |
 | 赤峰学院 | 待验证·可尝试 | chifengxueyuan | https://ywt.cfu.edu.cn/backstage/cas/login | jw_home | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:4507a15d0b27c220c603 |
 | 赤峰应用技术职业学院 | 待验证·可尝试 | chifengyingyongjishuzhiyexueyuan | http://1.181.49.170:38080/cfyyjw/cas/login.action | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4115014699 |
@@ -332,7 +332,7 @@
 | 重庆财经职业学院 | 待验证·可尝试 | chongqingcaijingzhiyexueyuan | https://ids.cqcfe.com/cas/login.html | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150014128 |
 | 重庆城市管理职业学院 | 待验证·可尝试 | chongqingchengshiguanlizhiyexueyuan | http://jiaowu.cswu.cn/ | qz | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:54e9d5c9f5eee24d1ad4 |
 | 重庆城市科技学院 | 待验证·可尝试 | chongqingchengshikejixueyuan | http://cquccjw.minghuaetc.com/cqdxcskjxy/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150012616 |
-| 重庆城市职业学院 | 待验证·可尝试 | chongqingchengshizhiyexueyuan | https://cas.cqcvc.edu.cn/cas/WEB/index.html | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150013734 |
+| 重庆城市职业学院 | 待验证·可尝试 | chongqingchengshizhiyexueyuan | https://cas.cqcvc.edu.cn/cas/WEB/index.html | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150013734 |
 | 重庆传媒职业学院 | 待验证·可尝试 | chongqingchuanmeizhiyexueyuan | https://jwxt.cqcmxy.com:85/jsxsd/ | qz | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150012756 |
 | 重庆大学 | 已实现配置 | cqu / 重大 / chongqingdaxue | https://my.cqu.edu.cn/ | cqu | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; C_重庆大学 |
 | 重庆大学城市科技学院 | 待验证·可尝试 | chongqingdaxuechengshikejixueyuan | https://cquccjw.yinghuaonline.com/cqdxcskjxy/ | qz_with_node | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:3c729bb013ab12cf836b |
@@ -340,7 +340,7 @@
 | 重庆电力职工大学 | 待验证·可尝试 | chongqingdianlizhigongdaxue | https://auth.cqepc.edu.cn/cas/ | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4250050901 |
 | 重庆电讯职业学院 | 待验证·可尝试 | chongqingdianxunzhiyexueyuan | https://cas.cqdxxy.edu.cn/cas/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150014237 |
 | 重庆电子工程职业学院 | 待验证·可尝试 | chongqingdianzigongchengzhiyexueyuan | https://sso.cqcet.edu.cn/login | qz | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:937b6a79d67691c3309e |
-| 重庆电子科技职业大学 | 待验证·可尝试 | chongqingdianzikejizhiyedaxue | https://cquet.edu.cn/ | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150012609 |
+| 重庆电子科技职业大学 | 待验证·可尝试 | chongqingdianzikejizhiyedaxue | https://cquet.edu.cn/ | sg_asset | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150012609 |
 | 重庆第二师范学院 | 待验证·可尝试 | chongqingdiershifanxueyuan | https://www.cque.edu.cn | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150014388 |
 | 重庆对外经贸学院 | 待验证·可尝试 | chongqingduiwaijingmaoxueyuan | http://my.ccibe.edu.cn/ | ccibe | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150013589 |
 | 重庆对外经贸学院（备用） | 待验证·可尝试 | chongqingduiwaijingmaoxueyuanbeiyong | http://my.ccibe.edu.cn/ | cqu | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:e6ad19b827923c761b6b |
@@ -369,13 +369,13 @@
 | 重庆开放大学 | 待验证·可尝试 | chongqingkaifangdaxue | http://szxy.cqtbi.edu.cn/cqdddt/index.html | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4250051866 |
 | 重庆科创职业学院 | 待验证·可尝试 | chongqingkechuangzhiyexueyuan | https://cas.cqie.cn/cas/WEB/index.html | xatu_shuwei | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150014173 |
 | 重庆科技大学 | 待验证·可尝试 | chongqingkejidaxue | https://web.cqust.edu.cn/http/77726476706e69737468656265737421f3f652d224217d436a468ca88d1b203b/authserver/login?service=https%3A%2F%2Fweb.cqust.edu.cn%2Flogin%3Fcas_login%3Dtrue | uestc_shuwei | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150011551 |
-| 重庆科技职业学院 | 待验证·可尝试 | chongqingkejizhiyexueyuan | https://cxjw.cqkjzyxy.com/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150014491 |
+| 重庆科技职业学院 | 待验证·可尝试 | chongqingkejizhiyexueyuan | https://cxjw.cqkjzyxy.com/admin/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150014491 |
 | 重庆理工大学 | 待验证·可尝试 | chongqingligongdaxue | https://uis.cqut.edu.cn/unified_identity_logon/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150011660 |
 | 重庆理工大学 - 研究生 | 研究生·待验证·可尝试 | chongqingligongdaxueyanjiusheng | https://uis.cqut.edu.cn/unified_identity_logon/ | south_soft | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:349167b2378dfd897edd |
 | 重庆理工职业学院 | 待验证·可尝试 | chongqingligongzhiyexueyuan | http://jw.cqip.com.cn/ | cf | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150014725 |
 | 重庆旅游职业学院 | 待验证·可尝试 | chongqinglvyouzhiyexueyuan | https://zhxy.cqvit.edu.cn/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150014316 |
-| 重庆能源职业学院 | 待验证·可尝试 | chongqingnengyuanzhiyexueyuan | https://cas.cqny.edu.cn/lyuapServer/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150014238 |
-| 重庆轻工职业学院 | 待验证·可尝试 | chongqingqinggongzhiyexueyuan | https://ywtb.cqivc.com/ | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150014368 |
+| 重庆能源职业学院 | 待验证·可尝试 | chongqingnengyuanzhiyexueyuan | https://cas.cqny.edu.cn/lyuapServer/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150014238 |
+| 重庆轻工职业学院 | 待验证·可尝试 | chongqingqinggongzhiyexueyuan | https://ywtb.cqivc.com/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150014368 |
 | 重庆青年职业技术学院 | 待验证·可尝试 | chongqingqingnianzhiyejishuxueyuan | https://authserver.cqyu.edu.cn/authserver/login | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150014069 |
 | 重庆人文科技学院 | 待验证·可尝试 | chongqingrenwenkejixueyuan | https://https-auth-cqrk-edu-cn-443.webvpn.cqrk.edu.cn:8480/cas/login?service=http%3A%2F%2Fportal.cqrk.edu.cn&rewrite=1 | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150013548 |
 | 重庆三峡学院 | 已实现配置 | chongqingsanxiaxueyuan | http://jwglxt.sanxiau.edu.cn/ | zf_new | existing-baseline; C_重庆三峡学院 |
@@ -385,7 +385,7 @@
 | 重庆师范大学 | 待验证·可尝试 | chongqingshifandaxue | https://www.cqnu.edu.cn | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150010637 |
 | 重庆水利电力职业技术学院 | 待验证·可尝试 | chongqingshuilidianlizhiyejishuxueyuan | https://cqsdzy-idp.cqsdzy.edu.cn/login | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150013735 |
 | 重庆外语外事学院 | 待验证·可尝试 | chongqingwaiyuwaishixueyuan | https://jw.educationgroup.cn/cqwywsxy/ | qz | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150013588 |
-| 重庆文化艺术职业学院 | 待验证·可尝试 | chongqingwenhuayishuzhiyexueyuan | https://cas.cqca.edu.cn/lyuapServer/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150014482 |
+| 重庆文化艺术职业学院 | 待验证·可尝试 | chongqingwenhuayishuzhiyexueyuan | https://cas.cqca.edu.cn/lyuapServer/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150014482 |
 | 重庆文理学院 | 待验证·可尝试 | chongqingwenlixueyuan | http://www.cqwu.edu.cn/redir/redirTmp.jsp | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150010642 |
 | 重庆五一职业技术学院 | 待验证·可尝试 | chongqingwuyizhiyejishuxueyuan | https://i.cqwyp.edu.cn/jw/cas/login.action | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150014776 |
 | 重庆信息技术职业学院 | 待验证·可尝试 | chongqingxinxijishuzhiyexueyuan | https://cas.cqhvtc.edu.cn/cas/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150012755 |
@@ -399,7 +399,7 @@
 | 重庆幼儿师范高等专科学校 | 待验证·可尝试 | chongqingyouershifangaodengzhuankexuexiao | http://123.146.162.135:81/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150014428 |
 | 重庆智能工程职业学院 | 待验证·可尝试 | chongqingzhinenggongchengzhiyexueyuan | http://183.230.27.247:86/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150014726 |
 | 重庆中医药学院 | 待验证·可尝试 | chongqingzhongyiyaoxueyuan | https://cas.cqctcm.edu.cn/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150014830 |
-| 重庆资源与环境保护职业学院 | 待验证·可尝试 | chongqingziyuanyuhuanjingbaohuzhiyexueyuan | https://jwxt.cqzhxy.cn:8003/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150014557 |
+| 重庆资源与环境保护职业学院 | 待验证·可尝试 | chongqingziyuanyuhuanjingbaohuzhiyexueyuan | https://jwxt.cqzhxy.cn:8003/admin/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150014557 |
 | 崇左幼儿师范高等专科学校 | 待验证·可尝试 | chongzuoyouershifangaodengzhuankexuexiao | https://ehall.czygz.edu.cn/index.html | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4245051675 |
 | 川北医学院 | 已实现配置 | chuanbeiyixueyuan | https://jiaowu3.nsmc.edu.cn/jsxsd/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; C_川北医学院 |
 | 川北幼儿师范高等专科学校 | 待验证·可尝试 | chuanbeiyouershifangaodengzhuankexuexiao | http://125.64.49.16:8084/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014393 |
@@ -410,7 +410,7 @@
 | 滁州学院 | 待验证·可尝试 | chuzhouxueyuan | https://sso.chzu.edu.cn/login | classic_eams | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134010377 |
 | 滁州职业技术学院 | 待验证·可尝试 | chuzhouzhiyejishuxueyuan | http://183.167.211.134:8989/czcvcjw/cas/login.action | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134013059 |
 | 朝阳师范高等专科学校 | 待验证·可尝试 | zhaoyangshifangaodengzhuankexuexiao | http://221.203.71.62:8088/fszy/htAction.do | xhtd | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:bb59242a63409c16b2fb |
-| 朝阳师范学院（原朝阳师范高等专科学校） | 待验证·可尝试 | zhaoyangshifanxueyuanyuanzhaoyangshifangaodengzhuankexuexiao | https://jwc.cynu.edu.cn/jxgl/jwxt.htm | chaoxing | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:8ecc18cebc5953fb4e1e |
+| 朝阳师范学院（原朝阳师范高等专科学校） | 待验证·可尝试 | zhaoyangshifanxueyuanyuanzhaoyangshifangaodengzhuankexuexiao | https://jwc.cynu.edu.cn/jxgl/jwxt.htm | jw_home | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:8ecc18cebc5953fb4e1e |
 
 ## D
 
@@ -422,12 +422,12 @@
 | 大连枫叶职业技术学院 | 待验证·可尝试 | dalianfengyezhiyejishuxueyuan | https://nic.dlfy.edu.cn/info/1178/1182.htm | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4121013961 |
 | 大连工业大学 | 待验证·可尝试 | daliangongyedaxue | http://jwgl.dlpu.edu.cn/admin/login | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4121010152 |
 | 大连工业大学艺术与信息工程学院 | 已实现配置 | daliangongyedaxueyishuyuxinxigongchengxueyuan | https://jwxt.caie.edu.cn/ | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; D_大连工业大学艺术与信息工程学院 |
-| 大连海事大学 | 待验证·可尝试 | dalianhaishidaxue | https://id.dlmu.edu.cn/login | wisedu | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4121010151 |
+| 大连海事大学 | 待验证·可尝试 | dalianhaishidaxue | https://id.dlmu.edu.cn/login | xatu_shuwei | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4121010151 |
 | 大连海洋大学 | 待验证·可尝试 | dalianhaiyangdaxue | https://portal.dlou.edu.cn/auth/cas/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4121010158 |
 | 大连航运职业技术学院 | 待验证·可尝试 | dalianhangyunzhiyejishuxueyuan | http://hyjw.dlsc.net.cn/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4121014209 |
 | 大连交通大学 | 待验证·可尝试 | dalianjiaotongdaxue | http://jw.djtu.edu.cn/academic/common/security/affairLogin.jsp | umooc | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4121010150 |
 | 大连科技学院 | 待验证·可尝试 | daliankejixueyuan | https://dlust.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4121013207 |
-| 大连理工大学 | 待验证·可尝试 | dalianligongdaxue | http://jxgl.dlut.edu.cn/student/login | classic_eams | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4121010141 |
+| 大连理工大学 | 待验证·可尝试 | dalianligongdaxue | http://jxgl.dlut.edu.cn/student/login | cumtb | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4121010141 |
 | 大连理工大学城市学院 | 已实现配置 | dalianligongdaxuechengshixueyuan | http://jw.dlutci.edu.cn/jwapp/sys/emaphome/portal/index.do | wisedu | existing-baseline; D_大连理工大学城市学院 |
 | 大连民族大学 | 待验证·可尝试 | dalianminzudaxue | https://wrdvpn.dlnu.edu.cn/login | urp | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4121012026 |
 | 大连汽车职业技术学院 | 待验证·可尝试 | dalianqichezhiyejishuxueyuan | https://dlvtc.jw.chaoxing.com/admin/login | urp_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4121014228 |
@@ -439,7 +439,7 @@
 | 大连职工大学 | 待验证·可尝试 | dalianzhigongdaxue | https://se.mhtall.com/dlftc/login/ | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4221051120 |
 | 大连职业技术学院 | 待验证·可尝试 | dalianzhiyejishuxueyuan | https://jwgl.dlvtc.edu.cn/admin/login | urp_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4121010845 |
 | 大理大学 | 待验证·可尝试 | dalidaxue | https://cas.dali.edu.cn/lyuapServer/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153010679 |
-| 大理护理职业学院 | 待验证·可尝试 | dalihulizhiyexueyuan | https://cas.dlhlzyxy.edu.cn/lyuapServer/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153014583 |
+| 大理护理职业学院 | 待验证·可尝试 | dalihulizhiyexueyuan | https://cas.dlhlzyxy.edu.cn/lyuapServer/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153014583 |
 | 大理农林职业技术学院 | 待验证·可尝试 | dalinonglinzhiyejishuxueyuan | http://60.160.77.30:8081/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153014487 |
 | 大庆师范学院 | 待验证·可尝试 | daqingshifanxueyuan | https://jiaowu.dqnu.edu.cn/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123010235 |
 | 大庆职业学院 | 待验证·可尝试 | daqingzhiyexueyuan | https://rz-443.webvpn.hljlzy.com/cas/login | zf | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123012718 |
@@ -454,10 +454,10 @@
 | 德阳科贸职业学院 | 待验证·可尝试 | deyangkemaozhiyexueyuan | https://jw.dyvctt.edu.cn/yethan/UserAction | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014643 |
 | 德阳农业科技职业学院 | 待验证·可尝试 | deyangnongyekejizhiyexueyuan | http://218.6.163.91:8083/default2.aspx | zf | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014731 |
 | 德州工程职业学院 | 待验证·可尝试 | dezhougongchengzhiyexueyuan | http://222.133.48.34:88/gz.html | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137014857 |
-| 德州学院 | 待验证·可尝试 | dezhouxueyuan | http://211.64.47.165/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137010448 |
+| 德州学院 | 待验证·可尝试 | dezhouxueyuan | http://211.64.47.165/jwglxt/xtgl/login_slogin.html | sg_asset | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137010448 |
 | 德州职业技术学院 | 待验证·可尝试 | dezhouzhiyejishuxueyuan | https://zf.dzvc.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137013389 |
 | 滇池学院 | 待验证·可尝试 | dianchixueyuan | https://wlfw.dianchicollege.cn/html/login/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153013326 |
-| 滇西科技师范学院 | 待验证·可尝试 | dianxikejishifanxueyuan | https://ciap.wynu.edu.cn/authserver/login | wisedu | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153014092 |
+| 滇西科技师范学院 | 待验证·可尝试 | dianxikejishifanxueyuan | https://ciap.wynu.edu.cn/authserver/login | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153014092 |
 | 滇西应用技术大学 | 待验证·可尝试 | dianxiyingyongjishudaxue | https://jwglxt.wyuas.edu.cn/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153014623 |
 | 电子科技大学 | 已实现配置 | uestc / dianzikejidaxue | http://eams.uestc.edu.cn/eams/ | classic_eams | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; D_电子科技大学 |
 | 电子科技大学成都学院 | 已实现配置 | dianzikejidaxuechengduxueyuan | http://www.cduestc.cn/eams/loginExt.action | classic_eams | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; D_电子科技大学成都学院 |
@@ -486,7 +486,7 @@
 
 | 学校 | 状态 | 别名 / 检索词 | 教务入口 | 协议候选 | 来源 / 目录 ID |
 |---|---|---|---|---|---|
-| 鄂尔多斯生态环境职业学院 | 待验证·可尝试 | eerduosishengtaihuanjingzhiyexueyuan | https://passport2.chaoxing.com/login | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4115014501 |
+| 鄂尔多斯生态环境职业学院 | 待验证·可尝试 | eerduosishengtaihuanjingzhiyexueyuan | https://passport2.chaoxing.com/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4115014501 |
 | 鄂尔多斯应用技术学院 | 待验证·可尝试 | eerduosiyingyongjishuxueyuan | http://jwxt.oit.edu.cn:40608/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4115014532 |
 | 恩施职业技术学院 | 待验证·可尝试 | enshizhiyejishuxueyuan | https://jw.eszy.edu.cn:8099/edu/ | hbmzu | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142012347 |
 | 鄂州职业大学 | 待验证·可尝试 | ezhouzhiyedaxue | https://jwxt.ezu.cn/ezzyjw/cas/login.action | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142011335 |
@@ -497,7 +497,7 @@
 |---|---|---|---|---|---|
 | 防城港职业技术学院 | 待验证·可尝试 | fangchenggangzhiyejishuxueyuan | https://zhxy.fcgzy.edu.cn/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4145014762 |
 | 防灾科技学院 | 待验证·可尝试 | fangzaikejixueyuan | https://jwc-dd.cidp.edu.cn | cidp | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:6b93c14cff1f62821ece |
-| 佛山大学 | 待验证·可尝试 | foshandaxue | https://100.fosu.edu.cn/ | wisedu | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144011847 |
+| 佛山大学 | 待验证·可尝试 | foshandaxue | https://100.fosu.edu.cn/ | sg_asset | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144011847 |
 | 佛山科学技术学院 | 待验证·可尝试 | foshankexuejishuxueyuan | http://100.fosu.edu.cn/ | qz_crazy | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:3d2e75f3e4131a57bb81 |
 | 佛山职业技术学院 | 待验证·可尝试 | foshanzhiyejishuxueyuan | https://jwgl.fspt.edu.cn/jsxsd/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144012327 |
 | 佛山职业技术学院（推荐） | 待验证·可尝试 | foshanzhiyejishuxueyuantuijian | https://jwgl.fspt.edu.cn/jsxsd/ | qz_fspt | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:f9d8722fe37c274340a7 |
@@ -540,8 +540,8 @@
 | 阜阳师范大学信息工程学院 | 待验证·可尝试 | fuyangshifandaxuexinxigongchengxueyuan | http://jw.fynu.edu.cn:8080/fysdjw/cas/login.action | kingo_new | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:9919fc55acabd9dc2888 |
 | 阜阳幼儿师范高等专科学校 | 待验证·可尝试 | fuyangyouershifangaodengzhuankexuexiao | http://42.247.32.226:8000/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134014536 |
 | 阜阳职业技术学院 | 已实现配置 | fuyangzhiyejishuxueyuan | http://jwgl.fyvtc.edu.cn | cf | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; F_阜阳职业技术学院 |
-| 福州大学 | 待验证·可尝试 | fuzhoudaxue | https://jwcjwxt2.fzu.edu.cn:82/login.htm | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135010386 |
-| 福州大学至诚学院 | 待验证·可尝试 | fuzhoudaxuezhichengxueyuan | https://jwc.fdzcxy.edu.cn/ | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135013470 |
+| 福州大学 | 待验证·可尝试 | fuzhoudaxue | https://jwcjwxt2.fzu.edu.cn:82/login.htm | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135010386 |
+| 福州大学至诚学院 | 待验证·可尝试 | fuzhoudaxuezhichengxueyuan | https://jwc.fdzcxy.edu.cn/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135013470 |
 | 福州工商学院 | 待验证·可尝试 | fuzhougongshangxueyuan | https://xueji.fzgsxy.com/index.php/Login/login.html | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135012993 |
 | 福州科技职业技术学院 | 待验证·可尝试 | fuzhoukejizhiyejishuxueyuan | http://fzstc.x9.fjjsp01.com/school/login/login.action | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135013769 |
 | 福州理工学院 | 待验证·可尝试 | fuzhouligongxueyuan | http://oaa.fitedu.net/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135013773 |
@@ -550,8 +550,8 @@
 | 福州软件职业技术学院 | 待验证·可尝试 | fuzhouruanjianzhiyejishuxueyuan | http://112.111.43.241/studentportal.php | fstvc | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135013978 |
 | 福州外语外贸学院 | 已实现配置 | fuzhouwaiyuwaimaoxueyuan | http://jw.fzfu.edu.cn | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; F_福州外语外贸学院 |
 | 福州英华职业学院 | 待验证·可尝试 | fuzhouyinghuazhiyexueyuan | http://112.5.131.20:94/fzyhjw/cas/login.action | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135012708 |
-| 抚州医药学院 | 待验证·可尝试 | fuzhouyiyaoxueyuan | https://pt.fzmu.edu.cn:4100/lyuapServer/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136013775 |
-| 抚州幼儿师范高等专科学校 | 待验证·可尝试 | fuzhouyouershifangaodengzhuankexuexiao | http://cas.fzpec.cn/authserver/login | wisedu | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:3636000519 |
+| 抚州医药学院 | 待验证·可尝试 | fuzhouyiyaoxueyuan | https://pt.fzmu.edu.cn:4100/lyuapServer/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136013775 |
+| 抚州幼儿师范高等专科学校 | 待验证·可尝试 | fuzhouyouershifangaodengzhuankexuexiao | http://cas.fzpec.cn/authserver/login | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:3636000519 |
 | 福州职业技术大学 | 待验证·可尝试 | fuzhouzhiyejishudaxue | https://sso.fvti.cn/login?service=https%3A%2F%2Fwebvpn.fvti.cn%2Fusers%2Fauth%2Fcas%2Fcallback%3Furl | sg_asset | moe-2026-regular; moe:4135011502 |
 | 抚州职业技术学院 | 待验证·可尝试 | fuzhouzhiyejishuxueyuan | https://jxfzjsxy.cn | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136013428 |
 | 福州职业技术学院 | 待验证·可尝试 | fuzhouzhiyejishuxueyuan | https://10-1-1-100.webvpn.fvti.cn/ | fstvc | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:18edd0b6d7da19fa78f3 |
@@ -567,7 +567,7 @@
 | 赣南师范大学科技学院 | 已实现配置 | gannanshifandaxuekejixueyuan | https://gnnustc.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; G_赣南师范大学科技学院 |
 | 赣南医科大学 | 已实现配置 | gannanyikedaxue | https://gmu.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; G_赣南医科大学 |
 | 赣南医学院 | 已实现配置 | gannanyixueyuan | https://gmu.jw.chaoxing.com/admin/login | chaoxing | existing-baseline; G_赣南医学院 |
-| 甘肃财贸职业学院 | 待验证·可尝试 | gansucaimaozhiyexueyuan | https://authserver.gscmxy.edu.cn/authserver/login?service=https%3A%2F%2Fjwxt.gscmxy.edu.cn%2Fjwapp%2Fsys%2Femaphome%2Fportal%2Findex.do | wisedu | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4262051378 |
+| 甘肃财贸职业学院 | 待验证·可尝试 | gansucaimaozhiyexueyuan | https://authserver.gscmxy.edu.cn/authserver/login?service=https%3A%2F%2Fjwxt.gscmxy.edu.cn%2Fjwapp%2Fsys%2Femaphome%2Fportal%2Findex.do | sg_asset | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4262051378 |
 | 甘肃钢铁职业技术学院 | 待验证·可尝试 | gansugangtiezhiyejishuxueyuan | http://www.gsgtzy.cn:8080/cas/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4162014131 |
 | 甘肃工业职业技术大学 | 待验证·可尝试 | gansugongyezhiyejishudaxue | https://jw.gipc.edu.cn/jsxsd/ | qz | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4162012836 |
 | 甘肃工业职业技术学院 | 待验证·可尝试 | gansugongyezhiyejishuxueyuan | https://jw.gipc.edu.cn/jsxsd/ | qz | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:6c61dad8c45bfba8bcd6 |
@@ -576,7 +576,7 @@
 | 甘肃机电职业技术学院 | 待验证·可尝试 | gansujidianzhiyejishuxueyuan | https://cas.gsjdxy.edu.cn/cas/login?service=https%3A%2F%2Fportal.gsjdxy.edu.cn%2F%3Fpath%3Dhttps%3A%2F%2Fportal.gsjdxy.edu.cn%2Fmain.html%23%2FTourist | jw_home | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:6817d742f1bea617120a |
 | 甘肃警察学院 | 待验证·可尝试 | gansujingchaxueyuan | http://60.165.54.112:8089/default2.aspx | zf | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4162012834 |
 | 甘肃警察职业学院 | 待验证·可尝试 | gansujingchazhiyexueyuan | http://60.165.54.112:8089/default2.aspx | zf | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:ad2f420a33e79599aa12 |
-| 甘肃开放大学 | 待验证·可尝试 | gansukaifangdaxue | https://cas.gsou.edu.cn/cas/login | chaoxing | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4262051374 |
+| 甘肃开放大学 | 待验证·可尝试 | gansukaifangdaxue | https://cas.gsou.edu.cn/cas/login | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4262051374 |
 | 甘肃林业职业技术大学 | 待验证·可尝试 | gansulinyezhiyejishudaxue | https://jwgl.gsfc.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4162012835 |
 | 甘肃林业职业技术学院 | 待验证·可尝试 | gansulinyezhiyejishuxueyuan | https://jwgl.gsfc.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:b10759cdfd20ee7f8405 |
 | 甘肃民族师范学院 | 待验证·可尝试 | gansuminzushifanxueyuan | https://jwweb.gnun.edu.cn/jwweb/cas/login.action | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4162011561 |
@@ -588,7 +588,7 @@
 | 甘肃有色冶金职业技术学院 | 待验证·可尝试 | gansuyouseyejinzhiyejishuxueyuan | https://www.gsysyj.cn/xs.htm | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4162014375 |
 | 甘肃政法大学 | 待验证·可尝试 | gansuzhengfadaxue | https://www.gsupl.edu.cn/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4162011406 |
 | 甘肃中医药大学 | 待验证·可尝试 | gansuzhongyiyaodaxue | https://cas.gszy.edu.cn/cas/login | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4162010735 |
-| 赣西科技职业学院 | 待验证·可尝试 | ganxikejizhiyexueyuan | http://218.64.115.158:8888/ | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136013873 |
+| 赣西科技职业学院 | 待验证·可尝试 | ganxikejizhiyexueyuan | http://218.64.115.158:8888/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136013873 |
 | 赣州师范高等专科学校 | 待验证·可尝试 | ganzhoushifangaodengzhuankexuexiao | https://aic.ganzhsz.cn/log/eight/login.html | aic | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136014465 |
 | 赣州职业技术学院 | 待验证·可尝试 | ganzhouzhiyejishuxueyuan | https://jwxt.gzpt.edu.cn:19995/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136014665 |
 | 甘孜职业学院 | 待验证·可尝试 | ganzizhiyexueyuan | http://web.scgzzyxy.com/ | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014767 |
@@ -608,7 +608,7 @@
 | 广东工业大学 | 已实现配置 | guangdonggongyedaxue | http://jxfw.gdut.edu.cn/ | cf | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; G_广东工业大学 |
 | 广东海洋大学 | 已实现配置 | guangdonghaiyangdaxue | https://jw.gdou.edu.cn/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; G_广东海洋大学 |
 | 广东环境保护工程职业学院 | 待验证·可尝试 | guangdonghuanjingbaohugongchengzhiyexueyuan | https://authserver.gdpepe.edu.cn/authserver/login | buaa | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144014311 |
-| 广东江门幼儿师范高等专科学校 | 待验证·可尝试 | guangdongjiangmenyouershifangaodengzhuankexuexiao | https://cas.jmpec.edu.cn/lyuapServer/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144014664 |
+| 广东江门幼儿师范高等专科学校 | 待验证·可尝试 | guangdongjiangmenyouershifangaodengzhuankexuexiao | https://cas.jmpec.edu.cn/lyuapServer/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144014664 |
 | 广东江门中医药职业学院 | 待验证·可尝试 | guangdongjiangmenzhongyiyaozhiyexueyuan | http://jw.gdjmcmc.edu.cn:9091/jwapp/sys/emapfunauth/pages/welcome.do | wisedu | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144014610 |
 | 广东建设职业技术学院 | 待验证·可尝试 | guangdongjianshezhiyejishuxueyuan | https://ca.gdcvi.edu.cn/zfca/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144012741 |
 | 广东交通职业技术学院 | 待验证·可尝试 | guangdongjiaotongzhiyejishuxueyuan | https://cas.gdcp.edu.cn/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144010861 |
@@ -621,7 +621,7 @@
 | 广东酒店管理职业技术学院 | 待验证·可尝试 | guangdongjiudianguanlizhiyejishuxueyuan | https://gdjdxy.jw.chaoxing.com/admin/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144014572 |
 | 广东开放大学 | 待验证·可尝试 | guangdongkaifangdaxue | https://authserver.ougd.cn/authserver/login | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4244051315 |
 | 广东科技学院 | 待验证·可尝试 | guangdongkejixueyuan | https://portal.gdust.edu.cn/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144013719 |
-| 广东科贸职业学院 | 待验证·可尝试 | guangdongkemaozhiyexueyuan | https://aic.gdkm.edu.cn/cas_server/login | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144014063 |
+| 广东科贸职业学院 | 待验证·可尝试 | guangdongkemaozhiyexueyuan | https://aic.gdkm.edu.cn/cas_server/login | sg_asset | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144014063 |
 | 广东科学技术职业学院 | 已实现配置 | guangdongkexuejishuzhiyexueyuan | http://jw.gdit.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; G_广东科学技术职业学院 |
 | 广东理工学院 | 待验证·可尝试 | guangdongligongxueyuan | https://jwxt.gdlgxy.edu.cn/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144013720 |
 | 广东理工职业学院 | 待验证·可尝试 | guangdongligongzhiyexueyuan | http://jwgl.gdpi.edu.cn | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144013919 |
@@ -640,9 +640,9 @@
 | 广东轻工职业技术学校 | 待验证·可尝试 | guangdongqinggongzhiyejishuxuexiao | https://jw.gdqy.edu.cn/jsxsd/ | qz | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:ed42033c0f9b33824ed4 |
 | 广东青年职业学院 | 待验证·可尝试 | guangdongqingnianzhiyexueyuan | http://61.142.209.19:8088/jsxsd/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144014361 |
 | 广东软件学院 | 待验证·可尝试 | guangdongruanjianxueyuan | https://jwxt.seig.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:fa3c0e61473adaa40460 |
-| 广东汕头幼儿师范高等专科学校 | 待验证·可尝试 | guangdongshantouyouershifangaodengzhuankexuexiao | https://cas.gdstpec.edu.cn:1443/lyuapServer/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144014757 |
+| 广东汕头幼儿师范高等专科学校 | 待验证·可尝试 | guangdongshantouyouershifangaodengzhuankexuexiao | https://cas.gdstpec.edu.cn:1443/lyuapServer/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144014757 |
 | 广东省公安司法管理干部学院 | 待验证·可尝试 | guangdongshenggongansifaguanliganbuxueyuan | https://www.gdppla.edu.cn/wxts.htm | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4244050859 |
-| 广东省国防工业职工大学 | 待验证·可尝试 | guangdongshengguofanggongyezhigongdaxue | https://gfgyzgxs.ytccr.com/ | zf_new | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4244050826 |
+| 广东省国防工业职工大学 | 待验证·可尝试 | guangdongshengguofanggongyezhigongdaxue | https://gfgyzgxs.ytccr.com/ | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4244050826 |
 | 广东生态工程职业学院 | 待验证·可尝试 | guangdongshengtaigongchengzhiyexueyuan | https://jw.gdsty.edu.cn | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144014509 |
 | 广东省外语艺术职业学院 | 待验证·可尝试 | guangdongshengwaiyuyishuzhiyexueyuan | https://cas.gtcfla.edu.cn/lyuapServer/login | gdei | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144012962 |
 | 广东省职工体育运动技术学院 | 待验证·可尝试 | guangdongshengzhigongtiyuyundongjishuxueyuan | https://rzgl.gdtzy.edu.cn/lyuapServer/login | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4244051319 |
@@ -650,7 +650,7 @@
 | 广东石油化工学院 | 待验证·可尝试 | guangdongshiyouhuagongxueyuan | http://210.38.250.43/ | cf | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144011656 |
 | 广东水利电力职业技术学院 | 待验证·可尝试 | guangdongshuilidianlizhiyejishuxueyuan | https://rz3.gdsdxy.edu.cn/cas/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144010862 |
 | 广东司法警官职业学院 | 待验证·可尝试 | guangdongsifajingguanzhiyexueyuan | http://210.21.33.69:8027/ | zf | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144012960 |
-| 广东松山职业技术学院 | 待验证·可尝试 | guangdongsongshanzhiyejishuxueyuan | https://cas.gdsspt.edu.cn/lyuapServer/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144012060 |
+| 广东松山职业技术学院 | 待验证·可尝试 | guangdongsongshanzhiyejishuxueyuan | https://cas.gdsspt.edu.cn/lyuapServer/login | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144012060 |
 | 广东体育职业技术学院 | 待验证·可尝试 | guangdongtiyuzhiyejishuxueyuan | https://rzgl.gdtzy.edu.cn/lyuapServer/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144012578 |
 | 广东外语外贸大学 | 已实现配置 | guangdongwaiyuwaimaodaxue | http://jxgl.gdufs.edu.cn/jsxsd/ | qz_with_node | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; G_广东外语外贸大学 |
 | 广东外语外贸大学南国商学院 | 待验证·可尝试 | guangdongwaiyuwaimaodaxuenanguoshangxueyuan | https://authserver.gwng.edu.cn/cas/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144012620 |
@@ -686,7 +686,7 @@
 | 广西经济职业学院 | 待验证·可尝试 | guangxijingjizhiyexueyuan | https://jwxt.gxevc.com/cas/login.action | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4145014211 |
 | 广西经贸职业技术学院 | 待验证·可尝试 | guangxijingmaozhiyejishuxueyuan | https://jw.gxjmxy.com/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4145013827 |
 | 广西金融职业技术学院 | 待验证·可尝试 | guangxijinrongzhiyejishuxueyuan | https://v11027.kaoshi.chaoxing.com/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4145014512 |
-| 广西开放大学 | 待验证·可尝试 | guangxikaifangdaxue | https://cas.gxuie.cn/lyuapServer/login | zf_new | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4245051338 |
+| 广西开放大学 | 待验证·可尝试 | guangxikaifangdaxue | https://cas.gxuie.cn/lyuapServer/login | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4245051338 |
 | 广西科技大学 | 待验证·可尝试 | guangxikejidaxue | http://jwxt.gxust.edu.cn/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4145010594 |
 | 广西科技师范学院 | 已实现配置 | guangxikejishifanxueyuan | http://jw.gxstnu.edu.cn/jsxsd/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; G_广西科技师范学院 |
 | 广西科技职业学院 | 待验证·可尝试 | guangxikejizhiyexueyuan | https://wu.gxkjzy.com/Default.aspx | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4145014312 |
@@ -739,7 +739,7 @@
 | 广州华商职业学院 | 待验证·可尝试 | guangzhouhuashangzhiyexueyuan | https://jwxt.gdhsc.edu.cn/jsxsd/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144014266 |
 | 广州华夏职业学院 | 待验证·可尝试 | guangzhouhuaxiazhiyexueyuan | http://jwc.gzhxtc.edu.cn | yl | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144014268 |
 | 广州金桥管理干部学院 | 待验证·可尝试 | guangzhoujinqiaoguanliganbuxueyuan | https://www.guischool.com/SchZhaoShengNav/954C773B-9321-4DF5-BFA2-7641643FADFE.html | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4244050075 |
-| 广州开放大学 | 待验证·可尝试 | guangzhoukaifangdaxue | http://ougz.xs.ytccr.com/ | zf_new | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4244051393 |
+| 广州开放大学 | 待验证·可尝试 | guangzhoukaifangdaxue | http://ougz.xs.ytccr.com/ | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4244051393 |
 | 广州康大职业技术学院 | 待验证·可尝试 | guangzhoukangdazhiyejishuxueyuan | https://jwweb.gzkdp.edu.cn/jsxsd/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144012575 |
 | 广州科技贸易职业学院 | 待验证·可尝试 | guangzhoukejimaoyizhiyexueyuan | https://r.gzkmu.edu.cn/zfca/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144014065 |
 | 广州科技职业技术大学 | 待验证·可尝试 | guangzhoukejizhiyejishudaxue | https://cas.gkd.edu.cn/lyuapServer/login | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144013717 |
@@ -775,7 +775,7 @@
 | 桂林市职工大学 | 待验证·可尝试 | guilinshizhigongdaxue | https://glzhida.ketangx.net/learn/login | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4245050867 |
 | 桂林信息工程职业学院 | 待验证·可尝试 | guilinxinxigongchengzhiyexueyuan | https://webvpn.guit.edu.cn/users/sign_in | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4145014822 |
 | 桂林信息科技学院 | 待验证·可尝试 | guilinxinxikejixueyuan | https://webvpn.guit.edu.cn/users/sign_in | sg_asset | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4145013644 |
-| 桂林学院 | 待验证·可尝试 | guilinxueyuan | https://www.glc.edu.cn/kstd/jxfw.htm | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4145013641 |
+| 桂林学院 | 待验证·可尝试 | guilinxueyuan | https://www.glc.edu.cn/kstd/jxfw.htm | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4145013641 |
 | 桂林医科大学 | 待验证·可尝试 | guilinyikedaxue | https://ejwc.glmu.edu.cn | cf | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4145010601 |
 | 桂林医学院 | 待验证·可尝试 | guilinyixueyuan | https://ejwc.glmc.edu.cn | cf | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:22e50f357e606ef34a57 |
 | 贵阳康养职业大学 | 待验证·可尝试 | guiyangkangyangzhiyedaxue | https://gkd.jw.chaoxing.com/admin/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4152016206 |
@@ -786,7 +786,7 @@
 | 贵阳幼儿师范高等专科学校 | 已实现配置 | guiyangyouershifangaodengzhuankexuexiao | http://jwapp.gypec.edu.cn/ | wisedu | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; G_贵阳幼儿师范高等专科学校 |
 | 贵阳职业技术学院 | 待验证·可尝试 | guiyangzhiyejishuxueyuan | https://dcp.gyvtc.edu.cn:81/ywtb-portal/official/index.html | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4152014129 |
 | 贵州财经大学 | 待验证·可尝试 | guizhoucaijingdaxue | http://i.gufe.edu.cn/dcp/forward.action | shuwei_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4152010671 |
-| 贵州财经职业学院 | 待验证·可尝试 | guizhoucaijingzhiyexueyuan | http://authserver.gzcfe.edu.cn/authserver/login | wisedu | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4152014734 |
+| 贵州财经职业学院 | 待验证·可尝试 | guizhoucaijingzhiyexueyuan | http://authserver.gzcfe.edu.cn/authserver/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4152014734 |
 | 贵州城市职业学院 | 待验证·可尝试 | guizhouchengshizhiyexueyuan | http://58.16.72.146:8092/ | zf | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4152012850 |
 | 贵州传媒职业学院 | 待验证·可尝试 | guizhouchuanmeizhiyexueyuan | https://zhxy.gzgmzyxy.cn/core/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4152014848 |
 | 贵州大学 | 待验证·可尝试 | guizhoudaxue | https://zhjw.gzu.edu.cn/jwglxt/xtgl/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4152010657 |
@@ -797,7 +797,7 @@
 | 贵州工贸职业学院 | 待验证·可尝试 | guizhougongmaozhiyexueyuan | https://zhxy.gzgmzyxy.cn/core/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4152014559 |
 | 贵州工商职业学院 | 待验证·可尝试 | guizhougongshangzhiyexueyuan | http://jw.gzgszy.com/jwglxt/xtgl/login_slogin.html | zf_new | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:e1d7ea64f8ca13a67de0 |
 | 贵州工业职业技术学院 | 待验证·可尝试 | guizhougongyezhiyejishuxueyuan | https://jwgl.gzky.edu.cn/cas/login.action | kingo_new | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:8861782baa87cfd6da1d |
-| 贵州航空职业技术学院 | 待验证·可尝试 | guizhouhangkongzhiyejishuxueyuan | https://jwxt.gzzbzy.cn/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4252050963 |
+| 贵州航空职业技术学院 | 待验证·可尝试 | guizhouhangkongzhiyejishuxueyuan | https://jwxt.gzzbzy.cn/admin/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4252050963 |
 | 贵州航天职业技术学院 | 待验证·可尝试 | guizhouhangtianzhiyejishuxueyuan | https://jw.gzhtzy.edu.cn:5443/admin/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4152012223 |
 | 贵州护理职业技术学院 | 待验证·可尝试 | guizhouhulizhiyejishuxueyuan | https://cas-gznvc-com-s.atrust.gznvc.com:444/lyuapServer/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4152014617 |
 | 贵州健康职业学院 | 待验证·可尝试 | guizhoujiankangzhiyexueyuan | https://www.gzjkzy.edu.cn/u.php/sites/item-add | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4152014614 |
@@ -815,7 +815,7 @@
 | 贵州轻工职业大学 | 待验证·可尝试 | guizhouqinggongzhiyedaxue | https://zhxy.gzqy.cn/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4152013818 |
 | 贵州轻工职业技术学院 | 待验证·可尝试 | guizhouqinggongzhiyejishuxueyuan | https://zhxy.gzqy.cn/ | zf_new | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:297ebc4ef23bfd051f49 |
 | 贵州商学院 | 待验证·可尝试 | guizhoushangxueyuan | https://qzjwgl.gzcc.edu.cn/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4152011731 |
-| 贵州盛华职业学院 | 待验证·可尝试 | guizhoushenghuazhiyexueyuan | https://cas.gfcedu.com:8082/lyuapServer/login | yl | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4152014371 |
+| 贵州盛华职业学院 | 待验证·可尝试 | guizhoushenghuazhiyexueyuan | https://cas.gfcedu.com:8082/lyuapServer/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4152014371 |
 | 贵州生态能源职业学院 | 待验证·可尝试 | guizhoushengtainengyuanzhiyexueyuan | https://authserver.gzstny.edu.cn/authserver/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4152014849 |
 | 贵州师范大学 | 已实现配置 | guizhoushifandaxue | https://jwgl.gznu.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; G_贵州师范大学 |
 | 贵州师范学院 | 待验证·可尝试 | guizhoushifanxueyuan | https://xywxj.gznc.edu.cn/forward/jwxt.html | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4152014223 |
@@ -823,14 +823,14 @@
 | 贵州水利水电职业技术学院 | 待验证·可尝试 | guizhoushuilishuidianzhiyejishuxueyuan | https://cas.gzsdzy.cn/tpass/login | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4152014577 |
 | 贵州铜仁数据职业学院 | 待验证·可尝试 | guizhoutongrenshujuzhiyexueyuan | https://trsjzy.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4152014800 |
 | 贵州文化旅游职业学院 | 待验证·可尝试 | guizhouwenhualvyouzhiyexueyuan | https://www.gzwhlyzy.cn/intro/23.html | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4152014769 |
-| 贵州医科大学 | 待验证·可尝试 | guizhouyikedaxue | http://ehall.gmc.edu.cn/new/index.html | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4152010660 |
-| 贵州医科大学神奇民族医药学院 | 待验证·可尝试 | guizhouyikedaxueshenqiminzuyiyaoxueyuan | https://gzsqxy.bysjy.com.cn/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4152013676 |
+| 贵州医科大学 | 待验证·可尝试 | guizhouyikedaxue | http://ehall.gmc.edu.cn/new/index.html | classic_eams | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4152010660 |
+| 贵州医科大学神奇民族医药学院 | 待验证·可尝试 | guizhouyikedaxueshenqiminzuyiyaoxueyuan | https://gzsqxy.bysjy.com.cn/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4152013676 |
 | 贵州职业技术学院 | 待验证·可尝试 | guizhouzhiyejishuxueyuan | https://eas.gzvti.com/eams/loginExt.action | classic_eams | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4152014252 |
 | 贵州中医药大学 | 待验证·可尝试 | guizhouzhongyiyaodaxue | https://jwgl.gzy.edu.cn/jsxsd/ | qz_with_node | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4152010662 |
 | 贵州中医药大学时珍学院 | 待验证·可尝试 | guizhouzhongyiyaodaxueshizhenxueyuan | https://jw.gzyszxy.cn:3389/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4152013647 |
 | 贵州装备制造职业学院 | 已实现配置 | guizhouzhuangbeizhizaozhiyexueyuan | https://3ymo6xfi.mh.chaoxing.com | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; G_贵州装备制造职业学院 |
 | 国家法官学院 | 待验证·可尝试 | guojiafaguanxueyuan | http://www.gjfgxy.cn/ | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4211051651 |
-| 国家开放大学 | 待验证·可尝试 | guojiakaifangdaxue | https://iam.pt.ouchn.cn/am/UI/Login | chaoxing | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4211051161 |
+| 国家开放大学 | 待验证·可尝试 | guojiakaifangdaxue | https://iam.pt.ouchn.cn/am/UI/Login | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4211051161 |
 
 ## H
 
@@ -851,14 +851,13 @@
 | 哈尔滨理工大学 | 待验证·可尝试 | haerbinligongdaxue | http://202.118.201.228/ | umooc | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123010214 |
 | 哈尔滨商业大学 | 已实现配置 | hrbcu / haerbinshangyedaxue | https://jw.hrbcu.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; H_哈尔滨商业大学 |
 | 哈尔滨师范大学 | 已实现配置 | haerbinshifandaxue | http://jwpt.hrbnu.edu.cn/jsxsd/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; H_哈尔滨师范大学 |
-| 哈尔滨师范大学 - 研究生 | 研究生·待验证·可尝试 | haerbinshifandaxueyanjiusheng | http://yjsjy.hrbnu.edu.cn/ | jw_home | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:16a0748edfb454f1dc49 |
 | 哈尔滨石油学院 | 待验证·可尝试 | haerbinshiyouxueyuan | https://cfjw.hip.edu.cn/ | cf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123013299 |
 | 哈尔滨体育学院 | 待验证·可尝试 | haerbintiyuxueyuan | http://210.46.216.43 | cf | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123010242 |
 | 哈尔滨体育学院 - 研究生 | 研究生·待验证·可尝试 | haerbintiyuxueyuanyanjiusheng | http://yjsgl.hrbipe.edu.cn/EducationTS/Student/Index | lz | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:b50b97b8f29c168fa1c7 |
-| 哈尔滨信息工程学院 | 待验证·可尝试 | haerbinxinxigongchengxueyuan | https://work.greathiit.com/user/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123011635 |
+| 哈尔滨信息工程学院 | 待验证·可尝试 | haerbinxinxigongchengxueyuan | https://work.greathiit.com/user/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123011635 |
 | 哈尔滨学院 | 待验证·可尝试 | haerbinxueyuan | http://jwmis.hrbu.edu.cn/ | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123010234 |
 | 哈尔滨医科大学 | 已实现配置 | haerbinyikedaxue | https://jwweb.hrbmu.edu.cn/new/welcome.page | cf | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; H_哈尔滨医科大学 |
-| 哈尔滨应用职业技术学院 | 待验证·可尝试 | haerbinyingyongzhiyejishuxueyuan | http://www.hyyzy.com/jwxt/ | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123014055 |
+| 哈尔滨应用职业技术学院 | 待验证·可尝试 | haerbinyingyongzhiyejishuxueyuan | http://www.hyyzy.com/jwxt/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123014055 |
 | 哈尔滨音乐学院 - 研究生 | 已实现配置 | haerbinyinyuexueyuan - yanjiusheng | https://hrbcmyjs.mh.chaoxing.com/ | chaoxing | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; H_哈尔滨音乐学院 - 研究生 |
 | 哈尔滨远东理工学院 | 待验证·可尝试 | haerbinyuandongligongxueyuan | http://jw.fe-edu.com.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123013301 |
 | 哈尔滨职业技术大学 | 待验证·可尝试 | haerbinzhiyejishudaxue | http://111.40.18.189:9081/ | hitsz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123012911 |
@@ -869,7 +868,7 @@
 | 海南工商职业学院 | 待验证·可尝试 | hainangongshangzhiyexueyuan | http://210.37.88.3 | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4146013876 |
 | 海南健康管理职业技术学院 | 待验证·可尝试 | hainanjiankangguanlizhiyejishuxueyuan | http://221.182.198.66:8088/OCEDU/action/Account/tioceduIndex | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4146014639 |
 | 海南经贸职业技术学院 | 待验证·可尝试 | hainanjingmaozhiyejishuxueyuan | https://jw2.hceb.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:49df93d2f1155acd5ed7 |
-| 海南开放大学 | 待验证·可尝试 | hainankaifangdaxue | http://jwgl.hnkd.hainbz.cn/user/login | zf_new | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4246051865 |
+| 海南开放大学 | 待验证·可尝试 | hainankaifangdaxue | http://jwgl.hnkd.hainbz.cn/user/login | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4246051865 |
 | 海南科技职业大学 | 待验证·可尝试 | hainankejizhiyedaxue | https://auth.hnkjedu.cn/sso/auth | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4146014172 |
 | 海南热带海洋学院 | 待验证·可尝试 | hainanredaihaiyangxueyuan | http://210.37.144.124/default2.aspx | zf | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4146011100 |
 | 海南软件职业技术学院 | 待验证·可尝试 | hainanruanjianzhiyejishuxueyuan | http://jw.hncst.edu.cn/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4146013575 |
@@ -920,7 +919,7 @@
 | 河北交通职业技术学院 | 待验证·可尝试 | hebeijiaotongzhiyejishuxueyuan | http://jw.hebjtxy.cn | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113013071 |
 | 河北机电职业技术学院 | 待验证·可尝试 | hebeijidianzhiyejishuxueyuan | http://138.1.2.175 | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113013393 |
 | 河北经贸大学 | 已实现配置 | hebeijingmaodaxue | https://202-206-194-100.vpn.hueb.edu.cn:8118/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; H_河北经贸大学 |
-| 河北金融学院 | 待验证·可尝试 | hebeijinrongxueyuan | https://v2.hbfu.edu.cn/webvpn/LjE1My4yMTguMjEzLjIxMy4xNzI=/LjE2MC4xOTkuMTQzLjIwNS4xNTUuMTU5LjE2OC4xNDQuMjAzLjE1MC4yMTYuOTguMTQ4LjE2MA==/backstage/cas/login | hniu | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113011420 |
+| 河北金融学院 | 待验证·可尝试 | hebeijinrongxueyuan | https://v2.hbfu.edu.cn/webvpn/LjE1My4yMTguMjEzLjIxMy4xNzI=/LjE2MC4xOTkuMTQzLjIwNS4xNTUuMTU5LjE2OC4xNDQuMjAzLjE1MC4yMTYuOTguMTQ4LjE2MA==/backstage/cas/login | qz_crazy | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113011420 |
 | 河北开放大学 | 待验证·可尝试 | hebeikaifangdaxue | https://cas.hebnetu.edu.cn:4103/lyuapServer/login | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4213051177 |
 | 河北科技大学 | 待验证·可尝试 | hebeikejidaxue | http://jw.hebust.edu.cn/hbkjjw/cas/login.action | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113010082 |
 | 河北科技大学理工学院 | 待验证·可尝试 | hebeikejidaxueligongxueyuan | http://202.206.64.204/hbkjlgxyjw/cas/login.action | kingo_new | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:d9a27f260156935f2e00 |
@@ -939,8 +938,8 @@
 | 河北软件职业技术学院 | 待验证·可尝试 | hebeiruanjianzhiyejishuxueyuan | http://authserver.hbsi.edu.cn/authserver/login | wisedu | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113012352 |
 | 河北师范大学 | 已实现配置 | hebeishifandaxue | http://jwgl.hebtu.edu.cn/xtgl/ | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; H_河北师范大学 |
 | 河北师范大学汇华学院 | 待验证·可尝试 | hebeishifandaxuehuihuaxueyuan | https://hhjx.hebtu.edu.cn/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113013411 |
-| 河北石油职业技术大学 | 待验证·可尝试 | hebeishiyouzhiyejishudaxue | https://vpn.hebpu.edu.cn/authn/base/96c1a0d3-acda-4f7f-816e-833e51943d74 | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113016202 |
-| 河北石油职业技术学院 | 待验证·可尝试 | hebeishiyouzhiyejishuxueyuan | https://vpn.hebpu.edu.cn/authn/base/96c1a0d3-acda-4f7f-816e-833e51943d74 | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113012367 |
+| 河北石油职业技术大学 | 待验证·可尝试 | hebeishiyouzhiyejishudaxue | https://vpn.hebpu.edu.cn/authn/base/96c1a0d3-acda-4f7f-816e-833e51943d74 | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113016202 |
+| 河北石油职业技术学院 | 待验证·可尝试 | hebeishiyouzhiyejishuxueyuan | https://vpn.hebpu.edu.cn/authn/base/96c1a0d3-acda-4f7f-816e-833e51943d74 | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113012367 |
 | 河北水利电力学院 | 待验证·可尝试 | hebeishuilidianlixueyuan | https://jwxt.hbwe.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113010085 |
 | 河北司法警官职业学院 | 待验证·可尝试 | hebeisifajingguanzhiyexueyuan | http://221.193.193.110 | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113013690 |
 | 河北体育学院 | 待验证·可尝试 | hebeitiyuxueyuan | https://vpn.hepec.edu.cn/portal/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113011236 |
@@ -948,7 +947,7 @@
 | 河北医科大学 | 待验证·可尝试 | hebeiyikedaxue | https://jwweb.hebmu.edu.cn | cf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113010089 |
 | 河北医科大学临床学院 | 待验证·可尝试 | hebeiyikedaxuelinchuangxueyuan | https://jwweb.hebmu.edu.cn | cf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113013415 |
 | 河北艺术职业学院 | 待验证·可尝试 | hebeiyishuzhiyexueyuan | http://121.193.216.94 | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113012885 |
-| 河北正定师范高等专科学校 | 待验证·可尝试 | hebeizhengdingshifangaodengzhuankexuexiao | http://111.11.83.182:8090/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113014185 |
+| 河北正定师范高等专科学校 | 待验证·可尝试 | hebeizhengdingshifangaodengzhuankexuexiao | http://111.11.83.182:8090/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113014185 |
 | 河北政法职业学院 | 已实现配置 | hebeizhengfazhiyexueyuan | http://jwxt.helc.edu.cn/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; H_河北政法职业学院 |
 | 河北中医药大学 | 待验证·可尝试 | hebeizhongyiyaodaxue | http://222.222.210.203:8042/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113014432 |
 | 河北资源环境职业技术学院 | 已实现配置 | hebeiziyuanhuanjingzhiyejishuxueyuan | https://jwpt.hebzyhj.edu.cn:1233/dist/#/login | qz_app | moe-2026-regular; H_河北资源环境职业技术学院 |
@@ -959,7 +958,7 @@
 | 合肥大学 | 待验证·可尝试 | hefeidaxue | https://ids.hfuu.edu.cn/authserver/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134011059 |
 | 合肥共达职业技术学院 | 待验证·可尝试 | hefeigongdazhiyejishuxueyuan | http://220.178.78.157:8082/jwweb/ | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134014135 |
 | 合肥工业大学 | 已实现配置 | hfut / hefeigongyedaxue | https://jxglstu.hfut.edu.cn/eams5-student/for-std/course-table | eams5 | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; H_合肥工业大学 |
-| 合肥经济学院 | 待验证·可尝试 | hefeijingjixueyuan | https://vpn.hfue.edu.cn:8443/https/webvpnc380013bd70394826ced621b793ef23ac8d91eada09f2baa26eec6b87634ed25/lyuapServer/login | yl | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134013616 |
+| 合肥经济学院 | 待验证·可尝试 | hefeijingjixueyuan | https://vpn.hfue.edu.cn:8443/https/webvpnc380013bd70394826ced621b793ef23ac8d91eada09f2baa26eec6b87634ed25/lyuapServer/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134013616 |
 | 合肥科技职业学院 | 待验证·可尝试 | hefeikejizhiyexueyuan | http://112.27.235.109:2020/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134014420 |
 | 合肥师范学院 | 已实现配置 | hefeishifanxueyuan | http://jw.hfnu.edu.cn/ | classic_eams | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; H_合肥师范学院 |
 | 合肥通用职业技术学院 | 待验证·可尝试 | hefeitongyongzhiyejishuxueyuan | http://220.248.224.201/webkbgl/login.aspx | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134012410 |
@@ -971,7 +970,7 @@
 | 河海大学 - 研究生 | 研究生·待验证·可尝试 | hehaidaxueyanjiusheng | https://yjss.hhu.edu.cn/home/stulogin | south_soft | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:387f1fe2794cf99b406b |
 | 黑龙江八一农垦大学 | 待验证·可尝试 | heilongjiangbayinongkendaxue | https://ids.byau.edu.cn/cas/login | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123010223 |
 | 黑龙江财经学院 | 待验证·可尝试 | heilongjiangcaijingxueyuan | https://my.hfu.edu.cn/cas/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123013298 |
-| 黑龙江大学 | 待验证·可尝试 | heilongjiangdaxue | https://yjsglxt.hlju.edu.cn/ | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123010212 |
+| 黑龙江大学 | 待验证·可尝试 | heilongjiangdaxue | https://yjsglxt.hlju.edu.cn/ | sg_asset | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123010212 |
 | 黑龙江东方学院 | 待验证·可尝试 | heilongjiangdongfangxueyuan | https://jw.hljeu.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123011446 |
 | 黑龙江工程学院 | 待验证·可尝试 | heilongjianggongchengxueyuan | http://jw.hljit.edu.cn/default2.aspx | zf | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123011802 |
 | 黑龙江工程学院昆仑旅游学院 | 待验证·可尝试 | heilongjianggongchengxueyuankunlunlvyouxueyuan | http://111.40.42.202:8077/kllyjw/cas/login.action | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123013304 |
@@ -982,7 +981,7 @@
 | 黑龙江交通职业技术学院 | 待验证·可尝试 | heilongjiangjiaotongzhiyejishuxueyuan | https://rz.hljtp.edu.cn/tpass/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123014053 |
 | 黑龙江开放大学 | 待验证·可尝试 | heilongjiangkaifangdaxue | http://218.7.19.201:19880/wui/index.html/ | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4223051244 |
 | 黑龙江科技大学 | 待验证·可尝试 | heilongjiangkejidaxue | http://xsurp.usth.edu.cn/gotoLogin | urp_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123010219 |
-| 黑龙江林业职业技术学院 | 待验证·可尝试 | heilongjianglinyezhiyejishuxueyuan | https://rz-443.webvpn.hljlzy.com/cas/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123012724 |
+| 黑龙江林业职业技术学院 | 待验证·可尝试 | heilongjianglinyezhiyejishuxueyuan | https://rz-443.webvpn.hljlzy.com/cas/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123012724 |
 | 黑龙江旅游职业技术学院 | 待验证·可尝试 | heilongjianglvyouzhiyejishuxueyuan | http://jwglxt.ljlyzy.org.cn:8000/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123013729 |
 | 黑龙江民族职业学院 | 待验证·可尝试 | heilongjiangminzuzhiyexueyuan | https://bgxt.hljmzzyxy.org.cn:28080/flexoffice/web/dist/modules/login/login.html | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123013935 |
 | 黑龙江能源职业学院 | 待验证·可尝试 | heilongjiangnengyuanzhiyexueyuan | https://hljny.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123013732 |
@@ -995,7 +994,7 @@
 | 黑龙江省教育学院 | 待验证·可尝试 | heilongjiangshengjiaoyuxueyuan | https://www.qingshuxuetang.com/Login | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4223050344 |
 | 黑龙江省经济管理干部学院 | 待验证·可尝试 | heilongjiangshengjingjiguanliganbuxueyuan | http://emcc.longzhi.net.cn/home/ssoAuth/104830cd69a440f4b97b2c328115fe2f/d.mooc | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4223050335 |
 | 黑龙江生态工程职业学院 | 待验证·可尝试 | heilongjiangshengtaigongchengzhiyexueyuan | https://hljstgc.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123013731 |
-| 黑龙江生物科技职业学院 | 待验证·可尝试 | heilongjiangshengwukejizhiyexueyuan | https://hljstgc.jw.chaoxing.com/admin/login | chaoxing | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:85043fa6d28a4b8e0e5e |
+| 黑龙江生物科技职业学院 | 待验证·可尝试 | heilongjiangshengwukejizhiyexueyuan | https://hljstgc.jw.chaoxing.com/admin/login | zf_new | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:85043fa6d28a4b8e0e5e |
 | 黑龙江外国语学院 | 待验证·可尝试 | heilongjiangwaiguoyuxueyuan | https://jwxt.hiu.edu.cn/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123013296 |
 | 黑龙江艺术职业学院 | 待验证·可尝试 | heilongjiangyishuzhiyexueyuan | http://bsdt.hljyzy.org.cn/web/login.html | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123012490 |
 | 黑龙江幼儿师范高等专科学校 | 待验证·可尝试 | heilongjiangyouershifangaodengzhuankexuexiao | https://ids.hljys.cn/cas/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123014095 |
@@ -1018,7 +1017,7 @@
 | 河南广播电视大学 | 待验证·可尝试 | henanguangbodianshidaxue | http://zxjw.open.ha.cn/eams/homeExt.action | shuwei_m | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:2df479677a7fc1892a83 |
 | 河南护理职业学院 | 待验证·可尝试 | henanhulizhiyexueyuan | https://vpn2.hnnvc.edu.cn/https/webvpn06eb23a9bc82758275e5fab895f02890a23fc80800fb194ed88a5579d97bf03c/authserver/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014349 |
 | 河南检察职业学院 | 待验证·可尝试 | henanjianchazhiyexueyuan | http://cas.hnjc.edu.cn/cas/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141013499 |
-| 河南建筑职业技术学院 | 待验证·可尝试 | henanjianzhuzhiyejishuxueyuan | https://sso.hnjs.edu.cn/cas/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014181 |
+| 河南建筑职业技术学院 | 待验证·可尝试 | henanjianzhuzhiyejishuxueyuan | https://sso.hnjs.edu.cn/cas/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014181 |
 | 河南交通职业技术学院 | 待验证·可尝试 | henanjiaotongzhiyejishuxueyuan | http://zfsoft.hncc.edu.cn/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141013789 |
 | 河南机电职业学院 | 待验证·可尝试 | henanjidianzhiyexueyuan | http://61.163.103.43:8081/hnjdjw/cas/login.action | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014348 |
 | 河南警察学院 | 待验证·可尝试 | henanjingchaxueyuan | https://cas.hnp.edu.cn/cas/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141011788 |
@@ -1028,7 +1027,7 @@
 | 河南科技大学 | 待验证·可尝试 | henankejidaxue | https://vpn.haust.edu.cn/portal/ | classic_eams | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141010464 |
 | 河南科技学院 | 待验证·可尝试 | henankejixueyuan | http://jwgl.hist.edu.cn/cas/login.action | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141010467 |
 | 河南科技职业大学 | 待验证·可尝试 | henankejizhiyedaxue | https://havust.jijiaox.com/mg/login | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014169 |
-| 河南理工大学 | 待验证·可尝试 | henanligongdaxue | https://uia.hpu.edu.cn/cas/login?service=https%3A%2F%2Fwebvpn.hpu.edu.cn%2Fhuauauth%2Fcaslogin | classic_eams | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141010460 |
+| 河南理工大学 | 待验证·可尝试 | henanligongdaxue | https://uia.hpu.edu.cn/cas/login?service=https%3A%2F%2Fwebvpn.hpu.edu.cn%2Fhuauauth%2Fcaslogin | xatu_shuwei | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141010460 |
 | 河南林业职业学院 | 待验证·可尝试 | henanlinyezhiyexueyuan | http://218.196.161.21/cas/login.action | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141013889 |
 | 河南牧业经济学院 | 待验证·可尝试 | henanmuyejingjixueyuan | http://211.84.213.21/cas/login.action | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141010469 |
 | 河南农业大学 | 待验证·可尝试 | henannongyedaxue | https://jw.henau.edu.cn/cas/login.action | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141010466 |
@@ -1041,12 +1040,12 @@
 | 河南体育学院 | 待验证·可尝试 | henantiyuxueyuan | https://one.hasu.edu.cn/tpass/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014879 |
 | 河南推拿职业学院 | 待验证·可尝试 | henantuinazhiyexueyuan | https://jwc.hltn.edu.cn/rcpy/zxjxzy.htm | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014382 |
 | 河南物流职业学院 | 待验证·可尝试 | henanwuliuzhiyexueyuan | https://hnwl.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014636 |
-| 河南信息科技学院 | 待验证·可尝试 | henanxinxikejixueyuan | http://39.164.230.243:9527/#/authserver/login?redirect_uri=aHR0cDovLzM5LjE2NC4yMzAuMjQzOjkxL2VhbXMvbG9naW4uYWN0aW9u | zf_new | moe-2026-regular; moe:4141014949 |
+| 河南信息科技学院 | 待验证·可尝试 | henanxinxikejixueyuan | http://39.164.230.243:9527/#/authserver/login?redirect_uri=aHR0cDovLzM5LjE2NC4yMzAuMjQzOjkxL2VhbXMvbG9naW4uYWN0aW9u | sg_asset | moe-2026-regular; moe:4141014949 |
 | 河南信息统计职业学院 | 待验证·可尝试 | henanxinxitongjizhiyexueyuan | https://sfrz.ywhnty.com/cas/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141013885 |
 | 河南应用技术职业学院 | 待验证·可尝试 | henanyingyongjishuzhiyexueyuan | https://jwgl.hati.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014307 |
 | 河南艺术职业学院 | 待验证·可尝试 | henanyishuzhiyexueyuan | https://jw.hnys.edu.cn/hnysjw/cas/login.action | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014308 |
 | 河南医学高等专科学校 | 待验证·可尝试 | henanyixuegaodengzhuankexuexiao | https://authserver.hamc.edu.cn/authserver/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014466 |
-| 河南医药大学 | 待验证·可尝试 | henanyiyaodaxue | https://qgjw.xxmu.edu.cn/rump_frontend/access_forbidden/ | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141010472 |
+| 河南医药大学 | 待验证·可尝试 | henanyiyaodaxue | https://qgjw.xxmu.edu.cn/rump_frontend/access_forbidden/ | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141010472 |
 | 河南质量工程职业学院 | 待验证·可尝试 | henanzhilianggongchengzhiyexueyuan | https://zlgcxy.jw.chaoxing.com/admin/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141013564 |
 | 河南职业技术学院 | 待验证·可尝试 | henanzhiyejishuxueyuan | https://we.hnzj.edu.cn/sso/login | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141010824 |
 | 河南中医药大学 | 待验证·可尝试 | henanzhongyiyaodaxue | http://211.69.32.174/zy21w/ | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141010471 |
@@ -1082,7 +1081,7 @@
 | 淮北职业技术学院 | 待验证·可尝试 | huaibeizhiyejishuxueyuan | http://60.172.200.186:4468/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134010963 |
 | 怀化工商职业技术学院 | 待验证·可尝试 | huaihuagongshangzhiyejishuxueyuan | http://jwxt.hhgszy.cn/ | qz | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143014867 |
 | 怀化学院 | 待验证·可尝试 | huaihuaxueyuan | https://jwmis.hhtc.edu.cn/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143010548 |
-| 怀化职业技术学院 | 待验证·可尝试 | huaihuazhiyejishuxueyuan | http://jwgl.hhvtc.com.cn/cas/login.action | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143013037 |
+| 怀化职业技术学院 | 待验证·可尝试 | huaihuazhiyejishuxueyuan | http://jwgl.hhvtc.com.cn/cas/login.action | sg_asset | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143013037 |
 | 淮南联合大学 | 待验证·可尝试 | huainanlianhedaxue | https://jwgl.hnuu.edu.cn/hnlhdxjw/cas/login.action | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134011308 |
 | 淮南师范学院 | 已实现配置 | huainanshifanxueyuan | http://211.70.176.173/jwglxt/xtgl/ | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; H_淮南师范学院 |
 | 淮南职业技术学院 | 待验证·可尝试 | huainanzhiyejishuxueyuan | https://xxmh.hnvtc.edu.cn/cas/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134012220 |
@@ -1106,9 +1105,9 @@
 | 华中农业大学 | 已实现配置 | huazhongnongyedaxue | http://jwgl.hzau.edu.cn/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; H_华中农业大学 |
 | 华中师范大学 | 已实现配置 | huazhongshifandaxue | http://one.ccnu.edu.cn/ | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; H_华中师范大学 |
 | 华中师范大学（研究生） | 研究生·待验证·可尝试 | huazhongshifandaxueyanjiusheng | http://grd.ccnu.edu.cn/yjsxt/xtgl/login_slogin.html | zf_new | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:fbb58ecbd49976d34a13 |
-| 湖北财税职业学院 | 待验证·可尝试 | hubeicaishuizhiyexueyuan | https://cas.hbcszyxy.edu.cn/lyuapServer/login | yl | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142013798 |
+| 湖北财税职业学院 | 待验证·可尝试 | hubeicaishuizhiyexueyuan | https://cas.hbcszyxy.edu.cn/lyuapServer/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142013798 |
 | 湖北城市建设职业技术学院 | 待验证·可尝试 | hubeichengshijianshezhiyejishuxueyuan | https://aic.hbucvc.edu.cn/rump_frontend/access_forbidden/ | aic | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142012983 |
-| 湖北大学 | 待验证·可尝试 | hubeidaxue | https://sso.hubu.edu.cn/lyuapServer/login | yl | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142010512 |
+| 湖北大学 | 待验证·可尝试 | hubeidaxue | https://sso.hubu.edu.cn/lyuapServer/login | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142010512 |
 | 湖北大学知行学院 | 待验证·可尝试 | hubeidaxuezhixingxueyuan | http://jwgl.hudazx.edu.cn/jsxsd | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142013234 |
 | 湖北第二师范学院 | 已实现配置 | hubeidiershifanxueyuan | https://jwxt.hue.edu.cn/jsxsd/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; H_湖北第二师范学院 |
 | 湖北恩施学院 | 待验证·可尝试 | hubeienshixueyuan | http://mh.hbesxy.net:81/cas/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142013250 |
@@ -1123,27 +1122,27 @@
 | 湖北警官学院 | 待验证·可尝试 | hubeijingguanxueyuan | http://jwc.hbpa.edu.cn | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142011332 |
 | 湖北经济学院 | 待验证·可尝试 | hubeijingjixueyuan | http://218.197.80.13/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142011600 |
 | 湖北经济学院法商学院 | 待验证·可尝试 | hubeijingjixueyuanfashangxueyuan | http://jwxt1.hbfs.edu.cn/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142013251 |
-| 湖北开放大学 | 待验证·可尝试 | hubeikaifangdaxue | https://authserver.hubstc.com.cn/authserver/login | zf_new | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4242051305 |
-| 湖北开放职业学院 | 待验证·可尝试 | hubeikaifangzhiyexueyuan | https://authserver.hubstc.com.cn/authserver/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142012986 |
+| 湖北开放大学 | 待验证·可尝试 | hubeikaifangdaxue | https://authserver.hubstc.com.cn/authserver/login | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4242051305 |
+| 湖北开放职业学院 | 待验证·可尝试 | hubeikaifangzhiyexueyuan | https://authserver.hubstc.com.cn/authserver/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142012986 |
 | 湖北科技学院 | 待验证·可尝试 | hubeikejixueyuan | https://jwgl.hbust.edu.cn/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142010927 |
 | 湖北科技职业学院 | 待验证·可尝试 | hubeikejizhiyexueyuan | https://jwgl.hbust.edu.cn/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142014119 |
 | 湖北理工学院 | 待验证·可尝试 | hubeiligongxueyuan | https://jwglnew.hbpu.edu.cn/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142010920 |
 | 湖北美术学院 | 待验证·可尝试 | hubeimeishuxueyuan | http://jwxt.hifa.edu.cn/eams/login.action | classic_eams | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142010523 |
-| 湖北民族大学 | 待验证·可尝试 | hubeiminzudaxue | https://jwgl.hbmzu.edu.cn/edu/ | zf | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142010517 |
-| 湖北汽车工业学院 | 待验证·可尝试 | hubeiqichegongyexueyuan | https://cas.huat.edu.cn/authserver/login?service=http%3A%2F%2Fneweas.huat.edu.cn%2Flogin | wisedu | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142010525 |
+| 湖北民族大学 | 待验证·可尝试 | hubeiminzudaxue | https://jwgl.hbmzu.edu.cn/edu/ | sg_asset | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142010517 |
+| 湖北汽车工业学院 | 待验证·可尝试 | hubeiqichegongyexueyuan | https://cas.huat.edu.cn/authserver/login?service=http%3A%2F%2Fneweas.huat.edu.cn%2Flogin | sg_asset | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142010525 |
 | 湖北汽车工业学院科技学院 | 待验证·可尝试 | hubeiqichegongyexueyuankejixueyuan | https://cas.huat.edu.cn/authserver/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142013248 |
 | 湖北轻工职业技术学院 | 待验证·可尝试 | hubeiqinggongzhiyejishuxueyuan | http://jw.hbliti.edu.cn/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142012744 |
 | 湖北三峡航空学院 | 待验证·可尝试 | hubeisanxiahangkongxueyuan | https://www.tgai.edu.cn/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142014899 |
 | 湖北三峡职业技术学院 | 待验证·可尝试 | hubeisanxiazhiyejishuxueyuan | https://tms.tgc.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:114a95b89e6d992d39c6 |
 | 湖北商贸学院 | 已实现配置 | hbc.edu.cn / hubeishangmaoxueyuan | https://jwxt.hbc.edu.cn/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; H_湖北商贸学院 |
-| 湖北生态工程职业技术学院 | 待验证·可尝试 | hubeishengtaigongchengzhiyejishuxueyuan | https://authserver.hbstxy.edu.cn:8035/authserver/login | wisedu | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142013801 |
+| 湖北生态工程职业技术学院 | 待验证·可尝试 | hubeishengtaigongchengzhiyejishuxueyuan | https://authserver.hbstxy.edu.cn:8035/authserver/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142013801 |
 | 湖北生物科技职业学院 | 待验证·可尝试 | hubeishengwukejizhiyexueyuan | http://aic.hbskzy.cn/log/eight/login.html | aic | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142012985 |
 | 湖北师范大学 | 已实现配置 | hubeishifandaxue | http://jwxt.hbnu.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; H_湖北师范大学 |
 | 湖北师范大学文理学院 | 待验证·可尝试 | hubeishifandaxuewenlixueyuan | http://221.233.125.126:8094/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142013256 |
 | 湖北水利水电职业技术学院 | 待验证·可尝试 | hubeishuilishuidianzhiyejishuxueyuan | https://ids.hbsy.cn/authserver/login | wisedu | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142012982 |
 | 湖北铁道运输职业学院 | 待验证·可尝试 | hubeitiedaoyunshuzhiyexueyuan | http://119.96.179.105:88/cas/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142014553 |
 | 湖北体育职业学院 | 待验证·可尝试 | hubeitiyuzhiyexueyuan | http://jwxt.hbtyzy.com:37701/sjd/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142014356 |
-| 湖北文理学院 | 待验证·可尝试 | hubeiwenlixueyuan | https://hbuas.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142010519 |
+| 湖北文理学院 | 待验证·可尝试 | hubeiwenlixueyuan | https://hbuas.jw.chaoxing.com/admin/login | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142010519 |
 | 湖北文理学院理工学院 | 待验证·可尝试 | hubeiwenlixueyuanligongxueyuan | https://portal.hbasstu.net:20443/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142013257 |
 | 湖北武汉公安管理干部学院 | 待验证·可尝试 | hubeiwuhangonganguanliganbuxueyuan | https://sfrz.hbpa.edu.cn/tpass/login | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4242051774 |
 | 湖北孝感美珈职业学院 | 待验证·可尝试 | hubeixiaoganmeijiazhiyexueyuan | http://42.247.9.91:8083/jsxsd/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142014755 |
@@ -1154,7 +1153,7 @@
 | 湖北职业技术学院 | 待验证·可尝试 | hubeizhiyejishuxueyuan | http://mcrp.hbvtc.edu.cn/portalUI/login.html | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142012051 |
 | 湖北中医药大学 | 待验证·可尝试 | hubeizhongyiyaodaxue | https://jwxt.hbucm.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142010507 |
 | 湖北中医药大学 - 研究生 | 研究生·待验证·可尝试 | hubeizhongyiyaodaxueyanjiusheng | http://218.197.176.171/home/stulogin | south_soft | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:b6f08341a87ce4404131 |
-| 湖北中医药高等专科学校 | 待验证·可尝试 | hubeizhongyiyaogaodengzhuankexuexiao | https://cas.hbzyy.net/data/share/dev04/ssl/assets/cab/gaikuang.docx:/usr/share/nginx/html/assets/cab/jiaowu.docx | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142012951 |
+| 湖北中医药高等专科学校 | 待验证·可尝试 | hubeizhongyiyaogaodengzhuankexuexiao | https://cas.hbzyy.net/data/share/dev04/ssl/assets/cab/gaikuang.docx:/usr/share/nginx/html/assets/cab/jiaowu.docx | yl | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142012951 |
 | 呼和浩特民族学院 | 待验证·可尝试 | huhehaoteminzuxueyuan | https://webvpn.imnc.edu.cn/https/77726476706e69737468656265737421f1e2559434357a467b1ac7a5955b207bbad4ca0bdfea/authserver/login?service=https%3A%2F%2Fwebvpn.imnc.edu.cn%2Flogin%3Fcas_login%3Dtrue | umooc | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4115011709 |
 | 呼和浩特职业技术大学 | 待验证·可尝试 | huhehaotezhiyejishudaxue | https://pass.hhvc.edu.cn/authserver/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4115012670 |
 | 徽商职业学院 | 待验证·可尝试 | huishangzhiyexueyuan | https://authserver.hsxy.edu.cn/authserver/login | wisedu | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134014191 |
@@ -1181,15 +1180,15 @@
 | 湖南工程学院应用技术学院 | 待验证·可尝试 | hunangongchengxueyuanyingyongjishuxueyuan | https://jwcmis.hnie.edu.cn/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143012660 |
 | 湖南工程职业技术学院 | 已实现配置 | hunangongchengzhiyejishuxueyuan | http://hngczy.cn:9001 | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; H_湖南工程职业技术学院 |
 | 湖南工商大学 | 待验证·可尝试 | hunangongshangdaxue | http://jwgl.hutb.edu.cn/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143010554 |
-| 湖南工商大学 - 研究生 | 研究生·待验证·可尝试 | hunangongshangdaxueyanjiusheng | https://gmis2.hutb.edu.cn/page/756770/show | chaoxing | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:eb6aa189a98ba7df705d |
+| 湖南工商大学 - 研究生 | 研究生·待验证·可尝试 | hunangongshangdaxueyanjiusheng | https://gmis2.hutb.edu.cn/page/756770/show | suda_post | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:eb6aa189a98ba7df705d |
 | 湖南工商职业学院 | 待验证·可尝试 | hunangongshangzhiyexueyuan | https://lao.hngsxy.com/pages/anon/educationaladministrationsystem/educationalpage.html | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143014310 |
 | 湖南工学院 | 已实现配置 | hunangongxueyuan | http://jwxt.hnit.edu.cn/ | qz_old | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; H_湖南工学院 |
 | 湖南工业大学 | 已实现配置 | hunangongyedaxue | http://jwxt.hut.edu.cn/jsxsd/ | qz | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; H_湖南工业大学 |
 | 湖南工业职业技术学院 | 待验证·可尝试 | hunangongyezhiyejishuxueyuan | http://jwc.hunangy.com/SSJWC/index.asp | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143010830 |
 | 湖南工艺美术职业学院 | 待验证·可尝试 | hunangongyimeishuzhiyexueyuan | http://jw.hnmeida.com.cn:6013 | qz | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:21f0981eb81500b0956e |
 | 湖南国防工业职业技术学院 | 待验证·可尝试 | hunanguofanggongyezhiyejishuxueyuan | http://jw.hngfxy.com:9002/jsxsd/ | qz | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143014182 |
-| 湖南航空工业职工工学院 | 待验证·可尝试 | hunanhangkonggongyezhigonggongxueyuan | https://hnhkzy.web2.superchutou.com/ | zf_new | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4243050793 |
-| 湖南化工职业技术学院 | 待验证·可尝试 | hunanhuagongzhiyejishuxueyuan | https://cas.hnhgzy.com/cas/login | chaoxing | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:a9d738fb24d14fc5b5d6 |
+| 湖南航空工业职工工学院 | 待验证·可尝试 | hunanhangkonggongyezhigonggongxueyuan | https://hnhkzy.web2.superchutou.com/ | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4243050793 |
+| 湖南化工职业技术学院 | 待验证·可尝试 | hunanhuagongzhiyejishuxueyuan | https://cas.hnhgzy.com/cas/login | zf_new | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:a9d738fb24d14fc5b5d6 |
 | 湖南环境生物职业技术学院 | 待验证·可尝试 | hunanhuanjingshengwuzhiyejishuxueyuan | http://59.51.81.77/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143012739 |
 | 湖南交通工程学院 | 待验证·可尝试 | hunanjiaotonggongchengxueyuan | https://jw.hnjt.edu.cn/cas/login.action | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143013924 |
 | 湖南交通职业技术学院 | 待验证·可尝试 | hunanjiaotongzhiyejishuxueyuan | http://jwxt.hnjtzy.com.cn/jsxsd/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143012397 |
@@ -1219,7 +1218,7 @@
 | 湖南石油化工职业技术学院 | 待验证·可尝试 | hunanshiyouhuagongzhiyejishuxueyuan | https://jwc.hnshzy.cn:90/hnshjw/cas/login.action | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143013045 |
 | 湖南水利水电职业技术学院 | 待验证·可尝试 | hunanshuilishuidianzhiyejishuxueyuan | https://zfjw.hnslsdxy.com/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143013939 |
 | 湖南司法警官职业学院 | 待验证·可尝试 | hunansifajingguanzhiyexueyuan | https://jwglxt.hnsfjy.cn/ | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143012601 |
-| 湖南铁道职业技术学院 | 待验证·可尝试 | hunantiedaozhiyejishuxueyuan | https://cas.hnrpc.com/cas/login | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143012302 |
+| 湖南铁道职业技术学院 | 待验证·可尝试 | hunantiedaozhiyejishuxueyuan | https://cas.hnrpc.com/cas/login | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143012302 |
 | 湖南铁路科技职业技术学院 | 待验证·可尝试 | hunantielukejizhiyejishuxueyuan | https://jiaowu.hntky.com/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143013942 |
 | 湖南体育职业学院 | 待验证·可尝试 | hunantiyuzhiyexueyuan | https://cas.hntyxy.net/lyuapServer/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143012423 |
 | 湖南外国语职业学院 | 待验证·可尝试 | hunanwaiguoyuzhiyexueyuan | http://222.247.60.3:8010/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143014072 |
@@ -1277,14 +1276,14 @@
 | 江苏科技大学 | 待验证·可尝试 | jiangsukejidaxue | https://www.just.edu.cn | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132010289 |
 | 江苏科技大学苏州理工学院 | 待验证·可尝试 | jiangsukejidaxuesuzhouligongxueyuan | https://client.v.just.edu.cn/http/webvpndfaddd2f321275de563c2a6cf21be58aacc9653cdb86077d69472aa37e64e57c/cas/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132013991 |
 | 江苏联合职业技术学院 | 待验证·可尝试 | jiangsulianhezhiyejishuxueyuan | http://oa.juti.cn/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132012678 |
-| 江苏理工学院 | 待验证·可尝试 | jiangsuligongxueyuan | https://cas.jsut.edu.cn/lyuapServer/login | yl | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132011463 |
-| 江苏旅游职业学院 | 待验证·可尝试 | jiangsulvyouzhiyexueyuan | https://authserver.jstc.edu.cn/authserver/login?service=https%3A%2F%2Fjwxt.jstc.edu.cn%2Fstudent%2Fsso%2Flogin | wisedu | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132014604 |
+| 江苏理工学院 | 待验证·可尝试 | jiangsuligongxueyuan | https://cas.jsut.edu.cn/lyuapServer/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132011463 |
+| 江苏旅游职业学院 | 待验证·可尝试 | jiangsulvyouzhiyexueyuan | https://authserver.jstc.edu.cn/authserver/login?service=https%3A%2F%2Fjwxt.jstc.edu.cn%2Fstudent%2Fsso%2Flogin | sg_asset | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132014604 |
 | 江苏农林职业技术学院 | 待验证·可尝试 | jiangsunonglinzhiyejishuxueyuan | http://authserver.jsafc.edu.cn/authserver/login | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132013103 |
 | 江苏农牧科技职业学院 | 待验证·可尝试 | jiangsunongmukejizhiyexueyuan | https://cas.jsahvc.edu.cn/lyuapServer/login | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132012806 |
 | 江苏商贸职业学院 | 待验证·可尝试 | jiangsushangmaozhiyexueyuan | https://jwglqz.jsbc.edu.cn/jsxsd/ | qz | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132014475 |
-| 江苏师范大学 | 待验证·可尝试 | jiangsushifandaxue | https://i.jsnu.edu.cn/home | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132010320 |
+| 江苏师范大学 | 待验证·可尝试 | jiangsushifandaxue | https://i.jsnu.edu.cn/home | qz_with_node | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132010320 |
 | 江苏师范大学科文学院 | 待验证·可尝试 | jiangsushifandaxuekewenxueyuan | http://kwjw.jsnu.edu.cn/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132013988 |
-| 江苏食品药品职业技术学院 | 待验证·可尝试 | jiangsushipinyaopinzhiyejishuxueyuan | https://vpn.jsfpc.edu.cn/https/webvpn2604be0f1f74730d10aec1615e514e9d7d08be594bd2f10e73086b20e4bd842f/lyuapServer/login | yl | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132013104 |
+| 江苏食品药品职业技术学院 | 待验证·可尝试 | jiangsushipinyaopinzhiyejishuxueyuan | https://vpn.jsfpc.edu.cn/https/webvpn2604be0f1f74730d10aec1615e514e9d7d08be594bd2f10e73086b20e4bd842f/lyuapServer/login | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132013104 |
 | 江苏卫生健康职业学院 | 待验证·可尝试 | jiangsuweishengjiankangzhiyexueyuan | http://www.jssmu.edu.cn/checkipnew.jsp?_p=YXM9MSZwPTEmbT1OJg__&checkType=1 | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132014255 |
 | 江苏信息职业技术学院 | 待验证·可尝试 | jiangsuxinxizhiyejishuxueyuan | https://jwxt.jsit.edu.cn/jsxxzyjw/cas/login.action | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132013108 |
 | 江苏医药职业学院 | 待验证·可尝试 | jiangsuyiyaozhiyexueyuan | https://cas.jsmc.edu.cn/cas/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132012682 |
@@ -1295,14 +1294,14 @@
 | 江西飞行学院 | 待验证·可尝试 | jiangxifeixingxueyuan | https://jwxt.jxfu.edu.cn/ | cf | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136014839 |
 | 江西枫林涉外经贸职业学院 | 待验证·可尝试 | jiangxifenglinshewaijingmaozhiyexueyuan | http://118.212.35.46:5000/jwweb/ | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136014167 |
 | 江西服装学院 | 待验证·可尝试 | jiangxifuzhuangxueyuan | https://vpn.jift.edu.cn/http/77726476706e69737468656265737421e3e44ed22d396e44300d8db9d6562d/cas/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136013418 |
-| 江西工程学院 | 待验证·可尝试 | jiangxigongchengxueyuan | https://www.jxue.guolianrobot.com/WEB/ | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136012766 |
+| 江西工程学院 | 待验证·可尝试 | jiangxigongchengxueyuan | https://www.jxue.guolianrobot.com/WEB/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136012766 |
 | 江西工程职业学院 | 待验证·可尝试 | jiangxigongchengzhiyexueyuan | https://jxgcxx.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136013868 |
 | 江西工商职业技术学院 | 待验证·可尝试 | jiangxigongshangzhiyejishuxueyuan | https://www.jxgsxy.net/affairs/ | urp_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136014321 |
 | 江西工业工程职业技术学院 | 待验证·可尝试 | jiangxigongyegongchengzhiyejishuxueyuan | https://cas-jxvcie-edu-cn-s.jxvcie.edu.cn:4438/lyuapServer/login | yl | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136012944 |
 | 江西工业贸易职业技术学院 | 待验证·可尝试 | jiangxigongyemaoyizhiyejishuxueyuan | https://v1358.kaoshi.chaoxing.com/login | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136013423 |
 | 江西工业职业技术学院 | 待验证·可尝试 | jiangxigongyezhiyejishuxueyuan | https://cas.jxgzy.cn/authserver/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136010839 |
 | 江西管理职业学院 | 待验证·可尝试 | jiangxiguanlizhiyexueyuan | https://ai.jiangxigzy.cn/center-auth-server/officeHallApplicationCode/cas/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136014249 |
-| 江西航空职业技术学院 | 待验证·可尝试 | jiangxihangkongzhiyejishuxueyuan | https://jw.jhzyedu.cn/xtgl/login_slogin.html?ydType=0 | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136013871 |
+| 江西航空职业技术学院 | 待验证·可尝试 | jiangxihangkongzhiyejishuxueyuan | https://jw.jhzyedu.cn/xtgl/login_slogin.html?ydType=0 | sg_asset | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136013871 |
 | 江西洪州职业学院 | 待验证·可尝试 | jiangxihongzhouzhiyexueyuan | https://ssl.jxhzxy.com/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136014505 |
 | 江西环境工程职业学院 | 待验证·可尝试 | jiangxihuanjinggongchengzhiyexueyuan | https://jwglxt.jxhjxy.com/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136012934 |
 | 江西建设职业技术学院 | 待验证·可尝试 | jiangxijianshezhiyejishuxueyuan | https://jwoa.jxjsxy.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136013427 |
@@ -1317,13 +1316,13 @@
 | 江西农业大学 | 待验证·可尝试 | jiangxinongyedaxue | http://jwgl.jxau.edu.cn/ | jxau | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136010410 |
 | 江西农业大学南昌商学院 | 已实现配置 | jiangxinongyedaxuenanchangshangxueyuan | https://jwxt.ncbcjxau.edu.cn:8443/jsd/ | qz | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; J_江西农业大学南昌商学院 |
 | 江西农业工程职业学院 | 待验证·可尝试 | jiangxinongyegongchengzhiyexueyuan | https://cas.jxaevc.com/cas/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136013872 |
-| 江西青年职业学院 | 待验证·可尝试 | jiangxiqingnianzhiyexueyuan | https://jwmis.jxqy.edu.cn:8443/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136013869 |
+| 江西青年职业学院 | 待验证·可尝试 | jiangxiqingnianzhiyexueyuan | https://jwmis.jxqy.edu.cn:8443/admin/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136013869 |
 | 江西软件职业技术大学 | 待验证·可尝试 | jiangxiruanjianzhiyejishudaxue | https://eam.jxuspt.com:8588/jsxsd/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136013776 |
 | 江西生物科技职业学院 | 待验证·可尝试 | jiangxishengwukejizhiyexueyuan | https://jwcpc.jxswkj.com:9080/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136013426 |
-| 江西师范大学 | 待验证·可尝试 | jiangxishifandaxue | https://jwc.jxnu.edu.cn/Portal/Index.aspx | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136010414 |
+| 江西师范大学 | 待验证·可尝试 | jiangxishifandaxue | https://jwc.jxnu.edu.cn/Portal/Index.aspx | sg_asset | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136010414 |
 | 江西师范大学科学技术学院 | 待验证·可尝试 | jiangxishifandaxuekexuejishuxueyuan | http://jwxt.jxsdky.edu.cn:8081/cas/login.action | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136013438 |
 | 江西师范高等专科学校 | 待验证·可尝试 | jiangxishifangaodengzhuankexuexiao | http://ehall.jxsfgz.com/new/index.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136014537 |
-| 江西水利电力大学 | 待验证·可尝试 | jiangxishuilidianlidaxue | https://eapp2.juwp.edu.cn:9443/cas/login | qz | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136011319 |
+| 江西水利电力大学 | 待验证·可尝试 | jiangxishuilidianlidaxue | https://eapp2.juwp.edu.cn:9443/cas/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136011319 |
 | 江西水利职业学院 | 待验证·可尝试 | jiangxishuilizhiyexueyuan | https://jxslzyxy.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136014476 |
 | 江西司法警官职业学院 | 待验证·可尝试 | jiangxisifajingguanzhiyexueyuan | https://sso.jxsfjy.cn/cas/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136012929 |
 | 江西泰豪动漫职业学院 | 待验证·可尝试 | jiangxitaihaodongmanzhiyexueyuan | https://cas.thdm.edu.cn/lyuapServer/login | jw_home | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:11eefb56f261ba13fc76 |
@@ -1340,7 +1339,7 @@
 | 江西制造职业技术学院 | 待验证·可尝试 | jiangxizhizaozhiyejishuxueyuan | https://ca.jxmtc.com:8082/cas/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136013867 |
 | 江西中医药大学 | 已实现配置 | jiangxizhongyiyaodaxue | https://jiaowu.jxutcm.edu.cn/ | cf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; J_江西中医药大学 |
 | 江阳城建职业学院 | 待验证·可尝试 | jiangyangchengjianzhiyexueyuan | https://cas.jyccc.cn/cas/login | classic_eams | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014644 |
-| 江阴职业技术学院 | 待验证·可尝试 | jiangyinzhiyejishuxueyuan | https://ivpn.jypc.edu.cn/https/webvpnb9d827a6a41954e4133d0718847709004672ce7d2dcd555a43da0f4b8eb49f26/lyuapServer/login | yl | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132013137 |
+| 江阴职业技术学院 | 待验证·可尝试 | jiangyinzhiyejishuxueyuan | https://ivpn.jypc.edu.cn/https/webvpnb9d827a6a41954e4133d0718847709004672ce7d2dcd555a43da0f4b8eb49f26/lyuapServer/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132013137 |
 | 吉安幼儿师范高等专科学校 | 待验证·可尝试 | jianyouershifangaodengzhuankexuexiao | https://cas.japec.edu.cn/lyuapServer/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136014807 |
 | 吉安职业技术学院 | 待验证·可尝试 | jianzhiyejishuxueyuan | https://cas.japt.com.cn:6080/lyuapServer/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136014504 |
 | 焦作大学 | 待验证·可尝试 | jiaozuodaxue | https://jwxt.jzu.edu.cn/eams/login.action | classic_eams | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141011522 |
@@ -1354,7 +1353,7 @@
 | 嘉兴职业技术学院 | 待验证·可尝试 | jiaxingzhiyejishuxueyuan | http://jwgl.jxvtc.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4133012874 |
 | 嘉应学院 | 待验证·可尝试 | jiayingxueyuan | http://jwc.jyu.edu.cn | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144010582 |
 | 揭阳职业技术学院 | 待验证·可尝试 | jieyangzhiyejishuxueyuan | http://219.222.126.19/jwweb/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144012956 |
-| 吉林城市职业技术学院 | 待验证·可尝试 | jilinchengshizhiyejishuxueyuan | https://www.jlcsxy.com/ | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4122014426 |
+| 吉林城市职业技术学院 | 待验证·可尝试 | jilinchengshizhiyejishuxueyuan | https://www.jlcsxy.com/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4122014426 |
 | 吉林大学 | 待验证·可尝试 | jilindaxue | https://vpn.jlu.edu.cn/login | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4122010183 |
 | 吉林大学(新)教务管理系统 - 研究生 | 研究生·待验证·可尝试 | jilindaxuexinjiaowuguanlixitongyanjiusheng | https://vpn.jlu.edu.cn/login | qz | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:50194713d73ed9605ad1 |
 | 吉林大学新研究生管理系统2022 - 研究生 | 研究生·待验证·可尝试 | jilindaxuexinyanjiushengguanlixitongyanjiusheng | https://vpn.jlu.edu.cn/login | jlu_post | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:ad5ff8a425cb98a7d3a6 |
@@ -1402,15 +1401,15 @@
 | 荆楚理工学院 | 已实现配置 | jingchuligongxueyuan | http://jwglxt.jcut.edu.cn/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; J_荆楚理工学院 |
 | 景德镇陶瓷大学 | 待验证·可尝试 | jingdezhentaocidaxue | https://uis.jcu.edu.cn/cas/login | classic_eams | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136010408 |
 | 景德镇学院 | 待验证·可尝试 | jingdezhenxueyuan | https://cas.jdzu.edu.cn/lyuapServer/login | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136010894 |
-| 景德镇艺术职业大学 | 待验证·可尝试 | jingdezhenyishuzhiyedaxue | https://jwc.jdzvua.edu.cn/ | classic_eams | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136013435 |
-| 井冈山大学 | 待验证·可尝试 | jinggangshandaxue | https://authserver.jgsu.edu.cn/authserver/login | wisedu | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136010419 |
+| 景德镇艺术职业大学 | 待验证·可尝试 | jingdezhenyishuzhiyedaxue | https://jwc.jdzvua.edu.cn/ | sg_asset | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136013435 |
+| 井冈山大学 | 待验证·可尝试 | jinggangshandaxue | https://authserver.jgsu.edu.cn/authserver/login | yl | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136010419 |
 | 荆门通用航空职业技术学院 | 待验证·可尝试 | jingmentongyonghangkongzhiyejishuxueyuan | http://zhxy.jmjsxy.com/portal/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142014866 |
 | 荆门职业学院 | 待验证·可尝试 | jingmenzhiyexueyuan | http://122.188.62.173:8585/jmzyxy/login.aspx | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142014571 |
 | 荆州理工职业学院 | 待验证·可尝试 | jingzhouligongzhiyexueyuan | http://58.50.22.13:9090/eams/loginExt.action | classic_eams | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142011074 |
 | 荆州学院 | 待验证·可尝试 | jingzhouxueyuan | http://jwxt.jzxy.net.cn:81/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142013245 |
 | 荆州职业技术学院 | 待验证·可尝试 | jingzhouzhiyejishuxueyuan | http://portal.jzvt.edu.cn/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142012737 |
 | 金华教育学院 | 待验证·可尝试 | jinhuajiaoyuxueyuan | https://stu.jhjyxy.cn/ | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4233050561 |
-| 金华职业技术大学 | 待验证·可尝试 | jinhuazhiyejishudaxue | https://rz.jhc.cn/zfca/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4133012061 |
+| 金华职业技术大学 | 待验证·可尝试 | jinhuazhiyejishudaxue | https://rz.jhc.cn/zfca/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4133012061 |
 | 金华职业技术学院 | 待验证·可尝试 | jinhuazhiyejishuxueyuan | https://rz.jhc.cn/zfca/login | zf_new | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:8272792b32bc984e2bba |
 | 济宁汽车工程职业学院 | 待验证·可尝试 | jiningqichegongchengzhiyexueyuan | http://jwc.jnqcxy.zhushang360.com/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137014924 |
 | 集宁师范学院 | 待验证·可尝试 | jiningshifanxueyuan | http://111.56.74.189:8088/cas/login.action | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4115011427 |
@@ -1456,14 +1455,14 @@
 | 昆明理工大学津桥学院 | 待验证·可尝试 | kunmingligongdaxuejinqiaoxueyuan | https://jwc.oxbridge.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153013329 |
 | 昆明铁道职业技术学院 | 待验证·可尝试 | kunmingtiedaozhiyejishuxueyuan | https://cas.kmtdzy.cn:4430/lyuapServer/login | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153014581 |
 | 昆明卫生职业学院 | 待验证·可尝试 | kunmingweishengzhiyexueyuan | https://tellyes.kmhvc.cn:9002/cas/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153014372 |
-| 昆明文理学院 | 待验证·可尝试 | kunmingwenlixueyuan | http://jwxt.caskm.cn/ | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153013331 |
+| 昆明文理学院 | 待验证·可尝试 | kunmingwenlixueyuan | http://jwxt.caskm.cn/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153013331 |
 | 昆明学院 | 待验证·可尝试 | kunmingxueyuan | http://xk.kmu.edu.cn/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153011393 |
 | 昆明冶金高等专科学校 | 待验证·可尝试 | kunmingyejingaodengzhuankexuexiao | https://cas.kmyz.edu.cn/lyuapServer/login | qz | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:11945a44f830699d2ce9 |
 | 昆明医科大学 | 待验证·可尝试 | kunmingyikedaxue | http://61.166.241.221/cas/login.action | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153010678 |
 | 昆明医科大学海源学院 | 待验证·可尝试 | kunmingyikedaxuehaiyuanxueyuan | http://jwxt.kyhyxy.com:8089/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153013332 |
 | 昆山登云科技职业学院 | 待验证·可尝试 | kunshandengyunkejizhiyexueyuan | https://jiaowu.dyc.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132013963 |
 | 昆山杜克大学 | 待验证·可尝试 | kunshandukedaxue | https://shib.oit.duke.edu/idp/authn/external | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132016406 |
-| 昆玉职业技术学院 | 待验证·可尝试 | kunyuzhiyejishuxueyuan | https://cas.btkyzy.edu.cn/cas/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4165014828 |
+| 昆玉职业技术学院 | 待验证·可尝试 | kunyuzhiyejishuxueyuan | https://cas.btkyzy.edu.cn/cas/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4165014828 |
 
 ## L
 
@@ -1478,7 +1477,7 @@
 | 兰州工商学院 | 待验证·可尝试 | lanzhougongshangxueyuan | http://jw.lanzhoutbc.cn/jsxsd/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4162013511 |
 | 兰州工业学院 | 待验证·可尝试 | lanzhougongyexueyuan | https://jwglxt.lzit.edu.cn/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4162011807 |
 | 兰州交通大学 | 待验证·可尝试 | lanzhoujiaotongdaxue | https://jwgl.lzjtu.edu.cn/sso.jsp | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4162010732 |
-| 兰州科技职业学院 | 待验证·可尝试 | lanzhoukejizhiyexueyuan | http://124.152.76.142:8388/api/oauth/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4162014518 |
+| 兰州科技职业学院 | 待验证·可尝试 | lanzhoukejizhiyexueyuan | http://124.152.76.142:8388/api/oauth/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4162014518 |
 | 兰州理工大学 | 已实现配置 | lanzhouligongdaxue | https://jwxt.lut.edu.cn/ | wisedu | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; L_兰州理工大学 |
 | 兰州石化职业技术大学 | 待验证·可尝试 | lanzhoushihuazhiyejishudaxue | https://jwxt.lzpuvt.edu.cn/jsxsd/ | qz | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4162016209 |
 | 兰州外语职业学院 | 待验证·可尝试 | lanzhouwaiyuzhiyexueyuan | http://mj.lzcfs.com/userdata/index.html | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4162012832 |
@@ -1490,7 +1489,7 @@
 | 拉萨师范学院 | 待验证·可尝试 | lasashifanxueyuan | https://authserver.xzlssf.org/authserver/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4154012481 |
 | 乐山师范学院 | 待验证·可尝试 | leshanshifanxueyuan | http://jiaowc.lsnu.edu.cn/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151010649 |
 | 乐山职业技术学院 | 待验证·可尝试 | leshanzhiyejishuxueyuan | https://jx.lszyxy.edu.cn/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151013048 |
-| 涟源钢铁总厂职工大学 | 待验证·可尝试 | lianyuangangtiezongchangzhigongdaxue | https://lygt.web2.superchutou.com/ | zf_new | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4243050774 |
+| 涟源钢铁总厂职工大学 | 待验证·可尝试 | lianyuangangtiezongchangzhigongdaxue | https://lygt.web2.superchutou.com/ | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4243050774 |
 | 连云港师范学院 | 待验证·可尝试 | lianyungangshifanxueyuan | https://auth.lygsf.edu.cn/ | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132011585 |
 | 连云港职业技术学院 | 待验证·可尝试 | lianyungangzhiyejishuxueyuan | http://jw.lygtc.edu.cn/eams/sso/login.action | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132011050 |
 | 聊城大学 | 待验证·可尝试 | liaochengdaxue | https://sso.lcu.edu.cn/tpass/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137010447 |
@@ -1510,7 +1509,7 @@
 | 辽宁工业大学 | 已实现配置 | liaoninggongyedaxue | http://jwglxt.lnut.edu.cn | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; L_辽宁工业大学 |
 | 辽宁广告职业学院 | 待验证·可尝试 | liaoningguanggaozhiyexueyuan | http://59.46.116.77/tmweb/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4121012897 |
 | 辽宁轨道交通职业学院 | 待验证·可尝试 | liaoningguidaojiaotongzhiyexueyuan | https://vpn.lngpi.edu.cn/portal/shortcut.html | buaa | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4121012896 |
-| 辽宁轨道交通职业学院 1 | 待验证·可尝试 | liaoningguidaojiaotongzhiyexueyuan | https://vpn.lngpi.edu.cn/portal/ | wisedu | wakeup-52.36-user-attachment; wakeup:943a145aa0e81bda7c57 |
+| 辽宁轨道交通职业学院 1 | 待验证·可尝试 | liaoningguidaojiaotongzhiyexueyuan | https://vpn.lngpi.edu.cn/portal/ | lngd | wakeup-52.36-user-attachment; wakeup:943a145aa0e81bda7c57 |
 | 辽宁何氏医学院 | 待验证·可尝试 | liaoningheshiyixueyuan | https://cas.he-edu.com/tpass/login | shuwei_m | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4121013610 |
 | 辽宁建筑职业学院 | 待验证·可尝试 | liaoningjianzhuzhiyexueyuan | https://cxjw.lnjzxy.edu.cn/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4121014189 |
 | 辽宁机电职业技术学院 | 待验证·可尝试 | liaoningjidianzhiyejishuxueyuan | http://jwgl.lnjdp.com:88/jwglxt | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4121012898 |
@@ -1566,9 +1565,9 @@
 | 柳州职业技术大学 | 待验证·可尝试 | liuzhouzhiyejishudaxue | http://zfjw.lzzy.net/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4145012104 |
 | 柳州职业技术学院 | 已实现配置 | liuzhouzhiyejishuxueyuan | http://zfjw.lzzy.net/ | zf_new | existing-baseline; L_柳州职业技术学院 |
 | 陇东学院 | 待验证·可尝试 | longdongxueyuan | https://jwxt.ldxy.edu.cn/cas/login.action | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4162010738 |
-| 陇南师范高等专科学校 | 待验证·可尝试 | longnanshifangaodengzhuankexuexiao | https://lnszjw.lntc.edu.cn/lnszjw/public/system.license.jsp | kingo_new | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:7dd5666be8392ae6d487 |
+| 陇南师范高等专科学校 | 待验证·可尝试 | longnanshifangaodengzhuankexuexiao | https://lnszjw.lntc.edu.cn/lnszjw/public/system.license.jsp | zf_new | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:7dd5666be8392ae6d487 |
 | 陇南师范学院 | 待验证·可尝试 | longnanshifanxueyuan | http://222.23.16.101/lnszjw/cas/login.action | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4162011806 |
-| 龙岩学院 | 待验证·可尝试 | longyanxueyuan | https://app.lyun.edu.cn/lyxy/ly-app/m/index.html | hniu | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135011312 |
+| 龙岩学院 | 待验证·可尝试 | longyanxueyuan | https://app.lyun.edu.cn/lyxy/ly-app/m/index.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135011312 |
 | 娄底幼儿师范高等专科学校 | 待验证·可尝试 | loudiyouershifangaodengzhuankexuexiao | http://47.98.116.102:8000/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143014775 |
 | 娄底职业技术学院 | 待验证·可尝试 | loudizhiyejishuxueyuan | http://222.242.105.113:8081/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143012848 |
 | 六安职业技术学院 | 待验证·可尝试 | luanzhiyejishuxueyuan | https://lazyxx.kttx.cn/pc/user/login.do | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134012813 |
@@ -1578,7 +1577,7 @@
 | 洛阳商业职业学院 | 待验证·可尝试 | luoyangshangyezhiyexueyuan | https://lyvcc.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014795 |
 | 洛阳师范学院 | 待验证·可尝试 | luoyangshifanxueyuan | http://211.67.81.81/jwweb/ | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141010482 |
 | 洛阳职业技术学院 | 待验证·可尝试 | luoyangzhiyejishuxueyuan | https://webvpn.lypt.edu.cn:44333/portal/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014383 |
-| 洛阳轴承职工大学 | 待验证·可尝试 | luoyangzhouchengzhigongdaxue | https://stu.jxjypt.cn/ | zf_new | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4241050682 |
+| 洛阳轴承职工大学 | 待验证·可尝试 | luoyangzhouchengzhigongdaxue | https://stu.jxjypt.cn/ | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4241050682 |
 | 鲁迅美术学院 | 待验证·可尝试 | luxunmeishuxueyuan | https://ehall.lumei.edu.cn/sso/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4121010178 |
 | 泸州医疗器械职业学院 | 待验证·可尝试 | luzhouyiliaoqixiezhiyexueyuan | https://cas.lzylqx.cn/lyuapServer/login?service=http%3A%2F%2Fydxy.lzylqx.cn%3A1000%2Fapi%2Fcas%2Flogin%3Fpattern%3Dteacher-login | gdei | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014732 |
 | 泸州职业技术学院 | 待验证·可尝试 | luzhouzhiyejishuxueyuan | https://jwxt.lzy.edu.cn/jwapp/sys/yjsrzfwapp/dbLogin/index.do | wisedu | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151012967 |
@@ -1592,7 +1591,7 @@
 | 学校 | 状态 | 别名 / 检索词 | 教务入口 | 协议候选 | 来源 / 目录 ID |
 |---|---|---|---|---|---|
 | 马鞍山师范高等专科学校 | 待验证·可尝试 | maanshanshifangaodengzhuankexuexiao | https://webvpn.massz.edu.cn/http/webvpnc6518501960a2cb772112dfaf9708770c45184baa5fb4f4bcce74bacd3248a13/cas/login | classic_eams | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134013760 |
-| 马鞍山学院 | 待验证·可尝试 | maanshanxueyuan | https://jwxt.masu.edu.cn/ | classic_eams | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134013614 |
+| 马鞍山学院 | 待验证·可尝试 | maanshanxueyuan | https://jwxt.masu.edu.cn/ | shuwei_m | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134013614 |
 | 马鞍山职业技术学院 | 待验证·可尝试 | maanshanzhiyejishuxueyuan | https://njwgl.mastc.edu.cn:8080/jwgl | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134014192 |
 | 茂名职业技术学院 | 已实现配置 | maomingzhiyejishuxueyuan | http://jwc.mmvtc.cn/ | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; M_茂名职业技术学院 |
 | 茅台学院 | 待验证·可尝试 | maotaixueyuan | https://ids.mtxy.edu.cn/authserver/login | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4152014625 |
@@ -1603,7 +1602,7 @@
 | 绵阳城市学院 | 待验证·可尝试 | mianyangchengshixueyuan | https://sso.mycc.edu.cn/mcauth/login | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014045 |
 | 绵阳飞行职业学院 | 待验证·可尝试 | mianyangfeixingzhiyexueyuan | https://topflying.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014730 |
 | 绵阳师范学院 | 待验证·可尝试 | mianyangshifanxueyuan | http://sso.mtc.edu.cn/login | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151010639 |
-| 绵阳职业技术学院 | 待验证·可尝试 | mianyangzhiyejishuxueyuan | https://sso.mypt.edu.cn/lyuapServer/login | yl | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151012753 |
+| 绵阳职业技术学院 | 待验证·可尝试 | mianyangzhiyejishuxueyuan | https://sso.mypt.edu.cn/lyuapServer/login | scau | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151012753 |
 | 民办合肥滨湖职业技术学院 | 待验证·可尝试 | minbanhefeibinhuzhiyejishuxueyuan | http://112.28.135.93:2880/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134013064 |
 | 民办合肥财经职业学院 | 待验证·可尝试 | minbanhefeicaijingzhiyexueyuan | https://portal.hfcfe.edu.cn/login.jsp | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134014058 |
 | 民办合肥经济技术职业学院 | 待验证·可尝试 | minbanhefeijingjijishuzhiyexueyuan | http://183.162.232.166:9090/login.aspx | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134012815 |
@@ -1634,10 +1633,10 @@
 | 南昌大学科学技术学院 | 待验证·可尝试 | nanchangdaxuekexuejishuxueyuan | https://jwxt.ncuky.edu.cn/default.aspx | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136013429 |
 | 南昌工学院 | 待验证·可尝试 | nanchanggongxueyuan | http://jwxt.ncpu.edu.cn:8088/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136013421 |
 | 南昌航空大学 | 待验证·可尝试 | nanchanghangkongdaxue | http://jwc-publish2.jwc.nchu.edu.cn/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136010406 |
-| 南昌航空大学科技学院 | 待验证·可尝试 | nanchanghangkongdaxuekejixueyuan | http://qzjwxt.stcnchu.edu.cn:800/jsxsd/ | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136013433 |
+| 南昌航空大学科技学院 | 待验证·可尝试 | nanchanghangkongdaxuekejixueyuan | http://qzjwxt.stcnchu.edu.cn:800/jsxsd/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136013433 |
 | 南昌健康职业技术学院 | 待验证·可尝试 | nanchangjiankangzhiyejishuxueyuan | https://ncjkzy.mh.chaoxing.com/page/426688/show | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136014705 |
 | 南昌交通学院 | 待验证·可尝试 | nanchangjiaotongxueyuan | https://jw.ncjti.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136013431 |
-| 南昌科技职业大学 | 待验证·可尝试 | nanchangkejizhiyedaxue | http://jw.tellhowedu.com:19995/ | chaoxing | moe-2026-regular; moe:4136014168 |
+| 南昌科技职业大学 | 待验证·可尝试 | nanchangkejizhiyedaxue | http://jw.tellhowedu.com:19995/ | sg_asset | moe-2026-regular; moe:4136014168 |
 | 南昌理工学院 | 待验证·可尝试 | nanchangligongxueyuan | https://my.nut.edu.cn/cas/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136012795 |
 | 南昌师范学院 | 待验证·可尝试 | nanchangshifanxueyuan | http://jwxtxs.ncnu.edu.cn:8080/login | urp_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136014437 |
 | 南昌应用技术师范学院 | 待验证·可尝试 | nanchangyingyongjishushifanxueyuan | http://jwc.nncat.edu.cn:8080/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136013440 |
@@ -1648,10 +1647,10 @@
 | 南充职业技术学院 | 待验证·可尝试 | nanchongzhiyejishuxueyuan | https://njwc.nczy.edu.cn/jsxsd/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151012639 |
 | 南方科技大学 | 待验证·可尝试 | nanfangkejidaxue | https://cas.sustech.edu.cn/cas/login?service=https%3A%2F%2Ftis.sustech.edu.cn%2Fcas | sg_asset | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144014325 |
 | 南方医科大学 | 已实现配置 | nanfangyikedaxue | http://zhjw.smu.edu.cn/ | cf | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; N_南方医科大学 |
-| 南海成人学院 | 待验证·可尝试 | nanhaichengrenxueyuan | https://iam.pt.ouchn.cn/am/UI/Login | chaoxing | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4244050079 |
+| 南海成人学院 | 待验证·可尝试 | nanhaichengrenxueyuan | https://iam.pt.ouchn.cn/am/UI/Login | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4244050079 |
 | 南华大学 | 已实现配置 | nanhuadaxue | http://61.187.179.66:8924/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; N_南华大学 |
-| 南华大学船山学院 | 待验证·可尝试 | nanhuadaxuechuanshanxueyuan | https://cas.usc.edu.cn/lyuapServer/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143012650 |
-| 南华大学 - 研究生 | 研究生·待验证·可尝试 | nanhuadaxueyanjiusheng | http://210.43.114.81:8099/home/stulogin | zf_new | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:277aad0eb3e7bd8004f6 |
+| 南华大学船山学院 | 待验证·可尝试 | nanhuadaxuechuanshanxueyuan | https://cas.usc.edu.cn/lyuapServer/login | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143012650 |
+| 南华大学 - 研究生 | 研究生·待验证·可尝试 | nanhuadaxueyanjiusheng | http://210.43.114.81:8099/home/stulogin | suda_post | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:277aad0eb3e7bd8004f6 |
 | 南京财经大学 | 待验证·可尝试 | nanjingcaijingdaxue | https://jwxt.nufe.edu.cn/student/login | shuwei_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132010327 |
 | 南京财经大学红山学院 | 待验证·可尝试 | nanjingcaijingdaxuehongshanxueyuan | https://hsjwxt.nufe.edu.cn/ | zf | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132013990 |
 | 南京城市职业学院 | 已实现配置 | nanjingchengshizhiyexueyuan | http://jw.ncc.edu.cn/jwglxt/xtgl/ | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; N_南京城市职业学院 |
@@ -1676,7 +1675,7 @@
 | 南京农业大学 - 研究生 | 研究生·待验证·可尝试 | nanjingnongyedaxueyanjiusheng | http://myportal.njau.edu.cn/new/index.html | qz | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:ed7372c647a6efa16b2f |
 | 南京森林警察学院 | 待验证·可尝试 | nanjingsenlinjingchaxueyuan | http://jw.forestpolice.net/jwglxt/xtgl/login_slogin.html | zf_new | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:fb85d5f96995416e037d |
 | 南京审计大学 | 待验证·可尝试 | nanjingshenjidaxue | https://jwc.nau.edu.cn | nau | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132011287 |
-| 南京审计大学金审学院 | 待验证·可尝试 | nanjingshenjidaxuejinshenxueyuan | http://222.193.112.78/jwc | zf | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132013994 |
+| 南京审计大学金审学院 | 待验证·可尝试 | nanjingshenjidaxuejinshenxueyuan | http://222.193.112.78/jwc | nau | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132013994 |
 | 南京师范大学 | 待验证·可尝试 | nanjingshifandaxue | https://authserver.nnu.edu.cn/authserver/login?service=https://hsnnu.nnu.edu.cn/login | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132010319 |
 | 南京师范大学泰州学院 | 待验证·可尝试 | nanjingshifandaxuetaizhouxueyuan | https://cas.nnutc.edu.cn/lyuapServer/login | nnutc | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132013843 |
 | 南京师范大学中北学院 | 已实现配置 | nanjingshifandaxuezhongbeixueyuan | http://zbjw.nnudy.edu.cn/jwglxt | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; N_南京师范大学中北学院 |
@@ -1692,13 +1691,13 @@
 | 南京艺术学院 | 待验证·可尝试 | nanjingyishuxueyuan | https://jwzx.nua.edu.cn | nua | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132010331 |
 | 南京邮电大学 | 待验证·可尝试 | nanjingyoudiandaxue | http://jwxt.njupt.edu.cn/ | zf | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132010293 |
 | 南京邮电大学通达学院 | 已实现配置 | nanjingyoudiandaxuetongdaxueyuan | http://jwxt.nytdc.edu.cn/jwglxt | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; N_南京邮电大学通达学院 |
-| 南京中医药大学 | 待验证·可尝试 | nanjingzhongyiyaodaxue | https://jwgl.njucm.edu.cn/student/login | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132010315 |
+| 南京中医药大学 | 待验证·可尝试 | nanjingzhongyiyaodaxue | https://jwgl.njucm.edu.cn/student/login | cumtb | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132010315 |
 | 南京中医药大学翰林学院 | 待验证·可尝试 | nanjingzhongyiyaodaxuehanlinxueyuan | http://122.194.115.165 | urp | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132013981 |
 | 南京中医药大学（泰州） | 待验证·可尝试 | nanjingzhongyiyaodaxuetaizhou | https://jwgl.njucm.edu.cn/student/login | cumtb | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:fb438b1e0d7f556a4814 |
 | 南开大学 | 已实现配置 | nankaidaxue | https://eamis.nankai.edu.cn/ | classic_eams | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; N_南开大学 |
 | 南宁理工学院 | 待验证·可尝试 | nanningligongxueyuan | https://bwgljw.yinghuaonline.com/gllgdxbwglxy/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4145013645 |
 | 南宁师范大学 | 已实现配置 | nanningshifandaxue | http://jw.nnnu.edu.cn/jsxsd/ | qz | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; N_南宁师范大学 |
-| 南宁师范大学师园学院 | 待验证·可尝试 | nanningshifandaxueshiyuanxueyuan | http://jw.gxsy.edu.cn | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4145013642 |
+| 南宁师范大学师园学院 | 待验证·可尝试 | nanningshifandaxueshiyuanxueyuan | http://jw.gxsy.edu.cn | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4145013642 |
 | 南宁学院 | 已实现配置 | nanningxueyuan | https://jw.unn.edu.cn/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; N_南宁学院 |
 | 南宁职业技术学院 | 已实现配置 | nanningzhiyejishuxueyuan | http://jwxt.ncvt.net:8088/jwglxt/ | zf_new | existing-baseline; N_南宁职业技术学院 |
 | 南通大学 | 已实现配置 | nantongdaxue | http://tdjw.ntu.edu.cn/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; N_南通大学 |
@@ -1710,10 +1709,10 @@
 | 南阳科技职业学院 | 待验证·可尝试 | nanyangkejizhiyexueyuan | https://nykjzy.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014714 |
 | 南阳理工学院 | 待验证·可尝试 | nanyangligongxueyuan | https://app3.nyist.edu.cn/ui/ | nyist | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141011653 |
 | 南阳农业职业学院 | 待验证·可尝试 | nanyangnongyezhiyexueyuan | http://student.nyca.edu.cn:8088/mtii/src/login1.html | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014479 |
-| 南阳师范学院 | 待验证·可尝试 | nanyangshifanxueyuan | https://vpn.nynu.edu.cn/https/77726476706e69737468656265737421f1e2559434357a467b1ac7a2815b367bc2c79eb4f6aa/authserver/login?service=https%3A%2F%2Fvpn.nynu.edu.cn%2Flogin%3Fcas_login%3Dtrue | wisedu | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141010481 |
+| 南阳师范学院 | 待验证·可尝试 | nanyangshifanxueyuan | https://vpn.nynu.edu.cn/https/77726476706e69737468656265737421f1e2559434357a467b1ac7a2815b367bc2c79eb4f6aa/authserver/login?service=https%3A%2F%2Fvpn.nynu.edu.cn%2Flogin%3Fcas_login%3Dtrue | sg_asset | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141010481 |
 | 南阳医学高等专科学校 | 待验证·可尝试 | nanyangyixuegaodengzhuankexuexiao | http://125.219.100.12:8081/nyyzjw/cas/login.action | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141013781 |
 | 南阳职业学院 | 待验证·可尝试 | nanyangzhiyexueyuan | https://jw.nyvc.edu.cn/eams/loginExt.action | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014353 |
-| 内江师范学院 | 待验证·可尝试 | neijiangshifanxueyuan | https://tpass.njtc.edu.cn/frontend/center_portal_njtc/home/index.html | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151010640 |
+| 内江师范学院 | 待验证·可尝试 | neijiangshifanxueyuan | https://tpass.njtc.edu.cn/frontend/center_portal_njtc/home/index.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151010640 |
 | 内江卫生与健康职业学院 | 待验证·可尝试 | neijiangweishengyujiankangzhiyexueyuan | http://101.205.19.221:23340/portal/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014670 |
 | 内蒙古财经大学 | 待验证·可尝试 | neimenggucaijingdaxue | https://cer-imufe-edu-cn-s.vpn.imufe.edu.cn:8118/authserver/login | shuwei_m | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4115010139 |
 | 内蒙古大学 | 已实现配置 | neimenggudaxue | http://jwxt.imu.edu.cn/login | urp_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; N_内蒙古大学 |
@@ -1736,7 +1735,7 @@
 | 内蒙古商贸职业学院 | 待验证·可尝试 | neimenggushangmaozhiyexueyuan | https://authserver.imvcc.edu.cn/authserver/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4115012676 |
 | 内蒙古师范大学 | 待验证·可尝试 | neimenggushifandaxue | https://auth.imnu.edu.cn/auth/cas/login | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4115010135 |
 | 内蒙古体育职业学院 | 待验证·可尝试 | neimenggutiyuzhiyexueyuan | http://110.16.72.197/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4115012894 |
-| 内蒙古医科大学 | 待验证·可尝试 | neimengguyikedaxue | https://jw.immu.edu.cn/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4115010132 |
+| 内蒙古医科大学 | 待验证·可尝试 | neimengguyikedaxue | https://jw.immu.edu.cn/admin/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4115010132 |
 | 内蒙古艺术学院 | 待验证·可尝试 | neimengguyishuxueyuan | http://jwgl.imac.edu.cn:8080/jsxsd/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4115014531 |
 | 宁波财经学院 | 待验证·可尝试 | ningbocaijingxueyuan | https://atrust.nbufe.edu.cn/portal/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4133013001 |
 | 宁波城市职业技术学院 | 已实现配置 | ningbochengshizhiyejishuxueyuan | https://webvpn.nbcc.edu.cn/login | classic_eams | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4133012645 |
@@ -1752,19 +1751,19 @@
 | 宁波职业技术大学 | 待验证·可尝试 | ningbozhiyejishudaxue | https://jwc.webs.nbpt.edu.cn/ | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4133010863 |
 | 宁德师范学院 | 待验证·可尝试 | ningdeshifanxueyuan | https://jwgl.ndnu.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135010398 |
 | 宁德职业技术学院 | 待验证·可尝试 | ningdezhiyejishuxueyuan | http://218.207.205.80:8310/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135013977 |
-| 宁夏财经职业技术学院 | 待验证·可尝试 | ningxiacaijingzhiyejishuxueyuan | https://cas.nxcy.edu.cn:4103/lyuapServer/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4164013088 |
+| 宁夏财经职业技术学院 | 待验证·可尝试 | ningxiacaijingzhiyejishuxueyuan | https://cas.nxcy.edu.cn:4103/lyuapServer/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4164013088 |
 | 宁夏大学 | 待验证·可尝试 | ningxiadaxue | https://webvpn.nxu.edu.cn/https/77726476706e69737468656265737421f9f352d229287d1e7b0c9ce29b5b/authserver/login | ecupl | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4164010749 |
 | 宁夏大学新华学院 | 待验证·可尝试 | ningxiadaxuexinhuaxueyuan | https://jwgl.nxxhxy.com/index.action | ecupl | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4164013325 |
 | 宁夏工商职业技术学院 | 待验证·可尝试 | ningxiagongshangzhiyejishuxueyuan | http://jw.nxgs.edu.cn:9001/jwglxt/xtgl/login_slogin.html | zf_new | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:c6ce4b035c46713a4e28 |
 | 宁夏工业职业学院 | 待验证·可尝试 | ningxiagongyezhiyexueyuan | https://my.qhvtc.edu.cn/_web/customized/innerLogin.jsp?service=http%3A%2F%2Fmy.qhvtc.edu.cn%2F | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4164012837 |
-| 宁夏开放大学 | 待验证·可尝试 | ningxiakaifangdaxue | http://authserver.nxtc.edu.cn/authserver/login | chaoxing | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4264051383 |
+| 宁夏开放大学 | 待验证·可尝试 | ningxiakaifangdaxue | http://authserver.nxtc.edu.cn/authserver/login | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4264051383 |
 | 宁夏理工学院 | 待验证·可尝试 | ningxialigongxueyuan | https://portal.nxist.com/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4164012544 |
-| 宁夏民族职业技术学院 | 待验证·可尝试 | ningxiaminzuzhiyejishuxueyuan | https://cas.nxmzy.com.cn/safe/jsp/login.jsp | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4164012716 |
+| 宁夏民族职业技术学院 | 待验证·可尝试 | ningxiaminzuzhiyejishuxueyuan | https://cas.nxmzy.com.cn/safe/jsp/login.jsp | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4164012716 |
 | 宁夏葡萄酒与防沙治沙职业技术学院 | 待验证·可尝试 | ningxiaputaojiuyufangshazhishazhiyejishuxueyuan | https://nxfszs.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4164014377 |
 | 宁夏师范学院 | 待验证·可尝试 | ningxiashifanxueyuan | https://oa.nxnu.edu.cn/ | zf_new | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:30df8e01c9636c67c318 |
-| 宁夏卫生健康职业技术学院 | 待验证·可尝试 | ningxiaweishengjiankangzhiyejishuxueyuan | https://v220838.kaoshi.chaoxing.com/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4164014804 |
+| 宁夏卫生健康职业技术学院 | 待验证·可尝试 | ningxiaweishengjiankangzhiyejishuxueyuan | https://v220838.kaoshi.chaoxing.com/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4164014804 |
 | 宁夏医科大学 | 待验证·可尝试 | ningxiayikedaxue | http://authserver.nxmu.edu.cn/authserver/login | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4164010752 |
-| 宁夏幼儿师范高等专科学校 | 待验证·可尝试 | ningxiayouershifangaodengzhuankexuexiao | https://jw.nxpec.edu.cn:12380/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4164014498 |
+| 宁夏幼儿师范高等专科学校 | 待验证·可尝试 | ningxiayouershifangaodengzhuankexuexiao | https://jw.nxpec.edu.cn:12380/admin/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4164014498 |
 | 宁夏职业技术大学 | 待验证·可尝试 | ningxiazhiyejishudaxue | http://authserver.nxtc.edu.cn/authserver/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4164013086 |
 | 怒江职业技术学院 | 待验证·可尝试 | nujiangzhiyejishuxueyuan | http://47.109.27.35:82/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153014873 |
 
@@ -1773,16 +1772,16 @@
 | 学校 | 状态 | 别名 / 检索词 | 教务入口 | 协议候选 | 来源 / 目录 ID |
 |---|---|---|---|---|---|
 | 盘锦职业技术学院 | 待验证·可尝试 | panjinzhiyejishuxueyuan | https://pjzy.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4121012063 |
-| 攀枝花攀西职业学院 | 待验证·可尝试 | panzhihuapanxizhiyexueyuan | https://pxzy.gzkz.chaoxing.com/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014672 |
+| 攀枝花攀西职业学院 | 待验证·可尝试 | panzhihuapanxizhiyexueyuan | https://pxzy.gzkz.chaoxing.com/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014672 |
 | 攀枝花学院 | 待验证·可尝试 | panzhihuaxueyuan | http://jwci.pzhu.cn/jsxsd/ | qz_with_node | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151011360 |
 | 培黎职业学院 | 待验证·可尝试 | peilizhiyexueyuan | http://www.plzyxy.com:8060/eams/loginExt.action | classic_eams | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4162014738 |
 | 平顶山工业职业技术学院 | 待验证·可尝试 | pingdingshangongyezhiyejishuxueyuan | https://jw.pzxy.edu.cn/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141012748 |
-| 平顶山文化艺术职业学院 | 待验证·可尝试 | pingdingshanwenhuayishuzhiyexueyuan | https://jw.pvcca.edu.cn/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014530 |
+| 平顶山文化艺术职业学院 | 待验证·可尝试 | pingdingshanwenhuayishuzhiyexueyuan | https://jw.pvcca.edu.cn/admin/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014530 |
 | 平顶山学院 | 待验证·可尝试 | pingdingshanxueyuan | http://jiaowu.pdsu.edu.cn/cas/login.action | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141010919 |
 | 平顶山职业技术学院 | 待验证·可尝试 | pingdingshanzhiyejishuxueyuan | https://cas.pdszy.edu.cn/cas/login | classic_eams | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4241050709 |
 | 平凉职业技术学院 | 待验证·可尝试 | pingliangzhiyejishuxueyuan | http://60.165.215.111:22080/jsxsd/ | qz | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4162014595 |
 | 萍乡卫生职业学院 | 待验证·可尝试 | pingxiangweishengzhiyexueyuan | https://cas.pxhvc.com:9882/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136014656 |
-| 萍乡学院 | 待验证·可尝试 | pingxiangxueyuan | https://cas.pxc.jx.cn/lyuapServer/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136010895 |
+| 萍乡学院 | 待验证·可尝试 | pingxiangxueyuan | https://cas.pxc.jx.cn/lyuapServer/login | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136010895 |
 | 普洱学院 | 待验证·可尝试 | puerxueyuan | https://authserver.peu.edu.cn/authserver/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153010685 |
 | 莆田学院 | 待验证·可尝试 | putianxueyuan | https://oss.ptu.edu.cn/user/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135011498 |
 | 濮阳石油化工职业技术学院 | 待验证·可尝试 | puyangshiyouhuagongzhiyejishuxueyuan | https://www.pypcc.edu.cn/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014713 |
@@ -1806,7 +1805,7 @@
 | 青岛滨海学院 | 已实现配置 | qingdaobinhaixueyuan | http://jwgl.qdbhu.edu.cn/ | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; Q_青岛滨海学院 |
 | 青岛城市学院 | 已实现配置 | qingdaochengshixueyuan | http://jwgl.qdc.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137013378 |
 | 青岛大学 | 已实现配置 | qingdaodaxue | https://xjw.qdu.edu.cn/ | sg_asset | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137011065 |
-| 青岛大学 - 研究生 | 研究生·待验证·可尝试 | qingdaodaxueyanjiusheng | https://yjsxt.qdu.edu.cn/dashboard | zf_new | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:70097bf3a2b0ab199626 |
+| 青岛大学 - 研究生 | 研究生·待验证·可尝试 | qingdaodaxueyanjiusheng | https://yjsxt.qdu.edu.cn/dashboard | jw_home | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:70097bf3a2b0ab199626 |
 | 青岛电影学院 | 待验证·可尝试 | qingdaodianyingxueyuan | https://www.qdfa.edu.cn/index/list/525.htmlhttps://www.qdfa.edu.cn/index/list/526.html | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137014327 |
 | 青岛港湾职业技术学院 | 待验证·可尝试 | qingdaogangwanzhiyejishuxueyuan | https://my.qdgw.edu.cn/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137013014 |
 | 青岛工程职业学院 | 待验证·可尝试 | qingdaogongchengzhiyexueyuan | http://jw.qdec.edu.cn/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137014666 |
@@ -1822,13 +1821,13 @@
 | 青岛农业大学 | 待验证·可尝试 | qingdaonongyedaxue | http://jwglxt.qau.edu.cn/ | qz_bjfu | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137010435 |
 | 青岛农业大学海都学院 | 已实现配置 | qingdaonongyedaxuehaidouxueyuan | https://hdxy.jw.chaoxing.com | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; Q_青岛农业大学海都学院 |
 | 青岛求实职业技术学院 | 待验证·可尝试 | qingdaoqiushizhiyejishuxueyuan | http://net.qdqs.com/Account/Login.aspx | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137013321 |
-| 青岛幼儿师范高等专科学校 | 待验证·可尝试 | qingdaoyouershifangaodengzhuankexuexiao | https://v204881.kaoshi.chaoxing.com/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137014688 |
+| 青岛幼儿师范高等专科学校 | 待验证·可尝试 | qingdaoyouershifangaodengzhuankexuexiao | https://v204881.kaoshi.chaoxing.com/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137014688 |
 | 青岛远洋船员职业学院 | 待验证·可尝试 | qingdaoyuanyangchuanyuanzhiyexueyuan | https://ets.qmc.edu.cn/tpass/login | wisedu | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137014320 |
-| 青岛职业技术学院 | 待验证·可尝试 | qingdaozhiyejishuxueyuan | https://webgate.qtc.edu.cn/login/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137012324 |
+| 青岛职业技术学院 | 待验证·可尝试 | qingdaozhiyejishuxueyuan | https://webgate.qtc.edu.cn/login/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137012324 |
 | 青海柴达木职业技术学院 | 待验证·可尝试 | qinghaichaidamuzhiyejishuxueyuan | https://qhcdmzy.aixiaoyuan.cn/portal-college/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4163014521 |
 | 青海大学 | 待验证·可尝试 | qinghaidaxue | https://cas-new.qhu.edu.cn/cas/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4163010743 |
 | 青海大学昆仑学院 | 待验证·可尝试 | qinghaidaxuekunlunxueyuan | https://cas-new.qhu.edu.cn/cas/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4163013674 |
-| 青海高等职业技术学院 | 待验证·可尝试 | qinghaigaodengzhiyejishuxueyuan | https://my.qhvtc.edu.cn/_web/customized/innerLogin.jsp?service=http%3A%2F%2Fmy.qhvtc.edu.cn%2F | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4163014520 |
+| 青海高等职业技术学院 | 待验证·可尝试 | qinghaigaodengzhiyejishuxueyuan | https://my.qhvtc.edu.cn/_web/customized/innerLogin.jsp?service=http%3A%2F%2Fmy.qhvtc.edu.cn%2F | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4163014520 |
 | 青海建筑职业技术学院 | 待验证·可尝试 | qinghaijianzhuzhiyejishuxueyuan | http://crp.qhavtc.edu.cn:8070/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4163012974 |
 | 青海警官职业学院 | 待验证·可尝试 | qinghaijingguanzhiyexueyuan | https://cas.qhjyedu.com/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4163012852 |
 | 青海开放大学 | 待验证·可尝试 | qinghaikaifangdaxue | https://jwc.qhou.edu.cn/ | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4263051382 |
@@ -1852,11 +1851,11 @@
 | 泉州工程职业技术学院 | 待验证·可尝试 | quanzhougongchengzhiyejishuxueyuan | https://222.77.81.163:60000/index.html | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135014503 |
 | 泉州工艺美术职业学院 | 待验证·可尝试 | quanzhougongyimeishuzhiyexueyuan | http://218.85.221.11/home.aspx | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135013975 |
 | 泉州海洋职业学院 | 待验证·可尝试 | quanzhouhaiyangzhiyexueyuan | https://authserver.qzoiedu.com/authserver/login?service=https%3A%2F%2Fi.qzoiedu.com%2Flogin | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135014231 |
-| 泉州华光职业学院 | 待验证·可尝试 | quanzhouhuaguangzhiyexueyuan | https://jwgl.hgu.cn/qzhgjw/cas/login.action | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135012927 |
+| 泉州华光职业学院 | 待验证·可尝试 | quanzhouhuaguangzhiyexueyuan | https://jwgl.hgu.cn/qzhgjw/cas/login.action | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135012927 |
 | 泉州经贸职业技术学院 | 待验证·可尝试 | quanzhoujingmaozhiyejishuxueyuan | https://aic.qzjmc.cn/xsgl/xs/login/login.aspx | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135013770 |
 | 泉州轻工职业学院 | 待验证·可尝试 | quanzhouqinggongzhiyexueyuan | https://jw.qzqgxy.com:8001/jsxsd/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135014232 |
 | 泉州师范学院 | 待验证·可尝试 | quanzhoushifanxueyuan | https://id.qztc.edu.cn/portal/login.html | umooc | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135010399 |
-| 泉州信息工程学院 | 待验证·可尝试 | quanzhouxinxigongchengxueyuan | https://jwgl.qzuie.edu.cn/Logon.do?method=logon&issso=1 | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135013766 |
+| 泉州信息工程学院 | 待验证·可尝试 | quanzhouxinxigongchengxueyuan | https://jwgl.qzuie.edu.cn/Logon.do?method=logon&issso=1 | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135013766 |
 | 泉州医学高等专科学校 | 待验证·可尝试 | quanzhouyixuegaodengzhuankexuexiao | https://kingsoft.qzmc.edu.cn/cas/login.action | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135012634 |
 | 泉州幼儿师范高等专科学校 | 待验证·可尝试 | quanzhouyouershifangaodengzhuankexuexiao | https://cas.qzygz.edu.cn/lyuapServer/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135014331 |
 | 泉州职业技术大学 | 待验证·可尝试 | quanzhouzhiyejishudaxue | https://jw.qvtu.edu.cn/jsxsd/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135012928 |
@@ -1885,12 +1884,12 @@
 |---|---|---|---|---|---|
 | 三江学院 | 已实现配置 | sanjiangxueyuan | https://cas.sju.edu.cn/authserver/login?service=https%3A%2F%2Fjw.sju.edu.cn%2Fjwglxt%2Fxtgl%2Flogin_slogin.html | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; S_三江学院 |
 | 三门峡社会管理职业学院 | 待验证·可尝试 | sanmenxiashehuiguanlizhiyexueyuan | https://authserver.smxcsa.edu.cn/authserver/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014606 |
-| 三门峡职业技术学院 | 待验证·可尝试 | sanmenxiazhiyejishuxueyuan | https://jw.smxpt.edu.cn/cas/login.action | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141010842 |
+| 三门峡职业技术学院 | 待验证·可尝试 | sanmenxiazhiyejishuxueyuan | https://jw.smxpt.edu.cn/cas/login.action | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141010842 |
 | 三明学院 | 待验证·可尝试 | sanmingxueyuan | https://tpass.fjsmu.edu.cn/cas/login?service=https%3A%2F%2Fone.fjsmu.edu.cn%2Ftp_up%2Fview%3Fm%3Dup | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135011311 |
 | 三明医学科技职业学院 | 待验证·可尝试 | sanmingyixuekejizhiyexueyuan | http://218.67.78.87:8003/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135013976 |
 | 三峡大学 | 已实现配置 | sanxiadaxue | http://jwxt.ctgu.edu.cn/ | wisedu | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; S_三峡大学 |
 | 三峡大学科技学院 | 已实现配置 | sanxiadaxuekejixueyuan | http://kjjw.ctgu.edu.cn/jwapp/sys/yjsrzfwapp/dbLogin/main.do | wisedu | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; S_三峡大学科技学院 |
-| 三峡大学 - 研究生 | 研究生·待验证·可尝试 | sanxiadaxueyanjiusheng | http://yjsgl.ctgu.edu.cn/gmis5/home/stulogin | zf_new | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:06fa413ca9142bc7e831 |
+| 三峡大学 - 研究生 | 研究生·待验证·可尝试 | sanxiadaxueyanjiusheng | http://yjsgl.ctgu.edu.cn/gmis5/home/stulogin | south_soft | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:06fa413ca9142bc7e831 |
 | 三峡旅游职业技术学院 | 待验证·可尝试 | sanxialvyouzhiyejishuxueyuan | http://jwxt.sxlyzy.com.cn:88/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142014258 |
 | 三亚城市职业学院 | 待验证·可尝试 | sanyachengshizhiyexueyuan | http://153.0.164.158:7688/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4146012717 |
 | 三亚航空旅游职业学院 | 待验证·可尝试 | sanyahangkonglvyouzhiyexueyuan | https://jwxt.hnasatc.edu.cn/cas/login.action | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4146013931 |
@@ -1902,7 +1901,7 @@
 | 山东财经大学燕山学院 | 待验证·可尝试 | shandongcaijingdaxueyanshanxueyuan | https://ysjw.sdufe.edu.cn:8081/jsxsd/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137013383 |
 | 山东财政职工大学 | 待验证·可尝试 | shandongcaizhengzhigongdaxue | https://ysjw.sdufe.edu.cn:8081/jsxsd/ | qz | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4237051779 |
 | 山东城市服务职业学院 | 待验证·可尝试 | shandongchengshifuwuzhiyexueyuan | https://cas.sdcc.edu.cn/lyuapServer/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137014809 |
-| 山东城市建设职业学院 | 待验证·可尝试 | shandongchengshijianshezhiyexueyuan | https://jwxt.sduc.edu.cn/sdcjjw/cas/login.action | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137014080 |
+| 山东城市建设职业学院 | 待验证·可尝试 | shandongchengshijianshezhiyexueyuan | https://jwxt.sduc.edu.cn/sdcjjw/cas/login.action | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137014080 |
 | 山东传媒职业学院 | 待验证·可尝试 | shandongchuanmeizhiyexueyuan | https://jwglxt.sdca.edu.cn/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137014193 |
 | 山东大学（威海） | 已实现配置 | sduwh / shandongdaxueweihai | https://service.sdu.edu.cn/ | qz | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; S_山东大学（威海） |
 | 山东电子职业技术学院 | 待验证·可尝试 | shandongdianzizhiyejishuxueyuan | https://jwgl.sdcet.edu.cn:6066/jsxsd/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137013856 |
@@ -1915,7 +1914,7 @@
 | 山东管理学院 | 已实现配置 | shandongguanlixueyuan | http://jwxt.sdmu.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; S_山东管理学院 |
 | 山东海事职业学院 | 待验证·可尝试 | shandonghaishizhiyexueyuan | http://jwxt.sdm.net.cn:9010/jsxsd/ | qz | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137014346 |
 | 山东航空学院 | 待验证·可尝试 | shandonghangkongxueyuan | http://service.sdua.edu.cn/EIP/nonlogin/onewebsitehande/toPersonalCenterPage.htm | urp_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137010449 |
-| 山东航空学院（原滨州学院） | 待验证·可尝试 | shandonghangkongxueyuanyuanbinzhouxueyuan | http://service.sdua.edu.cn/EIP/nonlogin/onewebsitehande/toPersonalCenterPage.htm | chaoxing | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:af395eb3d3f8a16153bb |
+| 山东航空学院（原滨州学院） | 待验证·可尝试 | shandonghangkongxueyuanyuanbinzhouxueyuan | http://service.sdua.edu.cn/EIP/nonlogin/onewebsitehande/toPersonalCenterPage.htm | urp_new | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:af395eb3d3f8a16153bb |
 | 山东化工职业学院 | 待验证·可尝试 | shandonghuagongzhiyexueyuan | https://www.edu-edu.com/Index/PortalNew | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137013319 |
 | 山东华宇工学院 | 已实现配置 | shandonghuayugongxueyuan | http://jwgl.huayu.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; S_山东华宇工学院 |
 | 山东建筑大学 | 已实现配置 | shandongjianzhudaxue | http://xjwgl.sdjzu.edu.cn/Logon.do?method=logon | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; S_山东建筑大学 |
@@ -1923,7 +1922,7 @@
 | 山东交通职业学院 | 待验证·可尝试 | shandongjiaotongzhiyexueyuan | http://jwxt.sdjtzyxy.com/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137013008 |
 | 山东警察学院 | 待验证·可尝试 | shandongjingchaxueyuan | https://jwc.sdpc.edu.cn/index.htm | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137011324 |
 | 山东经贸职业学院 | 待验证·可尝试 | shandongjingmaozhiyexueyuan | http://xgxt.sdecu.com/userhall/Login/Index | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137013317 |
-| 山东开放大学 | 待验证·可尝试 | shandongkaifangdaxue | http://218.57.132.19/sdtvu/deptadmin/titleaccdown.action | chaoxing | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4237051286 |
+| 山东开放大学 | 待验证·可尝试 | shandongkaifangdaxue | http://218.57.132.19/sdtvu/deptadmin/titleaccdown.action | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4237051286 |
 | 山东科技大学 | 已实现配置 | shandongkejidaxue | https://jwgl.sdust.edu.cn/jsxsd/ | qz | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; S_山东科技大学 |
 | 山东科技大学泰山科技学院 | 待验证·可尝试 | shandongkejidaxuetaishankejixueyuan | https://jw.tskjxy.com.cn/jwglxt/xtgl/login_slogin.html | zf_new | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:6e4967081bcc22480a78 |
 | 山东科技职业学院 | 待验证·可尝试 | shandongkejizhiyexueyuan | https://jwxt.sdzy.cn/jwglxt/xtgl/login_slogin.html | zf_new | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:afbbaa7aae07d08db08b |
@@ -1940,26 +1939,26 @@
 | 山东商业职业技术学院 | 待验证·可尝试 | shandongshangyezhiyejishuxueyuan | https://authserver-sict-edu-cn.vpn.sict.edu.cn:8118/authserver/login | xatu_shuwei | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:7c1d2da03324f4f5ff78 |
 | 山东省济宁教育学院 | 待验证·可尝试 | shandongshengjiningjiaoyuxueyuan | https://219.218.160.200/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4237050663 |
 | 山东胜利职业学院 | 待验证·可尝试 | shandongshenglizhiyexueyuan | http://weipeixun.sdslvc.cn/cas/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137013316 |
-| 山东省水利职工大学 | 待验证·可尝试 | shandongshengshuilizhigongdaxue | http://ca.sdcw.net/cas/login | chaoxing | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4237050626 |
+| 山东省水利职工大学 | 待验证·可尝试 | shandongshengshuilizhigongdaxue | http://ca.sdcw.net/cas/login | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4237050626 |
 | 山东师范大学 | 待验证·可尝试 | shandongshifandaxue | http://jwxt.sdnu.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137010445 |
 | 山东石油化工学院 | 待验证·可尝试 | shandongshiyouhuagongxueyuan | https://www.sdipct.edu.cn/ | cf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137013386 |
 | 山东水利职业学院 | 待验证·可尝试 | shandongshuilizhiyexueyuan | https://jw.sdwcvc.edu.cn/eams/loginExt.action | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137012946 |
 | 山东司法警官职业学院 | 待验证·可尝试 | shandongsifajingguanzhiyexueyuan | http://223.99.25.206:7071/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137014082 |
-| 山东特殊教育职业学院 | 待验证·可尝试 | shandongteshujiaoyuzhiyexueyuan | http://zhtj.sdse.cn:6107/jwglxt/xtgl/login_slogin.html | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137014545 |
+| 山东特殊教育职业学院 | 待验证·可尝试 | shandongteshujiaoyuzhiyexueyuan | http://zhtj.sdse.cn:6107/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137014545 |
 | 山东体育学院 | 待验证·可尝试 | shandongtiyuxueyuan | https://jw.sdpei.edu.cn/ | sdpei | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137010457 |
 | 山东外国语职业技术大学 | 已实现配置 | shandongwaiguoyuzhiyejishudaxue | https://swut.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; S_山东外国语职业技术大学 |
 | 山东外贸职业学院 | 已实现配置 | shandongwaimaozhiyexueyuan | http://jwglxt.sdwm.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; S_山东外贸职业学院 |
 | 山东外事职业大学 | 已实现配置 | shandongwaishizhiyedaxue | https://jwxt.sdws.edu.cn/jsxsd/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; S_山东外事职业大学 |
 | 山东现代学院 | 待验证·可尝试 | shandongxiandaixueyuan | http://42.247.18.146/cas/login.action | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137013322 |
 | 山东协和学院 | 待验证·可尝试 | shandongxiehexueyuan | https://jwgl.sdxiehe.edu.cn/jsxsd/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137013324 |
-| 山东杏林科技职业学院 | 待验证·可尝试 | shandongxinglinkejizhiyexueyuan | https://ca.sdvcst.edu.cn/cas/login | zf_new | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:a4a71da459b395d6bf70 |
+| 山东杏林科技职业学院 | 待验证·可尝试 | shandongxinglinkejizhiyexueyuan | https://ca.sdvcst.edu.cn/cas/login | jw_home | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:a4a71da459b395d6bf70 |
 | 山东信息职业技术学院 | 待验证·可尝试 | shandongxinxizhiyejishuxueyuan | http://jw.sdcit.edu.cn/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137013012 |
 | 山东畜牧兽医职业学院 | 待验证·可尝试 | shandongxumushouyizhiyexueyuan | http://zhgl.sdmy.edu.cn/cas/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137012947 |
 | 山东药品食品职业学院 | 待验证·可尝试 | shandongyaopinshipinzhiyexueyuan | https://cas.sddfvc.edu.cn/login?type=usernamepassword&service=http%3A%2F%2Ffazhan.sddfvc.edu.cn%2Fjs%2Ffzzx%2Flogin | sg_asset | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137013966 |
 | 山东英才学院 | 待验证·可尝试 | shandongyingcaixueyuan | https://jwgl.sdycu.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137013006 |
 | 山东艺术设计职业学院 | 待验证·可尝试 | shandongyishushejizhiyexueyuan | https://jwglxt.sdca.edu.cn/ | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137014506 |
 | 山东艺术学院 | 待验证·可尝试 | shandongyishuxueyuan | https://jwglxt.sdca.edu.cn/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137010458 |
-| 山东医学高等专科学校 | 待验证·可尝试 | shandongyixuegaodengzhuankexuexiao | https://cas.sdmc.edu.cn/login | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137010442 |
+| 山东医学高等专科学校 | 待验证·可尝试 | shandongyixuegaodengzhuankexuexiao | https://cas.sdmc.edu.cn/login | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137010442 |
 | 山东医药大学 | 待验证·可尝试 | shandongyiyaodaxue | http://jwgl.bzmc.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137010440 |
 | 山东政法大学 | 已实现配置 | shandongzhengfadaxue | http://114.214.79.176/jwglxt/ | zf_new | existing-baseline; S_山东政法大学 |
 | 山东政法学院 | 待验证·可尝试 | shandongzhengfaxueyuan | http://sdupsl.jxjy.chaoxing.com/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137014100 |
@@ -1973,7 +1972,7 @@
 | 上海出版印刷高等专科学校 | 待验证·可尝试 | shanghaichubanyinshuagaodengzhuankexuexiao | https://webvpn.sppc.edu.cn/https/77726476706e69737468656265737421e3e44ed234207853300d8db9d6562d/sso/ | aic | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4131011733 |
 | 上海大学 | 已实现配置 | shu / shanghaidaxue | https://jwxt.shu.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; S_上海大学 |
 | 上海电机学院 | 待验证·可尝试 | shanghaidianjixueyuan | https://jwgl.sdju.edu.cn/login | shuwei_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4131011458 |
-| 上海电力大学 | 待验证·可尝试 | shanghaidianlidaxue | https://jw.shiep.edu.cn/eams/index.action | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4131010256 |
+| 上海电力大学 | 待验证·可尝试 | shanghaidianlidaxue | https://jw.shiep.edu.cn/eams/index.action | sg_asset | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4131010256 |
 | 上海电子信息职业技术学院 | 待验证·可尝试 | shanghaidianzixinxizhiyejishuxueyuan | https://os.stiei.edu.cn/auth/login | classic_eams | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4131012499 |
 | 上海第二工业大学 | 待验证·可尝试 | shanghaidiergongyedaxue | https://jx.sspu.edu.cn/eams/home!index.action | classic_eams | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4131012044 |
 | 上海东海职业技术学院 | 待验证·可尝试 | shanghaidonghaizhiyejishuxueyuan | https://sdvtc.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4131010851 |
@@ -1985,7 +1984,7 @@
 | 上海工程技术大学（自动导入时间） | 待验证·可尝试 | shanghaigongchengjishudaxuezidongdaorushijian | https://webvpn.sues.edu.cn/https/77726476706e69737468656265737421f3f652d234256d43300d8db9d6562d/cas/login | sues | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:3b1bbf3bc631d8a4e458 |
 | 上海工会管理职业学院 | 待验证·可尝试 | shanghaigonghuiguanlizhiyexueyuan | https://app.shghxy.com/GHXY/Index/Default.aspx | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4131014023 |
 | 上海工商外国语职业学院 | 待验证·可尝试 | shanghaigongshangwaiguoyuzhiyexueyuan | https://cas.sicfl.edu.cn/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4131012800 |
-| 上海工商职业技术学院 | 待验证·可尝试 | shanghaigongshangzhiyejishuxueyuan | https://cas.sicp.edu.cn/lyuapServer/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4131010852 |
+| 上海工商职业技术学院 | 待验证·可尝试 | shanghaigongshangzhiyejishuxueyuan | https://cas.sicp.edu.cn/lyuapServer/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4131010852 |
 | 上海工艺美术职业学院 | 待验证·可尝试 | shanghaigongyimeishuzhiyexueyuan | https://authserver.sada.edu.cn/authserver/login | wisedu | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4131012588 |
 | 上海海关学院 | 待验证·可尝试 | shanghaihaiguanxueyuan | https://lxr.shcc.edu.cn:4310/portal/shortcut.html | shcc | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4131010274 |
 | 上海海事大学 | 待验证·可尝试 | shanghaihaishidaxue | https://cas.shmtu.edu.cn/cas/login | shuwei_json | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4131010254 |
@@ -2003,7 +2002,7 @@
 | 上海科技大学（旧） - 研究生 | 研究生·待验证·可尝试 | shanghaikejidaxuejiuyanjiusheng | https://ids.shanghaitech.edu.cn/authserver/login | shtu_post | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:4797740ea862050cc35e |
 | 上海科技大学（新） - 研究生 | 研究生·待验证·可尝试 | shanghaikejidaxuexinyanjiusheng | https://ids.shanghaitech.edu.cn/authserver/login | shtu_post_2024 | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:695ecb7d66a484af1c51 |
 | 上海科技大学 - 研究生 | 研究生·待验证·可尝试 | shanghaikejidaxueyanjiusheng | https://ids.shanghaitech.edu.cn/authserver/login | shtu_post_2024 | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:90c0802ebefe5546b32e |
-| 上海科学技术职业学院 | 待验证·可尝试 | shanghaikexuejishuzhiyexueyuan | http://ids.scst.edu.cn/authserver/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4131012801 |
+| 上海科学技术职业学院 | 待验证·可尝试 | shanghaikexuejishuzhiyexueyuan | http://ids.scst.edu.cn/authserver/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4131012801 |
 | 上海立达学院 | 待验证·可尝试 | shanghailidaxueyuan | https://shldxyjw.yinghuaonline.com/shldzyjsxy/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4131012587 |
 | 上海理工大学 | 待验证·可尝试 | shanghailigongdaxue | https://jwc.usst.edu.cn/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4131010252 |
 | 上海立信会计金融学院 | 已实现配置 | lixin / shanghailixinhuijijinrongxueyuan | https://lxjw.lixin.edu.cn/edu/lesson/std/timetable!courseTable.action | classic_eams | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; S_上海立信会计金融学院 |
@@ -2017,11 +2016,11 @@
 | 上海浦东职业技术学院 | 待验证·可尝试 | shanghaipudongzhiyejishuxueyuan | https://cas.shspdc.edu.cn/fap5.identityserver/SignIn.html | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4131014895 |
 | 上海杉达学院 | 待验证·可尝试 | shanghaishandaxueyuan | https://jw.sandau.edu.cn/eams-shuju/login.action | shuwei_m | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4131011833 |
 | 上海商学院 | 待验证·可尝试 | shanghaishangxueyuan | http://219.220.243.210/default2.aspx | zf | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4131012050 |
-| 上海师范大学 | 待验证·可尝试 | shanghaishifandaxue | https://course.shnu.edu.cn/ | classic_eams | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4131010270 |
+| 上海师范大学 | 待验证·可尝试 | shanghaishifandaxue | https://course.shnu.edu.cn/ | sg_asset | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4131010270 |
 | 上海师范大学天华学院 | 待验证·可尝试 | shanghaishifandaxuetianhuaxueyuan | https://thjwgl.sthu.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4131013893 |
 | 上海市高级技工学校 | 待验证·可尝试 | shanghaishigaojijigongxuexiao | http://jxfw.simc.cn/fwpt/login.action | simc | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:7342bc4f9e35a499df5b |
 | 上海市黄浦区业余大学 | 待验证·可尝试 | shanghaishihuangpuquyeyudaxue | https://jwgl.hpcollege.net/login/login.aspx?ReturnUrl=%2f | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4231050363 |
-| 上海市静安区业余大学 | 待验证·可尝试 | shanghaishijinganquyeyudaxue | https://sso.sjdc.net.cn/ | zf_new | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4231050368 |
+| 上海市静安区业余大学 | 待验证·可尝试 | shanghaishijinganquyeyudaxue | https://sso.sjdc.net.cn/ | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4231050368 |
 | 上海视觉艺术学院 | 待验证·可尝试 | shanghaishijueyishuxueyuan | https://jiaowu2023.siva.edu.cn/student/home | shuwei_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4131013632 |
 | 上海市普陀区业余大学 | 待验证·可尝试 | shanghaishiputuoquyeyudaxue | https://www.pt.labif.com/login | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4231050369 |
 | 上海市徐汇区业余大学 | 待验证·可尝试 | shanghaishixuhuiquyeyudaxue | https://platform.xhedu.sh.cn/platform/app/login.php | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4231050366 |
@@ -2040,13 +2039,13 @@
 | 上海中医药大学 | 待验证·可尝试 | shanghaizhongyiyaodaxue | https://cas.shutcm.edu.cn/cas/login | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4131010268 |
 | 商洛学院 | 已实现配置 | shangluoxueyuan | http://www.slxy.edu.cn:1170/jwglxt | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; S_商洛学院 |
 | 商洛职业技术学院 | 待验证·可尝试 | shangluozhiyejishuxueyuan | https://jwgl.slzyjsxy.com/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161013948 |
-| 商丘工学院 | 待验证·可尝试 | shangqiugongxueyuan | https://sqxy.jijiaox.com/mg/login/ | zf | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141013500 |
-| 商丘师范学院 | 待验证·可尝试 | shangqiushifanxueyuan | https://sqnu.jijiaox.com/mg/login | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141010483 |
-| 商丘学院 | 待验证·可尝试 | shangqiuxueyuan | https://cas.sqxy.edu.cn/cas/login | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014003 |
+| 商丘工学院 | 待验证·可尝试 | shangqiugongxueyuan | https://sqxy.jijiaox.com/mg/login/ | xatu_shuwei | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141013500 |
+| 商丘师范学院 | 待验证·可尝试 | shangqiushifanxueyuan | https://sqnu.jijiaox.com/mg/login | classic_eams | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141010483 |
+| 商丘学院 | 待验证·可尝试 | shangqiuxueyuan | https://cas.sqxy.edu.cn/cas/login | classic_eams | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014003 |
 | 商丘医学高等专科学校 | 待验证·可尝试 | shangqiuyixuegaodengzhuankexuexiao | https://sqxy.jijiaox.com/mg/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141013782 |
 | 商丘职业技术学院 | 待验证·可尝试 | shangqiuzhiyejishuxueyuan | https://jiaowuxt.sqzy.edu.cn/caslogin | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141012745 |
 | 上饶师范学院 | 待验证·可尝试 | shangraoshifanxueyuan | http://jwxt.sru.edu.cn/jwmis/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136010416 |
-| 上饶卫生健康职业学院 | 待验证·可尝试 | shangraoweishengjiankangzhiyexueyuan | https://srwsxxedu.cn:1880/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136014808 |
+| 上饶卫生健康职业学院 | 待验证·可尝试 | shangraoweishengjiankangzhiyexueyuan | https://srwsxxedu.cn:1880/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136014808 |
 | 上饶幼儿师范高等专科学校 | 待验证·可尝试 | shangraoyouershifangaodengzhuankexuexiao | https://srygz.jxjy.chaoxing.com/login | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:3636000312 |
 | 上饶职业技术学院 | 待验证·可尝试 | shangraozhiyejishuxueyuan | https://jwc.srzy.cn | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136013870 |
 | 汕头大学 | 待验证·可尝试 | shantoudaxue | https://webvpn.stu.edu.cn | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144010560 |
@@ -2064,7 +2063,7 @@
 | 山西电子科技学院（原山西师范大学现代文理学院） | 待验证·可尝试 | shanxidianzikejixueyuanyuanshanxishifandaxuexiandaiwenlixueyuan | https://sso.sxdzkj.edu.cn/sso-auth/ | jw_home | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:0997099d333315ca635f |
 | 陕西服装工程学院 | 待验证·可尝试 | shanxifuzhuanggongchengxueyuan | https://wkxy.sxfu.cn/wk-all-admin/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161013125 |
 | 山西工程技术学院 | 已实现配置 | shanxigongchengjishuxueyuan | https://xsjw.sxit.edu.cn/login | urp_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; S_山西工程技术学院 |
-| 山西工程职业学院 | 待验证·可尝试 | shanxigongchengzhiyexueyuan | https://sxevc.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4114014681 |
+| 山西工程职业学院 | 待验证·可尝试 | shanxigongchengzhiyexueyuan | https://sxevc.jw.chaoxing.com/admin/login | sg_asset | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4114014681 |
 | 山西工商学院 | 待验证·可尝试 | shanxigongshangxueyuan | http://jwgl.sxtbu.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4114013691 |
 | 陕西工商职业学院 | 待验证·可尝试 | shanxigongshangzhiyexueyuan | https://authserver.snouedu.cn/authserver/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161014029 |
 | 山西工学院 | 待验证·可尝试 | shanxigongxueyuan | https://sso.sxct.edu.cn/auth/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4114013534 |
@@ -2083,7 +2082,7 @@
 | 山西经贸职业学院 | 待验证·可尝试 | shanxijingmaozhiyexueyuan | http://202.97.143.132 | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4114014177 |
 | 山西晋中理工学院 | 待验证·可尝试 | shanxijinzhongligongxueyuan | http://218.26.72.178:81/default2.aspx | zf | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4114013538 |
 | 山西开放大学 | 待验证·可尝试 | shanxikaifangdaxue | https://iam.pt.ouchn.cn/am/UI/Login | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4214051187 |
-| 陕西开放大学 | 待验证·可尝试 | shanxikaifangdaxue | https://authserver.snouedu.cn/authserver/login | chaoxing | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4261051370 |
+| 陕西开放大学 | 待验证·可尝试 | shanxikaifangdaxue | https://authserver.snouedu.cn/authserver/login | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4261051370 |
 | 陕西科技大学 | 待验证·可尝试 | shanxikejidaxue | http://my.sust.edu.cn/ | xatu_shuwei | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161010708 |
 | 陕西科技大学镐京学院 | 待验证·可尝试 | shanxikejidaxuehaojingxueyuan | http://124.89.76.198:8002/hjxyjw/cas/login.action | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161013681 |
 | 陕西理工大学 | 待验证·可尝试 | shanxiligongdaxue | http://jwgl.snut.edu.cn/eams/loginExt.action | xatu_shuwei | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161010720 |
@@ -2091,7 +2090,7 @@
 | 山西煤炭职工联合大学 | 待验证·可尝试 | shanximeitanzhigonglianhedaxue | http://www.zexiaola.com/member.php | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4214050167 |
 | 山西能源学院 | 待验证·可尝试 | shanxinengyuanxueyuan | http://jwst.sxie.edu.cn:8083/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4214051189 |
 | 陕西能源职业技术学院 | 待验证·可尝试 | shanxinengyuanzhiyejishuxueyuan | http://jwxt.sxny.cn:9110/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161012510 |
-| 陕西农林职业技术大学 | 待验证·可尝试 | shanxinonglinzhiyejishudaxue | http://61.185.210.173/ | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161010966 |
+| 陕西农林职业技术大学 | 待验证·可尝试 | shanxinonglinzhiyejishudaxue | http://61.185.210.173/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161010966 |
 | 山西农业大学 | 已实现配置 | shanxinongyedaxue | https://jwc.sxau.edu.cn/index/newjwxt.htm | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; S_山西农业大学 |
 | 陕西青年职业学院 | 待验证·可尝试 | shanxiqingnianzhiyexueyuan | http://jwweb.sxqzy.com/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161014028 |
 | 山西省财政税务专科学校 | 待验证·可尝试 | shanxishengcaizhengshuiwuzhuankexuexiao | https://sfzt.sxftc.edu.cn/auth/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4114011630 |
@@ -2104,13 +2103,13 @@
 | 山西体育职业学院 | 待验证·可尝试 | shanxitiyuzhiyexueyuan | http://1.71.168.214:8899/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4114013692 |
 | 山西卫生健康职业学院 | 待验证·可尝试 | shanxiweishengjiankangzhiyexueyuan | https://sso.sxhvc.com:59004/auth/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4214050166 |
 | 陕西学前师范学院 | 待验证·可尝试 | shanxixueqianshifanxueyuan | https://authserver.snsy.edu.cn/authserver/login | shuwei_m | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161014390 |
-| 山西药科职业学院 | 待验证·可尝试 | shanxiyaokezhiyexueyuan | http://ehall.sxphc.cn/portal/ | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4114012776 |
+| 山西药科职业学院 | 待验证·可尝试 | shanxiyaokezhiyexueyuan | http://ehall.sxphc.cn/portal/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4114012776 |
 | 山西医科大学 | 待验证·可尝试 | shanxiyikedaxue | https://sslvpn.sxmu.edu.cn/portal/shortcut.html | cf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4114010114 |
 | 陕西艺术职业学院 | 待验证·可尝试 | shanxiyishuzhiyexueyuan | http://61.185.202.212:9090/sxysjw/cas/login.action | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161014488 |
 | 山西医药学院 | 待验证·可尝试 | shanxiyiyaoxueyuan | https://sso.sxmufyc.edu.cn/auth/#/login?service=https://sso.sxmufyc.edu.cn/cas/login/eh/a15b9e6100d7411c80cf0a1d142c17de | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4114014898 |
 | 山西职业技术学院 | 待验证·可尝试 | shanxizhiyejishuxueyuan | http://jwgl.sxzy.edu.cn/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4114013528 |
 | 陕西职业技术学院 | 待验证·可尝试 | shanxizhiyejishuxueyuan | https://cas.svtc.edu.cn:8443/lyuapServer/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161012831 |
-| 山西中医药大学 | 待验证·可尝试 | shanxizhongyiyaodaxue | http://219.243.131.120 | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4114010809 |
+| 山西中医药大学 | 待验证·可尝试 | shanxizhongyiyaodaxue | http://219.243.131.120 | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4114010809 |
 | 陕西中医药大学 | 待验证·可尝试 | shanxizhongyiyaodaxue | https://cas.sntcm.edu.cn/lyuapServer/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161010716 |
 | 韶关市职工大学 | 待验证·可尝试 | shaoguanshizhigongdaxue | https://cas-443.vpn.sggaoji.com/lyuapServer/login | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4244050837 |
 | 韶关学院 | 已实现配置 | shaoguanxueyuan | http://jwc.sgu.edu.cn/ | qz | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; S_韶关学院 |
@@ -2122,7 +2121,7 @@
 | 邵阳学院 | 待验证·可尝试 | shaoyangxueyuan | https://authserver.hnsyu.edu.cn/authserver/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143010547 |
 | 邵阳职业技术学院 | 待验证·可尝试 | shaoyangzhiyejishuxueyuan | https://yth.syzyedu.com/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143012600 |
 | 沙洲职业工学院 | 待验证·可尝试 | shazhouzhiyegongxueyuan | http://ehall.szit.edu.cn/new/index.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132011288 |
-| 神木职业技术学院 | 待验证·可尝试 | shenmuzhiyejishuxueyuan | https://cas.smzy.edu.cn/lyuapServer/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161014650 |
+| 神木职业技术学院 | 待验证·可尝试 | shenmuzhiyejishuxueyuan | https://cas.smzy.edu.cn/lyuapServer/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161014650 |
 | 沈阳北软信息职业技术学院 | 待验证·可尝试 | shenyangbeiruanxinxizhiyejishuxueyuan | http://61.161.219.2/nsiSSO/login/index.do | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4121014385 |
 | 沈阳城市建设学院 | 已实现配置 | shenyangchengshijianshexueyuan | http://jw.syucu.edu.cn/jsxsd/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; S_沈阳城市建设学院 |
 | 沈阳城市学院 | 待验证·可尝试 | shenyangchengshixueyuan | https://jw.shenyangcu.edu.cn:14304/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4121013220 |
@@ -2155,7 +2154,7 @@
 | 石河子大学 | 已实现配置 | shihezidaxue | https://jwgl.shzu.edu.cn/jsxsd/ | qz | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; S_石河子大学 |
 | 石河子大学 - 研究生 | 研究生·待验证·可尝试 | shihezidaxueyanjiusheng | http://gs.shzu.edu.cn/gmis5/home/stulogin | south_soft | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:6156b8caaa4c572b137f |
 | 石家庄财经职业学院 | 待验证·可尝试 | shijiazhuangcaijingzhiyexueyuan | http://61.182.104.245:7092/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113013070 |
-| 石家庄工程职业学院 | 待验证·可尝试 | shijiazhuanggongchengzhiyexueyuan | https://sjzevc.jxjy.chaoxing.com/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113012782 |
+| 石家庄工程职业学院 | 待验证·可尝试 | shijiazhuanggongchengzhiyexueyuan | https://sjzevc.jxjy.chaoxing.com/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113012782 |
 | 石家庄工商职业学院 | 待验证·可尝试 | shijiazhuanggongshangzhiyexueyuan | http://111.61.60.210/jwweb/home.aspx | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113013399 |
 | 石家庄金融职业学院 | 待验证·可尝试 | shijiazhuangjinrongzhiyexueyuan | https://cas.sjzjzy.com:2011/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113014908 |
 | 石家庄科技信息职业学院 | 待验证·可尝试 | shijiazhuangkejixinxizhiyexueyuan | http://www.hebkx.cn/jwc/main/index.php | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113013403 |
@@ -2175,7 +2174,7 @@
 | 首都师范大学科德学院 | 待验证·可尝试 | shoudushifandaxuekedexueyuan | https://kdcnujw.yinghuaonline.com/sdsfdxkdxy/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4111013629 |
 | 首都体育学院 | 待验证·可尝试 | shoudutiyuxueyuan | https://auth.cupes.edu.cn/authserver/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4111010029 |
 | 首都医科大学 | 待验证·可尝试 | shouduyikedaxue | http://jwfw.ccmu.edu.cn/ | cf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4111010025 |
-| 首钢工学院 | 待验证·可尝试 | shouganggongxueyuan | https://sggxy.jxjy.chaoxing.com/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4111011831 |
+| 首钢工学院 | 待验证·可尝试 | shouganggongxueyuan | https://sggxy.jxjy.chaoxing.com/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4111011831 |
 | 顺德职业技术大学 | 待验证·可尝试 | shundezhiyejishudaxue | https://sis.sdpt.edu.cn/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144010831 |
 | 顺德职业技术学院 | 待验证·可尝试 | shundezhiyejishuxueyuan | https://www.sdpt.edu.cn/gotovpn/xsxxxt.html | jw_home | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:a0fc7e9017dad4583bbf |
 | 四川财经职业学院 | 待验证·可尝试 | sichuancaijingzhiyexueyuan | http://cas-scpcfe-cn.vpn.scpcfe.cn:8118/cas/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014091 |
@@ -2209,12 +2208,12 @@
 | 四川汽车职业技术学院 | 待验证·可尝试 | sichuanqichezhiyejishuxueyuan | http://www.zhxywpt.cn/scqc/web/web/web/index | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014411 |
 | 四川轻化工大学 | 已实现配置 | sichuanqinghuagongdaxue | https://jwgl.suse.edu.cn/ | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; S_四川轻化工大学 |
 | 四川三河职业学院 | 待验证·可尝试 | sichuansanhezhiyexueyuan | https://zk.scshpc.com/center-auth-server/officeHallApplicationCode/cas/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014386 |
-| 四川商务职业学院 | 待验证·可尝试 | sichuanshangwuzhiyexueyuan | https://jwc.scsw.edu.cn/page/1089172/show | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151013812 |
+| 四川商务职业学院 | 待验证·可尝试 | sichuanshangwuzhiyexueyuan | https://jwc.scsw.edu.cn/page/1089172/show | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151013812 |
 | 四川省会理现代职业技术学校 | 待验证·可尝试 | sichuanshenghuilixiandaizhiyejishuxuexiao | https://schlzxjw.yinghuaonline.com/hlxxdzyjsxy/ | qz | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:c119f4e3168aaa882edf |
 | 四川师范大学 | 待验证·可尝试 | sichuanshifandaxue | http://jwcxk.sicnu.edu.cn/student/login | shuwei_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151010636 |
 | 四川水利职业技术学院 | 待验证·可尝试 | sichuanshuilizhiyejishuxueyuan | https://cas.swcvc.edu.cn/cas/WEB/index.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151012638 |
 | 四川司法警官职业学院 | 待验证·可尝试 | sichuansifajingguanzhiyexueyuan | http://jwc.sjpopc.edu.cn/web/web/web/index | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151013813 |
-| 四川铁道职业学院 | 待验证·可尝试 | sichuantiedaozhiyexueyuan | https://portal.scrc.edu.cn// | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014006 |
+| 四川铁道职业学院 | 待验证·可尝试 | sichuantiedaozhiyexueyuan | https://portal.scrc.edu.cn// | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014006 |
 | 四川体育职业学院 | 待验证·可尝试 | sichuantiyuzhiyexueyuan | https://jwxt.scsc.edu.cn/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4251051351 |
 | 四川托普信息技术职业学院 | 待验证·可尝试 | sichuantuopuxinxijishuzhiyexueyuan | http://zf.scetop.com/default2.aspx | zf | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151012963 |
 | 四川外国语大学 | 待验证·可尝试 | sichuanwaiguoyudaxue | https://jwms.sisu.edu.cn/student | cumtb | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4150010650 |
@@ -2237,16 +2236,16 @@
 | 四川职业技术学院 | 待验证·可尝试 | sichuanzhiyejishuxueyuan | https://jwxt.scvtc.edu.cn/ | yl | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151012970 |
 | 四川中医药高等专科学校 | 待验证·可尝试 | sichuanzhongyiyaogaodengzhuankexuexiao | http://uia.scctcm.edu.cn/app/index.action | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014010 |
 | 私立华联学院 | 待验证·可尝试 | silihualianxueyuan | http://jwxt.hlu.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144011121 |
-| 四平农村成人高等专科学校 | 待验证·可尝试 | sipingnongcunchengrengaodengzhuankexuexiao | https://spnz.yxbyun.com/ | zf_new | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4222050249 |
+| 四平农村成人高等专科学校 | 待验证·可尝试 | sipingnongcunchengrengaodengzhuankexuexiao | https://spnz.yxbyun.com/ | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4222050249 |
 | 四平职业大学 | 待验证·可尝试 | sipingzhiyedaxue | http://42.247.16.60/spzy/Login.aspx | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4122011044 |
-| 嵩山少林武术职业学院 | 待验证·可尝试 | songshanshaolinwushuzhiyexueyuan | https://www.shaolinkungfu.edu.cn/ | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141013785 |
+| 嵩山少林武术职业学院 | 待验证·可尝试 | songshanshaolinwushuzhiyexueyuan | https://www.shaolinkungfu.edu.cn/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141013785 |
 | 松原职业技术学院 | 待验证·可尝试 | songyuanzhiyejishuxueyuan | https://szyjw.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4122013917 |
 | 绥化学院 | 待验证·可尝试 | suihuaxueyuan | http://jwgl.shxy.edu.cn | cf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4123010236 |
 | 遂宁工程职业学院 | 待验证·可尝试 | suininggongchengzhiyexueyuan | https://snevc.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014835 |
 | 遂宁能源职业学院 | 待验证·可尝试 | suiningnengyuanzhiyexueyuan | https://dxg.snvce.edu.cn/ysgz/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014834 |
 | 随州职业技术学院 | 待验证·可尝试 | suizhouzhiyejishuxueyuan | http://jwsys.szvtc.cn:8282/admin/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142012980 |
 | 宿迁学院 | 待验证·可尝试 | suqianxueyuan | https://vpn.squ.edu.cn/http/webvpn64c80ca89ccdd80ad37542832070e307633cd9db777afb2b1d893472488dabf8/new/index.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132014160 |
-| 宿迁幼儿师范高等专科学校 | 待验证·可尝试 | suqianyouershifangaodengzhuankexuexiao | https://cas.sqsf.cn/lyuapServer/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132014854 |
+| 宿迁幼儿师范高等专科学校 | 待验证·可尝试 | suqianyouershifangaodengzhuankexuexiao | https://cas.sqsf.cn/lyuapServer/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132014854 |
 | 宿迁泽达职业技术学院 | 待验证·可尝试 | suqianzedazhiyejishuxueyuan | https://jw.zdct.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132014293 |
 | 苏州百年职业学院 | 待验证·可尝试 | suzhoubainianzhiyexueyuan | https://scc.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132013962 |
 | 苏州城市学院 | 待验证·可尝试 | suzhouchengshixueyuan | https://webvpn.szcu.edu.cn/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132013983 |
@@ -2277,7 +2276,7 @@
 | 学校 | 状态 | 别名 / 检索词 | 教务入口 | 协议候选 | 来源 / 目录 ID |
 |---|---|---|---|---|---|
 | 漯河食品工程职业大学 | 待验证·可尝试 | taheshipingongchengzhiyedaxue | http://117.159.84.233:6061/jwweb/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014233 |
-| 漯河医学高等专科学校 | 待验证·可尝试 | taheyixuegaodengzhuankexuexiao | http://authserver.lhmc.edu.cn/authserver/login?service=http%3A%2F%2Fehall.lhmc.edu.cn%2Flogin%3Fservice%3Dhttp%3A%2F%2Fehall.lhmc.edu.cn%2Fnew%2Findex.html | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141013780 |
+| 漯河医学高等专科学校 | 待验证·可尝试 | taheyixuegaodengzhuankexuexiao | http://authserver.lhmc.edu.cn/authserver/login?service=http%3A%2F%2Fehall.lhmc.edu.cn%2Flogin%3Fservice%3Dhttp%3A%2F%2Fehall.lhmc.edu.cn%2Fnew%2Findex.html | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141013780 |
 | 太湖创意职业技术学院 | 待验证·可尝试 | taihuchuangyizhiyejishuxueyuan | https://thcy.wxtoo.cn/bza/passport/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132012918 |
 | 泰山护理职业学院 | 待验证·可尝试 | taishanhulizhiyexueyuan | https://webvpn.tsvcn.edu.cn/https/77726476706e69737468656265737421f1e2559434357a467b1ac7b88b43203b7414dcc5931a9c/authserver/login | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137014345 |
 | 泰山科技大学 | 待验证·可尝试 | taishankejidaxue | https://jw.tskjxy.com.cn/jwglxt/xtgl/login_slogin.html | zf_new | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:94e5cc73163c10c222cc |
@@ -2288,7 +2287,7 @@
 | 太原钢铁(集团)有限公司职工钢铁学院 | 待验证·可尝试 | taiyuangangtiejituanyouxiangongsizhigonggangtiexueyuan | https://training.tisco.com.cn/front/view/front/20140504/login.jsp | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4214050164 |
 | 太原工业学院 | 已实现配置 | taiyuangongyexueyuan | https://tit.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; T_太原工业学院 |
 | 太原科技大学 | 待验证·可尝试 | taiyuankejidaxue | https://sso1.tyust.edu.cn/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4114010109 |
-| 太原理工大学 | 待验证·可尝试 | taiyuanligongdaxue | http://202.207.247.50:808/login/logindefault | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4114010112 |
+| 太原理工大学 | 待验证·可尝试 | taiyuanligongdaxue | http://202.207.247.50:808/login/logindefault | urp | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4114010112 |
 | 太原师范学院 | 待验证·可尝试 | taiyuanshifanxueyuan | https://jwxk.tynu.edu.cn:50000/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4114010119 |
 | 太原幼儿师范高等专科学校 | 已实现配置 | taiyuanyouershifangaodengzhuankexuexiao | https://youshi.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; T_太原幼儿师范高等专科学校 |
 | 台州科技职业学院 | 已实现配置 | taizhoukejizhiyexueyuan | https://tzvcst.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; T_台州科技职业学院 |
@@ -2300,7 +2299,7 @@
 | 塔里木理工学院 | 待验证·可尝试 | talimuligongxueyuan | https://tlmlgxy.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4165014946 |
 | 塔里木职业技术学院 | 待验证·可尝试 | talimuzhiyejishuxueyuan | https://tlmzyjsxy.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4165014741 |
 | 唐山工业职业技术大学 | 待验证·可尝试 | tangshangongyezhiyejishudaxue | http://authserver.tsgzy.edu.cn/authserver/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113012787 |
-| 唐山科技职业技术学院 | 待验证·可尝试 | tangshankejizhiyejishuxueyuan | http://jwxt.tskjzy.edu.cn:8081/ | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113013396 |
+| 唐山科技职业技术学院 | 待验证·可尝试 | tangshankejizhiyejishuxueyuan | http://jwxt.tskjzy.edu.cn:8081/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113013396 |
 | 唐山师范学院 | 已实现配置 | tangshanshifanxueyuan | https://jwc.tstc.edu.cn | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; T_唐山师范学院 |
 | 唐山学院 | 待验证·可尝试 | tangshanxueyuan | https://jiaowu.tsc.edu.cn/tsxyjw/cas/login.action | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113011033 |
 | 唐山幼儿师范高等专科学校 | 待验证·可尝试 | tangshanyouershifangaodengzhuankexuexiao | https://jwxt.tsyzh.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113014586 |
@@ -2308,7 +2307,7 @@
 | 天府新区航空旅游职业学院 | 待验证·可尝试 | tianfuxinquhangkonglvyouzhiyexueyuan | http://jwc.schk777.com/web/web/web/index | scau | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014645 |
 | 天府新区通用航空职业学院 | 待验证·可尝试 | tianfuxinqutongyonghangkongzhiyexueyuan | http://jw.tficedu.com/ | classic_eams | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014646 |
 | 天府新区信息职业学院 | 待验证·可尝试 | tianfuxinquxinxizhiyexueyuan | http://jw.tficedu.com/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014641 |
-| 天津滨海汽车工程职业学院 | 待验证·可尝试 | tianjinbinhaiqichegongchengzhiyexueyuan | https://www.tqzyxy.com/ | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4112014600 |
+| 天津滨海汽车工程职业学院 | 待验证·可尝试 | tianjinbinhaiqichegongchengzhiyexueyuan | https://www.tqzyxy.com/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4112014600 |
 | 天津滨海职业学院 | 待验证·可尝试 | tianjinbinhaizhiyexueyuan | http://www.tjbpi.com | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4112012484 |
 | 天津渤海职业技术学院 | 待验证·可尝试 | tianjinbohaizhiyejishuxueyuan | https://sso.tbvtc.edu.cn/login/welcome | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4112012719 |
 | 天津财经大学 | 待验证·可尝试 | tianjincaijingdaxue | https://sso.tjufe.edu.cn/login | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4112010070 |
@@ -2331,7 +2330,7 @@
 | 天津理工大学 - 研究生 | 研究生·待验证·可尝试 | tianjinligongdaxueyanjiusheng | https://authserver.tjut.edu.cn/authserver/login | suda_post | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:749d7231c55fa0faa751 |
 | 天津理工大学中环信息学院 | 待验证·可尝试 | tianjinligongdaxuezhonghuanxinxixueyuan | https://cas.tjzhic.edu.cn/cas/login | shuwei_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4112013897 |
 | 天津美术学院 | 待验证·可尝试 | tianjinmeishuxueyuan | http://202.113.216.122/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4112010073 |
-| 天津农学院 | 待验证·可尝试 | tianjinnongxueyuan | http://jwxt.tjau.edu.cn/ | classic_eams | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4112010061 |
+| 天津农学院 | 待验证·可尝试 | tianjinnongxueyuan | http://jwxt.tjau.edu.cn/ | xatu_shuwei | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4112010061 |
 | 天津轻工职业技术学院 | 待验证·可尝试 | tianjinqinggongzhiyejishuxueyuan | https://tjqgxy.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4112012732 |
 | 天津仁爱学院 | 待验证·可尝试 | tianjinrenaixueyuan | http://jwgl.tjrac.edu.cn/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4112014038 |
 | 天津商务职业学院 | 待验证·可尝试 | tianjinshangwuzhiyexueyuan | https://ac.tcc1955.edu.cn/cas/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4112012788 |
@@ -2340,7 +2339,7 @@
 | 天津师范大学 | 待验证·可尝试 | tianjinshifandaxue | http://202.113.110.31:8088/tjsfjw/cas/login.action | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4112010065 |
 | 天津师范大学津沽学院 | 待验证·可尝试 | tianjinshifandaxuejinguxueyuan | https://jwxt.tjnu.edu.cn/tjsfjw/cas/login.action | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4112013896 |
 | 天津石油职业技术学院 | 待验证·可尝试 | tianjinshiyouzhiyejishuxueyuan | http://service.tjsyxy.com:8888/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4112013701 |
-| 天津市职业大学 | 待验证·可尝试 | tianjinshizhiyedaxue | https://vpn.tjtc.edu.cn/portal/ | chaoxing | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:d30aef729fbd26a05052 |
+| 天津市职业大学 | 待验证·可尝试 | tianjinshizhiyedaxue | https://vpn.tjtc.edu.cn/portal/ | zf_new | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:d30aef729fbd26a05052 |
 | 天津天狮学院 | 待验证·可尝试 | tianjintianshixueyuan | http://jw.tianshi.edu.cn:888/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4112010859 |
 | 天津铁道职业技术学院 | 待验证·可尝试 | tianjintiedaozhiyejishuxueyuan | https://sc.tjtdxy.cn:8081/cas/login | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4112013863 |
 | 天津体育学院 | 待验证·可尝试 | tianjintiyuxueyuan | https://vpn.tjus.edu.cn/users/sign_in | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4112010071 |
@@ -2363,7 +2362,7 @@
 | 铜川职业技术学院 | 待验证·可尝试 | tongchuanzhiyejishuxueyuan | https://cas.tczyxy.net/lyuapServer/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161013953 |
 | 通化师范学院 | 待验证·可尝试 | tonghuashifanxueyuan | https://jwmis.thnu.edu.cn/cas/login.action | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4122010202 |
 | 通化医药健康职业学院 | 待验证·可尝试 | tonghuayiyaojiankangzhiyexueyuan | https://www.thyyjkzyxy.org.cn/index.php | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4122014744 |
-| 同济大学 | 待验证·可尝试 | tongjidaxue | https://1.tongji.edu.cn/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4131010247 |
+| 同济大学 | 待验证·可尝试 | tongjidaxue | https://1.tongji.edu.cn/ | sg_asset | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4131010247 |
 | 同济大学 - 研究生 | 研究生·已实现配置 | tongjidaxueyanjiusheng | https://1.tongji.edu.cn/ | tju | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:fd1f929ef2d8152a969e |
 | 通辽职业学院 | 待验证·可尝试 | tongliaozhiyexueyuan | https://xg.tlzyxy.com/p/index/index.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4115013740 |
 | 铜陵学院 | 待验证·可尝试 | tonglingxueyuan | https://auth.tlu.edu.cn/zhxy/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134010383 |
@@ -2397,7 +2396,7 @@
 | 渭南职业技术学院 | 待验证·可尝试 | weinanzhiyejishuxueyuan | https://jwgl.wnzy.net/login?redirect=/index | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161013951 |
 | 文华学院 | 待验证·可尝试 | wenhuaxueyuan | https://jw1.hustwenhua.net/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142013262 |
 | 文山学院 | 待验证·可尝试 | wenshanxueyuan | http://jw.wsu.edu.cn/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153011556 |
-| 文山职业技术学院 | 待验证·可尝试 | wenshanzhiyejishuxueyuan | https://cas.wsu.edu.cn:4433/lyuapServer/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153014801 |
+| 文山职业技术学院 | 待验证·可尝试 | wenshanzhiyejishuxueyuan | https://cas.wsu.edu.cn:4433/lyuapServer/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153014801 |
 | 温州大学 | 待验证·可尝试 | wenzhoudaxue | https://source.wzu.edu.cn/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4133010351 |
 | 温州科技职业学院 | 待验证·可尝试 | wenzhoukejizhiyexueyuan | https://jwxt.wzvcst.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4133014088 |
 | 温州理工学院 | 待验证·可尝试 | wenzhouligongxueyuan | https://jwxt.wzut.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4133013289 |
@@ -2417,7 +2416,7 @@
 | 武汉船舶职业技术学院 | 已实现配置 | wuhanchuanbozhiyejishuxueyuan | http://jw.wspc.edu.cn/jwapp/sys/emaphome/portal/index.do | wisedu | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; W_武汉船舶职业技术学院 |
 | 武汉传媒学院 | 待验证·可尝试 | wuhanchuanmeixueyuan | http://jw.whmc.edu.cn/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142013686 |
 | 武汉大学 | 已实现配置 | whu / wuhandaxue | https://jwgl.whu.edu.cn/ | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; W_武汉大学 |
-| 武汉电力职业技术学院 | 待验证·可尝试 | wuhandianlizhiyejishuxueyuan | https://cas.whetc.com/lyuapServer/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142012981 |
+| 武汉电力职业技术学院 | 待验证·可尝试 | wuhandianlizhiyejishuxueyuan | https://cas.whetc.com/lyuapServer/login | qz | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142012981 |
 | 武汉东湖学院 | 已实现配置 | wuhandonghuxueyuan | http://jxgl.wdu.edu.cn/ | zf | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; W_武汉东湖学院 |
 | 武汉纺织大学 | 已实现配置 | wuhanfangzhidaxue | http://jwglxt.wtu.edu.cn/sso/jziotlogin | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; W_武汉纺织大学 |
 | 武汉纺织大学外经贸学院 | 待验证·可尝试 | wuhanfangzhidaxuewaijingmaoxueyuan | http://jw.whcibe.com/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142013240 |
@@ -2431,7 +2430,7 @@
 | 武汉华夏理工学院 | 待验证·可尝试 | wuhanhuaxialigongxueyuan | http://jwgl.hxut.edu.cn/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142013666 |
 | 武汉交通职业学院 | 已实现配置 | wuhanjiaotongzhiyexueyuan | http://xjw.whtcc.edu.cn/ | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; W_武汉交通职业学院 |
 | 武汉警官职业学院 | 待验证·可尝试 | wuhanjingguanzhiyexueyuan | http://jedu.whpa.cn/jedu/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142012984 |
-| 武汉开放大学 | 待验证·可尝试 | wuhankaifangdaxue | https://cas.whvcse.edu.cn/lyuapServer/login | zf_new | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4242050046 |
+| 武汉开放大学 | 待验证·可尝试 | wuhankaifangdaxue | https://cas.whvcse.edu.cn/lyuapServer/login | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4242050046 |
 | 武汉科技大学 | 待验证·可尝试 | wuhankejidaxue | https://bkjx.wust.edu.cn/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142010488 |
 | 武汉科技职业学院 | 待验证·可尝试 | wuhankejizhiyexueyuan | http://www.whkjzyxy.cn/user/login/index.html | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142012987 |
 | 武汉理工大学 | 已实现配置 | whut / wuhanligong / wuhanligongdaxue | https://jwxt.whut.edu.cn/jwapp/sys/homeapp/index.do?forceCas=1 | whut | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; W_武汉理工大学 |
@@ -2482,7 +2481,7 @@
 | 学校 | 状态 | 别名 / 检索词 | 教务入口 | 协议候选 | 来源 / 目录 ID |
 |---|---|---|---|---|---|
 | 厦门安防科技职业学院 | 待验证·可尝试 | xiamenanfangkejizhiyexueyuan | http://218.85.93.14:8126/default.asp | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135014257 |
-| 厦门城市职业学院 | 待验证·可尝试 | xiamenchengshizhiyexueyuan | https://jw.xmcu.edu.cn/ | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135013973 |
+| 厦门城市职业学院 | 待验证·可尝试 | xiamenchengshizhiyexueyuan | https://jw.xmcu.edu.cn/ | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135013973 |
 | 厦门大学 | 已实现配置 | xmu / xiamendaxue | https://jw.xmu.edu.cn/login | wisedu | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; X_厦门大学 |
 | 厦门大学 - 研究生 | 已实现配置 | xiamendaxue - yanjiusheng | https://jw.xmu.edu.cn/new/index.html | wisedu | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; X_厦门大学 - 研究生 |
 | 厦门大学嘉庚学院 | 待验证·可尝试 | xiamendaxuejiagengxueyuan | http://jw.xujc.com/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4135013469 |
@@ -2503,7 +2502,7 @@
 | 西安电力机械制造公司机电学院 | 待验证·可尝试 | xiandianlijixiezhizaogongsijidianxueyuan | https://xajsxy.aixiaoyuan.cn/portal/ | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4261051009 |
 | 西安电子科技大学 - 研究生 | 已实现配置 | xiandianzikejidaxue - yanjiusheng | http://yjspt.xidian.edu.cn/ | wisedu | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; X_西安电子科技大学 - 研究生 |
 | 西安翻译学院 | 待验证·可尝试 | xianfanyixueyuan | http://59.75.8.190:8081/xafyjw/cas/login.action | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161012714 |
-| 西安高新科技职业学院 | 待验证·可尝试 | xiangaoxinkejizhiyexueyuan | https://xhtu.com.cn/index.php | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161013122 |
+| 西安高新科技职业学院 | 待验证·可尝试 | xiangaoxinkejizhiyexueyuan | https://xhtu.com.cn/index.php | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161013122 |
 | 香港城市大学 | 待验证·可尝试 | xianggangchengshidaxue | https://banweb.cityu.edu.hk/pls/PROD/hwsstmtbl_matrix_cityu.Show | cityu | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:ea3b6c0613d565f9c0d0 |
 | 香港城市大學 | 待验证·可尝试 | xianggangchengshidaxue | https://banweb.cityu.edu.hk/pls/PROD/hwsstmtbl_matrix_cityu.Show | cityu | hk-edb-degree, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; hk-edb-degree:80f750744ee76c9d |
 | 香港城市大学（东莞） | 待验证·可尝试 | xianggangchengshidaxuedongguan | https://idp.cityu-dg.edu.cn/frontend/login/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144014851 |
@@ -2521,7 +2520,7 @@
 | 湘西民族职业技术学院 | 待验证·可尝试 | xiangximinzuzhiyejishuxueyuan | https://www.xxmzyjwc.cn:50001/ | qz | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143013805 |
 | 襄阳汽车职业技术学院 | 待验证·可尝试 | xiangyangqichezhiyejishuxueyuan | https://authserver.xyqczy.com/authserver/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142014357 |
 | 襄阳职业技术学院 | 已实现配置 | xiangyangzhiyejishuxueyuan | http://jwxt.hbxytc.cn/ | wisedu | existing-baseline; X_襄阳职业技术学院 |
-| 湘中幼儿师范高等专科学校 | 待验证·可尝试 | xiangzhongyouershifangaodengzhuankexuexiao | https://cas.xzyesf.cn/lyuapServer/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:3643000496 |
+| 湘中幼儿师范高等专科学校 | 待验证·可尝试 | xiangzhongyouershifangaodengzhuankexuexiao | https://cas.xzyesf.cn/lyuapServer/login | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:3643000496 |
 | 西安海棠职业学院 | 待验证·可尝试 | xianhaitangzhiyexueyuan | https://www.xahtxy.cn/yzsxssq.htm | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161013737 |
 | 西安航空学院 | 待验证·可尝试 | xianhangkongxueyuan | https://cas.xaau.edu.cn/lyuapServer/login | xatu_shuwei | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161011736 |
 | 西安航空职业技术学院 | 待验证·可尝试 | xianhangkongzhiyejishuxueyuan | https://jwgl.xihang.com.cn/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161012828 |
@@ -2538,9 +2537,9 @@
 | 咸宁职业技术学院 | 待验证·可尝试 | xianningzhiyejishuxueyuan | https://xnzy.imetaedu.com.cn/login/index/yu/1 | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142013265 |
 | 西安欧亚学院 | 待验证·可尝试 | xianouyaxueyuan | http://sso.eurasia.edu/authserver/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161012712 |
 | 西安培华学院 | 已实现配置 | xianpeihuaxueyuan | http://kj.peihua.cn/jwglxt/kbcx/xskbcx_cxXskbcxIndex.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; X_西安培华学院 |
-| 西安汽车职业大学 | 待验证·可尝试 | xianqichezhiyedaxue | https://authserver.xvua.edu.cn:9804/authserver/login | wisedu | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161013738 |
+| 西安汽车职业大学 | 待验证·可尝试 | xianqichezhiyedaxue | https://authserver.xvua.edu.cn:9804/authserver/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161013738 |
 | 西安市卫生学校 | 待验证·可尝试 | xianshiweishengxuexiao | https://yd.xaswx.com/ | jw_home | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:500df0d3997d69c34a3a |
-| 西安石油大学 | 待验证·可尝试 | xianshiyoudaxue | https://jiaowu.xsyu.edu.cn/admin/login | wisedu | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161010705 |
+| 西安石油大学 | 待验证·可尝试 | xianshiyoudaxue | https://jiaowu.xsyu.edu.cn/admin/login | sg_asset | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161010705 |
 | 西安思源学院 | 待验证·可尝试 | xiansiyuanxueyuan | https://ehall.xasyu.cn/new/index.html | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161013121 |
 | 仙桃职业学院 | 待验证·可尝试 | xiantaozhiyexueyuan | https://qingguo.hbxtzy.edu.cn/cas/login.action | aic | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142012740 |
 | 西安铁路工程职工大学 | 待验证·可尝试 | xiantielugongchengzhigongdaxue | https://site.wencaischool.net/xatlgc/console/index.html | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4261051006 |
@@ -2556,7 +2555,7 @@
 | 西安医学高等专科学校 | 待验证·可尝试 | xianyixuegaodengzhuankexuexiao | https://xayxgd.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161014222 |
 | 西安医学院 | 待验证·可尝试 | xianyixueyuan | http://jwxt.xiyi.edu.cn:8080/xayxyjw/public/dykb.bjkb.html | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161011840 |
 | 西安邮电大学 | 待验证·可尝试 | xianyoudiandaxue | http://www.zfjw.xupt.edu.cn/jwglxt/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161011664 |
-| 西安职业技术学院 | 待验证·可尝试 | xianzhiyejishuxueyuan | https://xzyedu.mh.chaoxing.com/page/665350/show | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161013947 |
+| 西安职业技术学院 | 待验证·可尝试 | xianzhiyejishuxueyuan | https://xzyedu.mh.chaoxing.com/page/665350/show | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161013947 |
 | 潇湘职业学院 | 待验证·可尝试 | xiaoxiangzhiyexueyuan | http://edu.wuxuejiaoyu.cn/xxzyxy/console/index.html | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143013042 |
 | 西北大学 | 已实现配置 | xibeidaxue | http://jwgl.nwu.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; X_西北大学 |
 | 西北大学现代学院 | 待验证·可尝试 | xibeidaxuexiandaixueyuan | http://jwgl.xdxd.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4161013678 |
@@ -2570,7 +2569,7 @@
 | 西北政法大学 | 已实现配置 | nwupl / xibeizhengfadaxue | https://tam.nwupl.edu.cn/eams/courseTableForStd.action | classic_eams | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; X_西北政法大学 |
 | 西昌民族幼儿师范高等专科学校 | 待验证·可尝试 | xichangminzuyouershifangaodengzhuankexuexiao | http://112.45.152.8:8000/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014629 |
 | 西昌学院 | 已实现配置 | xichangxueyuan | https://jwxt.xcc.edu.cn/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; X_西昌学院 |
-| 西昌医学高等专科学校 | 待验证·可尝试 | xichangyixuegaodengzhuankexuexiao | https://oa.xcmc.edu.cn/xcoffice/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014871 |
+| 西昌医学高等专科学校 | 待验证·可尝试 | xichangyixuegaodengzhuankexuexiao | https://oa.xcmc.edu.cn/xcoffice/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014871 |
 | 西华大学 | 已实现配置 | xihuadaxue | http://jwc.xhu.edu.cn/ | zf | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; X_西华大学 |
 | 西华师范大学 | 已实现配置 | xihuashifandaxue | https://www.cwnu.edu.cn | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; X_西华师范大学 |
 | 西湖大学 | 待验证·可尝试 | xihudaxue | https://sis.westlake.edu.cn/psc/CSPRD/EMPLOYEE/SA/c/NUI_FRAMEWORK.PT_LANDINGPAGE.GBL | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4133014626 |
@@ -2613,12 +2612,12 @@
 | 新疆理工职业大学 | 待验证·可尝试 | xinjiangligongzhiyedaxue | https://qyrz.xjvutpo.edu.cn/cas/login?service=https%3A%2F%2Fportal.xjvutpo.edu.cn%3A6080%2Fpersonal-center | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4165014947 |
 | 新疆能源职业技术学院 | 待验证·可尝试 | xinjiangnengyuanzhiyejishuxueyuan | https://xjny.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4165012570 |
 | 新疆农业大学 | 待验证·可尝试 | xinjiangnongyedaxue | https://jwxt.xjau.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4165010758 |
-| 新疆农业大学科学技术学院 | 待验证·可尝试 | xinjiangnongyedaxuekexuejishuxueyuan | https://www.nxtc.edu.cn/ | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4165013559 |
+| 新疆农业大学科学技术学院 | 待验证·可尝试 | xinjiangnongyedaxuekexuejishuxueyuan | https://www.nxtc.edu.cn/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4165013559 |
 | 新疆农业职业技术大学 | 待验证·可尝试 | xinjiangnongyezhiyejishudaxue | http://jxgl.xjnzy.edu.cn/jwglxt | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4165010995 |
 | 新疆农业职业技术学院 | 待验证·可尝试 | xinjiangnongyezhiyejishuxueyuan | http://jxgl.xjnzy.edu.cn/jwglxt | zf_new | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:39cd60b0d5e8da446ef1 |
 | 新疆轻工职业技术学院 | 待验证·可尝试 | xinjiangqinggongzhiyejishuxueyuan | https://sso.xjqg.edu.cn:8081/jwglxt/xtgl/login_slogin.html | zf_new | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:2be8e88c5bae08c8a438 |
 | 新疆生产建设兵团开放大学 | 待验证·可尝试 | xinjiangshengchanjianshebingtuankaifangdaxue | https://www.btou.cn/ | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4265051210 |
-| 新疆生产建设兵团兴新职业技术学院 | 待验证·可尝试 | xinjiangshengchanjianshebingtuanxingxinzhiyejishuxueyuan | http://47.92.153.86:15005/login | zf_new | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:7ff54b90d71d2651444b |
+| 新疆生产建设兵团兴新职业技术学院 | 待验证·可尝试 | xinjiangshengchanjianshebingtuanxingxinzhiyejishuxueyuan | http://47.92.153.86:15005/login | jw_home | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:7ff54b90d71d2651444b |
 | 新疆师范大学 | 已实现配置 | xinjiangshifandaxue | https://jwxt.xjnu.edu.cn/jsxsd/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; X_新疆师范大学 |
 | 新疆师范高等专科学校 | 待验证·可尝试 | xinjiangshifangaodengzhuankexuexiao | https://cas.xjei.edu.cn/lyuapServer/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4165014421 |
 | 新疆石河子职业技术学院 | 待验证·可尝试 | xinjiangshihezizhiyejishuxueyuan | https://authserver.shzv.edu.cn/authserver/login | jw_home | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:a9e0d9ce825118525244 |
@@ -2634,7 +2633,7 @@
 | 新乡职业技术学院 | 待验证·可尝试 | xinxiangzhiyejishuxueyuan | https://authserver.xxvtc.edu.cn/authserver/login | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014245 |
 | 新星职业技术学院 | 待验证·可尝试 | xinxingzhiyejishuxueyuan | https://denglu.30edu.com.cn/Login/Index | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4165014827 |
 | 信阳航空职业学院 | 待验证·可尝试 | xinyanghangkongzhiyexueyuan | https://xyhkxy.jijiaox.com/mg/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014634 |
-| 信阳科技职业学院 | 待验证·可尝试 | xinyangkejizhiyexueyuan | https://jw.xykj.edu.cn/eams/localLogin.action | classic_eams | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014862 |
+| 信阳科技职业学院 | 待验证·可尝试 | xinyangkejizhiyexueyuan | https://jw.xykj.edu.cn/eams/localLogin.action | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014862 |
 | 信阳农林学院 | 待验证·可尝试 | xinyangnonglinxueyuan | https://sso.xyafu.edu.cn/sso/login | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141011326 |
 | 信阳师范大学 | 已实现配置 | 信阳师院 / xinyangshifandaxue | http://210.43.24.137/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; X_信阳师范大学 |
 | 信阳学院 | 待验证·可尝试 | xinyangxueyuan | https://cas1.xyu.edu.cn/cas/login | xatu_shuwei | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141013503 |
@@ -2645,11 +2644,11 @@
 | 忻州师范学院 | 待验证·可尝试 | xinzhoushifanxueyuan | http://111.52.253.18:8888/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4114010124 |
 | 西双版纳职业技术学院 | 待验证·可尝试 | xishuangbannazhiyejishuxueyuan | https://jw.xsbnzy.cn/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153012826 |
 | 西藏藏医药大学 | 待验证·可尝试 | xizangcangyiyaodaxue | https://authserver.ttmc.edu.cn/authserver/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4154010696 |
-| 西藏警官高等专科学校 | 待验证·可尝试 | xizangjingguangaodengzhuankexuexiao | https://jyzd.xzeduc.cn/user/student | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4154010692 |
+| 西藏警官高等专科学校 | 待验证·可尝试 | xizangjingguangaodengzhuankexuexiao | https://jyzd.xzeduc.cn/user/student | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4154010692 |
 | 西藏民族大学 | 待验证·可尝试 | xizangminzudaxue | http://jwc.xzmu.edu.cn:8081/xzmujw | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4154010695 |
 | 西藏农牧大学 | 待验证·可尝试 | xizangnongmudaxue | http://222.19.73.101/ | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4154010693 |
-| 西藏职业技术学院 | 待验证·可尝试 | xizangzhiyejishuxueyuan | https://aic.xzgzy.org.cn/xsgl/xs/login/login.aspx | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4154014085 |
-| 宣城职业技术学院 | 待验证·可尝试 | xuanchengzhiyejishuxueyuan | https://sso.xcvtc.edu.cn/casv5/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134013061 |
+| 西藏职业技术学院 | 待验证·可尝试 | xizangzhiyejishuxueyuan | https://aic.xzgzy.org.cn/xsgl/xs/login/login.aspx | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4154014085 |
+| 宣城职业技术学院 | 待验证·可尝试 | xuanchengzhiyejishuxueyuan | https://sso.xcvtc.edu.cn/casv5/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134013061 |
 | 宣化科技职业学院 | 待验证·可尝试 | xuanhuakejizhiyexueyuan | https://manager.xhkjzyxy.edu.cn:1443/u.php | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113014260 |
 | 许昌电气职业学院 | 待验证·可尝试 | xuchangdianqizhiyexueyuan | https://jwxt.xcevc.edu.cn:1234/cas/login.action | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014350 |
 | 许昌陶瓷职业学院 | 待验证·可尝试 | xuchangtaocizhiyexueyuan | https://xctc.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014301 |
@@ -2672,7 +2671,7 @@
 | 延边大学 | 已实现配置 | yanbiandaxue | http://jwxt.ybu.edu.cn/jsxsd/ | qz | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; Y_延边大学 |
 | 延边职业技术学院 | 待验证·可尝试 | yanbianzhiyejishuxueyuan | http://www.ybvtc.com/jwcnet/index.html | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4122014340 |
 | 盐城工学院 | 待验证·可尝试 | yanchenggongxueyuan | https://jwglxt.ycit.edu.cn/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132010305 |
-| 盐城工业职业技术学院 | 待验证·可尝试 | yanchenggongyezhiyejishuxueyuan | https://xfnhm.v.chaoxing.com/backSchool/toLogin | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132013752 |
+| 盐城工业职业技术学院 | 待验证·可尝试 | yanchenggongyezhiyejishuxueyuan | https://xfnhm.v.chaoxing.com/backSchool/toLogin | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132013752 |
 | 盐城农业科技职业学院 | 待验证·可尝试 | yanchengnongyekejizhiyexueyuan | https://webvpn.ycswgz.com:10443/https/webvpn619af51cf545f40ed2294b28ff58f670e34d2ad5df1f1b5c791d35a9a30fbf0c/cas/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132014853 |
 | 盐城师范学院 | 待验证·可尝试 | yanchengshifanxueyuan | http://ehall.yctu.edu.cn/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132010324 |
 | 盐城幼儿师范高等专科学校 | 待验证·可尝试 | yanchengyouershifangaodengzhuankexuexiao | http://authserver-yyz-edu-cn.webvpn.yyz.edu.cn:8118/authserver/login?service=https%3A%2F%2Fwebvpn.yyz.edu.cn%3A4443%2Fauth%2Fcas_validate%3Fentry_id%3D1 | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:3632000466 |
@@ -2684,16 +2683,16 @@
 | 阳泉职业技术学院 | 待验证·可尝试 | yangquanzhiyejishuxueyuan | https://yqzyjsxy.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4114012893 |
 | 扬州大学 | 待验证·可尝试 | yangzhoudaxue | https://sso.yzu.edu.cn/login | urp_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132011117 |
 | 扬州工业职业技术学院 | 待验证·可尝试 | yangzhougongyezhiyejishuxueyuan | https://sso.ypi.edu.cn/fwk_cas_service/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132013754 |
-| 扬州环境资源职业技术学院 | 待验证·可尝试 | yangzhouhuanjingziyuanzhiyejishuxueyuan | https://cas.yzpc.edu.cn/lyuapServer/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132012683 |
-| 扬州教育学院 | 待验证·可尝试 | yangzhoujiaoyuxueyuan | https://cas.yzpc.edu.cn/lyuapServer/login | zf_new | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4232050526 |
+| 扬州环境资源职业技术学院 | 待验证·可尝试 | yangzhouhuanjingziyuanzhiyejishuxueyuan | https://cas.yzpc.edu.cn/lyuapServer/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132012683 |
+| 扬州教育学院 | 待验证·可尝试 | yangzhoujiaoyuxueyuan | https://cas.yzpc.edu.cn/lyuapServer/login | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4232050526 |
 | 扬州职业技术大学 | 待验证·可尝试 | yangzhouzhiyejishudaxue | https://jw.yzpc.edu.cn/eams/loginExt.action | classic_eams | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132011462 |
-| 扬州中瑞酒店职业学院 | 待验证·可尝试 | yangzhouzhongruijiudianzhiyexueyuan | http://112.84.180.170:8090/jwweb/_data/login_home_jd.aspx | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132014528 |
+| 扬州中瑞酒店职业学院 | 待验证·可尝试 | yangzhouzhongruijiudianzhiyexueyuan | http://112.84.180.170:8090/jwweb/_data/login_home_jd.aspx | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132014528 |
 | 炎黄职业技术学院 | 待验证·可尝试 | yanhuangzhiyejishuxueyuan | https://jw.wencaischool.net/yhzyjsxy/console/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132012919 |
 | 燕京理工学院 | 待验证·可尝试 | yanjingligongxueyuan | https://yitjw.yinghuaonline.com/yjlgxy/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113013895 |
 | 燕山大学 | 研究生·已实现配置 | ysu / ysu.edu.cn / yanshandaxue / cer.ysu.edu.cn | https://cer.ysu.edu.cn/authserver/login?service=https%3A%2F%2Fyjsxt.ysu.edu.cn%2Fapi%2FcasLogin%2Fysu | boya_pp | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; Y_燕山大学 |
 | 烟台城市科技职业学院 | 待验证·可尝试 | yantaichengshikejizhiyexueyuan | https://jw.ytcc.edu.cn/jwapp/sys/yjsrzfwapp/dbLogin/index.do | wisedu | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137014811 |
-| 烟台大学 | 待验证·可尝试 | yantaidaxue | https://cas.ytu.edu.cn/lyuapServer/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137011066 |
-| 烟台大学（从选课结果导入！） | 待验证·可尝试 | yantaidaxuecongxuankejieguodaoru | https://cas.ytu.edu.cn/lyuapServer/login | zf_new | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:27c517c10f629d797f82 |
+| 烟台大学 | 待验证·可尝试 | yantaidaxue | https://cas.ytu.edu.cn/lyuapServer/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137011066 |
+| 烟台大学（从选课结果导入！） | 待验证·可尝试 | yantaidaxuecongxuankejieguodaoru | https://cas.ytu.edu.cn/lyuapServer/login | urp_new | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:27c517c10f629d797f82 |
 | 烟台大学文经学院 | 待验证·可尝试 | yantaidaxuewenjingxueyuan | http://jw.ytwenjing.cn/ | zf_new | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:4052cc9560abfc4d850e |
 | 烟台工程职业技术学院 | 待验证·可尝试 | yantaigongchengzhiyejishuxueyuan | https://ytetc.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137013355 |
 | 烟台黄金职业学院 | 已实现配置 | yantaihuangjinzhiyexueyuan | https://ytgc.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; Y_烟台黄金职业学院 |
@@ -2708,8 +2707,8 @@
 | 宜宾职业技术学院 | 待验证·可尝试 | yibinzhiyejishuxueyuan | http://ehall.ybzy.cn/new/index.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151012966 |
 | 宜昌科技职业学院 | 待验证·可尝试 | yichangkejizhiyexueyuan | http://jwxt.yckjzy.cn:8090/edu/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4142014833 |
 | 宜春学院 | 待验证·可尝试 | yichunxueyuan | https://cas.jxycu.edu.cn/lyuapServer/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136010417 |
-| 宜春幼儿师范高等专科学校 | 待验证·可尝试 | yichunyouershifangaodengzhuankexuexiao | https://cas.ycyesf.cn:9882/lyuapServer/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136014494 |
-| 宜春职业技术学院 | 待验证·可尝试 | yichunzhiyejishuxueyuan | https://cas.jxycu.edu.cn/lyuapServer/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136013424 |
+| 宜春幼儿师范高等专科学校 | 待验证·可尝试 | yichunyouershifangaodengzhuankexuexiao | https://cas.ycyesf.cn:9882/lyuapServer/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136014494 |
+| 宜春职业技术学院 | 待验证·可尝试 | yichunzhiyejishuxueyuan | https://cas.jxycu.edu.cn/lyuapServer/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136013424 |
 | 伊犁师范大学 | 待验证·可尝试 | yilishifandaxue | https://jwgl.ylnu.edu.cn/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4165010764 |
 | 伊犁职业技术学院 | 待验证·可尝试 | yilizhiyejishuxueyuan | https://ylzyjs.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4165012975 |
 | 银川科技学院 | 待验证·可尝试 | yinchuankejixueyuan | https://cumtycjw.yinghuaonline.com/yckjxy/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4164014200 |
@@ -2717,11 +2716,11 @@
 | 营口理工学院 | 待验证·可尝试 | yingkouligongxueyuan | http://jwgl.yku.edu.cn/jsxsd/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4121014435 |
 | 营口职业技术学院 | 待验证·可尝试 | yingkouzhiyejishuxueyuan | http://39.152.225.3:8098/jwcx/index.asp | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4121010181 |
 | 鹰潭职业技术学院 | 待验证·可尝试 | yingtanzhiyejishuxueyuan | https://hall.jxytxy.cn/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4136012937 |
-| 应天职业技术学院 | 待验证·可尝试 | yingtianzhiyejishuxueyuan | http://61.155.1.9:18008/index.aspx | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132012680 |
+| 应天职业技术学院 | 待验证·可尝试 | yingtianzhiyejishuxueyuan | http://61.155.1.9:18008/index.aspx | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132012680 |
 | 义乌工商职业技术学院 | 待验证·可尝试 | yiwugongshangzhiyejishuxueyuan | https://portal.ywicc.edu.cn/Frame/Login.aspx | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4133013003 |
 | 益阳教育学院 | 待验证·可尝试 | yiyangjiaoyuxueyuan | http://edu.wuxuejiaoyu.cn/yyjyxy/console/ | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4243051310 |
 | 益阳师范高等专科学校 | 待验证·可尝试 | yiyangshifangaodengzhuankexuexiao | https://jw.newyishi.com/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143014774 |
-| 益阳医学高等专科学校 | 待验证·可尝试 | yiyangyixuegaodengzhuankexuexiao | https://cas.hnyyyz.com/lyuapServer/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143014097 |
+| 益阳医学高等专科学校 | 待验证·可尝试 | yiyangyixuegaodengzhuankexuexiao | https://cas.hnyyyz.com/lyuapServer/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143014097 |
 | 益阳职业技术学院 | 待验证·可尝试 | yiyangzhiyejishuxueyuan | https://cas.yyvtc.cn/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143013808 |
 | 永城职业学院 | 待验证·可尝试 | yongchengzhiyexueyuan | http://125.219.132.9/jwweb/cas/login.action | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141013787 |
 | 永州师范高等专科学校 | 已实现配置 | yongzhoushifangaodengzhuankexuexiao | https://hndxsf.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; Y_永州师范高等专科学校 |
@@ -2741,8 +2740,8 @@
 | 运城幼儿师范高等专科学校 | 待验证·可尝试 | yunchengyouershifangaodengzhuankexuexiao | http://60.222.229.42:8085/jwweb/ | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4114014093 |
 | 运城职业技术大学 | 待验证·可尝试 | yunchengzhiyejishudaxue | https://www.jwxt.ycptu.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4114014226 |
 | 云南财经大学 | 已实现配置 | yunnancaijingdaxue | https://xjwis.ynufe.edu.cn/ | qz | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; Y_云南财经大学 |
-| 云南财经大学国际工商学院 | 待验证·可尝试 | yunnancaijingdaxueguojigongshangxueyuan | https://ynczy.jw.chaoxing.com/admin/login | chaoxing | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:7ffd3f870dcdb3072648 |
-| 云南财经大学中华职业学院 | 待验证·可尝试 | yunnancaijingdaxuezhonghuazhiyexueyuan | https://ynczy.jw.chaoxing.com/admin/login | chaoxing | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:b825aec0b141a568d304 |
+| 云南财经大学国际工商学院 | 待验证·可尝试 | yunnancaijingdaxueguojigongshangxueyuan | https://ynczy.jw.chaoxing.com/admin/login | qz | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:7ffd3f870dcdb3072648 |
+| 云南财经大学中华职业学院 | 待验证·可尝试 | yunnancaijingdaxuezhonghuazhiyexueyuan | https://ynczy.jw.chaoxing.com/admin/login | qz | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:b825aec0b141a568d304 |
 | 云南财经职业学院 | 待验证·可尝试 | yunnancaijingzhiyexueyuan | https://ynczy.jw.chaoxing.com/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153014550 |
 | 云南城市建设职业学院 | 待验证·可尝试 | yunnanchengshijianshezhiyexueyuan | https://yncjxyjw.yinghuaonline.com/yncsjszy/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153013759 |
 | 云南大学 | 待验证·可尝试 | yunnandaxue | https://ids.ynu.edu.cn/authserver/login | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153010673 |
@@ -2750,7 +2749,7 @@
 | 云南工商学院 | 待验证·可尝试 | yunnangongshangxueyuan | https://jwc.ytbu.edu.cn/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153013909 |
 | 云南国防工业职业技术学院 | 已实现配置 | yunnanguofanggongyezhiyejishuxueyuan | https://ynou.jw.chaoxing.com/admin/ | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; Y_云南国防工业职业技术学院 |
 | 云南国土资源职业学院 | 待验证·可尝试 | yunnanguotuziyuanzhiyexueyuan | http://jwgl.yngtxy.cn/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153012349 |
-| 云南交通运输职业学院 | 待验证·可尝试 | yunnanjiaotongyunshuzhiyexueyuan | https://cas.ynvct.com/lyuapServer/login | zf_new | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:7e08466c195e02f5e6ac |
+| 云南交通运输职业学院 | 待验证·可尝试 | yunnanjiaotongyunshuzhiyexueyuan | https://cas.ynvct.com/lyuapServer/login | jw_home | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:7e08466c195e02f5e6ac |
 | 云南交通职业技术学院 | 待验证·可尝试 | yunnanjiaotongzhiyejishuxueyuan | https://cas.ynjtc.edu.cn/lyuapServer/login | kingo_new | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:6356383dabbe2afb6908 |
 | 云南机电职业技术学院 | 待验证·可尝试 | yunnanjidianzhiyejishuxueyuan | https://portal.ynmec.edu.cn/ | buaa | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153013757 |
 | 云南警官学院 | 待验证·可尝试 | yunnanjingguanxueyuan | https://authserver.ynpc.edu.cn/authserver/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153011392 |
@@ -2775,12 +2774,12 @@
 | 云南师范大学 - 研究生 | 研究生·待验证·可尝试 | yunnanshifandaxueyanjiusheng | https://yjsms.ynnu.edu.cn/home/login | south_soft | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:ca2a1087f1c35dff7dde |
 | 云南水利水电职业学院 | 待验证·可尝试 | yunnanshuilishuidianzhiyexueyuan | https://jwxt.ynwater.edu.cn:32229/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153014584 |
 | 云南司法警官职业学院 | 待验证·可尝试 | yunnansifajingguanzhiyexueyuan | https://authserver.yncpu.net/authserver/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153012556 |
-| 云南特殊教育职业学院 | 待验证·可尝试 | yunnanteshujiaoyuzhiyexueyuan | https://v32237.kaoshi.chaoxing.com/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153014619 |
+| 云南特殊教育职业学院 | 待验证·可尝试 | yunnanteshujiaoyuzhiyexueyuan | https://v32237.kaoshi.chaoxing.com/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153014619 |
 | 云南体育运动职业技术学院 | 待验证·可尝试 | yunnantiyuyundongzhiyejishuxueyuan | http://ciap.ynsvu.edu.cn/authserver/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153012559 |
 | 云南外事外语职业学院 | 待验证·可尝试 | yunnanwaishiwaiyuzhiyexueyuan | http://jw.fafl.cn/ | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153014415 |
-| 云南现代职业技术学院 | 待验证·可尝试 | yunnanxiandaizhiyejishuxueyuan | https://ynxdxy.jysd.com/user/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153014373 |
+| 云南现代职业技术学院 | 待验证·可尝试 | yunnanxiandaizhiyejishuxueyuan | https://ynxdxy.jysd.com/user/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153014373 |
 | 云南新兴职业学院 | 待验证·可尝试 | yunnanxinxingzhiyexueyuan | http://119.62.43.148:8082/ | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153014032 |
-| 云南艺术学院 | 待验证·可尝试 | yunnanyishuxueyuan | https://cas.ynart.edu.cn/lyuapServer/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153010690 |
+| 云南艺术学院 | 待验证·可尝试 | yunnanyishuxueyuan | https://cas.ynart.edu.cn/lyuapServer/login | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153010690 |
 | 云南艺术学院文华学院 | 待验证·可尝试 | yunnanyishuxueyuanwenhuaxueyuan | https://whxyjw.yinghuaonline.com/ynysxywhxy/ | qz | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:66258c590e7e198158b3 |
 | 云南医药健康职业学院 | 待验证·可尝试 | yunnanyiyaojiankangzhiyexueyuan | http://jwxt.ynmhc.com:20080/jwapp/sys/emapfunauth/pages/funauth-login.do | wisedu | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153014649 |
 | 云南中医药大学 | 待验证·可尝试 | yunnanzhongyiyaodaxue | http://sso.ynucm.edu.cn/sso/login | wisedu | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4153010680 |
@@ -2799,8 +2798,8 @@
 | 枣庄应用职业技术学院 | 待验证·可尝试 | zaozhuangyingyongzhiyejishuxueyuan | http://eas.zzyyxy.com/jwglxt/xtgl/login_slogin.html | zf_new | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:5e07a470b1173dac26ea |
 | 枣庄职业学院 | 待验证·可尝试 | zaozhuangzhiyexueyuan | https://jwgl.uzz.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137014196 |
 | 扎兰屯职业学院 | 待验证·可尝试 | zhalantunzhiyexueyuan | http://36.111.145.118:8800/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4115014539 |
-| 张家界航空工业职业技术学院 | 待验证·可尝试 | zhangjiajiehangkonggongyezhiyejishuxueyuan | https://cas.zjjhy.edu.cn/lyuapServer/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143012849 |
-| 张家界学院 | 待验证·可尝试 | zhangjiajiexueyuan | https://cas.zjjxy-zhxy.net/lyuapServer/login | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143012662 |
+| 张家界航空工业职业技术学院 | 待验证·可尝试 | zhangjiajiehangkonggongyezhiyejishuxueyuan | https://cas.zjjhy.edu.cn/lyuapServer/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143012849 |
+| 张家界学院 | 待验证·可尝试 | zhangjiajiexueyuan | https://cas.zjjxy-zhxy.net/lyuapServer/login | qz | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4143012662 |
 | 张家口学院 | 待验证·可尝试 | zhangjiakouxueyuan | http://jwgl.zjku.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113014458 |
 | 张家口职业技术学院 | 待验证·可尝试 | zhangjiakouzhiyejishuxueyuan | http://60.8.21.121:8088/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113011423 |
 | 长垣烹饪职业技术学院 | 待验证·可尝试 | zhangyuanpengrenzhiyejishuxueyuan | https://portal.cyprxy.edu.cn/portal-pc/pc/zzcj/index.html | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014305 |
@@ -2825,7 +2824,7 @@
 | 浙江安防职业技术学院 | 待验证·可尝试 | zhejianganfangzhiyejishuxueyuan | http://jw.zjist.cn/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4133014492 |
 | 浙江财经大学 | 已实现配置 | zhejiangcaijingdaxue | http://jwxt.zufe.edu.cn/sso/driotlogin | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; Z_浙江财经大学 |
 | 浙江财经大学东方学院 | 待验证·可尝试 | zhejiangcaijingdaxuedongfangxueyuan | http://cas-paas-443.webvpn.zufedfc.edu.cn/cas//login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4133013294 |
-| 浙江长征职业技术学院 | 待验证·可尝试 | zhejiangchangzhengzhiyejishuxueyuan | http://es.zjczxy.cn/ | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4133013027 |
+| 浙江长征职业技术学院 | 待验证·可尝试 | zhejiangchangzhengzhiyejishuxueyuan | http://es.zjczxy.cn/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4133013027 |
 | 浙江传媒学院 | 已实现配置 | zhejiangchuanmeixueyuan | http://newjw.cuz.edu.cn/jwglxt | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; Z_浙江传媒学院 |
 | 浙江大学 | 已实现配置 | zju / zhejiangdaxue | https://zdbk.zju.edu.cn/ | zju | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; Z_浙江大学 |
 | 浙江大学城市学院 | 待验证·可尝试 | zhejiangdaxuechengshixueyuan | http://xk.zucc.edu.cn/ | zf_new | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:5bde8871a893c50d52a7 |
@@ -2882,7 +2881,7 @@
 | 郑州财税金融职业学院 | 待验证·可尝试 | zhengzhoucaishuijinrongzhiyexueyuan | http://jwxt.zzcsjr.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014478 |
 | 郑州城建职业学院 | 待验证·可尝试 | zhengzhouchengjianzhiyexueyuan | https://cas.zzucvc.edu.cn/cas/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014753 |
 | 郑州城市职业学院 | 待验证·可尝试 | zhengzhouchengshizhiyexueyuan | https://zf.zcu.edu.cn/jwglxt/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014235 |
-| 郑州大学 | 待验证·可尝试 | zhengzhoudaxue | https://cas.s.zzu.edu.cn/cas/a/login?service=https%3A%2F%2Fjwxt.zzu.edu.cn%2Fstudent%2Fsso%2Flogin | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141010459 |
+| 郑州大学 | 待验证·可尝试 | zhengzhoudaxue | https://cas.s.zzu.edu.cn/cas/a/login?service=https%3A%2F%2Fjwxt.zzu.edu.cn%2Fstudent%2Fsso%2Flogin | xatu_shuwei | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141010459 |
 | 郑州大学西亚斯国际学院 | 已实现配置 | zhengzhoudaxuexiyasiguojixueyuan | https://jwxt.sias.edu.cn/ | classic_eams | existing-baseline; Z_郑州大学西亚斯国际学院 |
 | 郑州大学 - 研究生 | 研究生·待验证·可尝试 | zhengzhoudaxueyanjiusheng | http://gs2.zzu.edu.cn/ | jw_home | wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:6bb05c6151aed3963887 |
 | 郑州电力高等专科学校 | 待验证·可尝试 | zhengzhoudianligaodengzhuankexuexiao | http://jwgl.zepc.edu.cn/rump_frontend/access_forbidden/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141011828 |
@@ -2902,8 +2901,8 @@
 | 郑州科技学院 | 待验证·可尝试 | zhengzhoukejixueyuan | https://jwgl.zit.edu.cn/cas/login.action | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141012746 |
 | 郑州理工职业学院 | 待验证·可尝试 | zhengzhouligongzhiyexueyuan | https://cas.zzlgxy.net/cas/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014302 |
 | 郑州旅游职业学院 | 待验证·可尝试 | zhengzhoulvyouzhiyexueyuan | http://authserver.zztrc.edu.cn/authserver/login | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141013791 |
-| 郑州美术学院 | 待验证·可尝试 | zhengzhoumeishuxueyuan | https://jw.zzafa.edu.cn/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014831 |
-| 郑州汽车工程职业学院 | 待验证·可尝试 | zhengzhouqichegongchengzhiyexueyuan | https://cas.zzvcae.edu.cn/cas/login | classic_eams | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014813 |
+| 郑州美术学院 | 待验证·可尝试 | zhengzhoumeishuxueyuan | https://jw.zzafa.edu.cn/admin/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014831 |
+| 郑州汽车工程职业学院 | 待验证·可尝试 | zhengzhouqichegongchengzhiyexueyuan | https://cas.zzvcae.edu.cn/cas/login | sg_asset | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014813 |
 | 郑州轻工业大学 | 待验证·可尝试 | zhengzhouqinggongyedaxue | https://jiaowu.zzuli.edu.cn/jwweb/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141010462 |
 | 郑州软件职业技术学院 | 待验证·可尝试 | zhengzhouruanjianzhiyejishuxueyuan | http://jw.zzsvtc.edu.cn/eams/loginExt.action | classic_eams | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014796 |
 | 郑州商贸旅游职业学院 | 待验证·可尝试 | zhengzhoushangmaolvyouzhiyexueyuan | https://zzvcct.hnscen.cn/classroom/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014380 |
@@ -2920,7 +2919,7 @@
 | 郑州亚欧交通职业学院 | 待验证·可尝试 | zhengzhouyaoujiaotongzhiyexueyuan | https://jwxt.zzyaou.edu.cn/cas/login.action | kingo_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014685 |
 | 郑州医药健康职业学院 | 待验证·可尝试 | zhengzhouyiyaojiankangzhiyexueyuan | https://www.zzyyzy.edu.cn/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014754 |
 | 郑州幼儿师范高等专科学校 | 待验证·可尝试 | zhengzhouyouershifangaodengzhuankexuexiao | http://cas.zyedu.org:8080/cas/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014391 |
-| 郑州智能科技职业学院 | 待验证·可尝试 | zhengzhouzhinengkejizhiyexueyuan | http://jw.zzcit.edu.cn:8999/admin/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014797 |
+| 郑州智能科技职业学院 | 待验证·可尝试 | zhengzhouzhinengkejizhiyexueyuan | http://jw.zzcit.edu.cn:8999/admin/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014797 |
 | 郑州职业技术学院 | 待验证·可尝试 | zhengzhouzhiyejishuxueyuan | https://authserver.zzy.edu.cn/authserver/login | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141013792 |
 | 镇江市高等专科学校 | 待验证·可尝试 | zhenjiangshigaodengzhuankexuexiao | https://urlgoto.zgz.cn/urlgoto/urlink/144fbfbe1sXWRwmOLmXgHN0q2UpLrOc7QpSwG14ExbPgk7HZWsW0 | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4132011051 |
 | 中北大学 | 待验证·可尝试 | zhongbeidaxue | https://atrust.nuc.edu.cn:10443/portal/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4114010110 |
@@ -2992,16 +2991,16 @@
 | 珠海艺术职业学院 | 待验证·可尝试 | zhuhaiyishuzhiyexueyuan | https://lab.zhac.edu.cn/login.aspx | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4144012576 |
 | 驻马店教育学院 | 待验证·可尝试 | zhumadianjiaoyuxueyuan | https://cas.zmdvtc.edu.cn/cas/login | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4241051413 |
 | 驻马店农业工程职业学院 | 待验证·可尝试 | zhumadiannongyegongchengzhiyexueyuan | https://zmdavc.edu.cn/xnbg.htm | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014861 |
-| 驻马店幼儿师范高等专科学校 | 待验证·可尝试 | zhumadianyouershifangaodengzhuankexuexiao | https://www.zyz.edu.cn/jwc/ | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014598 |
+| 驻马店幼儿师范高等专科学校 | 待验证·可尝试 | zhumadianyouershifangaodengzhuankexuexiao | https://www.zyz.edu.cn/jwc/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014598 |
 | 驻马店职业技术学院 | 待验证·可尝试 | zhumadianzhiyejishuxueyuan | https://www.zmdvtc.edu.cn/xnzy/VPNdl1.htm | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014251 |
 | 株洲师范高等专科学校 | 已实现配置 | zhuzhoushifangaodengzhuankexuexiao | https://zzyesf.jw.chaoxing.com/ | chaoxing | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; Z_株洲师范高等专科学校 |
-| 株洲市职工大学 | 待验证·可尝试 | zhuzhoushizhigongdaxue | https://zzzg.web2.superchutou.com/ | zf_new | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4243050788 |
+| 株洲市职工大学 | 待验证·可尝试 | zhuzhoushizhigongdaxue | https://zzzg.web2.superchutou.com/ | jw_home | moe-2026-adult, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4243050788 |
 | 淄博师范高等专科学校 | 待验证·可尝试 | ziboshifangaodengzhuankexuexiao | http://jxgl.zbnc.edu.cn/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137013777 |
 | 淄博职业技术大学 | 待验证·可尝试 | zibozhiyejishudaxue | https://uap.zbvc.cn/lyuapServer/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4137013009 |
 | 淄博职业学院 | 待验证·可尝试 | zibozhiyexueyuan | http://my.zbvc.cn/ | qz_with_node | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:878df1350d462352a1a5 |
 | 自贡职业技术学院 | 待验证·可尝试 | zigongzhiyejishuxueyuan | http://221.10.10.90:6060/portal/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014768 |
 | 资阳环境科技职业学院 | 待验证·可尝试 | ziyanghuanjingkejizhiyexueyuan | http://117.176.18.136:28080/service/login.html | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014674 |
-| 资阳口腔职业学院 | 待验证·可尝试 | ziyangkouqiangzhiyexueyuan | https://jw.zykqxy.com/admin/login/login | chaoxing | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014673 |
+| 资阳口腔职业学院 | 待验证·可尝试 | ziyangkouqiangzhiyexueyuan | https://jw.zykqxy.com/admin/login/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4151014673 |
 | 遵义师范学院 | 待验证·可尝试 | zunyishifanxueyuan | https://cas.zync.edu.cn/lyuapServer/login | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4152010664 |
 | 遵义医科大学 | 已实现配置 | zunyiyikedaxue | https://jwxt.zmu.edu.cn/ | cf | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; Z_遵义医科大学 |
 | 遵义医科大学医学与科技学院 | 已实现配置 | zunyiyikedaxueyixueyukejixueyuan | http://www.mtszmu.com:8887/ | cf | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; Z_遵义医科大学医学与科技学院 |
@@ -3015,34 +3014,35 @@
 
 | 协议 | 已配置条目数 |
 |---|---|
-| zf_new | 854 |
-| jw_home | 583 |
-| qz | 399 |
-| kingo_new | 218 |
-| chaoxing | 217 |
-| wisedu | 76 |
-| classic_eams | 67 |
-| zf | 50 |
-| urp_new | 41 |
+| zf_new | 788 |
+| jw_home | 700 |
+| qz | 415 |
+| kingo_new | 211 |
+| chaoxing | 146 |
+| classic_eams | 62 |
+| wisedu | 58 |
+| zf | 47 |
+| sg_asset | 43 |
+| urp_new | 43 |
 | cf | 40 |
-| xatu_shuwei | 26 |
-| sg_asset | 18 |
+| xatu_shuwei | 31 |
 | shuwei_new | 18 |
-| yl | 17 |
 | cf_new | 16 |
+| urp | 15 |
 | umooc | 14 |
-| urp | 14 |
-| shuwei_m | 12 |
-| qz_with_node | 11 |
-| cumtb | 10 |
+| shuwei_m | 13 |
+| cumtb | 12 |
+| qz_with_node | 12 |
+| yl | 11 |
+| scau | 10 |
 | aic | 9 |
 | lz | 9 |
-| scau | 9 |
-| south_soft | 8 |
+| south_soft | 9 |
 | xju_post | 8 |
 | buaa | 5 |
 | gdei | 5 |
 | hitsz | 5 |
+| suda_post | 5 |
 | login_xbellsoft | 4 |
 | qz_2024 | 4 |
 | changzhou | 3 |
@@ -3052,17 +3052,16 @@
 | ecupl | 3 |
 | fdu | 3 |
 | fstvc | 3 |
-| hniu | 3 |
 | hnust | 3 |
 | hrbeu_post | 3 |
 | qz_br | 3 |
-| suda_post | 3 |
+| qz_crazy | 3 |
 | gxnu | 2 |
 | hit | 2 |
+| nau | 2 |
 | neu | 2 |
 | nuist | 2 |
 | qz_bjfu | 2 |
-| qz_crazy | 2 |
 | qz_old | 2 |
 | qz_single_node | 2 |
 | seig | 2 |
@@ -3087,11 +3086,12 @@
 | gxic | 1 |
 | gzhuyjs | 1 |
 | hbmzu | 1 |
+| hniu | 1 |
 | jlict_qz_old | 1 |
 | jlu_post | 1 |
 | jxau | 1 |
 | kust | 1 |
-| nau | 1 |
+| lngd | 1 |
 | nnutc | 1 |
 | nua | 1 |
 | nuit | 1 |

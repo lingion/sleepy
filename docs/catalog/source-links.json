@@ -24832,26 +24832,6 @@
       "sourceName": "哈尔滨理工大学"
     }
   ],
-  "wakeup:16a0748edfb454f1dc49": [
-    {
-      "sourceId": "wakeup-6.1.06-asset",
-      "sourceRow": 1321,
-      "match": "trimmed-exact-name",
-      "sourceName": "哈尔滨师范大学 - 研究生"
-    },
-    {
-      "sourceId": "wakeup-52.36-user-attachment",
-      "sourceRow": 400,
-      "match": "trimmed-exact-name",
-      "sourceName": "哈尔滨师范大学 - 研究生"
-    },
-    {
-      "sourceId": "wakeup-6.6.2-official-asset",
-      "sourceRow": 1321,
-      "match": "trimmed-exact-name",
-      "sourceName": "哈尔滨师范大学 - 研究生"
-    }
-  ],
   "moe:4123013299": [
     {
       "sourceId": "moe-2026-regular",

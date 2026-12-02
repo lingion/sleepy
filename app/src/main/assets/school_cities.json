@@ -8967,9 +8967,6 @@
     "长春东方职业学院": [
       "长春市"
     ],
-    "哈尔滨师范大学 - 研究生": [
-      "哈尔滨市"
-    ],
     "贵阳学院": [
       "贵阳市"
     ],
@@ -25346,10 +25343,6 @@
     },
     "长春东方职业学院": {
       "sourceId": "verified-location-b39a8c002fb43377",
-      "method": "reviewed-exact-entity-address"
-    },
-    "哈尔滨师范大学 - 研究生": {
-      "sourceId": "verified-location-0e51f73bd99e9268",
       "method": "reviewed-exact-entity-address"
     },
     "贵阳学院": {

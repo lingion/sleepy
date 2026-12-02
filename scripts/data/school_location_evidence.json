@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "generatedAt": "2026-10-15",
-  "catalogCount": 2891,
-  "cityMappedCount": 2796,
+  "catalogCount": 2890,
+  "cityMappedCount": 2795,
   "unresolvedCount": 95,
   "coverageCounts": {
     "explicit-official-campus-or-rename-address": 3,
@@ -13,7 +13,7 @@
     "verified-current-campus-or-successor-address": 96,
     "verified-current-recruitment-office-address": 2,
     "verified-graduate-office-address": 10,
-    "verified-graduate-office-or-teaching-unit-address": 39,
+    "verified-graduate-office-or-teaching-unit-address": 38,
     "verified-institution-address": 80,
     "verified-named-unit-address": 2,
     "verified-named-unit-or-historical-school-address": 14,
@@ -24,11 +24,11 @@
   "inputs": [
     {
       "path": "app/src/main/assets/schools.json",
-      "sha256": "0ef299cc20644b404ef36ebaa84a8b1389c473ac1a66f7c81a04acac9bbf1f97"
+      "sha256": "9aa159358037c18b1ef2df9bc1da429ce964832402b2449ec873debad4e5aacb"
     },
     {
       "path": "app/src/main/assets/school_cities.json",
-      "sha256": "76d9a0fb15c0eb0e4b91102d10498a1b607ca80106d092b13b468c42638f21f3"
+      "sha256": "11e56fa84a2c698a7b538fbda8e4a24861a08d65e437d6c0b45e246ed6583154"
     },
     {
       "path": "scripts/data/official_schools.json",
@@ -36,7 +36,7 @@
     },
     {
       "path": "scripts/data/school_location_verified.json",
-      "sha256": "17f402d476ee9640f7bf562417bc2471f3ce0fc81ae61e295486525fb32c147b"
+      "sha256": "4cc1986d441b263b9521b98ed34c7e77c8b4f822ec3cac73df999a6080bf6ea6"
     },
     {
       "path": "scripts/data/school_location_research.json",
@@ -48,7 +48,7 @@
     "graduate_relation_unverified": 4,
     "historical_or_alias_unverified": 3,
     "legacy_unresolved": 14,
-    "mapped": 2796,
+    "mapped": 2795,
     "official_no_city": 31
   },
   "records": [
@@ -13892,29 +13892,6 @@
       "retrievedDate": null,
       "bodySha256": null,
       "evidenceTextSha256": null,
-      "reason": "existing city mapping; explicit source/override metadata retained"
-    },
-    {
-      "name": "哈尔滨师范大学 - 研究生",
-      "status": "mapped",
-      "cities": [
-        "哈尔滨市"
-      ],
-      "precision": "city",
-      "sourceId": "verified-location-0e51f73bd99e9268",
-      "sourceUrl": "http://yjsxy.hrbnu.edu.cn/",
-      "sourceUrls": [
-        "http://yjsxy.hrbnu.edu.cn/"
-      ],
-      "sourceDate": null,
-      "canonicalName": "哈尔滨师范大学 - 研究生",
-      "observedText": "联系方式 地址：哈尔滨市利民经济开发区师大路1号 研究生院楼 邮编：150025 友情链接 中华人民共和国教育部 中国学位与研究生教育信息网 中国高等教育学生信息网 中国研究生招生信息网 教育部学位管理与研究生教育司 黑龙江省教育厅 更 多 链 接 全国应用统计专业学位研究生教育指导委员会 全国法律专业学位研究生教育指导委员会 全国教育专业学位研究生教育指导委员会 全国新闻与传播专业学位研究生教育指导委员会 全国工程专业学位研究生教育指导委员会 全国公共管理专业学位研究生教育指导委员会 全国会计专业学位研究生教育指导委员会 全国艺术专业学位研究生教育指导委员会 全国翻译专业学位研究生教育指导委员会 关注我们 版权所有：哈尔滨师范大学研究生学院 ©2023 All Rights Reserved 黑ICP备05006819 ",
-      "relationEvidence": "学校官网直接链接研究生学院；院方官网明确哈尔滨市师大路1号研究生院楼。",
-      "coverage": "verified-graduate-office-or-teaching-unit-address",
-      "coverageNote": "仅证明研究生院公开办公地址，不宣称全部研究生教学点。",
-      "retrievedDate": "2026-10-15",
-      "bodySha256": "e2d368212a00a5581d335e1a7e9755875e66eb35bcb1c004e428b71bd0571285",
-      "evidenceTextSha256": "1352514c33d2fde96e17ba98b5d83453a743db8039563d1430eabb7689794ef8",
       "reason": "existing city mapping; explicit source/override metadata retained"
     },
     {
