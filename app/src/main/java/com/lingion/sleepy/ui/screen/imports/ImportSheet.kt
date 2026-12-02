@@ -111,6 +111,7 @@ import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
 import com.lingion.sleepy.ui.component.liquidglass.glassButtonShape
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioPlainDisclosureButton
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioPlainInfoButton
 import com.lingion.sleepy.ui.component.TimeSlotEditor
 import com.lingion.sleepy.ui.component.resolveAutoPeriodConfig
 import com.lingion.sleepy.ui.component.AccordionHeader
@@ -976,12 +977,10 @@ private fun SupportedFormatsGrouped(onDetail: (ImportFormat) -> Unit) {
                     title = stringResource(name),
                     subtitle = stringResource(description),
                     trailing = {
-                        GlasmioIsolatedIconButton(
-                            icon = Icons.Rounded.Info,
+                        GlasmioPlainInfoButton(
                             contentDescription = stringResource(R.string.format_detail_content_desc),
                             onClick = { onDetail(format) },
                             modifier = Modifier,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     },
                     showTopSeparator = index > 0,
@@ -1152,12 +1151,10 @@ private fun FormatRow(name: String, desc: String, dbgTag: String? = null, onDeta
             val detailModifier = Modifier
                 .then(dbgTag?.let { Modifier.dbgTag(it, text = name, role = "button") } ?: Modifier)
             if (glasmioChromeEnabled()) {
-                GlasmioIsolatedIconButton(
-                    icon = Icons.Rounded.Info,
+                GlasmioPlainInfoButton(
                     contentDescription = stringResource(R.string.format_detail_content_desc),
                     onClick = onDetail,
                     modifier = detailModifier,
-                    tint = colors.onSurfaceVariant,
                 )
             } else {
                 IconButton(

@@ -322,6 +322,34 @@ internal fun GlasmioPlainDisclosureButton(
     }
 }
 
+/**
+ * Apple-native "detail disclosure" info button: a plain outlined circle with an "i" glyph
+ * (SF Symbol `info.circle`), no Glasmio liquid-glass chrome behind it. Matches the stock
+ * iOS detail-disclosure accessory used in grouped settings rows.
+ */
+@Composable
+internal fun GlasmioPlainInfoButton(
+    contentDescription: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    tint: Color = MaterialTheme.colorScheme.primary,
+) {
+    Box(
+        modifier = modifier
+            .size(44.dp)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        SfIcon(
+            systemName = "info.circle",
+            contentDescription = contentDescription,
+            tint = if (enabled) tint else tint.copy(alpha = .38f),
+            size = 22.dp,
+        )
+    }
+}
+
 @Composable
 internal fun GlasmioIsolatedIconButton(
     icon: ImageVector,
