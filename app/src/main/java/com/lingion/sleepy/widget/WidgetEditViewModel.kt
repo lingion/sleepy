@@ -32,6 +32,7 @@ data class WidgetEditUiState(
     /** 最小档三天窗口 — 本实例一档 (2026-09-15: per-widget; true=今日居第一位) */
     val compactTodayFirst: Boolean = true,
     val wideGridSettings: WeekGridWideSettings = WeekGridWideSettings(),
+    val appearance: TodayWidgetAppearance = TodayWidgetAppearance(),
 )
 
 /**
@@ -79,6 +80,7 @@ class WidgetEditViewModel(
                 scrollEnabled = WidgetScrollStore.isScrollEnabled(ctx, widgetId),
                 compactTodayFirst = WidgetCompactWindowStore.isTodayFirst(ctx, widgetId),
                 wideGridSettings = WeekGridWideSettingsStore.read(ctx, widgetId),
+                appearance = TodayWidgetAppearanceStore.read(ctx, widgetId),
             )
         }
     }
@@ -101,6 +103,12 @@ class WidgetEditViewModel(
      * 设计 §6: 切换强制滚动(实验)。本实例一档 (per-widget, 写 WidgetScrollStore),
      * 写后 reload + 全量重推 (评审 #25: 否则「看着没生效」) — 与 setUseAlias 同管线。
      */
+    fun setAppearance(appearance: TodayWidgetAppearance) {
+        TodayWidgetAppearanceStore.write(ctx, widgetId, appearance)
+        _state.value = _state.value.copy(appearance = appearance)
+        viewModelScope.launch { WidgetUpdater.notifyDataChanged(ctx) }
+    }
+
     fun setWideGridLabelSide(side: WeekGridWideLabelSide) {
         setWideGridSettings(WeekGridWideSettingsStore.read(ctx, widgetId).copy(labelSide = side))
     }

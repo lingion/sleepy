@@ -16,19 +16,15 @@ class BottomBarFitTest {
     // ---- 宽档布局选档判定 (纯函数; 2026-09-14 胶囊恒画改版: 判定只选布局, 不再隐藏胶囊) ----
 
     @Test
-    fun `wide layout fits today-state at 2x2 width`() {
-        // 今日态: pad20 + 胶囊36 + 间隙4 + ◀▶80 = 140 ≤ 148 (荣耀 2×2 实测宽)
-        assertTrue(TodayWidgetReceiver.bottomBarWideFits(148, isToday = true, navEnabled = true))
-        assertTrue(TodayWidgetReceiver.bottomBarWideFits(140, isToday = true, navEnabled = true))
-        assertFalse(TodayWidgetReceiver.bottomBarWideFits(139, isToday = true, navEnabled = true))
+    fun `today state reserves space for two controls`() {
+        assertTrue(TodayWidgetReceiver.bottomBarWideFits(84, isToday = true, navEnabled = true))
+        assertFalse(TodayWidgetReceiver.bottomBarWideFits(83, isToday = true, navEnabled = true))
     }
 
     @Test
-    fun `narrow nav-state falls to compact layout, capsule never hidden`() {
-        // 导航态宽档门槛: pad20 + 胶囊36 + 间隙4 + 三钮132 = 192;
-        // 148 放不下 → 换紧凑档 (12+36+4+96=148), 胶囊仍恒画 — 用户定稿: 挤也画
-        assertTrue(TodayWidgetReceiver.bottomBarWideFits(192, isToday = false, navEnabled = true))
-        assertFalse(TodayWidgetReceiver.bottomBarWideFits(148, isToday = false, navEnabled = true))
+    fun `other dates reserve space for three controls`() {
+        assertTrue(TodayWidgetReceiver.bottomBarWideFits(116, isToday = false, navEnabled = true))
+        assertFalse(TodayWidgetReceiver.bottomBarWideFits(115, isToday = false, navEnabled = true))
     }
 
     @Test
