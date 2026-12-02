@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Share
@@ -66,6 +68,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lingion.sleepy.ui.component.settingsSection
 import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.SettingsGroupedList
+import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.R
 import com.lingion.sleepy.data.parser.ScheduleExporter
 import com.lingion.sleepy.data.parser.SleepyNativeExporter
@@ -80,6 +84,11 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
+import com.lingion.sleepy.ui.theme.LocalUiStyle
+import com.lingion.sleepy.ui.theme.UiStyle
 
 /**
  * 导出页 — 2026-09-16 用户重构:
@@ -170,11 +179,15 @@ fun ExportScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.export_title), fontWeight = FontWeight.SemiBold) },
                 navigationIcon = {
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
+                    } else {
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
                             contentDescription = stringResource(R.string.back)
                         )
+                    }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -201,55 +214,67 @@ fun ExportScreen(
         ) {
             // 顶部信息卡 — 点击拉出「课表/作息表」展开框(上半课表+分隔线+下半作息表)
             item {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(SleepyTheme.shapes.large)
-                        .background(colors.primaryContainer)
-                        .noRippleGlassClickable { showTablePicker = true }
-                        .padding(20.dp)
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = selectedPeriodTable?.name ?: table?.name ?: "",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = colors.onPrimaryContainer,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Icon(
-                            imageVector = Icons.Outlined.ExpandMore,
-                            contentDescription = stringResource(R.string.export_pick_table),
-                            tint = colors.onPrimaryContainer
+                if (SettingsLayout.isGlasmioSettings) {
+                    SettingsGroupedList {
+                        SettingsListRow(
+                            title = selectedPeriodTable?.name ?: table?.name ?: "",
+                            subtitle = if (selectedPeriodTable != null) {
+                                periodTablesTitle + " · " +
+                                    periodTableNodesCount.format(selectedPeriodTable.nodesPerDay)
+                            } else {
+                                "${exportCourseCount.format(courses.size)} · ${exportStartDate.format(table?.startDate ?: "")}"
+                            },
+                            onClick = { showTablePicker = true },
+                            showTopSeparator = false,
                         )
                     }
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = if (selectedPeriodTable != null) {
-                            periodTablesTitle + " · " +
-                                periodTableNodesCount.format(selectedPeriodTable.nodesPerDay)
-                        } else {
-                            "${exportCourseCount.format(courses.size)} · ${exportStartDate.format(table?.startDate ?: "")}"
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.onPrimaryContainer
-                    )
+                } else {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                            .background(colors.primaryContainer)
+                            .noRippleGlassClickable { showTablePicker = true }
+                            .padding(20.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = selectedPeriodTable?.name ?: table?.name ?: "",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.onPrimaryContainer,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Icon(
+                                imageVector = Icons.Outlined.ExpandMore,
+                                contentDescription = stringResource(R.string.export_pick_table),
+                                tint = colors.onPrimaryContainer
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = if (selectedPeriodTable != null) {
+                                periodTablesTitle + " · " +
+                                    periodTableNodesCount.format(selectedPeriodTable.nodesPerDay)
+                            } else {
+                                "${exportCourseCount.format(courses.size)} · ${exportStartDate.format(table?.startDate ?: "")}"
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.onPrimaryContainer
+                        )
+                    }
                 }
             }
 
             // 作息表保留原生与 JSON；课表按分享、日历与助手分组。
             if (selectedPeriodTable != null) {
                 item {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(SleepyTheme.shapes.large)
-                            .background(colors.surfaceContainer)
-                    ) {
+                    ExportGroup {
                         ExportItem(
                             icon = Icons.Outlined.Star,
                             title = stringResource(R.string.period_table_share_native_title),
                             subtitle = stringResource(R.string.period_table_share_native_sub),
+                            showTopSeparator = false,
                             onClick = {
                                 scope.launch {
                                     exportAndShare(
@@ -263,7 +288,6 @@ fun ExportScreen(
                                 }
                             }
                         )
-                        Divider(colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
                         ExportItem(
                             icon = Icons.Outlined.Code,
                             title = stringResource(R.string.period_table_share_json_title),
@@ -285,15 +309,12 @@ fun ExportScreen(
                 }
             } else if (table != null) {
                 settingsSection(R.string.settings_export_sharing) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth()
-                            .clip(SleepyTheme.shapes.large)
-                            .background(colors.surfaceContainer)
-                    ) {
+                    ExportGroup {
                         ExportItem(
                             icon = Icons.Outlined.Star,
                             title = stringResource(R.string.settings_export_native_file_title),
                             subtitle = stringResource(R.string.settings_export_native_file_sub),
+                            showTopSeparator = false,
                             onClick = {
                                 scope.launch {
                                     exportAndShare(
@@ -324,7 +345,6 @@ fun ExportScreen(
                                 }
                             }
                         )
-                        Divider(colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
                         ExportItem(
                             icon = Icons.Outlined.Share,
                             title = stringResource(R.string.export_share_title),
@@ -344,7 +364,6 @@ fun ExportScreen(
                                 }
                             }
                         )
-                        Divider(colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
                         ExportItem(
                             icon = Icons.Outlined.Code,
                             title = stringResource(R.string.export_json_title),
@@ -365,17 +384,14 @@ fun ExportScreen(
                     }
                 }
                 settingsSection(R.string.settings_export_calendar_assistants) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth()
-                            .clip(SleepyTheme.shapes.large)
-                            .background(colors.surfaceContainer)
-                    ) {
+                    ExportGroup {
                         ExportItem(
                             icon = Icons.Outlined.CalendarMonth,
                             title = stringResource(R.string.calendar_import_title),
                             subtitle = if (effectiveId != state.selectedTableId && loadedCourses == null)
                                 stringResource(R.string.calendar_import_loading)
                             else stringResource(R.string.calendar_import_subtitle),
+                            showTopSeparator = false,
                             onClick = {
                                 scope.launch {
                                     if (SystemCalendarManager.hasCalendarPermissions(ctx)) {
@@ -391,7 +407,6 @@ fun ExportScreen(
                                 }
                             }
                         )
-                        Divider(colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
                         ExportItem(
                             icon = Icons.Outlined.CalendarMonth,
                             title = stringResource(R.string.export_ics_title),
@@ -409,7 +424,6 @@ fun ExportScreen(
                                 }
                             }
                         )
-                        Divider(colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
                         ExportItem(
                             icon = Icons.Outlined.SmartToy,
                             title = stringResource(R.string.export_xiaoai_title),
@@ -437,6 +451,7 @@ fun ExportScreen(
     if (showTablePicker) {
         AlertDialog(
             onDismissRequest = { showTablePicker = false },
+            matchMaterialLayout = true,
             titleContentColor = colors.onSurface,
             textContentColor = colors.onSurfaceVariant,
             title = { Text(stringResource(R.string.export_pick_table)) },
@@ -444,9 +459,9 @@ fun ExportScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(max = 480.dp)
+                        .heightIn(max = 360.dp)
                         .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     // ---- 上半: 全部课表 ----
                     tables.forEach { t ->
@@ -541,33 +556,58 @@ private fun PickerRow(title: String, subtitle: String?, isSelected: Boolean, onC
 
 /** internal: 顶栏分享底部弹窗(ShareScheduleSheet)复用同款条目视觉 */
 @Composable
+private fun ExportGroup(content: @Composable ColumnScope.() -> Unit) {
+    if (SettingsLayout.isGlasmioSettings) {
+        SettingsGroupedList(content)
+    } else {
+        Column(
+            modifier = Modifier.fillMaxWidth()
+                .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26.dp.value) else SleepyTheme.shapes.large)
+                .background(MaterialTheme.colorScheme.surfaceContainer),
+            content = content,
+        )
+    }
+}
+
+@Composable
 internal fun ExportItem(
     icon: ImageVector,
     title: String,
     subtitle: String,
-    onClick: () -> Unit
+    showTopSeparator: Boolean = true,
+    onClick: () -> Unit,
 ) {
+    if (SettingsLayout.isGlasmioSettings) {
+        com.lingion.sleepy.ui.component.SettingsPreferenceEntry(
+            title = title,
+            description = subtitle,
+            leading = {
+                Icon(icon, contentDescription = null, tint = io.github.neoruaa.glasmio.core.LocalGlassColors.current.accent, modifier = Modifier.size(23.dp))
+            },
+            onClick = onClick,
+            showTopSeparator = showTopSeparator,
+        )
+        return
+    }
     val colors = MaterialTheme.colorScheme
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .noRippleGlassClickable(onClick)
-            .padding(horizontal = 16.dp, vertical = 16.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
                 .size(44.dp)
-                .clip(SleepyTheme.shapes.medium)
-                // 对齐 MineScreen.SettingsItem 同语义图标容器（primaryContainer），
-                // 之前 primary.copy(0.12f) 与本文件顶部信息卡的 primaryContainer 也不一致
+                .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
                 .background(colors.primaryContainer),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = colors.onPrimaryContainer
+                tint = colors.onPrimaryContainer,
             )
         }
         Spacer(modifier = Modifier.size(SettingsLayout.controlGap))

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -36,6 +37,8 @@ import com.lingion.sleepy.ui.component.SettingsSection
 import com.lingion.sleepy.ui.component.SegmentedSwitcher
 import com.lingion.sleepy.util.AppPrefs
 import kotlin.math.roundToInt
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 
 enum class DisplayStyleSection { ALL, WEEK, GRID, CONFLICT }
 
@@ -183,8 +186,12 @@ fun ScheduleDisplayScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.mine_schedule_settings)) },
                 navigationIcon = {
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
+                    } else {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
+                    }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
@@ -213,8 +220,10 @@ fun ScheduleDisplayScreen(
                 onClick = onOpenPeriodHeaderSettings,
             )
             SettingsSection(stringResource(R.string.settings_conflict_style)) {
-                DisplaySettingsGroup {
-                    ScheduleDisplayContent(section = DisplayStyleSection.CONFLICT)
+                DisplaySettingsGroup(richContent = true) {
+                    ScheduleDisplayContent(
+                        section = DisplayStyleSection.CONFLICT,
+                    )
                 }
             }
             SettingsSection(stringResource(R.string.settings_appearance_holidays)) {

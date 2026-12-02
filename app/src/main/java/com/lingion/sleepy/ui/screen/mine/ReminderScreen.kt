@@ -31,6 +31,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.AccessTime
 import androidx.compose.material.icons.outlined.Notifications
@@ -75,6 +76,9 @@ import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.SettingsGroupedList
+import com.lingion.sleepy.ui.component.SettingsGroupedContent
+import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
@@ -106,6 +110,10 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import com.lingion.sleepy.util.AppClock
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 
 private enum class DailyReminderTimeTarget { Today, Tomorrow }
 
@@ -574,8 +582,12 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
             TopAppBar(
                 title = { Text(stringResource(R.string.reminder_title)) },
                 navigationIcon = {
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
+                    } else {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
+                    }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -632,12 +644,13 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
 
             if (reliabilitySnapshot?.let { !it.notificationPermissionGranted || !it.exactAlarmAllowed } == true) {
                 item {
-                    FilledTonalButton(
+                    SleepyGlassActionButton(
                         onClick = {
                             coroutineScope.launch {
                                 listState.animateScrollToItem((listState.layoutInfo.totalItemsCount - 1).coerceAtLeast(0))
                             }
                         },
+                        tonal = true,
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text(stringResource(R.string.settings_reminder_permissions_attention)) }
                 }
@@ -847,15 +860,16 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                                             horizontalArrangement = Arrangement.spacedBy(0.dp)
                                         ) {
                                             // 左半: 投放中状态 (与右半 Button 同形状, disabled FilledTonalButton)
-                                            FilledTonalButton(
+                                            SleepyGlassActionButton(
                                                 onClick = {},
                                                 enabled = false,
+                                                tonal = true,
                                                 modifier = Modifier.weight(1f)
                                             ) {
                                                 Text(stringResource(R.string.reminder_fluid_test_status_casting))
                                             }
                                             // 右半: 结束投放按钮 (与左半同形状, primary 强调)
-                                            Button(
+                                            SleepyGlassActionButton(
                                                 onClick = {
                                                     try {
                                                         context.startService(
@@ -880,7 +894,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                                             }
                                         }
                                     } else {
-                                        FilledTonalButton(
+                                        SleepyGlassActionButton(
                                             onClick = {
                                                 // 三查闸门 (用户 2026-10-10 二轮): 通知权限 + promoted
                                                 // 实时更新授权 + 厂商能力, 任一缺失弹窗列明 + 给设置入口,
@@ -906,6 +920,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                                                     }
                                                 }
                                             },
+                                            tonal = true,
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .padding(top = 10.dp)
@@ -1187,8 +1202,9 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                                 }
                             )
                             // 假期规则仍是二级设置页入口；共享包装器按当前样式呈现。
-                            FilledTonalButton(
+                            SleepyGlassActionButton(
                                 onClick = onOpenHoliday,
+                                tonal = true,
                                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
                             ) {
                                 Text(stringResource(R.string.reminder_date_rules_advanced_button))
@@ -1355,6 +1371,16 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
 @Composable
 private fun ReminderTimeRow(label: String, time: String, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
+    if (SettingsLayout.isGlasmioSettings) {
+        SettingsListRow(
+            title = label,
+            detail = time,
+            onClick = onClick,
+            showDisclosure = false,
+            titleColor = colors.onSurface,
+        )
+        return
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1382,6 +1408,28 @@ private fun ReminderToggleRow(
     onCheckedChange: (Boolean) -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
+    if (SettingsLayout.isGlasmioSettings) {
+        SettingsListRow(
+            title = title,
+            subtitle = subtitle,
+            trailing = {
+                Switch(
+                    checked = checked,
+                    onCheckedChange = onCheckedChange,
+                    enabled = enabled,
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = colors.onPrimary,
+                        checkedTrackColor = colors.primary,
+                    ),
+                )
+            },
+            onClick = { onCheckedChange(!checked) },
+            enabled = enabled,
+            showDisclosure = false,
+            titleColor = colors.onSurface,
+        )
+        return
+    }
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap),
@@ -1432,11 +1480,17 @@ private fun fluidPrimaryLabel(context: android.content.Context, primary: String)
 
 @Composable
 private fun ReminderCard(content: @Composable () -> Unit) {
+    if (SettingsLayout.isGlasmioSettings) {
+        SettingsGroupedList {
+            SettingsGroupedContent { content() }
+        }
+        return
+    }
     val colors = MaterialTheme.colorScheme
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(SleepyTheme.shapes.large)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
             .background(colors.surfaceContainer)
             .padding(16.dp)
     ) {
@@ -1446,6 +1500,10 @@ private fun ReminderCard(content: @Composable () -> Unit) {
 
 @Composable
 private fun IconBox(icon: ImageVector, color: androidx.compose.ui.graphics.Color) {
+    if (SettingsLayout.isGlasmioSettings) {
+        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(23.dp))
+        return
+    }
     val colors = MaterialTheme.colorScheme
     androidx.compose.foundation.layout.Box(
         modifier = Modifier
@@ -1466,6 +1524,7 @@ private fun IconBox(icon: ImageVector, color: androidx.compose.ui.graphics.Color
 @Composable
 private fun SubDivider() {
     val colors = MaterialTheme.colorScheme
+    if (SettingsLayout.isGlasmioSettings) return
     androidx.compose.material3.HorizontalDivider(
         color = colors.outline.copy(alpha = SleepyTheme.Alpha.hairline)
     )

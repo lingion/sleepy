@@ -67,6 +67,9 @@ import com.lingion.sleepy.console.ui.dbgTag
 import com.lingion.sleepy.ui.component.HueSlider
 import com.lingion.sleepy.ui.component.SettingsFlatCard
 import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.SettingsGroupedList
+import com.lingion.sleepy.ui.component.SettingsListRow
+import com.lingion.sleepy.ui.component.SettingsSectionTitle
 import com.lingion.sleepy.ui.component.settingsSection
 import com.lingion.sleepy.ui.component.SegmentOption
 import com.lingion.sleepy.ui.component.SegmentedSwitcher
@@ -87,6 +90,14 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Edit
+import com.lingion.sleepy.ui.theme.LocalUiStyle
+import com.lingion.sleepy.ui.theme.UiStyle
 
 /**
  * 外观按模式、主题色彩、底部导航和课程配色排序。
@@ -165,8 +176,17 @@ fun AppearanceScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.mine_appearance)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack, modifier = Modifier.dbgTag("settings_back", role = "button")) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back))
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(
+                            icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = stringResource(R.string.back),
+                            onClick = onBack,
+                            modifier = Modifier.dbgTag("settings_back", role = "button"),
+                        )
+                    } else {
+                        IconButton(onClick = onBack, modifier = Modifier.dbgTag("settings_back", role = "button")) {
+                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back))
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.background, titleContentColor = colors.onBackground, navigationIconContentColor = colors.onBackground)
@@ -277,12 +297,27 @@ fun AppearanceScreen(
                 )
             }
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.headerGap)) {
-                    Text(
-                        text = stringResource(R.string.appearance_section_dock_theme),
-                        style = SettingsLayout.headingStyle,
-                        color = colors.onSurface,
-                    )
+                if (SettingsLayout.isGlasmioSettings) {
+                    SettingsSectionTitle(stringResource(R.string.appearance_section_dock_theme))
+                    SettingsGroupedList {
+                        listOf(
+                            AppPrefs.DOCK_THEME_CLASSIC to stringResource(R.string.dock_theme_classic),
+                            AppPrefs.DOCK_THEME_LIQUID_GLASS to stringResource(R.string.dock_theme_liquid_glass),
+                        ).forEachIndexed { index, (key, label) ->
+                            SettingsListRow(
+                                title = label,
+                                onClick = { if (key != dockTheme) AppPrefs.setDockTheme(context, key) },
+                                titleColor = if (key == dockTheme) io.github.neoruaa.glasmio.core.LocalGlassColors.current.accent else androidx.compose.ui.graphics.Color.Unspecified,
+                                showTopSeparator = index > 0,
+                                showDisclosure = false,
+                                trailing = if (key == dockTheme) {
+                                    { io.github.neoruaa.glasmio.icons.SfIcon("checkmark", null, size = 17.dp, tint = io.github.neoruaa.glasmio.core.LocalGlassColors.current.accent) }
+                                } else null,
+                            )
+                        }
+                    }
+                } else Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.headerGap)) {
+                    Text(text = stringResource(R.string.appearance_section_dock_theme), style = SettingsLayout.headingStyle, color = colors.onSurface)
                     val dockOptions = listOf(
                         SegmentOption(
                             value = AppPrefs.DOCK_THEME_CLASSIC,
@@ -409,12 +444,12 @@ private fun SystemThemeCard(selected: Boolean, onClick: () -> Unit) {
     // 2026-08-25 用户指令: 全 app 纯色块禁描线 — 选中态只用色块层级+对勾表达
     val bgColor = if (selected) colors.primaryContainer else colors.surfaceContainer
     Surface(
-        modifier = Modifier.fillMaxWidth().clip(SleepyTheme.shapes.large).noRippleClickable(onClick)
+        modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large).noRippleClickable(onClick)
             .dbgTag("settings_theme", text = "system", role = "button"),
         color = bgColor, shape = SleepyTheme.shapes.large
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(56.dp).clip(SleepyTheme.shapes.large).background(colors.primaryContainer), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(56.dp).clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large).background(colors.primaryContainer), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.AutoAwesome, null, tint = colors.onPrimaryContainer, modifier = Modifier.size(28.dp))
             }
             Spacer(Modifier.width(16.dp))
@@ -435,7 +470,7 @@ internal fun PresetThemeCard(preset: ThemePreset, selected: Boolean, onClick: ()
     // 2026-08-25 用户指令: 全 app 纯色块禁描线 — 选中态只用色块层级+对勾表达
     val bgColor = if (selected) colors.primaryContainer else colors.surfaceContainer
     Surface(
-        modifier = Modifier.fillMaxWidth().clip(SleepyTheme.shapes.large).noRippleClickable(onClick)
+        modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large).noRippleClickable(onClick)
             .dbgTag("settings_theme", text = stringResource(preset.nameRes), role = "button"),
         color = bgColor, shape = SleepyTheme.shapes.large
     ) {
@@ -538,7 +573,7 @@ internal fun CustomThemeCard(
     val bgColor = if (selected) colors.primaryContainer else colors.surfaceContainer
     val backing = rememberGlassMaterialScope(SleepyTheme.shapes.large)
     Surface(
-        modifier = Modifier.fillMaxWidth().clip(SleepyTheme.shapes.large).noRippleClickable(onClick)
+        modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large).noRippleClickable(onClick)
             .then(if (backing == null) Modifier else Modifier.glassSurfaceBackground(bgColor, SleepyTheme.shapes.large, materialScope = backing))
             .dbgTag("settings_theme", text = theme.name, role = "button"),
         color = bgColor, shape = SleepyTheme.shapes.large
@@ -555,17 +590,29 @@ internal fun CustomThemeCard(
                         ColorSwatch(scheme.secondary, Modifier.weight(1f, fill = false))
                         ColorSwatch(scheme.tertiary, Modifier.weight(1f, fill = false))
                     }
-                    IconButton(
-                        onClick = onEdit,
-                        colors = IconButtonDefaults.iconButtonColors(containerColor = colors.surfaceContainerHighest),
-                        modifier = Modifier.dbgTag("settings_theme_edit", text = theme.name, role = "button")
-                    ) {
-                        Icon(
-                            Icons.Outlined.Edit,
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(
+                            icon = Icons.Rounded.Edit,
                             contentDescription = stringResource(R.string.theme_custom_edit),
+                            onClick = onEdit,
+                            modifier = Modifier.dbgTag("settings_theme_edit", text = theme.name, role = "button"),
                             tint = colors.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp)
+                            iconSize = 18.dp,
+                            size = 48.dp,
                         )
+                    } else {
+                        IconButton(
+                            onClick = onEdit,
+                            colors = IconButtonDefaults.iconButtonColors(containerColor = colors.surfaceContainerHighest),
+                            modifier = Modifier.dbgTag("settings_theme_edit", text = theme.name, role = "button")
+                        ) {
+                            Icon(
+                                Icons.Outlined.Edit,
+                                contentDescription = stringResource(R.string.theme_custom_edit),
+                                tint = colors.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
                     }
                 }
                 Spacer(Modifier.height(12.dp))
@@ -640,11 +687,7 @@ internal fun CourseColorSection(
         planned.mapValues { (gid, hue) -> persisted[gid] ?: hue }
     }
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = SleepyTheme.shapes.large,
-        color = colors.surfaceContainer,
-    ) {
+    SettingsGroupedList {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             SegmentedSwitcher(
                 options = listOf(
@@ -730,9 +773,10 @@ internal fun CourseColorSection(
             }
             if (!colorless) {
                 Spacer(Modifier.height(8.dp))
-                FilledTonalButton(
+                SleepyGlassActionButton(
                     onClick = onRecalc,
-                    modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.regularHeight)
+                    tonal = true,
+                    modifier = Modifier.fillMaxWidth()
                         .dbgTag("settings_recalc_button", role = "button"),
                     shape = glassButtonShape(SleepyTheme.Buttons.shape),
                 ) {

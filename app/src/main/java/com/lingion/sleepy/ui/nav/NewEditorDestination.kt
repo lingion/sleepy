@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -32,6 +33,8 @@ import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.R
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton
 import com.lingion.sleepy.ui.component.liquidglass.GlassTopAppBar
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 
 /** The destination is already on the stack before any database work starts. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -85,8 +88,12 @@ internal fun EditorInitializingPage(@StringRes title: Int, onBack: () -> Unit, f
             GlassTopAppBar(
                 title = { Text(stringResource(title)) },
                 navigationIcon = {
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), onClick = { onBack() }, modifier = Modifier)
+                    } else {
                     GlassIconButton(onClick = { onBack() }) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back))
+                    }
                     }
                 },
             )

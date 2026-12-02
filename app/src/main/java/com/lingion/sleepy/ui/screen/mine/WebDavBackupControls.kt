@@ -42,6 +42,8 @@ import com.lingion.sleepy.data.backup.SavedWebDavSettings
 import com.lingion.sleepy.data.backup.WebDavConfig
 import com.lingion.sleepy.data.backup.WebDavRemoteBackup
 import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.SettingsGroupedList
+import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDialog
 import com.lingion.sleepy.ui.component.liquidglass.GlassButton as Button
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
@@ -49,6 +51,14 @@ import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton as TextButton
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.noRippleClickable
 import java.util.Locale
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
+import com.lingion.sleepy.ui.theme.LocalUiStyle
+import com.lingion.sleepy.ui.theme.UiStyle
 
 @Composable
 internal fun WebDavBackupCard(
@@ -59,9 +69,42 @@ internal fun WebDavBackupCard(
     onRestore: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    if (SettingsLayout.isGlasmioSettings) {
+        SettingsGroupedList {
+            SettingsListRow(
+                title = stringResource(R.string.webdav_section_title),
+                subtitle = if (settings == null) stringResource(R.string.webdav_section_sub)
+                else stringResource(R.string.webdav_configured_sub, settings.config.serverUrl),
+                onClick = onConfigure,
+                showTopSeparator = false,
+            )
+            if (settings != null) {
+                if (settings.passwordNeedsReentry) {
+                    SettingsListRow(
+                        title = stringResource(R.string.webdav_password_reentry_notice),
+                        titleColor = colors.error,
+                        showDisclosure = false,
+                    )
+                }
+                SettingsListRow(
+                    title = stringResource(R.string.webdav_upload),
+                    onClick = onUpload,
+                    enabled = !busy && !settings.passwordNeedsReentry,
+                    showDisclosure = false,
+                )
+                SettingsListRow(
+                    title = stringResource(R.string.webdav_restore),
+                    onClick = onRestore,
+                    enabled = !busy && !settings.passwordNeedsReentry,
+                    showDisclosure = false,
+                )
+            }
+        }
+        return
+    }
     Column(
         modifier = Modifier.fillMaxWidth()
-            .clip(SleepyTheme.shapes.large)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
             .background(colors.surfaceContainer)
     ) {
         Row(
@@ -102,7 +145,7 @@ internal fun WebDavBackupCard(
                         color = colors.error,
                     )
                 }
-                Button(onClick = onUpload, enabled = !busy && !settings.passwordNeedsReentry, modifier = Modifier.fillMaxWidth()) {
+                SleepyGlassActionButton(onClick = onUpload, enabled = !busy && !settings.passwordNeedsReentry, modifier = Modifier.fillMaxWidth()) {
                     if (busy) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                     else Text(stringResource(R.string.webdav_upload))
                     if (busy) {
@@ -209,13 +252,24 @@ internal fun WebDavSettingsDialog(
                     visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     trailingIcon = {
-                        IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                            Icon(
-                                imageVector = if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                        if (glasmioChromeEnabled()) {
+                            GlasmioIsolatedIconButton(
+                                icon = if (passwordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
                                 contentDescription = stringResource(
                                     if (passwordVisible) R.string.webdav_password_hide else R.string.webdav_password_show
                                 ),
+                                onClick = { passwordVisible = !passwordVisible },
+                                modifier = Modifier,
                             )
+                        } else {
+                            IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                                Icon(
+                                    imageVector = if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                    contentDescription = stringResource(
+                                        if (passwordVisible) R.string.webdav_password_hide else R.string.webdav_password_show
+                                    ),
+                                )
+                            }
                         }
                     },
                 )

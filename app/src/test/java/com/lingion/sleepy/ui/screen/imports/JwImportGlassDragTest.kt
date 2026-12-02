@@ -73,11 +73,23 @@ class JwImportGlassDragTest {
 
         assertTrue(screen.contains("JwImportGlassOverlay("))
         assertTrue(chrome.contains("R.string.jw_glass_drag_hint"))
+        assertTrue(chrome.contains("jw_toolbar_collapse_toggle"))
         JwGlassControlId.entries.forEach { id ->
             assertTrue(
                 "Missing draggable wiring for $id",
                 chrome.contains("jwDraggableGlassControl(JwGlassControlId.${id.name}"),
             )
         }
+    }
+
+    @Test
+    fun `expanded toolbar uses one shared Glasmio spring transition`() {
+        val chrome = readProjectSource("app/src/main/java/com/lingion/sleepy/ui/screen/imports/JwImportGlassChrome.kt")
+
+        assertTrue(chrome.contains("TransformOrigin(1f, 0f)"))
+        assertTrue(chrome.contains("AnimatedContent("))
+        assertTrue(chrome.contains("SizeTransform("))
+        assertTrue(chrome.contains("JwImportGlassToolbarSharedSpring"))
+        assertTrue(chrome.contains("JwImportGlassDragLift"))
     }
 }

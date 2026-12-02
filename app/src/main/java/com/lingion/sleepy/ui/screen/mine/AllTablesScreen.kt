@@ -16,6 +16,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -58,6 +62,13 @@ import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.noRippleClickable
 import com.lingion.sleepy.util.TimeTableUtils
 import kotlinx.coroutines.launch
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
+import androidx.compose.material.icons.rounded.Add
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
+import com.lingion.sleepy.ui.theme.LocalUiStyle
+import com.lingion.sleepy.ui.theme.UiStyle
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
@@ -86,8 +97,12 @@ fun AllTablesScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.all_tables)) },
                 navigationIcon = {
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
+                    } else {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
+                    }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -115,7 +130,7 @@ fun AllTablesScreen(
                 BoxWithConstraints(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(SleepyTheme.shapes.large)
+                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                         .background(if (isCurrent) colors.primaryContainer else colors.surfaceContainer)
                         .noRippleClickable {
                             if (!isCurrent) {
@@ -149,7 +164,7 @@ fun AllTablesScreen(
                                 Box(
                                     modifier = Modifier
                                         .size(markerSize)
-                                        .clip(SleepyTheme.shapes.medium)
+                                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
                                         .background(colors.outlineVariant)
                                 )
                             }
@@ -179,8 +194,22 @@ fun AllTablesScreen(
                         }
                     }
                     val tableActions: @Composable (Modifier) -> Unit = { modifier ->
-                        Row(modifier = modifier) {
+                        Row(
+                            modifier = modifier,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
                             // 与复制作息表一致：先命名，确认后才创建副本。
+                            if (glasmioChromeEnabled()) {
+                                GlasmioIsolatedIconButton(icon = Icons.Rounded.ContentCopy, contentDescription = stringResource(R.string.all_tables_duplicate), onClick = {
+                                copyName = TimeTableUtils.suggestUniqueName(
+                                    table.name,
+                                    state.tables.map { it.name },
+                                    periodTables.map { it.name }
+                                )
+                                copyTarget = table
+                            }, modifier = Modifier, tint = colors.onSurfaceVariant)
+                            } else {
                             IconButton(onClick = {
                                 copyName = TimeTableUtils.suggestUniqueName(
                                     table.name,
@@ -196,11 +225,19 @@ fun AllTablesScreen(
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
+                            }
                             if (jwSourceSchool != null) {
+                                if (glasmioChromeEnabled()) {
+                                    GlasmioIsolatedIconButton(icon = Icons.Rounded.Refresh, contentDescription = stringResource(R.string.update_from_jw), onClick = { onUpdateFromJw(table.id) }, modifier = Modifier, tint = colors.onSurfaceVariant)
+                                } else {
                                 IconButton(onClick = { onUpdateFromJw(table.id) }) {
                                     Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.update_from_jw), tint = colors.onSurfaceVariant, modifier = Modifier.size(20.dp))
                                 }
+                                }
                             }
+                            if (glasmioChromeEnabled()) {
+                                GlasmioIsolatedIconButton(icon = Icons.Rounded.Settings, contentDescription = stringResource(R.string.action_settings), onClick = { onOpenEditTable(table.id) }, modifier = Modifier, tint = colors.onSurfaceVariant)
+                            } else {
                             IconButton(onClick = { onOpenEditTable(table.id) }) {
                                 Icon(
                                     Icons.Outlined.Settings,
@@ -208,6 +245,7 @@ fun AllTablesScreen(
                                     tint = colors.onSurfaceVariant,
                                     modifier = Modifier.size(20.dp)
                                 )
+                            }
                             }
                         }
                     }
@@ -240,12 +278,13 @@ fun AllTablesScreen(
             }
 
             item {
-                FilledTonalButton(
+                SleepyGlassActionButton(
                     onClick = onCreateNewTable,
-                    modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.regularHeight),
+                    tonal = true,
+                    modifier = Modifier.fillMaxWidth(),
                     shape = glassButtonShape(SleepyTheme.Buttons.shape)
                 ) {
-                    Icon(Icons.Outlined.Add, contentDescription = null)
+                    Icon(if (glasmioChromeEnabled()) Icons.Rounded.Add else Icons.Outlined.Add, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(stringResource(R.string.all_tables_new))
                 }

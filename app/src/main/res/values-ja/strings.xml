@@ -1130,6 +1130,15 @@
     <string name="school_location_disabled">位置情報が無効です。学校を検索できます。</string>
     <string name="school_location_unavailable">位置は取得できましたが、都市が一致しません。学校を検索できます。</string>
     <string name="school_location_hint">位置を取得するボタンで同じ都市の学校を探します</string>
+    <string name="school_location_hint_compact">近くの学校を検索</string>
+    <string name="school_location_denied_compact">位置情報の権限が必要です</string>
+    <string name="school_location_disabled_compact">端末の位置情報がオフです</string>
+    <string name="school_location_unavailable_compact">近くの都市が見つかりません</string>
+    <string name="school_location_no_fix_compact">現在位置を取得できません</string>
+    <string name="school_location_accuracy_compact">位置の精度が不足しています</string>
+    <plurals name="school_location_city_compact">
+        <item quantity="other">%1$s · %2$d校</item>
+    </plurals>
     <string name="school_location_locate">位置を取得</string>
     <string name="school_location_enable">位置情報を許可</string>
     <string name="school_location_settings">位置情報を有効化</string>

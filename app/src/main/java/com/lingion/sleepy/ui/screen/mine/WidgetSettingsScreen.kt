@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Refresh
@@ -21,6 +22,10 @@ import com.lingion.sleepy.ui.component.liquidglass.glassButtonShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -47,6 +52,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.SettingsGroupedList
+import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.R
 import com.lingion.sleepy.ui.component.LocalNavExtraBottomPadding
 import com.lingion.sleepy.ui.component.settingsSection
@@ -61,6 +68,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
+import com.lingion.sleepy.ui.theme.LocalUiStyle
+import com.lingion.sleepy.ui.theme.UiStyle
 
 /**
  * 小组件设置：管理入口、全局外观、共享课表显示入口、高级选项、刷新动作。
@@ -114,11 +124,12 @@ fun WidgetSettingsScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.mine_widget)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = stringResource(R.string.back)
-                        )
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back), onBack)
+                    } else {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -141,10 +152,18 @@ fun WidgetSettingsScreen(
         ) {
             // 添加或管理桌面小组件: 跳「添加或管理」页(右上 ＋ 进画廊)
             item {
-                Row(
+                if (SettingsLayout.isGlasmioSettings) {
+                    SettingsGroupedList {
+                        SettingsListRow(
+                            title = stringResource(R.string.widget_manage_entry),
+                            onClick = onOpenWidgetManagement,
+                            showTopSeparator = false,
+                        )
+                    }
+                } else Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(SleepyTheme.shapes.large)
+                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                         .background(colors.surfaceContainer)
                         .noRippleClickable(onOpenWidgetManagement)
                         .padding(SettingsLayout.cardInset),
@@ -183,7 +202,7 @@ fun WidgetSettingsScreen(
                             refreshWidgets()
                         }
                     )
-                    HorizontalDivider(color = colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
+                    if (!SettingsLayout.isGlasmioSettings) HorizontalDivider(color = colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
                     SettingToggleRow(
                         label = stringResource(R.string.settings_widget_separator),
                         subtitle = stringResource(R.string.settings_widget_separator_sub),
@@ -197,9 +216,18 @@ fun WidgetSettingsScreen(
                 }
             }
             item {
-                Row(
+                if (SettingsLayout.isGlasmioSettings) {
+                    SettingsGroupedList {
+                        SettingsListRow(
+                            title = stringResource(R.string.settings_widget_shared_display),
+                            subtitle = stringResource(R.string.settings_widget_shared_display_sub),
+                            onClick = onOpenScheduleDisplay,
+                            showTopSeparator = false,
+                        )
+                    }
+                } else Row(
                     modifier = Modifier.fillMaxWidth()
-                        .clip(SleepyTheme.shapes.large)
+                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                         .background(colors.surfaceContainer)
                         .noRippleClickable(onOpenScheduleDisplay)
                         .padding(16.dp),
@@ -218,8 +246,21 @@ fun WidgetSettingsScreen(
                 }
             }
             settingsSection(R.string.settings_widget_advanced) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().clip(SleepyTheme.shapes.large)
+                if (SettingsLayout.isGlasmioSettings) {
+                    SettingsGroupedList {
+                        SettingToggleRow(
+                            label = stringResource(R.string.settings_widget_vert_punct_experimental),
+                            subtitle = stringResource(R.string.settings_vert_punct_sub),
+                            checked = vertPunct,
+                            onCheckedChange = {
+                                vertPunct = it
+                                AppPrefs.setVertPunctReplace(context, it)
+                                refreshWidgets()
+                            }
+                        )
+                    }
+                } else Column(
+                    modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                         .background(colors.surfaceContainer).padding(SettingsLayout.cardInset)
                 ) {
                     SettingToggleRow(
@@ -238,17 +279,18 @@ fun WidgetSettingsScreen(
             // 刷新所有小组件: 桌面已有已放置实例才出现(空桌面 = 无可刷, 按钮隐藏)
             if (items.isNotEmpty()) {
                 item {
-                    FilledTonalButton(
+                    SleepyGlassActionButton(
                         onClick = {
                             uiScope.launch {
                                 WidgetUpdater.notifyDataChanged(context)
                                 snackbar.showSnackbar(widgetsRefreshedMessage)
                             }
                         },
-                        modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.regularHeight),
+                        tonal = true,
+                        modifier = Modifier.fillMaxWidth(),
                         shape = glassButtonShape(SleepyTheme.Buttons.shape)
                     ) {
-                        Icon(Icons.Outlined.Refresh, contentDescription = null)
+                        Icon(if (glasmioChromeEnabled()) Icons.Rounded.Refresh else Icons.Outlined.Refresh, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(stringResource(R.string.mine_refresh_widgets))
                     }

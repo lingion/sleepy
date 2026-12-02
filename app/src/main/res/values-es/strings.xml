@@ -1131,6 +1131,16 @@
     <string name="school_location_disabled">La ubicación está desactivada. Puedes buscar centros.</string>
     <string name="school_location_unavailable">Ubicación recibida, pero ninguna ciudad coincide. Puedes buscar centros.</string>
     <string name="school_location_hint">Pulsa Localizar para buscar centros en tu ciudad</string>
+    <string name="school_location_hint_compact">Buscar centros cercanos</string>
+    <string name="school_location_denied_compact">Se necesita permiso de ubicación</string>
+    <string name="school_location_disabled_compact">La ubicación está desactivada</string>
+    <string name="school_location_unavailable_compact">No coincide ninguna ciudad cercana</string>
+    <string name="school_location_no_fix_compact">Ubicación no disponible</string>
+    <string name="school_location_accuracy_compact">La ubicación es imprecisa</string>
+    <plurals name="school_location_city_compact">
+        <item quantity="one">%1$s · %2$d centro</item>
+        <item quantity="other">%1$s · %2$d centros</item>
+    </plurals>
     <string name="school_location_locate">Localizar</string>
     <string name="school_location_enable">Permitir ubicación</string>
     <string name="school_location_settings">Activar ubicación</string>

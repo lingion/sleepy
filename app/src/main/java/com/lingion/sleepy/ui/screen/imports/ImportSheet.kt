@@ -31,7 +31,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.FileUpload
+import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.ContentCopy
@@ -97,16 +106,27 @@ import com.lingion.sleepy.ui.component.liquidglass.GlassAlertActionScope
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.component.liquidglass.NativeGlassAlertActionMetrics
 import com.lingion.sleepy.ui.component.liquidglass.nativeGlassAlertActionGroupLayout
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
+import com.lingion.sleepy.ui.component.liquidglass.glassButtonShape
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioPlainDisclosureButton
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioPlainInfoButton
 import com.lingion.sleepy.ui.component.TimeSlotEditor
 import com.lingion.sleepy.ui.component.resolveAutoPeriodConfig
 import com.lingion.sleepy.ui.component.AccordionHeader
 import com.lingion.sleepy.ui.component.AccordionContent
+import com.lingion.sleepy.ui.component.SettingsGroupedContent
+import com.lingion.sleepy.ui.component.SettingsGroupedList
+import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.ui.screen.schedule.ScheduleViewModel
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
 import kotlinx.coroutines.launch
 import com.lingion.sleepy.util.AppClock
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 
 /** 全屏导入入口：新建课表或向指定课表添加课程。 */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -294,11 +314,20 @@ fun AddTableScreen(
             TopAppBar(
                 title = { Text(stringResource(if (addingCourses) R.string.add_course_title else R.string.create_table_title)) },
                 navigationIcon = {
-                    IconButton(
-                        onClick = onBack,
-                        modifier = Modifier.dbgTag("import_back", role = "button")
-                    ) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(
+                            icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = stringResource(R.string.back),
+                            onClick = onBack,
+                            modifier = Modifier.dbgTag("import_back", role = "button"),
+                        )
+                    } else {
+                        IconButton(
+                            onClick = onBack,
+                            modifier = Modifier.dbgTag("import_back", role = "button")
+                        ) {
+                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.background)
@@ -313,9 +342,59 @@ fun AddTableScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 8.dp)
         ) {
+            val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
+            if (SettingsLayout.isGlasmioSettings) {
+                ImportMethodsGrouped(
+                    addingCourses = addingCourses,
+                    canImport = canImport,
+                    hasTargetTable = state.tables.any { it.id == targetTableId },
+                    textExpanded = textExpanded,
+                    onToggleText = { textExpanded = !textExpanded },
+                    inputText = inputText,
+                    onInputTextChange = { inputText = it },
+                    isLoading = isLoading,
+                    nativeActions = nativeActions,
+                    onParse = {
+                        scope.launch {
+                            isLoading = true
+                            try {
+                                val p = buildImportPreview(inputText, targetTableId, context) { msg -> errorMsg = msg }
+                                if (p != null) acceptPreview(p)
+                            } catch (e: Exception) {
+                                errorMsg = readFailedFormat.format(e.message)
+                            } finally {
+                                isLoading = false
+                            }
+                        }
+                    },
+                    onExistingTables = { showExistingTables = true },
+                    onJwImport = {
+                        jwImportLaunched = true
+                        onJwImportRequested()
+                    },
+                    onAi = {
+                        copyAiPrompt(context, aiPromptText)
+                        scope.launch { snackbar.showSnackbar(aiPromptCopiedMsg) }
+                    },
+                    onManual = onCreateNewTable,
+                    onFile = {
+                        filePicker.launch(arrayOf("application/json", "text/plain", "text/csv", "text/html", "*/*"))
+                    },
+                )
+            } else Column(
+                modifier = if (isLiquidGlass) {
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(FlClashGlassShape(26f))
+                        .background(colors.surfaceContainer)
+                        .padding(horizontal = 12.dp, vertical = 4.dp)
+                } else {
+                    Modifier.fillMaxWidth()
+                }
+            ) {
             if (addingCourses) {
                 ImportMethodRow(
-                    icon = Icons.Outlined.ContentCopy,
+                    icon = if (isLiquidGlass) Icons.Rounded.ContentCopy else Icons.Outlined.ContentCopy,
                     label = stringResource(R.string.add_course_from_existing),
                     enabled = canImport,
                     dbgTag = "import_existing",
@@ -330,7 +409,7 @@ fun AddTableScreen(
 
             // 行 1：教务直连
             ImportMethodRow(
-                icon = Icons.Outlined.QrCode2,
+                icon = if (isLiquidGlass) Icons.Rounded.QrCode2 else Icons.Outlined.QrCode2,
                 label = stringResource(R.string.import_jw),
                 enabled = canImport,
                 dbgTag = "import_jw",
@@ -342,7 +421,7 @@ fun AddTableScreen(
 
             // 行 2：从文本导入（可折叠）
             ImportMethodRow(
-                icon = Icons.Outlined.Description,
+                icon = if (isLiquidGlass) Icons.Rounded.Description else Icons.Outlined.Description,
                 label = stringResource(R.string.import_paste),
                 expanded = textExpanded,
                 enabled = canImport,
@@ -368,7 +447,7 @@ fun AddTableScreen(
                         shape = SleepyTheme.fieldShape,
                         colors = fieldColors
                     )
-                    Button(
+                    SleepyGlassActionButton(
                         onClick = {
                             scope.launch {
                                 isLoading = true
@@ -389,7 +468,7 @@ fun AddTableScreen(
                             .then(if (nativeActions) Modifier else Modifier.height(SleepyTheme.Buttons.regularHeight))
                             .dbgTag("import_parse", role = "button"),
                         enabled = canImport && inputText.isNotBlank(),
-                        shape = if (nativeActions) null else SleepyTheme.Buttons.shape,
+                        shape = glassButtonShape(SleepyTheme.Buttons.shape),
                     ) {
                         Text(
                             text = if (isLoading) stringResource(R.string.import_parsing) else stringResource(R.string.import_preview),
@@ -402,7 +481,7 @@ fun AddTableScreen(
 
             // AI 截图转换: 复制提示词 → 用户自选识图 AI 连同截图发送 → 把回复粘贴到上方「粘贴课表文本」
             ImportMethodRow(
-                icon = Icons.Outlined.AutoAwesome,
+                icon = if (isLiquidGlass) Icons.Rounded.AutoAwesome else Icons.Outlined.AutoAwesome,
                 label = stringResource(R.string.import_ai_title),
                 subtitle = stringResource(R.string.import_ai_subtitle),
                 enabled = canImport,
@@ -417,7 +496,7 @@ fun AddTableScreen(
             // 位置固定在「粘贴课表文本」折叠块之后、「从文件导入」之前。
             // 加课模式 = 手动添加课程(跳课程录入页); 新建模式 = 新建空白课表。
             ImportMethodRow(
-                icon = Icons.Outlined.Add,
+                icon = if (isLiquidGlass) Icons.Rounded.Add else Icons.Outlined.Add,
                 label = stringResource(if (addingCourses) R.string.add_course_manual else R.string.manage_create_blank_table),
                 enabled = canImport,
                 dbgTag = "import_manual",
@@ -426,7 +505,7 @@ fun AddTableScreen(
 
             // 行 3：从文件导入
             ImportMethodRow(
-                icon = Icons.Outlined.FileUpload,
+                icon = if (isLiquidGlass) Icons.Rounded.FileUpload else Icons.Outlined.FileUpload,
                 label = stringResource(R.string.import_file),
                 enabled = canImport,
                 dbgTag = "import_file",
@@ -435,14 +514,17 @@ fun AddTableScreen(
                     filePicker.launch(arrayOf("application/json", "text/plain", "text/csv", "text/html", "*/*"))
                 }
             )
+            }
 
             Spacer(modifier = Modifier.height(20.dp))
 
             // 支持的导入类型
-            Column(
+            if (SettingsLayout.isGlasmioSettings) {
+                SupportedFormatsGrouped(onDetail = { detailFormat = it })
+            } else Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(SleepyTheme.shapes.large)
+                    .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                     .background(colors.surfaceContainer)
                     .padding(14.dp)
             ) {
@@ -741,6 +823,176 @@ fun AddTableScreen(
 }
 
 @Composable
+private fun ImportMethodsGrouped(
+    addingCourses: Boolean,
+    canImport: Boolean,
+    hasTargetTable: Boolean,
+    textExpanded: Boolean,
+    onToggleText: () -> Unit,
+    inputText: String,
+    onInputTextChange: (String) -> Unit,
+    isLoading: Boolean,
+    nativeActions: Boolean,
+    onParse: () -> Unit,
+    onExistingTables: () -> Unit,
+    onJwImport: () -> Unit,
+    onAi: () -> Unit,
+    onManual: () -> Unit,
+    onFile: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val leadingIcon: @Composable (ImageVector) -> Unit = { icon ->
+        Icon(icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(24.dp))
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)) {
+        SettingsGroupedList {
+            var first = true
+            if (addingCourses) {
+                SettingsListRow(
+                    title = stringResource(R.string.add_course_from_existing),
+                    leading = { leadingIcon(Icons.Rounded.ContentCopy) },
+                    onClick = onExistingTables,
+                    enabled = canImport,
+                    showTopSeparator = first,
+                    modifier = Modifier.dbgTag("import_existing", text = stringResource(R.string.add_course_from_existing), role = "button"),
+                )
+                first = false
+            }
+            SettingsListRow(
+                title = stringResource(R.string.import_jw),
+                leading = { leadingIcon(Icons.Rounded.QrCode2) },
+                onClick = onJwImport,
+                enabled = canImport,
+                showTopSeparator = first,
+                modifier = Modifier.dbgTag("import_jw", text = stringResource(R.string.import_jw), role = "button"),
+            )
+            first = false
+            SettingsListRow(
+                title = stringResource(R.string.import_paste),
+                leading = { leadingIcon(Icons.Rounded.Description) },
+                trailing = {
+                    GlasmioPlainDisclosureButton(
+                        expanded = textExpanded,
+                        contentDescription = stringResource(if (textExpanded) R.string.collapse else R.string.expand),
+                        onClick = onToggleText,
+                        tint = colors.onSurfaceVariant,
+                    )
+                },
+                onClick = onToggleText,
+                enabled = canImport,
+                showTopSeparator = true,
+                showDisclosure = false,
+                modifier = Modifier.dbgTag("import_paste", text = stringResource(R.string.import_paste), role = "button"),
+            )
+            if (textExpanded) {
+                SettingsGroupedContent(horizontalInset = 20.dp, verticalInset = 16.dp) {
+                    TextField(
+                        value = inputText,
+                        onValueChange = onInputTextChange,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(160.dp)
+                            .dbgTag("import_paste_field", role = "textbox"),
+                        placeholder = { Text(stringResource(R.string.import_paste_hint), color = colors.onSurfaceVariant) },
+                        enabled = !isLoading,
+                        shape = SleepyTheme.fieldShape,
+                        colors = SleepyTheme.fieldColors(),
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    SleepyGlassActionButton(
+                        onClick = onParse,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .then(if (nativeActions) Modifier else Modifier.height(SleepyTheme.Buttons.regularHeight))
+                            .dbgTag("import_parse", role = "button"),
+                        enabled = canImport && inputText.isNotBlank(),
+                        shape = glassButtonShape(SleepyTheme.Buttons.shape),
+                    ) {
+                        Text(
+                            text = if (isLoading) stringResource(R.string.import_parsing) else stringResource(R.string.import_preview),
+                            color = if (nativeActions) Color.Unspecified else colors.onPrimary,
+                            style = if (nativeActions) LocalTextStyle.current else MaterialTheme.typography.labelLarge,
+                        )
+                    }
+                }
+            }
+            SettingsListRow(
+                title = stringResource(R.string.import_ai_title),
+                subtitle = stringResource(R.string.import_ai_subtitle),
+                leading = { leadingIcon(Icons.Rounded.AutoAwesome) },
+                onClick = onAi,
+                enabled = canImport,
+                showTopSeparator = true,
+                modifier = Modifier.dbgTag("import_ai", text = stringResource(R.string.import_ai_title), role = "button"),
+            )
+            SettingsListRow(
+                title = stringResource(if (addingCourses) R.string.add_course_manual else R.string.manage_create_blank_table),
+                leading = { leadingIcon(Icons.Rounded.Add) },
+                onClick = onManual,
+                enabled = canImport,
+                showTopSeparator = true,
+                modifier = Modifier.dbgTag("import_manual", role = "button"),
+            )
+            SettingsListRow(
+                title = stringResource(R.string.import_file),
+                leading = { leadingIcon(Icons.Rounded.FileUpload) },
+                onClick = onFile,
+                enabled = canImport,
+                showTopSeparator = true,
+                modifier = Modifier.dbgTag("import_file", text = stringResource(R.string.import_file), role = "button"),
+            )
+        }
+        if (addingCourses && !hasTargetTable) {
+            Text(
+                text = stringResource(R.string.manage_no_table_hint),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                style = SettingsLayout.descriptionStyle,
+                color = colors.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SupportedFormatsGrouped(onDetail: (ImportFormat) -> Unit) {
+    val rows = listOf(
+        Triple(R.string.format_plain, R.string.format_plain_desc, ImportFormat.PLAIN),
+        Triple(R.string.format_wakeup_share, R.string.format_wakeup_desc, ImportFormat.WAKEUP_SHARE),
+        Triple(R.string.format_wakeup_json, R.string.format_json_desc, ImportFormat.WAKEUP_JSON),
+        Triple(R.string.format_ics, R.string.format_ics_desc, ImportFormat.ICS),
+        Triple(R.string.format_csv, R.string.format_csv_desc, ImportFormat.CSV),
+        Triple(R.string.format_html, R.string.format_html_desc, ImportFormat.HTML),
+    )
+    Column {
+        Text(
+            text = stringResource(R.string.import_supported_formats),
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+            style = SettingsLayout.headingStyle,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        SettingsGroupedList {
+            rows.forEachIndexed { index, (name, description, format) ->
+                SettingsListRow(
+                    title = stringResource(name),
+                    subtitle = stringResource(description),
+                    trailing = {
+                        GlasmioPlainInfoButton(
+                            contentDescription = stringResource(R.string.format_detail_content_desc),
+                            onClick = { onDetail(format) },
+                            modifier = Modifier,
+                        )
+                    },
+                    showTopSeparator = index > 0,
+                    showDisclosure = false,
+                    modifier = Modifier.dbgTag("import_format#${format.name}", text = stringResource(name), role = "button"),
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun ImportMethodRow(
     icon: ImageVector,
     label: String,
@@ -757,7 +1009,7 @@ private fun ImportMethodRow(
             expanded = expanded,
             onToggle = onClick,
             enabled = enabled,
-            modifier = Modifier.clip(SleepyTheme.shapes.medium)
+            modifier = Modifier.clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
                 .then(dbgTag?.let { Modifier.dbgTag(it, text = label, role = "button") } ?: Modifier),
             contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
         ) {
@@ -776,7 +1028,7 @@ private fun ImportMethodRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(SleepyTheme.shapes.medium)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
             .clickable(enabled = enabled, onClick = onClick)
             .then(dbgTag?.let { Modifier.dbgTag(it, text = label, role = "button") } ?: Modifier)
             .padding(vertical = 14.dp, horizontal = 4.dp),
@@ -801,6 +1053,8 @@ private fun ImportMethodRow(
         }
         if (trailing != null) {
             Icon(trailing, contentDescription = null, tint = colors.onSurfaceVariant)
+        } else if (LocalUiStyle.current == UiStyle.LiquidGlass) {
+            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.onSurfaceVariant.copy(alpha = 0.65f))
         }
     }
 }
@@ -809,10 +1063,22 @@ private fun ImportMethodRow(
 private fun ImportMethodIcon(icon: ImageVector) {
     val colors = MaterialTheme.colorScheme
     Box(
-        modifier = Modifier.size(40.dp).clip(SleepyTheme.shapes.medium).background(colors.primaryContainer),
+        modifier = Modifier
+            .size(40.dp)
+            .then(
+                if (LocalUiStyle.current == UiStyle.LiquidGlass) Modifier
+                else Modifier
+                    .clip(SleepyTheme.shapes.medium)
+                    .background(colors.primaryContainer)
+            ),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = null, tint = colors.onPrimaryContainer, modifier = Modifier.size(20.dp))
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = if (LocalUiStyle.current == UiStyle.LiquidGlass) colors.primary else colors.onPrimaryContainer,
+            modifier = Modifier.size(20.dp),
+        )
     }
 }
 
@@ -882,17 +1148,26 @@ private fun FormatRow(name: String, desc: String, dbgTag: String? = null, onDeta
                 nameText(Modifier.width(nameWidth))
                 descriptionText(Modifier.weight(1f))
             }
-            IconButton(
-                onClick = onDetail,
-                modifier = Modifier
-                    .then(dbgTag?.let { Modifier.dbgTag(it, text = name, role = "button") } ?: Modifier)
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Info,
+            val detailModifier = Modifier
+                .then(dbgTag?.let { Modifier.dbgTag(it, text = name, role = "button") } ?: Modifier)
+            if (glasmioChromeEnabled()) {
+                GlasmioPlainInfoButton(
                     contentDescription = stringResource(R.string.format_detail_content_desc),
-                    tint = colors.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
+                    onClick = onDetail,
+                    modifier = detailModifier,
                 )
+            } else {
+                IconButton(
+                    onClick = onDetail,
+                    modifier = detailModifier,
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Info,
+                        contentDescription = stringResource(R.string.format_detail_content_desc),
+                        tint = colors.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
             }
         }
     }
@@ -1005,7 +1280,7 @@ private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
                     color = colors.onSurface,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(SleepyTheme.shapes.medium)
+                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
                         .background(colors.surfaceContainer)
                         .padding(12.dp)
                 )
@@ -1014,7 +1289,7 @@ private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(SleepyTheme.shapes.large)
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                             .background(colors.primaryContainer)
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -1035,7 +1310,7 @@ private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
                             color = colors.onPrimaryContainer,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(SleepyTheme.shapes.medium)
+                                .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
                                 .background(colors.surfaceContainer)
                                 .padding(10.dp)
                         )
@@ -1183,7 +1458,7 @@ internal fun ImportPreviewDialog(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(SleepyTheme.shapes.large)
+                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                         .background(colors.surfaceContainer)
                         .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -1204,7 +1479,7 @@ internal fun ImportPreviewDialog(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(SleepyTheme.shapes.large)
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                             .background(colors.secondaryContainer)
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -1237,7 +1512,7 @@ internal fun ImportPreviewDialog(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(SleepyTheme.shapes.large)
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                             .background(colors.surfaceContainer)
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -1269,7 +1544,7 @@ internal fun ImportPreviewDialog(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(SleepyTheme.shapes.large)
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                             .background(colors.errorContainer)
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -1306,7 +1581,7 @@ internal fun ImportPreviewDialog(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(SleepyTheme.shapes.large)
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                             .background(colors.secondaryContainer)
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -1462,7 +1737,7 @@ private fun PreviewMetricCard(
 ) {
     Column(
         modifier = modifier
-            .clip(SleepyTheme.shapes.large)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
             .background(bg)
             .padding(vertical = 12.dp, horizontal = 10.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)

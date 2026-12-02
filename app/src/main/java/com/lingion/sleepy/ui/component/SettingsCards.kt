@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.Icon
@@ -28,17 +29,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.console.ui.dbgTag
+import com.lingion.sleepy.R
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 import com.lingion.sleepy.ui.component.liquidglass.glassSurfaceBackground
 import com.lingion.sleepy.ui.component.liquidglass.GlassMaterialContent
 import com.lingion.sleepy.ui.component.liquidglass.rememberGlassMaterialScope
+import io.github.neoruaa.glasmio.core.LocalGlassColors
+import io.github.neoruaa.glasmio.icons.SfIcon
 
 /**
  * [intentional custom] 官方 M3 无「分组标题+折叠卡+单选行+开关行」组合件;
@@ -53,6 +62,13 @@ import com.lingion.sleepy.ui.component.liquidglass.rememberGlassMaterialScope
 
 @Composable
 fun SectionHeader(title: String, subtitle: String? = null) {
+    if (SettingsLayout.isGlasmioSettings) {
+        io.github.neoruaa.glasmio.ui.GlasmioSectionTitle(title)
+        if (!subtitle.isNullOrBlank()) {
+            io.github.neoruaa.glasmio.ui.GlasmioGroupedTableFooter(subtitle)
+        }
+        return
+    }
     val colors = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
         Text(title, style = SettingsLayout.headingStyle, color = colors.onBackground)
@@ -71,11 +87,43 @@ fun SettingsCard(
     dbg: String? = null,
     content: @Composable () -> Unit,
 ) {
+    if (SettingsLayout.isGlasmioSettings) {
+        val stateDescription = androidx.compose.ui.res.stringResource(
+            if (expanded) R.string.accordion_expanded else R.string.accordion_collapsed,
+        )
+        SettingsGroupedList {
+            SettingsPreferenceEntry(
+                title = title,
+                modifier = (dbg?.let { Modifier.dbgTag(it, text = title, role = "button") } ?: Modifier)
+                    .semantics { this.stateDescription = stateDescription },
+                onClick = onToggle,
+                trailing = {
+                    SfIcon(
+                        if (expanded) "chevron.up" else "chevron.down",
+                        contentDescription = null,
+                        modifier = Modifier.size(22.dp),
+                        size = 17.dp,
+                        tint = LocalGlassColors.current.tertiaryContent,
+                    )
+                },
+                showTopSeparator = false,
+            )
+            // AnimatedVisibility's content is measured as a single Layout; multiple
+            // emitted settings rows otherwise overlap at the same origin. Give its
+            // children the vertical list parent they need, matching the non-Glasmio path.
+            AccordionContent(expanded = expanded) {
+                Column(Modifier.fillMaxWidth()) { content() }
+            }
+        }
+        return
+    }
     val colors = MaterialTheme.colorScheme
-    val backing = rememberGlassMaterialScope(SleepyTheme.shapes.large)
+    val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
+    val cardShape = if (isLiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large
+    val backing = rememberGlassMaterialScope(cardShape)
     Column(
-        modifier = Modifier.fillMaxWidth().clip(SleepyTheme.shapes.large)
-            .glassSurfaceBackground(colors.surfaceContainer, SleepyTheme.shapes.large, materialScope = backing),
+        modifier = Modifier.fillMaxWidth().clip(cardShape)
+            .glassSurfaceBackground(colors.surfaceContainer, cardShape, materialScope = backing),
         verticalArrangement = Arrangement.Top
     ) {
         GlassMaterialContent(backing) {
@@ -118,15 +166,86 @@ fun SettingsFlatCard(
     dbg: String? = null,
     content: @Composable ColumnScope.() -> Unit = {}
 ) {
+    if (SettingsLayout.isGlasmioSettings) {
+        SettingsGroupedList(allowOverflow = options.isNotEmpty()) {
+            SettingsPreferenceEntry(
+                title = title,
+                modifier = dbg?.let { Modifier.dbgTag(it, text = title, role = "button") } ?: Modifier,
+                description = subtitle?.takeIf { it.isNotBlank() },
+                content = if (options.isNotEmpty()) {
+                    {
+                        Column(Modifier.fillMaxWidth().padding(top = SettingsLayout.controlGap)) {
+                            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                                val measurer = rememberTextMeasurer()
+                                val labelWidths = options.map { label ->
+                                    with(LocalDensity.current) {
+                                        measurer.measure(AnnotatedString(label), MaterialTheme.typography.labelLarge)
+                                            .size.width.toDp()
+                                    }
+                                }
+                                val requiredWidth = ((labelWidths.maxOrNull() ?: 0.dp) + 28.dp) * options.size
+                                if (requiredWidth <= maxWidth) {
+                                    SegmentedSwitcher(
+                                        options = options.mapIndexed { index, label -> index to label },
+                                        selected = selectedKey,
+                                        onSelect = onSelect,
+                                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                        dbgTagPrefix = dbg,
+                                    )
+                                } else {
+                                    Column(Modifier.fillMaxWidth()) {
+                                        options.forEachIndexed { index, label ->
+                                            if (index > 0) {
+                                                androidx.compose.foundation.layout.Box(
+                                                    Modifier.fillMaxWidth().height(1.dp)
+                                                        .background(LocalGlassColors.current.separator.copy(alpha = .65f)),
+                                                )
+                                            }
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth()
+                                                    .heightIn(min = SettingsLayout.minRowHeight)
+                                                    .selectable(
+                                                        selected = selectedKey == index,
+                                                        role = Role.RadioButton,
+                                                        onClick = { onSelect(index) },
+                                                    )
+                                                    .then(dbg?.let { Modifier.dbgTag("$it#$index", text = label, role = "radio") } ?: Modifier)
+                                                    .padding(horizontal = 4.dp, vertical = 10.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                            ) {
+                                                Text(label, modifier = Modifier.weight(1f), style = SettingsLayout.itemStyle,
+                                                    color = if (selectedKey == index) LocalGlassColors.current.accent else MaterialTheme.colorScheme.onSurface)
+                                                if (selectedKey == index) {
+                                                    Icon(Icons.Outlined.Check, null, tint = LocalGlassColors.current.accent,
+                                                        modifier = Modifier.padding(start = SettingsLayout.controlGap).size(20.dp))
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            content()
+                        }
+                    }
+                } else null,
+                showTopSeparator = false,
+            )
+            if (options.isEmpty()) content()
+        }
+        return
+    }
     val colors = MaterialTheme.colorScheme
-    val backing = rememberGlassMaterialScope(SleepyTheme.shapes.large)
+    val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
+    val cardShape = if (isLiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large
+    val backing = rememberGlassMaterialScope(cardShape)
     Column(
         // The backing owns its rounded shape; a lifted glass lens may overflow it.
         modifier = Modifier.fillMaxWidth()
-            .then(if (LocalUiStyle.current == UiStyle.LiquidGlass) Modifier else Modifier.clip(SleepyTheme.shapes.large))
-            .glassSurfaceBackground(colors.surfaceContainer, SleepyTheme.shapes.large, materialScope = backing)
-            .padding(horizontal = SettingsLayout.cardInset, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(SettingsLayout.headerGap),
+            .then(if (isLiquidGlass) Modifier else Modifier.clip(cardShape))
+            .glassSurfaceBackground(colors.surfaceContainer, cardShape, materialScope = backing)
+            .padding(horizontal = SettingsLayout.cardInset, vertical = if (isLiquidGlass) 10.dp else 8.dp),
+        verticalArrangement = Arrangement.spacedBy(if (isLiquidGlass) 10.dp else SettingsLayout.headerGap),
     ) {
         GlassMaterialContent(backing) {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -158,8 +277,14 @@ fun SettingsFlatCard(
                         // Long translations / large fonts must remain readable and selectable.
                         Column(Modifier.fillMaxWidth()) {
                             options.forEachIndexed { index, label ->
-                                DisplayModeOption(label, "", index == selectedKey, { onSelect(index) },
-                                    dbg = dbg?.let { "$it#$index" })
+                                DisplayModeOption(
+                                    label = label,
+                                    subtitle = "",
+                                    selected = index == selectedKey,
+                                    onClick = { onSelect(index) },
+                                    showTopSeparator = index > 0,
+                                    dbg = dbg?.let { "$it#$index" },
+                                )
                             }
                         }
                     }
@@ -194,9 +319,24 @@ fun DisplayModeOption(
     subtitle: String,
     selected: Boolean,
     onClick: () -> Unit,
+    showTopSeparator: Boolean = true,
     // ui-ops 语义身份(屏前缀_控件语义), null = 不打标(既有调用点行为不变)
     dbg: String? = null,
 ) {
+    if (SettingsLayout.isGlasmioSettings) {
+        val colors = LocalGlassColors.current
+        SettingsPreferenceEntry(
+            title = label,
+            modifier = dbg?.let { Modifier.dbgTag(it, text = label, role = "radio") } ?: Modifier,
+            onClick = onClick,
+            showTopSeparator = showTopSeparator,
+            titleColor = if (selected) colors.accent else androidx.compose.ui.graphics.Color.Unspecified,
+            trailing = {
+                if (selected) SfIcon("checkmark", contentDescription = null, size = 17.dp, tint = colors.accent)
+            },
+        )
+        return
+    }
     val colors = MaterialTheme.colorScheme
     // MD3E (Task 7b): 选中态色彩/徽标切换统一走 motionScheme — 文字色 fastEffects
     // 缓动, Check 徽标弹入弹出吃 popup mini 家族 (与 T6 徽标/幽灵同族)。
@@ -232,11 +372,40 @@ fun SettingToggleRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     subtitle: String? = null,
+    showTopSeparator: Boolean = true,
     // ui-ops 语义身份(屏前缀_控件语义), null = 不打标(既有调用点行为不变)
     dbg: String? = null,
 ) {
+    if (SettingsLayout.isGlasmioSettings) {
+        val colors = LocalGlassColors.current
+        SettingsPreferenceEntry(
+            title = label,
+            description = subtitle?.takeIf { it.isNotBlank() },
+            trailing = {
+                Switch(
+                    checked = checked,
+                    onCheckedChange = onCheckedChange,
+                    modifier = dbg?.let { Modifier.dbgTag(it, text = label, role = "switch") } ?: Modifier,
+                )
+            },
+            onClick = { onCheckedChange(!checked) },
+            showTopSeparator = showTopSeparator,
+            titleColor = colors.content,
+            onClickRole = Role.Switch,
+            toggleableState = if (checked) ToggleableState.On else ToggleableState.Off,
+        )
+        return
+    }
     val colors = MaterialTheme.colorScheme
-    Row(modifier = Modifier.fillMaxWidth().heightIn(min = SettingsLayout.minRowHeight).padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap), verticalAlignment = Alignment.CenterVertically) {
+    val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = if (isLiquidGlass) 52.dp else SettingsLayout.minRowHeight)
+            .padding(vertical = if (isLiquidGlass) 6.dp else 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
             Text(text = label, style = SettingsLayout.itemStyle, color = colors.onSurface)
             if (!subtitle.isNullOrBlank()) {

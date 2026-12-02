@@ -1,5 +1,13 @@
 package com.lingion.sleepy.ui.screen.imports
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -10,6 +18,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -29,14 +38,16 @@ import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Computer
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.PhoneAndroid
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Computer
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -48,6 +59,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,6 +69,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -87,7 +101,11 @@ import com.lingion.sleepy.R
 import com.lingion.sleepy.console.ui.dbgTag
 import com.lingion.sleepy.ui.component.liquidglass.GlassButton
 import com.lingion.sleepy.ui.component.liquidglass.GlassMaterialRole
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioProminentActionButton
 import com.lingion.sleepy.ui.component.liquidglass.glassControl
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
+import com.lingion.sleepy.ui.component.liquidglass.glasmioSpring
 import kotlin.math.roundToInt
 
 /** 教务导入页液态玻璃可独立拖拽的控件标识。 */
@@ -99,6 +117,7 @@ internal enum class JwGlassControlId {
     ToggleUa,
     Refresh,
     SchoolName,
+    ToggleCollapse,
     HintCard,
     Capture,
 }
@@ -112,7 +131,13 @@ private val TOP_ROW_CONTROL_IDS = listOf(
     JwGlassControlId.Refresh,
 )
 
-private val TOOLBAR_CONTROL_IDS = TOP_ROW_CONTROL_IDS + JwGlassControlId.SchoolName
+private val SECOND_ROW_CONTROL_IDS = listOf(JwGlassControlId.SchoolName, JwGlassControlId.ToggleCollapse)
+private val COLLAPSED_ROW_CONTROL_IDS = listOf(
+    JwGlassControlId.Back,
+    JwGlassControlId.SchoolName,
+    JwGlassControlId.ToggleCollapse,
+)
+private val TOOLBAR_CONTROL_IDS = TOP_ROW_CONTROL_IDS + SECOND_ROW_CONTROL_IDS
 private val CAPTURE_BAR_CONTROL_IDS = listOf(JwGlassControlId.HintCard, JwGlassControlId.Capture)
 
 /**
@@ -151,6 +176,7 @@ internal fun clampJwGlassDragOffset(
 internal class JwGlassDragHostState {
     private val offsets = mutableStateMapOf<JwGlassControlId, Offset>()
     private val zOrders = mutableStateMapOf<JwGlassControlId, Float>()
+    private val dragging = mutableStateMapOf<JwGlassControlId, Boolean>()
     private var nextZ by mutableFloatStateOf(1f)
 
     var containerOriginInRoot by mutableStateOf(Offset.Zero)
@@ -174,6 +200,12 @@ internal class JwGlassDragHostState {
         zOrders[id] = nextZ
         nextZ += 1f
     }
+
+    fun setDragging(id: JwGlassControlId, value: Boolean) {
+        dragging[id] = value
+    }
+
+    fun isDragging(id: JwGlassControlId): Boolean = dragging[id] == true
 
     fun clampOffset(offset: Offset, baseTopLeft: Offset, controlSize: IntSize): Offset =
         clampJwGlassDragOffset(
@@ -209,6 +241,11 @@ internal fun Modifier.jwDraggableGlassControl(
     var layoutCoords by remember(id) { mutableStateOf<LayoutCoordinates?>(null) }
 
     val rawOffset = dragHost.offsetOf(id)
+    val liftScale by animateFloatAsState(
+        targetValue = if (dragHost.isDragging(id)) 1.08f else 1f,
+        animationSpec = androidx.compose.animation.core.spring(dampingRatio = .72f, stiffness = 420f),
+        label = "JwImportGlassDragLift",
+    )
     val clampedOffset = if (hasBaseLayout) {
         dragHost.clampOffset(rawOffset, baseTopLeft, controlSize)
     } else {
@@ -228,6 +265,10 @@ internal fun Modifier.jwDraggableGlassControl(
             hasBaseLayout = true
         }
         .offset { IntOffset(clampedOffset.x.roundToInt(), clampedOffset.y.roundToInt()) }
+        .graphicsLayer {
+            scaleX = liftScale
+            scaleY = liftScale
+        }
         .onGloballyPositioned { coords ->
             layoutCoords = coords
         }
@@ -258,6 +299,7 @@ internal fun Modifier.jwDraggableGlassControl(
 
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 dragHost.bringToFront(id)
+                dragHost.setDragging(id, true)
                 var lastRoot = currentRoot
                 while (true) {
                     val event = awaitPointerEvent(PointerEventPass.Initial)
@@ -277,6 +319,7 @@ internal fun Modifier.jwDraggableGlassControl(
                         dragHost.setOffset(id, updated)
                     }
                 }
+                dragHost.setDragging(id, false)
             }
         }
 }
@@ -374,95 +417,187 @@ internal fun JwImportGlassToolbar(
 ) {
     val colors = MaterialTheme.colorScheme
     val editLabel = stringResource(if (editingUrl) R.string.jw_url_submit else R.string.jw_edit_url)
-    Column(
-        modifier = modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars)
-            .padding(horizontal = 8.dp, vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .zIndex(dragHost.maxZOrderOf(TOP_ROW_CONTROL_IDS)),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            JwImportGlassIconButton(
-                icon = Icons.AutoMirrored.Outlined.ArrowBack,
-                label = stringResource(R.string.back),
-                tag = "jw_back",
-                onClick = onBack,
-                modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.Back, dragHost),
-            )
-            JwImportGlassAddressField(
-                currentUrl = currentUrl,
-                state = urlDraft,
-                editing = editingUrl,
-                enabled = enabled,
-                onStartEditing = onEditOrSubmit,
-                onSubmit = onSubmit,
+    var collapsed by rememberSaveable { mutableStateOf(true) }
+    val effectiveCollapsed = collapsed && !editingUrl
+
+    // One transition owns the toolbar's geometry. Glasmio's bar morphs one shared
+    // surface with one spring; separate AnimatedVisibility clocks made this toolbar
+    // arrive in pieces and caused the address/actions row to lag the second row.
+    AnimatedContent(
+        targetState = effectiveCollapsed,
+        modifier = modifier
+            .fillMaxWidth()
+            .windowInsetsPadding(WindowInsets.statusBars)
+            .padding(start = 8.dp, end = 0.dp, top = 4.dp, bottom = 4.dp),
+        transitionSpec = {
+            (fadeIn(animationSpec = glasmioSpring<Float>()) +
+                scaleIn(
+                    animationSpec = glasmioSpring<Float>(),
+                    initialScale = .96f,
+                    transformOrigin = TransformOrigin(1f, 0f),
+                )) togetherWith
+                (fadeOut(animationSpec = glasmioSpring<Float>()) +
+                    scaleOut(
+                        animationSpec = glasmioSpring<Float>(),
+                        targetScale = .96f,
+                        transformOrigin = TransformOrigin(1f, 0f),
+                    )) using SizeTransform(
+                        clip = false,
+                        sizeAnimationSpec = { _, _ -> glasmioSpring<IntSize>() },
+                    )
+        },
+        contentAlignment = Alignment.TopCenter,
+        label = "JwImportGlassToolbarSharedSpring",
+    ) { isCollapsed ->
+        if (isCollapsed) {
+            Row(
                 modifier = Modifier
-                    .weight(1f)
-                    .jwDraggableGlassControl(JwGlassControlId.Address, dragHost, enabled = !editingUrl),
-            )
-            JwImportGlassIconButton(
-                icon = if (editingUrl) Icons.Outlined.Check else Icons.Outlined.Edit,
-                label = editLabel,
-                tag = "jw_url_edit",
-                enabled = enabled,
-                onClick = onEditOrSubmit,
-                modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.EditUrl, dragHost),
-            )
-            if (showAdapter) {
+                    .fillMaxWidth()
+                    .zIndex(dragHost.maxZOrderOf(COLLAPSED_ROW_CONTROL_IDS)),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 JwImportGlassIconButton(
-                    icon = Icons.Outlined.School,
-                    label = stringResource(R.string.jw_select_academic_adapter),
-                    tag = "jw_select_adapter",
-                    enabled = enabled,
-                    onClick = onChooseAdapter,
-                    modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.Adapter, dragHost),
+                    icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                    label = stringResource(R.string.back),
+                    tag = "jw_back",
+                    onClick = onBack,
+                    modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.Back, dragHost),
+                )
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .zIndex(dragHost.zOrderOf(JwGlassControlId.SchoolName)),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    JwImportSchoolNameChip(schoolName, colors, dragHost)
+                }
+                JwImportGlassIconButton(
+                    icon = Icons.Rounded.KeyboardArrowDown,
+                    label = stringResource(R.string.expand),
+                    tag = "jw_toolbar_collapse_toggle",
+                    onClick = { collapsed = false },
+                    modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.ToggleCollapse, dragHost),
                 )
             }
-            JwImportGlassIconButton(
-                icon = if (desktopUa) Icons.Outlined.PhoneAndroid else Icons.Outlined.Computer,
-                label = stringResource(if (desktopUa) R.string.jw_toggle_mobile_ua else R.string.jw_toggle_desktop_ua),
-                tag = "jw_toggle_ua",
-                enabled = enabled,
-                onClick = onToggleUa,
-                modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.ToggleUa, dragHost),
-            )
-            JwImportGlassIconButton(
-                icon = Icons.Outlined.Refresh,
-                label = stringResource(R.string.jw_refresh),
-                tag = "jw_refresh",
-                enabled = enabled,
-                onClick = onRefresh,
-                modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.Refresh, dragHost),
-            )
-        }
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 2.dp)
-                .zIndex(dragHost.zOrderOf(JwGlassControlId.SchoolName)),
-        ) {
-            Text(
-                text = schoolName,
+        } else {
+            Column(
                 modifier = Modifier
-                    .jwDraggableGlassControl(JwGlassControlId.SchoolName, dragHost)
-                    .glassControl(
-                        shape = CircleShape,
-                        role = GlassMaterialRole.Menu,
+                    .fillMaxWidth()
+                    .zIndex(dragHost.maxZOrderOf(TOOLBAR_CONTROL_IDS)),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    JwImportGlassIconButton(
+                        icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                        label = stringResource(R.string.back),
+                        tag = "jw_back",
+                        onClick = onBack,
+                        modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.Back, dragHost),
                     )
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                style = MaterialTheme.typography.titleSmall.copy(
-                    shadow = floatingTextShadow(colors.onSurface),
-                ),
-                color = colors.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+                    JwImportGlassAddressField(
+                        currentUrl = currentUrl,
+                        state = urlDraft,
+                        editing = editingUrl,
+                        enabled = enabled,
+                        onStartEditing = onEditOrSubmit,
+                        onSubmit = onSubmit,
+                        modifier = Modifier
+                            .weight(1f)
+                            .jwDraggableGlassControl(JwGlassControlId.Address, dragHost, enabled = !editingUrl),
+                    )
+                    JwImportGlassIconButton(
+                        icon = if (editingUrl) Icons.Rounded.Check else Icons.Rounded.Edit,
+                        label = editLabel,
+                        tag = "jw_url_edit",
+                        enabled = enabled,
+                        onClick = onEditOrSubmit,
+                        modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.EditUrl, dragHost),
+                    )
+                    if (showAdapter) {
+                        JwImportGlassIconButton(
+                            icon = Icons.Rounded.School,
+                            label = stringResource(R.string.jw_select_academic_adapter),
+                            tag = "jw_select_adapter",
+                            enabled = enabled,
+                            onClick = onChooseAdapter,
+                            modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.Adapter, dragHost),
+                        )
+                    }
+                    JwImportGlassIconButton(
+                        icon = if (desktopUa) Icons.Rounded.PhoneAndroid else Icons.Rounded.Computer,
+                        label = stringResource(if (desktopUa) R.string.jw_toggle_mobile_ua else R.string.jw_toggle_desktop_ua),
+                        tag = "jw_toggle_ua",
+                        enabled = enabled,
+                        onClick = onToggleUa,
+                        modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.ToggleUa, dragHost),
+                    )
+                    JwImportGlassIconButton(
+                        icon = Icons.Rounded.Refresh,
+                        label = stringResource(R.string.jw_refresh),
+                        tag = "jw_refresh",
+                        enabled = enabled,
+                        onClick = onRefresh,
+                        modifier = Modifier.jwDraggableGlassControl(JwGlassControlId.Refresh, dragHost),
+                    )
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 2.dp)
+                        .zIndex(dragHost.maxZOrderOf(SECOND_ROW_CONTROL_IDS)),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .zIndex(dragHost.zOrderOf(JwGlassControlId.SchoolName)),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        JwImportSchoolNameChip(schoolName, colors, dragHost)
+                    }
+                    JwImportGlassIconButton(
+                        icon = Icons.Rounded.KeyboardArrowUp,
+                        label = stringResource(R.string.collapse),
+                        tag = "jw_toolbar_collapse_toggle",
+                        onClick = { collapsed = true },
+                        modifier = Modifier
+                            .widthIn(min = 36.dp)
+                            .jwDraggableGlassControl(JwGlassControlId.ToggleCollapse, dragHost),
+                    )
+                }
+            }
         }
     }
+}
+
+@Composable
+private fun JwImportSchoolNameChip(
+    schoolName: String,
+    colors: androidx.compose.material3.ColorScheme,
+    dragHost: JwGlassDragHostState,
+) {
+    Text(
+        text = schoolName,
+        modifier = Modifier
+            .jwDraggableGlassControl(JwGlassControlId.SchoolName, dragHost)
+            .glassControl(
+                shape = CircleShape,
+                role = GlassMaterialRole.Menu,
+            )
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        style = MaterialTheme.typography.titleSmall.copy(
+            shadow = floatingTextShadow(colors.onSurface),
+        ),
+        color = colors.onSurface,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 @Composable
@@ -553,8 +688,20 @@ private fun JwImportGlassIconButton(
     enabled: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
-    val interaction = remember { MutableInteractionSource() }
     val colors = MaterialTheme.colorScheme
+    if (glasmioChromeEnabled()) {
+        GlasmioIsolatedIconButton(
+            icon = icon,
+            contentDescription = label,
+            onClick = { if (enabled) onClick() },
+            modifier = modifier.size(44.dp).dbgTag(tag, text = label, role = "button"),
+            size = 40.dp,
+            iconSize = 20.dp,
+            tint = if (enabled) colors.onSurface else colors.onSurface.copy(alpha = .38f),
+        )
+        return
+    }
+    val interaction = remember { MutableInteractionSource() }
     Box(
         modifier = modifier.size(48.dp).dbgTag(tag, text = label, role = "button")
             .clickable(
@@ -634,16 +781,29 @@ internal fun JwImportGlassCaptureBar(
                 color = colors.onSurfaceVariant,
             )
         }
-        GlassButton(
-            onClick = onCapture,
-            enabled = enabled,
-            modifier = Modifier
-                .jwDraggableGlassControl(JwGlassControlId.Capture, dragHost)
-                .dbgTag("jw_capture", text = stringResource(R.string.jw_import_page), role = "button"),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-        ) {
-            Icon(Icons.Outlined.CheckCircle, contentDescription = null, modifier = Modifier.size(20.dp))
-            Text(stringResource(R.string.jw_import_page), modifier = Modifier.padding(start = 6.dp))
+        if (glasmioChromeEnabled()) {
+            GlasmioProminentActionButton(
+                onClick = onCapture,
+                enabled = enabled,
+                modifier = Modifier
+                    .jwDraggableGlassControl(JwGlassControlId.Capture, dragHost)
+                    .dbgTag("jw_capture", text = stringResource(R.string.jw_import_page), role = "button"),
+            ) {
+                Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(20.dp))
+                Text(stringResource(R.string.jw_import_page), modifier = Modifier.padding(start = 6.dp))
+            }
+        } else {
+            GlassButton(
+                onClick = onCapture,
+                enabled = enabled,
+                modifier = Modifier
+                    .jwDraggableGlassControl(JwGlassControlId.Capture, dragHost)
+                    .dbgTag("jw_capture", text = stringResource(R.string.jw_import_page), role = "button"),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+            ) {
+                Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(20.dp))
+                Text(stringResource(R.string.jw_import_page), modifier = Modifier.padding(start = 6.dp))
+            }
         }
     }
 }

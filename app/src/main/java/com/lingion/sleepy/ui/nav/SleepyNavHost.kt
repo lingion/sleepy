@@ -27,6 +27,10 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRailItemDefaults
 import com.lingion.sleepy.ui.component.liquidglass.glassControl
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioDockTabEntry
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlasmioDockHost
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlasmioPageHost
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
@@ -200,7 +204,13 @@ internal fun SleepyNavHost(
                         ) {
                             com.lingion.sleepy.ui.component.liquidglass.GlassHost(
                                 enabled = com.lingion.sleepy.ui.theme.LocalUiStyle.current == com.lingion.sleepy.ui.theme.UiStyle.LiquidGlass,
-                            ) { entry.Content() }
+                            ) {
+                                if (route == SleepyRoute.Main) {
+                                    entry.Content()
+                                } else {
+                                    SleepyGlasmioPageHost { entry.Content() }
+                                }
+                            }
                         }
                     }.Content()
                 }
@@ -813,7 +823,30 @@ private fun MainRoute(
             }
         }
     } else if (navDock) {
-        // Compact + 悬浮 Dock: FLClash 1:1 液态玻璃导航底栏
+        if (glasmioChromeEnabled()) {
+            val dockTabs = orderedTabs.map { tab ->
+                GlasmioDockTabEntry(tab, stringResource(tab.labelRes), tab.icon)
+            }
+            SleepyGlasmioDockHost(
+                tabs = dockTabs,
+                selectedKey = currentTab,
+                onSelect = setCurrentTab,
+            ) {
+                MainTabs(
+                    currentTab = currentTab,
+                    setCurrentTab = setCurrentTab,
+                    navigator = navigator,
+                    mainVm = mainVm,
+                    mainScope = mainScope,
+                    viewMode = scheduleViewMode,
+                    onViewModeChange = onScheduleViewModeChange,
+                    onCreateNewTable = onCreateNewTable,
+                    holder = holder,
+                    updateNoticeVisible = updateNoticeVisible,
+                )
+            }
+        } else {
+        // Compact + 悬浮 Dock: Classic / API < 31 回退至原 PillNavigationBar
         val backdrop = rememberLayerBackdrop()
         var dockOverlayPx by remember { mutableStateOf(0) }
         val densityForDock = LocalDensity.current
@@ -866,6 +899,7 @@ private fun MainRoute(
                     backdrop = backdrop,
                 )
             }
+        }
         }
     } else {
         // Compact + 贴底: 官方有 NavigationBar → 用官方(替自研贴底形态)

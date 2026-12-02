@@ -1138,6 +1138,16 @@
     <string name="school_location_disabled">Location is turned off. You can still search for schools.</string>
     <string name="school_location_unavailable">Location received, but no city matched. You can still search for schools.</string>
     <string name="school_location_hint">Tap Locate to find schools in your city</string>
+    <string name="school_location_hint_compact">Find schools in your city</string>
+    <string name="school_location_denied_compact">Location permission needed</string>
+    <string name="school_location_disabled_compact">Device location is off</string>
+    <string name="school_location_unavailable_compact">No nearby city matched</string>
+    <string name="school_location_no_fix_compact">Location unavailable</string>
+    <string name="school_location_accuracy_compact">Location is too imprecise</string>
+    <plurals name="school_location_city_compact">
+        <item quantity="one">%1$s · %2$d school</item>
+        <item quantity="other">%1$s · %2$d schools</item>
+    </plurals>
     <string name="school_location_locate">Locate</string>
     <string name="school_location_enable">Enable location</string>
     <string name="school_location_settings">Turn on location</string>

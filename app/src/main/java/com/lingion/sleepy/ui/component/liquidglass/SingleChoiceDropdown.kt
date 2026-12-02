@@ -1,5 +1,10 @@
 package com.lingion.sleepy.ui.component.liquidglass
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material3.Icon
+import io.github.neoruaa.glasmio.ui.GlasmioButtonSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -152,6 +157,29 @@ private fun MaterialSingleChoiceDropdown(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Box(Modifier.fillMaxWidth()) {
+                if (glasmioChromeEnabled()) {
+                    GlasmioProminentActionButton(
+                        onClick = { if (expanded) close(null) else open() },
+                        enabled = canOpen,
+                        size = GlasmioButtonSize.Large,
+                        modifier = Modifier.fillMaxWidth()
+                            .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled = false)
+                            .dbgTag("${tagPrefix}_card", text = label, role = "button", clickable = canOpen),
+                    ) {
+                        Text(
+                            label,
+                            modifier = Modifier.weight(1f).dbgTag("${tagPrefix}_value", text = label, clickable = false),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Spacer(Modifier.width(ButtonDefaults.iconSpacingFor(buttonHeight)))
+                        Icon(
+                            imageVector = if (expanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
+                            contentDescription = null,
+                            modifier = Modifier.size(ButtonDefaults.iconSizeFor(buttonHeight)),
+                        )
+                    }
+                } else {
                 FilledTonalButton(
                     onClick = { if (expanded) close(null) else open() },
                     shapes = ButtonDefaults.shapes(),
@@ -175,6 +203,7 @@ private fun MaterialSingleChoiceDropdown(
                         expanded = expanded,
                         modifier = Modifier.size(ButtonDefaults.iconSizeFor(buttonHeight)),
                     )
+                }
                 }
 
                 DropdownMenuPopup(

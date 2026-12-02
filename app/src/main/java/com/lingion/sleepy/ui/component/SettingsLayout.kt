@@ -1,33 +1,476 @@
 package com.lingion.sleepy.ui.component
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.background
+import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.neoruaa.glasmio.glass.GlassSurface
+import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
+import com.lingion.sleepy.ui.theme.LocalUiStyle
+import com.lingion.sleepy.ui.theme.SleepyTheme
+import com.lingion.sleepy.ui.theme.UiStyle
+import io.github.neoruaa.glasmio.core.LocalGlassColors
+import io.github.neoruaa.glasmio.core.LocalGlassDimensions
+import io.github.neoruaa.glasmio.core.LocalGlasmioTextStyles
+import io.github.neoruaa.glasmio.ui.GlasmioGroupedList
+import io.github.neoruaa.glasmio.ui.GlasmioGroupedTableFooter
+import io.github.neoruaa.glasmio.ui.GlasmioSectionTitle
+import io.github.neoruaa.glasmio.ui.glasmioGroupedListBackground
+import io.github.neoruaa.glasmio.ui.glasmioGroupedListSeparator
+import com.kyant.capsule.ContinuousRoundedRectangle
+
+private val LocalSettingsRowsAlreadyInset = compositionLocalOf { false }
 
 /** Settings-only tokens; previews and the app's global typography keep their own styles. */
 object SettingsLayout {
     val pageInset = 16.dp
     val cardInset = 16.dp
     val cardGap = 12.dp
-    val sectionGap = 24.dp
+    val sectionGap = 22.dp
     val headerGap = 8.dp
-    val descriptionGap = 4.dp
+    val descriptionGap = 3.dp
     val controlGap = 12.dp
-    val minRowHeight = 48.dp
+    val minRowHeight = 52.dp
+    val groupRadius = 26.dp
+    val dividerInset = 16.dp
 
-    val headingStyle @Composable get() = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)
-    val itemStyle @Composable get() = MaterialTheme.typography.bodyMedium
-    val descriptionStyle @Composable get() = MaterialTheme.typography.bodySmall
+    val isGlasmioSettings @Composable get() =
+        LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
+
+    /** iOS grouped-list section label, backed by Glasmio's semantic text scale. */
+    val headingStyle @Composable get() = if (isGlasmioSettings) {
+        LocalGlasmioTextStyles.current.subheadline.copy(
+            color = LocalGlassColors.current.secondaryContent,
+            fontWeight = FontWeight.Medium,
+        )
+    } else {
+        MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)
+    }
+
+    /** Primary grouped-list row text. Glasmio maps this to iOS Body. */
+    val itemStyle @Composable get() = if (isGlasmioSettings) {
+        // Keep Glasmio's semantic Body token intact. Its host style follows Android's
+        // fontScale and nonlinear accessibility scaling; do not replace it with a fixed size.
+        LocalGlasmioTextStyles.current.body
+    } else {
+        MaterialTheme.typography.bodyMedium
+    }
+
+    /** Supporting copy maps to iOS Subheadline rather than a tiny Material caption. */
+    val descriptionStyle @Composable get() = if (isGlasmioSettings) {
+        LocalGlasmioTextStyles.current.subheadline
+    } else {
+        MaterialTheme.typography.bodySmall
+    }
+
+    @Composable
+    fun groupShape(): Shape = if (isGlasmioSettings) {
+        ContinuousRoundedRectangle(LocalGlassDimensions.current.regularCornerRadius)
+    } else {
+        SleepyTheme.shapes.large
+    }
+
+    @Composable
+    fun groupColor(): Color = MaterialTheme.colorScheme.surfaceContainer
+
+    @Composable
+    fun separatorColor(): Color = if (isGlasmioSettings) {
+        LocalGlassColors.current.separator
+    } else {
+        MaterialTheme.colorScheme.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline)
+    }
+
+    @Composable
+    fun secondaryContentColor(): Color = MaterialTheme.colorScheme.onSurfaceVariant
+}
+
+/**
+ * Glasmio's chrome is shared by the dock and settings, but Sleepy keeps its own theme palette.
+ * Scope the mapping to settings groups so the grouped cells retain Sleepy's surface hierarchy
+ * while the dock and standalone glass controls keep their native Glasmio material colors.
+ */
+@Composable
+private fun SettingsGlassColors() = LocalGlassColors.current.copy(
+    accent = MaterialTheme.colorScheme.primary,
+    content = MaterialTheme.colorScheme.onSurface,
+    secondaryContent = MaterialTheme.colorScheme.onSurfaceVariant,
+    container = MaterialTheme.colorScheme.surfaceContainerHigh,
+    prominentContainer = MaterialTheme.colorScheme.primaryContainer,
+    subtleStroke = MaterialTheme.colorScheme.outlineVariant,
+    groupedBackground = MaterialTheme.colorScheme.background,
+    elevatedBackground = MaterialTheme.colorScheme.surfaceContainer,
+    // Grouped settings retain Glasmio's own hairline color, while their surfaces
+    // continue to use Sleepy's theme hierarchy below.
+    separator = LocalGlassColors.current.separator,
+    tertiaryContent = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .72f),
+    destructive = MaterialTheme.colorScheme.error,
+)
+
+/**
+ * The one surface primitive used by every Liquid Glass settings group.
+ *
+ * Glasmio owns the continuous 26dp group shape and the row separator context. Keeping this
+ * decision here prevents individual settings screens from drifting back to Material cards.
+ */
+@Composable
+fun SettingsGroupedList(content: @Composable ColumnScope.() -> Unit) =
+    SettingsGroupedList(allowOverflow = false, content = content)
+
+@Composable
+fun SettingsGroupedList(
+    allowOverflow: Boolean,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    if (SettingsLayout.isGlasmioSettings) {
+        CompositionLocalProvider(LocalGlassColors provides SettingsGlassColors()) {
+            if (allowOverflow) {
+                Column(
+                    Modifier.fillMaxWidth().background(SettingsLayout.groupColor(), SettingsLayout.groupShape()),
+                ) {
+                    GlasmioGroupedList(framed = false) { content() }
+                }
+            } else {
+                GlasmioGroupedList { content() }
+            }
+        }
+    } else {
+        androidx.compose.foundation.layout.Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(SettingsLayout.groupShape())
+                .background(SettingsLayout.groupColor()),
+        ) { content() }
+    }
+}
+
+/**
+ * A transparent Liquid Glass backplate for content that is richer than a normal settings
+ * group. The regular [SettingsGroupedList] intentionally keeps Sleepy's surfaceContainer
+ * hierarchy; this primitive is for places such as location recommendations where the user
+ * explicitly sees the scene through one shared frosted surface.
+ */
+@Composable
+fun SettingsGlassBackplate(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    if (SettingsLayout.isGlasmioSettings) {
+        CompositionLocalProvider(LocalGlassColors provides SettingsGlassColors()) {
+            GlassSurface(
+                // Glasmio paints its exterior material shadow outside the surface outline.
+                // This standalone backplate owns that outline so the shadow cannot leave a
+                // rectangular texture below the rounded glass.
+                modifier = modifier.clip(SettingsLayout.groupShape()),
+                shape = SettingsLayout.groupShape(),
+                contentAlignment = Alignment.TopStart,
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    content = content,
+                )
+            }
+        }
+    } else {
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .clip(SettingsLayout.groupShape())
+                .background(SettingsLayout.groupColor()),
+            content = content,
+        )
+    }
+}
+
+/**
+ * The grouped-list material used by a virtualized row. Glasmio keeps the continuous corner
+ * contour on the first and last rows while allowing long lists to compose one row at a time.
+ */
+@Composable
+fun SettingsGroupedRowSurface(
+    shape: Shape,
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    if (SettingsLayout.isGlasmioSettings) {
+        CompositionLocalProvider(LocalGlassColors provides SettingsGlassColors()) {
+            Box(
+                modifier = modifier.glasmioGroupedListBackground(shape),
+                content = content,
+            )
+        }
+    } else {
+        Box(
+            modifier = modifier
+                .clip(SettingsLayout.groupShape())
+                .background(SettingsLayout.groupColor()),
+            content = content,
+        )
+    }
+}
+
+/** A settings section title with Glasmio's measured 39dp geometry in Liquid Glass mode. */
+@Composable
+fun SettingsSectionTitle(title: String) {
+    if (SettingsLayout.isGlasmioSettings) {
+        CompositionLocalProvider(LocalGlassColors provides SettingsGlassColors()) {
+            if (androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.25f) {
+                GlasmioSectionTitle(title)
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 39.dp)
+                        .padding(horizontal = 16.dp)
+                        .padding(bottom = 9.dp),
+                    contentAlignment = Alignment.BottomStart,
+                ) {
+                    Text(
+                        text = title,
+                        style = LocalGlasmioTextStyles.current.body.copy(fontWeight = FontWeight(590)),
+                        color = LocalGlassColors.current.secondaryContent,
+                    )
+                }
+            }
+        }
+    } else {
+        SectionHeader(title)
+    }
+}
+
+/** Glasmio's standard descriptive footer, placed below its grouped list. */
+@Composable
+fun SettingsFooter(text: String) {
+    if (SettingsLayout.isGlasmioSettings) {
+        CompositionLocalProvider(LocalGlassColors provides SettingsGlassColors()) {
+            if (LocalSettingsRowsAlreadyInset.current) {
+                Text(
+                    text = text,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 6.dp),
+                    style = LocalGlasmioTextStyles.current.footnote,
+                    color = LocalGlassColors.current.secondaryContent,
+                )
+            } else {
+                GlasmioGroupedTableFooter(text)
+            }
+        }
+    } else {
+        androidx.compose.material3.Text(
+            text = text,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            style = SettingsLayout.descriptionStyle,
+            color = SettingsLayout.secondaryContentColor(),
+        )
+    }
+}
+
+/** Insets rich custom content so text and controls clear a grouped surface's rounded corners. */
+@Composable
+fun SettingsGroupedContent(
+    horizontalInset: androidx.compose.ui.unit.Dp = 16.dp,
+    verticalInset: androidx.compose.ui.unit.Dp = 16.dp,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = horizontalInset, vertical = verticalInset),
+    ) {
+        CompositionLocalProvider(LocalSettingsRowsAlreadyInset provides true) { content() }
+    }
+}
+
+/** Standard settings row. In Liquid Glass mode Glasmio owns row height and separator geometry. */
+@Composable
+fun SettingsListRow(
+    title: String,
+    subtitle: String? = null,
+    detail: String? = null,
+    leading: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+    onClick: (() -> Unit)? = null,
+    enabled: Boolean = true,
+    showTopSeparator: Boolean = true,
+    showDisclosure: Boolean = onClick != null && trailing == null,
+    titleColor: Color = Color.Unspecified,
+    onClickRole: Role = Role.Button,
+    toggleableState: ToggleableState? = null,
+    modifier: Modifier = Modifier,
+) {
+    if (SettingsLayout.isGlasmioSettings) {
+        SettingsPreferenceEntry(
+            title = title,
+            description = subtitle?.takeIf { it.isNotBlank() },
+            leading = leading,
+            onClick = onClick,
+            enabled = enabled,
+            showTopSeparator = showTopSeparator,
+            modifier = modifier,
+            trailing = if (!detail.isNullOrBlank() || trailing != null || showDisclosure) {
+                {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    ) {
+                        if (!detail.isNullOrBlank()) {
+                            Text(detail, style = SettingsLayout.itemStyle, color = SettingsLayout.secondaryContentColor())
+                        }
+                        trailing?.invoke()
+                        if (showDisclosure) {
+                            Box(Modifier.width(8.dp).heightIn(min = 22.dp), contentAlignment = Alignment.Center) {
+                                io.github.neoruaa.glasmio.icons.SfIcon(
+                                    "chevron.forward",
+                                    contentDescription = null,
+                                    modifier = Modifier.requiredSize(22.dp),
+                                    size = 22.dp,
+                                    fontSize = 17.sp,
+                                    weight = FontWeight(590),
+                                    tint = LocalGlassColors.current.tertiaryContent,
+                                    fontFeatureSettings = "'ss15' 1",
+                                    fitGlyphToBounds = false,
+                                )
+                            }
+                        }
+                    }
+                }
+            } else null,
+            titleColor = titleColor,
+            onClickRole = onClickRole,
+            toggleableState = toggleableState,
+        )
+    } else {
+        androidx.compose.foundation.layout.Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .then(if (onClick != null) Modifier.clickable(enabled = enabled, onClick = onClick) else Modifier)
+                .heightIn(min = SettingsLayout.minRowHeight)
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        ) {
+            leading?.invoke()
+            androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+                androidx.compose.material3.Text(title, style = SettingsLayout.itemStyle, color = if (titleColor == Color.Unspecified) MaterialTheme.colorScheme.onSurface else titleColor)
+                if (!subtitle.isNullOrBlank()) androidx.compose.material3.Text(subtitle, style = SettingsLayout.descriptionStyle, color = SettingsLayout.secondaryContentColor())
+            }
+            if (!detail.isNullOrBlank()) androidx.compose.material3.Text(detail, style = SettingsLayout.itemStyle, color = SettingsLayout.secondaryContentColor())
+            trailing?.invoke()
+        }
+    }
+}
+
+/** A content-aware Glasmio preference row for settings with long copy or embedded controls. */
+@Composable
+fun SettingsPreferenceEntry(
+    title: String,
+    description: String? = null,
+    leading: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+    content: (@Composable () -> Unit)? = null,
+    onClick: (() -> Unit)? = null,
+    enabled: Boolean = true,
+    showTopSeparator: Boolean = true,
+    titleColor: Color = Color.Unspecified,
+    onClickRole: Role = Role.Button,
+    toggleableState: ToggleableState? = null,
+    modifier: Modifier = Modifier,
+) {
+    if (SettingsLayout.isGlasmioSettings) {
+        val colors = LocalGlassColors.current
+        val hasDescription = !description.isNullOrBlank()
+        val minimumHeight = if (hasDescription || content != null) 68.dp else 52.dp
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = modifier
+                .fillMaxWidth()
+                .then(if (toggleableState != null) Modifier.semantics {
+                    this.toggleableState = toggleableState
+                } else Modifier)
+                .clickable(
+                    enabled = enabled && onClick != null,
+                    role = onClickRole,
+                    onClick = onClick ?: {},
+                )
+                .padding(horizontal = if (LocalSettingsRowsAlreadyInset.current) 0.dp else 16.dp),
+        ) {
+            if (leading != null) {
+                Box(Modifier.alpha(if (enabled) 1f else .5f).padding(horizontal = 4.dp)) { leading() }
+                Spacer(Modifier.width(12.dp))
+            }
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = minimumHeight)
+                    .glasmioGroupedListSeparator(colors.separator, visible = showTopSeparator)
+                    .alpha(if (enabled) 1f else .5f)
+                    .padding(vertical = if (content != null) 12.dp else 0.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(
+                    verticalArrangement = Arrangement.Center,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(
+                        text = title,
+                        style = SettingsLayout.itemStyle,
+                        color = if (titleColor == Color.Unspecified) MaterialTheme.colorScheme.onSurface else titleColor,
+                    )
+                    if (hasDescription) {
+                        Text(
+                            text = description.orEmpty(),
+                            style = SettingsLayout.descriptionStyle,
+                            color = colors.secondaryContent,
+                        )
+                    }
+                    content?.invoke()
+                }
+                if (trailing != null) {
+                    Spacer(Modifier.width(12.dp))
+                    trailing()
+                }
+            }
+        }
+    } else {
+        SettingsListRow(
+            title = title,
+            subtitle = description,
+            leading = leading,
+            trailing = trailing,
+            onClick = onClick,
+            enabled = enabled,
+            showTopSeparator = showTopSeparator,
+            titleColor = titleColor,
+            modifier = modifier,
+        )
+        content?.invoke()
+    }
 }
 
 /** The parent supplies cardGap; this adds only the remaining section gap. */
@@ -39,9 +482,8 @@ fun SettingsSection(
 ) {
     Column(
         modifier = Modifier.fillMaxWidth().padding(top = if (first) 0.dp else SettingsLayout.sectionGap - SettingsLayout.cardGap),
-        verticalArrangement = Arrangement.spacedBy(SettingsLayout.headerGap),
     ) {
-        SectionHeader(title)
+        SettingsSectionTitle(title)
         content()
     }
 }

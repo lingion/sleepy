@@ -24,6 +24,9 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.ChevronLeft
@@ -69,6 +72,8 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.SettingsGroupedList
+import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.console.ui.dbgTag
 import com.lingion.sleepy.R
 import com.lingion.sleepy.ui.component.DatePickerField
@@ -92,6 +97,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import com.lingion.sleepy.util.AppClock
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Refresh
 
 private sealed interface HolidayUiState {
     data object Loading : HolidayUiState
@@ -250,8 +261,12 @@ fun HolidaySettingsScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.settings_holiday_title_rules)) },
                 navigationIcon = {
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
+                    } else {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
+                    }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -271,17 +286,21 @@ fun HolidaySettingsScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(SleepyTheme.shapes.large)
+                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                         .background(colors.surfaceContainer)
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    if (glasmioChromeEnabled() && (year > MIN_YEAR)) {
+                        GlasmioIsolatedIconButton(icon = Icons.Rounded.ChevronLeft, contentDescription = stringResource(R.string.holiday_year_prev), onClick = { year-- }, modifier = Modifier)
+                    } else {
                     IconButton(
                         onClick = { year-- },
                         enabled = year > MIN_YEAR
                     ) {
                         Icon(Icons.Outlined.ChevronLeft, contentDescription = stringResource(R.string.holiday_year_prev))
+                    }
                     }
                     Text(
                         text = year.toString(),
@@ -289,11 +308,15 @@ fun HolidaySettingsScreen(
                         color = colors.onSurface,
                         modifier = Modifier.padding(horizontal = 16.dp)
                     )
+                    if (glasmioChromeEnabled() && (year < MAX_YEAR)) {
+                        GlasmioIsolatedIconButton(icon = Icons.Rounded.ChevronRight, contentDescription = stringResource(R.string.holiday_year_next), onClick = { year++ }, modifier = Modifier)
+                    } else {
                     IconButton(
                         onClick = { year++ },
                         enabled = year < MAX_YEAR
                     ) {
                         Icon(Icons.Outlined.ChevronRight, contentDescription = stringResource(R.string.holiday_year_next))
+                    }
                     }
                 }
             }
@@ -304,7 +327,7 @@ fun HolidaySettingsScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(SleepyTheme.shapes.large)
+                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                         .background(colors.surfaceContainer)
                         .padding(horizontal = 16.dp, vertical = 6.dp)
                 ) {
@@ -352,7 +375,7 @@ fun HolidaySettingsScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(SleepyTheme.shapes.large)
+                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                         .background(colors.surfaceContainer)
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -420,7 +443,7 @@ fun HolidaySettingsScreen(
                             subtitle = stringResource(R.string.settings_holiday_dates_scope),
                             expanded = "dates" in expandedGroups,
                             onToggle = { toggleGroup("dates") },
-                            modifier = Modifier.clip(SleepyTheme.shapes.large)
+                            modifier = Modifier.clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                                 .background(colors.surfaceContainer),
                         )
                         AccordionContent(expanded = "dates" in expandedGroups) {
@@ -434,7 +457,7 @@ fun HolidaySettingsScreen(
                                         onEdit = { editing = resolveEditTarget(seg, userRangeIds) }
                                     )
                                 }
-                                FilledTonalButton(
+                                SleepyGlassActionButton(
                                     onClick = {
                                         editing = EditingTarget(
                                             HolidayRange(
@@ -448,7 +471,8 @@ fun HolidaySettingsScreen(
                                             isNew = true
                                         )
                                     },
-                                    modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.regularHeight),
+                                    tonal = true,
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = SleepyTheme.Buttons.regularHeight),
                                     shape = glassButtonShape(SleepyTheme.Buttons.shape)
                                 ) { Text(stringResource(R.string.holiday_add_entry)) }
                             }
@@ -469,7 +493,7 @@ fun HolidaySettingsScreen(
                                 title = stringResource(R.string.settings_holiday_maintenance),
                                 expanded = "maintenance" in expandedGroups,
                                 onToggle = { toggleGroup("maintenance") },
-                                modifier = Modifier.clip(SleepyTheme.shapes.large)
+                                modifier = Modifier.clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                                     .background(colors.surfaceContainer),
                             )
                             AccordionContent(expanded = "maintenance" in expandedGroups) {
@@ -529,13 +553,23 @@ internal fun HolidayDataSourceAction(isLoading: Boolean, onRefresh: () -> Unit) 
                 strokeWidth = 2.dp,
             )
         } else {
-            IconButton(onClick = onRefresh, modifier = Modifier.size(48.dp)) {
-                Icon(
-                    Icons.Outlined.Refresh,
+            val refreshIcon = if (glasmioChromeEnabled()) Icons.Rounded.Refresh else Icons.Outlined.Refresh
+            if (glasmioChromeEnabled()) {
+                GlasmioIsolatedIconButton(
+                    icon = refreshIcon,
                     contentDescription = stringResource(R.string.holiday_data_refresh),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
+                    onClick = onRefresh,
+                    modifier = Modifier,
                 )
+            } else {
+                IconButton(onClick = onRefresh, modifier = Modifier.size(48.dp)) {
+                    Icon(
+                        refreshIcon,
+                        contentDescription = stringResource(R.string.holiday_data_refresh),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
             }
         }
     }
@@ -572,7 +606,7 @@ private fun HolidayDateManagementRow(segment: HolidayRange, onEdit: () -> Unit) 
     val colors = MaterialTheme.colorScheme
     Row(
         modifier = Modifier.fillMaxWidth()
-            .clip(SleepyTheme.shapes.large)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
             .background(colors.surfaceContainer)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -592,10 +626,19 @@ private fun HolidayDateManagementRow(segment: HolidayRange, onEdit: () -> Unit) 
                 color = colors.onSurfaceVariant
             )
         }
-        IconButton(onClick = onEdit) {
-            Icon(Icons.Outlined.Edit,
+        if (glasmioChromeEnabled()) {
+            GlasmioIsolatedIconButton(
+                icon = Icons.Rounded.Edit,
                 contentDescription = stringResource(R.string.holiday_transfer_edit_segment),
-                tint = colors.onSurfaceVariant)
+                onClick = onEdit,
+                modifier = Modifier,
+            )
+        } else {
+            IconButton(onClick = onEdit) {
+                Icon(Icons.Outlined.Edit,
+                    contentDescription = stringResource(R.string.holiday_transfer_edit_segment),
+                    tint = colors.onSurfaceVariant)
+            }
         }
     }
 }
@@ -625,10 +668,43 @@ internal fun HolidayTransferCard(
         generateSequence(segment.startDate) { if (it < segment.endDate) it.plusDays(1) else null }
             .toList()
     }
+    if (SettingsLayout.isGlasmioSettings) {
+        SettingsGroupedList {
+            SettingsListRow(
+                title = title,
+                subtitle = subtitle,
+                onClick = onToggle,
+                trailing = {
+                    io.github.neoruaa.glasmio.icons.SfIcon(
+                        if (expanded) "chevron.up" else "chevron.down",
+                        contentDescription = null,
+                        size = 17.dp,
+                        tint = io.github.neoruaa.glasmio.core.LocalGlassColors.current.tertiaryContent,
+                    )
+                },
+                showTopSeparator = false,
+                showDisclosure = false,
+            )
+            AccordionContent(expanded = expanded) {
+                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    dates.forEach { date ->
+                        HolidayTransferRow(
+                            date = date,
+                            targetDate = transfers.lastOrNull { it.sourceDate == date }?.targetDate,
+                            workdayDates = workdayDates,
+                            dayNames = dayNames,
+                            onPick = { picked -> onPick(date, picked) },
+                        )
+                    }
+                }
+            }
+        }
+        return
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(SleepyTheme.shapes.large)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
             .background(colors.surfaceContainer),
     ) {
         HolidayGroupHeader(title, subtitle, expanded, onToggle)
@@ -684,7 +760,7 @@ private fun HolidayOrphanCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(SleepyTheme.shapes.large)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
             .background(colors.surfaceContainer)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -831,7 +907,7 @@ private fun HolidayRemovedCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(SleepyTheme.shapes.large)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
             .background(colors.surfaceContainer)
             .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {

@@ -8,6 +8,7 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material3.*
 import com.lingion.sleepy.ui.component.liquidglass.GlassButton as Button
 import com.lingion.sleepy.ui.component.liquidglass.GlassTonalButton as FilledTonalButton
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
 import com.lingion.sleepy.ui.component.liquidglass.GlassModalBottomSheet as ModalBottomSheet
 import com.lingion.sleepy.ui.component.liquidglass.GlassDatePickerDialog as DatePickerDialog
 import androidx.compose.runtime.*
@@ -147,8 +148,9 @@ internal fun OccurrenceEditor(occurrence: CourseOccurrence, table: TimeTableEnti
                         onDismiss = { if (!busy) editing = true },
                     )
                 } else {
-                    FilledTonalButton(onClick = { editing = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(context.getString(R.string.occurrence_adjust)) }
-                    FilledTonalButton(onClick = { save(true) }, enabled = !busy, modifier = Modifier.fillMaxWidth(),
+                    SleepyGlassActionButton(onClick = { editing = true }, enabled = !busy, tonal = true, modifier = Modifier.fillMaxWidth()) { Text(context.getString(R.string.occurrence_adjust)) }
+                    SleepyGlassActionButton(onClick = { save(true) }, enabled = !busy, tonal = true, modifier = Modifier.fillMaxWidth(),
+                        tintColor = MaterialTheme.colorScheme.error,
                         colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.errorContainer,
                             contentColor = MaterialTheme.colorScheme.onErrorContainer)) { Text(context.getString(R.string.occurrence_delete)) }
                 }
@@ -224,7 +226,7 @@ internal fun OccurrenceEditor(occurrence: CourseOccurrence, table: TimeTableEnti
                         confirmEnabled = !busy,
                     )
                 } else {
-                    Button(onClick = { save(false) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(if (busy) context.getString(R.string.occurrence_busy) else context.getString(R.string.occurrence_save)) }
+            SleepyGlassActionButton(onClick = { save(false) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(if (busy) context.getString(R.string.occurrence_busy) else context.getString(R.string.occurrence_save)) }
                 }
             }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }

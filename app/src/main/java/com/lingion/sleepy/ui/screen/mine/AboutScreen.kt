@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.BugReport
@@ -66,6 +69,9 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.BuildConfig
 import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.SettingsGroupedList
+import com.lingion.sleepy.ui.component.SettingsGroupedContent
+import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.ui.component.liquidglass.GlassMaterialContent
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.component.liquidglass.glassSurfaceBackground
@@ -89,6 +95,13 @@ import com.lingion.sleepy.util.UpdateNotifier
 import com.lingion.sleepy.util.AppPrefs
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Download
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -252,11 +265,15 @@ fun AboutScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.about_title)) },
                 navigationIcon = {
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier.dbgTag("about_back", role = "button"))
+                    } else {
                     IconButton(
                         onClick = onBack,
                         modifier = Modifier.dbgTag("about_back", role = "button")
                     ) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
+                    }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -297,12 +314,12 @@ fun AboutScreen(
             }
             Spacer(modifier = Modifier.height(24.dp))
 
-            // App name + icon
+            // Version info card
+            Spacer(modifier = Modifier.height(8.dp))
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
@@ -318,10 +335,13 @@ fun AboutScreen(
                         .noRippleClickable { tapVersion() }
                         .dbgTag("about_version", text = "v${BuildConfig.VERSION_NAME}", role = "button")
                 )
-                Spacer(modifier = Modifier.height(24.dp))
             }
-
-            // Version info card
+            Spacer(modifier = Modifier.height(24.dp))
+            Text(
+                text = stringResource(R.string.about_version),
+                style = SettingsLayout.headingStyle,
+                color = colors.onSurfaceVariant
+            )
             InfoCard {
                 Row(
                     modifier = Modifier.fillMaxWidth().noRippleClickable { tapVersion() }
@@ -335,22 +355,13 @@ fun AboutScreen(
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            text = stringResource(R.string.about_version),
-                            style = SettingsLayout.headingStyle,
-                            color = colors.onSurface
-                        )
-                        Text(
-                            text = stringResource(R.string.about_version_detail, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
-                            style = SettingsLayout.descriptionStyle,
-                            color = colors.onSurfaceVariant
-                        )
-                    }
+                    Text(
+                        text = stringResource(R.string.about_version_detail, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
+                        style = SettingsLayout.descriptionStyle,
+                        color = colors.onSurfaceVariant
+                    )
                 }
             }
-
-            Spacer(modifier = Modifier.height(12.dp))
 
             if (debugStatus.active) {
                 Text(stringResource(R.string.debug_unlock_active))
@@ -383,12 +394,12 @@ fun AboutScreen(
                             )
                         }
                     }
-                    Button(
+                    SleepyGlassActionButton(
                         onClick = { checkUpdate() },
                         enabled = uiState !is UpdateUiState.Checking,
                         modifier = Modifier.fillMaxWidth().dbgTag("about_update_check", role = "button")
                     ) {
-                        Icon(Icons.Outlined.Download, contentDescription = null)
+                        Icon(if (glasmioChromeEnabled()) Icons.Rounded.Download else Icons.Outlined.Download, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(stringResource(
                             if (uiState is UpdateUiState.Checking) R.string.about_update_checking
@@ -459,6 +470,9 @@ fun AboutScreen(
                             color = colors.onSurfaceVariant
                         )
                     }
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = stringResource(R.string.about_feedback_github), onClick = { openGitHubFeedback() }, modifier = Modifier.dbgTag("about_feedback_github", role = "button"), tint = colors.primary)
+                    } else {
                     IconButton(
                         modifier = Modifier.dbgTag("about_feedback_github", role = "button"),
                         onClick = { openGitHubFeedback() }) {
@@ -469,6 +483,10 @@ fun AboutScreen(
                             modifier = Modifier.size(20.dp)
                         )
                     }
+                    }
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(icon = Icons.Rounded.Email, contentDescription = stringResource(R.string.about_feedback_email), onClick = { openEmailFeedback() }, modifier = Modifier.dbgTag("about_feedback_email", role = "button"), tint = colors.primary)
+                    } else {
                     IconButton(
                         modifier = Modifier.dbgTag("about_feedback_email", role = "button"),
                         onClick = { openEmailFeedback() }) {
@@ -478,6 +496,7 @@ fun AboutScreen(
                             tint = colors.primary,
                             modifier = Modifier.size(20.dp)
                         )
+                    }
                     }
                 }
             }
@@ -512,6 +531,9 @@ fun AboutScreen(
                             color = colors.onSurfaceVariant
                         )
                     }
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(icon = Icons.Rounded.ContentCopy, contentDescription = stringResource(R.string.about_qq_copy_action), onClick = { joinQqGroup() }, modifier = Modifier.dbgTag("about_qq_copy", role = "button"), tint = colors.primary)
+                    } else {
                     IconButton(
                         modifier = Modifier.dbgTag("about_qq_copy", role = "button"),
                         onClick = { joinQqGroup() }) {
@@ -521,6 +543,7 @@ fun AboutScreen(
                             tint = colors.primary,
                             modifier = Modifier.size(20.dp)
                         )
+                    }
                     }
                 }
             }
@@ -550,15 +573,25 @@ fun AboutScreen(
                         )
                     }
                     // IconButton 而非裸 Icon+clickable — 裸 20dp 图标的涟漪半径过小且无 48dp 最小触达区
-                    IconButton(modifier = Modifier.dbgTag("about_author_link", role = "button"), onClick = {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/lingion")))
-                    }) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(
+                            icon = Icons.AutoMirrored.Rounded.OpenInNew,
                             contentDescription = null,
+                            onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/lingion"))) },
+                            modifier = Modifier.dbgTag("about_author_link", role = "button"),
                             tint = colors.primary,
-                            modifier = Modifier.size(20.dp)
                         )
+                    } else {
+                        IconButton(modifier = Modifier.dbgTag("about_author_link", role = "button"), onClick = {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/lingion")))
+                        }) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+                                contentDescription = null,
+                                tint = colors.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -597,6 +630,14 @@ fun AboutScreen(
 
 @Composable
 private fun InfoCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    if (SettingsLayout.isGlasmioSettings) {
+        Column(modifier.fillMaxWidth()) {
+            SettingsGroupedList {
+                SettingsGroupedContent(horizontalInset = 20.dp, verticalInset = 16.dp) { content() }
+            }
+        }
+        return
+    }
     val colors = MaterialTheme.colorScheme
     val shape = SleepyTheme.shapes.large
     val backing = rememberGlassMaterialScope(shape)
@@ -718,14 +759,25 @@ private fun AboutExternalLinkCard(
                     textDecoration = TextDecoration.Underline,
                 )
             }
-            IconButton(
-                modifier = Modifier.dbgTag(actionTag, text = title, role = "button"),
-                onClick = onOpen,
-            ) {
-                Icon(
-                    Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = title,
-                    tint = colors.primary, modifier = Modifier.size(20.dp),
+            if (glasmioChromeEnabled()) {
+                GlasmioIsolatedIconButton(
+                    icon = Icons.AutoMirrored.Rounded.OpenInNew,
+                    contentDescription = title,
+                    onClick = onOpen,
+                    modifier = Modifier.dbgTag(actionTag, text = title, role = "button"),
+                    size = 48.dp,
+                    tint = colors.primary,
                 )
+            } else {
+                IconButton(
+                    modifier = Modifier.dbgTag(actionTag, text = title, role = "button"),
+                    onClick = onOpen,
+                ) {
+                    Icon(
+                        Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = title,
+                        tint = colors.primary, modifier = Modifier.size(20.dp),
+                    )
+                }
             }
         }
     }
@@ -743,7 +795,7 @@ private fun UpdateBanner(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(SleepyTheme.shapes.large)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
             .background(colors.primary.copy(alpha = 0.12f))
             .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)
     ) {
@@ -774,14 +826,24 @@ private fun UpdateBanner(
                 modifier = Modifier.size(18.dp)
             )
         }
-        IconButton(
-            modifier = Modifier.dbgTag("about_update_dismiss", role = "button"),
-            onClick = onDismiss) {
-            Icon(
-                imageVector = Icons.Outlined.Close,
+        if (glasmioChromeEnabled()) {
+            GlasmioIsolatedIconButton(
+                icon = Icons.Rounded.Close,
                 contentDescription = stringResource(R.string.about_update_dismiss),
+                onClick = onDismiss,
+                modifier = Modifier.dbgTag("about_update_dismiss", role = "button"),
                 tint = colors.primary,
             )
+        } else {
+            IconButton(
+                modifier = Modifier.dbgTag("about_update_dismiss", role = "button"),
+                onClick = onDismiss) {
+                Icon(
+                    imageVector = Icons.Outlined.Close,
+                    contentDescription = stringResource(R.string.about_update_dismiss),
+                    tint = colors.primary,
+                )
+            }
         }
     }
 }

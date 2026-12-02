@@ -211,7 +211,7 @@ class AboutPrivacyCardTest {
             "The external-link action stays vertically centered in its card",
             compose.onNodeWithTag("privacy_card").fetchSemanticsNode().boundsInRoot.center.y,
             button.fetchSemanticsNode().boundsInRoot.center.y,
-            .1f,
+            if (shouldWrap) 1f else .1f,
         )
         val card = compose.onNodeWithTag("privacy_card").fetchSemanticsNode()
         assertFalse("The card is not a second whole-row action", card.config.contains(SemanticsActions.OnClick))

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.ChevronRight
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDialog
@@ -20,6 +21,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -41,6 +44,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.console.ui.dbgTag
 import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.SettingsGroupedList
+import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.R
 import com.lingion.sleepy.data.AppDatabase
 import com.lingion.sleepy.data.backup.WebDavClient
@@ -63,6 +68,7 @@ import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 
 /** Complete backups preserve database, preferences and per-widget configuration. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -305,8 +311,17 @@ fun BackupScreen(onBack: () -> Unit) {
             TopAppBar(
                 title = { Text(stringResource(R.string.settings_backup)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack, modifier = Modifier.dbgTag("backup_back", role = "button")) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(
+                            Icons.AutoMirrored.Rounded.ArrowBack,
+                            stringResource(R.string.back),
+                            onBack,
+                            modifier = Modifier.dbgTag("backup_back", role = "button"),
+                        )
+                    } else {
+                        IconButton(onClick = onBack, modifier = Modifier.dbgTag("backup_back", role = "button")) {
+                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -330,8 +345,24 @@ fun BackupScreen(onBack: () -> Unit) {
                 )
             }
             item {
-                Column(
-                    modifier = Modifier.fillMaxWidth().clip(SleepyTheme.shapes.large).background(colors.surfaceContainer)
+                if (SettingsLayout.isGlasmioSettings) {
+                    SettingsGroupedList {
+                        SettingsListRow(
+                            title = stringResource(R.string.settings_backup_create),
+                            subtitle = stringResource(R.string.settings_migration_export_sub),
+                            onClick = { if (!migrationBusy && !webDavBusy) onMigrationExportClick() },
+                            enabled = !migrationBusy && !webDavBusy,
+                            showTopSeparator = false,
+                        )
+                        SettingsListRow(
+                            title = stringResource(R.string.settings_backup_restore),
+                            subtitle = stringResource(R.string.settings_migration_import_sub),
+                            onClick = { if (!migrationBusy && !webDavBusy) importLauncher.launch(arrayOf("application/zip", "application/octet-stream")) },
+                            enabled = !migrationBusy && !webDavBusy,
+                        )
+                    }
+                } else Column(
+                    modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large).background(colors.surfaceContainer)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth()

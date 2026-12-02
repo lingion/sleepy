@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Delete
@@ -51,6 +52,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
@@ -65,6 +67,10 @@ import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.noRippleClickable
 import kotlin.random.Random
 import com.lingion.sleepy.util.AppClock
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 
 /**
  * 自定义主题创建/微调编辑器 — 外观页弹出(overlay 全屏页,样式仿现有 Screen)。
@@ -120,8 +126,12 @@ fun CustomThemeEditorScreen(
             TopAppBar(
                 title = { Text(stringResource(if (editing == null) R.string.theme_new else R.string.theme_custom_edit)) },
                 navigationIcon = {
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
+                    } else {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back))
+                    }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -211,7 +221,7 @@ fun CustomThemeEditorScreen(
 
             // ── 底部动作:保存 ──
             item {
-                Button(
+                SleepyGlassActionButton(
                     onClick = {
                         val id = draft.id.ifBlank { java.util.UUID.randomUUID().toString() }
                         onSaved(draft.copy(id = id))
@@ -221,7 +231,7 @@ fun CustomThemeEditorScreen(
                         contentColor = colors.onPrimary
                     ),
                     shape = glassButtonShape(SleepyTheme.Buttons.shape),
-                    modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.ctaHeight)
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(stringResource(R.string.save), style = MaterialTheme.typography.titleMedium)
                 }
@@ -230,14 +240,15 @@ fun CustomThemeEditorScreen(
             // ── 删除区(仅微调既有主题时;displayed errorContainer 整宽色块,禁描边) ──
             if (editing != null) {
                 item {
-                    Button(
+                    SleepyGlassActionButton(
                         onClick = { showDeleteConfirm = true },
+                        tintColor = colors.error,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = colors.errorContainer,
                             contentColor = colors.onErrorContainer
                         ),
                         shape = glassButtonShape(SleepyTheme.Buttons.shape),
-                        modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.regularHeight)
+                        modifier = Modifier.fillMaxWidth()
                     ) {
                         Icon(Icons.Outlined.Delete, null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
@@ -340,8 +351,29 @@ private fun ActionEntry(
     onClick: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
+    if (SettingsLayout.isGlasmioSettings) {
+        SettingsListRow(
+            title = title,
+            subtitle = desc,
+            leading = icon,
+            trailing = if (expanded != null) {
+                {
+                    io.github.neoruaa.glasmio.icons.SfIcon(
+                        if (expanded) "chevron.up" else "chevron.down",
+                        contentDescription = null,
+                        size = 17.dp,
+                        tint = io.github.neoruaa.glasmio.core.LocalGlassColors.current.tertiaryContent,
+                    )
+                }
+            } else null,
+            onClick = onClick,
+            showDisclosure = expanded == null,
+            showTopSeparator = false,
+        )
+        return
+    }
     Surface(
-        modifier = Modifier.fillMaxWidth().clip(SleepyTheme.shapes.large)
+        modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
             .then(if (expanded == null) Modifier.noRippleClickable(onClick) else Modifier),
         color = colors.surfaceContainer, shape = SleepyTheme.shapes.large
     ) {
@@ -371,8 +403,18 @@ private fun RoleRow(title: String, desc: String, swatchHex: String, onClick: () 
         runCatching { Color(swatchHex.toColorInt()) }
             .getOrDefault(colors.surfaceVariant)
     }
+    if (SettingsLayout.isGlasmioSettings) {
+        SettingsListRow(
+            title = title,
+            subtitle = desc,
+            trailing = { Box(Modifier.size(32.dp).clip(CircleShape).background(swatch)) },
+            onClick = onClick,
+            showDisclosure = false,
+        )
+        return
+    }
     Row(
-        modifier = Modifier.fillMaxWidth().clip(SleepyTheme.shapes.medium)
+        modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
             .background(colors.surfaceContainer).noRippleClickable(onClick).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -396,7 +438,7 @@ private fun DraftPreview(draft: CustomTheme) {
     val scheme = remember(draft, isDark) { CustomSchemeDeriver.derive(draft, isDark) }
 
     Column(
-        modifier = Modifier.fillMaxWidth().clip(SleepyTheme.shapes.large).background(scheme.surface)
+        modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large).background(scheme.surface)
     ) {
         // 顶栏条
         Row(
@@ -424,7 +466,7 @@ private fun DraftPreview(draft: CustomTheme) {
             }
             // 课程卡样例(secondaryContainer 底 + tertiary 节次 chip)
             Column(
-                modifier = Modifier.fillMaxWidth().clip(SleepyTheme.shapes.medium).background(scheme.secondaryContainer).padding(10.dp)
+                modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium).background(scheme.secondaryContainer).padding(10.dp)
             ) {
                 Text(
                     stringResource(R.string.theme_editor_preview_card_title),

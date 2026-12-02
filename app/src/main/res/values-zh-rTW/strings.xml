@@ -1097,6 +1097,15 @@
     <string name="school_location_disabled">系統定位已關閉，可繼續搜尋學校</string>
     <string name="school_location_unavailable">已取得位置，但此位置暫無相符城市，可繼續搜尋學校</string>
     <string name="school_location_hint">點擊定位，尋找所在城市的學校</string>
+    <string name="school_location_hint_compact">定位尋找同城學校</string>
+    <string name="school_location_denied_compact">需要定位權限</string>
+    <string name="school_location_disabled_compact">系統定位已關閉</string>
+    <string name="school_location_unavailable_compact">附近沒有相符城市</string>
+    <string name="school_location_no_fix_compact">尚未取得目前位置</string>
+    <string name="school_location_accuracy_compact">定位精度不足</string>
+    <plurals name="school_location_city_compact">
+        <item quantity="other">%1$s · %2$d 所</item>
+    </plurals>
     <string name="school_location_locate">定位</string>
     <string name="school_location_enable">啟用定位</string>
     <string name="school_location_settings">開啟定位</string>

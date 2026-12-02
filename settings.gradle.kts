@@ -28,6 +28,13 @@ dependencyResolutionManagement {
                 includeGroupByRegex("androidx.*")
             }
         }
+        // Glasmio's small artifact family is mirrored from Maven Central here so
+        // transient Maven Central 429 responses cannot fail the release-notes consumer build.
+        maven("https://maven-central.storage-download.googleapis.com/maven2") {
+            content {
+                includeGroupByRegex("io\\.github\\.neoruaa\\.glasmio(\\..*)?")
+            }
+        }
         mavenCentral()
         // compose-markdown (com.github.jeziellago) 只在 JitPack 发布
         maven { url = uri("https://jitpack.io") }

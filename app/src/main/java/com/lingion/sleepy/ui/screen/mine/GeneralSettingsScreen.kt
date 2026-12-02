@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,10 +13,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SwitchDefaults
@@ -39,6 +43,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.console.ui.dbgTag
 import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.SettingsGroupedList
+import com.lingion.sleepy.ui.component.SettingsGroupedContent
+import com.lingion.sleepy.ui.component.SettingToggleRow
 import com.lingion.sleepy.R
 import com.lingion.sleepy.data.undo.UndoManager
 import com.lingion.sleepy.ui.component.SectionHeader
@@ -46,6 +53,9 @@ import com.lingion.sleepy.ui.component.settingsSection
 import com.lingion.sleepy.ui.component.SegmentedSwitcher
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.util.AppPrefs
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
+import com.lingion.sleepy.ui.theme.LocalUiStyle
+import com.lingion.sleepy.ui.theme.UiStyle
 
 /** Application language, performance and editing preferences. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -70,8 +80,17 @@ fun GeneralSettingsScreen(onBack: () -> Unit) {
             TopAppBar(
                 title = { Text(stringResource(R.string.mine_general)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack, modifier = Modifier.dbgTag("general_back", role = "button")) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(
+                            Icons.AutoMirrored.Rounded.ArrowBack,
+                            stringResource(R.string.back),
+                            onBack,
+                            modifier = Modifier.dbgTag("general_back", role = "button"),
+                        )
+                    } else {
+                        IconButton(onClick = onBack, modifier = Modifier.dbgTag("general_back", role = "button")) {
+                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -113,39 +132,44 @@ fun GeneralSettingsScreen(onBack: () -> Unit) {
             settingsSection(R.string.settings_performance) {
                 var highRefresh by remember { mutableStateOf(AppPrefs.isHighRefresh(context)) }
                 val colors = MaterialTheme.colorScheme
-                Row(
-                    modifier = Modifier.fillMaxWidth().clip(SleepyTheme.shapes.large).background(colors.surfaceContainer)
-                        .padding(horizontal = SettingsLayout.cardInset, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(R.string.settings_high_refresh),
-                        style = SettingsLayout.itemStyle,
-                        color = colors.onSurface,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Switch(
-                        checked = highRefresh,
-                        onCheckedChange = { on ->
+                if (SettingsLayout.isGlasmioSettings) {
+                    SettingsGroupedList {
+                        SettingToggleRow(
+                            label = stringResource(R.string.settings_high_refresh),
+                            checked = highRefresh,
+                            onCheckedChange = { on ->
                             highRefresh = on
                             AppPrefs.setHighRefresh(context, on)
                             val activity = context as? android.app.Activity
                             if (activity == null) {
                                 // 理论不可达 (本页只从 MainActivity 进入); 留日志防静默失败
                                 Log.w("GeneralSettings", "high refresh toggle: context is not Activity, apply skipped")
-                                return@Switch
+                            } else {
+                                com.lingion.sleepy.util.HighRefreshRate.apply(activity, on)
                             }
-                            com.lingion.sleepy.util.HighRefreshRate.apply(activity, on)
-                        },
-                        colors = SwitchDefaults.colors(checkedThumbColor = colors.onPrimary, checkedTrackColor = colors.primary),
-                        modifier = Modifier.dbgTag("general_high_refresh", text = stringResource(R.string.settings_high_refresh), role = "switch")
-                    )
+                            },
+                            dbg = "general_high_refresh",
+                        )
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().clip(SleepyTheme.shapes.large).background(colors.surfaceContainer)
+                            .padding(horizontal = SettingsLayout.cardInset, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(text = stringResource(R.string.settings_high_refresh), style = SettingsLayout.itemStyle, color = colors.onSurface, modifier = Modifier.weight(1f))
+                        Switch(checked = highRefresh, onCheckedChange = { on ->
+                            highRefresh = on
+                            AppPrefs.setHighRefresh(context, on)
+                            (context as? android.app.Activity)?.let { com.lingion.sleepy.util.HighRefreshRate.apply(it, on) }
+                        }, colors = SwitchDefaults.colors(checkedThumbColor = colors.onPrimary, checkedTrackColor = colors.primary), modifier = Modifier.dbgTag("general_high_refresh", text = stringResource(R.string.settings_high_refresh), role = "switch"))
+                    }
                 }
             }
 
             settingsSection(R.string.settings_editing) {
-                Column(modifier = Modifier.fillMaxWidth().clip(SleepyTheme.shapes.large).background(colors.surfaceContainer).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                val editorContent: @Composable ColumnScope.() -> Unit = {
                     Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                         Text(stringResource(R.string.settings_undo_depth), style = SettingsLayout.headingStyle)
                         Text(stringResource(R.string.settings_undo_experiment), style = SettingsLayout.descriptionStyle, color = colors.onSurfaceVariant)
@@ -182,6 +206,10 @@ fun GeneralSettingsScreen(onBack: () -> Unit) {
                         )
                     }
                 }
+                if (SettingsLayout.isGlasmioSettings) SettingsGroupedList {
+                    SettingsGroupedContent(horizontalInset = 20.dp, verticalInset = 16.dp, content = editorContent)
+                }
+                else Column(modifier = Modifier.fillMaxWidth().clip(SleepyTheme.shapes.large).background(colors.surfaceContainer).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = editorContent)
             }
         }
     }

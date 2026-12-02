@@ -242,7 +242,7 @@ internal enum class Tab(
 }
 
 @Composable
-private fun AppRoot(
+internal fun AppRoot(
     themeMode: String = AppPrefs.THEME_MODE_SYSTEM,
     onThemeModeChange: (String) -> Unit = {},
     deepLinkCourse: CourseEntity? = null,

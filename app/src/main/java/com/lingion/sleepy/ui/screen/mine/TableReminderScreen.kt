@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.Icon
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
@@ -37,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -44,6 +47,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SettingsCard
+import com.lingion.sleepy.ui.component.SettingsGroupedList
+import com.lingion.sleepy.ui.component.SettingsGroupedContent
+import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.R
 import com.lingion.sleepy.SleepyApp
@@ -55,6 +61,9 @@ import com.lingion.sleepy.util.AppPrefs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 
 /** Database state remains authoritative; one in-flight write per timetable. */
 class TableReminderViewModel internal constructor(
@@ -111,8 +120,12 @@ fun TableReminderScreen(onBack: () -> Unit, vm: TableReminderViewModel = viewMod
             TopAppBar(
                 title = { Text(stringResource(R.string.settings_table_reminder_scope)) },
                 navigationIcon = {
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
+                    } else {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back))
+                    }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.background)
@@ -161,10 +174,7 @@ internal fun TableReminderContent(
     val appContext = LocalContext.current.applicationContext
     val colors = MaterialTheme.colorScheme
 
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap),
-    ) {
+    val classicContent: @Composable ColumnScope.() -> Unit = {
         Text(
             stringResource(if (masterEnabled) R.string.table_reminder_subtitle else R.string.table_reminder_master_off),
             style = MaterialTheme.typography.bodyMedium,
@@ -179,7 +189,7 @@ internal fun TableReminderContent(
                 val interactions = remember { MutableInteractionSource() }
                 Row(
                     modifier = Modifier.fillMaxWidth()
-                        .clip(SleepyTheme.shapes.large)
+                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                         .background(colors.surfaceContainer)
                         .toggleable(
                             value = table.reminderEnabled, enabled = enabled, role = Role.Switch,
@@ -201,4 +211,45 @@ internal fun TableReminderContent(
             }
         }
     }
+    if (SettingsLayout.isGlasmioSettings) {
+        Column {
+            if (tables?.isEmpty() == true) {
+                SettingsGroupedList {
+                    SettingsGroupedContent(horizontalInset = 20.dp, verticalInset = 12.dp) {
+                        Text(stringResource(R.string.table_reminder_empty), color = colors.onSurfaceVariant)
+                    }
+                }
+            }
+            if (tables.orEmpty().isNotEmpty()) {
+                SettingsGroupedList {
+                    tables.orEmpty().forEach { table ->
+                        key(table.id) {
+                            val enabled = table.id !in pending
+                            val interactions = remember { MutableInteractionSource() }
+                            SettingsListRow(
+                                title = table.name,
+                                trailing = {
+                                    Switch(checked = table.reminderEnabled, onCheckedChange = null, enabled = enabled,
+                                        interactionSource = if (LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null) interactions else null)
+                                },
+                                onClick = {
+                                    vm.setEnabled(table.id, !table.reminderEnabled) {
+                                        Toast.makeText(appContext, R.string.table_reminder_save_failed, Toast.LENGTH_SHORT).show()
+                                    }
+                                },
+                                enabled = enabled,
+                                showDisclosure = false,
+                                onClickRole = Role.Switch,
+                                toggleableState = if (table.reminderEnabled) ToggleableState.On else ToggleableState.Off,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    } else Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap),
+        content = classicContent,
+    )
 }
