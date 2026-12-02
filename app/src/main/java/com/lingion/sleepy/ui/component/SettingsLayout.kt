@@ -188,7 +188,11 @@ fun SettingsGlassBackplate(
     if (SettingsLayout.isGlasmioSettings) {
         CompositionLocalProvider(LocalGlassColors provides SettingsGlassColors()) {
             GlassSurface(
-                modifier = modifier,
+                // Glasmio paints its exterior material shadow outside the surface outline.
+                // This standalone backplate owns that outline so the shadow cannot leave a
+                // rectangular texture below the rounded glass.
+                modifier = modifier.clip(SettingsLayout.groupShape()),
+                shape = SettingsLayout.groupShape(),
                 contentAlignment = Alignment.TopStart,
             ) {
                 Column(

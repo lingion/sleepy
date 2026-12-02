@@ -52,6 +52,17 @@ class SchoolSelectGlassRenderTest {
             compose.onAllNodesWithTag("school_item").fetchSemanticsNodes().isNotEmpty()
         }
         assertTrue(compose.onAllNodesWithTag("school_possible_backplate").fetchSemanticsNodes().isNotEmpty())
+        val backplate = compose.onNodeWithTag("school_possible_backplate").fetchSemanticsNode().boundsInRoot
+        val title = compose.onNodeWithTag("school_possible_title").fetchSemanticsNode().boundsInRoot
+        val summary = compose.onNodeWithTag("school_possible_summary").fetchSemanticsNode().boundsInRoot
+        assertTrue("可能的学校标题必须在同一块玻璃背板内", backplate.contains(title.center))
+        assertTrue("定位状态说明必须在同一块玻璃背板内", backplate.contains(summary.center))
+        assertTrue("定位状态说明必须位于标题下方形成第二行", summary.top >= title.bottom)
+        compose.onAllNodesWithTag("school_locate").fetchSemanticsNodes().firstOrNull()?.let { locate ->
+            assertTrue("定位按钮必须位于可能学校玻璃背板内", backplate.contains(locate.boundsInRoot.center))
+            assertTrue("定位按钮应靠背板右侧", locate.boundsInRoot.center.x >= backplate.center.x)
+            assertTrue("定位按钮必须与标题处于同一首行", locate.boundsInRoot.center.y <= title.center.y + title.height)
+        }
         if (System.getProperty("sleepy.test.settingsScreenshots", "false").toBoolean()) {
             val directory = File("build/reports/import-layout").apply { mkdirs() }
             File(directory, "glass-school-select.png").outputStream().use {

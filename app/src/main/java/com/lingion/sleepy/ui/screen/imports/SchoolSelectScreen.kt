@@ -641,41 +641,80 @@ private fun PossibleSchoolsCard(
     }
     if (SettingsLayout.isGlasmioSettings) {
         Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).dbgTag("school_possible_card")) {
-            Text(
-                stringResource(R.string.possible_schools),
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                style = SettingsLayout.headingStyle,
-                color = colors.onSurfaceVariant,
-            )
-            Text(
-                text = when (state) {
-                    is SchoolLocationState.Ready -> pluralStringResource(R.plurals.school_location_city, schools.size, state.city, schools.size)
-                    SchoolLocationState.Locating -> stringResource(R.string.school_location_loading)
-                    SchoolLocationState.PermissionDenied -> stringResource(R.string.school_location_denied)
-                    SchoolLocationState.AccuracyInsufficient -> stringResource(R.string.school_location_accuracy_insufficient)
-                    SchoolLocationState.LocationDisabled -> stringResource(R.string.school_location_disabled)
-                    SchoolLocationState.PositionUnavailable -> stringResource(R.string.school_location_no_fix)
-                    SchoolLocationState.Unavailable -> stringResource(R.string.school_location_unavailable)
-                    SchoolLocationState.Idle -> stringResource(R.string.school_location_hint)
-                },
-                modifier = Modifier.padding(horizontal = 16.dp),
-                style = SettingsLayout.descriptionStyle,
-                color = colors.onSurfaceVariant,
-            )
-            Spacer(modifier = Modifier.height(8.dp))
             SettingsGlassBackplate(
                 modifier = Modifier.fillMaxWidth().dbgTag("school_possible_backplate", clickable = false),
             ) {
-                PossibleSchoolsContent(
-                    state = state,
-                    schools = schools,
-                    isLoadingSchools = isLoadingSchools,
-                    expanded = expanded,
-                    onLocate = onLocate,
-                    onPermissionSettings = onPermissionSettings,
-                    onToggleExpanded = { expanded = !expanded },
-                    onSchoolSelected = onSchoolSelected,
-                )
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp)
+                            .padding(top = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            stringResource(R.string.possible_schools),
+                            modifier = Modifier.weight(1f).dbgTag("school_possible_title", clickable = false),
+                            style = SettingsLayout.headingStyle,
+                            color = colors.onSurfaceVariant,
+                        )
+                        when {
+                            state == SchoolLocationState.Locating -> {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.padding(start = 12.dp).size(20.dp),
+                                    strokeWidth = 2.dp,
+                                )
+                            }
+                            state !is SchoolLocationState.Ready -> {
+                                TextButton(
+                                    modifier = Modifier
+                                        .padding(start = 12.dp)
+                                        .dbgTag("school_locate", role = "button"),
+                                    onClick = onLocate,
+                                ) {
+                                    Text(stringResource(when (state) {
+                                        SchoolLocationState.Idle -> R.string.school_location_locate
+                                        SchoolLocationState.PermissionDenied -> R.string.school_location_enable
+                                        SchoolLocationState.LocationDisabled -> R.string.school_location_settings
+                                        else -> R.string.school_location_retry
+                                    }))
+                                }
+                            }
+                        }
+                    }
+                    Text(
+                        text = when (state) {
+                            is SchoolLocationState.Ready -> pluralStringResource(
+                                R.plurals.school_location_city,
+                                schools.size,
+                                state.city,
+                                schools.size,
+                            )
+                            SchoolLocationState.Locating -> stringResource(R.string.school_location_loading)
+                            SchoolLocationState.PermissionDenied -> stringResource(R.string.school_location_denied)
+                            SchoolLocationState.AccuracyInsufficient -> stringResource(R.string.school_location_accuracy_insufficient)
+                            SchoolLocationState.LocationDisabled -> stringResource(R.string.school_location_disabled)
+                            SchoolLocationState.PositionUnavailable -> stringResource(R.string.school_location_no_fix)
+                            SchoolLocationState.Unavailable -> stringResource(R.string.school_location_unavailable)
+                            SchoolLocationState.Idle -> stringResource(R.string.school_location_hint)
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 4.dp)
+                            .dbgTag("school_possible_summary", clickable = false),
+                        style = SettingsLayout.descriptionStyle,
+                        color = colors.onSurfaceVariant,
+                    )
+                    PossibleSchoolsContent(
+                        state = state,
+                        schools = schools,
+                        isLoadingSchools = isLoadingSchools,
+                        expanded = expanded,
+                        onPermissionSettings = onPermissionSettings,
+                        onToggleExpanded = { expanded = !expanded },
+                        onSchoolSelected = onSchoolSelected,
+                    )
+                }
             }
         }
     } else OutlinedCard(shape = CardDefaults.outlinedShape, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
@@ -759,7 +798,6 @@ private fun ColumnScope.PossibleSchoolsContent(
     schools: List<JwSchoolInfo>,
     isLoadingSchools: Boolean,
     expanded: Boolean,
-    onLocate: () -> Unit,
     onPermissionSettings: () -> Unit,
     onToggleExpanded: () -> Unit,
     onSchoolSelected: (JwSchoolInfo) -> Unit,
@@ -810,18 +848,6 @@ private fun ColumnScope.PossibleSchoolsContent(
                 modifier = Modifier.dbgTag("school_permission_settings", role = "button"),
                 onClick = onPermissionSettings,
             ) { Text(stringResource(R.string.school_location_permission_settings)) }
-        }
-    } else if (state is SchoolLocationState.Locating) {
-        CircularProgressIndicator(modifier = Modifier.padding(20.dp).size(20.dp), strokeWidth = 2.dp)
-    } else {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.End,
-        ) {
-            TextButton(
-                modifier = Modifier.dbgTag("school_locate", role = "button"),
-                onClick = onLocate,
-            ) { Text(stringResource(R.string.school_location_locate)) }
         }
     }
 }
