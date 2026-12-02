@@ -10,9 +10,6 @@ import com.lingion.sleepy.ui.component.liquidglass.GlasmioScheduleIconButton
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioProminentActionButton
 import com.lingion.sleepy.ui.component.liquidglass.SleepyGlasmioTopBarHost
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
-import io.github.neoruaa.glasmio.glass.GlasmioToolbarActionGroup
-import io.github.neoruaa.glasmio.glass.GlasmioToolbarActionStyle
-import io.github.neoruaa.glasmio.ui.GlasmioIconButton
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -1061,37 +1058,10 @@ private fun UndoRedoCapsule(
     }
     }
     if (useGlasmio) {
-        GlasmioToolbarActionGroup(
-            style = GlasmioToolbarActionStyle.Merged,
+        GlasmioScheduleCapsule(
             modifier = Modifier.height(halfSize),
-        ) {
-            GlasmioIconButton(
-                onClick = onUndo,
-                enabled = showUndo,
-                size = 28.dp * scale,
-                modifier = Modifier.dbgTag("schedule_undo", text = stringResource(R.string.schedule_undo), role = "button"),
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Outlined.Undo,
-                    contentDescription = stringResource(R.string.schedule_undo),
-                    tint = colors.onSurfaceVariant.copy(alpha = if (showUndo) 1f else 0.38f),
-                    modifier = Modifier.size(20.dp * scale),
-                )
-            }
-            GlasmioIconButton(
-                onClick = onRedo,
-                enabled = showRedo,
-                size = 28.dp * scale,
-                modifier = Modifier.dbgTag("schedule_redo", text = stringResource(R.string.schedule_redo), role = "button"),
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Outlined.Redo,
-                    contentDescription = stringResource(R.string.schedule_redo),
-                    tint = colors.onSurfaceVariant.copy(alpha = if (showRedo) 1f else 0.38f),
-                    modifier = Modifier.size(20.dp * scale),
-                )
-            }
-        }
+            interactionSource = interaction,
+        ) { capsuleRow() }
     } else {
         capsuleRow()
     }

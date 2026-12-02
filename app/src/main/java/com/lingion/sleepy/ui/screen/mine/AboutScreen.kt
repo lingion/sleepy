@@ -314,12 +314,12 @@ fun AboutScreen(
             }
             Spacer(modifier = Modifier.height(24.dp))
 
-            // App name + icon
+            // Version info card
+            Spacer(modifier = Modifier.height(8.dp))
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
@@ -335,7 +335,32 @@ fun AboutScreen(
                         .noRippleClickable { tapVersion() }
                         .dbgTag("about_version", text = "v${BuildConfig.VERSION_NAME}", role = "button")
                 )
-                Spacer(modifier = Modifier.height(24.dp))
+            }
+            Spacer(modifier = Modifier.height(24.dp))
+            Text(
+                text = stringResource(R.string.about_version),
+                style = SettingsLayout.headingStyle,
+                color = colors.onSurfaceVariant
+            )
+            InfoCard {
+                Row(
+                    modifier = Modifier.fillMaxWidth().noRippleClickable { tapVersion() }
+                        .dbgTag("about_version_card", role = "button"),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.NewReleases,
+                        contentDescription = null,
+                        tint = colors.primary,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = stringResource(R.string.about_version_detail, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
+                        style = SettingsLayout.descriptionStyle,
+                        color = colors.onSurfaceVariant
+                    )
+                }
             }
 
             if (debugStatus.active) {

@@ -598,6 +598,7 @@ internal fun CustomThemeCard(
                             modifier = Modifier.dbgTag("settings_theme_edit", text = theme.name, role = "button"),
                             tint = colors.onSurfaceVariant,
                             iconSize = 18.dp,
+                            size = 48.dp,
                         )
                     } else {
                         IconButton(

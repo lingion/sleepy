@@ -1449,6 +1449,7 @@ internal fun MeetingBlockEditor(
                             contentDescription = stringResource(R.string.delete_slot),
                             onClick = onRemove,
                             modifier = Modifier,
+                            size = 48.dp,
                             tint = colors.onSurfaceVariant
                         )
                     } else {

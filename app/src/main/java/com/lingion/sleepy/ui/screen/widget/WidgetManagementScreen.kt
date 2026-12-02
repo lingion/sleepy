@@ -19,7 +19,6 @@ import androidx.compose.material3.Icon
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
 import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
-import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
@@ -126,8 +125,7 @@ fun WidgetManagementScreen(
                             style = MaterialTheme.typography.bodyLarge,
                             color = colors.onSurfaceVariant
                         )
-                        SleepyGlassActionButton(onClick = onOpenWidgetGallery,
-                            tonal = true,
+                        FilledTonalButton(onClick = onOpenWidgetGallery,
                             modifier = Modifier.padding(top = 16.dp)) {
                             Text(stringResource(R.string.widget_gallery_title))
                         }

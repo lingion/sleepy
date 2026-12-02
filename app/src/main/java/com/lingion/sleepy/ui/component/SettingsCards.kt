@@ -381,8 +381,13 @@ fun SettingToggleRow(
         SettingsPreferenceEntry(
             title = label,
             description = subtitle?.takeIf { it.isNotBlank() },
-            modifier = dbg?.let { Modifier.dbgTag(it, text = label, role = "switch") } ?: Modifier,
-            trailing = { Switch(checked = checked, onCheckedChange = onCheckedChange) },
+            trailing = {
+                Switch(
+                    checked = checked,
+                    onCheckedChange = onCheckedChange,
+                    modifier = dbg?.let { Modifier.dbgTag(it, text = label, role = "switch") } ?: Modifier,
+                )
+            },
             onClick = { onCheckedChange(!checked) },
             showTopSeparator = showTopSeparator,
             titleColor = colors.content,
