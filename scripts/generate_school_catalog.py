@@ -57,18 +57,30 @@ def generate():
  decisions={x['catalogId']:x for x in ownership}
  accepted=[dict(x, url=decisions[x['catalogId']]['operationalUrl'],ownershipAction=decisions[x['catalogId']]['action']) for x in accepted if decisions[x['catalogId']]['operationalUrl']]
  rows=rows[:len(baseline)]+sorted(rows[len(baseline):],key=lambda x:(x['sortKey'],x['sortKeyFull'],x['name']))
+ # 2026-12-02 recovery: sub-agent reviewed entries (public GET body check, domain ownership, routable type) re-enter as unverified only; never supported.
+ recovery=read('school_recovery_accepts.json')
+ for rec in recovery:
+  rname=canonical(rec['name']);row=by_name.get(rname)
+  assert row is not None and row.get('status') in ('pending','grad_pending') and not row['url'],'recovery target must be a pending row: '+rname
+  assert rec['type'] in ROUTABLE_PROTOCOL_TYPES,'recovery type not routable: '+rname
+  row.update(url=rec['url'],type=rec['type'],status='grad_unverified' if is_grad(rname) else 'unverified',enableFetch=False)
+ # 2026-12-01 owner decision: rows with no operational entry URL are never shipped (loadSchools hides them anyway, and they only bloat the asset).
+ # Source files stay untouched, so the pruned names remain reproducible from official_schools.json / wakeup_school_sources.json.
+ pruned=[x for x in rows[len(baseline):] if x.get('status') in ('pending','grad_pending') and not x['url']]
+ pruned_ids={key(x) for x in pruned}
+ rows=[x for x in rows if key(x) not in pruned_ids]
  ids=[key(x) for x in rows];assert len(ids)==len(set(ids))
- assert len(rows)==len(by_name)
+ assert len(rows)+len(pruned)==len(by_name)
  assert all(x['name'] in by_name for x in official)
  assert all(canonical(x['name']) in by_name for x in wakeup['records'])
  assert all(not x['url'] and x['type'] is None for x in rows if x.get('status') in ('pending','grad_pending'))
  verified_ids={key(by_name[canonical(x['name'])]) for x in admissions if x.get('authenticatedImportTested') is True and x.get('status')=='supported' and x.get('verification')}
  assert all(x.get('status') not in ('supported','grad_supported') or key(x) in verified_ids for x in rows[len(baseline):])
  sources=[]
- for source_file in ('school_catalog_baseline.json','official_schools.json','wakeup_school_sources.json','school_catalog_pinyin.json','school_import_admissions.json','school_catalog_renames.json','school_url_evidence.json','school_catalog_domain_reference.json'):
+ for source_file in ('school_catalog_baseline.json','official_schools.json','wakeup_school_sources.json','school_catalog_pinyin.json','school_import_admissions.json','school_catalog_renames.json','school_url_evidence.json','school_catalog_domain_reference.json','school_recovery_accepts.json'):
   path=DATA/source_file
   sources.append({'path':path.relative_to(ROOT).as_posix(),'sha256':source_digest(path)})
- manifest={'generatedAsOf':'2026-10-14','baselineCount':len(baseline),'catalogCount':len(rows),'statusCounts':dict(Counter(x.get('status','supported') for x in rows)),'sourceCounts':{'official':len(official),'wakeupSchoolSourceRows':len(wakeup['records']),'wakeupExcludedTemplateRows':len(wakeup['excludedTemplates'])},'coverage':{'officialMissing':[],'wakeupMissing':[]},'sources':sources,'matchingPolicy':'Exact trimmed full names plus reviewed school_catalog_renames.json; no fuzzy aliases or graduate/campus suffix removal. Historical source rows remain independently traceable.','sourceLinks':{k:official_links[k]+source_links[k] for k in ids if official_links[k] or source_links[k]}}
+ manifest={'generatedAsOf':'2026-10-14','baselineCount':len(baseline),'catalogCount':len(rows),'prunedNoEntryCount':len(pruned),'statusCounts':dict(Counter(x.get('status','supported') for x in rows)),'sourceCounts':{'official':len(official),'wakeupSchoolSourceRows':len(wakeup['records']),'wakeupExcludedTemplateRows':len(wakeup['excludedTemplates'])},'coverage':{'officialMissing':[],'wakeupMissing':[]},'sources':sources,'matchingPolicy':'Exact trimmed full names plus reviewed school_catalog_renames.json; no fuzzy aliases or graduate/campus suffix removal. Historical source rows remain independently traceable.','sourceLinks':{k:official_links[k]+source_links[k] for k in ids if official_links[k] or source_links[k]}}
  manifest['ownershipAudit']={'evidenceCounts':dict(Counter(x['ownershipStatus'] for x in ownership)), 'actions':dict(Counter(x['action'] for x in ownership)), 'decisions':ownership}
  links=manifest.pop('sourceLinks');return rows,manifest,accepted,links
 

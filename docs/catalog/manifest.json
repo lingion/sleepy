@@ -1,14 +1,13 @@
 {
   "generatedAsOf": "2026-10-14",
   "baselineCount": 353,
-  "catalogCount": 4140,
+  "catalogCount": 2890,
+  "prunedNoEntryCount": 1250,
   "statusCounts": {
     "supported": 354,
     "grad_supported": 3,
-    "unverified": 2477,
-    "grad_pending": 253,
-    "pending": 1006,
-    "grad_unverified": 47
+    "unverified": 2482,
+    "grad_unverified": 51
   },
   "sourceCounts": {
     "official": 3377,
@@ -51,6 +50,10 @@
     {
       "path": "scripts/data/school_catalog_domain_reference.json",
       "sha256": "ca321dd555eb669f50bef366f245e8bade4f1d57cd28c57f551cc024a5d9005f"
+    },
+    {
+      "path": "scripts/data/school_recovery_accepts.json",
+      "sha256": "0bc52619ec2e2e313deaa9ea86fea3bb9371a6821dcb18c1257576d24ead5768"
     }
   ],
   "matchingPolicy": "Exact trimmed full names plus reviewed school_catalog_renames.json; no fuzzy aliases or graduate/campus suffix removal. Historical source rows remain independently traceable.",

@@ -1,0 +1,92 @@
+[
+  {
+    "catalogId": "moe:4152010976",
+    "name": "贵阳学院",
+    "url": "https://jwxt.gyu.edu.cn/jsxsd/",
+    "type": "qz",
+    "evidenceLevel": "strong",
+    "category": "new-school",
+    "reason": "公开 GET 200,正文为强智登录表单(action=/jsxsd/xk/LoginToXk,含『强智』标识);官网 www.gyu.edu.cn 首页直链该地址,域名归属本校;目录无贵阳学院。",
+    "checkedAt": "2026-12-01"
+  },
+  {
+    "catalogId": "moe:4161012510",
+    "name": "陕西能源职业技术学院",
+    "url": "http://jwxt.sxny.cn:9110/jwglxt/xtgl/login_slogin.html",
+    "type": "zf_new",
+    "evidenceLevel": "strong",
+    "category": "new-school",
+    "reason": "公开 GET 200,标题『教学管理信息服务平台』,meta Copyright=zfsoft,/jwglxt/xtgl/login_slogin.html 与 zf_new 形态一致;www.sxny.cn 正文标题为陕西能源职业技术学院,同注册域归属本校;目录无该校。",
+    "checkedAt": "2026-12-01"
+  },
+  {
+    "catalogId": "wakeup:6156b8caaa4c572b137f",
+    "name": "石河子大学 - 研究生",
+    "url": "http://gs.shzu.edu.cn/gmis5/home/stulogin",
+    "type": "south_soft",
+    "evidenceLevel": "strong",
+    "category": "grad-variant",
+    "reason": "公开 GET(带 cookie)200,标题『研究生管理系统学生登录』,正文含『技术支持:南京南软(版本:5.0)』与 /gmis5/ 表单,对应 south_soft;shzu.edu.cn 为目录『石河子大学』同注册域,URL 与其本科 jsxsd 不同,属独立研究生系统。",
+    "checkedAt": "2026-12-01"
+  },
+  {
+    "catalogId": "wakeup:eb1f29d73df85a9ee79a",
+    "name": "长沙理工大学 - 研究生",
+    "url": "https://yjsgl.csust.edu.cn/gmis/home/stulogin",
+    "type": "south_soft",
+    "evidenceLevel": "strong",
+    "category": "grad-variant",
+    "reason": "公开 GET(带 cookie)200,标题『研究生管理信息系统登录』,正文含『技术支持:南京南软(版本:5.0)』与 /gmis/ 表单;s() 会话段已剥离;csust.edu.cn 与目录本科行 xk.csust.edu.cn 同注册域但入口不同,属独立研究生系统。",
+    "checkedAt": "2026-12-01"
+  },
+  {
+    "catalogId": "wakeup:fbb58ecbd49976d34a13",
+    "name": "华中师范大学（研究生）",
+    "url": "http://grd.ccnu.edu.cn/yjsxt/xtgl/login_slogin.html",
+    "type": "zf_new",
+    "evidenceLevel": "strong",
+    "category": "grad-variant",
+    "reason": "公开 GET 200,标题『研究生教育综合平台』,meta Copyright=zfsoft,/yjsxt/xtgl/login_slogin.html 与 zf_new 形态一致;ccnu.edu.cn 为目录『华中师范大学』同注册域,URL 不同于其本科门户 one.ccnu.edu.cn,属独立研究生系统。",
+    "checkedAt": "2026-12-01"
+  },
+  {
+    "catalogId": "moe:4161013567",
+    "name": "宝鸡职业技术学院",
+    "url": "https://jwgl.bjvtc.com/xtgl/login_slogin.html",
+    "type": "zf_new",
+    "evidenceLevel": "strong",
+    "category": "new-school",
+    "reason": "单次 GET 200，正文标题「教学管理信息服务平台」，页内含「宝鸡职业技术学院」「版本V-9.0」；/xtgl/login_slogin.html 与 /jwglxt/xtgl/login_slogin.html 同族，属正方新版教务登录，与 ledger zf_new 一致；目录无该校；原候选 URL 含空格笔误已修正",
+    "checkedAt": "2026-12-01"
+  },
+  {
+    "catalogId": "moe:4145011350",
+    "name": "广西体育高等专科学校",
+    "url": "https://zfjw.gxtznn.com/jwglxt/xtgl/login_slogin.html",
+    "type": "zf_new",
+    "evidenceLevel": "strong",
+    "category": "new-school",
+    "reason": "校教务处「教务系统访问链接」页指向 zfjw.gxtznn.com；本次 GET 正文为正方「教学管理信息服务平台」V-9.0 登录页，含 /jwglxt/xtgl/login_slogin.html 形态，域名与 www.gxtznn.com 同注册域，目录无该校行。",
+    "checkedAt": "2026-12-01"
+  },
+  {
+    "catalogId": "moe:4146013892",
+    "name": "三亚学院",
+    "url": "https://jwxt.sanyau.edu.cn/syxy_jsxsd/",
+    "type": "qz",
+    "evidenceLevel": "strong",
+    "category": "new-school",
+    "reason": "本次 GET 正文为「教务一体化系统」，湖南强智科技版权、账号密码与验证码表单、/syxy_jsxsd/ 路径，判 qz；域名与 officialHomepage sanyau.edu.cn 同注册域；目录无三亚学院行。",
+    "checkedAt": "2026-12-01"
+  },
+  {
+    "catalogId": "wakeup:62f8f91f5140c005f6c9",
+    "name": "安徽理工大学 - 研究生",
+    "url": "https://yjsxt.aust.edu.cn/yjsxt/xtgl/login_slogin.html",
+    "type": "zf_new",
+    "evidenceLevel": "strong",
+    "category": "grad-variant",
+    "reason": "实测 200，标题“研究生管理信息系统”，Copyright zfsoft，含用户名/密码/学号登录；/yjsxt/xtgl/login_slogin.html 属 zf_new 形态；与目录本科行“安徽理工大学”（http://jwgl.aust.edu.cn/，xatu_shuwei）URL 不同，为独立研究生系统",
+    "checkedAt": "2026-12-01"
+  }
+]

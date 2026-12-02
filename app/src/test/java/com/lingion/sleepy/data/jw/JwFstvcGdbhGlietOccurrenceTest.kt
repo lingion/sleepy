@@ -103,8 +103,9 @@ class JwFstvcGdbhGlietOccurrenceTest {
             assertTrue(name, schools.single { it.name == name }.isUnverified)
         }
         assertEquals("sg_asset", schools.single { it.name == "福建信息职业技术学院" }.type)
-        val privateEntry = schools.single { it.name == "桂林电子科技大学北海校区" }
-        assertEquals("pending", privateEntry.status)
-        assertTrue(privateEntry.url.isNullOrEmpty())
+        // 2026-12-02: rows without an entry URL are pruned; the entry must be absent or still pending with no URL.
+        val privateEntry = schools.firstOrNull { it.name == "桂林电子科技大学北海校区" }
+        assertTrue(privateEntry == null || privateEntry.status == "pending")
+        assertTrue(privateEntry == null || privateEntry.url.isNullOrEmpty())
     }
 }
