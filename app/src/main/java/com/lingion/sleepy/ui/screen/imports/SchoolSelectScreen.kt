@@ -88,6 +88,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.Lifecycle
@@ -119,6 +120,12 @@ import com.lingion.sleepy.ui.theme.UiStyle
 import com.lingion.sleepy.ui.theme.noRippleClickable
 import kotlinx.coroutines.launch
 import com.kyant.capsule.ContinuousRoundedRectangle
+
+// SettingsPreferenceEntry rows with a subtitle (as used for the possible-schools list) enforce
+// a 68dp minimum row height. The visible viewport is capped at an exact multiple of this height
+// so the list always ends on a row boundary instead of clipping a row mid-text.
+private val SCHOOL_POSSIBLE_LIST_ROW_HEIGHT = 68.dp
+private const val SCHOOL_POSSIBLE_LIST_VISIBLE_ROWS = 5
 
 private fun looksLikeUrl(s: String): Boolean {
     val t = s.trim()
@@ -624,7 +631,7 @@ private fun RecentSchoolsCard(
 /** Same-city suggestions stay inside one outlined box and use the original school click path. */
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
-private fun PossibleSchoolsCard(
+internal fun PossibleSchoolsCard(
     state: SchoolLocationState,
     schools: List<JwSchoolInfo>,
     isLoadingSchools: Boolean,
@@ -648,16 +655,29 @@ private fun PossibleSchoolsCard(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 20.dp)
-                            .padding(top = 16.dp),
+                            .padding(horizontal = 16.dp, vertical = 4.dp)
+                            .heightIn(min = 48.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(
-                            stringResource(R.string.possible_schools),
-                            modifier = Modifier.weight(1f).dbgTag("school_possible_title", clickable = false),
-                            style = SettingsLayout.headingStyle,
-                            color = colors.onSurfaceVariant,
-                        )
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            Text(
+                                stringResource(R.string.possible_schools),
+                                modifier = Modifier.dbgTag("school_possible_title", clickable = false),
+                                style = SettingsLayout.itemStyle.copy(fontWeight = FontWeight.Medium),
+                                color = colors.onSurface,
+                            )
+                            Text(
+                                text = schoolLocationCompactSummary(state, schools.size),
+                                modifier = Modifier.dbgTag("school_possible_summary", clickable = false),
+                                style = SettingsLayout.descriptionStyle,
+                                color = colors.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                         when {
                             state == SchoolLocationState.Locating -> {
                                 CircularProgressIndicator(
@@ -665,7 +685,7 @@ private fun PossibleSchoolsCard(
                                     strokeWidth = 2.dp,
                                 )
                             }
-                            state !is SchoolLocationState.Ready -> {
+                            state != SchoolLocationState.Locating -> {
                                 TextButton(
                                     modifier = Modifier
                                         .padding(start = 12.dp)
@@ -682,34 +702,12 @@ private fun PossibleSchoolsCard(
                             }
                         }
                     }
-                    Text(
-                        text = when (state) {
-                            is SchoolLocationState.Ready -> pluralStringResource(
-                                R.plurals.school_location_city,
-                                schools.size,
-                                state.city,
-                                schools.size,
-                            )
-                            SchoolLocationState.Locating -> stringResource(R.string.school_location_loading)
-                            SchoolLocationState.PermissionDenied -> stringResource(R.string.school_location_denied)
-                            SchoolLocationState.AccuracyInsufficient -> stringResource(R.string.school_location_accuracy_insufficient)
-                            SchoolLocationState.LocationDisabled -> stringResource(R.string.school_location_disabled)
-                            SchoolLocationState.PositionUnavailable -> stringResource(R.string.school_location_no_fix)
-                            SchoolLocationState.Unavailable -> stringResource(R.string.school_location_unavailable)
-                            SchoolLocationState.Idle -> stringResource(R.string.school_location_hint)
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 4.dp)
-                            .dbgTag("school_possible_summary", clickable = false),
-                        style = SettingsLayout.descriptionStyle,
-                        color = colors.onSurfaceVariant,
-                    )
                     PossibleSchoolsContent(
                         state = state,
                         schools = schools,
                         isLoadingSchools = isLoadingSchools,
                         expanded = expanded,
+                        schoolListState = schoolsState,
                         onPermissionSettings = onPermissionSettings,
                         onToggleExpanded = { expanded = !expanded },
                         onSchoolSelected = onSchoolSelected,
@@ -793,11 +791,32 @@ private fun PossibleSchoolsCard(
 }
 
 @Composable
+private fun schoolLocationCompactSummary(
+    state: SchoolLocationState,
+    schoolCount: Int,
+): String = when (state) {
+    is SchoolLocationState.Ready -> pluralStringResource(
+        R.plurals.school_location_city_compact,
+        schoolCount,
+        state.city,
+        schoolCount,
+    )
+    SchoolLocationState.Locating -> stringResource(R.string.school_location_loading)
+    SchoolLocationState.PermissionDenied -> stringResource(R.string.school_location_denied_compact)
+    SchoolLocationState.AccuracyInsufficient -> stringResource(R.string.school_location_accuracy_compact)
+    SchoolLocationState.LocationDisabled -> stringResource(R.string.school_location_disabled_compact)
+    SchoolLocationState.PositionUnavailable -> stringResource(R.string.school_location_no_fix_compact)
+    SchoolLocationState.Unavailable -> stringResource(R.string.school_location_unavailable_compact)
+    SchoolLocationState.Idle -> stringResource(R.string.school_location_hint_compact)
+}
+
+@Composable
 private fun ColumnScope.PossibleSchoolsContent(
     state: SchoolLocationState,
     schools: List<JwSchoolInfo>,
     isLoadingSchools: Boolean,
     expanded: Boolean,
+    schoolListState: androidx.compose.foundation.lazy.LazyListState,
     onPermissionSettings: () -> Unit,
     onToggleExpanded: () -> Unit,
     onSchoolSelected: (JwSchoolInfo) -> Unit,
@@ -812,20 +831,33 @@ private fun ColumnScope.PossibleSchoolsContent(
                 color = colors.onSurfaceVariant,
             )
         } else {
-            Text(
-                stringResource(R.string.school_location_city_hint),
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
-                style = SettingsLayout.descriptionStyle,
-                color = colors.onSurfaceVariant,
-            )
-            Column {
-                schools.take(if (expanded) schools.size else 5).forEachIndexed { index, school ->
+            LazyColumn(
+                state = schoolListState,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    // Rows here render through SettingsPreferenceEntry with a subtitle, which
+                    // enforces a 68dp minimum row height (see SettingsLayout.kt). A flat 360dp
+                    // cap (360 / 68 = 5.29 rows) clips the 6th row mid-text instead of ending on
+                    // a row boundary. Cap at an exact multiple of the row height (5 full rows)
+                    // so the scrollable viewport always ends cleanly, matching iOS list clipping.
+                    .heightIn(max = SCHOOL_POSSIBLE_LIST_ROW_HEIGHT * SCHOOL_POSSIBLE_LIST_VISIBLE_ROWS)
+                    .dbgTag("school_possible_list", clickable = false),
+            ) {
+                items(
+                    items = schools.take(if (expanded) schools.size else 5),
+                    key = { it.stableKey },
+                ) { school ->
                     SettingsListRow(
                         title = school.name,
                         subtitle = schoolSubtitle(school),
                         leading = { Icon(Icons.Rounded.School, null, tint = colors.primary, modifier = Modifier.size(24.dp)) },
                         onClick = { onSchoolSelected(school) },
-                        showTopSeparator = index > 0,
+                        showTopSeparator = true,
+                        modifier = Modifier.dbgTag(
+                            "school_possible_school",
+                            text = school.name,
+                            role = "button",
+                        ),
                     )
                 }
             }
