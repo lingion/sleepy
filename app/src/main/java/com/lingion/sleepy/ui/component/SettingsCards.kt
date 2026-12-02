@@ -277,8 +277,14 @@ fun SettingsFlatCard(
                         // Long translations / large fonts must remain readable and selectable.
                         Column(Modifier.fillMaxWidth()) {
                             options.forEachIndexed { index, label ->
-                                DisplayModeOption(label, "", index == selectedKey, { onSelect(index) },
-                                    dbg = dbg?.let { "$it#$index" })
+                                DisplayModeOption(
+                                    label = label,
+                                    subtitle = "",
+                                    selected = index == selectedKey,
+                                    onClick = { onSelect(index) },
+                                    showTopSeparator = index > 0,
+                                    dbg = dbg?.let { "$it#$index" },
+                                )
                             }
                         }
                     }
@@ -313,6 +319,7 @@ fun DisplayModeOption(
     subtitle: String,
     selected: Boolean,
     onClick: () -> Unit,
+    showTopSeparator: Boolean = true,
     // ui-ops 语义身份(屏前缀_控件语义), null = 不打标(既有调用点行为不变)
     dbg: String? = null,
 ) {
@@ -322,6 +329,7 @@ fun DisplayModeOption(
             title = label,
             modifier = dbg?.let { Modifier.dbgTag(it, text = label, role = "radio") } ?: Modifier,
             onClick = onClick,
+            showTopSeparator = showTopSeparator,
             titleColor = if (selected) colors.accent else androidx.compose.ui.graphics.Color.Unspecified,
             trailing = {
                 if (selected) SfIcon("checkmark", contentDescription = null, size = 17.dp, tint = colors.accent)
@@ -364,6 +372,7 @@ fun SettingToggleRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     subtitle: String? = null,
+    showTopSeparator: Boolean = true,
     // ui-ops 语义身份(屏前缀_控件语义), null = 不打标(既有调用点行为不变)
     dbg: String? = null,
 ) {
@@ -375,6 +384,7 @@ fun SettingToggleRow(
             modifier = dbg?.let { Modifier.dbgTag(it, text = label, role = "switch") } ?: Modifier,
             trailing = { Switch(checked = checked, onCheckedChange = onCheckedChange) },
             onClick = { onCheckedChange(!checked) },
+            showTopSeparator = showTopSeparator,
             titleColor = colors.content,
             onClickRole = Role.Switch,
             toggleableState = if (checked) ToggleableState.On else ToggleableState.Off,

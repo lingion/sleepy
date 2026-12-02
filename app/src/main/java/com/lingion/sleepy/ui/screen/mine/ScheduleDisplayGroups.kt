@@ -110,6 +110,7 @@ internal fun CommonDisplaySettings() {
             SettingToggleRow(
                 label = stringResource(R.string.settings_show_view_switcher),
                 checked = showViewSwitcher,
+                showTopSeparator = false,
                 onCheckedChange = { showViewSwitcher = it; AppPrefs.setShowViewSwitcher(context, it) },
             )
         }
@@ -124,6 +125,7 @@ internal fun CommonDisplaySettings() {
                 SettingToggleRow(
                     label = DateUtils.localizedDay(day, context),
                     checked = day in visibleDays,
+                    showTopSeparator = day > 1,
                     onCheckedChange = { selected ->
                         val next = if (selected) visibleDays + day else visibleDays - day
                         if (next.isNotEmpty()) {
@@ -140,6 +142,7 @@ internal fun CommonDisplaySettings() {
                 label = stringResource(R.string.settings_appearance_header_date),
                 subtitle = stringResource(R.string.settings_appearance_header_date_sub),
                 checked = showDate,
+                showTopSeparator = false,
                 onCheckedChange = { showDate = it; AppPrefs.setShowDate(context, it); refreshWidgets() },
             )
         }
@@ -159,6 +162,7 @@ internal fun CommonDisplaySettings() {
                 label = stringResource(R.string.settings_nearest_busy_day),
                 subtitle = stringResource(R.string.settings_nearest_busy_day_sub),
                 checked = nearestBusyDay,
+                showTopSeparator = false,
                 onCheckedChange = { nearestBusyDay = it; AppPrefs.setNearestBusyDay(context, it); refreshWidgets() },
             )
         }
@@ -179,17 +183,20 @@ internal fun WeekDisplaySettings() {
         SettingToggleRow(
             label = stringResource(R.string.settings_week_two_column),
             checked = twoColumn,
+            showTopSeparator = false,
             onCheckedChange = { twoColumn = it; AppPrefs.setWeekTwoColumn(context, it) },
         )
         if (twoColumn) {
             DisplayModeOption(
                 label = stringResource(R.string.settings_week_two_column_days), subtitle = "",
                 selected = twoColumnMode == "days",
+                showTopSeparator = false,
                 onClick = { twoColumnMode = "days"; AppPrefs.setWeekTwoColumnMode(context, "days") },
             )
             DisplayModeOption(
                 label = stringResource(R.string.settings_week_two_column_balance), subtitle = "",
                 selected = twoColumnMode == "balance",
+                showTopSeparator = true,
                 onClick = { twoColumnMode = "balance"; AppPrefs.setWeekTwoColumnMode(context, "balance") },
             )
         }
@@ -236,6 +243,7 @@ internal fun GridDisplaySettings() {
         )
         SettingToggleRow(
             label = stringResource(R.string.settings_grid_alias), checked = useAlias,
+            showTopSeparator = false,
             onCheckedChange = { useAlias = it; AppPrefs.setGridUseAlias(context, it) },
         )
         if (!SettingsLayout.isGlasmioSettings) {
@@ -297,6 +305,7 @@ internal fun HolidayDisplaySettings() {
         SettingToggleRow(
             label = stringResource(R.string.settings_holiday_holiday),
             subtitle = stringResource(R.string.settings_holiday_holiday_sub), checked = holidayGrey,
+            showTopSeparator = false,
             onCheckedChange = { holidayGrey = it; AppPrefs.setHolidayGreyHoliday(context, it) },
         )
         SettingToggleRow(
