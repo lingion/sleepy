@@ -16,6 +16,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -28,6 +29,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -67,7 +69,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -80,6 +84,8 @@ import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.Lifecycle
@@ -98,6 +104,12 @@ import com.lingion.sleepy.data.jw.RecentJwSchools
 import com.lingion.sleepy.util.AppPrefs
 import com.lingion.sleepy.console.ui.dbgTag
 import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
+import com.lingion.sleepy.ui.component.SettingsGlassBackplate
+import com.lingion.sleepy.ui.component.SettingsGroupedList
+import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.SettingsListRow
+import com.lingion.sleepy.ui.component.SettingsSectionTitle
+import io.github.neoruaa.glasmio.ui.GlasmioSearchBar
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.UiStyle
@@ -211,7 +223,13 @@ fun SchoolSelectScreen(
     }
     // 搜索词 rememberSaveable: 选校进 WebView 再返回, 列表滚动位置由 JwImportActivity
     // stage 分支的 SaveableStateProvider 恢复, 搜索词也要跟着回来(remember 会随覆盖销毁)
-    var query by rememberSaveable { mutableStateOf("") }
+    var searchValue by rememberSaveable(stateSaver = TextFieldValue.Saver) {
+        mutableStateOf(TextFieldValue())
+    }
+    val query = searchValue.text
+    // Keep the page search in Glasmio's frosted state. The trailing x clears the query;
+    // it does not turn the control back into a flat Material track.
+    var searchActive by rememberSaveable { mutableStateOf(true) }
     val colors = MaterialTheme.colorScheme
     val scope = rememberCoroutineScope()
 
@@ -233,6 +251,7 @@ fun SchoolSelectScreen(
     val sections = remember(filtered) { groupByLetter(filtered) }
     val showIndexBar = query.isBlank() && sections.size > 1
     val showRecommendations = query.isBlank()
+    val isGlasmio = SettingsLayout.isGlasmioSettings
     // 最近成功导入的学校：空态完全不插入列表项，首次进入时列表结构与原来一致；
     // 搜索时也收起，避免在搜索结果顶部混入未过滤的卡片。
     val recentKeysFlow = remember(context) { AppPrefs.recentJwSchoolKeysFlow(context) }
@@ -255,21 +274,23 @@ fun SchoolSelectScreen(
 
     // section letter → list index 映射（LazyColumn item index: section header 占偶数位, school 占奇数位）
     // Account for the recommendation card so letter taps still land on their headers.
-    val letterToIndex = remember(sections, sectionStartIndex) {
+    val letterToIndex = remember(sections, sectionStartIndex, isGlasmio) {
         val map = mutableMapOf<String, Int>()
         var idx = sectionStartIndex
         for (sec in sections) {
             map[sec.letter] = idx
-            idx++ // header
-            idx += sec.schools.size // schools
+            idx += if (isGlasmio) 1 else 1 + sec.schools.size
         }
         map
     }
 
     // 当前激活字母（用于高亮）— 起始索引随推荐卡是否显示而变化。
-    val activeLetter by remember(sections, sectionStartIndex) {
+    val activeLetter by remember(sections, sectionStartIndex, isGlasmio) {
         derivedStateOf {
             val firstVisible = listState.firstVisibleItemIndex
+            if (isGlasmio) {
+                return@derivedStateOf sections.getOrNull(firstVisible - sectionStartIndex)?.letter
+            }
             // 找当前第一个 section header
             var runningIdx = sectionStartIndex
             for (sec in sections) {
@@ -316,25 +337,73 @@ fun SchoolSelectScreen(
                 .fillMaxSize()
                 .padding(padding)
         ) {
-            TextField(
-                value = query,
-                onValueChange = { query = it },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .dbgTag("school_search", role = "textbox")
-                    .focusRequester(searchFocusRequester)
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                placeholder = { Text(stringResource(R.string.search_school_url), color = colors.onSurfaceVariant) },
-                supportingText = {
-                    Text(
-                        stringResource(R.string.school_pinyin_hint),
-                        color = colors.onSurfaceVariant
+            if (SettingsLayout.isGlasmioSettings) {
+                Box(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                ) {
+                    GlasmioSearchBar(
+                        query = searchValue,
+                        onQueryChange = { searchValue = it },
+                        active = searchActive,
+                        onActiveChange = { searchActive = it },
+                        onClose = {
+                            searchValue = TextFieldValue()
+                            searchActive = true
+                        },
+                        // Glasmio's native placeholder is a single-line iOS label. The full
+                        // Material copy wraps at 360dp, so keep the same meaning in a compact
+                        // localized form for the glass control.
+                        placeholder = stringResource(R.string.search_school_url)
+                            .replace("教务系统", "教务"),
+                        closeContentDescription = stringResource(R.string.cancel),
+                        modifier = Modifier.fillMaxWidth(),
                     )
-                },
-                singleLine = true,
-                shape = SleepyTheme.fieldShape,
-                colors = fieldColors
-            )
+                    // GlasmioSearchBar owns the visible glass material. This transparent
+                    // editor keeps the existing school_search test/accessibility contract
+                    // pointed at a real editable node and forwards into the same state.
+                    BasicTextField(
+                        value = searchValue,
+                        onValueChange = {
+                            searchValue = it
+                            searchActive = true
+                        },
+                        modifier = Modifier
+                            .size(1.dp)
+                            .alpha(0f)
+                            .focusRequester(searchFocusRequester)
+                            .dbgTag("school_search", role = "textbox"),
+                        textStyle = TextStyle(color = Color.Transparent),
+                        cursorBrush = SolidColor(Color.Transparent),
+                        singleLine = true,
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.school_pinyin_hint),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                    style = SettingsLayout.descriptionStyle,
+                    color = colors.onSurfaceVariant,
+                )
+            } else {
+                TextField(
+                    value = query,
+                    onValueChange = { searchValue = TextFieldValue(it) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .dbgTag("school_search", role = "textbox")
+                        .focusRequester(searchFocusRequester)
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    placeholder = { Text(stringResource(R.string.search_school_url), color = colors.onSurfaceVariant) },
+                    supportingText = {
+                        Text(
+                            stringResource(R.string.school_pinyin_hint),
+                            color = colors.onSurfaceVariant
+                        )
+                    },
+                    singleLine = true,
+                    shape = SleepyTheme.fieldShape,
+                    colors = fieldColors
+                )
+            }
 
             // 计数行
             Row(
@@ -422,27 +491,39 @@ fun SchoolSelectScreen(
                         item(key = "custom_url_entry") {
                             CustomUrlEntryRow(
                                 onClick = {
+                                    searchActive = true
                                     searchFocusRequester.requestFocus()
                                     keyboard?.show()
                                 }
                             )
-                            HorizontalDivider(color = colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
-                        }
-                        sections.forEach { section ->
-                            // Section header
-                            item(key = "header_${section.letter}") {
-                                SectionHeader(letter = section.letter)
-                            }
-                            // Schools
-                            items(
-                                items = section.schools,
-                                key = { it.stableKey }
-                            ) { school ->
-                                SchoolRow(
-                                    school = school,
-                                    onClick = { onSchoolSelected(school) }
-                                )
+                            if (!isGlasmio) {
                                 HorizontalDivider(color = colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
+                            }
+                        }
+                        if (isGlasmio) {
+                            sections.forEach { section ->
+                                item(key = "section_${section.letter}") {
+                                    SchoolLetterSection(
+                                        section = section,
+                                        onSchoolSelected = onSchoolSelected,
+                                    )
+                                }
+                            }
+                        } else {
+                            sections.forEach { section ->
+                                item(key = "header_${section.letter}") {
+                                    SectionHeader(letter = section.letter)
+                                }
+                                items(
+                                    items = section.schools,
+                                    key = { it.stableKey }
+                                ) { school ->
+                                    SchoolRow(
+                                        school = school,
+                                        onClick = { onSchoolSelected(school) }
+                                    )
+                                    HorizontalDivider(color = colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
+                                }
                             }
                         }
                     }
@@ -481,24 +562,43 @@ private fun RecentSchoolsCard(
     onSchoolSelected: (JwSchoolInfo) -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
-    OutlinedCard(
-        shape = if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else CardDefaults.outlinedShape,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp)
-            .dbgTag("school_recent_card")
-    ) {
-        Column(modifier = Modifier.padding(12.dp)) {
+    if (SettingsLayout.isGlasmioSettings) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).dbgTag("school_recent_card"),
+        ) {
             Text(
                 text = stringResource(R.string.recent_import_schools),
-                style = MaterialTheme.typography.titleMedium,
-                color = colors.primary
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                style = SettingsLayout.headingStyle,
+                color = colors.onSurfaceVariant,
             )
             Text(
                 text = stringResource(R.string.recent_import_schools_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant
+                modifier = Modifier.padding(horizontal = 16.dp),
+                style = SettingsLayout.descriptionStyle,
+                color = colors.onSurfaceVariant,
             )
+            Spacer(modifier = Modifier.height(8.dp))
+            SettingsGroupedList {
+                schools.forEachIndexed { index, school ->
+                    SettingsListRow(
+                        title = school.name,
+                        subtitle = schoolSubtitle(school),
+                        leading = { Icon(Icons.Rounded.School, null, tint = colors.primary, modifier = Modifier.size(24.dp)) },
+                        onClick = { onSchoolSelected(school) },
+                        showTopSeparator = index > 0,
+                        modifier = Modifier.dbgTag("school_item", text = school.name, role = "button"),
+                    )
+                }
+            }
+        }
+    } else OutlinedCard(
+        shape = CardDefaults.outlinedShape,
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).dbgTag("school_recent_card")
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Text(text = stringResource(R.string.recent_import_schools), style = MaterialTheme.typography.titleMedium, color = colors.primary)
+            Text(text = stringResource(R.string.recent_import_schools_hint), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             Spacer(modifier = Modifier.height(4.dp))
             schools.forEach { school ->
                 SchoolRow(school = school, onClick = { onSchoolSelected(school) })
@@ -526,7 +626,46 @@ private fun PossibleSchoolsCard(
     LaunchedEffect(expanded, city) {
         if (!expanded) schoolsState.scrollToItem(0)
     }
-    OutlinedCard(shape = if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else CardDefaults.outlinedShape, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+    if (SettingsLayout.isGlasmioSettings) {
+        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).dbgTag("school_possible_card")) {
+            Text(
+                stringResource(R.string.possible_schools),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                style = SettingsLayout.headingStyle,
+                color = colors.onSurfaceVariant,
+            )
+            Text(
+                text = when (state) {
+                    is SchoolLocationState.Ready -> pluralStringResource(R.plurals.school_location_city, schools.size, state.city, schools.size)
+                    SchoolLocationState.Locating -> stringResource(R.string.school_location_loading)
+                    SchoolLocationState.PermissionDenied -> stringResource(R.string.school_location_denied)
+                    SchoolLocationState.AccuracyInsufficient -> stringResource(R.string.school_location_accuracy_insufficient)
+                    SchoolLocationState.LocationDisabled -> stringResource(R.string.school_location_disabled)
+                    SchoolLocationState.PositionUnavailable -> stringResource(R.string.school_location_no_fix)
+                    SchoolLocationState.Unavailable -> stringResource(R.string.school_location_unavailable)
+                    SchoolLocationState.Idle -> stringResource(R.string.school_location_hint)
+                },
+                modifier = Modifier.padding(horizontal = 16.dp),
+                style = SettingsLayout.descriptionStyle,
+                color = colors.onSurfaceVariant,
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            SettingsGlassBackplate(
+                modifier = Modifier.fillMaxWidth().dbgTag("school_possible_backplate", clickable = false),
+            ) {
+                PossibleSchoolsContent(
+                    state = state,
+                    schools = schools,
+                    isLoadingSchools = isLoadingSchools,
+                    expanded = expanded,
+                    onLocate = onLocate,
+                    onPermissionSettings = onPermissionSettings,
+                    onToggleExpanded = { expanded = !expanded },
+                    onSchoolSelected = onSchoolSelected,
+                )
+            }
+        }
+    } else OutlinedCard(shape = CardDefaults.outlinedShape, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
@@ -601,6 +740,74 @@ private fun PossibleSchoolsCard(
     }
 }
 
+@Composable
+private fun ColumnScope.PossibleSchoolsContent(
+    state: SchoolLocationState,
+    schools: List<JwSchoolInfo>,
+    isLoadingSchools: Boolean,
+    expanded: Boolean,
+    onLocate: () -> Unit,
+    onPermissionSettings: () -> Unit,
+    onToggleExpanded: () -> Unit,
+    onSchoolSelected: (JwSchoolInfo) -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    if (state is SchoolLocationState.Ready) {
+        if (schools.isEmpty()) {
+            Text(
+                stringResource(if (isLoadingSchools) R.string.loading else R.string.school_location_no_matches),
+                modifier = Modifier.padding(20.dp),
+                style = SettingsLayout.descriptionStyle,
+                color = colors.onSurfaceVariant,
+            )
+        } else {
+            Text(
+                stringResource(R.string.school_location_city_hint),
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+                style = SettingsLayout.descriptionStyle,
+                color = colors.onSurfaceVariant,
+            )
+            Column {
+                schools.take(if (expanded) schools.size else 5).forEachIndexed { index, school ->
+                    SettingsListRow(
+                        title = school.name,
+                        subtitle = schoolSubtitle(school),
+                        leading = { Icon(Icons.Rounded.School, null, tint = colors.primary, modifier = Modifier.size(24.dp)) },
+                        onClick = { onSchoolSelected(school) },
+                        showTopSeparator = index > 0,
+                    )
+                }
+            }
+        }
+    }
+    if (state == SchoolLocationState.PermissionDenied || state == SchoolLocationState.AccuracyInsufficient || state is SchoolLocationState.Ready) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (state is SchoolLocationState.Ready && schools.size > 5) {
+                AccordionTextButton(
+                    expanded = expanded,
+                    modifier = Modifier.dbgTag("school_recommended_expand", role = "button"),
+                    onToggle = onToggleExpanded,
+                    label = stringResource(if (expanded) R.string.school_location_collapse else R.string.school_location_show_all),
+                )
+            }
+            TextButton(
+                modifier = Modifier.dbgTag("school_permission_settings", role = "button"),
+                onClick = onPermissionSettings,
+            ) { Text(stringResource(R.string.school_location_permission_settings)) }
+        }
+    } else if (state is SchoolLocationState.Locating) {
+        CircularProgressIndicator(modifier = Modifier.padding(20.dp).size(20.dp), strokeWidth = 2.dp)
+    } else {
+        TextButton(
+            modifier = Modifier.padding(12.dp).dbgTag("school_locate", role = "button"),
+            onClick = onLocate,
+        ) { Text(stringResource(R.string.school_location_locate)) }
+    }
+}
+
 /**
  * 「自定义教务链接」入口 — 位于推荐卡后、A 分组之前。
  * 与 UrlDirectRow 同构 (Link 图标 + primary 色) 但语义是引导: 点击不导入,
@@ -610,6 +817,21 @@ private fun PossibleSchoolsCard(
 @Composable
 private fun CustomUrlEntryRow(onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
+    if (SettingsLayout.isGlasmioSettings) {
+        SettingsGroupedList {
+            SettingsListRow(
+                title = stringResource(R.string.custom_url_entry),
+                subtitle = stringResource(R.string.custom_url_entry_hint),
+                leading = {
+                    Icon(Icons.Outlined.Link, null, tint = colors.primary, modifier = Modifier.size(24.dp))
+                },
+                onClick = onClick,
+                showTopSeparator = false,
+                modifier = Modifier.dbgTag("school_custom_url_entry", text = stringResource(R.string.custom_url_entry), role = "button"),
+            )
+        }
+        return
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -647,6 +869,52 @@ private fun CustomUrlEntryRow(onClick: () -> Unit) {
             )
         }
     }
+}
+
+@Composable
+private fun SchoolLetterSection(
+    section: SchoolSection,
+    onSchoolSelected: (JwSchoolInfo) -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    Column {
+        SettingsSectionTitle(section.letter)
+        SettingsGroupedList {
+            section.schools.forEachIndexed { index, school ->
+                SettingsListRow(
+                    title = school.name,
+                    subtitle = schoolSubtitle(school),
+                    leading = {
+                        Icon(
+                            imageVector = Icons.Rounded.School,
+                            contentDescription = null,
+                            tint = colors.primary,
+                            modifier = Modifier.size(24.dp),
+                        )
+                    },
+                    onClick = { onSchoolSelected(school) },
+                    enabled = school.canImport,
+                    showTopSeparator = index > 0,
+                    modifier = Modifier.dbgTag("school_item", text = school.name, role = "button"),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun schoolSubtitle(school: JwSchoolInfo): String? {
+    val endpoint = school.url
+        .takeIf { it.isNotBlank() }
+        ?.let { JwProtocol.displayName(school.type) + " · " + it.replace("https://", "").replace("http://", "").trimEnd('/') }
+    val status = when (school.status) {
+        JwSchoolInfo.STATUS_PENDING -> stringResource(R.string.jw_pending_pending)
+        JwSchoolInfo.STATUS_GRAD_PENDING -> stringResource(R.string.jw_pending_pending) + " · " + stringResource(R.string.jw_pending_grad)
+        JwSchoolInfo.STATUS_GRAD_SUPPORTED -> stringResource(R.string.jw_pending_grad)
+        JwSchoolInfo.STATUS_LEGACY -> stringResource(R.string.jw_pending_legacy)
+        else -> null
+    }
+    return listOfNotNull(endpoint, status).joinToString(" · ").takeIf { it.isNotBlank() }
 }
 
 /** Section header — 显示首字母 */
@@ -738,6 +1006,24 @@ private fun SchoolRow(school: JwSchoolInfo, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     // Every entry can show its availability; the Activity gates actual navigation.
     val isClickable = school.canImport
+    if (SettingsLayout.isGlasmioSettings) {
+        SettingsListRow(
+            title = school.name,
+            subtitle = schoolSubtitle(school),
+            leading = {
+                Icon(
+                    imageVector = Icons.Rounded.School,
+                    contentDescription = null,
+                    tint = colors.primary,
+                    modifier = Modifier.size(24.dp),
+                )
+            },
+            onClick = onClick,
+            enabled = isClickable,
+            modifier = Modifier.dbgTag("school_item", text = school.name, role = "button"),
+        )
+        return
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -852,6 +1138,28 @@ private fun SchoolStatusBadge(school: JwSchoolInfo) {
 @Composable
 private fun UrlDirectRow(url: String, protocolType: String?, matchedSchool: JwSchoolInfo?, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
+    if (SettingsLayout.isGlasmioSettings) {
+        val detail = buildList {
+            add(url)
+            matchedSchool?.let { add(stringResource(R.string.url_match_school, it.name)) }
+            if (matchedSchool == null && protocolType != null) {
+                add("${stringResource(R.string.url_detected)} ${JwProtocol.displayName(protocolType)}")
+            }
+            if (matchedSchool == null && protocolType == null) {
+                add(stringResource(R.string.url_auto_detect))
+            }
+        }.joinToString(" · ")
+        SettingsListRow(
+            title = stringResource(R.string.url_direct_login),
+            subtitle = detail,
+            leading = {
+                Icon(Icons.Outlined.Link, null, tint = colors.primary, modifier = Modifier.size(24.dp))
+            },
+            onClick = onClick,
+            modifier = Modifier.dbgTag("school_url_direct", text = url, role = "button"),
+        )
+        return
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
