@@ -32,8 +32,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -71,6 +71,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -78,6 +79,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.activity.compose.BackHandler
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.SoftwareKeyboardController
@@ -103,18 +105,20 @@ import com.lingion.sleepy.data.jw.SchoolLocationState
 import com.lingion.sleepy.data.jw.RecentJwSchools
 import com.lingion.sleepy.util.AppPrefs
 import com.lingion.sleepy.console.ui.dbgTag
-import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 import com.lingion.sleepy.ui.component.SettingsGlassBackplate
 import com.lingion.sleepy.ui.component.SettingsGroupedList
+import com.lingion.sleepy.ui.component.SettingsGroupedRowSurface
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.ui.component.SettingsSectionTitle
 import io.github.neoruaa.glasmio.ui.GlasmioSearchBar
+import io.github.neoruaa.glasmio.core.LocalGlassDimensions
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.UiStyle
 import com.lingion.sleepy.ui.theme.noRippleClickable
 import kotlinx.coroutines.launch
+import com.kyant.capsule.ContinuousRoundedRectangle
 
 private fun looksLikeUrl(s: String): Boolean {
     val t = s.trim()
@@ -229,7 +233,7 @@ fun SchoolSelectScreen(
     val query = searchValue.text
     // Keep the page search in Glasmio's frosted state. The trailing x clears the query;
     // it does not turn the control back into a flat Material track.
-    var searchActive by rememberSaveable { mutableStateOf(true) }
+    var searchActive by rememberSaveable { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
     val scope = rememberCoroutineScope()
 
@@ -272,14 +276,14 @@ fun SchoolSelectScreen(
 
     val listState = rememberLazyListState()
 
-    // section letter → list index 映射（LazyColumn item index: section header 占偶数位, school 占奇数位）
-    // Account for the recommendation card so letter taps still land on their headers.
+    // section letter → list index 映射。虚拟化列表中每个学校都是一个 item，
+    // 因此必须把 header 和该组的所有学校都计入偏移。
     val letterToIndex = remember(sections, sectionStartIndex, isGlasmio) {
         val map = mutableMapOf<String, Int>()
         var idx = sectionStartIndex
         for (sec in sections) {
             map[sec.letter] = idx
-            idx += if (isGlasmio) 1 else 1 + sec.schools.size
+            idx += 1 + sec.schools.size
         }
         map
     }
@@ -288,10 +292,6 @@ fun SchoolSelectScreen(
     val activeLetter by remember(sections, sectionStartIndex, isGlasmio) {
         derivedStateOf {
             val firstVisible = listState.firstVisibleItemIndex
-            if (isGlasmio) {
-                return@derivedStateOf sections.getOrNull(firstVisible - sectionStartIndex)?.letter
-            }
-            // 找当前第一个 section header
             var runningIdx = sectionStartIndex
             for (sec in sections) {
                 val headerIdx = runningIdx
@@ -348,7 +348,7 @@ fun SchoolSelectScreen(
                         onActiveChange = { searchActive = it },
                         onClose = {
                             searchValue = TextFieldValue()
-                            searchActive = true
+                            searchActive = false
                         },
                         // Glasmio's native placeholder is a single-line iOS label. The full
                         // Material copy wraps at 360dp, so keep the same meaning in a compact
@@ -383,6 +383,11 @@ fun SchoolSelectScreen(
                     style = SettingsLayout.descriptionStyle,
                     color = colors.onSurfaceVariant,
                 )
+                BackHandler(enabled = searchActive) {
+                    searchActive = false
+                    keyboard?.hide()
+                    onBack()
+                }
             } else {
                 TextField(
                     value = query,
@@ -464,7 +469,7 @@ fun SchoolSelectScreen(
                         state = listState,
                         modifier = Modifier.weight(1f),
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                        verticalArrangement = if (isGlasmio) Arrangement.spacedBy(0.dp) else Arrangement.spacedBy(2.dp),
                     ) {
                         if (showRecentSchools) {
                             item(key = "recent_schools") {
@@ -503,9 +508,17 @@ fun SchoolSelectScreen(
                         if (isGlasmio) {
                             sections.forEach { section ->
                                 item(key = "section_${section.letter}") {
-                                    SchoolLetterSection(
-                                        section = section,
-                                        onSchoolSelected = onSchoolSelected,
+                                    SettingsSectionTitle(section.letter)
+                                }
+                                itemsIndexed(
+                                    items = section.schools,
+                                    key = { _, school -> school.stableKey },
+                                ) { schoolIndex, school ->
+                                    SettingsVirtualizedSchoolRow(
+                                        school = school,
+                                        first = schoolIndex == 0,
+                                        last = schoolIndex == section.schools.lastIndex,
+                                        onClick = { onSchoolSelected(school) },
                                     )
                                 }
                             }
@@ -537,7 +550,7 @@ fun SchoolSelectScreen(
                                 val targetIdx = letterToIndex[letter]
                                 if (targetIdx != null) {
                                     scope.launch {
-                                        listState.animateScrollToItem(targetIdx)
+                                        listState.scrollToItem(targetIdx)
                                     }
                                 }
                             },
@@ -801,10 +814,52 @@ private fun ColumnScope.PossibleSchoolsContent(
     } else if (state is SchoolLocationState.Locating) {
         CircularProgressIndicator(modifier = Modifier.padding(20.dp).size(20.dp), strokeWidth = 2.dp)
     } else {
-        TextButton(
-            modifier = Modifier.padding(12.dp).dbgTag("school_locate", role = "button"),
-            onClick = onLocate,
-        ) { Text(stringResource(R.string.school_location_locate)) }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.End,
+        ) {
+            TextButton(
+                modifier = Modifier.dbgTag("school_locate", role = "button"),
+                onClick = onLocate,
+            ) { Text(stringResource(R.string.school_location_locate)) }
+        }
+    }
+}
+
+@Composable
+private fun SettingsVirtualizedSchoolRow(
+    school: JwSchoolInfo,
+    first: Boolean,
+    last: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val radius = LocalGlassDimensions.current.regularCornerRadius
+    val rowShape = when {
+        first && last -> ContinuousRoundedRectangle(radius)
+        first -> ContinuousRoundedRectangle(
+            topStart = radius,
+            topEnd = radius,
+        )
+        last -> ContinuousRoundedRectangle(
+            bottomStart = radius,
+            bottomEnd = radius,
+        )
+        else -> RectangleShape
+    }
+    SettingsGroupedRowSurface(
+        shape = rowShape,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        SettingsListRow(
+            title = school.name,
+            subtitle = schoolSubtitle(school),
+            leading = { Icon(Icons.Rounded.School, null, tint = colors.primary, modifier = Modifier.size(24.dp)) },
+            onClick = onClick,
+            enabled = school.canImport,
+            showTopSeparator = !first,
+            modifier = Modifier.dbgTag("school_item", text = school.name, role = "button"),
+        )
     }
 }
 

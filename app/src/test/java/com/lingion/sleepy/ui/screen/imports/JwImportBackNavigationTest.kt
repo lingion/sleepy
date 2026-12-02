@@ -114,7 +114,19 @@ class JwImportBackNavigationTest {
         verifyReturnToSchoolList(UiStyle.LiquidGlass, systemBack = true)
     }
 
-    private fun verifyReturnToSchoolList(style: UiStyle, systemBack: Boolean) {
+    @Test fun glassSecondSystemBackAfterWebViewReturnsExitsTheSchoolPicker() {
+        verifyReturnToSchoolList(
+            style = UiStyle.LiquidGlass,
+            systemBack = true,
+            exitListWithSystemBack = true,
+        )
+    }
+
+    private fun verifyReturnToSchoolList(
+        style: UiStyle,
+        systemBack: Boolean,
+        exitListWithSystemBack: Boolean = false,
+    ) {
         AppPrefs.setUiStyle(context, style)
         val school = supportedSchool()
         val scenario = ActivityScenario.launch<JwImportActivity>(Intent(context, JwImportActivity::class.java))
@@ -151,7 +163,12 @@ class JwImportBackNavigationTest {
         compose.onNodeWithTag("jw_back").assertDoesNotExist()
 
         // Only the second back, from the school list itself, exits to the caller.
-        compose.onNodeWithTag("school_back").performClick()
+        if (exitListWithSystemBack) {
+            scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+            shadowOf(Looper.getMainLooper()).idle()
+        } else {
+            compose.onNodeWithTag("school_back").performClick()
+        }
         scenario.onActivity {
             assertTrue("School-list back must finish the import Activity", it.isFinishing)
         }

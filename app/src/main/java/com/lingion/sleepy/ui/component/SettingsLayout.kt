@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -34,18 +35,20 @@ import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 import io.github.neoruaa.glasmio.glass.GlassSurface
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.UiStyle
 import io.github.neoruaa.glasmio.core.LocalGlassColors
+import io.github.neoruaa.glasmio.core.LocalGlassDimensions
 import io.github.neoruaa.glasmio.core.LocalGlasmioTextStyles
 import io.github.neoruaa.glasmio.ui.GlasmioGroupedList
 import io.github.neoruaa.glasmio.ui.GlasmioGroupedTableFooter
 import io.github.neoruaa.glasmio.ui.GlasmioSectionTitle
+import io.github.neoruaa.glasmio.ui.glasmioGroupedListBackground
 import io.github.neoruaa.glasmio.ui.glasmioGroupedListSeparator
+import com.kyant.capsule.ContinuousRoundedRectangle
 
 private val LocalSettingsRowsAlreadyInset = compositionLocalOf { false }
 
@@ -95,7 +98,7 @@ object SettingsLayout {
 
     @Composable
     fun groupShape(): Shape = if (isGlasmioSettings) {
-        FlClashGlassShape(groupRadius.value)
+        ContinuousRoundedRectangle(LocalGlassDimensions.current.regularCornerRadius)
     } else {
         SleepyTheme.shapes.large
     }
@@ -188,7 +191,6 @@ fun SettingsGlassBackplate(
         CompositionLocalProvider(LocalGlassColors provides SettingsGlassColors()) {
             GlassSurface(
                 modifier = modifier,
-                shape = FlClashGlassShape(SettingsLayout.groupRadius.value),
                 contentAlignment = Alignment.TopStart,
             ) {
                 Column(
@@ -201,6 +203,33 @@ fun SettingsGlassBackplate(
         Column(
             modifier = modifier
                 .fillMaxWidth()
+                .clip(SettingsLayout.groupShape())
+                .background(SettingsLayout.groupColor()),
+            content = content,
+        )
+    }
+}
+
+/**
+ * The grouped-list material used by a virtualized row. Glasmio keeps the continuous corner
+ * contour on the first and last rows while allowing long lists to compose one row at a time.
+ */
+@Composable
+fun SettingsGroupedRowSurface(
+    shape: Shape,
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    if (SettingsLayout.isGlasmioSettings) {
+        CompositionLocalProvider(LocalGlassColors provides SettingsGlassColors()) {
+            Box(
+                modifier = modifier.glasmioGroupedListBackground(shape),
+                content = content,
+            )
+        }
+    } else {
+        Box(
+            modifier = modifier
                 .clip(SettingsLayout.groupShape())
                 .background(SettingsLayout.groupColor()),
             content = content,
