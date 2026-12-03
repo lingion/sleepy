@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -64,22 +63,7 @@ fun CourseListScreen(
     val state by viewModel.state.collectAsState()
     val colors = MaterialTheme.colorScheme
 
-    // 课程卡先按课程名和老师归组;同一张卡内部再按上课地点分组,
-    // 避免不同地点混在同一行,也保留同名不同老师的独立课程卡。
-    val grouped: List<CourseGroup> = remember(state.courses) {
-        state.courses
-            .groupBy { it.courseName.ifBlank { it.groupId } to it.teacher.trim() }
-            .map { (key, rows) ->
-                CourseGroup(
-                    name = rows.first().courseName.ifBlank { key.first },
-                    teacher = rows.first().teacher,
-                    locations = rows.groupBy { it.room.trim() }
-                        .map { (room, locationRows) -> CourseLocation(room, locationRows) }
-                        .sortedBy { it.room }
-                )
-            }
-            .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
-    }
+    val grouped = remember(state.courses) { groupCoursesForList(state.courses) }
 
     Scaffold(
         topBar = {
@@ -145,23 +129,34 @@ private fun CourseGroupCard(group: CourseGroup) {
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
             color = colors.onSurface
         )
-        if (group.teacher.isNotBlank()) {
-            MetaRow(icon = Icons.Outlined.Person, text = group.teacher)
+        if (group.hasSharedTeacherAndRoom) {
+            TeacherAndRoom(group.rows.first())
         }
-        group.locations.forEach { location ->
-            if (location.room.isNotBlank()) {
-                MetaRow(icon = Icons.Outlined.LocationOn, text = location.room)
-            }
-            Text(
-                text = stringResource(R.string.course_list_arrangements, location.rows.size),
-                style = MaterialTheme.typography.labelSmall,
-                color = colors.onSurfaceVariant
-            )
-            // 每个地点单独列出该地点的全部上课安排。
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                location.rows.forEach { row -> ArrangementRow(row) }
+        Text(
+            text = stringResource(R.string.course_list_arrangements, group.rows.size),
+            style = MaterialTheme.typography.labelSmall,
+            color = colors.onSurfaceVariant
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(if (group.hasSharedTeacherAndRoom) 2.dp else 8.dp)) {
+            group.rows.forEach { row ->
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    ArrangementRow(row)
+                    if (!group.hasSharedTeacherAndRoom) {
+                        Column(modifier = Modifier.padding(start = 16.dp)) { TeacherAndRoom(row) }
+                    }
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun TeacherAndRoom(row: CourseEntity) {
+    if (row.teacher.isNotBlank()) {
+        MetaRow(icon = Icons.Outlined.Person, text = row.teacher.trim())
+    }
+    if (row.room.isNotBlank()) {
+        MetaRow(icon = Icons.Outlined.LocationOn, text = row.room.trim())
     }
 }
 
@@ -218,13 +213,16 @@ private fun ArrangementRow(row: CourseEntity) {
     }
 }
 
-private data class CourseGroup(
+internal data class CourseGroup(
     val name: String,
-    val teacher: String,
-    val locations: List<CourseLocation>
-)
-
-private data class CourseLocation(
-    val room: String,
     val rows: List<CourseEntity>
-)
+) {
+    val hasSharedTeacherAndRoom = rows.all { row ->
+        row.teacher.trim() == rows.first().teacher.trim() && row.room.trim() == rows.first().room.trim()
+    }
+}
+
+internal fun groupCoursesForList(courses: List<CourseEntity>): List<CourseGroup> =
+    courses.groupBy { it.courseName.ifBlank { it.groupId } }
+        .map { (name, rows) -> CourseGroup(name, rows) }
+        .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
