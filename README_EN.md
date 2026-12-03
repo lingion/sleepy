@@ -56,7 +56,7 @@ The school selector requests foreground location only after tapping Locate, for 
 | ABIs | arm64-v8a / armeabi-v7a / x86_64 |
 | Languages | zh-CN · zh-TW · en · ja · es |
 
-Sleepy is an Android timetable app built around three principles: **light, fast, accurate**. Its [school catalogue](docs/schools-list.md) distinguishes existing import configurations, unverified entries that require confirmation, and schools awaiting adaptation; catalogue inclusion is not an import guarantee. Features include JW import, multi-format parsing, single-session adjustments, five home-screen widget types in 14 fixed-size variants, daily course notifications, dark mode, and optional Liquid Glass. The version and supported-school catalogue are maintained in the app's About page and on GitHub Releases. Timetables stay on the device by default, with optional user-triggered WebDAV full backups. Network operations include JW import, WakeUp share-code retrieval through WakeUp services, holiday-data refresh from `unpkg.com/holiday-calendar`, update checks via GitHub (with the project mirror as fallback), and optional backups sent directly to the configured HTTPS server; these are not analytics services.
+Sleepy is an Android timetable app built around three principles: **light, fast, accurate**. Its [school catalogue](docs/schools-list.md) distinguishes configured imports and unverified entries that require confirmation; catalogue inclusion is not an import guarantee. Features include JW import, multi-format parsing, single-session adjustments, five home-screen widget types in 14 fixed-size variants, daily course notifications, dark mode, and optional Liquid Glass. The version and supported-school catalogue are maintained in the app's About page and on GitHub Releases. Timetables stay on the device by default, with optional user-triggered WebDAV full backups. Network operations include JW import, WakeUp share-code retrieval through WakeUp services, holiday-data refresh from `unpkg.com/holiday-calendar`, update checks via GitHub (with the project mirror as fallback), and optional backups sent directly to the configured HTTPS server; these are not analytics services.
 
 ---
 
@@ -197,7 +197,7 @@ The protocol catalogue grows with school integrations. The table below shows pro
 
 > School selector shown in English on the demo device
 
-The school catalogue changes with each release. Existing import configurations remain available; unverified entries require confirmation, while pending entries cannot start an import. You can also enter a JW URL in the search field when your university is not listed. Sleepy will try to detect a protocol from the URL and open it for login and import. Success still depends on the university page, its login flow, and a compatible parser.
+The catalogue lists schools with an academic portal URL. Unverified entries require confirmation before import. You can also enter a JW URL in the search field when your university is not listed. Sleepy will try to detect a protocol from the URL and open it for login and import. Success still depends on the university page, its login flow, and a compatible parser.
 
 School names, status, available JW entry URLs, candidate protocols, and source records are listed in **[School Catalogue and Status](docs/schools-list.md)** — searchable by full name, abbreviation, or pinyin initials; also useful for verifying JW addresses and school renames. The evidence pipeline behind the counts is documented in the **[evidence generation report](docs/catalog/EVIDENCE_GENERATION_REPORT.md)** and **[protocol mapping](docs/catalog/PROTOCOL_MAPPING.md)**.
 
@@ -455,7 +455,7 @@ Multiple presets + follow-system, each with Light/Dark schemes. Switch in "Mine"
 
 Theme colors and light/dark mode are independent: follow the system or force light or dark. Create a custom theme randomly, derive it from a main color, or edit primary, secondary, tertiary, and neutral surface colors with live preview. Custom themes can be saved, renamed, and deleted; theme changes refresh widgets.
 
-Appearance offers classic and experimental **Liquid Glass** navigation bars. Liquid Glass adds background refraction, blur, and a draggable lens effect. Runtime shader effects require Android 13+; unsupported devices use compatible rendering. Screen transitions, sheets, and timetable interactions use Material 3 Expressive motion.
+Appearance offers classic and **Liquid Glass** styles for navigation and controls. Liquid Glass adds background refraction, blur, and a draggable lens effect. Runtime shader effects require Android 13+; unsupported devices use compatible rendering. Screen transitions, sheets, and timetable interactions use Material 3 Expressive motion.
 
 Course colors support classic golden-angle colors, theme-based colors, or a custom seed hue, with previews and a recolor action. A colorless mode is also available.
 
@@ -532,22 +532,21 @@ You can optionally configure a WebDAV endpoint and manually upload timestamped f
 | Category | Technology and version |
 |---|---|
 | Language | Kotlin 2.4.21; Java / Kotlin JVM target 17 |
-| UI | Jetpack Compose (BOM 2026.09.00) + Material 3 1.5.0-beta02, with Expressive components and motion |
-| Liquid Glass and colors | Local `:kyant-backdrop` module (AndroidLiquidGlass 2.0.0 baseline with local changes); Kyant Shapes 1.2.1; Material Color Utilities 1.7.0 |
+| UI | Jetpack Compose (BOM 2026.09.00) + Material 3 1.5.0-rc01, with Expressive components and motion |
+| Liquid Glass and colors | Glasmio 0.1.4 (floating dock and top bar controls), local `:kyant-backdrop`, Kyant Shapes 1.2.1, Material Color Utilities 1.10.0 |
 | Navigation | Navigation 3 1.1.7 + NavigationEvent 1.2.0; Lifecycle ViewModel Navigation 3 2.11.0 |
-| Storage | Room 2.8.5; code generation via KSP 2.3.12 |
+| Storage | Room 2.8.5; code generation via KSP 2.3.14 |
 | Preferences | SharedPreferences (`AppPrefs`); DataStore Preferences 1.3.0 declared, unused |
 | Coroutines | kotlinx-coroutines 1.11.0 |
-| Serialization | kotlinx-serialization-json 1.12.0 |
+| Serialization | kotlinx-serialization-json 1.13.0 |
 | Network transport | OkHttp 5.5.1 (WebDAV backup and restore) |
-| HTML parsing | jsoup 1.23.2 |
+| HTML parsing | jsoup 1.24.1 |
 | Home screen widgets | RemoteViews + Canvas, synchronous rendering |
 | Background tasks | WorkManager 2.12.0 |
-| Image loading | Coil Compose 2.7.0 (declared, unused) |
 | Splash screen | Core Splash Screen 1.2.0 |
 | Local debug console | NanoHTTPD 2.3.1, listening on `127.0.0.1:3737` |
 | Android libraries | AndroidX Core 1.19.1; Activity Compose 1.13.0; Lifecycle 2.8.7 |
-| Build | JDK 25 + AGP 9.5.1 + Gradle 9.8.2, using Kotlin DSL and AGP's built-in Kotlin support for the app |
+| Build | JDK 25 + AGP 9.5.3 + Gradle 9.8.2, using Kotlin DSL and AGP's built-in Kotlin support for the app |
 | Android SDK | `minSdk=26`; `compileSdk=37`; `targetSdk=37` |
 
 Versions are defined in the [version catalog](gradle/libs.versions.toml), [root build configuration](build.gradle.kts), [app build configuration](app/build.gradle.kts), and [Gradle Wrapper configuration](gradle/wrapper/gradle-wrapper.properties).
@@ -650,7 +649,7 @@ sleepy/
 
 ### Prerequisites
 
-Build with **JDK 25 + the bundled Gradle 9.8.2 Wrapper + Android Gradle Plugin (AGP) 9.5.1**. Android Studio must support AGP 9.5; see the [official AGP 9.5 compatibility requirements](https://developer.android.com/build/releases/agp-9-5-0-release-notes). Local compilation, unit tests, and CI use JDK 25. Java and Kotlin still compile to JVM target 17, and the minimum Android version remains Android 8.0 (API 26).
+Build with **JDK 25 + the bundled Gradle 9.8.2 Wrapper + Android Gradle Plugin (AGP) 9.5.3**. Android Studio must support AGP 9.5; see the [official AGP 9.5 compatibility requirements](https://developer.android.com/build/releases/agp-9-5-0-release-notes). Local compilation, unit tests, and CI use JDK 25. Java and Kotlin still compile to JVM target 17, and the minimum Android version remains Android 8.0 (API 26).
 
 The complete Temurin JDK version is recorded in [`.tool-versions`](.tool-versions); CI, Nightly, and Release install from this file. Install the specified JDK, point `JAVA_HOME` to its root directory, and add its `bin` directory to `PATH`. Select the same Gradle JDK in Android Studio. Developers using asdf can run `asdf install` with the Java plugin.
 
@@ -712,7 +711,7 @@ adb install app/build/outputs/apk/debug/app-x86_64-debug.apk
 
 Debug builds use `com.lingion.sleepy.debug` and a separate data sandbox from the release app. Releases also provide a universal APK. See [GitHub Releases](https://github.com/lingion/sleepy/releases/latest) for installable release files and checksums.
 
-CI runs on pull requests to `main`: commit lint, school catalogue validation, Go collector checks, WebView fetch-script contracts, Android unit tests and Room schema checks, Android lint, and Release APK assembly. Tagged `v*.*.*` pushes trigger the release workflow. Neither CI nor Release supports manual dispatch; use the separate Debug APK Build workflow for manual builds. Source: [CI](.github/workflows/ci.yml) and [Release](.github/workflows/release.yml).
+CI runs on pull requests to `main`, pushes to `main`, and manual dispatch. Checks include commit lint, school catalogue validation, Go collector checks, WebView fetch-script contracts, Android unit tests and Room schema checks, Android lint, and Release APK assembly. Tagged `v*.*.*` pushes trigger the release workflow. Use Debug APK Build for manual debug builds. Source: [CI](.github/workflows/ci.yml) and [Release](.github/workflows/release.yml).
 
 ## Permissions and Network Access
 

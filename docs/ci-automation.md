@@ -123,7 +123,7 @@ gh workflow run "iOS Build" -f ref=master -f config=Release
 ## 2. 全自动、你不用管的工作流
 
 ### 2.1 Dependabot 依赖升级 (`.github/dependabot.yml`)
-每周自动检查 Gradle / GitHub Actions 版本,每月检查 collector 的 Go 依赖;发现新版就**自动开 PR**,走既有 CI 全绿后你再合。你不用手动盯 `libs.versions.toml`。
+Dependabot 每周检查 Gradle 和 GitHub Actions 依赖，每月检查 collector 的 Go 依赖，按生态分组提交 PR。实际采用的版本以合入 `main` 的配置为准。
 
 ### 2.2 Nightly main 体检 (`.github/workflows/nightly.yml`)
 Nightly 每天（北京时间凌晨 2:30）对 main 运行单元测试、目录校验和 Release 打包，补充 PR 与 main push 的 CI 检查。
