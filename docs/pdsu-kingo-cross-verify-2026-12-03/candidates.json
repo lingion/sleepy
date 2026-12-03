@@ -1,0 +1,124 @@
+{
+  "school": "平顶山学院 (PDSU)",
+  "catalogId": "moe:4141010919",
+  "protocol": "kingo_new",
+  "search_date": "2026-12-03",
+  "queries": [
+    "平顶山学院 教务",
+    "Pingdingshan University schedule",
+    "pdsu 教务",
+    "pdsu kebiao OR jwgl OR schedule",
+    "kingosoft 课表",
+    "kingosoft 教学安排",
+    "kbDiv kingosoft",
+    "code:\"jiaowu.pdsu.edu.cn\"",
+    "code:\"kbDiv\" table OR tbody OR tr"
+  ],
+  "total_raw_hits": 69,
+  "excluded_notes": [
+    "xiaomanjun233/SleepDown-Schedule: Sleepy 下游派生仓 (fork/衍生), 按 SOP v1.16-⑤ 剔除。",
+    "其余 58 条命中为 ACM 刷题、实验报告、ASN.1 PDSU (Performance Data Stream Units)、安全扫描字典或无关项目，扫描标题/描述后排除。"
+  ],
+  "candidates": [
+    {
+      "full_name": "liuxinxx/PDSU_JW",
+      "stars": 32,
+      "lang": "Java",
+      "updated_at": "2017-06-14T00:00:00Z",
+      "archived": false,
+      "description": "青果教务系统系列爬虫",
+      "html_url": "https://github.com/liuxinxx/PDSU_JW",
+      "default_branch": "master"
+    },
+    {
+      "full_name": "Hugking/PdsuStudentScrapy",
+      "stars": 0,
+      "lang": "Python",
+      "updated_at": "2019-09-14T00:00:00Z",
+      "archived": false,
+      "description": "平顶山学院教务爬虫",
+      "html_url": "https://github.com/Hugking/PdsuStudentScrapy",
+      "default_branch": "master"
+    },
+    {
+      "full_name": "Hugking/CookiesPool",
+      "stars": 0,
+      "lang": "Python",
+      "updated_at": "2019-09-08T00:00:00Z",
+      "archived": false,
+      "description": "cookies池",
+      "html_url": "https://github.com/Hugking/CookiesPool",
+      "default_branch": "master"
+    },
+    {
+      "full_name": "Wangxiaolu0716/class-schedule",
+      "stars": 1,
+      "lang": "Dart",
+      "updated_at": "2026-11-19T00:00:00Z",
+      "archived": false,
+      "description": "一个 Android 课表 App：登录学校教务系统自动导入课表，支持多校解析器扩展",
+      "html_url": "https://github.com/Wangxiaolu0716/class-schedule",
+      "default_branch": "master"
+    },
+    {
+      "full_name": "Sakana07X/kingosoft-api-notes",
+      "stars": 1,
+      "lang": "Python",
+      "updated_at": "2026-10-26T00:00:00Z",
+      "archived": false,
+      "description": "喜鹊儿 App（青果系统）协议整理：登录 / 课表 / 签到",
+      "html_url": "https://github.com/Sakana07X/kingosoft-api-notes",
+      "default_branch": "main"
+    },
+    {
+      "full_name": "LonelyMarch/OpenWakeUp",
+      "stars": 7,
+      "lang": "Kotlin",
+      "updated_at": "2026-09-25T00:00:00Z",
+      "archived": false,
+      "description": "OpenWakeUp 课程表",
+      "html_url": "https://github.com/LonelyMarch/OpenWakeUp",
+      "default_branch": "master"
+    },
+    {
+      "full_name": "my-fun-bit/FunClass",
+      "stars": 0,
+      "lang": "Kotlin",
+      "updated_at": "2026-01-01T00:00:00Z",
+      "archived": false,
+      "description": "FunClass AcademicParsers",
+      "html_url": "https://github.com/my-fun-bit/FunClass",
+      "default_branch": "main"
+    },
+    {
+      "full_name": "ShiGuangSchedule/shiguang_warehouse",
+      "stars": 80,
+      "lang": "JavaScript",
+      "updated_at": "2026-12-01T00:00:00Z",
+      "archived": false,
+      "description": "拾光项目的教务适配代码公开仓库",
+      "html_url": "https://github.com/ShiGuangSchedule/shiguang_warehouse",
+      "default_branch": "main"
+    },
+    {
+      "full_name": "qiqqqqq517/shangkeschedule",
+      "stars": 41,
+      "lang": "Kotlin",
+      "updated_at": "2026-11-21T00:00:00Z",
+      "archived": false,
+      "description": "开源无广告课程表 App「上课」",
+      "html_url": "https://github.com/qiqqqqq517/shangkeschedule",
+      "default_branch": "main"
+    },
+    {
+      "full_name": "kuailiaojie/classtable",
+      "stars": 5,
+      "lang": "JavaScript",
+      "updated_at": "2026-12-02T00:00:00Z",
+      "archived": false,
+      "description": "classtable warehouse",
+      "html_url": "https://github.com/kuailiaojie/classtable",
+      "default_branch": "master"
+    }
+  ]
+}

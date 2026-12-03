@@ -4,6 +4,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
+import org.jsoup.nodes.TextNode
 import java.util.Locale
 import java.util.concurrent.CancellationException
 
@@ -615,13 +616,25 @@ internal object WakeUpCompat {
             if (name.isBlank() || day !in 1..7) return emptyList()
             // Keep this source's week grammar strict; the generic compatibility parser is deliberately permissive.
             val weekPattern = Regex("""^([0-9]+)(?:[-~至]([0-9]+))?周?(?:[\(（]([单双])[）\)]|([单双])周?)?$""")
-            val weeks = weeksText.split(',', '，', ';', '；').map { raw ->
-                val match = weekPattern.matchEntire(raw.filterNot(Char::isWhitespace)) ?: return emptyList()
+            val rawTokens = weeksText.split(',', '，', ';', '；').map { it.filterNot(Char::isWhitespace) }
+            // Kingosoft 教学安排常把单双周尾标写在逗号列表末尾 (如 "3-4,8-11,13-18双周"),
+            // 当整串仅末尾有一个单/双标记时将其传播到全部段, 并过滤无匹配周次的空段。
+            val trailingParity = if (weeksText.count { it == '单' || it == '双' } == 1) {
+                rawTokens.lastOrNull()?.let { last ->
+                    weekPattern.matchEntire(last)?.let { m ->
+                        m.groupValues[3].ifBlank { m.groupValues[4] }
+                    }
+                }.orEmpty()
+            } else ""
+            val weeks = rawTokens.mapNotNull { clean ->
+                val match = weekPattern.matchEntire(clean) ?: return emptyList()
                 val first = match.groupValues[1].toIntOrNull() ?: return emptyList()
                 val last = match.groupValues[2].takeIf(String::isNotBlank)?.let { it.toIntOrNull() ?: return emptyList() } ?: first
                 if (first !in 1..366 || last !in first..366) return emptyList()
-                val parity = match.groupValues[3].ifBlank { match.groupValues[4] }
-                Triple(first, last, when (parity) { "单" -> 1; "双" -> 2; else -> 0 })
+                val parity = match.groupValues[3].ifBlank { match.groupValues[4] }.ifBlank { trailingParity }
+                val type = when (parity) { "单" -> 1; "双" -> 2; else -> 0 }
+                if ((first..last).none { type == 0 || it % 2 == type % 2 }) null
+                else Triple(first, last, type)
             }
             val expanded = weeks.flatMap { (from, to, type) ->
                 (from..to).filter { type == 0 || it % 2 == type % 2 }
@@ -790,22 +803,39 @@ internal object WakeUpCompat {
         if (formatTwo.isNotEmpty()) return formatTwo
         errors += "chain2 thead: no valid course row"
 
+        val kbDivEntryPattern = Regex("""(.+?)[(（](\d[^()（）]*)[)）](?!\s*[(（]\d)""")
         val kbDiv = buildList {
+            fun addKbDivEntry(name: String, detail: String, day: Int, section: Int) {
+                val parts = detail.split(Regex("\\s+")).filter(String::isNotBlank)
+                if (name.isBlank() || parts.isEmpty()) return
+                addAll(emit(name, "", if (parts.size > 1) parts.last() else "", day, section.toString(), parts[0]))
+            }
             for (doc in documents) for (table in doc.select("#kbDiv")) {
                 val body = table.select("tbody").lastOrNull() ?: continue
-                for ((rowIndex, row) in body.select("tr").withIndex()) {
+                val dataRows = body.select("tr").filter { row ->
+                    row.select("th").isEmpty() && !row.text().contains("星期一")
+                }
+                for ((rowIndex, row) in dataRows.withIndex()) {
                     val allCells = row.select("td")
                     val cells = allCells.takeLast(7)
                     for ((dayIndex, cell) in cells.withIndex()) {
-                        val text = cell.text().trim()
-                        // Teaching arrangements append timing after the course title;
-                        // the title itself may already contain parentheses.
-                        val name = text.substringBeforeLast('(').trim()
-                        val detail = text.substringAfterLast('(', "").substringBefore(')', "")
-                        val parts = detail.split(Regex("\\s+")).filter(String::isNotBlank)
-                        if (name.isBlank() || parts.isEmpty()) continue
-                        addAll(emit(name, "", if (parts.size > 1) parts.last() else "", dayIndex + 1,
-                            (rowIndex + 1).toString(), parts[0]))
+                        val copy = cell.clone()
+                        copy.select("br, hr").forEach { it.replaceWith(TextNode("\n")) }
+                        copy.select("div, p, li").forEach { it.appendChild(TextNode("\n")) }
+                        for (line in copy.wholeText().lines().map(String::trim).filter(String::isNotBlank)) {
+                            val entries = kbDivEntryPattern.findAll(line).toList()
+                            if (entries.isNotEmpty()) {
+                                for (m in entries) {
+                                    addKbDivEntry(m.groupValues[1].trim(), m.groupValues[2].trim(), dayIndex + 1, rowIndex + 1)
+                                }
+                            } else {
+                                // Teaching arrangements append timing after the course title;
+                                // the title itself may already contain parentheses.
+                                val name = line.substringBeforeLast('(').trim()
+                                val detail = line.substringAfterLast('(', "").substringBefore(')', "")
+                                addKbDivEntry(name, detail, dayIndex + 1, rowIndex + 1)
+                            }
+                        }
                     }
                 }
             }
