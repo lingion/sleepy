@@ -58,7 +58,7 @@ Android 可在[官网下载页](https://sleepy.is-my.app/download/)选择项目�
 
 **学校教务系统在维护？** **WakeUp / 课程格子要登录云端？** **想看下一节课却要点开 App？**
 
-Sleepy 默认将课表保存在本地，日常查看和编辑可离线使用；也提供由用户手动触发的 WebDAV 完整备份。教务导入会访问学校站点，WakeUp 分享口令导入会访问 WakeUp 服务，节假日数据和版本更新检查也需要联网；项目未集成 Firebase / Crashlytics / Sentry / Bugsnag 等第三方分析 SDK。[学校目录](docs/schools-list.md)按已有导入配置、待验证可尝试和待适配区分，收录不等于支持导入；[来源说明](docs/catalog/README.md)与生成清单记录当前范围。另支持 iCalendar（ICS）、WakeUp 课程包、CSV、HTML 和原生文本导入；导出的 ICS 文件可导入 Apple Calendar、Google Calendar、Outlook 等日历应用。
+Sleepy 默认将课表保存在本地，日常查看和编辑可离线使用；也提供由用户手动触发的 WebDAV 完整备份。教务导入会访问学校站点，WakeUp 分享口令导入会访问 WakeUp 服务，节假日数据和版本更新检查也需要联网；项目未集成 Firebase / Crashlytics / Sentry / Bugsnag 等第三方分析 SDK。[学校目录](docs/schools-list.md)列出已有导入配置和待验证条目，收录不等于支持导入；[来源说明](docs/catalog/README.md)与生成清单记录当前范围。另支持 iCalendar（ICS）、WakeUp 课程包、CSV、HTML 和原生文本导入；导出的 ICS 文件可导入 Apple Calendar、Google Calendar、Outlook 等日历应用。
 
 桌面提供 5 种小组件、14 个固定尺寸变体（Today / TwoDay / WeekList / WeekView / WeekGrid），跨厂商兼容，放在首屏不用点开 App。GPL-3.0 开源，谁都能审计，谁都能 fork。
 
@@ -210,7 +210,7 @@ Sleepy 不会自动上传截图，也不调用任何 AI 服务。截图发给了
 
 > 学校选择（演示设备此页使用英语）
 
-学校目录会随版本更新。学校条目区分已有导入配置、待验证可尝试和待适配；待验证项需确认，待适配项不能直接导入。如果学校暂时不在目录中，也可以在搜索框输入教务系统 URL，Sleepy 会尝试根据 URL 识别协议，再打开该地址进行登录和导入。能否成功取到课表取决于学校页面、登录方式和对应解析器。
+学校目录只收录有教务入口的条目，待验证项需确认后尝试。如果学校暂时不在目录中，也可以在搜索框输入教务系统 URL，Sleepy 会尝试根据 URL 识别协议，再打开该地址进行登录和导入。能否成功取到课表取决于学校页面、登录方式和对应解析器。
 
 学校名称、状态、可用教务入口与来源记录见 **[学校目录与状态](docs/schools-list.md)**，支持 Ctrl+F 按全名 / 简称 / 拼音缩写检索，也用于核实教务地址和学校改名。目录条目的证据来源、协议裁定与归属闸门口径见 **[证据生成报告](docs/catalog/EVIDENCE_GENERATION_REPORT.md)** 和 **[协议映射](docs/catalog/PROTOCOL_MAPPING.md)**。
 
@@ -551,22 +551,21 @@ Sleepy 不会自动上传截图，也不调用任何 AI 服务。截图发给了
 | 类别 | 技术与版本 |
 |---|---|
 | 语言 | Kotlin 2.4.21；Java / Kotlin JVM 目标版本为 17 |
-| 界面 | Jetpack Compose（BOM 2026.09.00）+ Material 3 1.5.0-beta02，使用 Expressive 组件与动效 |
-| 液态玻璃与配色 | 本地 `:kyant-backdrop` 模块（基于 AndroidLiquidGlass 2.0.0 并含本地修改）；Kyant Shapes 1.2.1；Material Color Utilities 1.7.0 |
+| 界面 | Jetpack Compose（BOM 2026.09.00）+ Material 3 1.5.0-rc01，使用 Expressive 组件与动效 |
+| 液态玻璃与配色 | Glasmio 0.1.4（悬浮底栏与顶栏控件）、本地 `:kyant-backdrop`、Kyant Shapes 1.2.1、Material Color Utilities 1.10.0 |
 | 导航 | Navigation 3 1.1.7 + NavigationEvent 1.2.0；Lifecycle ViewModel Navigation 3 2.11.0 |
-| 数据存储 | Room 2.8.5；通过 KSP 2.3.12 生成代码 |
+| 数据存储 | Room 2.8.5；通过 KSP 2.3.14 生成代码 |
 | 偏好设置 | SharedPreferences（`AppPrefs`）；DataStore Preferences 1.3.0 已声明，尚未使用 |
 | 协程 | kotlinx-coroutines 1.11.0 |
-| 序列化 | kotlinx-serialization-json 1.12.0 |
+| 序列化 | kotlinx-serialization-json 1.13.0 |
 | 网络传输 | OkHttp 5.5.1（WebDAV 备份与恢复） |
-| HTML 解析 | jsoup 1.23.2 |
+| HTML 解析 | jsoup 1.24.1 |
 | 桌面小组件 | RemoteViews + Canvas，同步渲染 |
 | 后台任务 | WorkManager 2.12.0 |
-| 图片加载 | Coil Compose 2.7.0（已声明，尚未使用） |
 | 启动页 | Core Splash Screen 1.2.0 |
 | 本地调试控制台 | NanoHTTPD 2.3.1，监听 `127.0.0.1:3737` |
 | Android 基础库 | AndroidX Core 1.19.1；Activity Compose 1.13.0；Lifecycle 2.8.7 |
-| 构建 | JDK 25 + AGP 9.5.1 + Gradle 9.8.2，使用 Kotlin DSL；应用使用 AGP 内置 Kotlin 支持 |
+| 构建 | JDK 25 + AGP 9.5.3 + Gradle 9.8.2，使用 Kotlin DSL；应用使用 AGP 内置 Kotlin 支持 |
 | Android SDK | `minSdk=26`；`compileSdk=37`；`targetSdk=37` |
 
 版本以[依赖版本目录](gradle/libs.versions.toml)、[根构建配置](build.gradle.kts)、[应用构建配置](app/build.gradle.kts)和 [Gradle Wrapper 配置](gradle/wrapper/gradle-wrapper.properties)为准。
@@ -669,7 +668,7 @@ sleepy/
 
 ### 前置
 
-构建使用 **JDK 25 + 仓库自带的 Gradle 9.8.2 Wrapper + Android Gradle Plugin（AGP）9.5.1**。Android Studio 需支持 AGP 9.5，版本兼容要求见 [AGP 9.5 官方说明](https://developer.android.com/build/releases/agp-9-5-0-release-notes)。本地编译、单元测试和 CI 统一使用 JDK 25；Java / Kotlin 编译目标仍为 17，最低 Android 版本仍为 Android 8.0（API 26）。
+构建使用 **JDK 25 + 仓库自带的 Gradle 9.8.2 Wrapper + Android Gradle Plugin（AGP）9.5.3**。Android Studio 需支持 AGP 9.5，版本兼容要求见 [AGP 9.5 官方说明](https://developer.android.com/build/releases/agp-9-5-0-release-notes)。本地编译、单元测试和 CI 统一使用 JDK 25；Java / Kotlin 编译目标仍为 17，最低 Android 版本仍为 Android 8.0（API 26）。
 
 完整的 Temurin JDK 版本统一记录在 [`.tool-versions`](.tool-versions)，CI、Nightly 和 Release 都从该文件安装。先安装文件指定的 JDK，将 `JAVA_HOME` 指向其根目录，并将其 `bin` 加入 `PATH`；Android Studio 的 Gradle JDK 也选择同一版本。使用 asdf 的开发者可通过 Java 插件执行 `asdf install`。
 
@@ -731,7 +730,7 @@ adb install app/build/outputs/apk/debug/app-x86_64-debug.apk
 
 调试构建使用 `com.lingion.sleepy.debug`，与正式包分开保存数据；发布页还提供 universal APK 和校验和。
 
-CI 在面向 `main` 的 PR 上运行提交格式检查、学校目录校验、Go 采集工具检查、WebView 抓取脚本契约检查、Android 单元测试与 Room schema 检查、Android lint 和 Release APK 构建；推送 `v*.*.*` 标签触发发布。CI 与 Release 当前都不支持手动 dispatch，手动构建使用独立的 Debug APK Build 工作流。配置见 [CI](.github/workflows/ci.yml) 和 [Release](.github/workflows/release.yml)。
+向 `main` 提交 PR、推送到 `main` 或手动运行 CI，均会执行提交格式检查、学校目录校验、Go 采集工具检查、WebView 抓取脚本契约检查、Android 单元测试与 Room schema 检查、Android lint 和 Release APK 构建；推送 `v*.*.*` 标签触发发布。手动构建调试包使用 Debug APK Build。配置见 [CI](.github/workflows/ci.yml) 和 [Release](.github/workflows/release.yml)。
 
 ## 社区
 

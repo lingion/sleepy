@@ -16,7 +16,7 @@
 
 ## 版本说明
 
-`release-notes-v<版本号>.md` 保留在本目录根部，发布工作流和版本更新脚本按此路径读取。当前版本说明见 [v1.0.62](release-notes-v1.0.62.md)。
+`release-notes-v<版本号>.md` 保留在本目录根部，发布工作流和版本更新脚本按此路径读取。当前版本说明见 [最新正式发布](https://github.com/lingion/sleepy/releases/latest)。
 
 ## 维护约定
 
