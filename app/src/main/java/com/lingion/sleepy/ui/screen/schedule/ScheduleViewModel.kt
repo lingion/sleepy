@@ -76,6 +76,15 @@ data class ScheduleState(
             }.maxOfOrNull { DateUtils.currentWeek(table.startDate, it.targetDate) } ?: table.maxWeek)
         } ?: 20
 
+    internal fun withWeekRange(
+        tables: List<TimeTableEntity> = this.tables,
+        transfers: List<HolidayTransferEntry> = this.transfers,
+    ): ScheduleState {
+        val updated = copy(tables = tables, transfers = transfers)
+        val week = selectedWeek.coerceIn(1, updated.displayMaxWeek)
+        return if (week == selectedWeek) updated else updated.copy(selectedWeek = week)
+    }
+
     /** issue#40: 水合后的当前表 — 节次时间域一律从这里读, 不得直接读 currentTable.timeJson */
     val effectiveCurrentTable: TimeTableEntity? by lazy {
         currentTable?.hydratedWith(effectivePeriodTable)
@@ -363,12 +372,11 @@ class ScheduleViewModel : ViewModel() {
                     _state.update {
                         val changed = it.selectedTableId != targetId
                         it.copy(
-                            tables = tables,
                             selectedTableId = targetId,
                             initialWeekSettled = if (changed) false else it.initialWeekSettled,
                             weekSelectionManual = if (changed) false else it.weekSelectionManual,
                             weekDisplayContext = if (changed) null else it.weekDisplayContext,
-                        )
+                        ).withWeekRange(tables, AppPrefs.getHolidayTransfers(SleepyApp.get(), targetId))
                     }
                     loadCourses(targetId)
                 }
@@ -378,8 +386,6 @@ class ScheduleViewModel : ViewModel() {
     private fun loadCourses(tableId: Long) {
         // 取消旧协程，避免多个 observeCourses 同时写 state.courses 互相覆盖
         coursesJob?.cancel()
-        // issue#44: 拉一次该表调休映射; 设置页改完走 refreshTransfer 主动刷
-        _state.update { it.copy(transfers = AppPrefs.getHolidayTransfers(SleepyApp.get(), tableId)) }
         coursesJob = viewModelScope.launch {
             // issue#40: 课程流与绑定时间节次表流合并 — 时间节次表改动会 emit 新值,
             // 所有绑定课表立即按新作息解释节次(设计 §5.2 立即全部同步), 课程行不重算
@@ -400,7 +406,7 @@ class ScheduleViewModel : ViewModel() {
                                 courses = courses,
                                 timeJson = it.timeJson,
                                 enabled = AppPrefs.isNearestBusyDay(SleepyApp.get()),
-                                transfers = AppPrefs.getHolidayTransfers(SleepyApp.get(), table.id)
+                                transfers = st.transfers
                             )
                         }
                         val week = displayContext?.actualWeek ?: 1
@@ -442,7 +448,7 @@ class ScheduleViewModel : ViewModel() {
                 initialWeekSettled = false,
                 weekSelectionManual = false,
                 weekDisplayContext = null
-            )
+            ).withWeekRange(transfers = AppPrefs.getHolidayTransfers(app, id))
         }
         loadCourses(id)
         // 切表后同步数据库 isDefault，使小组件与流体云严格跟随 App 当前选中表
@@ -520,7 +526,10 @@ class ScheduleViewModel : ViewModel() {
             // 继续保留旧表选择，导致 UI 显示"默认课表"而非用户新建的课表。
             manualSelectDone = true
             AppPrefs.setCurrentTableId(SleepyApp.get(), id)
-            _state.update { it.copy(selectedTableId = id) }
+            _state.update {
+                it.copy(selectedTableId = id)
+                    .withWeekRange(transfers = AppPrefs.getHolidayTransfers(SleepyApp.get(), id))
+            }
             loadCourses(id)
         } else {
             // 不切选中：仅通知 widget 刷新（observeAllTables 会带回新表，但不切 selectedTableId）
@@ -695,7 +704,7 @@ class ScheduleViewModel : ViewModel() {
             courses = current.courses,
             timeJson = table.timeJson,
             enabled = AppPrefs.isNearestBusyDay(SleepyApp.get()),
-                                transfers = AppPrefs.getHolidayTransfers(SleepyApp.get(), table.id)
+            transfers = current.transfers
         )
         _state.update {
             val selected = if (it.weekSelectionManual) it.selectedWeek else context.targetWeek
@@ -741,7 +750,7 @@ class ScheduleViewModel : ViewModel() {
      */
     fun refreshTransfer() {
         val id = _state.value.selectedTableId ?: return
-        _state.update { it.copy(transfers = AppPrefs.getHolidayTransfers(SleepyApp.get(), id)) }
+        _state.update { it.withWeekRange(transfers = AppPrefs.getHolidayTransfers(SleepyApp.get(), id)) }
         recalculateWeekDisplay()
     }
 
