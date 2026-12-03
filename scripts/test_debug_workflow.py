@@ -84,13 +84,6 @@ class WorkflowContractTest(unittest.TestCase):
                 self.assertEqual(result.returncode == 0, expected)
         self.assertLess(workflow.index("Verify official signing context"), workflow.index("secrets.DEBUG_KEYSTORE_BASE64"))
 
-    def test_pr_concurrency_cancels_whole_workflow_before_prepare(self):
-        workflow = (ROOT / ".github/workflows/debug-apk.yml").read_text()
-        global_config = workflow.split("\njobs:", 1)[0]
-        self.assertIn("github.event.pull_request.number", global_config)
-        self.assertIn("|| github.run_id", global_config)
-        self.assertIn("cancel-in-progress: ${{ github.event_name == 'pull_request_target' }}", global_config)
-
     def test_final_uploads_require_all_signatures_verified_and_keep_partial_upload_diagnostics(self):
         workflow = (ROOT / ".github/workflows/debug-sign.yml").read_text()
         conditions = re.findall(r"id: (?:arm64|v7a|x86|universal)\n        if: (.+)", workflow)
@@ -103,9 +96,9 @@ class WorkflowContractTest(unittest.TestCase):
 
     def test_automatic_entries_and_security_wiring(self):
         workflow = (ROOT / ".github/workflows/debug-apk.yml").read_text()
-        self.assertIn("pull_request_target:", workflow)
-        self.assertIn("push:", workflow)
-        self.assertNotIn("  pull_request:", workflow)
+        triggers = workflow.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
+        self.assertEqual(re.findall(r"^  (\w+):", triggers, re.MULTILINE), ["push", "workflow_dispatch"])
+        self.assertNotIn("allow-unsafe-pr-checkout", workflow)
         self.assertIn("github.workflow_sha", workflow)
         self.assertIn("needs.prepare.outputs.concurrency_key", workflow)
         self.assertIn("debug-abi.init.gradle", workflow)

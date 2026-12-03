@@ -28,7 +28,8 @@ class ManualSigningTest(unittest.TestCase):
             return debug_sign.current_build(payload or event(), dict(self.context, **context))
 
     def test_selected_branch_is_officially_signed_without_changing_source_or_abi(self):
-        for inputs in ({}, {"ref": "c" * 40, "abi": "armeabi-v7a"}):
+        for inputs in ({}, {"ref": "c" * 40, "abi": "armeabi-v7a"},
+                       {"ref": "refs/pull/123/merge", "abi": "universal"}):
             payload = event()
             payload["inputs"] = inputs
             with self.subTest(inputs=inputs):

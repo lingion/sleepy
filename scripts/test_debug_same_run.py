@@ -81,8 +81,6 @@ class SameRunTest(unittest.TestCase):
     def test_same_page_signer_is_a_dependent_job_not_another_run(self):
         build = (ROOT / ".github/workflows/debug-apk.yml").read_text()
         sign = (ROOT / ".github/workflows/debug-sign.yml").read_text()
-        self.assertIn("pull_request_target:", build)
-        self.assertNotIn("  pull_request:", build)
         self.assertIn("needs: [prepare, assemble-debug]", build)
         self.assertIn("uses: lingion/sleepy/.github/workflows/debug-sign.yml@main", build)
         self.assertIn("workflow_call:", sign)

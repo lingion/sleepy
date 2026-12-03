@@ -124,16 +124,12 @@ class PrCommentTest(unittest.TestCase):
                 self.publish()
             self.context = original
 
-    def test_only_signing_job_has_comment_permission_and_posts_after_cleanup(self):
+    def test_workflows_do_not_request_pr_comment_access(self):
         build = (ROOT / ".github/workflows/debug-apk.yml").read_text()
         signer = (ROOT / ".github/workflows/debug-sign.yml").read_text()
-        self.assertNotIn("pull-requests: write", build.split("  sign-debug:", 1)[0])
-        self.assertIn("pull-requests: write", build.split("  sign-debug:", 1)[1])
-        self.assertIn("pull-requests: write", signer)
-        self.assertLess(signer.index("debug_sign.py cleanup"), signer.index("debug_sign.py comment"))
-        step = signer.split("- name: Comment official APK downloads on PR", 1)[1].split("      - name:", 1)[0]
-        self.assertIn("success()", step)
-        self.assertIn("github.event_name == 'pull_request_target'", step)
+        self.assertNotIn("pull-requests: write", build)
+        self.assertNotIn("pull-requests: write", signer)
+        self.assertNotIn("debug_sign.py comment", signer)
 
 
 if __name__ == "__main__":

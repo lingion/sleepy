@@ -289,7 +289,8 @@ def render_summary(info, uploads, status):
                       "Wait for signing to finish; each ABI has its own download. "
                       "The signing input is removed after successful publication."]
         else:
-            lines += ["Fork builds are build-only. Open a PR to lingion/sleepy for official signed APKs."]
+            lines += ["For an officially signed PR build, ask a maintainer to run Debug APK Build on "
+                      "lingion/sleepy main with ref=refs/pull/NUMBER/merge."]
         return "\n".join(lines) + "\n"
     if info.get("signing") == "ephemeral":
         lines += ["Ephemeral signing: packages from different runs may not support replacement installation.", ""]
