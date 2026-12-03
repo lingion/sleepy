@@ -1,0 +1,143 @@
+[
+  {
+    "repo_name": "liuxinxx/PDSU_JW",
+    "stars": 32,
+    "default_branch": "master",
+    "license": null,
+    "license_source": null,
+    "relevant_files": [
+      {"path": "src/pakebiao/kebiao.java", "purpose": "PDSU student timetable crawler", "lines_with_protocol": [101, 210]},
+      {"path": "src/SZHGoJW_laoshi/laoshi.java", "purpose": "PDSU teacher crawler", "lines_with_protocol": [101, 210]}
+    ],
+    "studentId_extraction_approach": "HTTP 302 + digital portal thumbnail link -> MAINFRM.aspx",
+    "exact_regex_or_code_snippet": "http://jiaowu.pdsu.edu.cn/wsxk/stu_zxjg_rpt.aspx",
+    "verdict": "INDIRECT",
+    "verdict_reason": "历史 ASPX 青果教务 (MAINFRM.aspx / stu_zxjg_rpt.aspx) 爬虫，证实平顶山学院长期使用青果 (Kingosoft) 教务体系；现行入口已迁至 /cas/login.action"
+  },
+  {
+    "repo_name": "Hugking/PdsuStudentScrapy",
+    "stars": 0,
+    "default_branch": "master",
+    "license": null,
+    "license_source": null,
+    "relevant_files": [
+      {"path": "pdsu/spiders/pdsu.py", "purpose": "PDSU timetable spider", "lines_with_protocol": [10, 26]}
+    ],
+    "studentId_extraction_approach": "XPath on MAINFRM.aspx / pageRpt",
+    "exact_regex_or_code_snippet": "//*[@id=\"pageRpt\"]/div/div/img/@src",
+    "verdict": "INDIRECT",
+    "verdict_reason": "历史 ASPX 青果 pageRpt 爬虫，提供 jiaowu.pdsu.edu.cn 青果教务历史旁证"
+  },
+  {
+    "repo_name": "Hugking/CookiesPool",
+    "stars": 0,
+    "default_branch": "master",
+    "license": null,
+    "license_source": null,
+    "relevant_files": [
+      {"path": "login/pdsu/cookies.py", "purpose": "PDSU login", "lines_with_protocol": [1, 40]}
+    ],
+    "studentId_extraction_approach": "Portal cookie capture",
+    "exact_regex_or_code_snippet": "jiaowu.pdsu.edu.cn",
+    "verdict": "NULL_EVIDENCE",
+    "verdict_reason": "仅含旧版数字平台登录逻辑，无课表 HTML 解析规则"
+  },
+  {
+    "repo_name": "Wangxiaolu0716/class-schedule",
+    "stars": 1,
+    "default_branch": "master",
+    "license": null,
+    "license_source": null,
+    "relevant_files": [
+      {"path": "lib/import/school_service.dart", "purpose": "School catalog", "lines_with_protocol": [45, 60]}
+    ],
+    "studentId_extraction_approach": "Catalog entry",
+    "exact_regex_or_code_snippet": "SchoolService.schools",
+    "verdict": "NULL_EVIDENCE",
+    "verdict_reason": "学校目录不含新版青果 #kbDiv 多课格或尾标单双周解析细节"
+  },
+  {
+    "repo_name": "Sakana07X/kingosoft-api-notes",
+    "stars": 1,
+    "default_branch": "main",
+    "license": "MIT",
+    "license_source": "api.github.com/repos/Sakana07X/kingosoft-api-notes",
+    "relevant_files": [
+      {"path": "README.md", "purpose": "Kingosoft mobile API notes", "lines_with_protocol": [1, 40]}
+    ],
+    "studentId_extraction_approach": "喜鹊儿 App JSP action/step envelope",
+    "exact_regex_or_code_snippet": "kb.week_table(c, terms[0][\"id\"])",
+    "verdict": "NULL_EVIDENCE",
+    "verdict_reason": "聚焦喜鹊儿移动端接口协议，不含网页端 #kbDiv 教学安排表格解析"
+  },
+  {
+    "repo_name": "LonelyMarch/OpenWakeUp",
+    "stars": 7,
+    "default_branch": "master",
+    "license": "AGPL-3.0",
+    "license_source": "api.github.com/repos/LonelyMarch/OpenWakeUp",
+    "relevant_files": [
+      {"path": "parser/src/main/kotlin/com/openwakeup/parser/web/KingoNewParser.kt", "purpose": "parseKbDivGrid", "lines_with_protocol": [228, 260]}
+    ],
+    "studentId_extraction_approach": "DOM #kbDiv tbody tr -> takeLast(7)",
+    "exact_regex_or_code_snippet": "val name = text.substringBefore('(').trim(); val detail = text.substringAfter('(', \"\").substringBeforeLast(')').trim()",
+    "verdict": "NEGATIVE",
+    "verdict_reason": "上游 OpenWakeUp 的 parseKbDivGrid 仅按单课程假定切分整格文本 (substringBefore/substringAfter)，同格多门课会直接把前课与后课拼接损坏；同时其 parseTypedWeeks 注释印证单双周标记必须合并到每个逗号分段"
+  },
+  {
+    "repo_name": "my-fun-bit/FunClass",
+    "stars": 0,
+    "default_branch": "main",
+    "license": null,
+    "license_source": null,
+    "relevant_files": [
+      {"path": "core/parser/src/main/kotlin/com/myfun/funclass/core/parser/AcademicParsers.kt", "purpose": "kbDiv / kbcontent multi-block cell parsing", "lines_with_protocol": [282, 310]}
+    ],
+    "studentId_extraction_approach": "Split cell into independent blocks before extracting course fields",
+    "exact_regex_or_code_snippet": "val blocks = kbDiv.html().split(Regex(\"-{5,}|<hr\\\\b[^>]*>\", RegexOption.IGNORE_CASE))",
+    "verdict": "POSITIVE",
+    "verdict_reason": "同格多门课程必须先拆分为独立块再提取周次与教室，不能对整格只取单个括号"
+  },
+  {
+    "repo_name": "ShiGuangSchedule/shiguang_warehouse",
+    "stars": 80,
+    "default_branch": "main",
+    "license": "MIT",
+    "license_source": "api.github.com/repos/ShiGuangSchedule/shiguang_warehouse",
+    "relevant_files": [
+      {"path": "resources/CQJTU/cqjtu.js", "purpose": "div.kbcontent multi-course split (vendored origin)", "lines_with_protocol": [190, 215]}
+    ],
+    "studentId_extraction_approach": "querySelectorAll('div.kbcontent') + separator split",
+    "exact_regex_or_code_snippet": "const kbDivs = Array.from(allKbDivs)...",
+    "verdict": "NULL_EVIDENCE",
+    "verdict_reason": "命中为强智 div.kbcontent 变量名 kbDivs，非青果 #kbDiv 表格协议；仓库内无平顶山学院 (pdsu) 专属脚本"
+  },
+  {
+    "repo_name": "qiqqqqq517/shangkeschedule",
+    "stars": 41,
+    "default_branch": "main",
+    "license": "Apache-2.0",
+    "license_source": "api.github.com/repos/qiqqqqq517/shangkeschedule",
+    "relevant_files": [
+      {"path": "shared/assets/offline_repo/schools/resources/CQJTU/cqjtu.js", "purpose": "Vendored copy of shiguang_warehouse CQJTU/cqjtu.js", "lines_with_protocol": [190, 215]}
+    ],
+    "studentId_extraction_approach": "Vendored shiguang_warehouse script",
+    "exact_regex_or_code_snippet": "const kbDivs = Array.from(allKbDivs)...",
+    "verdict": "NULL_EVIDENCE",
+    "verdict_reason": "为 ShiGuangSchedule/shiguang_warehouse 同源 vendored 副本 (CQJTU/cqjtu.js)，按 SOP v1.28-③ 记同一证据源，非青果 #kbDiv"
+  },
+  {
+    "repo_name": "kuailiaojie/classtable",
+    "stars": 5,
+    "default_branch": "master",
+    "license": "MIT",
+    "license_source": "api.github.com/repos/kuailiaojie/classtable",
+    "relevant_files": [
+      {"path": "warehouse/resources/CQJTU/cqjtu.js", "purpose": "Vendored copy of shiguang_warehouse CQJTU/cqjtu.js", "lines_with_protocol": [190, 215]}
+    ],
+    "studentId_extraction_approach": "Vendored shiguang_warehouse script",
+    "exact_regex_or_code_snippet": "const kbDivs = Array.from(allKbDivs)...",
+    "verdict": "NULL_EVIDENCE",
+    "verdict_reason": "为 ShiGuangSchedule/shiguang_warehouse 同源 vendored 副本 (CQJTU/cqjtu.js)，按 SOP v1.28-③ 记同一证据源，非青果 #kbDiv"
+  }
+]
