@@ -159,7 +159,8 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
         fun configureTodayBar(
             context: Context, views: android.widget.RemoteViews,
             widgetId: Int, receiverClass: Class<*>?, data: WidgetData,
-            hidden: Int, wDp: Int, bottomInsetDp: Float = 0f
+            hidden: Int, wDp: Int, bottomInsetDp: Float = 0f,
+            showCapsule: Boolean = data.appearance?.showRemainingCourseCapsule ?: true
         ) {
             val navEnabled = receiverClass != null &&
                 TodayWidgetReceiver::class.java.isAssignableFrom(receiverClass)
@@ -185,7 +186,7 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
             )
             views.setViewVisibility(
                 R.id.widget_nav_more,
-                if (navEnabled) android.view.View.GONE else android.view.View.VISIBLE
+                if (showCapsule) android.view.View.VISIBLE else android.view.View.GONE
             )
             views.setContentDescription(
                 R.id.widget_nav_more,
@@ -240,14 +241,28 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
         }
 
         /** The standard layout has 10 dp horizontal padding and 32 dp per control. */
-        internal fun bottomBarWideFits(wDp: Int, isToday: Boolean, navEnabled: Boolean): Boolean {
+        internal fun bottomBarWideFits(
+            wDp: Int,
+            isToday: Boolean,
+            navEnabled: Boolean,
+            showCapsule: Boolean = true
+        ): Boolean {
             if (wDp <= 0) return true
-            val requiredWidth = if (navEnabled) 20 + (if (isToday) 2 else 3) * 32 else 60
+            val requiredWidth = if (navEnabled) {
+                20 + (if (showCapsule) 36 + 4 else 0) + (if (isToday) 2 else 3) * 32
+            } else {
+                if (showCapsule) 60 else 20
+            }
             return wDp >= requiredWidth
         }
 
-        private fun todayBarLayout(wDp: Int, isToday: Boolean, navEnabled: Boolean): Int =
-            if (bottomBarWideFits(wDp, isToday, navEnabled)) R.layout.widget_today_nav_static
+        private fun todayBarLayout(
+            wDp: Int,
+            isToday: Boolean,
+            navEnabled: Boolean,
+            showCapsule: Boolean
+        ): Int =
+            if (bottomBarWideFits(wDp, isToday, navEnabled, showCapsule)) R.layout.widget_today_nav_static
             else R.layout.widget_today_nav_static_compact
 
         /**
@@ -287,6 +302,7 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
             // 「+N」胶囊计数 (2026-09-15 底部导航条定稿): 隐藏课不再画文字页脚,
             // 窗口填满内容预算 (footerH=0), 底部条恒在且恒放得下。
             val hidden = win?.hiddenAheadCourses ?: 0
+            val showCapsule = data.appearance?.showRemainingCourseCapsule ?: true
             if (!navEnabled) {
                 // WeekGrid 最小档 — 无导航按钮, 底部条只可能亮「+N」胶囊 (自救通道)
                 if (contentH <= hDp || win != null) {
@@ -299,9 +315,23 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
                                 visibleCourses = winCourses
                             )
                         },
-                        layoutRes = todayBarLayout(wDp, data.isToday, navEnabled = false),
+                        layoutRes = todayBarLayout(
+                            wDp,
+                            data.isToday,
+                            navEnabled = false,
+                            showCapsule = showCapsule
+                        ),
                         configureViews = { v: android.widget.RemoteViews ->
-                            configureTodayBar(context, v, id, null, data, hidden, wDp)
+                            configureTodayBar(
+                                context,
+                                v,
+                                id,
+                                null,
+                                data,
+                                hidden,
+                                wDp,
+                                showCapsule = showCapsule
+                            )
                         },
                         pushGen = pushGen
                     )
@@ -332,7 +362,12 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
                 )
                 val views = android.widget.RemoteViews(
                     context.packageName,
-                    todayBarLayout(wDp, data.isToday, navEnabled = true)
+                    todayBarLayout(
+                        wDp,
+                        data.isToday,
+                        navEnabled = true,
+                        showCapsule = showCapsule
+                    )
                 )
                 views.setImageViewBitmap(com.lingion.sleepy.R.id.widget_bitmap, shell)
                 val tap = PendingIntent.getActivity(
@@ -350,7 +385,17 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
                 val controlsEndDp = WidgetBitmapRenderers.todayContentHeightDp(shown) +
                     TodayRowGeometry.NAV_BAR_H_DP - 8f
                 val bottomInset = (hDp - controlsEndDp).coerceAtLeast(0f)
-                configureTodayBar(context, views, id, receiverClass, data, hidden, wDp, bottomInset)
+                configureTodayBar(
+                    context,
+                    views,
+                    id,
+                    receiverClass,
+                    data,
+                    hidden,
+                    wDp,
+                    bottomInset,
+                    showCapsule
+                )
                 if (WidgetResizeCore.isStale(id, pushGen)) {
                     Log.d(TAG, "skip stale static push id=$id gen=$pushGen")
                     return
