@@ -196,6 +196,31 @@ fun WidgetEditScreen(
                                 )
                                 Switch(checked = appearance.courseColorMarker, onCheckedChange = null)
                             }
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .toggleable(
+                                        value = appearance.showRemainingCourseCapsule,
+                                        role = Role.Switch,
+                                        onValueChange = {
+                                            vm.setAppearance(
+                                                appearance.copy(showRemainingCourseCapsule = it)
+                                            )
+                                        }
+                                    )
+                                    .padding(SettingsLayout.cardInset),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap)
+                            ) {
+                                Text(
+                                    stringResource(R.string.widget_show_remaining_course_capsule),
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Switch(
+                                    checked = appearance.showRemainingCourseCapsule,
+                                    onCheckedChange = null
+                                )
+                            }
                             TextButton(onClick = { vm.setAppearance(TodayWidgetAppearance()) }) {
                                 Text(stringResource(R.string.widget_reset_appearance))
                             }

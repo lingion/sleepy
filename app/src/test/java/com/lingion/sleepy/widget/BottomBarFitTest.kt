@@ -16,15 +16,84 @@ class BottomBarFitTest {
     // ---- 宽档布局选档判定 (纯函数; 2026-09-14 胶囊恒画改版: 判定只选布局, 不再隐藏胶囊) ----
 
     @Test
-    fun `today state reserves space for two controls`() {
-        assertTrue(TodayWidgetReceiver.bottomBarWideFits(84, isToday = true, navEnabled = true))
-        assertFalse(TodayWidgetReceiver.bottomBarWideFits(83, isToday = true, navEnabled = true))
+    fun `today state reserves capsule and two controls by default`() {
+        assertTrue(
+            TodayWidgetReceiver.bottomBarWideFits(
+                124,
+                isToday = true,
+                navEnabled = true,
+                showCapsule = true
+            )
+        )
+        assertFalse(
+            TodayWidgetReceiver.bottomBarWideFits(
+                123,
+                isToday = true,
+                navEnabled = true,
+                showCapsule = true
+            )
+        )
     }
 
     @Test
-    fun `other dates reserve space for three controls`() {
-        assertTrue(TodayWidgetReceiver.bottomBarWideFits(116, isToday = false, navEnabled = true))
-        assertFalse(TodayWidgetReceiver.bottomBarWideFits(115, isToday = false, navEnabled = true))
+    fun `other dates reserve capsule and three controls by default`() {
+        assertTrue(
+            TodayWidgetReceiver.bottomBarWideFits(
+                156,
+                isToday = false,
+                navEnabled = true,
+                showCapsule = true
+            )
+        )
+        assertFalse(
+            TodayWidgetReceiver.bottomBarWideFits(
+                155,
+                isToday = false,
+                navEnabled = true,
+                showCapsule = true
+            )
+        )
+    }
+
+    @Test
+    fun `hidden capsule keeps the compact PR 505 width contract`() {
+        assertTrue(
+            TodayWidgetReceiver.bottomBarWideFits(
+                84,
+                isToday = true,
+                navEnabled = true,
+                showCapsule = false
+            )
+        )
+        assertFalse(
+            TodayWidgetReceiver.bottomBarWideFits(
+                83,
+                isToday = true,
+                navEnabled = true,
+                showCapsule = false
+            )
+        )
+        assertTrue(
+            TodayWidgetReceiver.bottomBarWideFits(
+                116,
+                isToday = false,
+                navEnabled = true,
+                showCapsule = false
+            )
+        )
+        assertFalse(
+            TodayWidgetReceiver.bottomBarWideFits(
+                115,
+                isToday = false,
+                navEnabled = true,
+                showCapsule = false
+            )
+        )
+    }
+
+    @Test
+    fun `appearance keeps the remaining course capsule enabled by default`() {
+        assertTrue(TodayWidgetAppearance().showRemainingCourseCapsule)
     }
 
     @Test
