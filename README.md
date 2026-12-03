@@ -714,7 +714,7 @@ java -version
 
 Wrapper 会按 `gradle/wrapper/gradle-wrapper.properties` 下载指定版本的 Gradle，无需另行安装 Gradle；首次构建需要联网下载 Gradle 和依赖。Debug APK 输出到 `app/build/outputs/apk/debug/`。
 
-> 官方仓库推送 `main` 后自动构建 debug APK。为 PR 打包时，在 **Debug APK Build → Run workflow** 选择 `main`，在 `ref` 填 `refs/pull/编号/merge`，再选所需架构。登录 GitHub 后可在运行页下载官方签名包，产物保留 7 天。fork 启用 Actions 后，分支推送会生成临时签名包。详见 [构建与下载说明](docs/ci-automation.md)。
+> 向 `main` 提交非草稿 PR 或推送 `main` 后会自动构建 debug APK。构建完成并签名成功后，机器人会在 PR 中评论各架构的下载链接；也可以在 **Debug APK Build → Run workflow** 手动选择源码和架构。登录 GitHub 后可在运行页下载官方签名包，产物保留 7 天。fork 启用 Actions 后，分支推送会生成临时签名包。详见 [构建与下载说明](docs/ci-automation.md)。
 
 ### 安装
 

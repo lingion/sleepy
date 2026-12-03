@@ -97,8 +97,11 @@ class WorkflowContractTest(unittest.TestCase):
     def test_automatic_entries_and_security_wiring(self):
         workflow = (ROOT / ".github/workflows/debug-apk.yml").read_text()
         triggers = workflow.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
-        self.assertEqual(re.findall(r"^  (\w+):", triggers, re.MULTILINE), ["push", "workflow_dispatch"])
-        self.assertNotIn("allow-unsafe-pr-checkout", workflow)
+        self.assertEqual(
+            re.findall(r"^  (\w+):", triggers, re.MULTILINE),
+            ["pull_request_target", "push", "workflow_dispatch"],
+        )
+        self.assertIn("allow-unsafe-pr-checkout", workflow)
         self.assertIn("github.workflow_sha", workflow)
         self.assertIn("needs.prepare.outputs.concurrency_key", workflow)
         self.assertIn("debug-abi.init.gradle", workflow)

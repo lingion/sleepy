@@ -32,15 +32,15 @@ Debug 构建读取目标源码的 `.tool-versions`（只读取版本数据，不
 
 ## 1. 获取 debug APK
 
-### 1.1 自动构建的分支
+### 1.1 提交分支后自动构建
 
-官方仓库在推送 `main` 时自动生成四种架构的官方 debug 包。fork 启用 Actions 后，推送任意分支会自动生成临时签名的构建产物，保留 1 天。
+向 Sleepy 的 `main` 发起非草稿 PR、更新已有 PR 或推送 `main` 后，Debug APK Build 会固定本次事件的源码身份，并在一次性无凭证容器中构建。构建和独立签名都成功后，可信签名任务会在原 PR 评论各架构的下载链接；后续成功构建会更新同一条机器人评论，不重复刷屏。评论只表示 APK 可用，单元测试和 lint 仍以 PR Checks 为准。
 
-PR 提交和更新会运行常规 CI。需要官方 debug APK 时，由有写权限的维护者按下节手动发起构建。
+官方 PR、main push 和手动选择 ref 的最终 debug 包统一使用现有 `DEBUG_KEYSTORE_BASE64` 证书。构建 runner 不接触官方密钥，独立签名 runner 只从官方 `main` 读取签名工具。fork 的分支 push 只生成临时签名包，不进入官方仓库的 PR 评论链。
 
 ### 1.2 手动选择源码与架构
 
-打开 **Actions → Debug APK Build → Run workflow**。为 PR 打包时，上方工作流分支选 `main`，下方 `ref` 填 `refs/pull/编号/merge`，例如 `refs/pull/123/merge`。这会检出 GitHub 为该 PR 生成的测试合并提交，适用于来自 fork 的 PR。出现合并冲突时，先解决冲突再构建。`build-info.json` 的 `source_sha` 记录本次实际打包的提交。
+打开 **Actions → Debug APK Build → Run workflow**。上方分支选择决定工作流版本；`ref` 留空时构建所选分支的固定提交，填写时可指定分支、标签、完整 SHA 或 `refs/pull/编号/merge`，例如 `refs/pull/123/merge`。出现合并冲突时，先解决冲突再构建。`build-info.json` 的 `source_sha` 记录本次实际打包的提交。
 
 官方仓库手动选择分支也会在同一构建页交付官方签名包：签名任务固定调用官方 `main` 的可复用工作流，签名工具也只从官方 `main` 读取；上方所选分支仅提供构建流程与默认源码目标。`ref` 留空仍构建所选分支的固定提交，填写时覆盖源码目标，`abi=all` 分别提供四种下载。
 
@@ -73,7 +73,7 @@ gh workflow run "Debug APK Build" --repo lingion/sleepy --ref main -f abi=all
 
 构建与签名之间会暂时出现 `debug-signing-input-运行ID-尝试编号` 中间 ZIP。全部官方包上传成功后，流程自动删除它及同一运行旧尝试的包，最终页面只保留本次所选 ABI 的官方包。签名失败不发布最终包；上传失败会保留中间产物供排查，最多 1 天。重跑时选择 **Re-run all jobs**，确保构建与签名对应同一个尝试编号。
 
-官方 APK 和 artifact 名包含源码上下文、源码短 SHA、架构、运行编号和尝试编号，例如 `sleepy-debug-official-manual-refs-pull-123-merge-a1b2c3d4e5f6-armeabi-v7a-r20-a1`。完整 SHA、实际包名、版本、签名证书指纹和原构建地址记录在元数据中。
+官方 APK 和 artifact 名包含源码上下文、源码短 SHA、架构、运行编号和尝试编号，例如 `sleepy-debug-official-pr423-a1b2c3d4e5f6-armeabi-v7a-r20-a1`。完整 SHA、实际包名、版本、签名证书指纹和原构建地址记录在元数据中。机器人评论只保留当前 PR head 对应的成功构建，过期构建不会覆盖新链接。
 
 ```bash
 gh run list --repo lingion/sleepy --workflow "Debug APK Build" --limit 5
@@ -81,8 +81,6 @@ gh run download RUN_ID --repo lingion/sleepy --pattern '*official*armeabi-v7a*' 
 # 进入下载目录后，对照 sha256sums.txt 校验 APK 与元数据
 shasum -a 256 -c sha256sums.txt
 ```
-
-官方仓库的 main push 和手动构建统一使用 `DEBUG_KEYSTORE_BASE64` 对应的 debug 证书。独立签名 runner 从官方 main 加载工具，验证来源 run/attempt、artifact 摘要、包名、debuggable 属性及 ABI 后重签。
 
 目标源码的 Gradle 在一次性容器中执行。JDK、SDK、Git 元数据和注入工具以只读方式挂载，官方密钥只提供给独立签名 runner。
 

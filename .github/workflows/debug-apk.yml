@@ -2,6 +2,9 @@ name: Debug APK Build
 run-name: Debug APK · ${{ github.event_name }} · ${{ github.ref_name }} · input=${{ inputs.ref || github.sha }} · ${{ inputs.abi || 'all' }}
 
 on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: ['**']
   workflow_dispatch:
@@ -28,7 +31,9 @@ permissions:
 
 jobs:
   prepare:
-    if: github.event_name != 'push' || github.event.repository.fork || github.ref == 'refs/heads/main'
+    if: >-
+      (github.event_name != 'pull_request_target' || !github.event.pull_request.draft) &&
+      (github.event_name != 'push' || github.event.repository.fork || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -73,10 +78,12 @@ jobs:
         with:
           repository: ${{ needs.prepare.outputs.source_repository }}
           ref: ${{ needs.prepare.outputs.source_ref }}
+          # PR 源码只在无凭证容器内执行，不能在 runner 主机上运行。
+          allow-unsafe-pr-checkout: true
           fetch-depth: 0
           persist-credentials: false
           path: source
-      - name: Verify and record checked-out source commit
+      - name: Verify source commit and merge PR into latest main
         id: revision
         run: >-
           python3 -I tooling/scripts/debug_ci.py prepare
@@ -174,6 +181,7 @@ jobs:
     permissions:
       contents: read
       actions: write
+      pull-requests: write
     # Manual branch workflows must call the trusted signer, never their own copy.
     uses: lingion/sleepy/.github/workflows/debug-sign.yml@main
     secrets:

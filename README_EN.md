@@ -695,7 +695,7 @@ java -version
 
 The wrapper downloads the Gradle version specified in `gradle/wrapper/gradle-wrapper.properties`, so a separate Gradle installation is unnecessary. The first build requires internet access to download Gradle and dependencies. Debug APKs are written to `app/build/outputs/apk/debug/`.
 
-> Debug APKs build automatically on pushes to the upstream `main` branch. To build a PR, open **Debug APK Build → Run workflow**, select `main`, enter `refs/pull/NUMBER/merge` in `ref`, and choose an ABI. Sign in to GitHub to download the officially signed APKs from the run page for seven days. Branch pushes in Actions-enabled forks produce temporary-signed APKs. See the [build and download guide](docs/ci-automation.md).
+> Debug APKs build automatically for non-draft pull requests targeting `main` and for pushes to the upstream `main` branch. After signing succeeds, the bot comments on the PR with download links for each ABI; you can also open **Debug APK Build → Run workflow** to choose a source ref and ABI manually. Sign in to GitHub to download the officially signed APKs from the run page for seven days. Branch pushes in Actions-enabled forks produce temporary-signed APKs. See the [build and download guide](docs/ci-automation.md).
 
 ### Install
 
