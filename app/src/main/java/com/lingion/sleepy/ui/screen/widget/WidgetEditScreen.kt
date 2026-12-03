@@ -38,7 +38,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import com.lingion.sleepy.ui.component.liquidglass.GlassTopAppBar as TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
->>>>>>> c99057c4d (feat(widget): support configurable opacity for Today widgets)
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -182,6 +181,31 @@ fun WidgetEditScreen(
                                     modifier = Modifier.weight(1f)
                                 )
                                 Switch(checked = appearance.courseColorMarker, onCheckedChange = null)
+                            }
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .toggleable(
+                                        value = appearance.showRemainingCourseCapsule,
+                                        role = Role.Switch,
+                                        onValueChange = {
+                                            vm.setAppearance(
+                                                appearance.copy(showRemainingCourseCapsule = it)
+                                            )
+                                        }
+                                    )
+                                    .padding(SettingsLayout.cardInset),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap)
+                            ) {
+                                Text(
+                                    stringResource(R.string.widget_show_remaining_course_capsule),
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Switch(
+                                    checked = appearance.showRemainingCourseCapsule,
+                                    onCheckedChange = null
+                                )
                             }
                             TextButton(onClick = { vm.setAppearance(TodayWidgetAppearance()) }) {
                                 Text(stringResource(R.string.widget_reset_appearance))
