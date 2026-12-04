@@ -16,84 +16,19 @@ class BottomBarFitTest {
     // ---- 宽档布局选档判定 (纯函数; 2026-09-14 胶囊恒画改版: 判定只选布局, 不再隐藏胶囊) ----
 
     @Test
-    fun `today state reserves capsule and two controls by default`() {
-        assertTrue(
-            TodayWidgetReceiver.bottomBarWideFits(
-                124,
-                isToday = true,
-                navEnabled = true,
-                showCapsule = true
-            )
-        )
-        assertFalse(
-            TodayWidgetReceiver.bottomBarWideFits(
-                123,
-                isToday = true,
-                navEnabled = true,
-                showCapsule = true
-            )
-        )
+    fun `wide layout fits today-state at 2x2 width`() {
+        // 今日态: pad20 + 胶囊36 + 间隙4 + ◀▶80 = 140 ≤ 148 (荣耀 2×2 实测宽)
+        assertTrue(TodayWidgetReceiver.bottomBarWideFits(148, isToday = true, navEnabled = true))
+        assertTrue(TodayWidgetReceiver.bottomBarWideFits(140, isToday = true, navEnabled = true))
+        assertFalse(TodayWidgetReceiver.bottomBarWideFits(139, isToday = true, navEnabled = true))
     }
 
     @Test
-    fun `other dates reserve capsule and three controls by default`() {
-        assertTrue(
-            TodayWidgetReceiver.bottomBarWideFits(
-                156,
-                isToday = false,
-                navEnabled = true,
-                showCapsule = true
-            )
-        )
-        assertFalse(
-            TodayWidgetReceiver.bottomBarWideFits(
-                155,
-                isToday = false,
-                navEnabled = true,
-                showCapsule = true
-            )
-        )
-    }
-
-    @Test
-    fun `hidden capsule keeps the compact PR 505 width contract`() {
-        assertTrue(
-            TodayWidgetReceiver.bottomBarWideFits(
-                84,
-                isToday = true,
-                navEnabled = true,
-                showCapsule = false
-            )
-        )
-        assertFalse(
-            TodayWidgetReceiver.bottomBarWideFits(
-                83,
-                isToday = true,
-                navEnabled = true,
-                showCapsule = false
-            )
-        )
-        assertTrue(
-            TodayWidgetReceiver.bottomBarWideFits(
-                116,
-                isToday = false,
-                navEnabled = true,
-                showCapsule = false
-            )
-        )
-        assertFalse(
-            TodayWidgetReceiver.bottomBarWideFits(
-                115,
-                isToday = false,
-                navEnabled = true,
-                showCapsule = false
-            )
-        )
-    }
-
-    @Test
-    fun `appearance keeps the remaining course capsule enabled by default`() {
-        assertTrue(TodayWidgetAppearance().showRemainingCourseCapsule)
+    fun `narrow nav-state falls to compact layout, capsule never hidden`() {
+        // 导航态宽档门槛: pad20 + 胶囊36 + 间隙4 + 三钮132 = 192;
+        // 148 放不下 → 换紧凑档 (12+36+4+96=148), 胶囊仍恒画 — 用户定稿: 挤也画
+        assertTrue(TodayWidgetReceiver.bottomBarWideFits(192, isToday = false, navEnabled = true))
+        assertFalse(TodayWidgetReceiver.bottomBarWideFits(148, isToday = false, navEnabled = true))
     }
 
     @Test

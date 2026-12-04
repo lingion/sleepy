@@ -1192,8 +1192,4 @@
     <string name="widget_week_grid_vertical_label">本周课表（竖向七天）· 4×2</string>
     <string name="widget_week_grid_horizontal_label">本周课表（横向三天）· 4×2</string>
     <string name="widget_wide_grid_preview">组件预览</string>
-    <string name="widget_background_opacity">背景不透明度 %1$d%%</string>
-    <string name="widget_reset_appearance">恢复默认外观</string>
-    <string name="widget_course_color_marker">使用课程小色标</string>
-    <string name="widget_show_remaining_course_capsule">显示剩余课程胶囊</string>
 </resources>

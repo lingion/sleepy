@@ -1233,8 +1233,4 @@
     <string name="widget_week_grid_vertical_label">Horario semanal · Vertical 7 días · 4×2</string>
     <string name="widget_week_grid_horizontal_label">Horario semanal · Horizontal 3 días · 4×2</string>
     <string name="widget_wide_grid_preview">Vista previa del widget</string>
-    <string name="widget_background_opacity">Opacidad del fondo %1$d%%</string>
-    <string name="widget_reset_appearance">Restablecer apariencia</string>
-    <string name="widget_course_color_marker">Usar marcadores de color pequeños</string>
-    <string name="widget_show_remaining_course_capsule">Mostrar cápsula de cursos restantes</string>
 </resources>

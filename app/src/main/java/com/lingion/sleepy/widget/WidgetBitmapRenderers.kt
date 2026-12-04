@@ -5,11 +5,8 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.graphics.Typeface
-import androidx.core.graphics.ColorUtils
 import com.lingion.sleepy.R
 import com.lingion.sleepy.SleepyApp
 import com.lingion.sleepy.data.entity.CourseEntity
@@ -46,10 +43,7 @@ object WidgetBitmapRenderers {
         val surfaceContainer: Int,
         val surfaceContainerLowest: Int,
         val surfaceVariant: Int,
-        val isDark: Boolean,
-        val minimal: Boolean = false,
-        val courseColorMarker: Boolean = false,
-        val courseFillAlpha: Int? = null
+        val isDark: Boolean
     )
 
     /**
@@ -82,26 +76,6 @@ object WidgetBitmapRenderers {
 
     private val dayLabels = arrayOf("", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
-    private fun todayScheme(context: Context, data: WidgetData): Scheme {
-        val appearance = data.appearance ?: return scheme(context, data.themeKey, data.isDark)
-        val minimal = appearance.opacity == 0
-        val theme = scheme(context, if (minimal) data.themeKey else com.lingion.sleepy.ui.theme.ThemePresets.KEY_SYSTEM, data.isDark)
-        val ink = if (minimal) 0xFFFFF8EB.toInt() else theme.onPrimaryContainer
-        val cardColor = ColorUtils.blendARGB(theme.primaryContainer, theme.primary, 0.18f)
-        val buttonColor = ColorUtils.blendARGB(theme.primaryContainer, theme.surfaceContainerLowest, 0.55f)
-        return theme.copy(
-            bg = applyAlpha(cardColor, appearance.backgroundAlpha),
-            primary = ink,
-            onSurface = ink,
-            onSurfaceVariant = ink,
-            surfaceVariant = if (minimal) Color.TRANSPARENT
-                else applyAlpha(buttonColor, appearance.backgroundAlpha),
-            minimal = minimal,
-            courseColorMarker = appearance.courseColorMarker,
-            courseFillAlpha = appearance.backgroundAlpha
-        )
-    }
-
     private fun drawCourse(
         c: Canvas, p: Paint, course: CourseEntity, timeJson: String, x: Float, y: Float, w: Float, h: Float,
         scheme: Scheme, density: Float, fontSizeSp: Float = 11f, colorless: Boolean = false,
@@ -116,25 +90,10 @@ object WidgetBitmapRenderers {
         val bgColor = CourseColorUtil.pickCourseColorIntWithGroupRows(course, groupRows, scheme.isDark, scheme.secondaryContainer, colorless, persistedHue = CourseHueStore.hueFor(course.groupId))
         val greyAlpha = if (isGrey) 0x99 else 0xFF
         // 文字色亮度自适应 (决策 D5-13) — 深色自定义课色上切白字, 浅色底仍 onSurface
-        val textColor = if (scheme.courseColorMarker || scheme.minimal) scheme.onSurface
-            else CourseColorUtil.textColorOn(bgColor, scheme.isDark, scheme.onSurface)
-        val pad = ((if (scheme.courseColorMarker) 8f else 3f) * density).coerceAtLeast(1f)
+        val textColor = CourseColorUtil.textColorOn(bgColor, scheme.isDark, scheme.onSurface)
+        val pad = (3f * density).coerceAtLeast(1f)
         p.color = applyAlpha(bgColor, greyAlpha)
-        if (scheme.courseColorMarker) {
-            val markerHeight = minOf(h * 0.65f, 20f * density)
-            val markerTop = y + (h - markerHeight) / 2f
-            val markerPaint = Paint(p).apply { clearShadowLayer() }
-            c.drawRoundRect(RectF(x, markerTop, x + 3f * density, markerTop + markerHeight), density, density, markerPaint)
-        } else {
-            val fillAlpha = scheme.courseFillAlpha
-            val coursePaint = if (fillAlpha == null) p else Paint(p).apply {
-                clearShadowLayer()
-                color = applyAlpha(bgColor, (fillAlpha * greyAlpha + 127) / 255)
-                // Replace the card pixels under the course so the two fills do not stack.
-                xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC)
-            }
-            c.drawRoundRect(RectF(x, y, x + w, y + h), 8f * density, 8f * density, coursePaint)
-        }
+        c.drawRoundRect(RectF(x, y, x + w, y + h), 8f * density, 8f * density, p)
 
         // 时间 + 地点 — 先算 meta 文本 (需要知道是否有第二行才能居中)
         // displayMode (决策 D5-12, 对齐 CourseTableView.LessonRow):
@@ -352,7 +311,7 @@ object WidgetBitmapRenderers {
         val density = context.resources.displayMetrics.density
         val w = (wDp * density).toInt()
         val h = (hDp * density).toInt()
-        val s = todayScheme(context, data)
+        val s = scheme(context, data.themeKey, data.isDark)
         val colorless = AppPrefs.isWidgetColorless(context)
         // issue#26: widget 场景别名 — 渲染时读全局 widget 开关
         val useAlias = AppPrefs.isWidgetUseAlias(context)
@@ -370,8 +329,6 @@ object WidgetBitmapRenderers {
         p.color = s.bg
         canvas.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()),
             20f * density, 20f * density, p)
-
-        if (s.minimal) p.setShadowLayer(1.25f * density, 0f, density, 0x80000000.toInt())
 
         val pad = 10f * density
         var y = pad
@@ -393,7 +350,7 @@ object WidgetBitmapRenderers {
             // (renderNavTriangle 三角 + PendingIntent, issue#24 两天功能)。
             // 标题 (右侧槽位存在时按需截断)
             p.color = s.primary
-            p.textSize = 15f * density
+            p.textSize = 13f * density
             p.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             canvas.drawText(
                 ellipsize(p, header.title, (rightX - 4f * density - titleX).coerceAtLeast(40f * density)),
@@ -465,13 +422,13 @@ object WidgetBitmapRenderers {
         // v11 撤回 v10 逐行子项 (OPPO extent 冻结/叠影/TopBar 覆盖三症状同根):
         // 渲染器回归 v9.1 — 一次画完整展开长图, 调用方保证 h=全展开高。
         // v8: 行几何单一真值 — span 起点随 headerSpace 参数化。
-        val rowH = TodayRowGeometry.ROW_H_DP * density
+        val rowH = 30f * density
         val rowGap = 4f * density  // 2026-09-14d 密度二调 — 与 TodayRowGeometry 同源
         val rowW = w - pad * 2
 
         val cleanTimeJson = com.lingion.sleepy.util.TimeTableUtils.sanitizeTimeJsonForDisplay(data.timeJson)
         val laneRows = com.lingion.sleepy.util.ConflictLayoutEngine.weekLaneRows(data.courses, cleanTimeJson)
-        val sepColor = (s.onSurface and 0x00FFFFFF) or (if (s.minimal) 0x26000000 else 0x4D000000)  // 30% 黑(浅色主题下=浅灰细线)
+        val sepColor = (s.onSurface and 0x00FFFFFF) or 0x4D000000  // 30% 黑(浅色主题下=浅灰细线)
         val stackGap = 3f * density
         // FIXED 窗口: 只画窗内课程 (聚类按重叠链分簇, 连续簇子集重聚类 = 原簇序列,
         // 与推送侧窗口同一 weekLaneRows 口径 → 行几何逐像素一致)
@@ -483,7 +440,7 @@ object WidgetBitmapRenderers {
                 var singleY = y
                 row.courses.forEachIndexed { ci, course ->
                     drawCourse(canvas, p, course, cleanTimeJson, pad, singleY, rowW, rowH, s, density,
-                        fontSizeSp = 13f, colorless = colorless, displayMode = displayMode,
+                        fontSizeSp = 11f, colorless = colorless, displayMode = displayMode,
                         groupRows = data.courses.filter { it.groupId == course.groupId },
                         useAlias = useAlias, isGrey = data.isGrey)
                     singleY += rowH
@@ -545,7 +502,7 @@ object WidgetBitmapRenderers {
     // ── 今日导航顶栏按钮 (issue #24: 低对比圆角矩形 + 三角形图标) ──
 
     /** 视图口径: 按钮视图 40×24dp(即点击热区, 大于可视矩形), 底部条高 28dp。 */
-    const val NAV_BUTTON_W_DP = 32f
+    const val NAV_BUTTON_W_DP = 40f
     const val NAV_BUTTON_H_DP = 28f
     const val NAV_HEADER_H_DP = 36f
 
@@ -559,7 +516,7 @@ object WidgetBitmapRenderers {
         val density = context.resources.displayMetrics.density
         val w = (NAV_BUTTON_W_DP * density).toInt()
         val h = (NAV_BUTTON_H_DP * density).toInt()
-        val s = todayScheme(context, data)
+        val s = scheme(context, data.themeKey, data.isDark)
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -579,7 +536,6 @@ object WidgetBitmapRenderers {
             lineTo(cx - tipDx, cy + 4f * density)
             close()
         }
-        if (s.minimal) p.setShadowLayer(density, 0f, density, 0x80000000.toInt())
         p.color = s.onSurfaceVariant
         c.drawPath(path, p)
         return bmp
@@ -594,7 +550,7 @@ object WidgetBitmapRenderers {
         val density = context.resources.displayMetrics.density
         val w = (NAV_BUTTON_W_DP * density).toInt()
         val h = (NAV_BUTTON_H_DP * density).toInt()
-        val s = todayScheme(context, data)
+        val s = scheme(context, data.themeKey, data.isDark)
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -609,7 +565,6 @@ object WidgetBitmapRenderers {
         val cy = h / 2f
         val r = 5.5f * density
         val arcRect = RectF(cx - r, cy - r, cx + r, cy + r)
-        if (s.minimal) p.setShadowLayer(density, 0f, density, 0x80000000.toInt())
         p.color = s.onSurfaceVariant
         p.style = Paint.Style.STROKE
         p.strokeWidth = 2f * density
@@ -641,7 +596,7 @@ object WidgetBitmapRenderers {
      */
     fun renderNavCapsule(context: Context, data: WidgetData, text: String): Bitmap {
         val density = context.resources.displayMetrics.density
-        val s = todayScheme(context, data)
+        val s = scheme(context, data.themeKey, data.isDark)
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             textSize = 11f * density
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
@@ -666,11 +621,7 @@ object WidgetBitmapRenderers {
 
     fun todayNavHeaderColors(context: Context, data: WidgetData): TodayNavHeaderColors {
         val s = scheme(context, data.themeKey, data.isDark)
-        return TodayNavHeaderColors(
-            title = s.primary,
-            action = s.primary,
-            bg = applyAlpha(s.bg, data.appearance?.backgroundAlpha ?: 255)
-        )
+        return TodayNavHeaderColors(title = s.primary, action = s.primary, bg = s.bg)
     }
 
     /**
