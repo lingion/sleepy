@@ -200,7 +200,10 @@ open class WeekViewWidgetReceiver : AppWidgetProvider() {
                 kotlinx.coroutines.runBlocking {
                     val app = com.lingion.sleepy.SleepyApp.get()
                     val repo = app.repository
-                    val source = WidgetWeekDataLoader.resolve(appWidgetId)
+                    val source = WidgetWeekDataLoader.resolve(
+                        appWidgetId,
+                        nearestBusyDayEnabled = com.lingion.sleepy.util.AppPrefs.isNearestBusyDayEnabledForWidgetWeekList(context)
+                    )
                     if (source == null) {
                         WeekData(days = emptyList(), hasTable = false, isDark = isDark, themeKey = themeKey)
                     } else {

@@ -186,7 +186,10 @@ open class TwoDayWidgetReceiver : AppWidgetProvider() {
             val themeKey = com.lingion.sleepy.util.AppPrefs.getThemeKey(context)
             return try {
                 runBlocking {
-                    val source = WidgetWeekDataLoader.resolve(appWidgetId)
+                    val source = WidgetWeekDataLoader.resolve(
+                        appWidgetId,
+                        nearestBusyDayEnabled = com.lingion.sleepy.util.AppPrefs.isNearestBusyDayEnabledForWidgetTwoDay(context)
+                    )
                     if (source == null) {
                         TwoDayData(days = emptyList(), hasTable = false, isDark = isDark, themeKey = themeKey)
                     } else {

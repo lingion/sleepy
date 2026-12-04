@@ -78,7 +78,10 @@ internal object WeekGridWidePreviewLoader {
         fun isAvailable() = manager.getAppWidgetInfo(widgetId)?.provider == receiver
         val binding = WidgetBindingStore.get(context, widgetId)
         val storedSettings = WeekGridWideSettingsStore.read(context, widgetId)
-        val source = WidgetWeekDataLoader.resolve(widgetId, now)
+        val source = WidgetWeekDataLoader.resolve(
+            widgetId, now,
+            nearestBusyDayEnabled = AppPrefs.isNearestBusyDayEnabledForWidgetWeekGrid(context)
+        )
         val dark = AppPrefs.isDarkMode(context,
             context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES)
         val theme = AppPrefs.getThemeKey(context)
