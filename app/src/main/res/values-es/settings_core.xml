@@ -15,4 +15,14 @@
     <string name="settings_undo_limited">Limitado</string>
     <string name="settings_undo_unlimited">Ilimitado</string>
     <string name="settings_undo_count_hint">Introduce un número positivo de pasos.</string>
+    <string name="settings_group_appearance_display">Apariencia y pantalla</string>
+    <string name="settings_group_schedule_reminders">Recordatorios y horario</string>
+    <string name="settings_group_general_data">General y datos</string>
+    <string name="settings_state_on">Activado</string>
+    <string name="settings_state_off">Desactivado</string>
+    <string name="settings_update_available_short">Actualización</string>
+    <string name="settings_display_views_section">Ajustes por vista</string>
+    <string name="settings_display_shared_footer">Algunas opciones básicas de visualización también se aplican a los widgets.</string>
+    <string name="widget_multi_size_suffix">%1$s (Varios tamaños)</string>
+    <string name="school_match_count">%1$d coincidencias</string>
 </resources>

@@ -73,41 +73,18 @@ fun GeneralSettingsScreen(onBack: () -> Unit) {
         AppPrefs.setUndoDepth(context, value)
         UndoManager.applyMaxDepth(value)
     }
-    Scaffold(
-        modifier = Modifier.fillMaxSize().background(colors.background),
-        containerColor = colors.background,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.mine_general)) },
-                navigationIcon = {
-                    if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(
-                            Icons.AutoMirrored.Rounded.ArrowBack,
-                            stringResource(R.string.back),
-                            onBack,
-                            modifier = Modifier.dbgTag("general_back", role = "button"),
-                        )
-                    } else {
-                        IconButton(onClick = onBack, modifier = Modifier.dbgTag("general_back", role = "button")) {
-                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = colors.background,
-                    titleContentColor = colors.onBackground,
-                    navigationIconContentColor = colors.onBackground
-                )
-            )
-        }
+    com.lingion.sleepy.ui.component.SleepySubpageScaffold(
+        title = stringResource(R.string.mine_general),
+        onBack = onBack,
+        backDbgTag = "general_back",
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = padding.calculateTopPadding() + 16.dp,
-                bottom = padding.calculateBottomPadding() + 16.dp,
+                start = SettingsLayout.pageInset,
+                end = SettingsLayout.pageInset,
+                top = padding.calculateTopPadding() + SettingsLayout.pageInset,
+                bottom = padding.calculateBottomPadding() + SettingsLayout.pageInset,
             ),
             verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)
         ) {
@@ -136,40 +113,23 @@ fun GeneralSettingsScreen(onBack: () -> Unit) {
             // Keep the existing high-refresh switch and immediate application behavior.
             settingsSection(R.string.settings_performance) {
                 var highRefresh by remember { mutableStateOf(AppPrefs.isHighRefresh(context)) }
-                val colors = MaterialTheme.colorScheme
-                if (SettingsLayout.isGlasmioSettings) {
-                    SettingsGroupedList {
-                        SettingToggleRow(
-                            label = stringResource(R.string.settings_high_refresh),
-                            checked = highRefresh,
-                            onCheckedChange = { on ->
+                SettingsGroupedList {
+                    SettingToggleRow(
+                        label = stringResource(R.string.settings_high_refresh),
+                        checked = highRefresh,
+                        showTopSeparator = false,
+                        onCheckedChange = { on ->
                             highRefresh = on
                             AppPrefs.setHighRefresh(context, on)
                             val activity = context as? android.app.Activity
                             if (activity == null) {
-                                // 理论不可达 (本页只从 MainActivity 进入); 留日志防静默失败
                                 Log.w("GeneralSettings", "high refresh toggle: context is not Activity, apply skipped")
                             } else {
                                 com.lingion.sleepy.util.HighRefreshRate.apply(activity, on)
                             }
-                            },
-                            dbg = "general_high_refresh",
-                        )
-                    }
-                } else {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().clip(SleepyTheme.shapes.large).background(colors.surfaceContainer)
-                            .padding(horizontal = SettingsLayout.cardInset, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(text = stringResource(R.string.settings_high_refresh), style = SettingsLayout.itemStyle, color = colors.onSurface, modifier = Modifier.weight(1f))
-                        Switch(checked = highRefresh, onCheckedChange = { on ->
-                            highRefresh = on
-                            AppPrefs.setHighRefresh(context, on)
-                            (context as? android.app.Activity)?.let { com.lingion.sleepy.util.HighRefreshRate.apply(it, on) }
-                        }, colors = SwitchDefaults.colors(checkedThumbColor = colors.onPrimary, checkedTrackColor = colors.primary), modifier = Modifier.dbgTag("general_high_refresh", text = stringResource(R.string.settings_high_refresh), role = "switch"))
-                    }
+                        },
+                        dbg = "general_high_refresh",
+                    )
                 }
             }
 

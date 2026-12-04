@@ -322,9 +322,11 @@ internal fun GridDisplaySettings() {
             showTopSeparator = false,
             onCheckedChange = { useAlias = it; AppPrefs.setGridUseAlias(context, it) },
         )
-        if (!SettingsLayout.isGlasmioSettings) {
-            HorizontalDivider()
-            Text(stringResource(R.string.settings_appearance_advanced_experimental), style = MaterialTheme.typography.titleSmall)
+        if (SettingsLayout.isGlasmioSettings) {
+            SettingsFooter(stringResource(R.string.settings_appearance_advanced_experimental))
+        } else {
+            HorizontalDivider(color = SettingsLayout.separatorColor())
+            Text(stringResource(R.string.settings_appearance_advanced_experimental), style = SettingsLayout.headingStyle)
         }
         SettingToggleRow(
             label = stringResource(R.string.settings_grid_adaptive_height),

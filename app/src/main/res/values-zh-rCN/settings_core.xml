@@ -15,4 +15,14 @@
     <string name="settings_undo_limited">指定步数</string>
     <string name="settings_undo_unlimited">无限</string>
     <string name="settings_undo_count_hint">请输入大于零的保留步数。</string>
+    <string name="settings_group_appearance_display">外观与显示</string>
+    <string name="settings_group_schedule_reminders">提醒与日程</string>
+    <string name="settings_group_general_data">通用与数据</string>
+    <string name="settings_state_on">已开启</string>
+    <string name="settings_state_off">已关闭</string>
+    <string name="settings_update_available_short">有新版本</string>
+    <string name="settings_display_views_section">视图专属设置</string>
+    <string name="settings_display_shared_footer">部分基础显示选项会同步应用到桌面小组件。</string>
+    <string name="widget_multi_size_suffix">%1$s（多尺寸）</string>
+    <string name="school_match_count">匹配 %1$d</string>
 </resources>
