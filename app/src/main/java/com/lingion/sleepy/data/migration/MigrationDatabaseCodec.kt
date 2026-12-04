@@ -45,6 +45,7 @@ object MigrationDatabaseCodec {
         val credit: Float = 0f,
         val level: Int = 0,
         val fixedDate: String? = null,
+        val selectedWeeks: String = "",
     )
 
     @Serializable
@@ -114,6 +115,7 @@ object MigrationDatabaseCodec {
         type = type, color = color, colorMode = colorMode, ownTime = ownTime,
         isIrregularNode = isIrregularNode, isIrregularTime = isIrregularTime,
         startTime = startTime, endTime = endTime, credit = credit, level = level, fixedDate = fixedDate,
+        selectedWeeks = selectedWeeks,
     )
 
     fun TimeTableEntity.toRow() = TimeTableRow(
@@ -145,6 +147,7 @@ object MigrationDatabaseCodec {
         type = type, color = color, colorMode = colorMode, ownTime = ownTime,
         isIrregularNode = isIrregularNode, isIrregularTime = isIrregularTime,
         startTime = startTime, endTime = endTime, credit = credit, level = level, fixedDate = fixedDate,
+        selectedWeeks = selectedWeeks,
     )
 
     fun TimeTableRow.toEntity() = TimeTableEntity(

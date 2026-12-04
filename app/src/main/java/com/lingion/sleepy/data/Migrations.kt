@@ -221,6 +221,11 @@ val ALL_MIGRATIONS: Array<Migration> = arrayOf(
         override fun migrate(db: SupportSQLiteDatabase) {
             db.execSQL(MIGRATION_17_18_SQL)
         }
+    },
+    object : Migration(18, 19) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(MIGRATION_18_19_SQL)
+        }
     }
 )
 
@@ -230,6 +235,9 @@ internal const val MIGRATION_16_17_SQL = "ALTER TABLE time_tables ADD COLUMN jwS
 
 /** Date-aware period combination (Qingdao University). Empty string means no combination. */
 internal const val MIGRATION_17_18_SQL = "ALTER TABLE period_tables ADD COLUMN comboScheduleJson TEXT NOT NULL DEFAULT ''"
+
+/** v18 → v19: 类型 3 的显式周集合列 (courses.selectedWeeks, 逗号分隔升序周号, 空串 = 未设置)。 */
+internal const val MIGRATION_18_19_SQL = "ALTER TABLE courses ADD COLUMN selectedWeeks TEXT NOT NULL DEFAULT ''"
 
 internal const val MIGRATION_14_15_SQL = "ALTER TABLE time_tables ADD COLUMN importSourceJson TEXT NOT NULL DEFAULT ''"
 

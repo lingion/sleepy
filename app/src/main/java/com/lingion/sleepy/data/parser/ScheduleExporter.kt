@@ -36,6 +36,7 @@ object ScheduleExporter {
                     put("startWeek", c.startWeek)
                     put("endWeek", c.endWeek)
                     put("type", c.type)
+                    if (c.selectedWeeks.isNotBlank()) put("selectedWeeks", c.selectedWeeks)
                     c.fixedDate?.let { put("fixedDate", it) }
                     put("color", c.color)
                     // issue#55: 非标准时间课程往返保真 — startTime/endTime 为该卡覆盖值,
@@ -80,6 +81,7 @@ object ScheduleExporter {
                     put("startWeek", c.startWeek)
                     put("endWeek", c.endWeek)
                     put("type", c.type)
+                    if (c.selectedWeeks.isNotBlank()) put("selectedWeeks", c.selectedWeeks)
                     c.fixedDate?.let { put("fixedDate", it) }
                     put("color", c.color)
                     // issue#55: 非标准时间课程往返保真, 同 exportWakeUpJson

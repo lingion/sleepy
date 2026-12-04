@@ -218,7 +218,7 @@ object SleepyNativeExporter {
         sb.append("C").append(SleepyNativeFormat.escape(c.courseName))
         sb.append('|').append(c.day)
         sb.append('|').append(c.startNode).append('-').append(c.startNode + c.step - 1)
-        sb.append('|').append(SleepyNativeFormat.weekSpecToToken(c.startWeek, c.endWeek, c.type))
+        sb.append('|').append(SleepyNativeFormat.weekSpecToToken(c.startWeek, c.endWeek, c.type, c.explicitWeeks()))
         sb.append('|').append(SleepyNativeFormat.escape(c.teacher))
         sb.append('|').append(SleepyNativeFormat.escape(c.room))
         sb.append('|').append(SleepyNativeFormat.colorToToken(c.color))
