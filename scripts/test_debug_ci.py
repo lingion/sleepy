@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import debug_ci
 
@@ -22,6 +23,23 @@ def event(fork=False):
 
 
 class PlanTest(unittest.TestCase):
+    def test_reusable_signer_restores_original_event_name(self):
+        environment = {
+            "GITHUB_EVENT_NAME": "workflow_call",
+            "GITHUB_REPOSITORY": "lingion/sleepy",
+            "GITHUB_REF": "refs/heads/main",
+            "GITHUB_SHA": SHA,
+            "GITHUB_WORKFLOW_SHA": "b" * 40,
+            "GITHUB_WORKFLOW_REF": CONTEXT["workflow_ref"],
+            "GITHUB_RUN_ID": "100",
+            "GITHUB_RUN_NUMBER": "20",
+            "GITHUB_RUN_ATTEMPT": "1",
+            "GITHUB_SERVER_URL": "https://github.com",
+            "SLEEPY_ORIGINAL_EVENT_NAME": "workflow_dispatch",
+        }
+        with patch.dict("os.environ", environment, clear=False):
+            self.assertEqual(debug_ci.context_from_env()["event_name"], "workflow_dispatch")
+
     def test_empty_ref_uses_immutable_selected_workflow_commit(self):
         ctx = dict(CONTEXT, ref="refs/heads/feature/selected")
         plan = debug_ci.make_plan(event(), ctx)
@@ -35,6 +53,13 @@ class PlanTest(unittest.TestCase):
         plan = debug_ci.make_plan(payload, CONTEXT)
         self.assertEqual(plan["source_ref"], "v1.0.63")
         self.assertEqual(plan["abi"], "armeabi-v7a")
+
+    def test_manual_pull_request_merge_ref_records_pr_identity(self):
+        payload = event()
+        payload["inputs"] = {"ref": "refs/pull/423/merge", "abi": "universal"}
+        plan = debug_ci.make_plan(payload, CONTEXT)
+        self.assertEqual(plan["pr_number"], 423)
+        self.assertEqual(plan["pr_merge_ref"], "refs/pull/423/merge")
 
     def test_pr_checkout_pins_head_as_merge_input(self):
         payload = event()

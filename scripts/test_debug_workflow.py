@@ -37,10 +37,15 @@ class WorkflowContractTest(unittest.TestCase):
     def test_official_signer_uses_only_trusted_tooling_and_never_builds_target_code(self):
         workflow = (ROOT / ".github/workflows/debug-sign.yml").read_text()
         self.assertIn("workflow_call:", workflow)
+        self.assertIn("caller_event_name:", workflow)
+        self.assertIn("requested_abi:", workflow)
+        self.assertIn("SLEEPY_ORIGINAL_EVENT_NAME", workflow)
+        self.assertIn("SLEEPY_REQUESTED_REF", workflow)
         self.assertNotIn("workflow_run:", workflow)
         caller = (ROOT / ".github/workflows/debug-apk.yml").read_text()
         self.assertIn("needs: [prepare, assemble-debug]", caller)
         self.assertIn("uses: lingion/sleepy/.github/workflows/debug-sign.yml@main", caller)
+        self.assertIn("caller_event_name: ${{ github.event_name }}", caller)
         self.assertIn("repository: lingion/sleepy", workflow)
         self.assertIn("ref: refs/heads/main", workflow)
         self.assertNotIn("ref: ${{ github.workflow_sha }}", workflow)
@@ -79,17 +84,11 @@ class WorkflowContractTest(unittest.TestCase):
         ]:
             with self.subTest(repo=repo, kind=kind, ref=ref):
                 result = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", script], env=dict(
-                    os.environ, GITHUB_REPOSITORY=repo, GITHUB_EVENT_NAME=kind, GITHUB_WORKFLOW_REF=ref,
+                    os.environ, GITHUB_REPOSITORY=repo, GITHUB_EVENT_NAME="workflow_call",
+                    SLEEPY_ORIGINAL_EVENT_NAME=kind, GITHUB_WORKFLOW_REF=ref,
                     GITHUB_REF=ref.split("@", 1)[1]))
                 self.assertEqual(result.returncode == 0, expected)
         self.assertLess(workflow.index("Verify official signing context"), workflow.index("secrets.DEBUG_KEYSTORE_BASE64"))
-
-    def test_pr_concurrency_cancels_whole_workflow_before_prepare(self):
-        workflow = (ROOT / ".github/workflows/debug-apk.yml").read_text()
-        global_config = workflow.split("\njobs:", 1)[0]
-        self.assertIn("github.event.pull_request.number", global_config)
-        self.assertIn("|| github.run_id", global_config)
-        self.assertIn("cancel-in-progress: ${{ github.event_name == 'pull_request_target' }}", global_config)
 
     def test_final_uploads_require_all_signatures_verified_and_keep_partial_upload_diagnostics(self):
         workflow = (ROOT / ".github/workflows/debug-sign.yml").read_text()
@@ -103,9 +102,12 @@ class WorkflowContractTest(unittest.TestCase):
 
     def test_automatic_entries_and_security_wiring(self):
         workflow = (ROOT / ".github/workflows/debug-apk.yml").read_text()
-        self.assertIn("pull_request_target:", workflow)
-        self.assertIn("push:", workflow)
-        self.assertNotIn("  pull_request:", workflow)
+        triggers = workflow.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
+        self.assertEqual(
+            re.findall(r"^  (\w+):", triggers, re.MULTILINE),
+            ["pull_request_target", "push", "workflow_dispatch"],
+        )
+        self.assertIn("allow-unsafe-pr-checkout", workflow)
         self.assertIn("github.workflow_sha", workflow)
         self.assertIn("needs.prepare.outputs.concurrency_key", workflow)
         self.assertIn("debug-abi.init.gradle", workflow)

@@ -1,5 +1,5 @@
 name: Debug APK Build
-run-name: Debug APK · ${{ github.event_name }} · ${{ github.head_ref || github.ref_name }} · input=${{ inputs.ref || github.event.pull_request.head.sha || github.sha }} · ${{ inputs.abi || 'all' }}
+run-name: Debug APK · ${{ github.event_name }} · ${{ github.ref_name }} · input=${{ inputs.ref || github.sha }} · ${{ inputs.abi || 'all' }}
 
 on:
   pull_request_target:
@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: '源码分支/标签/完整 SHA；留空跟随上方所选工作流分支，不默认覆盖为 main'
+        description: '源码分支、标签、完整 SHA 或 refs/pull/编号/merge。留空构建上方所选分支'
         required: false
         default: ''
         type: string
@@ -28,12 +28,6 @@ on:
 
 permissions:
   contents: read
-
-# Cancel obsolete PR runs before a delayed prepare job can overtake a newer run.
-# Other entries use per-target, case-sensitive hashed concurrency in the build job.
-concurrency:
-  group: debug-event-${{ github.event_name == 'pull_request_target' && format('pr-{0}-{1}', github.repository, github.event.pull_request.number) || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request_target' }}
 
 jobs:
   prepare:
@@ -190,5 +184,9 @@ jobs:
       pull-requests: write
     # Manual branch workflows must call the trusted signer, never their own copy.
     uses: lingion/sleepy/.github/workflows/debug-sign.yml@main
+    with:
+      caller_event_name: ${{ github.event_name }}
+      requested_abi: ${{ inputs.abi }}
+      requested_ref: ${{ inputs.ref }}
     secrets:
       DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}

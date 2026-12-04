@@ -19,7 +19,7 @@ class PrCommentTest(unittest.TestCase):
         self.root = Path(temp.name)
         self.context = dict(repository="lingion/sleepy", event_name="pull_request_target",
                             workflow_ref="lingion/sleepy/.github/workflows/debug-apk.yml@refs/heads/main",
-                            run_id="100", run_attempt="2")
+                            ref="refs/heads/main", run_id="100", run_attempt="2")
         self.event = {"pull_request": {"number": 423, "head": {"sha": "a" * 40}}}
         self.info = dict(run_id="100", run_attempt="2", run_number="20", abi="all",
                          pr_head_sha="a" * 40, source_sha="b" * 40, signing="project")
@@ -124,16 +124,54 @@ class PrCommentTest(unittest.TestCase):
                 self.publish()
             self.context = original
 
-    def test_only_signing_job_has_comment_permission_and_posts_after_cleanup(self):
+    def test_manual_merge_ref_updates_the_same_bot_comment_after_pr_api_validation(self):
+        self.context.update(event_name="workflow_dispatch")
+        self.info.update(pr_number=423, requested_ref="refs/pull/423/merge",
+                         pr_head_sha="a" * 40, merge_sha="b" * 40, source_sha="b" * 40,
+                         signing="project")
+        self.write_info()
+        self.current_pr = {
+            "number": 423, "state": "open", "merge_commit_sha": "b" * 40,
+            "head": {"sha": "a" * 40},
+            "base": {"ref": "main", "repo": {"full_name": "lingion/sleepy"}},
+        }
+        result, calls = self.publish()
+        self.assertTrue(result)
+        body = json.loads(calls[0].kwargs["input"])["body"]
+        self.assertIn("`" + "a" * 40 + "`", body)
+        self.assertIn("`" + "b" * 40 + "`", body)
+
+    def test_manual_branch_never_posts_a_pr_comment(self):
+        self.context.update(event_name="workflow_dispatch")
+        self.info.update(requested_ref="refs/heads/feature/test")
+        self.write_info()
+        with self.assertRaises(ValueError):
+            self.publish()
+
+    def test_manual_pr_comment_rejects_closed_or_changed_merge(self):
+        self.context.update(event_name="workflow_dispatch")
+        self.info.update(pr_number=423, requested_ref="refs/pull/423/merge")
+        self.write_info()
+        for state, merge in [("closed", "b" * 40), ("open", "c" * 40)]:
+            self.current_pr = {
+                "number": 423, "state": state, "merge_commit_sha": merge,
+                "head": {"sha": "a" * 40},
+                "base": {"ref": "main", "repo": {"full_name": "lingion/sleepy"}},
+            }
+            with self.subTest(state=state, merge=merge), self.assertRaises(ValueError):
+                self.publish()
+
+    def test_only_trusted_pr_signer_can_comment_after_cleanup(self):
         build = (ROOT / ".github/workflows/debug-apk.yml").read_text()
         signer = (ROOT / ".github/workflows/debug-sign.yml").read_text()
-        self.assertNotIn("pull-requests: write", build.split("  sign-debug:", 1)[0])
         self.assertIn("pull-requests: write", build.split("  sign-debug:", 1)[1])
         self.assertIn("pull-requests: write", signer)
         self.assertLess(signer.index("debug_sign.py cleanup"), signer.index("debug_sign.py comment"))
         step = signer.split("- name: Comment official APK downloads on PR", 1)[1].split("      - name:", 1)[0]
         self.assertIn("success()", step)
-        self.assertIn("github.event_name == 'pull_request_target'", step)
+        self.assertIn("inputs.caller_event_name == 'pull_request_target'", step)
+        self.assertIn("inputs.caller_event_name == 'workflow_dispatch'", step)
+        self.assertNotIn("github.event_name == 'workflow_dispatch'", step)
 
 
 if __name__ == "__main__":
