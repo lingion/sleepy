@@ -2,9 +2,6 @@ name: Debug APK Build
 run-name: Debug APK · ${{ github.event_name }} · ${{ github.ref_name }} · input=${{ inputs.ref || github.sha }} · ${{ inputs.abi || 'all' }}
 
 on:
-  pull_request_target:
-    branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: ['**']
   workflow_dispatch:

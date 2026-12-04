@@ -105,7 +105,7 @@ class WorkflowContractTest(unittest.TestCase):
         triggers = workflow.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
         self.assertEqual(
             re.findall(r"^  (\w+):", triggers, re.MULTILINE),
-            ["pull_request_target", "push", "workflow_dispatch"],
+            ["push", "workflow_dispatch"],
         )
         self.assertIn("allow-unsafe-pr-checkout", workflow)
         self.assertIn("github.workflow_sha", workflow)
