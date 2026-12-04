@@ -404,6 +404,16 @@ object SleepyTheme {
     val fieldShape: CornerBasedShape
         get() = SleepyShapes.medium
 
+    /** 统一 4/8dp 间距网格（对齐 Material 3 8dp spacing system 与 GlasmioSpacing）。 */
+    object Spacing {
+        val xxs = 4.dp
+        val xs = 8.dp
+        val sm = 12.dp
+        val md = 16.dp
+        val lg = 24.dp
+        val xl = 32.dp
+    }
+
     /** 统一按钮档位 — 此前 40~54dp 六种高度混布, 收敛为两档:
      *  常规动作 48dp / 页面主 CTA 56dp。形状统一 large。 */
     object Buttons {
