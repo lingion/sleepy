@@ -811,6 +811,7 @@
     <string name="notif_room_unknown">教室不明</string>
     <string name="jw_error_dialog_title">インポート中に問題が発生しました</string>
     <string name="jw_diag_export_btn">診断パッケージをエクスポート</string>
+    <string name="jw_diag_success_expand">インポート成功後も解析結果に問題がありますか？</string>
     <string name="jw_diag_exporting">診断パッケージを生成中…</string>
     <string name="jw_diag_export_saved">Download/Sleepy/教务日志/%1$s に保存しました</string>
     <string name="jw_diag_export_failed">パッケージの生成に失敗: %1$s</string>

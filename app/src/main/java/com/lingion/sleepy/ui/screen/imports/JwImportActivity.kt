@@ -205,6 +205,7 @@ class JwImportActivity : ComponentActivity() {
                 val statusSnackbarHostState = remember { SnackbarHostState() }
                 // 排查全量包导出: 错误弹窗点"导出排查全量包"按钮后由 JwCaptureDump 落 zip
                 var lastCaptureResult by remember { mutableStateOf<FrameCaptureResult?>(null) }
+                var lastDiagnosticSnapshot by remember { mutableStateOf<JwDiagnosticSnapshot?>(null) }
                 var webViewForDump by remember { mutableStateOf<WebView?>(null) }
                 // 排查包导出原子进度 (2026-09-21 用户: 每一步在哪+百分之多少, 禁黑箱等待)
                 var dumpProgress by remember { mutableStateOf<DiagDumpProgress?>(null) }
@@ -366,7 +367,9 @@ class JwImportActivity : ComponentActivity() {
                 // 弹窗不关页), zip 组装落 IO 线程, 成功即拉系统分享面板(2A 动线)。
                 // 每完成一个原子步骤推进一次 dumpProgress — UI 实时显示 步骤 x/n + 百分比。
                 fun exportDiagnosticDump(school: JwSchoolInfo?) {
-                    val result = lastCaptureResult ?: run {
+                    if (dumpProgress != null) return
+                    val snapshot = lastDiagnosticSnapshot
+                    val result = snapshot?.result ?: lastCaptureResult ?: run {
                         statusMsg = getString(R.string.jw_diag_export_failed, "无抓取记录")
                         return
                     }
@@ -378,6 +381,43 @@ class JwImportActivity : ComponentActivity() {
                         dumpProgress = DiagDumpProgress(stage, stepsDone)
                     }
                     fun leaveStage() { stepsDone++ }
+                    if (snapshot != null) {
+                        entering(DumpStage.ZipAssembly)
+                        val ctx = this
+                        scope.launch {
+                            val dumpResult = withContext(Dispatchers.IO) {
+                                if (school == null) {
+                                    JwCaptureDump.DumpResult.Fail("未选择学校")
+                                } else {
+                                    JwCaptureDump.exportDump(
+                                        ctx = ctx,
+                                        school = school,
+                                        result = snapshot.result,
+                                        domInventoryJson = snapshot.domInventoryJson,
+                                        cookiesFull = snapshot.cookiesFull,
+                                        storageJson = snapshot.storageJson,
+                                        linksJson = snapshot.linksJson,
+                                        resourceReplayJson = snapshot.resourceReplayJson,
+                                        networkLiveJson = snapshot.networkLiveJson,
+                                    )
+                                }
+                            }
+                            leaveStage()
+                            when (dumpResult) {
+                                is JwCaptureDump.DumpResult.Ok -> {
+                                    entering(DumpStage.SaveShare)
+                                    dumpProgress = null
+                                    statusMsg = getString(R.string.jw_diag_export_saved, dumpResult.zipName)
+                                    JwCaptureDump.share(ctx, dumpResult.zipName, dumpResult.uri)
+                                }
+                                is JwCaptureDump.DumpResult.Fail -> {
+                                    dumpProgress = null
+                                    statusMsg = getString(R.string.jw_diag_export_failed, dumpResult.reason)
+                                }
+                            }
+                        }
+                        return
+                    }
                     entering(DumpStage.DomInventory)
                     val wv = webViewForDump
                     val ctx = this
@@ -507,6 +547,69 @@ class JwImportActivity : ComponentActivity() {
                         }
                     }
                 }
+
+                suspend fun captureSuccessfulDiagnosticSnapshot(
+                    result: FrameCaptureResult,
+                ): JwDiagnosticSnapshot {
+                    val wv = webViewForDump ?: return JwDiagnosticSnapshot(result)
+                    suspend fun evalJs(js: String): String? {
+                        if (webViewForDump !== wv) return null
+                        return try {
+                            withContext(Dispatchers.Main) {
+                                if (webViewForDump !== wv) return@withContext null
+                                suspendCancellableCoroutine { cont ->
+                                    wv.evaluateJavascript(js) { raw ->
+                                        if (cont.isActive) {
+                                            cont.resumeWith(
+                                                Result.success(
+                                                    if (raw.isNullOrEmpty() || raw == "null") null
+                                                    else runCatching {
+                                                        org.json.JSONTokener(raw).nextValue().toString()
+                                                    }.getOrNull()
+                                                )
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Throwable) {
+                            null
+                        }
+                    }
+                    val inventoryJson = evalJs(DOM_INVENTORY_JS)
+                    val storageJson = evalJs(STORAGE_JS)
+                    val linksJson = evalJs(LINKS_JS)
+                    val networkLiveJson = evalJs(DIAGNOSTIC_NETWORK_SNAPSHOT_JS)
+                    val cookiesFull = if (webViewForDump === wv) {
+                        try {
+                            withContext(Dispatchers.Main) {
+                                if (webViewForDump !== wv) {
+                                    null
+                                } else {
+                                    android.webkit.CookieManager.getInstance()
+                                        .getCookie(wv.url)?.takeIf { it.isNotEmpty() }
+                                }
+                            }
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Throwable) {
+                            null
+                        }
+                    } else {
+                        null
+                    }
+                    return JwDiagnosticSnapshot(
+                        result = result,
+                        domInventoryJson = inventoryJson,
+                        cookiesFull = cookiesFull,
+                        storageJson = storageJson,
+                        linksJson = linksJson,
+                        networkLiveJson = networkLiveJson,
+                    )
+                }
+
                 fun handleExitChoice(choice: ExitDraftChoice) {
                     val result = reduceExitDraftState(exitDraftState, ExitDraftEvent.Choose(choice))
                     exitDraftState = result.state
@@ -719,6 +822,9 @@ class JwImportActivity : ComponentActivity() {
                                     getString(R.string.jw_thu_skipped_courses, thuSkippedCount) else null,
                                 onDismiss = { requestExit() },
                                 isApplying = isApplying,
+                                onExportDiagnostics = {
+                                    exportDiagnosticDump(parsedSchool ?: selectedSchool)
+                                },
                                 dbgTagPrefix = "jw_preview",
                                 onApply = { decision ->
                                     if (!isApplying) {
@@ -1018,6 +1124,14 @@ class JwImportActivity : ComponentActivity() {
                                     statusMsg = getString(R.string.import_parsing)
                                     scope.launch {
                                         try {
+                                            val captureResult = FrameCaptureResult(
+                                                selectedFramePath = listOf("(top)"),
+                                                html = html,
+                                                matchedAnchors = emptyList(),
+                                                status = FrameCaptureStatus.OK,
+                                            )
+                                            lastCaptureResult = captureResult
+                                            lastDiagnosticSnapshot = captureSuccessfulDiagnosticSnapshot(captureResult)
                                             // #18 UCAS: 课程格链到跨源详情站 xkcts:8443 (WebView fetch 被 CORS
                                             // 挡)，使用原生 HTTP 逐课补全周次和教室。任一失败由下面的错误路径处理。
                                             var htmlForParse = if (effectiveType == JwProtocol.TYPE_UCAS) {
@@ -1050,6 +1164,11 @@ class JwImportActivity : ComponentActivity() {
                                                     ?.substringAfter('=')?.toIntOrNull() ?: 0 else 0
                                             Log.d("JwImport", "parseHtml returned ${courses.size} courses")
                                             if (courses.isEmpty()) {
+                                                val emptyResult = captureResult.copy(
+                                                    status = FrameCaptureStatus.EMPTY_SEMESTER,
+                                                )
+                                                lastCaptureResult = emptyResult
+                                                lastDiagnosticSnapshot = lastDiagnosticSnapshot?.copy(result = emptyResult)
                                                 // T9 诊断壳: classify 拿精确分类再选文案
                                                 val diag = try {
                                                     JwParseDiagnostics.classify(
@@ -1067,6 +1186,11 @@ class JwImportActivity : ComponentActivity() {
                                                 statusMsg = null
                                                 return@launch
                                             }
+                                            val completedResult = captureResult.copy(
+                                                courseCount = courses.size,
+                                            )
+                                            lastCaptureResult = completedResult
+                                            lastDiagnosticSnapshot = lastDiagnosticSnapshot?.copy(result = completedResult)
                                             // Validate source metadata before replacing a completed capture.
                                             val capturedImportSourceJson = com.lingion.sleepy.data.jw.JwSgSourceMetadata
                                                 .capture(htmlForParse, effectiveType)
@@ -1144,10 +1268,17 @@ class JwImportActivity : ComponentActivity() {
                                     }
                                     // 保留 FrameCaptureResult 给 JwErrorDialog 导出按钮
                                     lastCaptureResult = result
+                                    lastDiagnosticSnapshot = null
                                     statusMsg = null
                                 },
                                 onBack = { stage = Stage.SelectSchool },
-                                onWebViewReady = { wv -> webViewForDump = wv }
+                                onWebViewReady = { wv ->
+                                    webViewForDump = wv
+                                    lastDiagnosticSnapshot = null
+                                },
+                                onWebViewDisposed = { wv ->
+                                    if (webViewForDump === wv) webViewForDump = null
+                                },
                             )
                         } // end SaveableStateProvider("WebViewLogin") (school != null)
                     }
@@ -1223,6 +1354,7 @@ class JwImportActivity : ComponentActivity() {
                 // app 不上传任何数据 — 把成功事实压成可粘贴文本, 用户复制后进 QQ 群粘贴,
                 // 维护者据此把该条目翻 verified; 下个版本该校不再出现确认/报告弹窗。
                 reportDialogSchool?.let { school ->
+                    var diagnosticsExpanded by remember(school.stableKey) { mutableStateOf(false) }
                     val qqGroup = getString(R.string.about_qq_group_number)
                     val reportText = JwImportReport.build(
                         school = school,
@@ -1259,6 +1391,55 @@ class JwImportActivity : ComponentActivity() {
                                     text = getString(R.string.jw_import_report_hint, qqGroup),
                                     style = MaterialTheme.typography.bodyMedium,
                                 )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                TextButton(
+                                    onClick = { diagnosticsExpanded = !diagnosticsExpanded },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .dbgTag(
+                                            "jw_report_diagnostics_toggle",
+                                            text = getString(R.string.jw_diag_success_expand),
+                                            role = "button",
+                                        ),
+                                ) {
+                                    Text(
+                                        text = getString(
+                                            if (diagnosticsExpanded) R.string.collapse
+                                            else R.string.jw_diag_success_expand
+                                        ),
+                                    )
+                                }
+                                if (diagnosticsExpanded) {
+                                    TextButton(
+                                        onClick = { exportDiagnosticDump(school) },
+                                        enabled = dumpProgress == null,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .dbgTag(
+                                                "jw_report_diagnostics_export",
+                                                text = getString(R.string.jw_diag_export_btn),
+                                                role = "button",
+                                            ),
+                                    ) {
+                                        Text(getString(R.string.jw_diag_export_btn))
+                                    }
+                                    dumpProgress?.let { progress ->
+                                        Spacer(modifier = Modifier.height(8.dp))
+                                        Text(
+                                            text = getString(
+                                                R.string.jw_diag_progress_step,
+                                                progress.stepsDone + 1,
+                                                progress.totalCount,
+                                            ),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                        LinearProgressIndicator(
+                                            progress = { progress.percent / 100f },
+                                            modifier = Modifier.fillMaxWidth(),
+                                        )
+                                    }
+                                }
                                 Spacer(modifier = Modifier.height(10.dp))
                                 // 报告正文: 等宽感用 surfaceVariant 底色块(全app纯色块禁描线 2026-08-25)
                                 Box(

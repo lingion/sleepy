@@ -1387,6 +1387,7 @@ internal fun ImportPreviewDialog(
     onDismiss: () -> Unit,
     onApply: (ImportDecision) -> Unit,
     isApplying: Boolean = false,
+    onExportDiagnostics: (() -> Unit)? = null,
     // 调试台语义身份前缀: <prefix>_backup/_append/_dismiss/_apply; null = 不打标
     dbgTagPrefix: String? = null
 ) {
@@ -1394,6 +1395,7 @@ internal fun ImportPreviewDialog(
     // Prevent repeated submissions while the selected import is being saved.
     var backupOriginal by rememberSaveable(preview.targetTableId) { mutableStateOf(true) }
     var appendConflicts by rememberSaveable(preview.targetTableId) { mutableStateOf(false) }
+    var diagnosticsExpanded by rememberSaveable(preview.targetTableId) { mutableStateOf(false) }
     val apply = { if (!isApplying) onApply(ImportDecision(backupOriginal, appendConflicts)) }
     val colors = MaterialTheme.colorScheme
     AlertDialog(
@@ -1604,6 +1606,45 @@ internal fun ImportPreviewDialog(
                                 style = MaterialTheme.typography.labelSmall,
                                 color = colors.onSecondaryContainer
                             )
+                        }
+                    }
+                }
+                onExportDiagnostics?.let { exportDiagnostics ->
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        TextButton(
+                            onClick = { diagnosticsExpanded = !diagnosticsExpanded },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .dbgTag(
+                                    "import_preview_diagnostics_toggle",
+                                    text = stringResource(R.string.jw_diag_success_expand),
+                                    role = "button",
+                                ),
+                        ) {
+                            Text(
+                                stringResource(
+                                    if (diagnosticsExpanded) R.string.collapse
+                                    else R.string.jw_diag_success_expand
+                                )
+                            )
+                        }
+                        if (diagnosticsExpanded) {
+                            TextButton(
+                                onClick = exportDiagnostics,
+                                enabled = !isApplying,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .dbgTag(
+                                        "import_preview_diagnostics_export",
+                                        text = stringResource(R.string.jw_diag_export_btn),
+                                        role = "button",
+                                    ),
+                            ) {
+                                Text(stringResource(R.string.jw_diag_export_btn))
+                            }
                         }
                     }
                 }

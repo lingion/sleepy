@@ -128,8 +128,49 @@ class JwCaptureDumpContentTest {
         assertTrue("desktop parity: links/selects", names.contains("2-inline/links.json"))
         assertTrue("device environment", names.contains("env/device.txt"))
         assertTrue("manifest must list all files", readEntry(bytes, "INDEX.txt").contains("cookies-full.txt"))
-        assertTrue("cookie value must remain unredacted", readEntry(bytes, "cookies-full.txt").contains("full-cookie-value"))
-        assertTrue("storage value must remain unredacted", readEntry(bytes, "5-storage/storage.json").contains("full-token"))
+        val cookies = readEntry(bytes, "cookies-full.txt")
+        val storage = readEntry(bytes, "5-storage/storage.json")
+        assertTrue("cookie name must remain available for session diagnosis", cookies.contains("sid=<redacted>"))
+        assertTrue("cookie value must be redacted", !cookies.contains("full-cookie-value"))
+        assertTrue("storage key must remain available for diagnosis", storage.contains("\"token\":\"<redacted>\""))
+        assertTrue("storage value must be redacted", !storage.contains("full-token"))
+    }
+
+    @Test
+    fun buildZip_redacts_network_credentials_but_keeps_schedule_response_body() {
+        val runtime = """
+            {
+              "live":[{
+                "url":"https://yjspy.xju.edu.cn/api/schedule?token=secret-query",
+                "method":"POST",
+                "status":200,
+                "requestHeaders":{"Cookie":"sid=full-cookie","Authorization":"Bearer full-token"},
+                "requestBody":"password=full-password&week=1",
+                "responseHeaders":{"Set-Cookie":"sid=full-cookie"},
+                "responseBody":"{\"courses\":[{\"name\":\"高等数学\"}],\"token\":\"response-token\"}"
+              }]
+            }
+        """.trimIndent()
+        val bytes = JwCaptureDump.buildZip(
+            ctx = null,
+            school = stubSchool(),
+            result = stubResult(),
+            domInventoryJson = null,
+            cookiesFull = null,
+            storageJson = null,
+            linksJson = null,
+            resourceReplayJson = null,
+            networkLiveJson = runtime,
+        )
+        val manifest = readEntry(bytes, "4-net-live/manifest.json")
+        val body = readEntry(bytes, "4-net-live/1.body")
+        assertTrue("network URL query credential must be redacted", manifest.contains("token=<redacted>"))
+        assertTrue("request cookie must be redacted", manifest.contains("\"Cookie\":\"<redacted>\""))
+        assertTrue("request authorization must be redacted", manifest.contains("\"Authorization\":\"<redacted>\""))
+        assertTrue("request password must be redacted", manifest.contains("password=<redacted>"))
+        assertTrue("response body must retain course evidence", body.contains("高等数学"))
+        assertTrue("response body credential must be redacted", body.contains("\"token\":\"<redacted>\""))
+        assertTrue("raw credential must not be exported", !manifest.contains("full-token") && !body.contains("response-token"))
     }
 
     @Test

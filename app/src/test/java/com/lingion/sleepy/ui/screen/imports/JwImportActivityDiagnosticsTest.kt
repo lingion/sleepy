@@ -4,6 +4,7 @@ import com.lingion.sleepy.data.jw.JwParseDiagnostics
 import com.lingion.sleepy.data.jw.JwParseDiagnostics.Category
 import com.lingion.sleepy.data.jw.JwProtocol
 import com.lingion.sleepy.data.jw.JwSchoolInfo
+import java.io.File
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -68,5 +69,33 @@ class JwImportActivityDiagnosticsTest {
             assertTrue("$cat 文案非空", msg.isNotBlank())
             assertTrue("$cat 文案互异", seen.add(msg))
         }
+    }
+
+    @Test
+    fun `success diagnostics keep a snapshot before webview release and expose preview export`() {
+        val root = System.getProperty("sleepy.test.root") ?: error("sleepy.test.root is required")
+        val activitySource = File(
+            root,
+            "app/src/main/java/com/lingion/sleepy/ui/screen/imports/JwImportActivity.kt"
+        ).readText()
+        val previewSource = File(
+            root,
+            "app/src/main/java/com/lingion/sleepy/ui/screen/imports/ImportSheet.kt"
+        ).readText()
+        val webViewSource = File(
+            root,
+            "app/src/main/java/com/lingion/sleepy/ui/screen/imports/JwWebViewLoginScreen.kt"
+        ).readText()
+
+        val snapshotCapture = activitySource.indexOf(
+            "lastDiagnosticSnapshot = captureSuccessfulDiagnosticSnapshot(captureResult)"
+        )
+        val parseTransition = activitySource.indexOf("stage = if (targetTableId > 0L)")
+        assertTrue("成功解析前必须先固化诊断快照", snapshotCapture >= 0 && snapshotCapture < parseTransition)
+        assertTrue("成功后必须有 WebView 释放回调", activitySource.contains("onWebViewDisposed"))
+        assertTrue("预览必须提供诊断包导出回调", previewSource.contains("onExportDiagnostics"))
+        assertTrue("预览必须先显示可展开的诊断提示", previewSource.contains("import_preview_diagnostics_toggle"))
+        assertTrue("预览必须在展开后显示导出按钮", previewSource.contains("import_preview_diagnostics_export"))
+        assertTrue("WebView 释放时必须通知宿主", webViewSource.contains("onWebViewDisposed?.invoke(webView)"))
     }
 }

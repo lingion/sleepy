@@ -141,6 +141,7 @@ fun JwWebViewLoginScreen(
     onCaptureError: (result: FrameCaptureResult, hint: String) -> Unit,
     onBack: () -> Unit,
     onWebViewReady: ((WebView) -> Unit)? = null,
+    onWebViewDisposed: ((WebView) -> Unit)? = null,
     initialSgAdapterId: String = "",
     onSgAdapterSelected: (String) -> Unit = {},
     viewModel: JwImportViewModel = viewModel()
@@ -878,7 +879,8 @@ fun JwWebViewLoginScreen(
                 onWiseduResult = handleWiseduResult,
                 onSgInteraction = { sgInteraction?.handleRequest(it) },
                 onSgInteractionAcknowledged = { sgInteraction?.handleAcknowledged(it) },
-                onWebViewReady = onWebViewReady
+                onWebViewReady = onWebViewReady,
+                onWebViewDisposed = onWebViewDisposed,
             )
 
             if (progress in 1..99) {
@@ -955,7 +957,8 @@ private fun JwWebView(
     onSgInteraction: (String) -> Unit = {},
     onSgInteractionAcknowledged: (String) -> Unit = {},
     onPageStarted: () -> Unit = {},
-    onWebViewReady: ((WebView) -> Unit)? = null
+    onWebViewReady: ((WebView) -> Unit)? = null,
+    onWebViewDisposed: ((WebView) -> Unit)? = null,
 ) {
     // key 含 recreateKey: UA 切换时销毁重建 WebView (userAgentString 仅创建期可靠,
     // 部分页面在 onPageStarted 后改 UA 不回读); CookieManager 全局共享, 登录态不丢
@@ -964,6 +967,7 @@ private fun JwWebView(
         AndroidView(
         modifier = Modifier.fillMaxSize().dbgTag("jw_webview", text = lastUrl, role = "webview", clickable = false),
         onRelease = { webView ->
+            onWebViewDisposed?.invoke(webView)
             webView.stopLoading()
             webView.removeJavascriptInterface("__sleepyBridge")
             webView.removeJavascriptInterface("__sleepyNetworkBridge")

@@ -111,6 +111,43 @@ class ConflictDetailReporterTest {
     }
 
     @Test
+    fun custom_week_set_conflict_lists_only_the_actual_weeks() {
+        val stored = course(1, "实验课", 3, 1, 2, 1, 10, 3).copy(selectedWeeks = "2,5,8")
+        val draft = course(100, "课程", 3, 1, 2, 1, 10, 3).copy(selectedWeeks = "3,5,9")
+
+        val details = ConflictDetailReporter.draftConflictDetails(
+            drafts = listOf(draft), stored = listOf(stored), dayNames = dayNames
+        )
+
+        assertEquals(1, details.size)
+        assertEquals("第5周", details.single().weekText)
+    }
+
+    @Test
+    fun custom_week_set_conflict_lists_consecutive_weeks_individually() {
+        val stored = course(1, "实验课", 3, 1, 2, 1, 10, 3).copy(selectedWeeks = "4,5,6")
+        val draft = course(100, "课程", 3, 1, 2, 1, 10, 3).copy(selectedWeeks = "4,5,6")
+
+        val details = ConflictDetailReporter.draftConflictDetails(
+            drafts = listOf(draft), stored = listOf(stored), dayNames = dayNames
+        )
+
+        assertEquals("第4,5,6周", details.single().weekText)
+    }
+
+    @Test
+    fun type_three_without_explicit_set_keeps_range_text() {
+        val stored = course(1, "实验课", 3, 1, 2, 3, 8, 3)
+        val draft = course(100, "课程", 3, 1, 2, 5, 10, 3)
+
+        val details = ConflictDetailReporter.draftConflictDetails(
+            drafts = listOf(draft), stored = listOf(stored), dayNames = dayNames
+        )
+
+        assertEquals("第5-8周", details.single().weekText)
+    }
+
+    @Test
     fun odd_type_common_weeks_reported_as_odd_weeks() {
         // 存量 1-16 单周 vs 草稿 1-16 每周 → 公共周 = 1,3,5,… 15 → 显示「单周(第1-15周)」
         val stored = listOf(course(1, "毛概", day = 4, startNode = 1, step = 2, type = 1))
