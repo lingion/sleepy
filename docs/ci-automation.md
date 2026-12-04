@@ -40,7 +40,7 @@ Debug 构建读取目标源码的 `.tool-versions`（只读取版本数据，不
 
 ### 1.2 手动选择源码与架构
 
-打开 **Actions → Debug APK Build → Run workflow**。上方分支选择决定工作流版本；`ref` 留空时构建所选分支的固定提交，填写时可指定分支、标签、完整 SHA 或 `refs/pull/编号/merge`，例如 `refs/pull/123/merge`。出现合并冲突时，先解决冲突再构建。`build-info.json` 的 `source_sha` 记录本次实际打包的提交。
+打开 **Actions → Debug APK Build → Run workflow**。上方分支选择决定工作流版本；`ref` 留空时构建所选分支的固定提交，填写时可指定分支、标签、完整 SHA 或 `refs/pull/编号/merge`，例如 `refs/pull/123/merge`。只有在 `main` 工作流上使用开放 PR 的合并引用时，签名成功后才会在对应 PR 更新官方 APK 评论；脚本会通过 PR API 核对 PR 状态、head SHA 和 merge SHA，拒绝任意分支的伪 PR 评论。出现合并冲突时，先解决冲突再构建。`build-info.json` 的 `source_sha` 记录本次实际打包的提交。
 
 官方仓库手动选择分支也会在同一构建页交付官方签名包：签名任务固定调用官方 `main` 的可复用工作流，签名工具也只从官方 `main` 读取；上方所选分支仅提供构建流程与默认源码目标。`ref` 留空仍构建所选分支的固定提交，填写时覆盖源码目标，`abi=all` 分别提供四种下载。
 

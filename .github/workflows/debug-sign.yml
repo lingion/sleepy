@@ -2,6 +2,16 @@ name: Official Debug APK Signing
 
 on:
   workflow_call:
+    inputs:
+      caller_event_name:
+        required: true
+        type: string
+      requested_abi:
+        required: false
+        type: string
+      requested_ref:
+        required: false
+        type: string
     secrets:
       DEBUG_KEYSTORE_BASE64:
         required: true
@@ -16,8 +26,12 @@ jobs:
     if: >-
       github.repository == 'lingion/sleepy' &&
       (github.workflow_ref == 'lingion/sleepy/.github/workflows/debug-apk.yml@refs/heads/main' ||
-       (github.event_name == 'workflow_dispatch' &&
+       (inputs.caller_event_name == 'workflow_dispatch' &&
         startsWith(github.workflow_ref, 'lingion/sleepy/.github/workflows/debug-apk.yml@refs/heads/')))
+    env:
+      SLEEPY_ORIGINAL_EVENT_NAME: ${{ inputs.caller_event_name }}
+      SLEEPY_REQUESTED_ABI: ${{ inputs.requested_abi }}
+      SLEEPY_REQUESTED_REF: ${{ inputs.requested_ref }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -33,11 +47,11 @@ jobs:
         shell: bash
         run: |
           test "$GITHUB_REPOSITORY" = 'lingion/sleepy'
-          case "$GITHUB_EVENT_NAME" in pull_request_target|push|workflow_dispatch) ;; *) exit 1 ;; esac
+          case "$SLEEPY_ORIGINAL_EVENT_NAME" in pull_request_target|push|workflow_dispatch) ;; *) exit 1 ;; esac
           case "$GITHUB_WORKFLOW_REF" in
             lingion/sleepy/.github/workflows/debug-apk.yml@refs/heads/main) ;;
             lingion/sleepy/.github/workflows/debug-apk.yml@refs/heads/?*)
-              test "$GITHUB_EVENT_NAME" = 'workflow_dispatch'
+              test "$SLEEPY_ORIGINAL_EVENT_NAME" = 'workflow_dispatch'
               test "$GITHUB_WORKFLOW_REF" = "lingion/sleepy/.github/workflows/debug-apk.yml@$GITHUB_REF"
               ;;
             *) exit 1 ;;
@@ -129,7 +143,12 @@ jobs:
           python3 -I tooling/scripts/debug_sign.py cleanup
           --destination "$RUNNER_TEMP/official-apks"
       - name: Comment official APK downloads on PR
-        if: ${{ success() && github.event_name == 'pull_request_target' }}
+        if: >-
+          success() &&
+          (inputs.caller_event_name == 'pull_request_target' ||
+           (inputs.caller_event_name == 'workflow_dispatch' &&
+            startsWith(inputs.requested_ref, 'refs/pull/') &&
+            endsWith(inputs.requested_ref, '/merge')))
         env:
           GH_TOKEN: ${{ github.token }}
         run: >-

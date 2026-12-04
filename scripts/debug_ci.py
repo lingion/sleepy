@@ -82,6 +82,9 @@ def make_plan(event, context):
         "run_url": f"{context['server_url']}/{repo}/actions/runs/{context['run_id']}",
         "delivery": "signing-input", "official_signing": repo == "lingion/sleepy",
     }
+    manual_pr = re.fullmatch(r"refs/pull/([1-9][0-9]*)/merge", requested)
+    if kind == "workflow_dispatch" and manual_pr:
+        plan.update(pr_number=int(manual_pr.group(1)), pr_merge_ref=requested)
     if kind in ("pull_request", "pull_request_target"):
         # pull_request 在目标仓库运行；不能使用 fork 的 origin/main。
         plan.update(pr_head_sha=source_ref, base_repository=repo,
@@ -92,9 +95,11 @@ def make_plan(event, context):
 
 
 def context_from_env():
-    return {key: os.environ[f"GITHUB_{key.upper()}"] for key in (
+    context = {key: os.environ[f"GITHUB_{key.upper()}"] for key in (
         "event_name", "repository", "ref", "sha", "workflow_sha", "workflow_ref", "run_id",
         "run_number", "run_attempt", "server_url")}
+    context["event_name"] = os.environ.get("SLEEPY_ORIGINAL_EVENT_NAME", context["event_name"])
+    return context
 
 
 def write_outputs(values):

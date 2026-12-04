@@ -82,6 +82,21 @@ class SigningTest(unittest.TestCase):
             digest, name = line.split("  ")
             self.assertEqual(digest, hashlib.sha256((directory / name).read_bytes()).hexdigest())
 
+    def test_manual_pr_identity_is_copied_from_api_and_checked_against_input(self):
+        manual_run = dict(self.run, event="workflow_dispatch")
+        manual_run["manual_pr"] = {"number": 306, "head_sha": HEAD, "merge_sha": MERGE}
+        self.info.update(pr_number="306", requested_ref="refs/pull/306/merge")
+        self.write_info()
+        outputs = debug_sign.sign_bundle(
+            self.bundle, self.root / "out-manual", manual_run, self.root / "key", CERT,
+            inspector=lambda path: dict(self.identity),
+            signer=lambda source, target, keystore: target.write_bytes(source.read_bytes() + b" signed"))
+        info = json.loads((self.root / "out-manual/universal/build-info.json").read_text())
+        self.assertEqual(outputs.keys(), {"universal"})
+        self.assertEqual(info["pr_number"], "306")
+        self.assertEqual(info["pr_head_sha"], HEAD)
+        self.assertEqual(info["merge_sha"], MERGE)
+
     def test_all_abis_are_resigned_and_selected_set_is_preserved(self):
         self.info["abi"] = "all"
         (self.bundle / "summary-info.json").write_text(json.dumps(self.info))

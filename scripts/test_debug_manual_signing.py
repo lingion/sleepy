@@ -20,10 +20,18 @@ class ManualSigningTest(unittest.TestCase):
                         head_branch="fix/build-network", status="in_progress", conclusion=None,
                         path=".github/workflows/debug-apk.yml",
                         repository={"full_name": "lingion/sleepy"})
+        self.pr = {
+            "number": 123, "state": "open", "merge_commit_sha": "d" * 40,
+            "head": {"sha": "c" * 40},
+            "base": {"ref": "main", "repo": {"full_name": "lingion/sleepy"}},
+        }
         self.jobs = [{"jobs": [{"name": "assemble-debug", "conclusion": "success"}]}]
 
     def current(self, payload=None, **context):
-        with patch.object(debug_sign, "api", return_value=self.run), patch.object(
+        def api(path):
+            return self.pr if "/pulls/" in path else self.run
+
+        with patch.object(debug_sign, "api", side_effect=api), patch.object(
                 debug_sign.subprocess, "check_output", return_value=json.dumps(self.jobs)):
             return debug_sign.current_build(payload or event(), dict(self.context, **context))
 

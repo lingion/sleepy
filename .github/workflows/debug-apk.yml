@@ -184,5 +184,9 @@ jobs:
       pull-requests: write
     # Manual branch workflows must call the trusted signer, never their own copy.
     uses: lingion/sleepy/.github/workflows/debug-sign.yml@main
+    with:
+      caller_event_name: ${{ github.event_name }}
+      requested_abi: ${{ inputs.abi }}
+      requested_ref: ${{ inputs.ref }}
     secrets:
       DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}

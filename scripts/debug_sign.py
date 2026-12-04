@@ -81,6 +81,34 @@ def api(path):
     return json.loads(subprocess.check_output(["gh", "api", path], text=True))
 
 
+def event_from_env():
+    event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+    if os.environ.get("SLEEPY_ORIGINAL_EVENT_NAME") == "workflow_dispatch":
+        inputs = dict(event.get("inputs") or {})
+        inputs.setdefault("abi", os.environ.get("SLEEPY_REQUESTED_ABI", "all"))
+        inputs.setdefault("ref", os.environ.get("SLEEPY_REQUESTED_REF", ""))
+        event = dict(event, inputs=inputs)
+    return event
+
+
+def validate_manual_pr(pr, requested_ref):
+    match = re.fullmatch(r"refs/pull/([1-9][0-9]*)/merge", requested_ref)
+    if not match or not isinstance(pr, dict):
+        raise ValueError("Manual PR signing requires refs/pull/NUMBER/merge")
+    if pr.get("number") != int(match.group(1)) or pr.get("state") != "open":
+        raise ValueError("Manual PR reference must identify an open PR")
+    base = pr.get("base") or {}
+    base_repo = base.get("repo") or {}
+    if (base_repo.get("full_name") != REPOSITORY or base.get("ref") != "main"):
+        raise ValueError("Manual PR reference must target sleepy main")
+    head = (pr.get("head") or {}).get("sha")
+    merge = pr.get("merge_commit_sha")
+    if (not re.fullmatch(r"[0-9a-f]{40}", head or "")
+            or not re.fullmatch(r"[0-9a-f]{40}", merge or "")):
+        raise ValueError("Manual PR API response lacks immutable head or merge SHA")
+    return {"number": pr["number"], "head_sha": head, "merge_sha": merge}
+
+
 def current_build(event, context):
     """仅从可信 runner 事件恢复本次计划；不使用产物内自报的 PR head。"""
     workflow_prefix = f"{REPOSITORY}/.github/workflows/debug-apk.yml@"
@@ -106,6 +134,9 @@ def current_build(event, context):
             context["ref"] != f"refs/heads/{run['head_branch']}"
             or context["workflow_ref"] != workflow_prefix + context["ref"]):
         raise ValueError("Manual workflow branch differs from the trusted run")
+    if plan.get("pr_number"):
+        run["manual_pr"] = validate_manual_pr(
+            api(f"repos/{REPOSITORY}/pulls/{plan['pr_number']}"), plan["requested_ref"])
     run["expected_plan"] = plan
     validate_run(run)
     jobs = json.loads(subprocess.check_output([
@@ -180,6 +211,12 @@ def sign_bundle(source, destination, run, keystore, certificate, *, inspector=ci
         for field in (*IDENTITY_FIELDS, "abi"):
             if field in expected and info.get(field) != expected[field]:
                 raise ValueError(f"Input differs from trusted event plan: {field}")
+    manual_pr = run.get("manual_pr")
+    if run["event"] == "workflow_dispatch" and manual_pr:
+        if (str(info.get("pr_number")) != str(manual_pr["number"])
+                or info.get("requested_ref") != f"refs/pull/{manual_pr['number']}/merge"
+                or info.get("source_sha") != manual_pr["merge_sha"]):
+            raise ValueError("Manual PR build identity differs from the current PR API response")
     for field in IDENTITY_FIELDS:
         if field in info and (not isinstance(info[field], str) or ci.single_line(info[field]) != info[field]):
             raise ValueError(f"Invalid build identity: {field}")
@@ -204,8 +241,16 @@ def sign_bundle(source, destination, run, keystore, certificate, *, inspector=ci
     for abi in abis:
         directory = source / abi
         metadata = json.loads((directory / "build-info.json").read_text())
-        if any(metadata.get(field) != info.get(field) for field in IDENTITY_FIELDS) or metadata["abi"] != abi:
+        identity_fields = IDENTITY_FIELDS
+        if manual_pr:
+            identity_fields = tuple(field for field in IDENTITY_FIELDS if field not in ("pr_head_sha", "merge_sha"))
+        if any(metadata.get(field) != info.get(field) for field in identity_fields) or metadata["abi"] != abi:
             raise ValueError("ABI build identity differs from bundle")
+        if manual_pr and (
+                metadata.get("pr_number") != str(manual_pr["number"])
+                or metadata.get("pr_head_sha") != manual_pr["head_sha"]
+                or metadata.get("merge_sha") != manual_pr["merge_sha"]):
+            raise ValueError("ABI manual PR identity differs from bundle")
         filename = metadata["apk"]
         if not re.fullmatch(r"sleepy-debug-[A-Za-z0-9_.-]+\.apk", filename):
             raise ValueError("Unexpected input APK filename")
@@ -239,6 +284,10 @@ def sign_bundle(source, destination, run, keystore, certificate, *, inspector=ci
                 "application_id", "version_name", "version_code", "debuggable", "native_abis")):
             raise ValueError("Official APK certificate or identity verification failed")
         metadata = {field: info[field] for field in IDENTITY_FIELDS if field in info}
+        if manual_pr:
+            metadata.update(pr_number=str(manual_pr["number"]),
+                            pr_head_sha=manual_pr["head_sha"],
+                            merge_sha=manual_pr["merge_sha"])
         metadata.update(after, abi=abi, signing="project", apk=target.name, apk_sha256=ci.sha256(target),
                         run_url=f"https://github.com/{REPOSITORY}/actions/runs/{run['id']}")
         (directory / "build-info.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n")
@@ -318,21 +367,46 @@ def cleanup_artifacts(destination, context):
 
 def comment_pr(destination, event, context):
     """同一 PR 更新一条机器人评论；仅发布当前 head 的完整官方下载。"""
-    if (context["repository"] != REPOSITORY or context["event_name"] != "pull_request_target"
-            or context["workflow_ref"] != f"{REPOSITORY}/.github/workflows/debug-apk.yml@refs/heads/main"):
+    main_workflow = f"{REPOSITORY}/.github/workflows/debug-apk.yml@refs/heads/main"
+    if (context["repository"] != REPOSITORY
+            or context["workflow_ref"] != main_workflow
+            or context["event_name"] not in ("pull_request_target", "workflow_dispatch")):
         raise ValueError("PR comments require the official PR target workflow")
-    pr = event["pull_request"]
-    number = pr["number"]
+    info = json.loads((destination / "summary-info.json").read_text())
+    if context["event_name"] == "pull_request_target":
+        pr = event["pull_request"]
+        number = pr["number"]
+        requested_ref = None
+        expected_head_sha = pr["head"]["sha"]
+    else:
+        requested_ref = info.get("requested_ref", "")
+        match = re.fullmatch(r"refs/pull/([1-9][0-9]*)/merge", requested_ref)
+        if not match:
+            raise ValueError("Manual PR comment requires an exact refs/pull/NUMBER/merge build")
+        number = int(match.group(1))
+        expected_head_sha = None
     if type(number) is not int or number <= 0:
         raise ValueError("Invalid PR number")
-    info = json.loads((destination / "summary-info.json").read_text())
     if (any(info[field] != context[field] for field in ("run_id", "run_attempt"))
-            or info.get("signing") != "project" or info.get("pr_head_sha") != pr["head"]["sha"]
+            or info.get("signing") != "project"
             or any(not re.fullmatch(r"[0-9a-f]{40}", info.get(field, ""))
-                   for field in ("pr_head_sha", "source_sha"))
+                   for field in ("source_sha",))
             or any(not re.fullmatch(r"[1-9][0-9]*", info[field])
                    for field in ("run_id", "run_number", "run_attempt"))):
         raise ValueError("PR comment metadata differs from the signed current attempt")
+    if context["event_name"] == "workflow_dispatch":
+        pr = api(f"repos/{REPOSITORY}/pulls/{number}")
+        manual = validate_manual_pr(pr, requested_ref)
+        if (str(info.get("pr_number")) != str(manual["number"])
+                or info.get("pr_head_sha") != manual["head_sha"]
+                or info.get("merge_sha") != manual["merge_sha"]
+                or info.get("source_sha") != manual["merge_sha"]):
+            raise ValueError("Manual PR merge SHA differs from the signed build")
+        pr_head_sha = manual["head_sha"]
+    else:
+        if info.get("pr_head_sha") != expected_head_sha:
+            raise ValueError("PR comment metadata differs from the signed current attempt")
+        pr_head_sha = expected_head_sha
     run_id = int(context["run_id"])
     items = artifacts(run_id)
     links = []
@@ -354,7 +428,7 @@ def comment_pr(destination, event, context):
     body = "\n".join([
         marker, "## Debug APK 已就绪", "", "官方 debug 签名已校验，各架构可单独下载。", "",
         f"[构建 #{info['run_number']} · attempt {info['run_attempt']}](https://github.com/{REPOSITORY}/actions/runs/{run_id})",
-        f"PR head：`{info['pr_head_sha']}`", f"实际构建（与 main 合并后）：`{info['source_sha']}`", "",
+        f"PR head：`{pr_head_sha}`", f"实际构建（与 main 合并后）：`{info['source_sha']}`", "",
         "| 架构 | 下载 |", "| --- | --- |", *links, "",
         "需登录 GitHub，下载 ZIP 后解压安装；产物保留 7 天。",
         "此评论仅确认 APK 构建与签名成功；测试、lint 状态请查看 PR Checks。", ""])
@@ -392,7 +466,7 @@ def main():
     parser.add_argument("--destination", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "download":
-        event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+        event = event_from_env()
         run = download_bundle(event, args.destination, ci.context_from_env())
         args.destination.with_suffix(".run.json").write_text(json.dumps(run))
     elif args.command == "sign":
@@ -409,7 +483,7 @@ def main():
     elif args.command == "cleanup":
         cleanup_artifacts(args.destination, ci.context_from_env())
     elif args.command == "comment":
-        event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+        event = event_from_env()
         comment_pr(args.destination, event, ci.context_from_env())
     else:
         info_path = args.destination / "summary-info.json"
