@@ -168,7 +168,18 @@ object WeekDisplayResolver {
             course.step,
             timeJson
         ) ?: return null
-        val end = runCatching { LocalTime.parse(effective.second) }.getOrNull() ?: return null
-        return end.hour * 60 + end.minute
+        return parseMinutesOfDay(effective.second)
+    }
+
+    /** 兼容 H:mm / HH:mm / HH:mm:ss 与前后空白，避免单数字小时触发 LocalTime.parse 异常。 */
+    private fun parseMinutesOfDay(raw: String): Int? {
+        val trimmed = raw.trim()
+        if (trimmed.isEmpty()) return null
+        val parts = trimmed.split(':')
+        if (parts.size < 2) return null
+        val hour = parts[0].toIntOrNull() ?: return null
+        val minute = parts[1].toIntOrNull() ?: return null
+        if (hour !in 0..23 || minute !in 0..59) return null
+        return hour * 60 + minute
     }
 }

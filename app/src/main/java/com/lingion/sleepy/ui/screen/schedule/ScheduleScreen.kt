@@ -166,6 +166,17 @@ fun ScheduleScreen(
     val scaleUncommitted = kotlin.math.abs(rowHeightScale - savedRowScale) > 0.001f
 
     val quickAddState = remember(state.selectedTableId, state.selectedWeek) { com.lingion.sleepy.ui.component.QuickAddCourseState() }
+    val scheduleLifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    LaunchedEffect(viewModel) { viewModel.refreshWeekDisplay() }
+    androidx.compose.runtime.DisposableEffect(scheduleLifecycleOwner, viewModel) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                viewModel.refreshWeekDisplay()
+            }
+        }
+        scheduleLifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { scheduleLifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     LaunchedEffect(viewMode) { quickAddState.dismiss() }
     // 浮起卡态与 quickAddState 同级上提 — HorizontalPager 翻页重组不丢浮动态;
     // 边缘翻页特性 (2026-10-27): remember 键不再含 selectedWeek — 拖拽中途自动翻周

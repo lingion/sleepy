@@ -1014,8 +1014,8 @@ object TimeTableUtils {
         timeJson: String
     ): Pair<String, String>? {
         if (isIrregularTime) {
-            val s = runCatching { LocalTime.parse(startTime.trim()) }.getOrNull() ?: return null
-            val e = runCatching { LocalTime.parse(endTime.trim()) }.getOrNull() ?: return null
+            val s = parseFlexibleLocalTime(startTime) ?: return null
+            val e = parseFlexibleLocalTime(endTime) ?: return null
             return s.toString() to e.toString()
         }
         if (step <= 0) return null
@@ -1025,6 +1025,18 @@ object TimeTableUtils {
         val first = nodes.firstOrNull { it.node == startNode } ?: return null
         val last = nodes.firstOrNull { it.node == endNode.toInt() } ?: return null
         return formatTime(first.start) to formatTime(last.end)
+    }
+
+    private fun parseFlexibleLocalTime(raw: String): LocalTime? {
+        val trimmed = raw.trim()
+        if (trimmed.isEmpty()) return null
+        val parts = trimmed.split(':')
+        if (parts.size < 2) return null
+        val hour = parts[0].toIntOrNull() ?: return null
+        val minute = parts[1].toIntOrNull() ?: return null
+        val second = parts.getOrNull(2)?.toIntOrNull() ?: 0
+        if (hour !in 0..23 || minute !in 0..59 || second !in 0..59) return null
+        return LocalTime.of(hour, minute, second)
     }
 
     /** 标准 1..N 连续节次上界 (edge 行不参与) — 逐卡重构后标准卡片只允许 1..maxStd */

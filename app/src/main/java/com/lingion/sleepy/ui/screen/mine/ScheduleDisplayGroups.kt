@@ -172,25 +172,37 @@ internal fun CommonDisplaySettings() {
                 showTopSeparator = false,
                 onCheckedChange = { nearestBusyDay = it; AppPrefs.setNearestBusyDay(context, it); refreshWidgets() },
             )
-        }
-        if (nearestBusyDay) {
-            SettingsFlatCard(
-                title = stringResource(R.string.settings_nearest_busy_day_trigger),
-                subtitle = stringResource(R.string.settings_nearest_busy_day_trigger_sub),
-                options = listOf(
-                    stringResource(R.string.settings_nearest_busy_day_trigger_after_classes),
-                    stringResource(R.string.settings_nearest_busy_day_trigger_empty_day),
-                ),
-                selectedKey = if (nearestTrigger == AppPrefs.NEAREST_BUSY_DAY_TRIGGER_EMPTY_DAY) 1 else 0,
-                onSelect = { index ->
-                    val next = if (index == 1) AppPrefs.NEAREST_BUSY_DAY_TRIGGER_EMPTY_DAY
-                    else AppPrefs.NEAREST_BUSY_DAY_TRIGGER_AFTER_CLASSES
-                    nearestTrigger = next
-                    AppPrefs.setNearestBusyDayTrigger(context, next)
-                    refreshWidgets()
-                },
-            )
-            DisplaySettingsGroup(richContent = true) {
+            if (nearestBusyDay) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(R.string.settings_nearest_busy_day_trigger),
+                        style = SettingsLayout.itemStyle,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    SegmentedSwitcher(
+                        options = listOf(
+                            AppPrefs.NEAREST_BUSY_DAY_TRIGGER_AFTER_CLASSES to stringResource(R.string.settings_nearest_busy_day_trigger_after_classes),
+                            AppPrefs.NEAREST_BUSY_DAY_TRIGGER_EMPTY_DAY to stringResource(R.string.settings_nearest_busy_day_trigger_empty_day),
+                        ),
+                        selected = if (nearestTrigger == AppPrefs.NEAREST_BUSY_DAY_TRIGGER_EMPTY_DAY) {
+                            AppPrefs.NEAREST_BUSY_DAY_TRIGGER_EMPTY_DAY
+                        } else {
+                            AppPrefs.NEAREST_BUSY_DAY_TRIGGER_AFTER_CLASSES
+                        },
+                        onSelect = { next ->
+                            nearestTrigger = next
+                            AppPrefs.setNearestBusyDayTrigger(context, next)
+                            refreshWidgets()
+                        },
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_nearest_busy_day_trigger_sub),
+                        style = SettingsLayout.descriptionStyle,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingToggleRow(
                     label = stringResource(R.string.settings_nearest_busy_day_scope_schedule),
                     checked = nearestSchedule,
