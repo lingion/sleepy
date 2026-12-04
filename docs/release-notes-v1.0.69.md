@@ -42,6 +42,8 @@ Nine schools that have a portal entry are now listed as unverified. They are not
 
 ## Fixes
 
+- **Horizontal 3-day widget nearest busy day.** Anchored the horizontal 4x2 3-day week grid renderer on the resolved nearest busy date so both day labels and course cards display the upcoming busy day instead of staying on today's empty range.
+- **School import glass toolbar alignment and spacing.** Prevented un-dragged glass controls from being clamped to a negative horizontal offset during the spring expand animation, keeping the address bar from overlapping the Back button and giving the address bar and action buttons uniform spacing across the full row.
 - **Course list teacher and classroom differences.** When a course has multiple time slots with different teachers or classrooms, the course list shows each slot's differing teacher and location instead of displaying only one (contributor @jim139129, PR #504).
 - **Selected week sync when shortening a semester.** Shortening a timetable's total weeks now updates the top bar's selected week so it stays within the new week range (contributor @jim139129, PR #502).
 - **Kingo (`#kbDiv`) multi-course cells and week parity.** Fixed truncation when multiple courses share one `#kbDiv` cell on Kingo portals and preserved trailing odd/even week parity across week segments.
@@ -63,7 +65,7 @@ Nine schools that have a portal entry are now listed as unverified. They are not
 
 ## Verification
 
-- Mainline baseline commit: `0eb8829ee` (includes PR #502, #504, #506, #507, #508, #511, #512, #513, #514, #515, #516).
+- Mainline baseline includes PR #502, #504, #506, #507, #508, #511, #512, #513, #514, #515, #516, and #517.
 - The tag-triggered Release workflow reruns full unit tests, builds production-signed APKs, verifies their signing certificates against the release keystore, and attaches `sha256sums.txt`.
 - Release version: `versionName 1.0.69`, `versionCode 10069`, derived from tag `v1.0.69`.
 - APK SHA-256 values are listed in `sha256sums.txt` attached to this release.
@@ -113,6 +115,8 @@ Nine schools that have a portal entry are now listed as unverified. They are not
 
 ## 修复
 
+- **周网格横向三天小组件显示最近有课的一天。** 4x2 横向三天周网格渲染布局改为优先锚定已解析的最近有课日期，使左侧日期栏与课程卡片同步切到最近有课的连续三天，不再停留在今日空日程。
+- **教务导入页玻璃工具栏对齐与间距。** 修复展开弹簧动效过程中未拖拽控件被误钳制并写入负横向偏移的问题，展开后地址栏不再遮挡返回按钮，并与编辑、适配器、UA、刷新按钮以均匀间距占满整行。
 - **课程列表展示有差异的老师和地点。** 当同一门课的不同时段有不同老师或教室时，课程列表按上课安排分别展示差异，不再只显示一条（贡献者 @jim139129，PR #504）。
 - **学期缩短时同步课表顶栏选中周。** 缩短课表总周数后，顶栏当前选中周会同步回落到新的有效周范围内（贡献者 @jim139129，PR #502）。
 - **新青果（`#kbDiv`）同格多课与周次单双周传播。** 修复新青果课表单个 `#kbDiv` 单元格内多门课被截断的问题，并正确向后传播周次尾标的单双周标记。
@@ -134,7 +138,7 @@ Nine schools that have a portal entry are now listed as unverified. They are not
 
 ## 验证
 
-- 主线基线提交：`0eb8829ee`（包含 PR #502、#504、#506、#507、#508、#511、#512、#513、#514、#515、#516）。
+- 主线包含 PR #502、#504、#506、#507、#508、#511、#512、#513、#514、#515、#516、#517。
 - 标签触发的 Release 工作流会重新运行全量单元测试，构建正式签名的 APK，核对签名证书，并附带 `sha256sums.txt`。
 - 版本号：`versionName 1.0.69`，`versionCode 10069`，由标签 `v1.0.69` 派生。
 - 各 APK 的 SHA-256 写在随本版本附带的 `sha256sums.txt` 中。
