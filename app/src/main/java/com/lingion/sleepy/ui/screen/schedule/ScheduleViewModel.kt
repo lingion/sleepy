@@ -330,6 +330,17 @@ class ScheduleViewModel : ViewModel() {
 
     init {
         loadTables()
+        observeNearestBusyDayPrefs()
+    }
+
+    private fun observeNearestBusyDayPrefs() {
+        viewModelScope.launch {
+            AppPrefs.changeBus.collect { key ->
+                if (key == AppPrefs.KEY_NEAREST_BUSY_DAY) {
+                    recalculateWeekDisplay(resetManualSelection = true)
+                }
+            }
+        }
     }
 
     private fun loadTables() {
@@ -712,7 +723,11 @@ class ScheduleViewModel : ViewModel() {
         _state.update { it.copy(selectedWeek = week, weekSelectionManual = true) }
     }
 
-    private fun recalculateWeekDisplay() {
+    fun refreshWeekDisplay() {
+        recalculateWeekDisplay(resetManualSelection = false)
+    }
+
+    private fun recalculateWeekDisplay(resetManualSelection: Boolean = false) {
         val current = _state.value
         val table = current.effectiveCurrentTable ?: return
         val now = LocalDateTime.now(AppClock)
@@ -739,12 +754,14 @@ class ScheduleViewModel : ViewModel() {
             trigger = trigger
         )
         _state.update {
-            val selected = if (it.weekSelectionManual) it.selectedWeek else context.targetWeek
+            val manual = if (resetManualSelection) false else it.weekSelectionManual
+            val selected = if (manual) it.selectedWeek else context.targetWeek
             it.copy(
                 currentWeek = context.actualWeek,
                 weekDisplayContext = context,
                 todayDisplayContext = todayContext,
-                selectedWeek = selected
+                selectedWeek = selected,
+                weekSelectionManual = manual,
             )
         }
     }

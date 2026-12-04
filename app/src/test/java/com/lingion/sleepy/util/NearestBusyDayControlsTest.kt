@@ -160,4 +160,45 @@ class NearestBusyDayControlsTest {
         assertEquals(LocalDate.of(2026, 9, 14), wideData.nearestBusyTargetDate)
         assertTrue(wideData.days.any { it.date == LocalDate.of(2026, 9, 14) && it.courses.isNotEmpty() })
     }
+
+    @Test
+    fun singleDigitHourEndTimeStillTriggersAfterClassesJump() {
+        val startDate = "2026-09-07" // Monday
+        val mondayAfternoon = LocalDateTime.of(2026, 9, 7, 13, 0)
+        val courses = listOf(
+            course(day = 1, startNode = 1, step = 2).copy(ownTime = true, startTime = "8:00", endTime = "9:50"),
+            course(day = 2, startNode = 1, step = 2),
+        )
+
+        val result = WeekDisplayResolver.resolve(
+            startDate = startDate,
+            maxWeek = 16,
+            now = mondayAfternoon,
+            courses = courses,
+            timeJson = TimeTableUtils.DEFAULT_TIME_JSON,
+            enabled = true,
+            trigger = NearestBusyDayTrigger.AFTER_CLASSES,
+        )
+        assertEquals(WeekDisplayStatus.NEAREST_BUSY_DAY, result.status)
+        assertEquals(LocalDate.of(2026, 9, 8), result.targetDate)
+    }
+
+    @Test
+    fun viewModelObservesNearestBusyDayPrefsAndSettingsConsolidatedInOneCard() {
+        val vm = com.lingion.sleepy.testutil.readProjectSource(
+            "app/src/main/java/com/lingion/sleepy/ui/screen/schedule/ScheduleViewModel.kt",
+        )
+        assertTrue(vm.contains("observeNearestBusyDayPrefs()"))
+        assertTrue(vm.contains("AppPrefs.KEY_NEAREST_BUSY_DAY"))
+        assertTrue(vm.contains("fun refreshWeekDisplay()"))
+
+        val groups = com.lingion.sleepy.testutil.readProjectSource(
+            "app/src/main/java/com/lingion/sleepy/ui/screen/mine/ScheduleDisplayGroups.kt",
+        )
+        assertTrue(groups.contains("R.string.settings_nearest_busy_day_trigger"))
+        assertFalse(
+            "Nearest-busy-day trigger should live inside the same card rather than a separate SettingsFlatCard",
+            groups.contains("SettingsFlatCard(\n                title = stringResource(R.string.settings_nearest_busy_day_trigger)"),
+        )
+    }
 }

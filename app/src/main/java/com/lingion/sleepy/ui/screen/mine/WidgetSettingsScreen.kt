@@ -144,9 +144,12 @@ fun WidgetSettingsScreen(
         // overlay 页 default≈0 无害; 若 Dock 形态下渲染,悬浮栏不压按钮
         val navExtra = LocalNavExtraBottomPadding.current
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
+            modifier = Modifier.fillMaxSize(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp + navExtra
+                start = 16.dp,
+                end = 16.dp,
+                top = padding.calculateTopPadding() + 16.dp,
+                bottom = padding.calculateBottomPadding() + 24.dp + navExtra,
             ),
             verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
         ) {

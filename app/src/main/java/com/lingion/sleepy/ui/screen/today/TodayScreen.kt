@@ -66,6 +66,19 @@ fun TodayScreen(
     today: LocalDate = LocalDate.now(AppClock),
 ) {
     val state by viewModel.state.collectAsState()
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.LaunchedEffect(viewModel) {
+        viewModel.refreshWeekDisplay()
+    }
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner, viewModel) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                viewModel.refreshWeekDisplay()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     val nearestTarget = state.todayDisplayContext
         ?.takeIf { it.status == WeekDisplayStatus.NEAREST_BUSY_DAY && it.today == today }
         ?.targetDate
@@ -217,6 +230,19 @@ fun CompactTodayPane(
     viewModel: ScheduleViewModel = viewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val paneLifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.LaunchedEffect(viewModel) {
+        viewModel.refreshWeekDisplay()
+    }
+    androidx.compose.runtime.DisposableEffect(paneLifecycleOwner, viewModel) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                viewModel.refreshWeekDisplay()
+            }
+        }
+        paneLifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { paneLifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     val today = LocalDate.now(AppClock)
     val nearestTarget = state.todayDisplayContext
         ?.takeIf { it.status == WeekDisplayStatus.NEAREST_BUSY_DAY && it.today == today }

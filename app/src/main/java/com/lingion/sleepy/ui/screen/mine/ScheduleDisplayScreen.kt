@@ -201,8 +201,13 @@ fun ScheduleDisplayScreen(
     ) { padding ->
         // A single scroll container keeps each slider baseline alive while other groups scroll off screen.
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp + navExtra),
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                .padding(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = padding.calculateTopPadding() + 16.dp,
+                    bottom = padding.calculateBottomPadding() + 24.dp + navExtra,
+                ),
             verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap),
         ) {
             SettingsSection(stringResource(R.string.settings_appearance_common), first = true) {
