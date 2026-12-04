@@ -1198,4 +1198,8 @@
     <string name="widget_week_grid_vertical_label">本週課表（直向七天）· 4×2</string>
     <string name="widget_week_grid_horizontal_label">本週課表（橫向三天）· 4×2</string>
     <string name="widget_wide_grid_preview">小工具預覽</string>
+    <string name="widget_background_opacity">背景不透明度 %1$d%%</string>
+    <string name="widget_reset_appearance">恢復預設外觀</string>
+    <string name="widget_course_color_marker">使用課程小色標</string>
+    <string name="widget_show_remaining_course_capsule">顯示剩餘課程膠囊</string>
 </resources>
