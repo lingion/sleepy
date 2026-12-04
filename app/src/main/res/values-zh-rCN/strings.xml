@@ -726,6 +726,7 @@
     <string name="reminder_daily_time_label">今日摘要时间</string>
     <string name="jw_error_dialog_title">导入遇到问题</string>
     <string name="jw_diag_export_btn">导出排查全量包</string>
+    <string name="jw_diag_success_expand">导入成功但解析有问题？</string>
     <string name="jw_diag_exporting">正在生成排查包…</string>
     <string name="jw_diag_export_saved">排查包已存到 Download/Sleepy/教务日志/%1$s</string>
     <string name="jw_diag_export_failed">排查包生成失败：%1$s</string>

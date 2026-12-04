@@ -27,6 +27,12 @@ object ConflictDetailReporter {
         val weekText: String
     )
 
+    private data class CommonWeeks(
+        val weeks: List<Int>,
+        val parity: Int?,
+        val hasExplicitSelection: Boolean
+    )
+
     /**
      * issue#23 Fix 3: ownTime 课程/草稿的 startNode 只是 UI 占位, 真实网格位置
      * 由 startTime/endTime 反算(normalizeNode)。比较前必须先 normalize, 否则
@@ -61,7 +67,7 @@ object ConflictDetailReporter {
         for ((idx, draft) in drafts.withIndex()) {
             val nDraft = normalizedDrafts[idx]
             val candidates = byDay[nDraft.day] ?: continue
-            val hits = mutableListOf<Pair<CourseEntity, Pair<IntRange, Int?>>>()
+            val hits = mutableListOf<Pair<CourseEntity, CommonWeeks>>()
             for (s in candidates) {
                 val commonWeeks = commonWeeks(nDraft, s) ?: continue
                 if (coursesOverlap(nDraft, s, timeJson)) hits.add(s to commonWeeks)
@@ -129,15 +135,12 @@ object ConflictDetailReporter {
     }
 
     /** 公共上课周: 返回(实际命中闭区间, 奇偶限定) 二元组;无公共周返回 null。 */
-    private fun commonWeeks(a: CourseEntity, b: CourseEntity): Pair<IntRange, Int?>? {
+    private fun commonWeeks(a: CourseEntity, b: CourseEntity): CommonWeeks? {
         val lo = maxOf(a.startWeek, b.startWeek)
         val hi = minOf(a.endWeek, b.endWeek)
         if (lo > hi) return null
-        fun hits(week: Int, type: Int): Boolean = when (type) {
-            1 -> week % 2 == 1
-            2 -> week % 2 == 0
-            else -> true  // 0/3 及其他类型按区间内每周处理
-        }
+        // 命中判定统一走 inWeek: 含单双周奇偶与 type=3 显式周集合(无集合时区间内每周)
+        fun hits(week: Int, course: CourseEntity): Boolean = course.inWeek(week)
         // 奇偶限定: 任一方带单/双周限定即继承(另一方每周不与之错开);
         // 两方限定不同(单vs双)必然无公共周, 由下方命中循环落空返回 null。
         val parity: Int? = when {
@@ -146,16 +149,17 @@ object ConflictDetailReporter {
             else -> null
         }
         // 实际命中的首末周(限定课的区间尾可能无命中周, 如单周 1-16 尾周 16 不单)
-        var first = -1
-        var last = -1
+        val weeks = mutableListOf<Int>()
         for (week in lo..hi) {
-            if (hits(week, a.type) && hits(week, b.type)) {
-                if (first < 0) first = week
-                last = week
+            if (hits(week, a) && hits(week, b)) {
+                weeks += week
             }
         }
-        if (first < 0) return null
-        return first..last to parity
+        if (weeks.isEmpty()) return null
+        val hasExplicitSelection =
+            (a.type == 3 && a.explicitWeeks() != null) ||
+                (b.type == 3 && b.explicitWeeks() != null)
+        return CommonWeeks(weeks, parity, hasExplicitSelection)
     }
 
     /** 节次交集文案: 单节 "5", 连节 "3-4"。 */
@@ -168,14 +172,19 @@ object ConflictDetailReporter {
      * 周文案(用户要求「哪几周」讲清): (lo-hi, 奇偶) →
      * 「第1-16周」/「第5-8周」/「单周 第1-15周」/「双周 第2-14周」/单周点「第5周」。
      */
-    private fun weekText(weeks: Pair<IntRange, Int?>): String {
-        val (r, parity) = weeks
-        val range = if (r.first == r.last) "${r.first}" else "${r.first}-${r.last}"
-        val prefix = when (parity) {
+    private fun weekText(common: CommonWeeks): String {
+        val weeks = common.weeks
+        val weekLabel = if (common.hasExplicitSelection) {
+            weeks.joinToString(",")
+        } else {
+            if (weeks.size == 1) weeks.single().toString()
+            else "${weeks.first()}-${weeks.last()}"
+        }
+        val prefix = if (common.hasExplicitSelection) "" else when (common.parity) {
             1 -> "单周 "
             2 -> "双周 "
             else -> ""
         }
-        return "${prefix}第${range}周"
+        return "${prefix}第${weekLabel}周"
     }
 }

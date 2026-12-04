@@ -22,7 +22,8 @@ import java.util.zip.ZipOutputStream
  * 设计动机: 学生手头只有"导入失败"反馈, 把诊断取证反推到我们这边。
  * 点「导出排查全量包」→ zip 存盘 → 自动拉系统分享面板 → 学生微信发回。
  *
- * 隐私: 1B 完全不脱敏 — Cookie/学号/表单值/HTML 原文全保留。学生知道他在发什么。
+ * 隐私: Cookie、Web Storage、请求头和请求体中的凭据值由导出边界统一脱敏；
+ * 课程响应和页面原文仍保留，便于定位解析问题。
  *
  * 路径分流 (方案 A):
  *   API 29+ → MediaStore.Downloads RELATIVE_PATH = "Download/Sleepy/教务日志/"
@@ -138,8 +139,20 @@ object JwCaptureDump {
             writeInventory(zos, manifest, domInventoryJson)
             writeText(zos, manifest, "netlog.txt", JwDiagnosticSession.exportNetlog(), "全程网络请求(方法/状态/MIME/请求头/响应头/重定向)")
             writeText(zos, manifest, "console.txt", JwDiagnosticSession.exportConsole(), "WebView console 输出")
-            writeText(zos, manifest, "cookies-full.txt", cookiesFull ?: "(no cookies captured)", "Cookie 全量值(1B 不脱敏, 排查登录态)")
-            writeText(zos, manifest, "5-storage/storage.json", storageJson ?: "{\"sessionStorage\":{},\"localStorage\":{}}", "Web Storage 全量键值(sessionStorage + localStorage)")
+            writeText(
+                zos,
+                manifest,
+                "cookies-full.txt",
+                redactCookies(cookiesFull ?: "(no cookies captured)"),
+                "Cookie 名称清单(值已脱敏, 排查登录态)"
+            )
+            writeText(
+                zos,
+                manifest,
+                "5-storage/storage.json",
+                redactJsonSecrets(storageJson ?: "{\"sessionStorage\":{},\"localStorage\":{}}"),
+                "Web Storage 键值(凭据值已脱敏)"
+            )
             writeText(zos, manifest, "2-inline/links.json", linksJson ?: "{\"links\":[],\"selects\":[]}", "页面链接全集 + select 下拉枚举(学期码)")
             writeResourceReplay(zos, manifest, resourceReplayJson)
             writeNetworkLive(zos, manifest, networkLiveJson ?: JwDiagnosticSession.exportJsNetwork())
@@ -263,7 +276,11 @@ object JwCaptureDump {
         json: String?,
     ) {
         val root = parseNetworkLiveRoot(json)
-        val rows = root.optJSONArray("live") ?: org.json.JSONArray()
+        val rows = redactJsonSecrets(
+            (root.optJSONArray("live") ?: org.json.JSONArray()).toString()
+        ).let { raw ->
+            runCatching { org.json.JSONArray(raw) }.getOrElse { org.json.JSONArray() }
+        }
         val replay = root.optJSONArray("replay") ?: org.json.JSONArray()
         val weeks = root.optJSONArray("weeks") ?: org.json.JSONArray()
         writeText(zos, manifest, "4-net-live/manifest.json", rows.toString(), "页面运行时真实 fetch/XHR 请求与响应")
@@ -456,8 +473,8 @@ object JwCaptureDump {
         sb.appendLine("dom-inventory.txt  DOM 可点元素清单(失败时反循救命)")
         sb.appendLine("netlog.txt   全程网络请求 + 请求头/响应头/重定向标记")
         sb.appendLine("console.txt  WebView console 输出")
-        sb.appendLine("cookies-full.txt  Cookie 全量值(1B 不脱敏,排查登录态)")
-        sb.appendLine("5-storage/  Web Storage(sessionStorage + localStorage)全键值")
+        sb.appendLine("cookies-full.txt  Cookie 名称清单(值已脱敏,排查登录态)")
+        sb.appendLine("5-storage/  Web Storage(sessionStorage + localStorage)键值(凭据值已脱敏)")
         sb.appendLine("2-inline/links.json  页面链接全集 + select 下拉枚举(学期码)")
         sb.appendLine("env/device.txt  SDK/包名/WebView 实现版本")
         sb.appendLine()
@@ -467,7 +484,7 @@ object JwCaptureDump {
         }
         sb.appendLine()
         sb.appendLine("== 自查提示 ==")
-        sb.appendLine("接口响应/页面可能含你的姓名/学号;提交前搜索改成 XXX 即可,不影响适配。")
+        sb.appendLine("接口响应/页面可能含你的姓名/学号;提交前搜索并按需改成 XXX,不影响适配。凭据值已由应用自动脱敏。")
         zos.putNextEntry(ZipEntry("INDEX.txt"))
         zos.write(sb.toString().toByteArray(Charsets.UTF_8))
         zos.closeEntry()
@@ -485,6 +502,113 @@ object JwCaptureDump {
         zos.closeEntry()
         manifest += name to description
     }
+
+    private fun redactCookies(raw: String): String {
+        if (raw.isBlank() || raw == "(no cookies captured)") return raw
+        return raw.split(';')
+            .mapNotNull { part ->
+                val name = part.substringBefore('=', "").trim()
+                if (name.isBlank()) null else "$name=<redacted>"
+            }
+            .joinToString("; ")
+    }
+
+    private fun redactJsonSecrets(json: String): String {
+        val trimmed = json.trim()
+        if (trimmed.isEmpty()) return json
+        return runCatching {
+            if (trimmed.startsWith("[")) {
+                redactJsonArray(org.json.JSONArray(trimmed)).toString()
+            } else {
+                redactJsonObject(org.json.JSONObject(trimmed)).toString()
+            }
+        }.getOrElse { redactEmbeddedText(json) }
+    }
+
+    private fun redactJsonObject(source: org.json.JSONObject): org.json.JSONObject {
+        val result = org.json.JSONObject()
+        val keys = source.keys()
+        while (keys.hasNext()) {
+            val key = keys.next()
+            result.put(key, redactJsonValue(key, source.opt(key)))
+        }
+        return result
+    }
+
+    private fun redactJsonArray(source: org.json.JSONArray): org.json.JSONArray {
+        val result = org.json.JSONArray()
+        for (index in 0 until source.length()) {
+            result.put(redactJsonValue(null, source.opt(index)))
+        }
+        return result
+    }
+
+    private fun redactJsonValue(key: String?, value: Any?): Any? {
+        val normalizedKey = key.orEmpty().lowercase().replace(Regex("[^a-z0-9]"), "")
+        if (normalizedKey in REDACTED_KEYS) return REDACTED_VALUE
+        if (normalizedKey == "url" || normalizedKey == "finalurl") {
+            return redactUrl(value?.toString().orEmpty())
+        }
+        if (normalizedKey == "requestbody" || normalizedKey == "responsebody") {
+            return redactEmbeddedText(value?.toString().orEmpty())
+        }
+        return when (value) {
+            is org.json.JSONObject -> redactJsonObject(value)
+            is org.json.JSONArray -> redactJsonArray(value)
+            else -> value
+        }
+    }
+
+    private fun redactEmbeddedText(value: String): String {
+        val trimmed = value.trim()
+        if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+            return redactJsonSecrets(value)
+        }
+        if (!trimmed.contains('=')) return value
+        return value.split('&').joinToString("&") { pair ->
+            val key = pair.substringBefore('=', "").trim()
+            if (key.lowercase().replace(Regex("[^a-z0-9]"), "") in REDACTED_KEYS) {
+                "$key=<redacted>"
+            } else {
+                pair
+            }
+        }
+    }
+
+    private fun redactUrl(url: String): String {
+        if (url.isBlank()) return url
+        return url.replace(
+            Regex("(?i)([?&](?:token|ticket|sid|session|authorization|password|secret|code)=)[^&#]*"),
+            "$1<redacted>"
+        )
+    }
+
+    private val REDACTED_KEYS = setOf(
+        "authorization",
+        "cookie",
+        "setcookie",
+        "token",
+        "ytoken",
+        "jwt",
+        "sid",
+        "session",
+        "sessionid",
+        "jessionid",
+        "password",
+        "passwd",
+        "secret",
+        "ticket",
+        "csrf",
+        "xsrf",
+        "credential",
+        "apikey",
+        "accesskey",
+        "refreshkey",
+        "viewstate",
+        "eventvalidation",
+    )
+
+    private const val REDACTED_VALUE = "<redacted>"
 
     /** API 29+: MediaStore.Downloads RELATIVE_PATH = "Download/Sleepy/教务日志" */
     private fun writeZip(ctx: Context, name: String, bytes: ByteArray): Uri? {

@@ -824,6 +824,7 @@
     <string name="notif_room_unknown">Unknown room</string>
     <string name="jw_error_dialog_title">Import Problem</string>
     <string name="jw_diag_export_btn">Export Diagnostic Package</string>
+    <string name="jw_diag_success_expand">Import succeeded but parsing looks wrong?</string>
     <string name="jw_diag_exporting">Generating diagnostic package…</string>
     <string name="jw_diag_export_saved">Saved to Download/Sleepy/教务日志/%1$s</string>
     <string name="jw_diag_export_failed">Failed to generate package: %1$s</string>

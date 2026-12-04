@@ -809,6 +809,7 @@
     <string name="notif_room_unknown">Aula desconocida</string>
     <string name="jw_error_dialog_title">Problema de importación</string>
     <string name="jw_diag_export_btn">Exportar paquete de diagnóstico</string>
+    <string name="jw_diag_success_expand">¿La importación terminó, pero el análisis parece incorrecto?</string>
     <string name="jw_diag_exporting">Generando paquete de diagnóstico…</string>
     <string name="jw_diag_export_saved">Guardado en Download/Sleepy/教务日志/%1$s</string>
     <string name="jw_diag_export_failed">Error al generar el paquete: %1$s</string>
