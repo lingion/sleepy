@@ -159,6 +159,17 @@ class NearestBusyDayControlsTest {
         assertEquals(WeekDisplayStatus.NEAREST_BUSY_DAY, wideData.weekDisplayStatus)
         assertEquals(LocalDate.of(2026, 9, 14), wideData.nearestBusyTargetDate)
         assertTrue(wideData.days.any { it.date == LocalDate.of(2026, 9, 14) && it.courses.isNotEmpty() })
+
+        val layout = com.lingion.sleepy.widget.WeekGridWideRenderer.layout(
+            context = context,
+            data = wideData,
+            settings = com.lingion.sleepy.widget.WeekGridWideSettings(mode = WeekGridWideMode.HORIZONTAL),
+            now = saturday,
+            widthPx = 960,
+            heightPx = 420,
+        )
+        assertEquals(LocalDate.of(2026, 9, 14), layout.dates.first())
+        assertTrue(layout.cards.any { it.date == LocalDate.of(2026, 9, 14) })
     }
 
     @Test
