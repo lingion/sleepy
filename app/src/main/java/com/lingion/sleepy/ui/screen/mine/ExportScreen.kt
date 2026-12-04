@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -73,6 +74,7 @@ import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.R
 import com.lingion.sleepy.data.parser.ScheduleExporter
 import com.lingion.sleepy.data.parser.SleepyNativeExporter
+import com.lingion.sleepy.data.parser.SleepyShareLinkCodec
 import com.lingion.sleepy.data.parser.XiaoaiPresetData
 import com.lingion.sleepy.ui.screen.schedule.ScheduleViewModel
 import com.lingion.sleepy.ui.theme.SleepyTheme
@@ -316,10 +318,45 @@ fun ExportScreen(
                 settingsSection(R.string.settings_export_sharing) {
                     ExportGroup {
                         ExportItem(
+                            icon = Icons.Outlined.Link,
+                            title = stringResource(R.string.export_web_link_title),
+                            subtitle = stringResource(R.string.export_web_link_subtitle),
+                            showTopSeparator = false,
+                            onClick = {
+                                scope.launch {
+                                    val target = hydratedTable ?: table
+                                    val boundPeriod = state.tables
+                                        .firstOrNull { it.id == table.id }
+                                        ?.periodTableId
+                                        ?.let { boundId -> allPeriodTables.find { it.id == boundId } }
+                                        ?.let {
+                                            SleepyNativeExporter.PeriodTableExport(
+                                                id = it.id, name = it.name,
+                                                nodesPerDay = it.nodesPerDay, timeJson = it.timeJson
+                                            )
+                                        }
+                                    val link = SleepyShareLinkCodec.encodeScheduleLink(
+                                        tableName = target.name,
+                                        startDate = target.startDate,
+                                        maxWeek = target.maxWeek,
+                                        nodesPerDay = target.nodesPerDay,
+                                        timeJson = target.timeJson,
+                                        courses = courses,
+                                        periodTable = boundPeriod,
+                                    )
+                                    shareText(
+                                        ctx = ctx,
+                                        content = link,
+                                        subject = target.name,
+                                        onResult = { msg -> snackbarHostState.showSnackbar(msg) }
+                                    )
+                                }
+                            }
+                        )
+                        ExportItem(
                             icon = Icons.Outlined.Star,
                             title = stringResource(R.string.settings_export_native_file_title),
                             subtitle = stringResource(R.string.settings_export_native_file_sub),
-                            showTopSeparator = false,
                             onClick = {
                                 scope.launch {
                                     exportAndShare(
