@@ -22,6 +22,7 @@ import androidx.compose.material3.*
 import com.lingion.sleepy.ui.component.liquidglass.GlassTopAppBar as TopAppBar
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
 import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton as TextButton
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlasmioPageHost
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -86,7 +87,9 @@ class DailyAgendaActivity : ComponentActivity() {
         setContent {
             val dark = AppPrefs.isDarkMode(this, isSystemInDarkTheme())
             SleepyThemeProvider(darkTheme = dark, themeKey = AppPrefs.getThemeKey(this)) {
-                DailyAgendaScreen(date, agenda, failed, { reload.update { it + 1 } }, { finish() })
+                SleepyGlasmioPageHost {
+                    DailyAgendaScreen(date, agenda, failed, { reload.update { it + 1 } }, { finish() })
+                }
             }
         }
     }

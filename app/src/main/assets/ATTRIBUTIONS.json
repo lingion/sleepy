@@ -6,6 +6,7 @@
   "groups": [
     "sources",
     "libraries",
+    "dependencies",
     "data",
     "design",
     "glass-research",
@@ -14,6 +15,25 @@
     "protocol-research"
   ],
   "entries": [
+    {
+      "project": "NEORUAA/Glasmio",
+      "group": "dependencies",
+      "usage": "Runtime UI dependency for Liquid Glass navigation chrome and controls.",
+      "evidence": [
+        "app/build.gradle.kts",
+        "docs/attribution-audit/glasmio.md"
+      ],
+      "url": "https://github.com/NEORUAA/Glasmio",
+      "author": "NEORUAA",
+      "verification": {
+        "checked": "2026-12-04",
+        "status": "verified",
+        "method": "GitHub repository API, dependency declaration, and upstream LICENSE",
+        "canonical": "NEORUAA/Glasmio"
+      },
+      "license": "Apache-2.0",
+      "kind": "dependency"
+    },
     {
       "project": "appsfolder/livebridge",
       "group": "vendor",

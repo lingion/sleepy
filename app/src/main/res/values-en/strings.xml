@@ -301,6 +301,8 @@
     <string name="week_odd">Odd weeks</string>
     <string name="week_even">Even weeks</string>
     <string name="week_custom">By weeks</string>
+    <string name="week_pick_summary">%1$d weeks selected</string>
+    <string name="slot_weeks_required">Slot %1$d needs at least one week</string>
     <string name="add_slot">Add time slot</string>
     <string name="save_course">Save Course</string>
     <string name="delete_course">Delete Course</string>

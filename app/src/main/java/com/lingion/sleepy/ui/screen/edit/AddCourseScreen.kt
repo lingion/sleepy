@@ -1,8 +1,6 @@
 package com.lingion.sleepy.ui.screen.edit
 
 import com.lingion.sleepy.ui.theme.noRippleGlassClickable
-import com.lingion.sleepy.ui.component.liquidglass.glassControl
-import com.lingion.sleepy.ui.component.liquidglass.controlFill
 import com.lingion.sleepy.util.AppPrefs
 
 import com.lingion.sleepy.R
@@ -86,6 +84,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lingion.sleepy.SleepyApp
 import com.lingion.sleepy.data.entity.CourseEntity
+import com.lingion.sleepy.data.entity.encodeSelectedWeeks
 import com.lingion.sleepy.data.entity.TimeTableEntity
 import com.lingion.sleepy.data.repository.importNameKey
 import com.lingion.sleepy.ui.screen.schedule.ScheduleViewModel
@@ -162,6 +161,8 @@ internal class MeetingBlockDraft(
     startWeek: Int = 1,
     endWeek: Int = 16,
     weekType: Int = 0,
+    /** 按周次模式 (weekType=3) 的显式周集合, 取值 1..maxWeek; 其余模式忽略。 */
+    selectedWeeks: Set<Int> = emptySet(),
     room: String = "",
     teacher: String = "",
     note: String = "",
@@ -189,6 +190,10 @@ internal class MeetingBlockDraft(
     var startWeek by mutableStateOf(startWeek)
     var endWeek by mutableStateOf(endWeek)
     var weekType by mutableStateOf(weekType)
+    /** 按周次显式选中的周; 为空且处于按周次时从起止周派生, 旧数据打开即有选中。 */
+    var selectedWeeks by mutableStateOf(
+        if (selectedWeeks.isEmpty() && weekType == 3) (startWeek..endWeek).toSet() else selectedWeeks
+    )
     var roomState by mutableStateOf(room)
     var teacherState by mutableStateOf(teacher)
     var noteState by mutableStateOf(note)
@@ -416,6 +421,7 @@ private fun CourseEditor(
                         startWeek = first.startWeek,
                         endWeek = first.endWeek,
                         weekType = first.type,
+                        selectedWeeks = first.explicitWeeks() ?: emptySet(),
                         room = first.room,
                         teacher = first.teacher,
                         note = first.note,
@@ -985,7 +991,7 @@ private fun CourseEditor(
  *  v4(用户报障 2026-10-08): day 进分组 key — 同节次不同星期被错误合并 → 必须分开 */
 internal fun groupSlotsForEdit(courses: List<CourseEntity>): List<List<CourseEntity>> =
     courses.groupBy { c ->
-        "${c.day}|${c.ownTime}|${c.startNode}|${c.step}|${c.startTime}|${c.endTime}|${c.startWeek}|${c.endWeek}|${c.type}|${c.room}|${c.teacher}|${c.fixedDate}"
+        "${c.day}|${c.ownTime}|${c.startNode}|${c.step}|${c.startTime}|${c.endTime}|${c.startWeek}|${c.endWeek}|${c.type}|${c.selectedWeeks}|${c.room}|${c.teacher}|${c.fixedDate}"
     }.values.toList()
 
 /** 用户点开课程胶囊 → editingCourse 即那颗胶囊, PK 唯一确定一个时段卡。
@@ -1104,6 +1110,7 @@ private fun initialMeetingBlock(course: CourseEntity?, id: Int = 1): MeetingBloc
         startWeek = course.startWeek,
         endWeek = course.endWeek,
         weekType = course.type,
+        selectedWeeks = course.explicitWeeks() ?: emptySet(),
         room = course.room,
         teacher = course.teacher,
         note = course.note,
@@ -1168,6 +1175,7 @@ internal fun buildCourseEntity(
     // 裸节点消费方(今日页/小组件/详情页/prune)从此拿到自洽坐标。
     timeJson: String = ""
 ): CourseEntity {
+    val savedWeekBounds = weekBoundsForSave(block)
     // issue#22: color/colorMode 从 block 取;AUTO 模式 color 留空(渲染时按 hash 取)
     val finalColor = when (block.colorModeState) {
         com.lingion.sleepy.data.entity.CourseColorMode.CUSTOM ->
@@ -1198,9 +1206,10 @@ internal fun buildCourseEntity(
         day = day,
         startNode = finalNode,
         step = finalStep,
-        startWeek = block.startWeek,
-        endWeek = block.endWeek,
+        startWeek = savedWeekBounds.first,
+        endWeek = savedWeekBounds.second,
         type = block.weekType,
+        selectedWeeks = if (block.weekType == 3) encodeSelectedWeeks(block.selectedWeeks) else "",
         color = finalColor,
         colorMode = block.colorModeState,
         isIrregularNode = block.isIrregularNode,
@@ -1231,6 +1240,9 @@ private fun validateCourseDraft(
             issues += ValidationIssue(block.id, context.getString(R.string.slot_at_least_one_day, index + 1))
         }
         if (block.startWeek > block.endWeek) issues += ValidationIssue(block.id, context.getString(R.string.slot_week_order, index + 1))
+        if (block.weekType == 3 && block.selectedWeeks.isEmpty()) {
+            issues += ValidationIssue(block.id, context.getString(R.string.slot_weeks_required, index + 1))
+        }
         // issue#23 逐卡: 非常规节次卡 → 槽位必须真实存在于生效时间表;
         // 标准卡 → 1..maxStd 越界拒绝。时间格式/顺序只对勾了「非常规时间」的卡检查。
         if (block.isIrregularNode) {
@@ -1534,7 +1546,8 @@ internal fun MeetingBlockEditor(
                 // 显示口径夹进域内 (导入脏数据/新卡默认 16 周越界时读数一致), 落库仍按原值。
                 val blockWeekStart = block.startWeek.coerceIn(1, maxWeek)
                 val blockWeekEnd = block.endWeek.coerceIn(blockWeekStart, maxWeek)
-                IntRangeSlider(
+                // 按周次 (3) 时隐藏本滑杆, 改由下方按周多选 (selectedWeeks 为权威)。
+                if (block.weekType != 3) IntRangeSlider(
                     summary = if (blockWeekStart == blockWeekEnd) {
                         stringResource(R.string.slot_summary_week_single, blockWeekStart)
                     } else {
@@ -1560,9 +1573,27 @@ internal fun MeetingBlockEditor(
                         3 to stringResource(R.string.week_custom)
                     ),
                     selected = block.weekType,
-                    onSelect = { block.weekType = it },
-                    modifier = Modifier.fillMaxWidth()
+                    onSelect = { type ->
+                        // 首次切到按周次且尚无显式选择: 以当前起止周为初值, 列表不从空开始
+                        if (type == 3 && block.selectedWeeks.isEmpty()) {
+                            block.selectedWeeks = weeksFromRange(block.startWeek, block.endWeek, maxWeek)
+                        }
+                        block.weekType = type
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    containerColor = colors.surfaceContainerHighest,
                 )
+
+                if (block.weekType == 3) {
+                    MultiWeekPicker(
+                        maxWeek = maxWeek,
+                        selectedWeeks = block.selectedWeeks,
+                        onToggleWeek = { week ->
+                            block.selectedWeeks = toggleWeek(block.selectedWeeks, week)
+                            weekSpanOf(block.selectedWeeks, maxWeek)?.let { (lo, hi) -> block.startWeek = lo; block.endWeek = hi }
+                        }
+                    )
+                }
 
                 // issue#22: 老师/地点/备注下沉到每时段独立编辑 — 同名同周次不同地点时不再相互覆盖
                 TextField(
@@ -2263,12 +2294,88 @@ private fun GroupColorSwatch(hex: String) {
     )
 }
 
+/** 按周次跨度: 选中周的最小/最大值 (只计 1..maxWeek 内的周), 无有效周时为 null。 */
+internal fun weekSpanOf(weeks: Set<Int>, maxWeek: Int): Pair<Int, Int>? {
+    val inRange = weeks.filter { it in 1..maxWeek }
+    val lo = inRange.minOrNull() ?: return null
+    val hi = inRange.maxOrNull() ?: return null
+    return lo to hi
+}
+
+/** 切换一周的选中状态, 返回新集合 (不改入参)。 */
+internal fun toggleWeek(selected: Set<Int>, week: Int): Set<Int> =
+    if (week in selected) selected - week else selected + week
+
+/** 首次切到按周次时的初值: 当前起止周区间夹进 1..maxWeek。 */
+internal fun weeksFromRange(start: Int, end: Int, maxWeek: Int): Set<Int> =
+    (maxOf(start, 1)..minOf(end, maxWeek)).toSet()
+
+/** 保存写入的起止周: 按周次且有显式选择时取选中周的最小/最大值, 其余沿用起止周。 */
+internal fun weekBoundsForSave(block: MeetingBlockDraft): Pair<Int, Int> {
+    val picked = block.selectedWeeks
+    if (block.weekType != 3 || picked.isEmpty()) return block.startWeek to block.endWeek
+    return (picked.minOrNull() ?: block.startWeek) to (picked.maxOrNull() ?: block.endWeek)
+}
+
+/** 按周次多选: 1..maxWeek 每行 7 个, 不透明色块, 不叠加玻璃。 */
+@Composable
+private fun MultiWeekPicker(
+    maxWeek: Int,
+    selectedWeeks: Set<Int>,
+    onToggleWeek: (Int) -> Unit
+) {
+    val colors = MaterialTheme.colorScheme
+    val controlShape = if (LocalUiStyle.current == UiStyle.LiquidGlass) {
+        FlClashGlassShape(12f)
+    } else {
+        SleepyTheme.shapes.medium
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = stringResource(R.string.week_pick_summary, selectedWeeks.count { it in 1..maxWeek }),
+            style = MaterialTheme.typography.labelMedium,
+            color = colors.onSurfaceVariant
+        )
+        (1..maxWeek).toList().chunked(7).forEach { row ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                row.forEach { week ->
+                    val selected = week in selectedWeeks
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(40.dp)
+                            .clip(controlShape)
+                            .background(if (selected) colors.primary else colors.surfaceContainerHighest)
+                            .noRippleGlassClickable { onToggleWeek(week) },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = week.toString(),
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium),
+                            color = if (selected) colors.onPrimary else colors.onSurface
+                        )
+                    }
+                }
+                if (row.size < 7) repeat(7 - row.size) { Spacer(modifier = Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
 @Composable
 private fun MultiDayPicker(
     selectedDays: Set<Int>,
     onToggleDay: (Int) -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
+    val controlShape = if (LocalUiStyle.current == UiStyle.LiquidGlass) {
+        FlClashGlassShape(12f)
+    } else {
+        SleepyTheme.shapes.medium
+    }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for (row in listOf((1..4).toList(), (5..7).toList())) {
             Row(
@@ -2281,9 +2388,8 @@ private fun MultiDayPicker(
                         modifier = Modifier
                             .weight(1f)
                             .height(40.dp)
-                            .glassControl(shape = SleepyTheme.shapes.medium, selected = selected)
-                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
-                            .background(if (selected) colors.primary else controlFill(colors.surfaceContainerHighest))
+                            .clip(controlShape)
+                            .background(if (selected) colors.primary else colors.surfaceContainerHighest)
                             .noRippleGlassClickable { onToggleDay(day) },
                         contentAlignment = Alignment.Center
                     ) {

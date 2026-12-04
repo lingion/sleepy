@@ -305,6 +305,8 @@
     <string name="week_odd">单周</string>
     <string name="week_even">双周</string>
     <string name="week_custom">按周次</string>
+    <string name="week_pick_summary">已选 %1$d 周</string>
+    <string name="slot_weeks_required">第 %1$d 个时段至少选择一周</string>
     <string name="add_slot">新增一个上课时段</string>
     <string name="save_course">保存课程</string>
     <string name="delete_course">删除课程</string>

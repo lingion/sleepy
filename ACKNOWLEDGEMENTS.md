@@ -2,7 +2,7 @@
 
 感谢为 Sleepy 提供源码、数据、协议资料、设计参考和反馈的作者、维护者与使用者。
 
-本次核对日期为 2026-11-03，代码基线为 `3751fddb`。下表补齐现有学校与教务协议致谢之外的 192 项来源，并保留已有致谢入口。每项分别记录用途、许可状态和本仓库中的依据；调研、历史原型和间接参考不等同于当前依赖。
+本次核对日期为 2026-11-03，代码基线为 `3751fddb`。下表补齐现有学校与教务协议致谢之外的 193 项来源，并保留已有致谢入口。每项分别记录用途、许可状态和本仓库中的依据；调研、历史原型和间接参考不等同于当前依赖。
 
 ## 源码来源声明
 
@@ -62,6 +62,12 @@ SleepDown 的导入修订未在现有记录中固定，当前保留的许可文�
 | [chromedp/chromedp](https://github.com/chromedp/chromedp)，chromedp | MIT | Browser-driven collector tool. | [tools/sleepy-collector/go.mod](tools/sleepy-collector/go.mod) |
 | [chromedp/cdproto](https://github.com/chromedp/cdproto)，chromedp | MIT | Chrome DevTools Protocol bindings. | [tools/sleepy-collector/go.mod](tools/sleepy-collector/go.mod) |
 | [go-json-experiment/json](https://github.com/go-json-experiment/json)，go-json-experiment | BSD-3-Clause | Indirect JSON dependency of the collector. | [tools/sleepy-collector/go.mod](tools/sleepy-collector/go.mod) |
+
+## 运行时依赖
+
+| 项目与作者 | 许可记录 | 用途 | 本仓库依据 |
+| --- | --- | --- | --- |
+| [NEORUAA/Glasmio](https://github.com/NEORUAA/Glasmio)，NEORUAA | Apache-2.0 | Runtime UI dependency for Liquid Glass navigation chrome and controls. | [app/build.gradle.kts](app/build.gradle.kts)；[docs/attribution-audit/glasmio.md](docs/attribution-audit/glasmio.md) |
 
 ## 日历与地理数据
 

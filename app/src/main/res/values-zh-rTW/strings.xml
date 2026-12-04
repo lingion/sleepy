@@ -284,6 +284,8 @@
     <string name="week_odd">單週</string>
     <string name="week_even">雙週</string>
     <string name="week_custom">按週次</string>
+    <string name="week_pick_summary">已選 %1$d 週</string>
+    <string name="slot_weeks_required">第 %1$d 個時段至少選擇一週</string>
     <string name="add_slot">新增一個上課時段</string>
     <string name="save_course">儲存課程</string>
     <string name="delete_course">刪除課程</string>
