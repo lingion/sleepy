@@ -46,7 +46,7 @@ class NativeFormatOrderContractTest {
         assertTrue("Course export list boundary is missing", listEnd > listStart)
 
         assertEquals(
-            listOf("settings_export_native_file_title", "export_share_title", "export_json_title"),
+            listOf("export_web_link_title", "settings_export_native_file_title", "export_share_title", "export_json_title"),
             titleKeys(src.substring(listStart, listEnd))
         )
     }
@@ -70,7 +70,7 @@ class NativeFormatOrderContractTest {
         val src = source("app/src/main/java/com/lingion/sleepy/ui/component/ShareScheduleSheet.kt")
 
         assertEquals(
-            listOf("export_native_title", "export_share_title", "export_json_title", "export_ics_title"),
+            listOf("export_web_link_title", "export_native_title", "export_share_title", "export_json_title", "export_ics_title"),
             titleKeys(src)
         )
     }
