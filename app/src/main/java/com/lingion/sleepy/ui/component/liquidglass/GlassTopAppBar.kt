@@ -19,6 +19,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +37,9 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.round
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
+
+internal val LocalGlasmioPageScrollBehavior =
+    staticCompositionLocalOf<TopAppBarScrollBehavior?> { null }
 
 /** Material 提供槽位几何；实际按钮只组合一次，放在标题裁切层之外。 */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -59,14 +63,14 @@ fun GlassTopAppBar(
         )
         return
     }
-    // Material3's single-row app bar switches at the same overlap threshold
-    // and animates with the theme's DefaultEffects motion token. Own that one
-    // fill here so later sibling lenses can consume it without recording the
-    // title, icons, or the optical controls themselves.
-    val targetColor by remember(colors, scrollBehavior) {
+    val effectiveScrollBehavior = scrollBehavior ?: LocalGlasmioPageScrollBehavior.current
+    val targetColor by remember(colors, effectiveScrollBehavior) {
         derivedStateOf {
-            if ((scrollBehavior?.state?.overlappedFraction ?: 0f) > 0.01f) colors.scrolledContainerColor
-            else colors.containerColor
+            if ((effectiveScrollBehavior?.state?.overlappedFraction ?: 0f) > 0.01f) {
+                colors.scrolledContainerColor
+            } else {
+                colors.containerColor
+            }
         }
     }
     val backingColor by animateColorAsState(
@@ -122,8 +126,11 @@ fun GlassTopAppBar(
                     })
                 },
                 expandedHeight = expandedHeight, windowInsets = windowInsets,
-                colors = colors.copy(containerColor = Color.Transparent, scrolledContainerColor = Color.Transparent),
-                scrollBehavior = scrollBehavior, contentPadding = contentPadding,
+                colors = colors.copy(
+                    containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                    scrolledContainerColor = androidx.compose.ui.graphics.Color.Transparent,
+                ),
+                scrollBehavior = effectiveScrollBehavior, contentPadding = contentPadding,
             )
         }.single().measure(constraints)
         layout(bar.width, bar.height) {

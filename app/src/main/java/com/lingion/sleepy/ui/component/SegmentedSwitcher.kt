@@ -367,7 +367,7 @@ fun <T> SegmentedSwitcher(
                     // Track source contains only the ordinary platter, never glyphs or lenses.
                     Layout(
                         modifier = Modifier.testTag("segment-track").layerBackdrop(trackBackdrop)
-                            .background(containerColor ?: if (glassActive) colors.onSurface.copy(alpha = .045f) else colors.surfaceContainer, trackShape)
+                            .background(containerColor ?: if (glassActive) colors.surfaceContainerHigh else colors.surfaceContainer, trackShape)
                             .padding(horizontal = horizontalInset, vertical = verticalInset),
                         content = {
                             Box(Modifier.background(selectionColors.selectedContainer

@@ -284,6 +284,8 @@
     <string name="week_odd">Semanas impares</string>
     <string name="week_even">Semanas pares</string>
     <string name="week_custom">Por semanas</string>
+    <string name="week_pick_summary">%1$d semanas seleccionadas</string>
+    <string name="slot_weeks_required">La franja %1$d necesita al menos una semana</string>
     <string name="add_slot">Añadir horario</string>
     <string name="save_course">Guardar curso</string>
     <string name="delete_course">Eliminar curso</string>

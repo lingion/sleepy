@@ -13,6 +13,7 @@ import com.lingion.sleepy.ui.theme.SleepyThemeProvider
 import com.lingion.sleepy.ui.theme.UiStyle
 import com.lingion.sleepy.util.AppPrefs
 import org.junit.After
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -41,6 +42,19 @@ class GlasmioSubpageNavigationTest {
         if (::context.isInitialized && ::previousUiStyle.isInitialized) {
             AppPrefs.setUiStyle(context, previousUiStyle)
         }
+    }
+
+    @Test
+    fun liquidGlassSubpagesShareTheCollapsingTopBarScrollHost() {
+        val root = System.getProperty("sleepy.test.root") ?: error("sleepy.test.root is required")
+        val topBarSource = java.io.File(root, "app/src/main/java/com/lingion/sleepy/ui/component/liquidglass/GlassTopAppBar.kt").readText()
+        val pageHostSource = java.io.File(root, "app/src/main/java/com/lingion/sleepy/ui/component/liquidglass/GlasmioChromeBridge.kt").readText()
+        val agendaSource = java.io.File(root, "app/src/main/java/com/lingion/sleepy/ui/screen/today/DailyAgendaActivity.kt").readText()
+        assertTrue(topBarSource.contains("scrollBehavior ?: LocalGlasmioPageScrollBehavior.current"))
+        assertTrue(pageHostSource.contains("TopAppBarDefaults.pinnedScrollBehavior()"))
+        assertTrue(pageHostSource.contains("nestedScroll(scrollBehavior.nestedScrollConnection)"))
+        assertTrue(pageHostSource.contains("LocalGlasmioPageScrollBehavior provides scrollBehavior"))
+        assertTrue(agendaSource.contains("SleepyGlasmioPageHost"))
     }
 
     @Test

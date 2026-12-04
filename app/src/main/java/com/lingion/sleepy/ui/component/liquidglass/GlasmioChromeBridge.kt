@@ -38,14 +38,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.ui.component.LocalNavExtraBottomPadding
 import com.lingion.sleepy.ui.component.NavDockSpec
@@ -234,10 +235,18 @@ internal fun SleepyGlasmioPageHost(
     }
     val backdrop = rememberLayerBackdrop()
     val surfaceColor = MaterialTheme.colorScheme.background
+    val scrollBehavior = androidx.compose.material3.TopAppBarDefaults.pinnedScrollBehavior()
     ProvideSleepyGlasmioTheme {
-        CompositionLocalProvider(LocalSleepyGlasmioHosted provides true) {
+        CompositionLocalProvider(
+            LocalSleepyGlasmioHosted provides true,
+            LocalGlasmioPageScrollBehavior provides scrollBehavior,
+        ) {
             GlasmioBackdropProvider(backdrop = backdrop) {
-                Box(Modifier.fillMaxSize()) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .nestedScroll(scrollBehavior.nestedScrollConnection)
+                ) {
                     Box(
                         Modifier
                             .matchParentSize()

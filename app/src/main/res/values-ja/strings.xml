@@ -284,6 +284,8 @@
     <string name="week_odd">奇数週</string>
     <string name="week_even">偶数週</string>
     <string name="week_custom">週指定</string>
+    <string name="week_pick_summary">%1$d 週を選択中</string>
+    <string name="slot_weeks_required">時間帯 %1$d は少なくとも 1 週を選択してください</string>
     <string name="add_slot">時限を追加</string>
     <string name="save_course">保存</string>
     <string name="delete_course">授業を削除</string>
