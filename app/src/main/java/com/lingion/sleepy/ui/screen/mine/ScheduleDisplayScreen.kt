@@ -237,9 +237,11 @@ fun ScheduleDisplayScreen(
                         expanded = conflictExpanded,
                         onToggle = { conflictExpanded = !conflictExpanded },
                     ) {
-                        ScheduleDisplayContent(
-                            section = DisplayStyleSection.CONFLICT,
-                        )
+                        DisplaySettingsGroup(richContent = true) {
+                            ScheduleDisplayContent(
+                                section = DisplayStyleSection.CONFLICT,
+                            )
+                        }
                     }
                     SettingsCard(
                         title = stringResource(R.string.settings_appearance_holidays),

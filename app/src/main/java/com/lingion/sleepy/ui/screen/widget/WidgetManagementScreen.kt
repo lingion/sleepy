@@ -103,10 +103,7 @@ fun WidgetManagementScreen(
                         style = MaterialTheme.typography.bodyLarge,
                         color = colors.onSurfaceVariant
                     )
-                    FilledTonalButton(
-                        onClick = onOpenWidgetGallery,
-                        modifier = Modifier.padding(top = 16.dp)
-                    ) {
+                    FilledTonalButton(onClick = onOpenWidgetGallery, modifier = Modifier.padding(top = 16.dp)) {
                         Text(stringResource(R.string.widget_gallery_title))
                     }
                 }

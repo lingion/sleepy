@@ -30,6 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
@@ -328,7 +329,8 @@ fun DisplayModeOption(
         SettingsPreferenceEntry(
             title = label,
             description = subtitle.takeIf { it.isNotBlank() },
-            modifier = dbg?.let { Modifier.dbgTag(it, text = label, role = "radio") } ?: Modifier,
+            modifier = (dbg?.let { Modifier.dbgTag(it, text = label, role = "radio") } ?: Modifier)
+                .semantics { this.selected = selected },
             onClick = onClick,
             showTopSeparator = showTopSeparator,
             titleColor = if (selected) colors.accent else androidx.compose.ui.graphics.Color.Unspecified,
@@ -348,6 +350,7 @@ fun DisplayModeOption(
     )
     Row(modifier = Modifier.fillMaxWidth().noRippleGlassClickable(onClick)
         .then(dbg?.let { Modifier.dbgTag(it, text = label, role = "radio") } ?: Modifier)
+        .semantics { this.selected = selected }
         .heightIn(min = SettingsLayout.minRowHeight).padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap), verticalAlignment = Alignment.CenterVertically) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
             Text(text = label, style = SettingsLayout.itemStyle, color = labelColor)
