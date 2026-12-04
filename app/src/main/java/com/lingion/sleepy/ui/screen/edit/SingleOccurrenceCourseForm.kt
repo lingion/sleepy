@@ -89,13 +89,18 @@ internal fun SingleOccurrenceCourseForm(
             }
         }
     ) { padding ->
+        val glassScrollBehind = glasmioChromeEnabled()
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(
-                start = 16.dp,
-                end = 16.dp,
-                top = padding.calculateTopPadding() + 16.dp,
-                bottom = padding.calculateBottomPadding() + 16.dp,
-            )
+            if (glassScrollBehind) {
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = padding.calculateTopPadding() + 16.dp,
+                    bottom = padding.calculateBottomPadding() + 16.dp,
+                )
+            } else {
+                Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp)
+            }
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth()

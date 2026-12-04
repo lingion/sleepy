@@ -714,16 +714,24 @@ private fun CourseEditor(
         },
         containerColor = colors.background
     ) { padding ->
+        val glassScrollBehind = glasmioChromeEnabled()
         LazyColumn(
             state = listState,
-            modifier = Modifier
-                .fillMaxSize(),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = padding.calculateTopPadding(),
-                bottom = padding.calculateBottomPadding(),
-            ),
+            modifier = if (glassScrollBehind) {
+                Modifier.fillMaxSize()
+            } else {
+                Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)
+            },
+            contentPadding = if (glassScrollBehind) {
+                androidx.compose.foundation.layout.PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = padding.calculateTopPadding(),
+                    bottom = padding.calculateBottomPadding(),
+                )
+            } else {
+                androidx.compose.foundation.layout.PaddingValues(0.dp)
+            },
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             item { Spacer(modifier = Modifier.height(2.dp)) }
