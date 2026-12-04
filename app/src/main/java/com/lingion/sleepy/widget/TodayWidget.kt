@@ -471,7 +471,10 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
             Log.d("TodayWidget", "DIAG: isDark=$isDark isSystemDark=$isSystemDark themeMode=$themeMode themeKey=$themeKey")
             return try {
                 runBlocking {
-                    val source = WidgetWeekDataLoader.resolve(appWidgetId)
+                    val source = WidgetWeekDataLoader.resolve(
+                        appWidgetId,
+                        nearestBusyDayEnabled = com.lingion.sleepy.util.AppPrefs.isNearestBusyDayEnabledForWidgetToday(context)
+                    )
                     if (source == null) {
                         WidgetData(date = target, courses = emptyList(), timeJson = TimeTableUtils.DEFAULT_TIME_JSON, hasTable = false, isDark = isDark, themeKey = themeKey, isToday = target == today)
                     } else {

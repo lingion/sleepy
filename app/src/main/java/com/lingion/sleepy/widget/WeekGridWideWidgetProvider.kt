@@ -104,7 +104,10 @@ abstract class WeekGridWideWidgetProvider : AppWidgetProvider() {
             val systemDark = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
             val dark = AppPrefs.isDarkMode(context, systemDark)
             val theme = AppPrefs.getThemeKey(context)
-            val source = WidgetWeekDataLoader.resolve(id, now)
+            val source = WidgetWeekDataLoader.resolve(
+                id, now,
+                nearestBusyDayEnabled = AppPrefs.isNearestBusyDayEnabledForWidgetWeekGrid(context)
+            )
                 ?: return WeekData(emptyList(), false, isDark = dark, themeKey = theme)
             return dataForSource(context, source, settings.mode, now, dark, theme)
         }
@@ -113,7 +116,12 @@ abstract class WeekGridWideWidgetProvider : AppWidgetProvider() {
         internal suspend fun dataForSource(context: Context, source: WidgetWeekSource?, mode: WeekGridWideMode,
             now: LocalDateTime, dark: Boolean, theme: String): WeekData {
             if (source == null) return WeekData(emptyList(), false, isDark = dark, themeKey = theme)
-            val dates = WeekGridWideWindowCore.visibleDates(now.toLocalDate(), mode)
+            val anchorDate = if (source.display.status == com.lingion.sleepy.util.WeekDisplayStatus.NEAREST_BUSY_DAY) {
+                source.display.targetDate
+            } else {
+                now.toLocalDate()
+            }
+            val dates = WeekGridWideWindowCore.visibleDates(anchorDate, mode)
             val days = dates.map { date -> DayData(date, date.dayOfWeek.value,
                 coursesForDate(source, date), source.tableFor(date).timeJson,
                 HolidayManager.shouldGrey(context, date, source.table.id)) }
@@ -121,7 +129,11 @@ abstract class WeekGridWideWidgetProvider : AppWidgetProvider() {
                 showDate = AppPrefs.isShowDate(context), visibleDays = dates.map { it.dayOfWeek.value }.toSet(),
                 semesterStatus = if (days.any { it.courses.isNotEmpty() } &&
                     source.display.semesterStatus == com.lingion.sleepy.util.DateUtils.SemesterStatus.AFTER_END)
-                    com.lingion.sleepy.util.DateUtils.SemesterStatus.IN_RANGE else source.display.semesterStatus)
+                    com.lingion.sleepy.util.DateUtils.SemesterStatus.IN_RANGE else source.display.semesterStatus,
+                weekDisplayStatus = source.display.status,
+                nearestBusyTargetDate = source.display.targetDate.takeIf {
+                    source.display.status == com.lingion.sleepy.util.WeekDisplayStatus.NEAREST_BUSY_DAY
+                })
         }
     }
 }

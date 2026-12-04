@@ -64,7 +64,11 @@ internal data class WidgetWeekSource(
 }
 
 internal object WidgetWeekDataLoader {
-    suspend fun resolve(appWidgetId: Int, now: LocalDateTime = LocalDateTime.now(AppClock)): WidgetWeekSource? {
+    suspend fun resolve(
+        appWidgetId: Int,
+        now: LocalDateTime = LocalDateTime.now(AppClock),
+        nearestBusyDayEnabled: Boolean = AppPrefs.isNearestBusyDay(SleepyApp.get())
+    ): WidgetWeekSource? {
         val app = SleepyApp.get()
         // spec §2.3 刷新源③: 五个 widget 装载器全部经由本函数 — 单点自刷持久 hue
         // 快照, 保证 Canvas 同步读 hueFor 与实际渲染同帧一致。配色是增值数据,
@@ -83,8 +87,9 @@ internal object WidgetWeekDataLoader {
             now = now,
             courses = courses,
             timeJson = table.timeJson,
-            enabled = AppPrefs.isNearestBusyDay(app),
-            transfers = AppPrefs.getHolidayTransfers(app, table.id)
+            enabled = nearestBusyDayEnabled,
+            transfers = AppPrefs.getHolidayTransfers(app, table.id),
+            trigger = AppPrefs.getNearestBusyDayTrigger(app)
         )
         return WidgetWeekSource(table, courses, display, AppPrefs.getHolidayTransfers(app, table.id), periodTable)
     }

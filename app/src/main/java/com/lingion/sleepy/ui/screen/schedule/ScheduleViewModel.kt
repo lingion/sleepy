@@ -45,6 +45,7 @@ data class ScheduleState(
     val currentWeek: Int = 1,
     val selectedWeek: Int = 1,
     val weekDisplayContext: WeekDisplayContext? = null,
+    val todayDisplayContext: WeekDisplayContext? = null,
     /** true = 用户手动选周；false = 跟随自动展示周。 */
     val weekSelectionManual: Boolean = false,
     /** false=首次加载(本周), true=用户/系统已选定周 — 课程变更时 selectedWeek 不再被重置 */
@@ -398,15 +399,31 @@ class ScheduleViewModel : ViewModel() {
                         val rawTable = st.tables.find { it.id == tableId }
                         // 水合: 绑定存在时 nodesPerDay/timeJson/smartConfigJson 以时间节次表为准
                         val table = rawTable?.hydratedWith(periodTable)
+                        val now = LocalDateTime.now(AppClock)
+                        val app = SleepyApp.get()
+                        val trigger = AppPrefs.getNearestBusyDayTrigger(app)
                         val displayContext = table?.let {
                             WeekDisplayResolver.resolve(
                                 startDate = it.startDate,
                                 maxWeek = it.maxWeek,
-                                now = LocalDateTime.now(AppClock),
+                                now = now,
                                 courses = courses,
                                 timeJson = it.timeJson,
-                                enabled = AppPrefs.isNearestBusyDay(SleepyApp.get()),
-                                transfers = st.transfers
+                                enabled = AppPrefs.isNearestBusyDayEnabledForSchedule(app),
+                                transfers = st.transfers,
+                                trigger = trigger
+                            )
+                        }
+                        val todayContext = table?.let {
+                            WeekDisplayResolver.resolve(
+                                startDate = it.startDate,
+                                maxWeek = it.maxWeek,
+                                now = now,
+                                courses = courses,
+                                timeJson = it.timeJson,
+                                enabled = AppPrefs.isNearestBusyDayEnabledForToday(app),
+                                transfers = st.transfers,
+                                trigger = trigger
                             )
                         }
                         val week = displayContext?.actualWeek ?: 1
@@ -422,6 +439,7 @@ class ScheduleViewModel : ViewModel() {
                                 else -> st.selectedWeek
                             },
                             weekDisplayContext = displayContext,
+                            todayDisplayContext = todayContext,
                             initialWeekSettled = true,
                             nodesPerDay = table?.nodesPerDay ?: 12,
                             effectivePeriodTable = periodTable
@@ -697,20 +715,35 @@ class ScheduleViewModel : ViewModel() {
     private fun recalculateWeekDisplay() {
         val current = _state.value
         val table = current.effectiveCurrentTable ?: return
+        val now = LocalDateTime.now(AppClock)
+        val app = SleepyApp.get()
+        val trigger = AppPrefs.getNearestBusyDayTrigger(app)
         val context = WeekDisplayResolver.resolve(
             startDate = table.startDate,
             maxWeek = table.maxWeek,
-            now = LocalDateTime.now(AppClock),
+            now = now,
             courses = current.courses,
             timeJson = table.timeJson,
-            enabled = AppPrefs.isNearestBusyDay(SleepyApp.get()),
-            transfers = current.transfers
+            enabled = AppPrefs.isNearestBusyDayEnabledForSchedule(app),
+            transfers = current.transfers,
+            trigger = trigger
+        )
+        val todayContext = WeekDisplayResolver.resolve(
+            startDate = table.startDate,
+            maxWeek = table.maxWeek,
+            now = now,
+            courses = current.courses,
+            timeJson = table.timeJson,
+            enabled = AppPrefs.isNearestBusyDayEnabledForToday(app),
+            transfers = current.transfers,
+            trigger = trigger
         )
         _state.update {
             val selected = if (it.weekSelectionManual) it.selectedWeek else context.targetWeek
             it.copy(
                 currentWeek = context.actualWeek,
                 weekDisplayContext = context,
+                todayDisplayContext = todayContext,
                 selectedWeek = selected
             )
         }

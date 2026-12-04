@@ -82,6 +82,13 @@ internal fun CommonDisplaySettings() {
     var showDate by remember { mutableStateOf(AppPrefs.isShowDate(context)) }
     var displayMode by remember { mutableStateOf(AppPrefs.getDisplayMode(context)) }
     var nearestBusyDay by remember { mutableStateOf(AppPrefs.isNearestBusyDay(context)) }
+    var nearestTrigger by remember { mutableStateOf(AppPrefs.getNearestBusyDayTriggerRaw(context)) }
+    var nearestSchedule by remember { mutableStateOf(AppPrefs.isNearestBusyDaySchedule(context)) }
+    var nearestToday by remember { mutableStateOf(AppPrefs.isNearestBusyDayToday(context)) }
+    var nearestWidgetToday by remember { mutableStateOf(AppPrefs.isNearestBusyDayWidgetToday(context)) }
+    var nearestWidgetTwoDay by remember { mutableStateOf(AppPrefs.isNearestBusyDayWidgetTwoDay(context)) }
+    var nearestWidgetWeekGrid by remember { mutableStateOf(AppPrefs.isNearestBusyDayWidgetWeekGrid(context)) }
+    var nearestWidgetWeekList by remember { mutableStateOf(AppPrefs.isNearestBusyDayWidgetWeekList(context)) }
     Column(verticalArrangement = Arrangement.spacedBy(if (SettingsLayout.isGlasmioSettings) 12.dp else 12.dp)) {
         SettingsFlatCard(
             title = stringResource(R.string.settings_appearance_default_view),
@@ -165,6 +172,63 @@ internal fun CommonDisplaySettings() {
                 showTopSeparator = false,
                 onCheckedChange = { nearestBusyDay = it; AppPrefs.setNearestBusyDay(context, it); refreshWidgets() },
             )
+        }
+        if (nearestBusyDay) {
+            SettingsFlatCard(
+                title = stringResource(R.string.settings_nearest_busy_day_trigger),
+                subtitle = stringResource(R.string.settings_nearest_busy_day_trigger_sub),
+                options = listOf(
+                    stringResource(R.string.settings_nearest_busy_day_trigger_after_classes),
+                    stringResource(R.string.settings_nearest_busy_day_trigger_empty_day),
+                ),
+                selectedKey = if (nearestTrigger == AppPrefs.NEAREST_BUSY_DAY_TRIGGER_EMPTY_DAY) 1 else 0,
+                onSelect = { index ->
+                    val next = if (index == 1) AppPrefs.NEAREST_BUSY_DAY_TRIGGER_EMPTY_DAY
+                    else AppPrefs.NEAREST_BUSY_DAY_TRIGGER_AFTER_CLASSES
+                    nearestTrigger = next
+                    AppPrefs.setNearestBusyDayTrigger(context, next)
+                    refreshWidgets()
+                },
+            )
+            DisplaySettingsGroup(richContent = true) {
+                SettingToggleRow(
+                    label = stringResource(R.string.settings_nearest_busy_day_scope_schedule),
+                    checked = nearestSchedule,
+                    showTopSeparator = false,
+                    onCheckedChange = { nearestSchedule = it; AppPrefs.setNearestBusyDaySchedule(context, it) },
+                )
+                SettingToggleRow(
+                    label = stringResource(R.string.settings_nearest_busy_day_scope_today),
+                    checked = nearestToday,
+                    showTopSeparator = true,
+                    onCheckedChange = { nearestToday = it; AppPrefs.setNearestBusyDayToday(context, it) },
+                )
+                SettingToggleRow(
+                    label = stringResource(R.string.settings_nearest_busy_day_scope_widget_today),
+                    checked = nearestWidgetToday,
+                    showTopSeparator = true,
+                    onCheckedChange = { nearestWidgetToday = it; AppPrefs.setNearestBusyDayWidgetToday(context, it); refreshWidgets() },
+                )
+                SettingToggleRow(
+                    label = stringResource(R.string.settings_nearest_busy_day_scope_widget_twoday),
+                    checked = nearestWidgetTwoDay,
+                    showTopSeparator = true,
+                    onCheckedChange = { nearestWidgetTwoDay = it; AppPrefs.setNearestBusyDayWidgetTwoDay(context, it); refreshWidgets() },
+                )
+                SettingToggleRow(
+                    label = stringResource(R.string.settings_nearest_busy_day_scope_widget_weekgrid),
+                    subtitle = stringResource(R.string.settings_nearest_busy_day_scope_widget_weekgrid_sub),
+                    checked = nearestWidgetWeekGrid,
+                    showTopSeparator = true,
+                    onCheckedChange = { nearestWidgetWeekGrid = it; AppPrefs.setNearestBusyDayWidgetWeekGrid(context, it); refreshWidgets() },
+                )
+                SettingToggleRow(
+                    label = stringResource(R.string.settings_nearest_busy_day_scope_widget_weeklist),
+                    checked = nearestWidgetWeekList,
+                    showTopSeparator = true,
+                    onCheckedChange = { nearestWidgetWeekList = it; AppPrefs.setNearestBusyDayWidgetWeekList(context, it); refreshWidgets() },
+                )
+            }
         }
     }
 }

@@ -24,6 +24,16 @@ enum class WeekDisplayStatus {
     NEAREST_BUSY_DAY
 }
 
+/**
+ * 触发「最近有课的一天」自动跳转的条件：
+ * - [AFTER_CLASSES]: 今天剩余课程全部结束后即跳转（默认）
+ * - [EMPTY_DAY]: 仅今天全天无课时跳转（今天上完课仍停留在今天）
+ */
+enum class NearestBusyDayTrigger {
+    AFTER_CLASSES,
+    EMPTY_DAY
+}
+
 data class WeekDisplayContext(
     /** 当前学期周数（不随开关或跳转变化）。 */
     val actualWeek: Int,
@@ -47,17 +57,22 @@ object WeekDisplayResolver {
         courses: List<CourseEntity>,
         timeJson: String,
         enabled: Boolean,
-        transfers: List<HolidayTransferEntry> = emptyList()
+        transfers: List<HolidayTransferEntry> = emptyList(),
+        trigger: NearestBusyDayTrigger = NearestBusyDayTrigger.AFTER_CLASSES
     ): WeekDisplayContext {
         val safeMaxWeek = maxWeek.coerceAtLeast(1)
         val today = now.toLocalDate()
         val semesterStatus = DateUtils.semesterStatus(startDate, safeMaxWeek, today)
         val actualWeek = DateUtils.currentWeek(startDate, today).coerceIn(1, safeMaxWeek)
 
-        val todayHasRemaining = HolidayRangeOps.HolidayTransferOps
-            .coursesForDate(today, startDate, safeMaxWeek, courses, transfers).any { course ->
+        val todayCourses = HolidayRangeOps.HolidayTransferOps
+            .coursesForDate(today, startDate, safeMaxWeek, courses, transfers)
+        val todayHasRemaining = when (trigger) {
+            NearestBusyDayTrigger.AFTER_CLASSES -> todayCourses.any { course ->
                 courseEndMinutes(course, timeJson)?.let { it > now.hour * 60 + now.minute } ?: true
             }
+            NearestBusyDayTrigger.EMPTY_DAY -> todayCourses.isNotEmpty()
+        }
 
         val targetDate = when {
             !enabled -> today

@@ -1040,7 +1040,10 @@ open class WeekGridWidgetProvider : AppWidgetProvider() {
                     // WeekDisplayResolver), 「无课自动跳最近有课日」开关生效于周网格。
                     // - 本周没课(开关开) → 显示 targetDate 所在那一周的网格
                     // - 开关关/学期外/今天还有课 → targetDate=today, 行为与旧实现一致
-                    val source = WidgetWeekDataLoader.resolve(appWidgetId)
+                    val source = WidgetWeekDataLoader.resolve(
+                        appWidgetId,
+                        nearestBusyDayEnabled = AppPrefs.isNearestBusyDayEnabledForWidgetWeekGrid(context)
+                    )
                     if (source == null) null else {
                         val t = source.table
                         val display = source.display
