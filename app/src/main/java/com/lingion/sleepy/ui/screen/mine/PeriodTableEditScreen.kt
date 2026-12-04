@@ -236,8 +236,13 @@ fun PeriodTableEditScreen(
         containerColor = colors.background
     ) { padding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(start = SettingsLayout.pageInset, end = SettingsLayout.pageInset, top = SettingsLayout.pageInset, bottom = 28.dp),
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = SettingsLayout.pageInset,
+                end = SettingsLayout.pageInset,
+                top = padding.calculateTopPadding() + SettingsLayout.pageInset,
+                bottom = padding.calculateBottomPadding() + 28.dp,
+            ),
             verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)
         ) {
 

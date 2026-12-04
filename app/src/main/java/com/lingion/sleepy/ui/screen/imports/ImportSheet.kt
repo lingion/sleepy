@@ -338,9 +338,13 @@ fun AddTableScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 8.dp)
+                .padding(
+                    start = 20.dp,
+                    end = 20.dp,
+                    top = padding.calculateTopPadding() + 8.dp,
+                    bottom = padding.calculateBottomPadding() + 8.dp,
+                )
         ) {
             val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
             if (SettingsLayout.isGlasmioSettings) {
