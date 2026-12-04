@@ -1,6 +1,8 @@
 package com.lingion.sleepy.data.parser
 
 import com.lingion.sleepy.data.entity.CourseEntity
+import com.lingion.sleepy.data.entity.decodeSelectedWeeks
+import com.lingion.sleepy.data.entity.encodeSelectedWeeks
 import com.lingion.sleepy.util.TimeTableUtils
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.contentOrNull
@@ -416,6 +418,7 @@ object ScheduleParser {
                 startWeek = obj["startWeek"]?.jsonPrimitive?.intOrZero() ?: 1,
                 endWeek = obj["endWeek"]?.jsonPrimitive?.intOrZero() ?: 16,
                 type = obj["type"]?.jsonPrimitive?.intOrZero() ?: 0,
+                selectedWeeks = encodeSelectedWeeks(decodeSelectedWeeks(obj["selectedWeeks"]?.jsonPrimitive?.contentOrNull ?: "") ?: emptySet()),
                 color = obj["color"]?.jsonPrimitive?.content ?: defaultColor,
                 ownTime = ownTime,
                 startTime = if (ownTime) ownStart else "",
@@ -466,6 +469,7 @@ object ScheduleParser {
                 startWeek = obj["startWeek"]?.jsonPrimitive?.intOrZero() ?: 1,
                 endWeek = obj["endWeek"]?.jsonPrimitive?.intOrZero() ?: 16,
                 type = obj["type"]?.jsonPrimitive?.intOrZero() ?: 0,
+                selectedWeeks = encodeSelectedWeeks(decodeSelectedWeeks(obj["selectedWeeks"]?.jsonPrimitive?.contentOrNull ?: "") ?: emptySet()),
                 color = obj["color"]?.jsonPrimitive?.content ?: "#FF6750A4",
                 ownTime = ownTime,
                 startTime = if (ownTime) ownStart else "",

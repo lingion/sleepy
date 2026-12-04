@@ -174,23 +174,43 @@ object SleepyNativeFormat {
     }
 
     /** 周次五形态 + 容忍后缀 → WeekSpec; 形状非法 → null。反写区间 (E<S) 交调用方钳制。 */
-    data class WeekSpec(val start: Int, val end: Int, val type: Int)
+    data class WeekSpec(val start: Int, val end: Int, val type: Int, val selected: Set<Int>? = null)
+
+    /** 逗号分隔的单周/区间 → 升序去重周号(钳制到 1..300); 无有效周 → null。 */
+    private fun explicitWeekList(body: String): List<Int>? {
+        val weeks = sortedSetOf<Int>()
+        for (part in body.split(',', '，', '、')) {
+            val ends = part.split('-').map { it.toIntOrNull() ?: return null }
+            val lo = minOf(ends.first(), ends.last())
+            val hi = maxOf(ends.first(), ends.last())
+            for (w in maxOf(lo, 1)..minOf(hi, 300)) weeks += w
+        }
+        return if (weeks.isEmpty()) null else weeks.toList()
+    }
 
     fun parseWeekSpec(s: String): WeekSpec? {
         val t = s.trim()
         if (t.isEmpty()) return null
+        // 显式周集合 (type 3): "3,5,7-9定" 逗号分隔单周/区间, 末尾必须「定」
+        Regex("^([0-9]+(?:-[0-9]+)?(?:[,，、][0-9]+(?:-[0-9]+)?)+)定$").find(t)?.let { m ->
+            val weeks = explicitWeekList(m.groupValues[1]) ?: return null
+            return WeekSpec(weeks.first(), weeks.last(), 3, weeks.toSet())
+        }
         // 未知后缀判定: 形如 数字+区间+单字符后缀但后缀不在词表 → null(形状非法, 上报)
         val m = Regex("""^(\d+)(?:([-~–—〜至])(\d+))?(单|双|定|散|奇|偶|o|odd|e|even)?$""").find(t)
             ?: return null
         val start = m.groupValues[1].toIntOrNull() ?: return null
-        val end = m.groupValues[3]?.toIntOrNull() ?: start
+        val end = m.groups[3]?.value?.toIntOrNull() ?: start
         // groupValues 对未参与组返回 ""(非 null), 须用 groups[..] 判参与
-        val type = when (m.groupValues[4]) {
-            "", null -> if (m.groups[3] == null) 3 else 0  // 裸单数字=只上这周; 区间无后缀=每周
-            "单", "奇", "o", "odd" -> 1
-            "双", "偶", "e", "even" -> 2
-            "定", "散" -> 3
-            else -> return null
+        val type = if (m.groups[4] == null) {
+            if (m.groups[3] == null) 3 else 0  // 裸单数字=只上这周; 区间无后缀=每周
+        } else {
+            when (m.groupValues[4]) {
+                "单", "奇", "o", "odd" -> 1
+                "双", "偶", "e", "even" -> 2
+                "定", "散" -> 3
+                else -> return null
+            }
         }
         return WeekSpec(start, end, type)
     }
@@ -198,8 +218,22 @@ object SleepyNativeFormat {
     // region 周次导出(§4 规范形)
 
     /** (S,E,type) → 规范形 token。type 0 恒带横线(8-8); type 3 恒带后缀(单值写 S定)。 */
-    fun weekSpecToToken(startWeek: Int, endWeek: Int, type: Int): String {
+    fun weekSpecToToken(startWeek: Int, endWeek: Int, type: Int, selected: Set<Int>? = null): String {
         val range = "$startWeek-$endWeek"
+        // 显式周集合必须保留可识别的逗号形态, 防止连续选周退化为旧区间 token。
+        if (type == 3 && !selected.isNullOrEmpty()) {
+            val sorted = selected.sorted()
+            if (sorted.size == 1) return "${sorted.single()}定"
+            val parts = mutableListOf<String>()
+            var i = 0
+            while (i < sorted.size) {
+                var j = i
+                while (j + 1 < sorted.size && sorted[j + 1] == sorted[j] + 1) j++
+                parts += if (i == j) "${sorted[i]}" else "${sorted[i]}-${sorted[j]}"
+                i = j + 1
+            }
+            return (if (parts.size == 1) sorted.joinToString(",") else parts.joinToString(",")) + "定"
+        }
         return when (type) {
             1 -> "${range}单"
             2 -> "${range}双"

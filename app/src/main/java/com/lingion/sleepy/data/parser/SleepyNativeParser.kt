@@ -1,6 +1,7 @@
 package com.lingion.sleepy.data.parser
 
 import com.lingion.sleepy.data.entity.CourseEntity
+import com.lingion.sleepy.data.entity.encodeSelectedWeeks
 import java.time.LocalDate
 import java.time.LocalTime
 import java.util.UUID
@@ -518,6 +519,7 @@ internal object SleepyNativeParser {
                 startWeek = wStart,
                 endWeek = wEnd,
                 type = weekParsed.type,
+                selectedWeeks = encodeSelectedWeeks(weekParsed.selected ?: emptySet()),
                 color = color,
                 ownTime = ownTime,
                 startTime = startTime,

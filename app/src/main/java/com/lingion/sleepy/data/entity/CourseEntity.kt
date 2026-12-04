@@ -120,11 +120,25 @@ data class CourseEntity(
     @ColumnInfo(name = "level") val level: Int = 0,
 
     /** ISO date of a directly scheduled occurrence; bypasses holiday transfers. */
-    @ColumnInfo(name = "fixedDate", defaultValue = "NULL") val fixedDate: String? = null
+    @ColumnInfo(name = "fixedDate", defaultValue = "NULL") val fixedDate: String? = null,
+
+    /**
+     * type=3 的显式周集合, 逗号分隔的升序周号(如 "3,5,7")。空串 = 未设置, 沿用 startWeek..endWeek 区间(旧数据不变)。
+     * 仅 type=3 生效; 非空时 inWeek 以它为准, startWeek/endWeek 为其 min/max。
+     */
+    @ColumnInfo(name = "selectedWeeks", defaultValue = "") val selectedWeeks: String = ""
 ) {
+    /** 显式周集合; 未设置或全部非法 → null。 */
+    fun explicitWeeks(): Set<Int>? =
+        decodeSelectedWeeks(selectedWeeks)
+            ?.filter { it in startWeek..endWeek }
+            ?.toSet()
+            ?.takeIf { it.isNotEmpty() }
+
     /** 第 N 周是否上这门课 */
     fun inWeek(week: Int): Boolean {
         if (week < startWeek || week > endWeek) return false
+        if (type == 3) explicitWeeks()?.let { return week in it }
         return when (type) {
             0 -> true  // 每周
             1 -> week % 2 == 1  // 单周
@@ -176,4 +190,15 @@ object CourseColorMode {
     const val GROUP = 0
     const val AUTO = 1
     const val CUSTOM = 2
+}
+
+/** 把周集合编码为存储串: 去重、升序、逗号分隔; 空集合 → 空串。 */
+fun encodeSelectedWeeks(weeks: Collection<Int>): String =
+    weeks.filter { it > 0 }.distinct().sorted().joinToString(",")
+
+/** 解码存储串为周集合; 空或无有效项 → null。 */
+fun decodeSelectedWeeks(raw: String): Set<Int>? {
+    if (raw.isBlank()) return null
+    val set = raw.split(',').mapNotNull { it.trim().toIntOrNull()?.takeIf { w -> w > 0 } }.toSet()
+    return if (set.isEmpty()) null else set
 }
