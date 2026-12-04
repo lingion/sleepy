@@ -113,11 +113,15 @@ fun PeriodTablesScreen(
         containerColor = colors.background
     ) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)
+            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)
         ) {
             val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
             LazyColumn(
                 modifier = Modifier.weight(1f),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                    top = padding.calculateTopPadding(),
+                    bottom = padding.calculateBottomPadding(),
+                ),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 item { Spacer(modifier = Modifier.height(2.dp)) }

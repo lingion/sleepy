@@ -292,10 +292,14 @@ fun AboutScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
                 .background(if (updateNoticeVisible) highlightColor else colors.background)
-                .padding(horizontal = 20.dp)
                 .verticalScroll(rememberScrollState())
+                .padding(
+                    start = 20.dp,
+                    end = 20.dp,
+                    top = innerPadding.calculateTopPadding(),
+                    bottom = innerPadding.calculateBottomPadding(),
+                )
         ) {
             // 顶部 banner: 仅提醒可见时渲染, 点击跳 GitHub Releases tag 页(镜像站只代理下载,
             // 网页 UI 渲染不全, 浏览器入口一律走主站; 应用内下载链路才走镜像), 叉号按版本关闭提醒

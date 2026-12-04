@@ -235,7 +235,7 @@ internal fun Modifier.jwDraggableGlassControl(
         animationSpec = androidx.compose.animation.core.spring(dampingRatio = .72f, stiffness = 420f),
         label = "JwImportGlassDragLift",
     )
-    val clampedOffset = if (hasBaseLayout) {
+    val clampedOffset = if (hasBaseLayout && rawOffset != Offset.Zero) {
         dragHost.clampOffset(rawOffset, baseTopLeft, controlSize)
     } else {
         rawOffset
@@ -418,11 +418,11 @@ internal fun JwImportGlassToolbar(
         label = "JwImportGlassToolbarSharedSpring",
     )
     val density = LocalDensity.current
-    val rowHeight = 44.dp
+    val rowHeight = 40.dp
     val rowGap = 8.dp
-    val itemGap = 8.dp
+    val itemGap = 6.dp
     val rowPitchPx = with(density) { (rowHeight + rowGap).toPx() }
-    val cascadeStepPx = with(density) { 14.dp.toPx() }
+    val cascadeStepPx = with(density) { 12.dp.toPx() }
     val clampedProgress = expandProgress.coerceIn(0f, 1f)
     val totalHeight = rowHeight + (rowHeight + rowGap) * expandProgress.coerceAtLeast(0f)
 
@@ -475,10 +475,10 @@ internal fun JwImportGlassToolbar(
                     onSubmit = onSubmit,
                     modifier = Modifier
                         .weight(1f)
+                        .jwDraggableGlassControl(JwGlassControlId.Address, dragHost, enabled = !editingUrl && controlsInteractive)
                         .graphicsLayer {
                             translationX = (1f - expandProgress) * cascadeStepPx * 4f
-                        }
-                        .jwDraggableGlassControl(JwGlassControlId.Address, dragHost, enabled = !editingUrl && controlsInteractive),
+                        },
                 )
                 JwImportGlassIconButton(
                     icon = if (editingUrl) Icons.Rounded.Check else Icons.Rounded.Edit,
@@ -487,10 +487,10 @@ internal fun JwImportGlassToolbar(
                     enabled = enabled && controlsInteractive,
                     onClick = onEditOrSubmit,
                     modifier = Modifier
+                        .jwDraggableGlassControl(JwGlassControlId.EditUrl, dragHost, enabled = controlsInteractive)
                         .graphicsLayer {
                             translationX = (1f - expandProgress) * cascadeStepPx * 3f
-                        }
-                        .jwDraggableGlassControl(JwGlassControlId.EditUrl, dragHost, enabled = controlsInteractive),
+                        },
                 )
                 if (showAdapter) {
                     JwImportGlassIconButton(
@@ -500,10 +500,10 @@ internal fun JwImportGlassToolbar(
                         enabled = enabled && controlsInteractive,
                         onClick = onChooseAdapter,
                         modifier = Modifier
+                            .jwDraggableGlassControl(JwGlassControlId.Adapter, dragHost, enabled = controlsInteractive)
                             .graphicsLayer {
                                 translationX = (1f - expandProgress) * cascadeStepPx * 2f
-                            }
-                            .jwDraggableGlassControl(JwGlassControlId.Adapter, dragHost, enabled = controlsInteractive),
+                            },
                     )
                 }
                 JwImportGlassIconButton(
@@ -513,10 +513,10 @@ internal fun JwImportGlassToolbar(
                     enabled = enabled && controlsInteractive,
                     onClick = onToggleUa,
                     modifier = Modifier
+                        .jwDraggableGlassControl(JwGlassControlId.ToggleUa, dragHost, enabled = controlsInteractive)
                         .graphicsLayer {
                             translationX = (1f - expandProgress) * cascadeStepPx
-                        }
-                        .jwDraggableGlassControl(JwGlassControlId.ToggleUa, dragHost, enabled = controlsInteractive),
+                        },
                 )
                 JwImportGlassIconButton(
                     icon = Icons.Rounded.Refresh,
@@ -729,7 +729,7 @@ private fun JwImportGlassIconButton(
             icon = icon,
             contentDescription = label,
             onClick = { if (enabled) onClick() },
-            modifier = modifier.size(44.dp).dbgTag(tag, text = label, role = "button"),
+            modifier = modifier.size(40.dp).dbgTag(tag, text = label, role = "button"),
             size = 40.dp,
             iconSize = 20.dp,
             tint = if (enabled) colors.onSurface else colors.onSurface.copy(alpha = .38f),

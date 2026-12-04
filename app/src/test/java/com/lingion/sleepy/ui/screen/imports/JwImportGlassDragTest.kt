@@ -91,6 +91,7 @@ class JwImportGlassDragTest {
         assertTrue(chrome.contains("JwImportGlassDragLift"))
         assertTrue(chrome.contains("translationY = rowPitchPx * expandProgress"))
         assertTrue(chrome.contains("GlassSurface("))
+        assertTrue(chrome.contains("hasBaseLayout && rawOffset != Offset.Zero"))
         assertTrue("Should not split expand button across AnimatedContent crossfade", !chrome.contains("AnimatedContent("))
     }
 }

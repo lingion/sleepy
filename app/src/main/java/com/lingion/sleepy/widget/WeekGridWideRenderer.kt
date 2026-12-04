@@ -53,7 +53,8 @@ internal object WeekGridWideRenderer {
         val d = context.resources.displayMetrics.density
         val font = context.resources.configuration.fontScale.coerceAtLeast(1f)
         val pad = 6f * d
-        val dates = WeekGridWideWindowCore.visibleDates(now.toLocalDate(), settings.mode)
+        val anchorDate = data.nearestBusyTargetDate ?: now.toLocalDate()
+        val dates = WeekGridWideWindowCore.visibleDates(anchorDate, settings.mode)
         val periods = periods(data.days.firstOrNull()?.timeJson.orEmpty())
         val vertical = settings.mode == WeekGridWideMode.VERTICAL
         val window = if (vertical) WeekGridWideWindowCore.visiblePeriods(periods, now.hour * 60 + now.minute, capacity(context, heightPx))
