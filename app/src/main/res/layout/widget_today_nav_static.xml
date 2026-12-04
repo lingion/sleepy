@@ -51,21 +51,23 @@
 
         <ImageView
             android:id="@+id/widget_today_nav_prev"
-            android:layout_width="32dp"
+            android:layout_width="40dp"
             android:layout_height="24dp"
             android:clickable="true"
             android:contentDescription="@string/today_nav_prev_day" />
 
         <ImageView
             android:id="@+id/widget_today_nav_today"
-            android:layout_width="32dp"
+            android:layout_width="40dp"
             android:layout_height="24dp"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="6dp"
             android:clickable="true"
             android:contentDescription="@string/today_nav_back_to_today" />
 
         <ImageView
             android:id="@+id/widget_today_nav_next"
-            android:layout_width="32dp"
+            android:layout_width="40dp"
             android:layout_height="24dp"
             android:clickable="true"
             android:contentDescription="@string/today_nav_next_day" />
