@@ -1,6 +1,7 @@
 package com.lingion.sleepy.ui.component.liquidglass
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -24,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -35,6 +37,7 @@ import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.round
+import com.lingion.sleepy.ui.theme.LocalDarkTheme
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
 
@@ -64,9 +67,24 @@ fun GlassTopAppBar(
         return
     }
     val effectiveScrollBehavior = scrollBehavior ?: LocalGlasmioPageScrollBehavior.current
-    val targetColor by remember(colors, effectiveScrollBehavior) {
+    val isGlasmio = glasmioChromeEnabled()
+    val isDark = LocalDarkTheme.current
+    val targetColor by remember(colors, effectiveScrollBehavior, isGlasmio, isDark) {
         derivedStateOf {
-            if ((effectiveScrollBehavior?.state?.overlappedFraction ?: 0f) > 0.01f) {
+            val overlapped = (effectiveScrollBehavior?.state?.overlappedFraction ?: 0f) > 0.01f
+            if (isGlasmio) {
+                if (overlapped) {
+                    val base = if (colors.scrolledContainerColor == Color.Unspecified) {
+                        colors.containerColor
+                    } else {
+                        colors.scrolledContainerColor
+                    }
+                    if (base == Color.Unspecified) Color.Transparent
+                    else base.copy(alpha = if (isDark) 0.72f else 0.65f)
+                } else {
+                    Color.Transparent
+                }
+            } else if (overlapped) {
                 colors.scrolledContainerColor
             } else {
                 colors.containerColor
@@ -80,13 +98,26 @@ fun GlassTopAppBar(
     )
     val material = rememberGlassMaterialScope(RectangleShape)
     val positions = remember { ToolbarPositions() }
+    val resolvedBacking = if (backingColor == Color.Unspecified) Color.Transparent else backingColor
+    val glasmioTopFadeModifier = if (isGlasmio && resolvedBacking.alpha > 0.001f) {
+        Modifier.background(
+            Brush.verticalGradient(
+                0f to resolvedBacking,
+                0.72f to resolvedBacking.copy(alpha = resolvedBacking.alpha * 0.78f),
+                1f to Color.Transparent,
+            ),
+        )
+    } else {
+        Modifier
+    }
     SubcomposeLayout(
         modifier
             .glassSurfaceBackground(
-                if (backingColor == Color.Unspecified) Color.Transparent else backingColor,
+                if (isGlasmio) Color.Transparent else resolvedBacking,
                 RectangleShape,
                 materialScope = material,
             )
+            .then(glasmioTopFadeModifier)
             .onPlaced { positions.root = it }
             .semantics { isTraversalGroup = true },
     ) { constraints ->

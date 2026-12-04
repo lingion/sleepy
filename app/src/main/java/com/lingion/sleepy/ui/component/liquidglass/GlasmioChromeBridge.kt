@@ -60,6 +60,7 @@ import io.github.neoruaa.glasmio.core.GlassAppearance
 import io.github.neoruaa.glasmio.core.GlassDimensions
 import io.github.neoruaa.glasmio.core.GlasmioShapes
 import io.github.neoruaa.glasmio.core.GlasmioSpacing
+import io.github.neoruaa.glasmio.core.IosDynamicTypeSize
 import io.github.neoruaa.glasmio.core.LocalGlassAppearance
 import io.github.neoruaa.glasmio.core.LocalGlassColors
 import io.github.neoruaa.glasmio.core.LocalGlassDimensions
@@ -113,7 +114,21 @@ internal fun ProvideSleepyGlasmioTheme(
     val dimensions = remember { GlassDimensions() }
     val shapes = remember { GlasmioShapes() }
     val spacing = remember { GlasmioSpacing() }
-    val textStyles = rememberGlasmioTextStyles(null, typography, TextUnit.Unspecified)
+    // iOS HIG default Dynamic Type (Large) uses 17sp body / 15sp subheadline, which renders
+    // noticeably oversized next to Material Design's 14sp bodyMedium / 12sp bodySmall on Android.
+    // Anchor normal fontScale (1.0x) at XSmall (14sp body / 12sp subheadline / 12sp footnote)
+    // and step smoothly up with Android's system fontScale for accessibility.
+    val fontScale = LocalDensity.current.fontScale
+    val dynamicTypeSize = when {
+        fontScale < 1.08f -> IosDynamicTypeSize.XSmall
+        fontScale < 1.20f -> IosDynamicTypeSize.Small
+        fontScale < 1.35f -> IosDynamicTypeSize.Medium
+        fontScale < 1.55f -> IosDynamicTypeSize.Large
+        fontScale < 1.75f -> IosDynamicTypeSize.XLarge
+        fontScale < 1.95f -> IosDynamicTypeSize.XXLarge
+        else -> IosDynamicTypeSize.AX2
+    }
+    val textStyles = rememberGlasmioTextStyles(dynamicTypeSize, typography, TextUnit.Unspecified)
     CompositionLocalProvider(
         LocalGlassColors provides glassColors,
         LocalGlassAppearance provides appearance,
@@ -368,6 +383,7 @@ internal fun GlasmioIsolatedIconButton(
     size: Dp = 36.dp,
     iconSize: Dp = 20.dp,
     tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    iconModifier: Modifier = Modifier,
 ) {
     // Reuse the page's shared Glasmio backdrop. Creating a per-button source here and
     // painting MaterialTheme.background into its bounds produced a visible square tile
@@ -380,7 +396,7 @@ internal fun GlasmioIsolatedIconButton(
                 size = size,
                 groupSurfaceSeparation = { 0f },
             ) {
-                Icon(icon, contentDescription, Modifier.size(iconSize), tint = tint)
+                Icon(icon, contentDescription, iconModifier.size(iconSize), tint = tint)
             }
         }
         return
@@ -391,7 +407,7 @@ internal fun GlasmioIsolatedIconButton(
         size = size,
         groupSurfaceSeparation = { 0f },
     ) {
-        Icon(icon, contentDescription, Modifier.size(iconSize), tint = tint)
+        Icon(icon, contentDescription, iconModifier.size(iconSize), tint = tint)
     }
 }
 
