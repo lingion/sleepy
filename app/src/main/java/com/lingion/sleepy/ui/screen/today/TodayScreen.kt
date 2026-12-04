@@ -53,6 +53,7 @@ import com.lingion.sleepy.util.CourseColorUtil
 import com.lingion.sleepy.util.CourseHueStore
 import com.lingion.sleepy.util.DateUtils
 import com.lingion.sleepy.util.TimeTableUtils
+import com.lingion.sleepy.util.WeekDisplayStatus
 import java.time.LocalDate
 import com.lingion.sleepy.util.AppClock
 
@@ -65,20 +66,26 @@ fun TodayScreen(
     today: LocalDate = LocalDate.now(AppClock),
 ) {
     val state by viewModel.state.collectAsState()
+    val nearestTarget = state.todayDisplayContext
+        ?.takeIf { it.status == WeekDisplayStatus.NEAREST_BUSY_DAY && it.today == today }
+        ?.targetDate
+    var showTodayOverride by remember(today, nearestTarget) { mutableStateOf(false) }
+    val showingNearestBusyDay = nearestTarget != null && !showTodayOverride
+    val displayDate = if (showingNearestBusyDay) nearestTarget else today
     // issue#44: 取课走反向查(补班日=sourceDate 的课, 放假日=无课), 未映射走自然星期
-    val courseDate = state.courseDateFor(today)
+    val courseDate = state.courseDateFor(displayDate)
     val dayOfWeek = courseDate?.dayOfWeek?.value
-    val actualWeek = state.currentTable?.let { DateUtils.currentWeek(it.startDate, courseDate ?: today) } ?: state.currentWeek
+    val actualWeek = state.currentTable?.let { DateUtils.currentWeek(it.startDate, courseDate ?: displayDate) } ?: state.currentWeek
     // 学期外感知: BEFORE_START/AFTER_END 时今日课不按周过滤展示
     val semesterStatus = state.currentTable?.let {
-        DateUtils.semesterStatus(it.startDate, it.maxWeek, courseDate ?: today)
+        DateUtils.semesterStatus(it.startDate, it.maxWeek, courseDate ?: displayDate)
     } ?: DateUtils.SemesterStatus.IN_RANGE
     val isOutOfSemester = semesterStatus != DateUtils.SemesterStatus.IN_RANGE
     // 今日页可能被测试/预览钉死到非系统日期；作息必须按正在展示的日期解析。
-    val renderTj = state.effectiveTableFor(today)?.timeJson
+    val renderTj = state.effectiveTableFor(displayDate)?.timeJson
         ?.let(TimeTableUtils::sanitizeTimeJsonForDisplay)
         ?: state.effectiveCurrentTable?.timeJson
-    val presentation = viewModel.presentationCache.today(state, today)
+    val presentation = viewModel.presentationCache.today(state, displayDate)
     val todayCourses = presentation.courses
 
     // v7.10.10 今日页冲突分栏 — 与周视图同一引擎同一分组(weekLaneRows):
@@ -100,7 +107,18 @@ fun TodayScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        item { TodayHeader(date = today, week = actualWeek, count = todayCourses.size, semesterStatus = semesterStatus) }
+        item {
+            TodayHeader(
+                date = displayDate,
+                week = actualWeek,
+                count = todayCourses.size,
+                semesterStatus = semesterStatus,
+                isNearestBusyDay = showingNearestBusyDay,
+                canJumpToNearestBusyDay = nearestTarget != null && showTodayOverride,
+                onBackToToday = { showTodayOverride = true },
+                onShowNearestBusyDay = { showTodayOverride = false },
+            )
+        }
 
         if (state.hasPeriodConflict) {
             item {
@@ -114,7 +132,10 @@ fun TodayScreen(
             item { EmptyToday(semesterStatus = semesterStatus) }
         } else {
             item {
-                SectionHead(title = stringResource(R.string.widget_today_label), action = stringResource(R.string.n_periods, todayCourses.size))
+                SectionHead(
+                    title = stringResource(if (showingNearestBusyDay) R.string.schedule_nearest_busy_day else R.string.widget_today_label),
+                    action = stringResource(R.string.n_periods, todayCourses.size)
+                )
             }
             // v7.10.10 今日页冲突分栏 — 分组已提至 LazyColumn 外
             laneRows.forEach { row ->
@@ -197,17 +218,23 @@ fun CompactTodayPane(
 ) {
     val state by viewModel.state.collectAsState()
     val today = LocalDate.now(AppClock)
-    val courseDate = state.courseDateFor(today)
+    val nearestTarget = state.todayDisplayContext
+        ?.takeIf { it.status == WeekDisplayStatus.NEAREST_BUSY_DAY && it.today == today }
+        ?.targetDate
+    var showTodayOverride by remember(today, nearestTarget) { mutableStateOf(false) }
+    val showingNearestBusyDay = nearestTarget != null && !showTodayOverride
+    val displayDate = if (showingNearestBusyDay) nearestTarget else today
+    val courseDate = state.courseDateFor(displayDate)
     val dayOfWeek = courseDate?.dayOfWeek?.value
-    val actualWeek = state.currentTable?.let { DateUtils.currentWeek(it.startDate, courseDate ?: today) } ?: state.currentWeek
+    val actualWeek = state.currentTable?.let { DateUtils.currentWeek(it.startDate, courseDate ?: displayDate) } ?: state.currentWeek
     val semesterStatus = state.currentTable?.let {
-        DateUtils.semesterStatus(it.startDate, it.maxWeek, courseDate ?: today)
+        DateUtils.semesterStatus(it.startDate, it.maxWeek, courseDate ?: displayDate)
     } ?: DateUtils.SemesterStatus.IN_RANGE
     val isOutOfSemester = semesterStatus != DateUtils.SemesterStatus.IN_RANGE
-    val renderTj = state.effectiveTableFor(today)?.timeJson
+    val renderTj = state.effectiveTableFor(displayDate)?.timeJson
         ?.let(TimeTableUtils::sanitizeTimeJsonForDisplay)
         ?: state.effectiveCurrentTable?.timeJson
-    val presentation = viewModel.presentationCache.today(state, today)
+    val presentation = viewModel.presentationCache.today(state, displayDate)
     val todayCourses = presentation.courses
     val laneRows = presentation.rows
     val hueMap by CourseHueStore.hueMapFlow.collectAsState()
@@ -221,7 +248,16 @@ fun CompactTodayPane(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        TodayHeader(date = today, week = actualWeek, count = todayCourses.size, semesterStatus = semesterStatus)
+        TodayHeader(
+            date = displayDate,
+            week = actualWeek,
+            count = todayCourses.size,
+            semesterStatus = semesterStatus,
+            isNearestBusyDay = showingNearestBusyDay,
+            canJumpToNearestBusyDay = nearestTarget != null && showTodayOverride,
+            onBackToToday = { showTodayOverride = true },
+            onShowNearestBusyDay = { showTodayOverride = false },
+        )
 
         if (state.hasPeriodConflict) {
             val context = LocalContext.current
@@ -232,7 +268,10 @@ fun CompactTodayPane(
         if (todayCourses.isEmpty()) {
             EmptyToday(semesterStatus = semesterStatus)
         } else {
-            SectionHead(title = stringResource(R.string.widget_today_label), action = stringResource(R.string.n_periods, todayCourses.size))
+            SectionHead(
+                title = stringResource(if (showingNearestBusyDay) R.string.schedule_nearest_busy_day else R.string.widget_today_label),
+                action = stringResource(R.string.n_periods, todayCourses.size)
+            )
             laneRows.forEach { row ->
                 if (row.laneCount == 1) {
                     row.courses.forEach { course ->
@@ -300,7 +339,16 @@ fun CompactTodayPane(
 }
 
 @Composable
-private fun TodayHeader(date: LocalDate, week: Int, count: Int, semesterStatus: DateUtils.SemesterStatus = DateUtils.SemesterStatus.IN_RANGE) {
+private fun TodayHeader(
+    date: LocalDate,
+    week: Int,
+    count: Int,
+    semesterStatus: DateUtils.SemesterStatus = DateUtils.SemesterStatus.IN_RANGE,
+    isNearestBusyDay: Boolean = false,
+    canJumpToNearestBusyDay: Boolean = false,
+    onBackToToday: () -> Unit = {},
+    onShowNearestBusyDay: () -> Unit = {},
+) {
     val colors = MaterialTheme.colorScheme
     val context = LocalContext.current
     Column(
@@ -310,11 +358,53 @@ private fun TodayHeader(date: LocalDate, week: Int, count: Int, semesterStatus: 
             .background(colors.surfaceContainer)
             .padding(16.dp)
     ) {
-        Text(
-            text = stringResource(R.string.today_today),
-            style = MaterialTheme.typography.labelMedium,
-            color = colors.onSurfaceVariant
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = if (isNearestBusyDay) {
+                    stringResource(R.string.today_nearest_busy_day_banner, date.monthValue, date.dayOfMonth)
+                } else {
+                    stringResource(R.string.today_today)
+                },
+                style = MaterialTheme.typography.labelMedium,
+                color = if (isNearestBusyDay) colors.primary else colors.onSurfaceVariant,
+                fontWeight = if (isNearestBusyDay) FontWeight.Medium else FontWeight.Normal,
+            )
+            if (isNearestBusyDay) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(colors.primaryContainer)
+                        .noRippleClickable { onBackToToday() }
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.today_back_to_today),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.onPrimaryContainer,
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
+            } else if (canJumpToNearestBusyDay) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(colors.secondaryContainer)
+                        .noRippleClickable { onShowNearestBusyDay() }
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.schedule_nearest_busy_day),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.onSecondaryContainer,
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
+            }
+        }
         Spacer(modifier = Modifier.height(6.dp))
         Row(
             verticalAlignment = Alignment.Bottom,
