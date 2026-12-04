@@ -105,12 +105,16 @@ fun WidgetEditScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
         ) {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize(),
-                contentPadding = PaddingValues(SettingsLayout.pageInset),
+                contentPadding = PaddingValues(
+                    start = SettingsLayout.pageInset,
+                    end = SettingsLayout.pageInset,
+                    top = padding.calculateTopPadding() + SettingsLayout.pageInset,
+                    bottom = padding.calculateBottomPadding() + SettingsLayout.pageInset,
+                ),
                 verticalArrangement = Arrangement.spacedBy(SettingsLayout.sectionGap)
             ) {
                 items(sections.size) { idx ->
