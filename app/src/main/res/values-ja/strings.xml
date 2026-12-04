@@ -1231,4 +1231,8 @@
     <string name="widget_week_grid_vertical_label">週間時間割・縦向き7日間・4×2</string>
     <string name="widget_week_grid_horizontal_label">週間時間割・横向き3日間・4×2</string>
     <string name="widget_wide_grid_preview">ウィジェットのプレビュー</string>
+    <string name="widget_background_opacity">背景の不透明度 %1$d%%</string>
+    <string name="widget_reset_appearance">外観をリセット</string>
+    <string name="widget_course_color_marker">授業に小さな色マーカーを使う</string>
+    <string name="widget_show_remaining_course_capsule">残りの授業カプセルを表示</string>
 </resources>
