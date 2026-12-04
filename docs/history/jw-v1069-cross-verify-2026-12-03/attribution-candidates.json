@@ -1,0 +1,7 @@
+{
+  "checked_at": "2026-12-03",
+  "external_candidate_count": 0,
+  "candidates": [],
+  "reason": "The twelve GitHub repository searches recorded in candidates.json returned zero repository hits. Existing local parser code, fixtures, and Sleepy history are evidence sources, not external repositories requiring a new attribution entry.",
+  "not_a_license_claim": "Zero search hits does not prove that no related repository exists; it records the queries and results used for this release gate."
+}

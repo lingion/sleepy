@@ -1,0 +1,38 @@
+{
+  "checked_at": "2026-12-03",
+  "findings": [
+    {
+      "id": "pr-483",
+      "type": "static-script-binding",
+      "commit": "01a1c1a1bf27851564f6ac917c3ed4fe84fa9047",
+      "result": "implemented-and-covered",
+      "behavior": "Recognizes Unicode identifiers, declarations, member paths containing spaces, and stops classic EAMS binding at the relevant marshalTable boundary.",
+      "evidence": ["app/src/main/java/com/lingion/sleepy/data/jw/JwScriptJson.kt", "app/src/main/java/com/lingion/sleepy/data/jw/JwScriptSource.kt", "app/src/test/java/com/lingion/sleepy/data/jw/JwStaticScriptIdentifierRenameTest.kt", "app/src/test/java/com/lingion/sleepy/data/jw/JwLegacyScriptBindingTest.kt"]
+    },
+    {
+      "id": "pr-484",
+      "type": "ecupl-source-binding",
+      "commit": "30a8b1bdf303d0c1bb2b51fa49b3cbafe22b97c2",
+      "result": "implemented-and-covered",
+      "behavior": "Selects ECUPL timetable and period data from the activity-bound marshalTable source instead of unrelated tables or activities.",
+      "evidence": ["app/src/main/java/com/lingion/sleepy/data/jw/JwEcuplParser.kt", "app/src/main/java/com/lingion/sleepy/data/jw/JwEcuplScriptParser.kt", "app/src/main/java/com/lingion/sleepy/data/jw/JwSourcePeriods.kt", "app/src/test/java/com/lingion/sleepy/data/jw/JwEcuplRenamedScriptIdentifiersTest.kt", "app/src/test/java/com/lingion/sleepy/data/jw/JwEcuplMixedSourcePeriodsTest.kt"]
+    },
+    {
+      "id": "pr-485",
+      "type": "undergraduate-container-selection",
+      "commit": "4017cf3241f2ce534d34d368eceba66e90674338",
+      "result": "implemented-and-covered",
+      "behavior": "Chooses one course container from complete page structure and rejects conflicting, decorative, duplicated, or split table layouts.",
+      "evidence": ["app/src/main/java/com/lingion/sleepy/data/jw/JwUndergradHtmlParser.kt", "app/src/test/java/com/lingion/sleepy/data/jw/JwUndergradHtmlContainerRenameTest.kt"]
+    },
+    {
+      "id": "pr-500",
+      "type": "catalog-cleanup",
+      "commit": "10419626bd717788278fbf0721e6b0fa77f85635",
+      "result": "implemented-and-public-entry-probed",
+      "behavior": "Removes catalog rows without a public entry and keeps nine public entries as unverified or graduate-unverified. No row is promoted to supported.",
+      "evidence": ["app/src/main/assets/schools.json", "docs/catalog/manifest.json", "scripts/generate_school_catalog.py", "scripts/test_declared_protocol_routes.py"],
+      "public_entry_probe": "Seven URLs returned HTTP 200. Two returned HTTP 302 to a same-school login path. No authenticated import was performed."
+    }
+  ]
+}

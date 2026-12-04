@@ -1,0 +1,31 @@
+{
+  "scope": "v1.0.69",
+  "checked_at": "2026-12-03",
+  "search_interface": "GitHub REST search/repositories via gh api",
+  "external_candidate_count": 0,
+  "queries": [
+    {"query": "安徽理工大学 研究生 教务", "total_count": 0, "items": []},
+    {"query": "宝鸡职业技术学院 教务", "total_count": 0, "items": []},
+    {"query": "长沙理工大学 研究生 教务", "total_count": 0, "items": []},
+    {"query": "广西体育高等专科学校 教务", "total_count": 0, "items": []},
+    {"query": "贵阳学院 教务", "total_count": 0, "items": []},
+    {"query": "华中师范大学 研究生 教务", "total_count": 0, "items": []},
+    {"query": "三亚学院 教务", "total_count": 0, "items": []},
+    {"query": "陕西能源职业技术学院 教务", "total_count": 0, "items": []},
+    {"query": "石河子大学 研究生 教务", "total_count": 0, "items": []},
+    {"query": "ECUPL timetable marshalTable", "total_count": 0, "items": []},
+    {"query": "Unicode JavaScript timetable parser", "total_count": 0, "items": []},
+    {"query": "undergraduate timetable HTML table parser", "total_count": 0, "items": []}
+  ],
+  "catalog_candidates": [
+    {"name": "安徽理工大学 - 研究生", "type": "zf_new", "status": "grad_unverified", "url": "https://yjsxt.aust.edu.cn/yjsxt/xtgl/login_slogin.html", "catalog_id": "wakeup:62f8f91f5140c005f6c9"},
+    {"name": "宝鸡职业技术学院", "type": "zf_new", "status": "unverified", "url": "https://jwgl.bjvtc.com/xtgl/login_slogin.html", "catalog_id": "moe:4161013567"},
+    {"name": "长沙理工大学 - 研究生", "type": "south_soft", "status": "grad_unverified", "url": "https://yjsgl.csust.edu.cn/gmis/home/stulogin", "catalog_id": "wakeup:eb1f29d73df85a9ee79a"},
+    {"name": "广西体育高等专科学校", "type": "zf_new", "status": "unverified", "url": "https://zfjw.gxtznn.com/jwglxt/xtgl/login_slogin.html", "catalog_id": "moe:4145011350"},
+    {"name": "贵阳学院", "type": "qz", "status": "unverified", "url": "https://jwxt.gyu.edu.cn/jsxsd/", "catalog_id": "moe:4152010976"},
+    {"name": "华中师范大学（研究生）", "type": "zf_new", "status": "grad_unverified", "url": "http://grd.ccnu.edu.cn/yjsxt/xtgl/login_slogin.html", "catalog_id": "wakeup:fbb58ecbd49976d34a13"},
+    {"name": "三亚学院", "type": "qz", "status": "unverified", "url": "https://jwxt.sanyau.edu.cn/syxy_jsxsd/", "catalog_id": "moe:4146013892"},
+    {"name": "陕西能源职业技术学院", "type": "zf_new", "status": "unverified", "url": "http://jwxt.sxny.cn:9110/jwglxt/xtgl/login_slogin.html", "catalog_id": "moe:4161012510"},
+    {"name": "石河子大学 - 研究生", "type": "south_soft", "status": "grad_unverified", "url": "http://gs.shzu.edu.cn/gmis5/home/stulogin", "catalog_id": "wakeup:6156b8caaa4c572b137f"}
+  ]
+}
