@@ -121,8 +121,17 @@ object AppPrefs {
     const val DEFAULT_GRID_SHOW_SEPARATORS = false
     const val KEY_GRID_LONG_BREAK_SPACING = "grid_long_break_spacing" // bool default false — 实验室: 长课间额外留白
     const val DEFAULT_GRID_LONG_BREAK_SPACING = false
-    const val KEY_NEAREST_BUSY_DAY = "nearest_busy_day" // bool default false — 今天没课时自动显示最近一个有课的日子
+    const val KEY_NEAREST_BUSY_DAY = "nearest_busy_day" // bool default false — 今天没课时自动显示最近一个有课的日子（总开关）
     const val DEFAULT_NEAREST_BUSY_DAY = false
+    const val KEY_NEAREST_BUSY_DAY_TRIGGER = "nearest_busy_day_trigger" // "after_classes"=上完课后 / "empty_day"=仅全天无课
+    const val NEAREST_BUSY_DAY_TRIGGER_AFTER_CLASSES = "after_classes"
+    const val NEAREST_BUSY_DAY_TRIGGER_EMPTY_DAY = "empty_day"
+    const val KEY_NEAREST_BUSY_DAY_SCHEDULE = "nearest_busy_day_schedule" // bool default true — 主课表页生效
+    const val KEY_NEAREST_BUSY_DAY_TODAY = "nearest_busy_day_today" // bool default true — 今日页生效
+    const val KEY_NEAREST_BUSY_DAY_WIDGET_TODAY = "nearest_busy_day_widget_today" // bool default true — 今日小组件生效
+    const val KEY_NEAREST_BUSY_DAY_WIDGET_TWODAY = "nearest_busy_day_widget_twoday" // bool default true — 双日小组件生效
+    const val KEY_NEAREST_BUSY_DAY_WIDGET_WEEKGRID = "nearest_busy_day_widget_weekgrid" // bool default true — 周网格（含4x2横竖）小组件生效
+    const val KEY_NEAREST_BUSY_DAY_WIDGET_WEEKLIST = "nearest_busy_day_widget_weeklist" // bool default true — 周列表与周视图小组件生效
     const val KEY_WEEK_SCALE = "week_scale" // float 0.7~1.3 default 1.0 — 周视图整体缩放(与网格视图互相独立, issue#8)
     const val KEY_GRID_CORNER_RATIO = "grid_corner_ratio" // float 0.0~2.0 default 1.0 — 网格/周视图圆角比例系数(乘基准 12/16dp, issue#8)
     const val KEY_WEEK_TWO_COLUMN = "week_two_column" // bool default false — 周视图两栏开关, issue#8
@@ -795,6 +804,100 @@ object AppPrefs {
         sp(ctx).edit().putBoolean(KEY_NEAREST_BUSY_DAY, v).apply()
         _changeBus.tryEmit(KEY_NEAREST_BUSY_DAY)
     }
+
+    fun getNearestBusyDayTriggerRaw(ctx: Context): String =
+        sp(ctx).getString(KEY_NEAREST_BUSY_DAY_TRIGGER, NEAREST_BUSY_DAY_TRIGGER_AFTER_CLASSES)
+            ?: NEAREST_BUSY_DAY_TRIGGER_AFTER_CLASSES
+
+    fun getNearestBusyDayTrigger(ctx: Context): NearestBusyDayTrigger =
+        if (getNearestBusyDayTriggerRaw(ctx) == NEAREST_BUSY_DAY_TRIGGER_EMPTY_DAY) {
+            NearestBusyDayTrigger.EMPTY_DAY
+        } else {
+            NearestBusyDayTrigger.AFTER_CLASSES
+        }
+
+    fun setNearestBusyDayTrigger(ctx: Context, mode: String) {
+        val normalized = if (mode == NEAREST_BUSY_DAY_TRIGGER_EMPTY_DAY) {
+            NEAREST_BUSY_DAY_TRIGGER_EMPTY_DAY
+        } else {
+            NEAREST_BUSY_DAY_TRIGGER_AFTER_CLASSES
+        }
+        sp(ctx).edit().putString(KEY_NEAREST_BUSY_DAY_TRIGGER, normalized).apply()
+        _changeBus.tryEmit(KEY_NEAREST_BUSY_DAY_TRIGGER)
+        _changeBus.tryEmit(KEY_NEAREST_BUSY_DAY)
+    }
+
+    fun isNearestBusyDaySchedule(ctx: Context): Boolean =
+        sp(ctx).getBoolean(KEY_NEAREST_BUSY_DAY_SCHEDULE, true)
+
+    fun setNearestBusyDaySchedule(ctx: Context, v: Boolean) {
+        sp(ctx).edit().putBoolean(KEY_NEAREST_BUSY_DAY_SCHEDULE, v).apply()
+        _changeBus.tryEmit(KEY_NEAREST_BUSY_DAY_SCHEDULE)
+        _changeBus.tryEmit(KEY_NEAREST_BUSY_DAY)
+    }
+
+    fun isNearestBusyDayToday(ctx: Context): Boolean =
+        sp(ctx).getBoolean(KEY_NEAREST_BUSY_DAY_TODAY, true)
+
+    fun setNearestBusyDayToday(ctx: Context, v: Boolean) {
+        sp(ctx).edit().putBoolean(KEY_NEAREST_BUSY_DAY_TODAY, v).apply()
+        _changeBus.tryEmit(KEY_NEAREST_BUSY_DAY_TODAY)
+        _changeBus.tryEmit(KEY_NEAREST_BUSY_DAY)
+    }
+
+    fun isNearestBusyDayWidgetToday(ctx: Context): Boolean =
+        sp(ctx).getBoolean(KEY_NEAREST_BUSY_DAY_WIDGET_TODAY, true)
+
+    fun setNearestBusyDayWidgetToday(ctx: Context, v: Boolean) {
+        sp(ctx).edit().putBoolean(KEY_NEAREST_BUSY_DAY_WIDGET_TODAY, v).apply()
+        _changeBus.tryEmit(KEY_NEAREST_BUSY_DAY_WIDGET_TODAY)
+        _changeBus.tryEmit(KEY_NEAREST_BUSY_DAY)
+    }
+
+    fun isNearestBusyDayWidgetTwoDay(ctx: Context): Boolean =
+        sp(ctx).getBoolean(KEY_NEAREST_BUSY_DAY_WIDGET_TWODAY, true)
+
+    fun setNearestBusyDayWidgetTwoDay(ctx: Context, v: Boolean) {
+        sp(ctx).edit().putBoolean(KEY_NEAREST_BUSY_DAY_WIDGET_TWODAY, v).apply()
+        _changeBus.tryEmit(KEY_NEAREST_BUSY_DAY_WIDGET_TWODAY)
+        _changeBus.tryEmit(KEY_NEAREST_BUSY_DAY)
+    }
+
+    fun isNearestBusyDayWidgetWeekGrid(ctx: Context): Boolean =
+        sp(ctx).getBoolean(KEY_NEAREST_BUSY_DAY_WIDGET_WEEKGRID, true)
+
+    fun setNearestBusyDayWidgetWeekGrid(ctx: Context, v: Boolean) {
+        sp(ctx).edit().putBoolean(KEY_NEAREST_BUSY_DAY_WIDGET_WEEKGRID, v).apply()
+        _changeBus.tryEmit(KEY_NEAREST_BUSY_DAY_WIDGET_WEEKGRID)
+        _changeBus.tryEmit(KEY_NEAREST_BUSY_DAY)
+    }
+
+    fun isNearestBusyDayWidgetWeekList(ctx: Context): Boolean =
+        sp(ctx).getBoolean(KEY_NEAREST_BUSY_DAY_WIDGET_WEEKLIST, true)
+
+    fun setNearestBusyDayWidgetWeekList(ctx: Context, v: Boolean) {
+        sp(ctx).edit().putBoolean(KEY_NEAREST_BUSY_DAY_WIDGET_WEEKLIST, v).apply()
+        _changeBus.tryEmit(KEY_NEAREST_BUSY_DAY_WIDGET_WEEKLIST)
+        _changeBus.tryEmit(KEY_NEAREST_BUSY_DAY)
+    }
+
+    fun isNearestBusyDayEnabledForSchedule(ctx: Context): Boolean =
+        isNearestBusyDay(ctx) && isNearestBusyDaySchedule(ctx)
+
+    fun isNearestBusyDayEnabledForToday(ctx: Context): Boolean =
+        isNearestBusyDay(ctx) && isNearestBusyDayToday(ctx)
+
+    fun isNearestBusyDayEnabledForWidgetToday(ctx: Context): Boolean =
+        isNearestBusyDay(ctx) && isNearestBusyDayWidgetToday(ctx)
+
+    fun isNearestBusyDayEnabledForWidgetTwoDay(ctx: Context): Boolean =
+        isNearestBusyDay(ctx) && isNearestBusyDayWidgetTwoDay(ctx)
+
+    fun isNearestBusyDayEnabledForWidgetWeekGrid(ctx: Context): Boolean =
+        isNearestBusyDay(ctx) && isNearestBusyDayWidgetWeekGrid(ctx)
+
+    fun isNearestBusyDayEnabledForWidgetWeekList(ctx: Context): Boolean =
+        isNearestBusyDay(ctx) && isNearestBusyDayWidgetWeekList(ctx)
 
     fun getGridEveningStart(ctx: Context): String =
         sp(ctx).getString(KEY_GRID_EVENING_START, "18:00") ?: "18:00"
