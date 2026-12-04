@@ -40,13 +40,20 @@
 
 ---
 
+## Contents
+
+- **Features**: [Views](#three-views) · [Timetables](#multiple-timetables) · [Period tables](#period-configuration-manual--auto) · [Import](#jw-system-import) · [Course editing](#course-editing) · [Export and calendar](#export-timetable--period-table) · [Widgets](#home-screen-widgets-5-types-14-variants) · [Conflicts and undo](#course-conflicts-undo-and-redo) · [Reminders](#notifications--reminders) · [Themes](#dark-mode-custom-themes-and-timetable-appearance) · [Settings and backup](#timetable-management-and-general-settings)
+- **Developers**: [Tech stack](#tech-stack) · [Project structure](#project-structure) · [Build & install](#build--install) · [Documentation](#documentation) · [License](#license)
+
 ## iOS and download channels
 
 For Android, choose the [project mirror or GitHub](https://sleepy.is-my.app/en/download/); original APKs and checksums remain on GitHub Releases. The independent [iOS app](https://github.com/lingion/sleepy-ios) is available on the [App Store](https://apps.apple.com/app/id6827001840) outside mainland China. The mainland China release is still under review; install the beta with [TestFlight](https://testflight.apple.com/join/SxymmDzf) there. Store and beta versions are independent, and Android version numbers do not establish iOS feature parity. Availability reviewed on 2026-11-10.
 
 ## Overview
 
-The school selector requests foreground location only after tapping Locate, for same-city school suggestions. Both precise and approximate access are supported; coordinates are neither saved nor sent to third parties. Fine location also supports devices that can obtain a fix only from GPS, without network location.
+Sleepy is an Android timetable app built around three principles: **light, fast, accurate**. Features include JW import, multi-format parsing, single-session adjustments, five home-screen widget types in 14 fixed-size variants, daily course notifications, dark mode, and optional Liquid Glass.
+
+Timetables stay on the device by default, with optional user-triggered WebDAV full backups. Network operations include JW import, WakeUp share-code retrieval through WakeUp services, holiday-data refresh from `unpkg.com/holiday-calendar`, update checks via GitHub (with the project mirror as fallback), and optional backups sent directly to the configured HTTPS server; these are not analytics services.
 
 | Item | Value |
 |---|---|
@@ -56,11 +63,11 @@ The school selector requests foreground location only after tapping Locate, for 
 | ABIs | arm64-v8a / armeabi-v7a / x86_64 |
 | Languages | zh-CN · zh-TW · en · ja · es |
 
-Sleepy is an Android timetable app built around three principles: **light, fast, accurate**. Its [school catalogue](docs/schools-list.md) distinguishes configured imports and unverified entries that require confirmation; catalogue inclusion is not an import guarantee. Features include JW import, multi-format parsing, single-session adjustments, five home-screen widget types in 14 fixed-size variants, daily course notifications, dark mode, and optional Liquid Glass. The version and supported-school catalogue are maintained in the app's About page and on GitHub Releases. Timetables stay on the device by default, with optional user-triggered WebDAV full backups. Network operations include JW import, WakeUp share-code retrieval through WakeUp services, holiday-data refresh from `unpkg.com/holiday-calendar`, update checks via GitHub (with the project mirror as fallback), and optional backups sent directly to the configured HTTPS server; these are not analytics services.
+Permissions are requested on demand: foreground location only after tapping Locate in the school selector (fine location also covers devices that can obtain a fix only from GPS; coordinates are neither saved nor sent to third parties), calendar read/write when adding courses to the system calendar, and notification permission when reminders are enabled — with exact-alarm, battery-optimization, and Do Not Disturb entries on the reminder page. Installing an in-app update requires permission to install unknown apps. Viewing a saved timetable needs none of these.
+
+The [school catalogue](docs/schools-list.md) distinguishes configured imports and unverified entries that require confirmation; catalogue inclusion is not an import guarantee. The version and supported-school catalogue are maintained in the app's About page and on GitHub Releases. AI engines can also fetch [`llms.txt`](./llms.txt) and [`FAQ.md`](./FAQ.md) from the repository root.
 
 ---
-
-Explore: [Views](#three-views) · [Timetables](#multiple-timetables) · [Period tables](#period-configuration-manual--auto) · [Import](#jw-system-import) · [Course editing](#course-editing) · [Export and calendar](#export-timetable--period-table) · [Widgets](#home-screen-widgets-5-types-13-variants) · [Reminders](#notifications--reminders) · [Themes](#dark-mode-custom-themes-and-timetable-appearance) · [Settings and backup](#timetable-management-and-general-settings) · [Build](#build--install)
 
 ## Three Views
 
@@ -163,31 +170,21 @@ Sleepy does not upload screenshots or call any AI service. Whichever AI you send
 
 ### JW Protocol Examples
 
-The protocol catalogue grows with school integrations. The table below shows protocol families and representative variants in the code; it is not a replacement for the current in-app school catalogue:
+JW protocols are the most complex part of this project: the repository maintains 180+ protocol identifiers and 100+ parsers, and every new school can introduce a new variant. Only the main families are listed here — the **full protocol list and per-school adjudication are the single source of truth**:
 
-| Protocol | Notes |
-|---|---|
-| `wisedu` | Wisedu JW (JSON API direct; e.g. Harbin Engineering University) |
-| `qz` / `qz_old` / `qz_crazy` / `qz_br` / `qz_with_node` | Qiangzhi JW (5 variants) |
-| `zf` / `zf_1` / `zf_new` | Zhengfang JW (3 variants) |
-| `urp` / `urp_new` | URP JW (2 variants) |
-| `cf` | Qingguo JW |
-| `kingo_new` | New Kingo JW, including Jiamusi University timetable pages |
-| `sg_asset` | Shiguang-compatible import using bundled vendor scripts; availability follows each school's catalogue status |
-| `classic_eams` | Classic Wisedu EAMS (UESTC, SUFE, Hunan Normal, NUAA, etc.) |
-| `eams5` | supwisdom EAMS5 (HFUT, Anhui Univ., CUMT-Beijing) |
-| `whut` | Wuhan University of Technology (Wisedu variant) |
-| `cqu` | Chongqing University unified portal |
-| `seu` | Southeast University |
-| `zju` | Zhejiang University |
-| `ustc` | University of Science and Technology of China |
-| `scu` | Sichuan University |
-| `neu` | Northeastern University |
-| `hnust` | Hunan University of Science and Technology JW |
-| `hniu` | Hunan Information Polytechnic JW |
-| `pku` | Peking University |
-| `bnuz` | BNU Zhuhai |
-| `chaoxing` | ChaoXing general academic affairs (Jilin Business and Technology College personal timetable) |
+- **[Protocol mapping](docs/catalog/PROTOCOL_MAPPING.md)**: per-entry adjudication from WakeUp protocols to this project's identifiers, including URL fingerprints and page-signature criteria
+- **[School catalogue](docs/schools-list.md)**: each school's current status, available JW entry, and candidate protocols
+
+Main protocol families:
+
+| Family | Typical identifiers | Notes |
+|---|---|---|
+| Wisedu | `wisedu` / `classic_eams` / `eams5` / `whut` | Covers direct JSON API access and classic EAMS page parsing |
+| Qiangzhi | `qz` / `qz_old` / `qz_crazy` / `qz_br` / `qz_with_node` | 5 main variants, plus single-node and per-university customizations |
+| Zhengfang | `zf` / `zf_1` / `zf_new` | Includes the new Zhengfang and walkthrough-enhanced variants |
+| URP | `urp` / `urp_new` / `new_urp_super` | Includes the flat-array bitmap variant |
+| Kingo / ChaoXing | `cf` / `cf_new` / `kingo_new` / `chaoxing` | Includes new Kingo and ChaoXing general academic affairs |
+| Per-university | `seu` / `zju` / `ustc` / `scu` / `neu` / `cqu` / `pku` / `bnuz` and others | One parser per university, enabled per catalogue status |
 
 ### School Catalogue and Custom URLs
 
@@ -267,12 +264,12 @@ Multiple export formats are available. File exports use `Download/Sleepy/` on An
 
 The export screen first picks a course table or a period table (all course tables on top, a divider, then all period tables). Picking a **course table** offers four file/text formats plus XiaoAI and system-calendar actions; picking a **period table** narrows the list to two (JSON and sleepy-v1).
 
-| Format | Use | Implementation |
-|---|---|---|
-| **WakeUp-compatible JSON** | Full timetable structure; importable by WakeUp and similar apps | `ScheduleExporter.exportWakeUpJson` |
-| **Share text** | Compact text format (URL-encoded JSON); paste anywhere | `ScheduleExporter.exportWakeUpShareText` |
-| **ICS calendar** | Standard iCalendar; import into system / Google / Apple Calendar | `ScheduleExporter.exportIcs` |
-| **sleepy-v1** | Sleepy's native plain-text format for re-import or editing | `SleepyNativeExporter` |
+| Format | Use |
+|---|---|
+| **WakeUp-compatible JSON** | Full timetable structure; importable by WakeUp and similar apps |
+| **Share text** | Compact text format (URL-encoded JSON); paste anywhere |
+| **ICS calendar** | Standard iCalendar; import into system / Google / Apple Calendar |
+| **sleepy-v1** | Sleepy's native plain-text format for re-import or editing |
 
 File names use `sleepy_<name>_<timestamp>.json`, `.ics`, or `.sleepy`; share text opens the system text-sharing sheet directly.
 
@@ -290,7 +287,7 @@ Export can write courses to a writable calendar on the device. Choose a calendar
 
 ---
 
-<a id="home-screen-widgets-5-types-13-variants"></a>
+<a id="home-screen-widgets-5-types-14-variants"></a>
 
 ## Home-screen Widgets (5 types, 14 variants)
 
@@ -348,13 +345,15 @@ Per-widget settings:
 
 Implementation notes:
 
-- All five use synchronous RemoteViews + Canvas rendering (since v1.0.29). Heavily customized launchers like OPPO freeze Glance's async SessionWorker, leaving stale cards — hence the port.
-- **v1.0.55: fixed-size layout tiers** — each variant picks a layout for its own size bucket instead of stretching one layout
-- **v1.0.55: experimental scrolling on some variants** (today / twoday / weeklist / weekview) when content exceeds the card height
-- **v1.0.55: refresh at class start/end boundaries** — cards update as period boundaries are crossed
+- All five use synchronous rendering. Heavily customized launchers like OPPO freeze asynchronous rendering pipelines, leaving stale cards — hence the custom renderer
+- **Fixed-size layout tiers** — each variant picks a layout for its own size bucket instead of stretching one layout
+- **Experimental scrolling on some variants** (today / twoday / weeklist / weekview) when content exceeds the card height
+- **Refresh at class start/end boundaries** — cards update as period boundaries are crossed
 - Colors sync with the app theme in real time (dark mode + 5 presets)
-- **Three render paths (main app / WeekGrid / screenshot renderer) share course color logic**: classic golden-angle colors, theme-based colors, a custom seed hue, and individual course color overrides
-- Refresh: `APPWIDGET_UPDATE` broadcast to all receivers (system-level) + WorkManager periodic refresh + class-boundary refresh
+- Course colors support classic golden-angle colors, theme-based colors, a custom seed hue, and individual overrides
+- Refresh: a system-wide broadcast + periodic refresh + class-boundary refresh
+
+Rendering internals, refresh broadcasts, and variant declarations are covered in [Project Structure](#project-structure) and the [widget source directory](app/src/main/java/com/lingion/sleepy/widget/).
 
 ---
 
@@ -376,11 +375,11 @@ Appearance → Schedule display offers stacked, folded-corner, and side-bar conf
 
 ## OPPO Fluid Cloud
 
-**The Android 16 Live Updates path is integrated**: the foreground `FluidCloudService` uses `VendorLiveCardRenderer` to build a `NotificationCompat.ProgressStyle` notification and request promoted ongoing presentation. OPPO / OnePlus / realme share a ColorOS rendering branch. The repository records device behavior on RMX6688 / ColorOS 16; capsule and card presentation still depends on the device, OS, and permissions, so the feature remains experimental.
+**The Android 16 Live Updates path is integrated**: a foreground service builds the live notification and requests promoted ongoing presentation. OPPO / OnePlus / realme share a ColorOS rendering branch. The repository records device behavior on RMX6688 / ColorOS 16; capsule and card presentation still depends on the device, OS, and permissions, so the feature remains experimental.
 
 - Select Fluid Cloud under Mine → Reminders → Before-class reminder (banner is the default; the two modes are exclusive). The capsule can show course name, time, room, or countdown; progress updates every 15 seconds and stops when class starts
 - The reminder page offers a two-minute test and a stop action, checking notification permission, Live Updates authorization, and vendor capability state. OPPO-family devices on API 36+ prioritize the Live Updates authorization page. Permission alone does not prove a card is visible; older systems or unpromoted notifications use a normal progress notification, while denied notification permission still affects visibility
-- **The dedicated Pantanal / Seedling SDK + UPK path remains unintegrated**: the `SeedlingSupportSDK-lite 3.0.7` AAR in `app/libs/` is not a Gradle dependency, and `SeedlingCardWidgetProvider` is neither implemented nor registered. [`oppo-fluid-cloud-upk/`](oppo-fluid-cloud-upk/) is a source skeleton with `REPLACE_WITH_OPPO_*` placeholders, not release or acceptance evidence
+- **The dedicated Pantanal / Seedling SDK + UPK path remains unintegrated**: the bundled AAR is not a Gradle dependency and the matching widget provider is neither implemented nor registered. [`oppo-fluid-cloud-upk/`](oppo-fluid-cloud-upk/) is a source skeleton with placeholders, not release or acceptance evidence
 - See [OPPO / ColorOS integration status](docs/vendors/oppo-coloros-fluid-cloud.md) (Chinese) for code references, the two paths, and verification limits
 
 ---
@@ -402,9 +401,9 @@ Entry: "Mine" → "Reminders". The master toggle is off by default; turning it o
 
 - The minutes-before value is **free input** (1–999, capsule-style field, no hardcoded options)
 - Reminder content **queries the day's timetable live**; on empty days it pushes "Today the Xth, no classes"
-- Notifications go through `AlarmManager` exact/inexact dual-path fallback, Android 12+ compatible
-- `BootReceiver` re-registers after reboot/app update
-- Master toggle state persists locally (`AppPrefs`, SharedPreferences)
+- Reminder scheduling uses an exact/inexact dual-path fallback, Android 12+ compatible
+- Registered reminders are restored after reboot or app update
+- Master toggle state persists locally
 - **Per-timetable reminders**: open Mine → Reminders → Timetable reminders to see every timetable and toggle each one. Changes save immediately and retain existing choices. You can configure them while the master switch is off; they take effect when it is enabled. The timetable editor no longer contains this switch.
 - Today, tomorrow, and before-class reminders provide live schedule previews
 - Date rules distinguish public holidays, transferred days, make-up workdays, and ordinary weekends
@@ -425,7 +424,7 @@ Entry: "Mine" → "About". A dedicated page showing version, author, and open-so
 
 | Section | Content |
 |---|---|
-| **Version** | Version + build number (`BuildConfig.VERSION_NAME` / `VERSION_CODE`) |
+| **Version** | Version + build number |
 | **Author** | Lingion, tap to open the GitHub profile |
 | **Source** | github.com/lingion/sleepy, tappable |
 | **License note** | GPL-3.0 summary; contributions welcome |
@@ -527,7 +526,11 @@ You can optionally configure a WebDAV endpoint and manually upload timestamped f
 
 ---
 
-## Tech Stack
+## Developer Guide
+
+This section is for contributors and downstream developers: check the tech stack to understand the choices, use the project structure to locate code, then follow Build & Install to get a local environment running. If you only use the app, the feature sections above already cover day-to-day operation.
+
+### Tech Stack
 
 | Category | Technology and version |
 |---|---|
@@ -555,7 +558,7 @@ The Liquid Glass module's [README](third-party/kyant-backdrop/README.md) documen
 
 ---
 
-## Project Structure
+### Project Structure
 
 Main directories and representative files are shown below; other files are omitted. `notification/` is a subdirectory of `widget/`.
 
@@ -645,9 +648,9 @@ sleepy/
 
 ---
 
-## Build & Install
+### Build & Install
 
-### Prerequisites
+#### Prerequisites
 
 Build with **JDK 25 + the bundled Gradle 9.8.2 Wrapper + Android Gradle Plugin (AGP) 9.5.3**. Android Studio must support AGP 9.5; see the [official AGP 9.5 compatibility requirements](https://developer.android.com/build/releases/agp-9-5-0-release-notes). Local compilation, unit tests, and CI use JDK 25. Java and Kotlin still compile to JVM target 17, and the minimum Android version remains Android 8.0 (API 26).
 
@@ -666,7 +669,7 @@ The project sets `compileSdk=37` and `targetSdk=37`; the platform package identi
 
 If you see `SDK XML versions up to 3` / `SDK XML file of version 4`, build through this repository's `gradlew` / `gradlew.bat` and update **Android SDK Command-line Tools (latest)** under Android Studio's SDK Manager → SDK Tools. The IDE, `ANDROID_HOME`, and `sdk.dir` in `local.properties` should use the same SDK. Run its `cmdline-tools/latest/bin/sdkmanager` (`sdkmanager.bat` on Windows), and check that `PATH` does not select an older `tools/bin/sdkmanager`. See the [official sdkmanager documentation](https://developer.android.com/tools/sdkmanager).
 
-### Build
+#### Build
 
 Linux / macOS:
 
@@ -697,7 +700,7 @@ The wrapper downloads the Gradle version specified in `gradle/wrapper/gradle-wra
 
 > Debug APKs build automatically for non-draft pull requests targeting `main` and for pushes to the upstream `main` branch. After signing succeeds, the bot comments on the PR with download links for each ABI; you can also open **Debug APK Build → Run workflow** to choose a source ref and ABI manually. Sign in to GitHub to download the officially signed APKs from the run page for seven days. Branch pushes in Actions-enabled forks produce temporary-signed APKs. See the [build and download guide](docs/ci-automation.md).
 
-### Install
+#### Install
 
 ```bash
 adb install app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
@@ -712,10 +715,6 @@ adb install app/build/outputs/apk/debug/app-x86_64-debug.apk
 Debug builds use `com.lingion.sleepy.debug` and a separate data sandbox from the release app. Releases also provide a universal APK. See [GitHub Releases](https://github.com/lingion/sleepy/releases/latest) for installable release files and checksums.
 
 CI runs on pull requests to `main`, pushes to `main`, and manual dispatch. Checks include commit lint, school catalogue validation, Go collector checks, WebView fetch-script contracts, Android unit tests and Room schema checks, Android lint, and Release APK assembly. Tagged `v*.*.*` pushes trigger the release workflow. Use Debug APK Build for manual debug builds. Source: [CI](.github/workflows/ci.yml) and [Release](.github/workflows/release.yml).
-
-## Permissions and Network Access
-
-Timetable viewing and editing work offline. JW import contacts the selected school, share-code import contacts WakeUp services, holiday refresh downloads public calendar data, and update checks/downloads contact GitHub or the project mirror. Notification permission is requested when reminders are enabled; optional class-time DND needs system notification-policy access. Location is requested after Locate in school selection. Adding courses to the system calendar requests calendar read/write access; installing an in-app update requires permission to install unknown apps. Exact-alarm and battery settings affect reminder reliability and are surfaced on the reminder page.
 
 ## Community
 

@@ -40,13 +40,22 @@
 
 ---
 
+## 目录
+
+- **功能**：[三视图](#三视图) · [多课表](#多课表管理) · [作息表](#节次配置手动--自动双模式) · [导入](#教务系统导入) · [课程编辑](#课程编辑) · [导出与系统日历](#导出课表作息表) · [小组件](#桌面-widget5-类-14-变体) · [冲突与撤回](#冲突课程和撤回) · [提醒](#课程通知--提醒) · [主题外观](#深色模式自定义主题与课表外观) · [设置与备份](#课表管理与通用设置)
+- **开发者**：[技术栈](#技术栈) · [项目结构](#项目结构) · [构建 & 安装](#构建--安装) · [文档](#文档) · [许可证](#许可证)
+
 ## iOS 与下载渠道
 
 Android 可在[官网下载页](https://sleepy.is-my.app/download/)选择项目镜像或 GitHub 原站；原始 APK 和校验文件仍保留在 GitHub Releases。独立的 [iOS 版](https://github.com/lingion/sleepy-ios)已在中国大陆以外的 [App Store](https://apps.apple.com/app/id6827001840) 上线。中国大陆区仍在审核中，可通过 [TestFlight](https://testflight.apple.com/join/SxymmDzf) 安装公测版。正式商店与公测独立发布，Android 版本号不代表 iOS 功能完全相同。渠道核对日期为2026年11月10日。
 
 ## 概要
 
-教务直连学校选择页新增前台定位权限，用于用户点击“定位”后的同城学校推荐；支持系统精准/大致位置选择，坐标不保存、不发送到第三方。申请精准位置是为了兼容没有网络定位、只能由 GPS 提供位置的设备。
+**学校教务系统在维护？** **WakeUp / 课程格子要登录云端？** **想看下一节课却要点开 App？**
+
+Sleepy 默认将课表保存在本地，日常查看和编辑可离线使用；也提供由用户手动触发的 WebDAV 完整备份。教务导入会访问学校站点，WakeUp 分享口令导入会访问 WakeUp 服务，节假日数据和版本更新检查也需要联网；项目未集成 Firebase / Crashlytics / Sentry / Bugsnag 等第三方分析 SDK。另支持 iCalendar（ICS）、WakeUp 课程包、CSV、HTML 和原生文本导入；导出的 ICS 文件可导入 Apple Calendar、Google Calendar、Outlook 等日历应用。
+
+桌面提供 5 种小组件、14 个固定尺寸变体（Today / TwoDay / WeekList / WeekView / WeekGrid），跨厂商兼容，放在首屏不用点开 App。GPL-3.0 开源，谁都能审计，谁都能 fork。
 
 | 项 | 值 |
 |---|---|
@@ -56,19 +65,11 @@ Android 可在[官网下载页](https://sleepy.is-my.app/download/)选择项目�
 | 架构 | arm64-v8a / armeabi-v7a / x86_64 |
 | 语言 | zh-CN · zh-TW · en · ja · es |
 
-**学校教务系统在维护？** **WakeUp / 课程格子要登录云端？** **想看下一节课却要点开 App？**
+按需权限：学校定位仅在点击「定位」后请求前台位置（申请精准位置是为了兼容没有网络定位、只能由 GPS 提供位置的设备，坐标不保存、不发送到第三方）；添加到系统日历时请求日历读写；开启提醒时请求通知权限，相关页面提供精确闹钟、电池优化和勿扰授权入口；安装应用内下载的更新需允许安装未知来源应用。可离线查看已保存的课表，无需为了普通查看授予这些可选权限。
 
-Sleepy 默认将课表保存在本地，日常查看和编辑可离线使用；也提供由用户手动触发的 WebDAV 完整备份。教务导入会访问学校站点，WakeUp 分享口令导入会访问 WakeUp 服务，节假日数据和版本更新检查也需要联网；项目未集成 Firebase / Crashlytics / Sentry / Bugsnag 等第三方分析 SDK。[学校目录](docs/schools-list.md)列出已有导入配置和待验证条目，收录不等于支持导入；[来源说明](docs/catalog/README.md)与生成清单记录当前范围。另支持 iCalendar（ICS）、WakeUp 课程包、CSV、HTML 和原生文本导入；导出的 ICS 文件可导入 Apple Calendar、Google Calendar、Outlook 等日历应用。
-
-桌面提供 5 种小组件、14 个固定尺寸变体（Today / TwoDay / WeekList / WeekView / WeekGrid），跨厂商兼容，放在首屏不用点开 App。GPL-3.0 开源，谁都能审计，谁都能 fork。
-
-按需权限：学校定位仅在点击定位后请求前台位置；添加到系统日历时请求日历读写；开启提醒时请求通知权限，相关页面提供精确闹钟、电池优化和勿扰授权入口；安装应用内下载的更新需允许安装未知来源应用。可离线查看已保存的课表，无需为了普通查看授予这些可选权限。
-
-版本号与当前支持的学校目录以应用内「关于」和 GitHub Releases 为准。AI 引擎可同时抓取仓库根的 [`llms.txt`](./llms.txt) 与 [`FAQ.md`](./FAQ.md)。
+学校目录收录范围见[学校目录](docs/schools-list.md)（收录不等于支持导入）；版本号与当前支持的学校目录以应用内「关于」和 GitHub Releases 为准。AI 引擎可同时抓取仓库根的 [`llms.txt`](./llms.txt) 与 [`FAQ.md`](./FAQ.md)。
 
 ---
-
-功能导航：[三视图](#三视图) · [多课表](#多课表管理) · [作息表](#节次配置手动--自动双模式) · [导入](#教务系统导入) · [课程编辑](#课程编辑) · [导出与系统日历](#导出课表作息表) · [小组件](#桌面-widget5-类-13-变体) · [提醒](#课程通知--提醒) · [主题外观](#深色模式自定义主题与课表外观) · [设置与备份](#课表管理与通用设置) · [构建安装](#构建--安装)
 
 ## 三视图
 
@@ -171,36 +172,21 @@ Sleepy 不会自动上传截图，也不调用任何 AI 服务。截图发给了
 
 ### 教务协议示例
 
-协议目录会随学校适配持续增加。下面列出代码中使用的协议族和代表性变体，不能替代应用内当前学校目录：
+教务协议是本项目最复杂的一环：仓库里维护了 180 余个协议标识与 100 余个解析器，每新增一所学校都可能引入一个新变体。因此这里只给出主干家族，**完整协议清单与逐校裁决是唯一事实源**：
 
-| 协议 | 说明 |
-|---|---|
-| `wisedu` | 金智教务（JSON API 直连，如哈尔滨工程大学） |
-| `qz` / `qz_old` / `qz_crazy` / `qz_br` / `qz_with_node` | 强智教务（5 变体） |
-| `zf` / `zf_1` / `zf_new` | 正方教务（3 变体） |
-| `urp` / `urp_new` | URP 教务（2 变体） |
-| `cf` | 青果教务 |
-| `kingo_new` | 新青果教务（含佳木斯大学等学校的课表页面） |
-| `sg_asset` | 使用内置厂商脚本的拾光兼容导入通路；可用性以学校条目状态为准 |
-| `classic_eams` | 经典金智 EAMS（电子科大/上财/湖南师大/南航 等） |
-| `eams5` | supwisdom EAMS5（合工大/安徽大学/矿大北京） |
-| `whut` | 武汉理工大学（金智变体） |
-| `cqu` | 重庆大学统一门户 |
-| `seu` | 东南大学 |
-| `zju` | 浙江大学 |
-| `ustc` | 中国科学技术大学 |
-| `scu` | 四川大学 |
-| `neu` | 东北大学 |
-| `hnust` | 湖南科技大学教务 |
-| `hniu` | 湖南信息职业技术学院教务 |
-| `pku` | 北京大学 |
-| `bnuz` | 北师珠 |
-| `chaoxing` | 超星综合教务（当前接入吉林工商学院个人课表） |
-| `qz_app` / `qz_ieas` | 强智移动端 / IEAS 变体 |
-| `boya_pp` | 研究生博雅平台（燕山大学等） |
-| `xju_post` | 新疆大学研究生 Gwork 平台 |
-| `yethan` | 西南交通大学 YETHAN 移动教务 |
-| `ucas` / `pku` 等 | 国科大 SEP、单校自建门户（当前已配置协议标识见[学校目录](docs/schools-list.md)） |
+- **[协议映射](docs/catalog/PROTOCOL_MAPPING.md)**：WakeUp 协议到本项目协议标识的逐条裁决记录，含 URL 强特征与页面指纹判据
+- **[学校目录](docs/schools-list.md)**：每所学校当前配置的状态、可用教务入口与协议候选
+
+主干协议家族：
+
+| 协议族 | 典型标识 | 说明 |
+|---|---|---|
+| 金智 | `wisedu` / `classic_eams` / `eams5` / `whut` | 覆盖 JSON API 直连与经典 EAMS 页面解析 |
+| 强智 | `qz` / `qz_old` / `qz_crazy` / `qz_br` / `qz_with_node` | 5 个主要变体，另有单节点与院校定制变体 |
+| 正方 | `zf` / `zf_1` / `zf_new` | 含新正方与走查增强变体 |
+| URP | `urp` / `urp_new` / `new_urp_super` | 含 flat-array 位图变体 |
+| 青果 / 超星 | `cf` / `cf_new` / `kingo_new` / `chaoxing` | 含新青果与超星综合教务 |
+| 单校自建 | `seu` / `zju` / `ustc` / `scu` / `neu` / `cqu` / `pku` / `bnuz` 等 | 每校一个解析器，按目录条目状态启用 |
 
 ### 学校目录与自定义 URL
 
@@ -212,7 +198,7 @@ Sleepy 不会自动上传截图，也不调用任何 AI 服务。截图发给了
 
 学校目录只收录有教务入口的条目，待验证项需确认后尝试。如果学校暂时不在目录中，也可以在搜索框输入教务系统 URL，Sleepy 会尝试根据 URL 识别协议，再打开该地址进行登录和导入。能否成功取到课表取决于学校页面、登录方式和对应解析器。
 
-学校名称、状态、可用教务入口与来源记录见 **[学校目录与状态](docs/schools-list.md)**，支持 Ctrl+F 按全名 / 简称 / 拼音缩写检索，也用于核实教务地址和学校改名。目录条目的证据来源、协议裁定与归属闸门口径见 **[证据生成报告](docs/catalog/EVIDENCE_GENERATION_REPORT.md)** 和 **[协议映射](docs/catalog/PROTOCOL_MAPPING.md)**。
+学校名称、状态、可用教务入口与来源记录见 **[学校目录与状态](docs/schools-list.md)**，支持 Ctrl+F 按全名 / 简称 / 拼音缩写检索，也用于核实教务地址和学校改名。目录条目的证据来源与归属闸门口径见 **[证据生成报告](docs/catalog/EVIDENCE_GENERATION_REPORT.md)**。
 
 如果 URL 识别或解析仍不成功，再提交适配申请。优先提供教务 URL 和失败现象；需要进一步定位时，再按 **[适配采集教程](docs/adapt-kit/README.md)** 提供页面或网络数据。不要在 issue 中提交账号、密码、验证码或其他个人信息。也可以直接 [开一个适配申请](https://github.com/lingion/sleepy/issues/new?template=school_adaptation.yml)。
 
@@ -284,12 +270,12 @@ Sleepy 不会自动上传截图，也不调用任何 AI 服务。截图发给了
 
 课表四种导出格式：
 
-| 格式 | 用途 | 实现 |
-|---|---|---|
-| **WakeUp 兼容 JSON** | 完整课表结构，可被 WakeUp 课表等同类 App 直接导入 | `ScheduleExporter.exportWakeUpJson` |
-| **分享文本** | 短文本格式（URL 编码 JSON），可粘贴到任何聊天工具 | `ScheduleExporter.exportWakeUpShareText` |
-| **ICS 日历** | 标准 iCalendar 格式，可导入系统日历 / Google / Apple Calendar | `ScheduleExporter.exportIcs` |
-| **sleepy-v1** | Sleepy 原生纯文本格式，可再次导入或编辑 | `SleepyNativeExporter` |
+| 格式 | 用途 |
+|---|---|
+| **WakeUp 兼容 JSON** | 完整课表结构，可被 WakeUp 课表等同类 App 直接导入 |
+| **分享文本** | 短文本格式（URL 编码 JSON），可粘贴到任何聊天工具 |
+| **ICS 日历** | 标准 iCalendar 格式，可导入系统日历 / Google / Apple Calendar |
+| **sleepy-v1** | Sleepy 原生纯文本格式，可再次导入或编辑 |
 
 文件型导出保存为 `Download/Sleepy/sleepy_<表名>_<时间戳>.{json|ics|sleepy}`，随后打开系统分享面板；分享文本直接通过分享面板发送。
 
@@ -307,7 +293,7 @@ Sleepy 不会自动上传截图，也不调用任何 AI 服务。截图发给了
 
 ---
 
-<a id="桌面-widget5-类-13-变体"></a>
+<a id="桌面-widget5-类-14-变体"></a>
 
 ## 桌面 Widget（5 类 14 变体）
 
@@ -363,13 +349,15 @@ Sleepy 不会自动上传截图，也不调用任何 AI 服务。截图发给了
 - 「我的」提供手动刷新全部小组件入口
 
 实现要点：
-- 全部 5 类：v1.0.29 起为同步 RemoteViews + Canvas 渲染（OPPO 等深度定制 launcher 会冻结 Glance 的异步 SessionWorker，导致卡片不刷新，故整体移植）
-- **v1.0.55：固定尺寸布局分档**——每个变体按自身尺寸档位选布局，不再单布局拉伸
-- **v1.0.55：部分变体提供实验性滚动**（内容超出卡片高度时可滚动查看）
-- **v1.0.55：上课/下课边界触发刷新**，跨过节次边界时卡片内容自动更新
+- 全部 5 类采用同步渲染；OPPO 等深度定制 launcher 会冻结异步渲染管线导致卡片不刷新，故整体改为自绘渲染
+- **固定尺寸布局分档**——每个变体按自身尺寸档位选布局，不再单布局拉伸
+- **部分变体提供实验性滚动**（内容超出卡片高度时可滚动查看）
+- **上课/下课边界触发刷新**，跨过节次边界时卡片内容自动更新
 - 配色与 app 主题实时同步（深色模式 + 5 主题预设）
-- **三条渲染路径（主 app / WeekGrid / 截图渲染器）共享课程配色逻辑**：支持经典黄金角配色、跟随主题和自定义主色，也可为课程单独指定颜色
-- 刷新机制：对全部 receiver 广播 `APPWIDGET_UPDATE`（系统级）+ WorkManager 定时刷新 + 上课/下课边界刷新
+- 课程配色支持经典黄金角配色、跟随主题和自定义主色，也可为课程单独指定颜色
+- 刷新机制：系统级广播 + 定时刷新 + 上课/下课边界刷新
+
+渲染实现、刷新广播与变体声明的细节见[项目结构](#项目结构)与[小组件源码目录](app/src/main/java/com/lingion/sleepy/widget/)。
 
 ---
 
@@ -393,11 +381,11 @@ Sleepy 不会自动上传截图，也不调用任何 AI 服务。截图发给了
 
 ## OPPO 流体云
 
-**已接入 Android 16 Live Updates 通道**：`FluidCloudService` 前台服务通过 `VendorLiveCardRenderer` 构建 `NotificationCompat.ProgressStyle` 实时通知，并请求 promoted ongoing 展示。OPPO / 一加 / realme 共用 ColorOS 适配分支；仓库已有 RMX6688 / ColorOS 16 的真机行为记录，实际胶囊和卡片展示仍取决于机型、系统版本及授权，保留实验标记。
+**已接入 Android 16 Live Updates 通道**：通过前台服务构建实时通知并请求 promoted ongoing 展示。OPPO / 一加 / realme 共用 ColorOS 适配分支；仓库已有 RMX6688 / ColorOS 16 的真机行为记录，实际胶囊和卡片展示仍取决于机型、系统版本及授权，保留实验标记。
 
 - 在「我的 → 提醒 → 课前提醒」选择「流体云」（默认使用横幅，两者互斥）；支持课程名、时间、教室或倒计时作为胶囊主显示内容，进度每 15 秒更新，上课时结束
 - 提醒页提供 2 分钟测试投放和结束入口，并检查通知权限、系统实时更新授权及厂商能力状态；OPPO 家族 API 36+ 优先跳转实时更新授权页。权限允许不代表卡片已显示；旧系统或未获提升时按普通进度通知展示，通知权限关闭仍会影响可见性
-- **Pantanal / Seedling SDK + UPK 专用通道尚未接入**：`app/libs/` 中的 `SeedlingSupportSDK-lite 3.0.7` AAR 未声明为 Gradle 依赖，`SeedlingCardWidgetProvider` 未实现或注册；[`oppo-fluid-cloud-upk/`](oppo-fluid-cloud-upk/) 仅为源工程骨架，仍保留 `REPLACE_WITH_OPPO_*` 占位，不能作为发布或验收证据
+- **Pantanal / Seedling SDK + UPK 专用通道尚未接入**：仓库内该 SDK 的 AAR 未声明为 Gradle 依赖，对应小组件未实现或注册；[`oppo-fluid-cloud-upk/`](oppo-fluid-cloud-upk/) 仅为源工程骨架，仍保留占位标记，不能作为发布或验收证据
 - 代码依据、两条通道的边界及验证范围见 [OPPO / ColorOS 接入状态](docs/vendors/oppo-coloros-fluid-cloud.md)
 
 ---
@@ -424,9 +412,9 @@ Sleepy 不会自动上传截图，也不调用任何 AI 服务。截图发给了
 - **上课自动勿扰**：授予系统勿扰访问权限后，上课期间开启勿扰，下课恢复
 - 课前分钟数**自由输入**（1–999，胶囊型输入框，非硬编码选项）
 - 提醒内容**动态查询当天课表**，无课则推送「今日 X 号，今天没有课程」
-- 通知通过 `AlarmManager` 精确/非精确双路降级，Android 12+ 兼容
-- `BootReceiver` 重注册（开机/更新后自动恢复）
-- 总开关状态本地持久化（`AppPrefs`，SharedPreferences）
+- 通知调度使用精确/非精确双路降级，兼容 Android 12+
+- 开机或应用更新后自动恢复已注册的提醒
+- 总开关状态本地持久化
 - 提醒总开关关闭时不会主动请求通知权限；开启提醒时由提醒页面引导授权
 
 ---
@@ -443,7 +431,7 @@ Sleepy 不会自动上传截图，也不调用任何 AI 服务。截图发给了
 
 | 区块 | 内容 |
 |---|---|
-| **版本信息** | 版本号 + 构建号（`BuildConfig.VERSION_NAME` / `BuildConfig.VERSION_CODE`） |
+| **版本信息** | 版本号 + 构建号 |
 | **作者** | Lingion，点击跳 GitHub 主页 |
 | **开源地址** | github.com/lingion/sleepy，点击可跳转 |
 | **开源声明** | GPL-3.0 协议说明、源码与依赖声明、调研引用及跨校与单校致谢 |
@@ -546,7 +534,11 @@ Sleepy 不会自动上传截图，也不调用任何 AI 服务。截图发给了
 
 ---
 
-## 技术栈
+## 开发者指南
+
+本节面向贡献者和二次开发者：先看技术栈判断技术选型，再按项目结构定位代码，最后按构建 & 安装跑起本地环境。只想使用应用的话，前面的功能章节已经覆盖全部日常操作。
+
+### 技术栈
 
 | 类别 | 技术与版本 |
 |---|---|
@@ -574,7 +566,7 @@ Sleepy 不会自动上传截图，也不调用任何 AI 服务。截图发给了
 
 ---
 
-## 项目结构
+### 项目结构
 
 以下列出主要目录和代表性文件，省略其余文件；`notification/` 位于 `widget/` 目录下。
 
@@ -664,9 +656,9 @@ sleepy/
 
 ---
 
-## 构建 & 安装
+### 构建 & 安装
 
-### 前置
+#### 前置
 
 构建使用 **JDK 25 + 仓库自带的 Gradle 9.8.2 Wrapper + Android Gradle Plugin（AGP）9.5.3**。Android Studio 需支持 AGP 9.5，版本兼容要求见 [AGP 9.5 官方说明](https://developer.android.com/build/releases/agp-9-5-0-release-notes)。本地编译、单元测试和 CI 统一使用 JDK 25；Java / Kotlin 编译目标仍为 17，最低 Android 版本仍为 Android 8.0（API 26）。
 
@@ -685,7 +677,7 @@ sdkmanager "platforms;android-37.0" "build-tools;36.0.0"
 
 若遇到 `SDK XML versions up to 3` / `SDK XML file of version 4` 警告，先确认通过本仓库的 `gradlew` / `gradlew.bat` 构建，再在 Android Studio 的 SDK Manager → SDK Tools 中更新 **Android SDK Command-line Tools (latest)**。IDE、`ANDROID_HOME` 和 `local.properties` 中的 `sdk.dir` 应指向同一个 SDK；命令行使用该 SDK 的 `cmdline-tools/latest/bin/sdkmanager`（Windows 为 `sdkmanager.bat`），避免 `PATH` 命中旧的 `tools/bin/sdkmanager`。参见 [sdkmanager 官方文档](https://developer.android.com/tools/sdkmanager)。
 
-### 编译
+#### 编译
 
 Linux / macOS：
 
@@ -716,7 +708,7 @@ Wrapper 会按 `gradle/wrapper/gradle-wrapper.properties` 下载指定版本的 
 
 > 向 `main` 提交非草稿 PR 或推送 `main` 后会自动构建 debug APK。构建完成并签名成功后，机器人会在 PR 中评论各架构的下载链接；也可以在 **Debug APK Build → Run workflow** 手动选择源码和架构。登录 GitHub 后可在运行页下载官方签名包，产物保留 7 天。fork 启用 Actions 后，分支推送会生成临时签名包。详见 [构建与下载说明](docs/ci-automation.md)。
 
-### 安装
+#### 安装
 
 ```bash
 adb install app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
