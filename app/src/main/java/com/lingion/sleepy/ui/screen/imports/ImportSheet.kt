@@ -858,7 +858,7 @@ private fun ImportMethodsGrouped(
                     leading = { leadingIcon(Icons.Rounded.ContentCopy) },
                     onClick = onExistingTables,
                     enabled = canImport,
-                    showTopSeparator = first,
+                    showTopSeparator = !first,
                     modifier = Modifier.dbgTag("import_existing", text = stringResource(R.string.add_course_from_existing), role = "button"),
                 )
                 first = false
@@ -868,7 +868,7 @@ private fun ImportMethodsGrouped(
                 leading = { leadingIcon(Icons.Rounded.QrCode2) },
                 onClick = onJwImport,
                 enabled = canImport,
-                showTopSeparator = first,
+                showTopSeparator = !first,
                 modifier = Modifier.dbgTag("import_jw", text = stringResource(R.string.import_jw), role = "button"),
             )
             first = false
@@ -1327,18 +1327,18 @@ private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
                                     .dbgTag("import_copy_prompt", role = "button"),
                                 shape = if (nativeActions) null else SleepyTheme.Buttons.shape,
                                 colors = if (nativeActions) null else ButtonDefaults.buttonColors(
-                                    containerColor = colors.primaryContainer,
-                                    contentColor = colors.onPrimaryContainer
+                                    containerColor = colors.primary,
+                                    contentColor = colors.onPrimary
                                 )
                             ) {
                                 Icon(
                                     imageVector = Icons.Outlined.ContentCopy,
                                     contentDescription = null,
-                                    tint = if (nativeActions) LocalContentColor.current else colors.onPrimaryContainer,
+                                    tint = if (nativeActions) LocalContentColor.current else colors.onPrimary,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text(stringResource(R.string.copy_prompt), color = if (nativeActions) Color.Unspecified else colors.onPrimaryContainer)
+                                Text(stringResource(R.string.copy_prompt), color = if (nativeActions) Color.Unspecified else colors.onPrimary)
                             }
                         }
                     }

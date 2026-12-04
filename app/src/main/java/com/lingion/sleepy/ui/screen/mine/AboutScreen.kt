@@ -295,10 +295,10 @@ fun AboutScreen(
                 .background(if (updateNoticeVisible) highlightColor else colors.background)
                 .verticalScroll(rememberScrollState())
                 .padding(
-                    start = 20.dp,
-                    end = 20.dp,
+                    start = SettingsLayout.pageInset,
+                    end = SettingsLayout.pageInset,
                     top = innerPadding.calculateTopPadding(),
-                    bottom = innerPadding.calculateBottomPadding(),
+                    bottom = innerPadding.calculateBottomPadding() + SleepyTheme.Spacing.md,
                 )
         ) {
             // 顶部 banner: 仅提醒可见时渲染, 点击跳 GitHub Releases tag 页(镜像站只代理下载,
@@ -344,7 +344,8 @@ fun AboutScreen(
             Text(
                 text = stringResource(R.string.about_version),
                 style = SettingsLayout.headingStyle,
-                color = colors.onSurfaceVariant
+                color = colors.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = SettingsLayout.headerGap),
             )
             InfoCard {
                 Row(
@@ -374,6 +375,7 @@ fun AboutScreen(
                 }
             }
 
+            Spacer(modifier = Modifier.height(SettingsLayout.cardGap))
             // One-click update
             InfoCard {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -37,29 +37,22 @@ object WidgetEditScheduleSection : WidgetEditSection {
     @Composable
     override fun Content(scope: WidgetEditScope) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = stringResource(titleRes),
-                style = SettingsLayout.headingStyle,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Spacer(modifier = Modifier.padding(top = SettingsLayout.headerGap))
-            Surface(
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)),
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Column(modifier = Modifier.padding(vertical = 4.dp)) {
-                    DefaultRow(
-                        selected = scope.currentBinding == null,
-                        onClick = { scope.onSelectTable(null) }
+            com.lingion.sleepy.ui.component.SettingsSectionTitle(stringResource(titleRes))
+            com.lingion.sleepy.ui.component.SettingsGroupedList {
+                com.lingion.sleepy.ui.component.DisplayModeOption(
+                    label = stringResource(R.string.widget_edit_default_label),
+                    subtitle = "",
+                    selected = scope.currentBinding == null,
+                    showTopSeparator = false,
+                    onClick = { scope.onSelectTable(null) },
+                )
+                scope.availableTables.forEach { table ->
+                    com.lingion.sleepy.ui.component.DisplayModeOption(
+                        label = table.name,
+                        subtitle = "",
+                        selected = scope.currentBinding == table.id,
+                        onClick = { scope.onSelectTable(table.id) },
                     )
-                    scope.availableTables.forEach { table ->
-                        TableRow(
-                            tableName = table.name,
-                            selected = scope.currentBinding == table.id,
-                            onClick = { scope.onSelectTable(table.id) }
-                        )
-                    }
                 }
             }
         }

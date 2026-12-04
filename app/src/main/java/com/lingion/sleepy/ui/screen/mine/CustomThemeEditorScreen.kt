@@ -171,7 +171,61 @@ fun CustomThemeEditorScreen(
 
             // ── 三动作区 ──
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)) {
+                if (SettingsLayout.isGlasmioSettings) {
+                    Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)) {
+                        com.lingion.sleepy.ui.component.SettingsGroupedList {
+                            ActionEntry(
+                                icon = { Icon(Icons.Outlined.Palette, null, tint = colors.primary, modifier = Modifier.size(22.dp)) },
+                                title = stringResource(R.string.theme_editor_from_seed),
+                                desc = stringResource(R.string.theme_editor_from_seed_desc),
+                                onClick = { pickingRole = ROLE_SEED_PRIMARY },
+                                showTopSeparator = false,
+                            )
+                            ActionEntry(
+                                icon = { Icon(Icons.Outlined.AutoAwesome, null, tint = colors.primary, modifier = Modifier.size(22.dp)) },
+                                title = stringResource(R.string.theme_editor_random),
+                                desc = stringResource(R.string.theme_editor_random_desc),
+                                onClick = { draft = randomDraft(draft) },
+                            )
+                            ActionEntry(
+                                icon = { Icon(Icons.Outlined.Tune, null, tint = colors.primary, modifier = Modifier.size(22.dp)) },
+                                title = stringResource(R.string.theme_editor_manual),
+                                desc = stringResource(R.string.theme_editor_manual_desc),
+                                expanded = manualExpanded,
+                                onClick = { manualExpanded = !manualExpanded },
+                            )
+                        }
+                        AccordionContent(expanded = manualExpanded) {
+                            com.lingion.sleepy.ui.component.SettingsGroupedList {
+                                RoleRow(
+                                    title = stringResource(R.string.theme_role_primary),
+                                    desc = stringResource(R.string.theme_role_primary_desc),
+                                    swatchHex = draft.primary,
+                                    onClick = { pickingRole = ROLE_PRIMARY },
+                                    showTopSeparator = false,
+                                )
+                                RoleRow(
+                                    title = stringResource(R.string.theme_role_secondary),
+                                    desc = stringResource(R.string.theme_role_secondary_desc),
+                                    swatchHex = draft.secondary,
+                                    onClick = { pickingRole = ROLE_SECONDARY },
+                                )
+                                RoleRow(
+                                    title = stringResource(R.string.theme_role_tertiary),
+                                    desc = stringResource(R.string.theme_role_tertiary_desc),
+                                    swatchHex = draft.tertiary,
+                                    onClick = { pickingRole = ROLE_TERTIARY },
+                                )
+                                RoleRow(
+                                    title = stringResource(R.string.theme_role_surface),
+                                    desc = stringResource(R.string.theme_role_surface_desc),
+                                    swatchHex = surfacePreviewHex(draft.surfaceHue, draft.surfaceChroma),
+                                    onClick = { pickingRole = ROLE_SURFACE },
+                                )
+                            }
+                        }
+                    }
+                } else Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)) {
                     ActionEntry(
                         icon = { Icon(Icons.Outlined.Palette, null, tint = colors.primary, modifier = Modifier.size(24.dp)) },
                         title = stringResource(R.string.theme_editor_from_seed),
@@ -353,6 +407,7 @@ private fun ActionEntry(
     title: String,
     desc: String,
     expanded: Boolean? = null,
+    showTopSeparator: Boolean = true,
     onClick: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
@@ -373,7 +428,7 @@ private fun ActionEntry(
             } else null,
             onClick = onClick,
             showDisclosure = expanded == null,
-            showTopSeparator = false,
+            showTopSeparator = showTopSeparator,
         )
         return
     }
@@ -402,7 +457,13 @@ private fun ActionEntry(
 
 /** 角色行 — 角色名 + 说明 + 当前色块,点击弹取色器 */
 @Composable
-private fun RoleRow(title: String, desc: String, swatchHex: String, onClick: () -> Unit) {
+private fun RoleRow(
+    title: String,
+    desc: String,
+    swatchHex: String,
+    showTopSeparator: Boolean = true,
+    onClick: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     val swatch = remember(swatchHex) {
         runCatching { Color(swatchHex.toColorInt()) }
@@ -414,6 +475,7 @@ private fun RoleRow(title: String, desc: String, swatchHex: String, onClick: () 
             subtitle = desc,
             trailing = { Box(Modifier.size(32.dp).clip(CircleShape).background(swatch)) },
             onClick = onClick,
+            showTopSeparator = showTopSeparator,
             showDisclosure = false,
         )
         return

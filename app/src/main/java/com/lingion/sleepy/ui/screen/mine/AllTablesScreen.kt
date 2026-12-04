@@ -206,6 +206,7 @@ fun AllTablesScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             // 与复制作息表一致：先命名，确认后才创建副本。
+                            val actionTint = if (isCurrent) colors.onPrimaryContainer else colors.onSurfaceVariant
                             if (glasmioChromeEnabled()) {
                                 GlasmioIsolatedIconButton(icon = Icons.Rounded.ContentCopy, contentDescription = stringResource(R.string.all_tables_duplicate), onClick = {
                                 copyName = TimeTableUtils.suggestUniqueName(
@@ -214,7 +215,7 @@ fun AllTablesScreen(
                                     periodTables.map { it.name }
                                 )
                                 copyTarget = table
-                            }, modifier = Modifier, tint = colors.onSurfaceVariant)
+                            }, modifier = Modifier, tint = actionTint)
                             } else {
                             IconButton(onClick = {
                                 copyName = TimeTableUtils.suggestUniqueName(
@@ -227,28 +228,28 @@ fun AllTablesScreen(
                                 Icon(
                                     Icons.Outlined.ContentCopy,
                                     contentDescription = stringResource(R.string.all_tables_duplicate),
-                                    tint = colors.onSurfaceVariant,
+                                    tint = actionTint,
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
                             }
                             if (jwSourceSchool != null) {
                                 if (glasmioChromeEnabled()) {
-                                    GlasmioIsolatedIconButton(icon = Icons.Rounded.Refresh, contentDescription = stringResource(R.string.update_from_jw), onClick = { onUpdateFromJw(table.id) }, modifier = Modifier, tint = colors.onSurfaceVariant)
+                                    GlasmioIsolatedIconButton(icon = Icons.Rounded.Refresh, contentDescription = stringResource(R.string.update_from_jw), onClick = { onUpdateFromJw(table.id) }, modifier = Modifier, tint = actionTint)
                                 } else {
                                 IconButton(onClick = { onUpdateFromJw(table.id) }) {
-                                    Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.update_from_jw), tint = colors.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                                    Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.update_from_jw), tint = actionTint, modifier = Modifier.size(20.dp))
                                 }
                                 }
                             }
                             if (glasmioChromeEnabled()) {
-                                GlasmioIsolatedIconButton(icon = Icons.Rounded.Settings, contentDescription = stringResource(R.string.action_settings), onClick = { onOpenEditTable(table.id) }, modifier = Modifier, tint = colors.onSurfaceVariant)
+                                GlasmioIsolatedIconButton(icon = Icons.Rounded.Settings, contentDescription = stringResource(R.string.action_settings), onClick = { onOpenEditTable(table.id) }, modifier = Modifier, tint = actionTint)
                             } else {
                             IconButton(onClick = { onOpenEditTable(table.id) }) {
                                 Icon(
                                     Icons.Outlined.Settings,
                                     contentDescription = stringResource(R.string.action_settings),
-                                    tint = colors.onSurfaceVariant,
+                                    tint = actionTint,
                                     modifier = Modifier.size(20.dp)
                                 )
                             }

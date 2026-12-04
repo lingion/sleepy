@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
@@ -141,8 +142,10 @@ fun CourseDetailSheet(
                     if (onEdit != null) {
                         Button(
                             onClick = { onEdit(course) },
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = if (nativeGlass) null else SleepyTheme.shapes.large,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = SleepyTheme.Buttons.regularHeight),
+                            shape = if (nativeGlass) null else SleepyTheme.Buttons.shape,
                         ) {
                             Text(stringResource(R.string.course_detail_edit_course))
                         }
@@ -205,6 +208,7 @@ private fun DefaultTopPickerSection(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .heightIn(min = 48.dp)
                     .selectable(
                         selected = selected,
                         onClick = {
@@ -219,9 +223,9 @@ private fun DefaultTopPickerSection(
                         },
                         role = Role.RadioButton
                     )
-                    .padding(vertical = 4.dp),
+                    .padding(vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 RadioButton(
                     selected = selected,
@@ -247,11 +251,13 @@ private fun DefaultTopPickerSection(
 @Composable
 private fun SheetHeader(title: String) {
     val colors = MaterialTheme.colorScheme
+    val isGlass = com.lingion.sleepy.ui.theme.LocalUiStyle.current == com.lingion.sleepy.ui.theme.UiStyle.LiquidGlass &&
+        com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost.current != null
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(colors.surfaceContainer)
-            .padding(start = 20.dp, top = 16.dp, bottom = 12.dp, end = 20.dp),
+            .background(if (isGlass) androidx.compose.ui.graphics.Color.Transparent else colors.surfaceContainer)
+            .padding(start = SleepyTheme.Spacing.md, top = SleepyTheme.Spacing.md, bottom = SleepyTheme.Spacing.sm, end = SleepyTheme.Spacing.md),
         horizontalArrangement = Arrangement.Start,
         verticalAlignment = Alignment.Top
     ) {

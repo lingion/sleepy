@@ -37,29 +37,21 @@ object WidgetEditAliasSection : WidgetEditSection {
     @Composable
     override fun Content(scope: WidgetEditScope) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = stringResource(titleRes),
-                style = SettingsLayout.headingStyle,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Spacer(modifier = Modifier.padding(top = SettingsLayout.headerGap))
-            Surface(
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)),
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Column(modifier = Modifier.padding(vertical = 4.dp)) {
-                    OptionRow(
-                        label = stringResource(R.string.settings_name_original),
-                        selected = !scope.useAlias,
-                        onClick = { scope.onUseAliasChange(false) }
-                    )
-                    OptionRow(
-                        label = stringResource(R.string.settings_name_alias),
-                        selected = scope.useAlias,
-                        onClick = { scope.onUseAliasChange(true) }
-                    )
-                }
+            com.lingion.sleepy.ui.component.SettingsSectionTitle(stringResource(titleRes))
+            com.lingion.sleepy.ui.component.SettingsGroupedList {
+                com.lingion.sleepy.ui.component.DisplayModeOption(
+                    label = stringResource(R.string.settings_name_original),
+                    subtitle = "",
+                    selected = !scope.useAlias,
+                    showTopSeparator = false,
+                    onClick = { scope.onUseAliasChange(false) },
+                )
+                com.lingion.sleepy.ui.component.DisplayModeOption(
+                    label = stringResource(R.string.settings_name_alias),
+                    subtitle = "",
+                    selected = scope.useAlias,
+                    onClick = { scope.onUseAliasChange(true) },
+                )
             }
         }
     }

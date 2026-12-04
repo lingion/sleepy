@@ -169,29 +169,10 @@ fun AppearanceScreen(
         if (courseColorMode == AppPrefs.COURSE_COLOR_MODE_FOLLOW_THEME) recalcAllCourses()
     }
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize().background(colors.background),
-        containerColor = colors.background,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.mine_appearance)) },
-                navigationIcon = {
-                    if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(
-                            icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = stringResource(R.string.back),
-                            onClick = onBack,
-                            modifier = Modifier.dbgTag("settings_back", role = "button"),
-                        )
-                    } else {
-                        IconButton(onClick = onBack, modifier = Modifier.dbgTag("settings_back", role = "button")) {
-                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back))
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.background, titleContentColor = colors.onBackground, navigationIconContentColor = colors.onBackground)
-            )
-        }
+    com.lingion.sleepy.ui.component.SleepySubpageScaffold(
+        title = stringResource(R.string.mine_appearance),
+        onBack = onBack,
+        backDbgTag = "settings_back",
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),

@@ -304,33 +304,10 @@ fun BackupScreen(onBack: () -> Unit) {
         }
     }
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize().background(colors.background),
-        containerColor = colors.background,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.settings_backup)) },
-                navigationIcon = {
-                    if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(
-                            Icons.AutoMirrored.Rounded.ArrowBack,
-                            stringResource(R.string.back),
-                            onBack,
-                            modifier = Modifier.dbgTag("backup_back", role = "button"),
-                        )
-                    } else {
-                        IconButton(onClick = onBack, modifier = Modifier.dbgTag("backup_back", role = "button")) {
-                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = colors.background,
-                    titleContentColor = colors.onBackground,
-                    navigationIconContentColor = colors.onBackground
-                )
-            )
-        }
+    com.lingion.sleepy.ui.component.SleepySubpageScaffold(
+        title = stringResource(R.string.settings_backup),
+        onBack = onBack,
+        backDbgTag = "backup_back",
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),

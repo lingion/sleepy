@@ -48,48 +48,18 @@ object WidgetEditScrollSection : WidgetEditSection {
         var showConfirm by remember { mutableStateOf(false) }
 
         Column(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = stringResource(titleRes),
-                style = SettingsLayout.headingStyle,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Spacer(modifier = Modifier.padding(top = SettingsLayout.headerGap))
-            Surface(
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)),
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            if (scope.scrollEnabled) scope.onScrollEnabledChange(false)
-                            else showConfirm = true
-                        }
-                        .padding(SettingsLayout.cardInset),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(SettingsLayout.controlGap)
-                ) {
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
-                        Text(
-                            text = stringResource(R.string.widget_scroll_dialog_title),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = stringResource(R.string.widget_edit_scroll_subtitle),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Switch(
-                        checked = scope.scrollEnabled,
-                        onCheckedChange = { on ->
-                            if (on) showConfirm = true
-                            else scope.onScrollEnabledChange(false)
-                        }
-                    )
-                }
+            com.lingion.sleepy.ui.component.SettingsSectionTitle(stringResource(titleRes))
+            com.lingion.sleepy.ui.component.SettingsGroupedList {
+                com.lingion.sleepy.ui.component.SettingToggleRow(
+                    label = stringResource(R.string.widget_scroll_dialog_title),
+                    subtitle = stringResource(R.string.widget_edit_scroll_subtitle),
+                    checked = scope.scrollEnabled,
+                    showTopSeparator = false,
+                    onCheckedChange = { on ->
+                        if (on) showConfirm = true
+                        else scope.onScrollEnabledChange(false)
+                    },
+                )
             }
         }
 
@@ -121,7 +91,6 @@ object WidgetEditScrollSection : WidgetEditSection {
                 },
                 confirmButton = { if (nativeDialogActions) actions() },
                 dismissButton = {},
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
                 titleContentColor = MaterialTheme.colorScheme.onSurface,
                 textContentColor = MaterialTheme.colorScheme.onSurfaceVariant
             )

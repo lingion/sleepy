@@ -80,23 +80,9 @@ fun PeriodHeaderSettingsScreen(onBack: () -> Unit) {
     var hideTime by remember { mutableStateOf(AppPrefs.isPeriodHeaderHideTime(context)) }
     var timeAlignment by remember { mutableStateOf(AppPrefs.getPeriodHeaderTimeAlignment(context)) }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.appearance_period_header)) },
-                navigationIcon = {
-                    if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
-                    } else {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-            )
-        },
-        containerColor = MaterialTheme.colorScheme.background,
+    com.lingion.sleepy.ui.component.SleepySubpageScaffold(
+        title = stringResource(R.string.appearance_period_header),
+        onBack = onBack,
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -138,6 +124,7 @@ fun PeriodHeaderSettingsScreen(onBack: () -> Unit) {
                     SettingToggleRow(
                         label = stringResource(R.string.appearance_header_show_x),
                         checked = showX,
+                        showTopSeparator = false,
                         onCheckedChange = { showX = it; AppPrefs.setPeriodHeaderShowX(context, it) },
                     )
                     // Hiding the time applies only to the legacy two-line header.
@@ -150,24 +137,29 @@ fun PeriodHeaderSettingsScreen(onBack: () -> Unit) {
                         )
                     }
                     if (layout == "three_line") {
-                        Text(
-                            stringResource(R.string.appearance_header_hanging, String.format("%+.1f", hangingUnits)),
-                            style = SettingsLayout.itemStyle,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        // 幽灵接线 (spec §3.1 单头变体): 拖离进页基线 → 基线刻度出现细条,
-                        // 纯装饰零手势零语义, testTag 仅供管线定位; 落库节奏一克不动。
-                        GlassSlider(
-                            value = hangingUnits,
-                            onValueChange = { hangingUnits = if (continuousGlassInput) it else (it * 10f).roundToInt() / 10f },
-                            onValueChangeFinished = {
-                                if (continuousGlassInput) hangingUnits = (hangingUnits * 10f).roundToInt() / 10f
-                                AppPrefs.setPeriodHeaderHanging(context, hangingUnits)
-                            },
-                            valueRange = -1f..1f, steps = 19,
-                            initialValue = hangingBaseline, ghostEpsilon = .05f,
-                            ghostTag = "header-hanging-ghost",
-                        )
+                        com.lingion.sleepy.ui.component.SettingsGroupedContent(
+                            horizontalInset = if (SettingsLayout.isGlasmioSettings) SettingsLayout.cardInset else 0.dp,
+                            verticalInset = if (SettingsLayout.isGlasmioSettings) SettingsLayout.cardGap else 4.dp,
+                        ) {
+                            Text(
+                                stringResource(R.string.appearance_header_hanging, String.format("%+.1f", hangingUnits)),
+                                style = SettingsLayout.itemStyle,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            // 幽灵接线 (spec §3.1 单头变体): 拖离进页基线 → 基线刻度出现细条,
+                            // 纯装饰零手势零语义, testTag 仅供管线定位; 落库节奏一克不动。
+                            GlassSlider(
+                                value = hangingUnits,
+                                onValueChange = { hangingUnits = if (continuousGlassInput) it else (it * 10f).roundToInt() / 10f },
+                                onValueChangeFinished = {
+                                    if (continuousGlassInput) hangingUnits = (hangingUnits * 10f).roundToInt() / 10f
+                                    AppPrefs.setPeriodHeaderHanging(context, hangingUnits)
+                                },
+                                valueRange = -1f..1f, steps = 19,
+                                initialValue = hangingBaseline, ghostEpsilon = .05f,
+                                ghostTag = "header-hanging-ghost",
+                            )
+                        }
                     }
                 }
             }

@@ -260,11 +260,12 @@ fun PillNavigationBar(
                 val thumbStart = tc - pillHalf
                 val thumbEnd = tc + pillHalf
 
-                // 图标: 图标区间 ∩ thumb 区间 覆盖率
+                // 图标: 图标区间 ∩ thumb 区间 覆盖率（pillRootXs[i] 为 64dp 胶囊盒左缘，中心点为 + pillHalf）
+                val iconCenter = pillRootXs[i] - barRootX + pillHalf
                 val iconCov = intervalCoverage(
                     thumbStart, thumbEnd,
-                    pillRootXs[i] - barRootX - iconHalf,
-                    pillRootXs[i] - barRootX + iconHalf
+                    iconCenter - iconHalf,
+                    iconCenter + iconHalf
                 )
                 // 文字: 逐字符扫过(NaN = 字形未就绪 → 退化整词翻转)
                 val rects = charRectsCache[i]

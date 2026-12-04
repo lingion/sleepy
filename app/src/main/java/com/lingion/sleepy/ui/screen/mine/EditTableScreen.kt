@@ -234,27 +234,9 @@ fun EditTableScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.edit_table_title)) },
-                navigationIcon = {
-                    if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back), handleBack)
-                    } else {
-                        IconButton(onClick = handleBack) {
-                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = colors.background,
-                    titleContentColor = colors.onBackground,
-                    navigationIconContentColor = colors.onBackground
-                )
-            )
-        },
-        containerColor = colors.background
+    com.lingion.sleepy.ui.component.SleepySubpageScaffold(
+        title = stringResource(R.string.edit_table_title),
+        onBack = handleBack,
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -262,7 +244,7 @@ fun EditTableScreen(
                 start = SettingsLayout.pageInset,
                 end = SettingsLayout.pageInset,
                 top = padding.calculateTopPadding() + SettingsLayout.pageInset,
-                bottom = padding.calculateBottomPadding() + 28.dp,
+                bottom = padding.calculateBottomPadding() + SleepyTheme.Spacing.lg,
             ),
             verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)
         ) {

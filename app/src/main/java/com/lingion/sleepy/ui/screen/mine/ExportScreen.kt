@@ -171,32 +171,10 @@ fun ExportScreen(
         }
     }
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize().background(colors.background),
-        containerColor = colors.background,
+    com.lingion.sleepy.ui.component.SleepySubpageScaffold(
+        title = stringResource(R.string.export_title),
+        onBack = onBack,
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.export_title), fontWeight = FontWeight.SemiBold) },
-                navigationIcon = {
-                    if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
-                    } else {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = stringResource(R.string.back)
-                        )
-                    }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = colors.background,
-                    titleContentColor = colors.onBackground,
-                    navigationIconContentColor = colors.onBackground
-                )
-            )
-        }
     ) { padding ->
         // 空态只在课表与作息表都不存在时成立; 无课表但有作息表时正常渲染,
         // 用户经顶部展开框选作息表导出(原生 + JSON) — 用户反馈 bug, 见契约测试。
@@ -204,7 +182,7 @@ fun ExportScreen(
             Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.export_no_table), color = colors.onSurfaceVariant)
             }
-            return@Scaffold
+            return@SleepySubpageScaffold
         }
 
         LazyColumn(

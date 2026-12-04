@@ -161,7 +161,7 @@ internal fun TableReminderCard(
         expanded = expanded,
         onToggle = { expanded = !expanded },
     ) {
-        TableReminderContent(masterEnabled = masterEnabled, vm = vm)
+        TableReminderContent(masterEnabled = masterEnabled, vm = vm, embeddedInGroup = true)
     }
 }
 
@@ -170,6 +170,7 @@ internal fun TableReminderCard(
 internal fun TableReminderContent(
     masterEnabled: Boolean,
     vm: TableReminderViewModel,
+    embeddedInGroup: Boolean = false,
 ) {
     // Read both values in the composition that acknowledges the rendered list.
     // A write can finish after Room's echo without emitting another table list.
@@ -217,40 +218,45 @@ internal fun TableReminderContent(
         }
     }
     if (SettingsLayout.isGlasmioSettings) {
-        Column {
+        val rowsContent: @Composable ColumnScope.() -> Unit = {
             if (tables?.isEmpty() == true) {
-                SettingsGroupedList {
-                    SettingsGroupedContent(horizontalInset = 20.dp, verticalInset = 12.dp) {
-                        Text(stringResource(R.string.table_reminder_empty), color = colors.onSurfaceVariant)
-                    }
+                SettingsGroupedContent(horizontalInset = 16.dp, verticalInset = 12.dp) {
+                    Text(stringResource(R.string.table_reminder_empty), color = colors.onSurfaceVariant)
                 }
             }
-            if (tables.orEmpty().isNotEmpty()) {
-                SettingsGroupedList {
-                    tables.orEmpty().forEach { table ->
-                        key(table.id) {
-                            val enabled = table.id !in pending
-                            val interactions = remember { MutableInteractionSource() }
-                            SettingsListRow(
-                                title = table.name,
-                                trailing = {
-                                    Switch(checked = table.reminderEnabled, onCheckedChange = null, enabled = enabled,
-                                        interactionSource = if (LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null) interactions else null)
-                                },
-                                onClick = {
-                                    vm.setEnabled(table.id, !table.reminderEnabled) {
-                                        Toast.makeText(appContext, R.string.table_reminder_save_failed, Toast.LENGTH_SHORT).show()
-                                    }
-                                },
-                                enabled = enabled,
-                                showDisclosure = false,
-                                onClickRole = Role.Switch,
-                                toggleableState = if (table.reminderEnabled) ToggleableState.On else ToggleableState.Off,
-                            )
-                        }
-                    }
+            tables.orEmpty().forEachIndexed { index, table ->
+                key(table.id) {
+                    val enabled = table.id !in pending
+                    val interactions = remember { MutableInteractionSource() }
+                    SettingsListRow(
+                        title = table.name,
+                        trailing = {
+                            Switch(checked = table.reminderEnabled, onCheckedChange = null, enabled = enabled,
+                                interactionSource = if (LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null) interactions else null)
+                        },
+                        onClick = {
+                            vm.setEnabled(table.id, !table.reminderEnabled) {
+                                Toast.makeText(appContext, R.string.table_reminder_save_failed, Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        enabled = enabled,
+                        showTopSeparator = embeddedInGroup || index > 0,
+                        showDisclosure = false,
+                        onClickRole = Role.Switch,
+                        toggleableState = if (table.reminderEnabled) ToggleableState.On else ToggleableState.Off,
+                    )
                 }
             }
+        }
+        Column {
+            if (embeddedInGroup) {
+                rowsContent()
+            } else {
+                SettingsGroupedList(content = rowsContent)
+            }
+            com.lingion.sleepy.ui.component.SettingsFooter(
+                stringResource(if (masterEnabled) R.string.table_reminder_subtitle else R.string.table_reminder_master_off),
+            )
         }
     } else Column(
         modifier = Modifier.fillMaxWidth(),
