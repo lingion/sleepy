@@ -519,8 +519,8 @@ private fun CourseEditor(
         val groupId = editingCourse?.groupId ?: java.util.UUID.randomUUID().toString()
         val draftTimeJson = effectiveTimeJson
         // 编辑已有课程时, 「跟随组色却没有颜色值」的行 (这次新增的时段) 补上已落库的组色,
-        // 与页面上给这张卡预览的颜色一致
-        val savedFollowColorHex = if (editingCourse != null) {
+        // 与页面上给这张卡预览的颜色一致; 若本次草稿显式改了组色(含重置为自动 ""), 则不回填旧落库组色。
+        val savedFollowColorHex = if (editingCourse != null && draftGroupColorHex == null) {
             savedGroupColorHex.takeIf { CourseColorUtil.hasCustomColorHex(it) }
         } else null
         val drafts = applySavedGroupColorToUncoloredRows(applyGroupColorDraft(meetingBlocks.flatMap { block ->
@@ -610,7 +610,10 @@ private fun CourseEditor(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         GroupColorSwatch(hex = hex)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(hex, style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            text = if (CourseColorUtil.hasCustomColorHex(hex)) hex else stringResource(R.string.color_group_auto),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
                     }
                     Text(stringResource(R.string.group_color_confirm_msg), style = MaterialTheme.typography.bodySmall)
                     if (!nativeActions) {
@@ -779,7 +782,8 @@ private fun CourseEditor(
                         if (meetingBlocks.isNotEmpty()) {
                             GroupColorSection(
                                 groupSourceColorHex = groupSourceColorHex,
-                                onChangeGroupColor = { showGroupColorPicker = true }
+                                onChangeGroupColor = { showGroupColorPicker = true },
+                                onResetGroupColor = { pendingGroupColorHex = "" },
                             )
                         }
                         // issue#22: teacher/room/note 仍下沉到每个 MeetingBlockDraft(同名多地点独立编辑)
@@ -2129,9 +2133,11 @@ private fun SlotEditDialog(
 @Composable
 private fun GroupColorSection(
     groupSourceColorHex: String,
-    onChangeGroupColor: () -> Unit
+    onChangeGroupColor: () -> Unit,
+    onResetGroupColor: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    val hasCustom = CourseColorUtil.hasCustomColorHex(groupSourceColorHex)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = stringResource(R.string.course_group_color),
@@ -2147,21 +2153,31 @@ private fun GroupColorSection(
                 GroupColorSwatch(hex = groupSourceColorHex)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = if (CourseColorUtil.hasCustomColorHex(groupSourceColorHex)) groupSourceColorHex
+                    text = if (hasCustom) groupSourceColorHex
                     else stringResource(R.string.color_group_auto),
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.onSurfaceVariant,
                 )
             }
-            Button(
-                onClick = onChangeGroupColor,
-                shape = SleepyTheme.shapes.medium,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                )
-            ) {
-                Text(stringResource(R.string.change_group_color), style = MaterialTheme.typography.labelMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (hasCustom) {
+                    androidx.compose.material3.OutlinedButton(
+                        onClick = onResetGroupColor,
+                        shape = SleepyTheme.shapes.medium,
+                    ) {
+                        Text(stringResource(R.string.reset_group_color), style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+                Button(
+                    onClick = onChangeGroupColor,
+                    shape = SleepyTheme.shapes.medium,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                ) {
+                    Text(stringResource(R.string.change_group_color), style = MaterialTheme.typography.labelMedium)
+                }
             }
         }
     }

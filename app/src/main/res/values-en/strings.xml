@@ -275,6 +275,7 @@
     <string name="color_use_different">Use different colors</string>
     <string name="color_follow_group">Follow group color</string>
     <string name="change_group_color">Change group color</string>
+    <string name="reset_group_color">Reset to auto</string>
     <string name="color_group_auto">Auto (golden angle)</string>
     <string name="group_color_confirm_title">Change group color</string>
     <string name="group_color_confirm_msg">The group color applies to every slot in this course that follows the group color.</string>

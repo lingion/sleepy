@@ -1105,6 +1105,7 @@
     <string name="color_use_different">Usar un color diferente</string>
     <string name="color_follow_group">Seguir el color del grupo</string>
     <string name="change_group_color">Cambiar color del grupo</string>
+    <string name="reset_group_color">Restablecer</string>
     <string name="color_group_auto">Automático (ángulo dorado)</string>
     <string name="group_color_confirm_title">Confirmar cambio de color del grupo</string>
     <string name="group_color_confirm_msg">El color del grupo afecta a todos los periodos que lo siguen.</string>
