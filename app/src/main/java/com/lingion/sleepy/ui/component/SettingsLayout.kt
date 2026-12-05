@@ -75,9 +75,9 @@ object SettingsLayout {
     val isGlasmioSettings @Composable get() =
         LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
 
-    /** iOS grouped-list section label, backed by Glasmio's semantic text scale. */
+    /** Section label unified with the app-wide Material scale (adapts 1:1 to Android system fontScale). */
     val headingStyle @Composable get() = if (isGlasmioSettings) {
-        LocalGlasmioTextStyles.current.subheadline.copy(
+        MaterialTheme.typography.labelLarge.copy(
             color = LocalGlassColors.current.secondaryContent,
             fontWeight = FontWeight.Medium,
         )
@@ -85,21 +85,11 @@ object SettingsLayout {
         MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)
     }
 
-    /** Primary grouped-list row text. Glasmio maps to iOS Body; Material 3 maps to official List headline (bodyLarge). */
-    val itemStyle @Composable get() = if (isGlasmioSettings) {
-        // Keep Glasmio's semantic Body token intact. Its host style follows Android's
-        // fontScale and nonlinear accessibility scaling; do not replace it with a fixed size.
-        LocalGlasmioTextStyles.current.body
-    } else {
-        MaterialTheme.typography.bodyLarge
-    }
+    /** Primary grouped-list row text unified with Schedule/Today/Manage (bodyMedium, adapts 1:1 to system fontScale). */
+    val itemStyle @Composable get() = MaterialTheme.typography.bodyMedium
 
-    /** Supporting copy maps to iOS Subheadline in Glasmio and official M3 List supporting text (bodyMedium). */
-    val descriptionStyle @Composable get() = if (isGlasmioSettings) {
-        LocalGlasmioTextStyles.current.subheadline
-    } else {
-        MaterialTheme.typography.bodyMedium
-    }
+    /** Supporting copy unified with Schedule/Today/Manage (bodySmall, adapts 1:1 to system fontScale). */
+    val descriptionStyle @Composable get() = MaterialTheme.typography.bodySmall
 
     @Composable
     fun groupShape(): Shape = if (isGlasmioSettings) {

@@ -114,19 +114,10 @@ internal fun ProvideSleepyGlasmioTheme(
     val dimensions = remember { GlassDimensions() }
     val shapes = remember { GlasmioShapes() }
     val spacing = remember { GlasmioSpacing() }
-    // Follow official Apple HIG / Glasmio Dynamic Type baseline (Large = 17sp body / 15sp subheadline
-    // at 1.0x system fontScale) and step smoothly up with Android accessibility fontScale.
-    val fontScale = LocalDensity.current.fontScale
-    val dynamicTypeSize = when {
-        fontScale < 0.90f -> IosDynamicTypeSize.Medium
-        fontScale < 1.08f -> IosDynamicTypeSize.Large
-        fontScale < 1.25f -> IosDynamicTypeSize.XLarge
-        fontScale < 1.45f -> IosDynamicTypeSize.XXLarge
-        fontScale < 1.70f -> IosDynamicTypeSize.XXXLarge
-        fontScale < 1.95f -> IosDynamicTypeSize.AX1
-        else -> IosDynamicTypeSize.AX2
-    }
-    val textStyles = rememberGlasmioTextStyles(dynamicTypeSize, typography, TextUnit.Unspecified)
+    // Unify Glasmio typography baseline with the app's Material scale (XSmall = 14sp body /
+    // 12sp subheadline / 12sp footnote / 11sp caption1) and let Android's native sp fontScale
+    // handle all system font-size adaptation 1:1 without double-scaling or a 17sp jump.
+    val textStyles = rememberGlasmioTextStyles(IosDynamicTypeSize.XSmall, typography, TextUnit.Unspecified)
     CompositionLocalProvider(
         LocalGlassColors provides glassColors,
         LocalGlassAppearance provides appearance,
