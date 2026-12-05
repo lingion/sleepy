@@ -1107,6 +1107,7 @@
     <string name="color_use_different">別の色を使う</string>
     <string name="color_follow_group">グループ色に従う</string>
     <string name="change_group_color">グループ色を変更</string>
+    <string name="reset_group_color">デフォルトに戻す</string>
     <string name="color_group_auto">自動（黄金角）</string>
     <string name="group_color_confirm_title">グループ色の変更を確認</string>
     <string name="group_color_confirm_msg">グループ色は、それに従うすべての時限に反映されます。</string>
