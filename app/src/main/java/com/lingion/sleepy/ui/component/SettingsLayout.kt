@@ -85,11 +85,19 @@ object SettingsLayout {
         MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)
     }
 
-    /** Primary grouped-list row text unified with Schedule/Today/Manage (bodyMedium, adapts 1:1 to system fontScale). */
-    val itemStyle @Composable get() = MaterialTheme.typography.bodyMedium
+    /** Primary grouped-list row text unified at 14sp (Glasmio XSmall Body / Material bodyMedium, adapts 1:1 to system fontScale). */
+    val itemStyle @Composable get() = if (isGlasmioSettings) {
+        LocalGlasmioTextStyles.current.body
+    } else {
+        MaterialTheme.typography.bodyMedium
+    }
 
-    /** Supporting copy unified with Schedule/Today/Manage (bodySmall, adapts 1:1 to system fontScale). */
-    val descriptionStyle @Composable get() = MaterialTheme.typography.bodySmall
+    /** Supporting copy unified at 12sp (Glasmio XSmall Subheadline / Material bodySmall, adapts 1:1 to system fontScale). */
+    val descriptionStyle @Composable get() = if (isGlasmioSettings) {
+        LocalGlasmioTextStyles.current.subheadline
+    } else {
+        MaterialTheme.typography.bodySmall
+    }
 
     @Composable
     fun groupShape(): Shape = if (isGlasmioSettings) {
