@@ -48,9 +48,20 @@ public class SettingsNavigationStructureTest {
     }
     @Test public void mineEntriesFollowApprovedOrder() throws Exception {
         String s = screen("MineScreen");
-        ordered(s.substring(s.indexOf("LazyColumn(")), "R.string.all_tables", "R.string.mine_period_tables", "R.string.settings_holidays", "R.string.reminder_title", "R.string.mine_appearance", "R.string.mine_general", "R.string.mine_widget", "R.string.settings_backup", "R.string.about_title");
-        String between = s.substring(s.indexOf("R.string.mine_general"), s.indexOf("R.string.mine_widget"));
-        assertEquals(1, between.split("SettingsItem\\(", -1).length - 1);
+        ordered(
+            s.substring(s.indexOf("LazyColumn(")),
+            "R.string.settings_group_appearance_display",
+            "R.string.mine_appearance",
+            "R.string.mine_schedule_settings",
+            "R.string.settings_group_schedule_reminders",
+            "R.string.reminder_title",
+            "R.string.settings_holidays",
+            "R.string.mine_widget",
+            "R.string.settings_group_general_data",
+            "R.string.mine_general",
+            "R.string.settings_backup",
+            "R.string.about_title"
+        );
     }
     @Test public void backupRetainsFullModulesAndBothRestoreModes() throws Exception {
         String s = screen("BackupScreen");

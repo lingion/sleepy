@@ -45,6 +45,7 @@ import com.lingion.sleepy.R
 import com.lingion.sleepy.data.entity.PeriodTableEntity
 import com.lingion.sleepy.ui.component.CopyNameDialog
 import com.lingion.sleepy.ui.component.SettingsGroupedList
+import androidx.compose.foundation.layout.navigationBarsPadding
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.ui.screen.schedule.ScheduleViewModel
@@ -113,18 +114,17 @@ fun PeriodTablesScreen(
         containerColor = colors.background
     ) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)
+            modifier = Modifier.fillMaxSize().padding(horizontal = SettingsLayout.pageInset)
         ) {
             val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
             LazyColumn(
                 modifier = Modifier.weight(1f),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                    top = padding.calculateTopPadding(),
-                    bottom = padding.calculateBottomPadding(),
+                    top = padding.calculateTopPadding() + SettingsLayout.pageInset,
+                    bottom = SettingsLayout.pageInset,
                 ),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)
             ) {
-                item { Spacer(modifier = Modifier.height(2.dp)) }
                 items(periodTables, key = { it.id }) { pt ->
                     val openEdit = { onOpenEdit(pt.id) }
                     val copy: () -> Unit = {
@@ -143,7 +143,7 @@ fun PeriodTablesScreen(
                                 subtitle = stringResource(R.string.period_table_bound_count, pt.boundCount(tables.tables)),
                                 onClick = openEdit,
                                 trailing = {
-                                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(SleepyTheme.Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
                                         GlasmioIsolatedIconButton(
                                             icon = Icons.Rounded.Edit,
                                             contentDescription = stringResource(R.string.edit_table_title),
@@ -165,25 +165,25 @@ fun PeriodTablesScreen(
                     } else Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(if (isLiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.extraLarge)
+                            .clip(if (isLiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
                             .background(colors.surfaceContainer)
-                            .padding(16.dp),
+                            .padding(SettingsLayout.cardInset),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = pt.name,
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                                style = SettingsLayout.itemStyle.copy(fontWeight = FontWeight.Medium),
                                 color = colors.onSurface
                             )
                             Text(
                                 text = stringResource(R.string.period_table_bound_count, pt.boundCount(tables.tables)),
-                                style = MaterialTheme.typography.bodySmall,
+                                style = SettingsLayout.descriptionStyle,
                                 color = colors.onSurfaceVariant
                             )
                         }
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(SleepyTheme.Spacing.xs),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             if (glasmioChromeEnabled()) {
@@ -215,15 +215,17 @@ fun PeriodTablesScreen(
                         // 行内只留 编辑+复制, 删除弹窗与绑定拦截逻辑整体迁至 PeriodTableEditScreen
                     }
                 }
-                item { Spacer(modifier = Modifier.height(80.dp)) }
             }
             SleepyGlassActionButton(
                 onClick = onCreateNew,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(vertical = SleepyTheme.Spacing.sm),
                 shape = glassButtonShape(SleepyTheme.Buttons.shape)
             ) {
                 Icon(if (glasmioChromeEnabled()) Icons.Rounded.Add else Icons.Outlined.Add, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(SleepyTheme.Spacing.xs))
                 Text(stringResource(R.string.period_table_new))
             }
         }

@@ -2336,7 +2336,7 @@ private fun DetailDayCard(
 
         if (courses.isEmpty()) {
             Text(
-                text = DateUtils.localizedDay(day, context) + stringResource(R.string.no_course_today) + (dateStr?.let { "·$it" } ?: ""),
+                text = stringResource(R.string.no_course_today).trimStart(' ', '·', '・'),
                 style = SleepyTextStyle.smallMeta().copy(fontSize = (12 * scale).sp, lineHeight = (16 * scale).sp),
                 color = if (isGrey) colors.onSurfaceVariant.copy(alpha = SleepyTheme.Alpha.inactive) else colors.onSurfaceVariant
             )

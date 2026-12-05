@@ -253,7 +253,7 @@ fun <T> SegmentedSwitcher(
     // Keep the measured 32 pt / 28 pt geometry at ordinary font sizes. Larger
     // text expands the actual track and both lens passes together.
     val visualHeight = if (glassActive) maxOf(32.dp, with(density) { (requiredLabelHeightPx + verticalInset.roundToPx() * 2).toDp() })
-        else 42.dp
+        else 44.dp
     // Native seats span the whole track. Each resting lens is inset 2 pt
     // inside its own seat; an outer 4 pt inset shifts the end seats inward.
     val horizontalInset = if (glassActive) 0.dp else 4.dp
@@ -261,7 +261,7 @@ fun <T> SegmentedSwitcher(
 
     Box(
         modifier = modifier
-            .height(if (glassActive) maxOf(occupiedHeight ?: 48.dp, visualHeight) else 42.dp)
+            .height(if (glassActive) maxOf(occupiedHeight ?: 48.dp, visualHeight) else 44.dp)
             .zIndex(if (glassActive && thumbLift > 0f) 1f else 0f)
             .onGloballyPositioned { coords ->
                 trackWidthPx = (coords.size.width - with(density) { horizontalInset.toPx() * 2 }).toInt().coerceAtLeast(0)

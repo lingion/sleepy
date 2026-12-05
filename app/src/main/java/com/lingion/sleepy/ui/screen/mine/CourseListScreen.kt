@@ -65,27 +65,9 @@ fun CourseListScreen(
 
     val grouped = remember(state.courses) { groupCoursesForList(state.courses) }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.course_list_title)) },
-                navigationIcon = {
-                    if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back), onBack)
-                    } else {
-                        IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = colors.background,
-                    titleContentColor = colors.onBackground,
-                    navigationIconContentColor = colors.onBackground
-                )
-            )
-        },
-        containerColor = colors.background
+    com.lingion.sleepy.ui.component.SleepySubpageScaffold(
+        title = stringResource(R.string.course_list_title),
+        onBack = onBack,
     ) { padding ->
         if (grouped.isEmpty()) {
             // 空态: 当前课表无任何课程

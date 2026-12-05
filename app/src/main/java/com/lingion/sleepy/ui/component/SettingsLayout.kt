@@ -16,7 +16,14 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.background
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.size
+import io.github.neoruaa.glasmio.core.LocalGlasmioShapes
+import io.github.neoruaa.glasmio.core.LocalGlasmioSpacing
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
@@ -52,25 +59,25 @@ import com.kyant.capsule.ContinuousRoundedRectangle
 
 private val LocalSettingsRowsAlreadyInset = compositionLocalOf { false }
 
-/** Settings-only tokens; previews and the app's global typography keep their own styles. */
+/** Settings-only tokens aligned to Material 3 (8dp grid + List typography) and Glasmio official tokens. */
 object SettingsLayout {
-    val pageInset = 16.dp
-    val cardInset = 16.dp
-    val cardGap = 12.dp
-    val sectionGap = 22.dp
-    val headerGap = 8.dp
-    val descriptionGap = 3.dp
-    val controlGap = 12.dp
+    val pageInset = SleepyTheme.Spacing.md
+    val cardInset = SleepyTheme.Spacing.md
+    val cardGap = SleepyTheme.Spacing.sm
+    val sectionGap = SleepyTheme.Spacing.lg
+    val headerGap = SleepyTheme.Spacing.xs
+    val descriptionGap = SleepyTheme.Spacing.xxs
+    val controlGap = SleepyTheme.Spacing.sm
     val minRowHeight = 52.dp
     val groupRadius = 26.dp
-    val dividerInset = 16.dp
+    val dividerInset = SleepyTheme.Spacing.md
 
     val isGlasmioSettings @Composable get() =
         LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
 
-    /** iOS grouped-list section label, backed by Glasmio's semantic text scale. */
+    /** Section label unified with the app-wide Material scale (adapts 1:1 to Android system fontScale). */
     val headingStyle @Composable get() = if (isGlasmioSettings) {
-        LocalGlasmioTextStyles.current.subheadline.copy(
+        MaterialTheme.typography.labelLarge.copy(
             color = LocalGlassColors.current.secondaryContent,
             fontWeight = FontWeight.Medium,
         )
@@ -78,16 +85,14 @@ object SettingsLayout {
         MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)
     }
 
-    /** Primary grouped-list row text. Glasmio maps this to iOS Body. */
+    /** Primary grouped-list row text unified at 14sp (Glasmio XSmall Body / Material bodyMedium, adapts 1:1 to system fontScale). */
     val itemStyle @Composable get() = if (isGlasmioSettings) {
-        // Keep Glasmio's semantic Body token intact. Its host style follows Android's
-        // fontScale and nonlinear accessibility scaling; do not replace it with a fixed size.
         LocalGlasmioTextStyles.current.body
     } else {
         MaterialTheme.typography.bodyMedium
     }
 
-    /** Supporting copy maps to iOS Subheadline rather than a tiny Material caption. */
+    /** Supporting copy unified at 12sp (Glasmio XSmall Subheadline / Material bodySmall, adapts 1:1 to system fontScale). */
     val descriptionStyle @Composable get() = if (isGlasmioSettings) {
         LocalGlasmioTextStyles.current.subheadline
     } else {
@@ -96,9 +101,16 @@ object SettingsLayout {
 
     @Composable
     fun groupShape(): Shape = if (isGlasmioSettings) {
-        ContinuousRoundedRectangle(LocalGlassDimensions.current.regularCornerRadius)
+        LocalGlasmioShapes.current.medium
     } else {
         SleepyTheme.shapes.large
+    }
+
+    @Composable
+    fun sectionSpacing() = if (isGlasmioSettings) {
+        LocalGlasmioSpacing.current.section
+    } else {
+        sectionGap
     }
 
     @Composable
@@ -297,12 +309,14 @@ fun SettingsFooter(text: String) {
 /** Insets rich custom content so text and controls clear a grouped surface's rounded corners. */
 @Composable
 fun SettingsGroupedContent(
-    horizontalInset: androidx.compose.ui.unit.Dp = 16.dp,
-    verticalInset: androidx.compose.ui.unit.Dp = 16.dp,
+    horizontalInset: androidx.compose.ui.unit.Dp = SettingsLayout.cardInset,
+    verticalInset: androidx.compose.ui.unit.Dp = SettingsLayout.cardInset,
+    verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(SettingsLayout.cardGap),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth().padding(horizontal = horizontalInset, vertical = verticalInset),
+        verticalArrangement = verticalArrangement,
     ) {
         CompositionLocalProvider(LocalSettingsRowsAlreadyInset provides true) { content() }
     }
@@ -367,21 +381,61 @@ fun SettingsListRow(
             toggleableState = toggleableState,
         )
     } else {
-        androidx.compose.foundation.layout.Row(
-            modifier = modifier
-                .fillMaxWidth()
-                .then(if (onClick != null) Modifier.clickable(enabled = enabled, onClick = onClick) else Modifier)
-                .heightIn(min = SettingsLayout.minRowHeight)
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-        ) {
-            leading?.invoke()
-            androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
-                androidx.compose.material3.Text(title, style = SettingsLayout.itemStyle, color = if (titleColor == Color.Unspecified) MaterialTheme.colorScheme.onSurface else titleColor)
-                if (!subtitle.isNullOrBlank()) androidx.compose.material3.Text(subtitle, style = SettingsLayout.descriptionStyle, color = SettingsLayout.secondaryContentColor())
+        Column(modifier = modifier.fillMaxWidth()) {
+            if (showTopSeparator) {
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = SettingsLayout.dividerInset),
+                    color = SettingsLayout.separatorColor(),
+                )
             }
-            if (!detail.isNullOrBlank()) androidx.compose.material3.Text(detail, style = SettingsLayout.itemStyle, color = SettingsLayout.secondaryContentColor())
-            trailing?.invoke()
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(if (toggleableState != null) Modifier.semantics {
+                        this.toggleableState = toggleableState
+                    } else Modifier)
+                    .then(if (onClick != null) Modifier.clickable(enabled = enabled, role = onClickRole, onClick = onClick) else Modifier)
+                    .heightIn(min = SettingsLayout.minRowHeight)
+                    .alpha(if (enabled) 1f else 0.38f)
+                    .padding(horizontal = SettingsLayout.cardInset, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap),
+            ) {
+                leading?.invoke()
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap),
+                ) {
+                    Text(
+                        text = title,
+                        style = SettingsLayout.itemStyle,
+                        color = if (titleColor == Color.Unspecified) MaterialTheme.colorScheme.onSurface else titleColor,
+                    )
+                    if (!subtitle.isNullOrBlank()) {
+                        Text(
+                            text = subtitle,
+                            style = SettingsLayout.descriptionStyle,
+                            color = SettingsLayout.secondaryContentColor(),
+                        )
+                    }
+                }
+                if (!detail.isNullOrBlank()) {
+                    Text(
+                        text = detail,
+                        style = SettingsLayout.descriptionStyle,
+                        color = SettingsLayout.secondaryContentColor(),
+                    )
+                }
+                trailing?.invoke()
+                if (showDisclosure) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = SettingsLayout.secondaryContentColor().copy(alpha = SleepyTheme.Alpha.inactive),
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
         }
     }
 }
@@ -430,11 +484,11 @@ fun SettingsPreferenceEntry(
                     .heightIn(min = minimumHeight)
                     .glasmioGroupedListSeparator(colors.separator, visible = showTopSeparator)
                     .alpha(if (enabled) 1f else .5f)
-                    .padding(vertical = if (content != null) 12.dp else 0.dp),
+                    .padding(vertical = if (content != null || hasDescription) 12.dp else 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(
-                    verticalArrangement = Arrangement.Center,
+                    verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap),
                     modifier = Modifier.weight(1f),
                 ) {
                     Text(

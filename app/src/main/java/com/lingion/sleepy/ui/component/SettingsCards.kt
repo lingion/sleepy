@@ -30,6 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
@@ -244,8 +245,8 @@ fun SettingsFlatCard(
         modifier = Modifier.fillMaxWidth()
             .then(if (isLiquidGlass) Modifier else Modifier.clip(cardShape))
             .glassSurfaceBackground(colors.surfaceContainer, cardShape, materialScope = backing)
-            .padding(horizontal = SettingsLayout.cardInset, vertical = if (isLiquidGlass) 10.dp else 8.dp),
-        verticalArrangement = Arrangement.spacedBy(if (isLiquidGlass) 10.dp else SettingsLayout.headerGap),
+            .padding(horizontal = SettingsLayout.cardInset, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(SettingsLayout.headerGap),
     ) {
         GlassMaterialContent(backing) {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -259,7 +260,7 @@ fun SettingsFlatCard(
                 }
                 val titleWidth = with(density) { measurer.measure(AnnotatedString(title), titleStyle).size.width.toDp() }
                 val controlHeight = with(density) {
-                    val minimum = if (LocalUiStyle.current == UiStyle.LiquidGlass) 48.dp else 36.dp
+                    val minimum = if (LocalUiStyle.current == UiStyle.LiquidGlass) 48.dp else 44.dp
                     ((labelSizes.maxOfOrNull { it.height } ?: 0).toDp() + 16.dp).coerceAtLeast(minimum)
                 }
                 val inline = options.isNotEmpty() && titleWidth + SettingsLayout.controlGap + tabWidth <= maxWidth
@@ -327,7 +328,9 @@ fun DisplayModeOption(
         val colors = LocalGlassColors.current
         SettingsPreferenceEntry(
             title = label,
-            modifier = dbg?.let { Modifier.dbgTag(it, text = label, role = "radio") } ?: Modifier,
+            description = subtitle.takeIf { it.isNotBlank() },
+            modifier = (dbg?.let { Modifier.dbgTag(it, text = label, role = "radio") } ?: Modifier)
+                .semantics { this.selected = selected },
             onClick = onClick,
             showTopSeparator = showTopSeparator,
             titleColor = if (selected) colors.accent else androidx.compose.ui.graphics.Color.Unspecified,
@@ -347,6 +350,7 @@ fun DisplayModeOption(
     )
     Row(modifier = Modifier.fillMaxWidth().noRippleGlassClickable(onClick)
         .then(dbg?.let { Modifier.dbgTag(it, text = label, role = "radio") } ?: Modifier)
+        .semantics { this.selected = selected }
         .heightIn(min = SettingsLayout.minRowHeight).padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap), verticalAlignment = Alignment.CenterVertically) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
             Text(text = label, style = SettingsLayout.itemStyle, color = labelColor)
@@ -401,8 +405,8 @@ fun SettingToggleRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = if (isLiquidGlass) 52.dp else SettingsLayout.minRowHeight)
-            .padding(vertical = if (isLiquidGlass) 6.dp else 4.dp),
+            .heightIn(min = SettingsLayout.minRowHeight)
+            .padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {

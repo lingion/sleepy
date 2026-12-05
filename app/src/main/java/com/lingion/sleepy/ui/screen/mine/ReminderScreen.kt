@@ -575,28 +575,9 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
         }
     }
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize().background(colors.background),
-        containerColor = colors.background,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.reminder_title)) },
-                navigationIcon = {
-                    if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
-                    } else {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = colors.background,
-                    titleContentColor = colors.onBackground,
-                    navigationIconContentColor = colors.onBackground
-                )
-            )
-        }
+    com.lingion.sleepy.ui.component.SleepySubpageScaffold(
+        title = stringResource(R.string.reminder_title),
+        onBack = onBack,
     ) { padding ->
         LazyColumn(
             state = listState,
@@ -861,8 +842,8 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                                         Row(
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .padding(top = 10.dp),
-                                            horizontalArrangement = Arrangement.spacedBy(0.dp)
+                                                .padding(top = 12.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(SleepyTheme.Spacing.xs)
                                         ) {
                                             // 左半: 投放中状态 (与右半 Button 同形状, disabled FilledTonalButton)
                                             SleepyGlassActionButton(
@@ -1562,17 +1543,23 @@ private fun ReminderReliabilityCard(
                         ReminderTransportState.DEGRADED_INEXACT_ALARM -> R.string.reminder_reliability_degraded
                         else -> if (snapshot.exactAlarmAllowed) R.string.reminder_reliability_ready else R.string.reminder_reliability_missing
                     })),
-                modifier = Modifier.fillMaxWidth()
-                    .then(if (snapshot.exactAlarmAllowed) Modifier else Modifier.noRippleClickable(onExactAlarmSettings)),
-                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 44.dp)
+                    .then(if (snapshot.exactAlarmAllowed) Modifier else Modifier.noRippleClickable(onExactAlarmSettings))
+                    .padding(vertical = 8.dp),
+                style = SettingsLayout.descriptionStyle,
                 color = if (snapshot.exactAlarmAllowed) colors.onSurfaceVariant else colors.primary,
             )
             Text(
                 stringResource(R.string.reminder_reliability_battery,
                     stringResource(if (snapshot.batteryOptimizationIgnored) R.string.reminder_reliability_ready else R.string.reminder_reliability_missing)),
-                modifier = Modifier.fillMaxWidth()
-                    .then(if (snapshot.batteryOptimizationIgnored) Modifier else Modifier.noRippleClickable(onBatterySettings)),
-                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 44.dp)
+                    .then(if (snapshot.batteryOptimizationIgnored) Modifier else Modifier.noRippleClickable(onBatterySettings))
+                    .padding(vertical = 8.dp),
+                style = SettingsLayout.descriptionStyle,
                 color = if (snapshot.batteryOptimizationIgnored) colors.onSurfaceVariant else colors.primary,
             )
             Text(

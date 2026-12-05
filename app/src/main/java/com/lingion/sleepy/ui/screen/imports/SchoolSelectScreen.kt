@@ -310,34 +310,10 @@ fun SchoolSelectScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.select_school)) },
-                navigationIcon = {
-                    if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(
-                            icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = stringResource(R.string.back),
-                            onClick = onBack,
-                            modifier = Modifier.dbgTag("school_back", role = "button"),
-                        )
-                    } else {
-                        IconButton(
-                            modifier = Modifier.dbgTag("school_back", role = "button"),
-                            onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = colors.background,
-                    titleContentColor = colors.onBackground,
-                    navigationIconContentColor = colors.onBackground
-                )
-            )
-        },
-        containerColor = colors.background
+    com.lingion.sleepy.ui.component.SleepySubpageScaffold(
+        title = stringResource(R.string.select_school),
+        onBack = onBack,
+        backDbgTag = "school_back",
     ) { padding ->
         Column(
             modifier = Modifier
@@ -431,7 +407,7 @@ fun SchoolSelectScreen(
                 )
                 if (query.isNotBlank()) {
                     Text(
-                        text = "匹配 ${filtered.size}",
+                        text = stringResource(R.string.school_match_count, filtered.size),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.primary
                     )
@@ -612,8 +588,9 @@ private fun RecentSchoolsCard(
                 }
             }
         }
-    } else OutlinedCard(
-        shape = CardDefaults.outlinedShape,
+    } else androidx.compose.material3.Surface(
+        shape = SettingsLayout.groupShape(),
+        color = colors.surfaceContainer,
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).dbgTag("school_recent_card")
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
@@ -715,7 +692,7 @@ internal fun PossibleSchoolsCard(
                 }
             }
         }
-    } else OutlinedCard(shape = CardDefaults.outlinedShape, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+    } else androidx.compose.material3.Surface(shape = SettingsLayout.groupShape(), color = colors.surfaceContainer, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {

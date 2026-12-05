@@ -15,4 +15,14 @@
     <string name="settings_undo_limited">回数指定</string>
     <string name="settings_undo_unlimited">無制限</string>
     <string name="settings_undo_count_hint">保存する回数を正の整数で入力してください。</string>
+    <string name="settings_group_appearance_display">外観と表示</string>
+    <string name="settings_group_schedule_reminders">リマインダーと予定</string>
+    <string name="settings_group_general_data">一般とデータ</string>
+    <string name="settings_state_on">オン</string>
+    <string name="settings_state_off">オフ</string>
+    <string name="settings_update_available_short">更新あり</string>
+    <string name="settings_display_views_section">ビュー別設定</string>
+    <string name="settings_display_shared_footer">一部の基本表示設定はホーム画面ウィジェットにも反映されます。</string>
+    <string name="widget_multi_size_suffix">%1$s（複数サイズ）</string>
+    <string name="school_match_count">%1$d 件一致</string>
 </resources>

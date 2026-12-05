@@ -475,23 +475,31 @@ fun JwWebViewLoginScreen(
             if (!nativeGlass) TopAppBar(
                 title = {
                     if (editingUrl) {
-                        OutlinedTextField(
+                        androidx.compose.material3.TextField(
                             state = urlDraft,
                             modifier = Modifier.fillMaxWidth().dbgTag("jw_url_field", role = "textbox"),
                             lineLimits = TextFieldLineLimits.SingleLine,
                             placeholder = { Text(stringResource(R.string.jw_url_hint)) },
+                            shape = com.lingion.sleepy.ui.theme.SleepyTheme.fieldShape,
+                            colors = com.lingion.sleepy.ui.theme.SleepyTheme.fieldColors(),
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
                             onKeyboardAction = KeyboardActionHandler { submitUrl() },
                             scrollState = rememberScrollState(),
                         )
                     } else {
                         Column {
-                            Text(school.name, style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                text = school.name,
+                                style = MaterialTheme.typography.titleMedium,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            )
                             Text(
                                 text = currentUrl,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             )
                         }
                     }

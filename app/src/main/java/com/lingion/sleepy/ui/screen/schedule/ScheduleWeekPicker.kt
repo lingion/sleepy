@@ -52,7 +52,7 @@ internal fun ScheduleWeekPicker(
                 (1..maxWeek).forEach { week ->
                     val selected = week == currentWeek
                     Box(
-                        modifier = Modifier.size(40.dp).clip(CircleShape)
+                        modifier = Modifier.size(44.dp).clip(CircleShape)
                             .background(if (selected) colors.primary else colors.surfaceContainerHigh)
                             .selectable(selected = selected, role = Role.RadioButton) { onSelectWeek(week) }
                             .dbgTag("schedule_week#$week", text = week.toString(), role = "button"),

@@ -86,11 +86,11 @@ class GlasmioSubpageNavigationTest {
         compose.waitForIdle()
         shadowOf(Looper.getMainLooper()).idle()
 
-        // Go to Mine tab and open PeriodTablesScreen
+        // Go to Mine tab and open PeriodTablesScreen via the compact StatsCard
         compose.onNodeWithText(context.getString(R.string.tab_mine)).performClick()
         compose.waitForIdle()
         shadowOf(Looper.getMainLooper()).idle()
-        compose.onNodeWithText(context.getString(R.string.mine_period_tables)).performClick()
+        compose.onNodeWithText(context.getString(R.string.mine_stat_period_tables)).performClick()
         compose.waitForIdle()
         shadowOf(Looper.getMainLooper()).idle()
         compose.onNodeWithContentDescription(backLabel).assertExists()

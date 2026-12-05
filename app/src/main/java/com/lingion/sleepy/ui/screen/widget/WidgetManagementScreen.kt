@@ -75,70 +75,58 @@ fun WidgetManagementScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    Scaffold(
-        containerColor = colors.background,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.widget_manage_title)) },
-                navigationIcon = {
-                    if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back), onBack)
-                    } else {
-                        IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
-                        }
-                    }
-                },
-                actions = {
-                    if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(Icons.Rounded.Add, stringResource(R.string.widget_gallery_title), onOpenWidgetGallery)
-                    } else {
-                        IconButton(onClick = onOpenWidgetGallery) {
-                            Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.widget_gallery_title))
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = colors.background,
-                    titleContentColor = colors.onBackground,
-                    navigationIconContentColor = colors.onBackground
-                )
-            )
-        }
+    com.lingion.sleepy.ui.component.SleepySubpageScaffold(
+        title = stringResource(R.string.widget_manage_title),
+        onBack = onBack,
+        actions = {
+            if (glasmioChromeEnabled()) {
+                GlasmioIsolatedIconButton(Icons.Rounded.Add, stringResource(R.string.widget_gallery_title), onOpenWidgetGallery)
+            } else {
+                IconButton(onClick = onOpenWidgetGallery) {
+                    Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.widget_gallery_title))
+                }
+            }
+        },
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
-            Box(modifier = Modifier.fillMaxSize()) {
-                if (items.isEmpty()) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(24.dp),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = stringResource(R.string.widget_manage_empty_v2),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = colors.onSurfaceVariant
-                        )
-                        FilledTonalButton(onClick = onOpenWidgetGallery,
-                            modifier = Modifier.padding(top = 16.dp)) {
-                            Text(stringResource(R.string.widget_gallery_title))
-                        }
+        Box(modifier = Modifier.fillMaxSize()) {
+            if (items.isEmpty()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .padding(24.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = stringResource(R.string.widget_manage_empty_v2),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = colors.onSurfaceVariant
+                    )
+                    FilledTonalButton(onClick = onOpenWidgetGallery, modifier = Modifier.padding(top = 16.dp)) {
+                        Text(stringResource(R.string.widget_gallery_title))
                     }
-                } else {
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        items(items, key = { it.widgetId }) { item ->
-                            PlacedWidgetRow(item = item, onClick = { onSelect(item.widgetId) })
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                        start = com.lingion.sleepy.ui.component.SettingsLayout.pageInset,
+                        end = com.lingion.sleepy.ui.component.SettingsLayout.pageInset,
+                        top = padding.calculateTopPadding() + com.lingion.sleepy.ui.component.SettingsLayout.pageInset,
+                        bottom = padding.calculateBottomPadding() + com.lingion.sleepy.ui.component.SettingsLayout.pageInset,
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(com.lingion.sleepy.ui.component.SettingsLayout.cardGap)
+                ) {
+                    item {
+                        com.lingion.sleepy.ui.component.SettingsGroupedList {
+                            items.forEachIndexed { index, item ->
+                                PlacedWidgetRow(
+                                    item = item,
+                                    showTopSeparator = index > 0,
+                                    onClick = { onSelect(item.widgetId) },
+                                )
+                            }
                         }
                     }
                 }
@@ -148,38 +136,17 @@ fun WidgetManagementScreen(
 }
 
 @Composable
-private fun PlacedWidgetRow(item: PlacedWidgetItem, onClick: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
-    Card(
-        shape = if (isLiquidGlass) FlClashGlassShape(26f) else MaterialTheme.shapes.medium,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(item.variant.displayNameRes),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = colors.onSurface
-                )
-                val tableLabel = item.tableName
-                    ?: stringResource(R.string.widget_edit_default_label)
-                Text(
-                    text = tableLabel,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant
-                )
-            }
-            if (isLiquidGlass) {
-                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.onSurfaceVariant.copy(alpha = 0.65f))
-            }
-        }
-    }
+private fun PlacedWidgetRow(
+    item: PlacedWidgetItem,
+    showTopSeparator: Boolean,
+    onClick: () -> Unit,
+) {
+    val tableLabel = item.tableName ?: stringResource(R.string.widget_edit_default_label)
+    com.lingion.sleepy.ui.component.SettingsListRow(
+        title = stringResource(item.variant.displayNameRes),
+        subtitle = tableLabel,
+        onClick = onClick,
+        showTopSeparator = showTopSeparator,
+        showDisclosure = true,
+    )
 }

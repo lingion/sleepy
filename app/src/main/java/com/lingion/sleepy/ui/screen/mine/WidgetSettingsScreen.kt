@@ -155,36 +155,12 @@ fun WidgetSettingsScreen(
         ) {
             // 添加或管理桌面小组件: 跳「添加或管理」页(右上 ＋ 进画廊)
             item {
-                if (SettingsLayout.isGlasmioSettings) {
-                    SettingsGroupedList {
-                        SettingsListRow(
-                            title = stringResource(R.string.widget_manage_entry),
-                            onClick = onOpenWidgetManagement,
-                            showTopSeparator = false,
-                        )
-                    }
-                } else Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
-                        .background(colors.surfaceContainer)
-                        .noRippleClickable(onOpenWidgetManagement)
-                        .padding(SettingsLayout.cardInset),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(SettingsLayout.controlGap)
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.widget_manage_entry),
-                            style = SettingsLayout.headingStyle,
-                            color = colors.onSurface
-                        )
-                    }
-                    Icon(
-                        Icons.Outlined.ChevronRight,
-                        contentDescription = null,
-                        tint = colors.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp)
+                SettingsGroupedList {
+                    SettingsListRow(
+                        title = stringResource(R.string.widget_manage_entry),
+                        onClick = onOpenWidgetManagement,
+                        showTopSeparator = false,
+                        showDisclosure = true,
                     )
                 }
             }
@@ -219,62 +195,28 @@ fun WidgetSettingsScreen(
                 }
             }
             item {
-                if (SettingsLayout.isGlasmioSettings) {
-                    SettingsGroupedList {
-                        SettingsListRow(
-                            title = stringResource(R.string.settings_widget_shared_display),
-                            subtitle = stringResource(R.string.settings_widget_shared_display_sub),
-                            onClick = onOpenScheduleDisplay,
-                            showTopSeparator = false,
-                        )
-                    }
-                } else Row(
-                    modifier = Modifier.fillMaxWidth()
-                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
-                        .background(colors.surfaceContainer)
-                        .noRippleClickable(onOpenScheduleDisplay)
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(SettingsLayout.controlGap)
-                ) {
-                    Column(Modifier.weight(1f), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
-                        Text(stringResource(R.string.settings_widget_shared_display),
-                            style = SettingsLayout.headingStyle)
-                        Text(stringResource(R.string.settings_widget_shared_display_sub),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.onSurfaceVariant)
-                    }
-                    Icon(Icons.Outlined.ChevronRight, contentDescription = null,
-                        tint = colors.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                SettingsGroupedList {
+                    SettingsListRow(
+                        title = stringResource(R.string.settings_widget_shared_display),
+                        subtitle = stringResource(R.string.settings_widget_shared_display_sub),
+                        onClick = onOpenScheduleDisplay,
+                        showTopSeparator = false,
+                        showDisclosure = true,
+                    )
                 }
             }
             settingsSection(R.string.settings_widget_advanced) {
-                if (SettingsLayout.isGlasmioSettings) {
-                    SettingsGroupedList {
-                        SettingToggleRow(
-                            label = stringResource(R.string.settings_widget_vert_punct_experimental),
-                            subtitle = stringResource(R.string.settings_vert_punct_sub),
-                            checked = vertPunct,
-                            onCheckedChange = {
-                                vertPunct = it
-                                AppPrefs.setVertPunctReplace(context, it)
-                                refreshWidgets()
-                            }
-                        )
-                    }
-                } else Column(
-                    modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
-                        .background(colors.surfaceContainer).padding(SettingsLayout.cardInset)
-                ) {
+                SettingsGroupedList {
                     SettingToggleRow(
                         label = stringResource(R.string.settings_widget_vert_punct_experimental),
                         subtitle = stringResource(R.string.settings_vert_punct_sub),
                         checked = vertPunct,
+                        showTopSeparator = false,
                         onCheckedChange = {
                             vertPunct = it
                             AppPrefs.setVertPunctReplace(context, it)
                             refreshWidgets()
-                        }
+                        },
                     )
                 }
             }

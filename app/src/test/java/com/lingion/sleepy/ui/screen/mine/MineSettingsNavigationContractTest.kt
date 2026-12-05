@@ -13,10 +13,10 @@ class MineSettingsNavigationContractTest {
 
     @Test
     fun every_settings_entry_declares_a_leading_icon() {
-        val entries = Regex("SettingsItem\\(icon\\s*=").findAll(source).count()
+        val entries = Regex("SettingsItem\\(\\s*icon\\s*=").findAll(source).count()
 
-        assertEquals("课表管理 3 项、应用设置 5 项、数据 1 项、关于 1 项都必须保留图标", 10, entries)
-        assertTrue("Liquid Glass 设置行必须继续渲染 leading 图标", source.contains("leading = {"))
+        assertEquals("外观与显示 2 项、提醒与日程 3 项、通用与数据 2 项、关于 1 项都必须保留图标", 8, entries)
+        assertTrue("设置行必须继续渲染 leading 图标", source.contains("leading = {"))
         assertTrue("设置入口必须继续显示右侧跳转箭头", source.contains("showDisclosure = true"))
     }
 }

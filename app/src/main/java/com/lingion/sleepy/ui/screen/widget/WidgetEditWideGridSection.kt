@@ -115,10 +115,10 @@ internal fun WideGridPreviewContent(
             R.string.widget_wide_grid_vertical else R.string.widget_wide_grid_horizontal)
         Surface(
             color = MaterialTheme.colorScheme.surfaceContainer,
-            shape = MaterialTheme.shapes.large,
+            shape = com.lingion.sleepy.ui.component.SettingsLayout.groupShape(),
             modifier = Modifier.fillMaxWidth().testTag("wide-fixed-layout-${mode.name}")
         ) {
-            Column(Modifier.padding(12.dp)) {
+            Column(Modifier.padding(com.lingion.sleepy.ui.component.SettingsLayout.cardInset)) {
                 Text(label, style = MaterialTheme.typography.titleSmall)
                 val frame = previews.frames.firstOrNull { it.mode == mode }
                 if (frame != null) {
@@ -141,23 +141,16 @@ internal fun WideGridPreviewContent(
             }
         }
         if (settings.mode == WeekGridWideMode.HORIZONTAL) {
-            Column(Modifier.fillMaxWidth().selectableGroup()) {
-                for (side in WeekGridWideLabelSide.entries) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("wide-label-${side.name}")
-                            .selectable(settings.labelSide == side, role = Role.RadioButton, onClick = { onLabelSideChange(side) })
-                            .padding(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(SettingsLayout.controlGap)
-                    ) {
-                        RadioButton(settings.labelSide == side, onClick = null)
-                        Text(
-                            text = stringResource(if (side == WeekGridWideLabelSide.LEFT) R.string.widget_wide_grid_left else R.string.widget_wide_grid_right),
-                            modifier = Modifier.padding(start = 8.dp)
-                        )
-                    }
+            com.lingion.sleepy.ui.component.SettingsGroupedList {
+                WeekGridWideLabelSide.entries.forEachIndexed { index, side ->
+                    com.lingion.sleepy.ui.component.DisplayModeOption(
+                        label = stringResource(if (side == WeekGridWideLabelSide.LEFT) R.string.widget_wide_grid_left else R.string.widget_wide_grid_right),
+                        subtitle = "",
+                        selected = settings.labelSide == side,
+                        showTopSeparator = index > 0,
+                        onClick = { onLabelSideChange(side) },
+                        dbg = "wide-label-${side.name}",
+                    )
                 }
             }
         }

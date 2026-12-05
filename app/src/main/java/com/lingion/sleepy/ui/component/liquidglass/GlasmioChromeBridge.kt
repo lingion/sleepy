@@ -114,21 +114,10 @@ internal fun ProvideSleepyGlasmioTheme(
     val dimensions = remember { GlassDimensions() }
     val shapes = remember { GlasmioShapes() }
     val spacing = remember { GlasmioSpacing() }
-    // iOS HIG default Dynamic Type (Large) uses 17sp body / 15sp subheadline, which renders
-    // noticeably oversized next to Material Design's 14sp bodyMedium / 12sp bodySmall on Android.
-    // Anchor normal fontScale (1.0x) at XSmall (14sp body / 12sp subheadline / 12sp footnote)
-    // and step smoothly up with Android's system fontScale for accessibility.
-    val fontScale = LocalDensity.current.fontScale
-    val dynamicTypeSize = when {
-        fontScale < 1.08f -> IosDynamicTypeSize.XSmall
-        fontScale < 1.20f -> IosDynamicTypeSize.Small
-        fontScale < 1.35f -> IosDynamicTypeSize.Medium
-        fontScale < 1.55f -> IosDynamicTypeSize.Large
-        fontScale < 1.75f -> IosDynamicTypeSize.XLarge
-        fontScale < 1.95f -> IosDynamicTypeSize.XXLarge
-        else -> IosDynamicTypeSize.AX2
-    }
-    val textStyles = rememberGlasmioTextStyles(dynamicTypeSize, typography, TextUnit.Unspecified)
+    // Unify Glasmio typography baseline with the app's Material scale (XSmall = 14sp body /
+    // 12sp subheadline / 12sp footnote / 11sp caption1) and let Android's native sp fontScale
+    // handle all system font-size adaptation 1:1 without double-scaling or a 17sp jump.
+    val textStyles = rememberGlasmioTextStyles(IosDynamicTypeSize.XSmall, typography, TextUnit.Unspecified)
     CompositionLocalProvider(
         LocalGlassColors provides glassColors,
         LocalGlassAppearance provides appearance,
@@ -380,7 +369,7 @@ internal fun GlasmioIsolatedIconButton(
     contentDescription: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    size: Dp = 36.dp,
+    size: Dp = LocalGlassDimensions.current.iconButtonSize,
     iconSize: Dp = 20.dp,
     tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     iconModifier: Modifier = Modifier,
@@ -417,6 +406,7 @@ internal fun GlasmioProminentActionButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     size: GlasmioButtonSize = GlasmioButtonSize.Large,
+    emphasis: GlassEmphasis = GlassEmphasis.Prominent,
     tintColor: Color = Color.Unspecified,
     content: @Composable RowScope.() -> Unit,
 ) {
@@ -432,6 +422,7 @@ internal fun GlasmioProminentActionButton(
                 modifier = modifier,
                 enabled = enabled,
                 size = size,
+                emphasis = emphasis,
                 tintColor = tintColor,
                 content = content,
             )
@@ -446,7 +437,7 @@ internal fun GlasmioProminentActionButton(
                 onClick = onClick,
                 modifier = modifier.heightIn(min = targetHeight),
                 enabled = enabled,
-                emphasis = GlassEmphasis.Prominent,
+                emphasis = emphasis,
                 size = size,
                 content = content,
             )
@@ -456,7 +447,7 @@ internal fun GlasmioProminentActionButton(
             onClick = onClick,
             modifier = modifier.heightIn(min = targetHeight),
             enabled = enabled,
-            emphasis = GlassEmphasis.Prominent,
+            emphasis = emphasis,
             size = size,
             content = content,
         )
@@ -483,6 +474,7 @@ internal fun SleepyGlassActionButton(
             modifier = modifier,
             enabled = enabled,
             size = size,
+            emphasis = if (tonal) GlassEmphasis.Regular else GlassEmphasis.Prominent,
             tintColor = tintColor,
             content = content,
         )

@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack as OutlinedArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack as RoundedArrowBack
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Checkbox
@@ -108,6 +110,22 @@ fun CourseSelectionSheet(
             containerColor = colors.background,
             topBar = {
                 TopAppBar(
+                    navigationIcon = {
+                        if (com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled()) {
+                            com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton(
+                                icon = Icons.AutoMirrored.Rounded.RoundedArrowBack,
+                                contentDescription = stringResource(R.string.back),
+                                onClick = onDismiss,
+                            )
+                        } else {
+                            com.lingion.sleepy.ui.component.liquidglass.GlassIconButton(onClick = onDismiss) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Outlined.OutlinedArrowBack,
+                                    contentDescription = stringResource(R.string.back),
+                                )
+                            }
+                        }
+                    },
                     title = {
                         Column {
                             Text(stringResource(R.string.select_courses_title))

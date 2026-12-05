@@ -15,4 +15,14 @@
     <string name="settings_undo_limited">Limited</string>
     <string name="settings_undo_unlimited">Unlimited</string>
     <string name="settings_undo_count_hint">Enter a positive number of steps.</string>
+    <string name="settings_group_appearance_display">Appearance &amp; Display</string>
+    <string name="settings_group_schedule_reminders">Reminders &amp; Schedule</string>
+    <string name="settings_group_general_data">General &amp; Data</string>
+    <string name="settings_state_on">On</string>
+    <string name="settings_state_off">Off</string>
+    <string name="settings_update_available_short">Update</string>
+    <string name="settings_display_views_section">View settings</string>
+    <string name="settings_display_shared_footer">Some basic display options also apply to Home Screen widgets.</string>
+    <string name="widget_multi_size_suffix">%1$s (Multi-size)</string>
+    <string name="school_match_count">%1$d matched</string>
 </resources>

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -402,14 +403,16 @@ private fun TodayHeader(
             if (isNearestBusyDay) {
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(999.dp))
+                        .heightIn(min = 36.dp)
+                        .clip(androidx.compose.foundation.shape.CircleShape)
                         .background(colors.primaryContainer)
                         .noRippleClickable { onBackToToday() }
-                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = stringResource(R.string.today_back_to_today),
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelMedium,
                         color = colors.onPrimaryContainer,
                         fontWeight = FontWeight.Medium,
                     )
@@ -417,35 +420,37 @@ private fun TodayHeader(
             } else if (canJumpToNearestBusyDay) {
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(999.dp))
+                        .heightIn(min = 36.dp)
+                        .clip(androidx.compose.foundation.shape.CircleShape)
                         .background(colors.secondaryContainer)
                         .noRippleClickable { onShowNearestBusyDay() }
-                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = stringResource(R.string.schedule_nearest_busy_day),
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelMedium,
                         color = colors.onSecondaryContainer,
                         fontWeight = FontWeight.Medium,
                     )
                 }
             }
         }
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(SleepyTheme.Spacing.xs))
         Row(
-            verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(SleepyTheme.Spacing.xs)
         ) {
             Text(
                 text = stringResource(R.string.date_long_format, date.monthValue, date.dayOfMonth),
                 style = MaterialTheme.typography.headlineMedium,
-                color = colors.onSurface
+                color = colors.onSurface,
+                modifier = Modifier.alignByBaseline(),
             )
             Text(
                 text = DateUtils.localizedDay(date.dayOfWeek.value, context),
                 style = MaterialTheme.typography.titleMedium,
                 color = colors.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = 4.dp)
+                modifier = Modifier.alignByBaseline(),
             )
         }
         Spacer(modifier = Modifier.height(8.dp))
