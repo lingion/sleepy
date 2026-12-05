@@ -31,7 +31,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.R
-import com.lingion.sleepy.ui.component.LocalNavExtraBottomPadding
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.lingion.sleepy.ui.component.SettingsCard
+import com.lingion.sleepy.ui.component.SettingsFooter
+import com.lingion.sleepy.ui.component.SleepySubpageScaffold
+import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SettingsSection
 import com.lingion.sleepy.ui.component.SegmentedSwitcher
@@ -180,59 +184,73 @@ fun ScheduleDisplayScreen(
     onBack: () -> Unit,
     onOpenPeriodHeaderSettings: () -> Unit = {},
 ) {
-    val navExtra = LocalNavExtraBottomPadding.current
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.mine_schedule_settings)) },
-                navigationIcon = {
-                    if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
-                    } else {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-            )
-        },
-        containerColor = MaterialTheme.colorScheme.background,
+    val navExtra = com.lingion.sleepy.ui.component.LocalNavExtraBottomPadding.current
+    var weekExpanded by rememberSaveable { mutableStateOf(false) }
+    var gridExpanded by rememberSaveable { mutableStateOf(false) }
+    var conflictExpanded by rememberSaveable { mutableStateOf(false) }
+    var holidayExpanded by rememberSaveable { mutableStateOf(false) }
+
+    SleepySubpageScaffold(
+        title = stringResource(R.string.mine_schedule_settings),
+        onBack = onBack,
     ) { padding ->
         // A single scroll container keeps each slider baseline alive while other groups scroll off screen.
         Column(
-            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
                 .padding(
-                    start = 16.dp,
-                    end = 16.dp,
-                    top = padding.calculateTopPadding() + 16.dp,
-                    bottom = padding.calculateBottomPadding() + 24.dp + navExtra,
+                    start = SettingsLayout.pageInset,
+                    end = SettingsLayout.pageInset,
+                    top = padding.calculateTopPadding() + SettingsLayout.pageInset,
+                    bottom = padding.calculateBottomPadding() + SleepyTheme.Spacing.lg + navExtra,
                 ),
             verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap),
         ) {
             SettingsSection(stringResource(R.string.settings_appearance_common), first = true) {
                 CommonDisplaySettings()
+                SettingsFooter(stringResource(R.string.settings_display_shared_footer))
             }
-            SettingsSection(stringResource(R.string.settings_start_view_full)) {
-                WeekDisplaySettings()
-            }
-            SettingsSection(stringResource(R.string.settings_start_view_cards)) {
-                GridDisplaySettings()
-            }
-            AppearanceNavigationRow(
-                title = stringResource(R.string.appearance_period_header),
-                tag = "settings_period_header",
-                onClick = onOpenPeriodHeaderSettings,
-            )
-            SettingsSection(stringResource(R.string.settings_conflict_style)) {
-                DisplaySettingsGroup(richContent = true) {
-                    ScheduleDisplayContent(
-                        section = DisplayStyleSection.CONFLICT,
+            SettingsSection(stringResource(R.string.settings_display_views_section)) {
+                Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)) {
+                    SettingsCard(
+                        title = stringResource(R.string.settings_start_view_full),
+                        expanded = weekExpanded,
+                        onToggle = { weekExpanded = !weekExpanded },
+                    ) {
+                        WeekDisplaySettings()
+                    }
+                    SettingsCard(
+                        title = stringResource(R.string.settings_start_view_cards),
+                        expanded = gridExpanded,
+                        onToggle = { gridExpanded = !gridExpanded },
+                    ) {
+                        GridDisplaySettings()
+                    }
+                    AppearanceNavigationRow(
+                        title = stringResource(R.string.appearance_period_header),
+                        tag = "settings_period_header",
+                        onClick = onOpenPeriodHeaderSettings,
                     )
+                    SettingsCard(
+                        title = stringResource(R.string.settings_conflict_style),
+                        expanded = conflictExpanded,
+                        onToggle = { conflictExpanded = !conflictExpanded },
+                    ) {
+                        DisplaySettingsGroup(richContent = true) {
+                            ScheduleDisplayContent(
+                                section = DisplayStyleSection.CONFLICT,
+                            )
+                        }
+                    }
+                    SettingsCard(
+                        title = stringResource(R.string.settings_appearance_holidays),
+                        expanded = holidayExpanded,
+                        onToggle = { holidayExpanded = !holidayExpanded },
+                    ) {
+                        HolidayDisplaySettings()
+                    }
                 }
-            }
-            SettingsSection(stringResource(R.string.settings_appearance_holidays)) {
-                HolidayDisplaySettings()
             }
         }
     }

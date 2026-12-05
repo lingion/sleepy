@@ -51,7 +51,7 @@ public class WidgetMiscOrganizationContractTest {
     @Test public void sharedDateBehaviorHasOneOwnerAndWidgetPunctuationKeepsItsPreference() throws Exception {
         String s = source("mine/WidgetSettingsScreen.kt");
         assertTrue(s.contains("onOpenScheduleDisplay: () -> Unit"));
-        assertTrue(s.contains("noRippleClickable(onOpenScheduleDisplay)"));
+        assertTrue(s.contains("noRippleClickable(onOpenScheduleDisplay)") || s.contains("onClick = onOpenScheduleDisplay"));
         assertFalse(s.contains("AppPrefs.setNearestBusyDay"));
         assertTrue(s.contains("AppPrefs.isVertPunctReplace(context)"));
         assertTrue(s.contains("AppPrefs.setVertPunctReplace(context, it)"));

@@ -62,9 +62,12 @@ fun DebugUnlockDialog(
         onDismissRequest = { if (!busy) onDismiss() },
         title = { Text(stringResource(R.string.debug_unlock_title)) },
         text = {
-            Column(Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.debug_unlock_description))
-                OutlinedTextField(
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
+            ) {
+                Text(stringResource(R.string.debug_unlock_description), style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
+                androidx.compose.material3.TextField(
                     modifier = Modifier.fillMaxWidth().testTag("debug_unlock_key"),
                     value = passphrase,
                     onValueChange = { passphrase = it; error = null },
@@ -74,8 +77,10 @@ fun DebugUnlockDialog(
                     singleLine = true,
                     enabled = !busy,
                     isError = error != null,
+                    shape = com.lingion.sleepy.ui.theme.SleepyTheme.fieldShape,
+                    colors = com.lingion.sleepy.ui.theme.SleepyTheme.fieldColors(),
                 )
-                error?.let { Text(stringResource(it), Modifier.testTag("debug_unlock_error")) }
+                error?.let { Text(stringResource(it), Modifier.testTag("debug_unlock_error"), color = androidx.compose.material3.MaterialTheme.colorScheme.error) }
             }
         },
         confirmButton = {

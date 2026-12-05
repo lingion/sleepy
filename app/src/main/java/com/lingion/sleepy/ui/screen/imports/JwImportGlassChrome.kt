@@ -418,9 +418,9 @@ internal fun JwImportGlassToolbar(
         label = "JwImportGlassToolbarSharedSpring",
     )
     val density = LocalDensity.current
-    val rowHeight = 40.dp
+    val rowHeight = 48.dp
     val rowGap = 8.dp
-    val itemGap = 6.dp
+    val itemGap = 8.dp
     val rowPitchPx = with(density) { (rowHeight + rowGap).toPx() }
     val cascadeStepPx = with(density) { 12.dp.toPx() }
     val clampedProgress = expandProgress.coerceIn(0f, 1f)
@@ -430,7 +430,7 @@ internal fun JwImportGlassToolbar(
         modifier = modifier
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.statusBars)
-            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
             .height(totalHeight)
             .zIndex(dragHost.maxZOrderOf(TOOLBAR_CONTROL_IDS)),
     ) {
@@ -729,8 +729,8 @@ private fun JwImportGlassIconButton(
             icon = icon,
             contentDescription = label,
             onClick = { if (enabled) onClick() },
-            modifier = modifier.size(40.dp).dbgTag(tag, text = label, role = "button"),
-            size = 40.dp,
+            modifier = modifier.size(44.dp).dbgTag(tag, text = label, role = "button"),
+            size = 44.dp,
             iconSize = 20.dp,
             tint = if (enabled) colors.onSurface else colors.onSurface.copy(alpha = .38f),
             iconModifier = rotationModifier,

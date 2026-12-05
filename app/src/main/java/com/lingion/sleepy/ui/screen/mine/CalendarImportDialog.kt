@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -180,13 +181,19 @@ fun CalendarImportDialog(
                                     CalendarImportRange.NEXT_MONTH -> stringResource(R.string.calendar_range_month)
                                     CalendarImportRange.SEMESTER -> stringResource(R.string.calendar_range_semester)
                                 }
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    RadioButton(selected = range == candidate, onClick = {
-                                        range = candidate
-                                        AppPrefs.setCalendarImportRange(context, candidate.name)
-                                        preview = null
-                                    })
-                                    Text(label)
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 48.dp)
+                                        .clickable {
+                                            range = candidate
+                                            AppPrefs.setCalendarImportRange(context, candidate.name)
+                                            preview = null
+                                        },
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    RadioButton(selected = range == candidate, onClick = null)
+                                    Text(label, style = MaterialTheme.typography.bodyLarge)
                                 }
                             }
                         }
@@ -215,17 +222,20 @@ fun CalendarImportDialog(
                         }
                     )
                     if (reminderEnabled) {
-                        OutlinedTextField(
+                        androidx.compose.material3.TextField(
                             value = reminderMinutes,
                             onValueChange = { value ->
                                 reminderMinutes = value.filter(Char::isDigit).take(3)
                                 AppPrefs.setCalendarReminderMinutes(context, reminderMinutes.toIntOrNull() ?: 15)
                                 preview = null
                             },
+                            modifier = Modifier.fillMaxWidth(),
                             label = { Text(stringResource(R.string.calendar_minutes_before)) },
                             suffix = { Text(stringResource(R.string.reminder_before_minutes_unit)) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            singleLine = true
+                            singleLine = true,
+                            shape = com.lingion.sleepy.ui.theme.SleepyTheme.fieldShape,
+                            colors = com.lingion.sleepy.ui.theme.SleepyTheme.fieldColors(),
                         )
                     }
 
@@ -242,17 +252,20 @@ fun CalendarImportDialog(
                         Text(stringResource(R.string.calendar_first_period_scope),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        OutlinedTextField(
+                        androidx.compose.material3.TextField(
                             value = alarmMinutes,
                             onValueChange = { value ->
                                 alarmMinutes = value.filter(Char::isDigit).take(3)
                                 AppPrefs.setCalendarFirstAlarmMinutes(context, alarmMinutes.toIntOrNull() ?: 60)
                                 preview = null
                             },
+                            modifier = Modifier.fillMaxWidth(),
                             label = { Text(stringResource(R.string.calendar_alarm_minutes_before)) },
                             suffix = { Text(stringResource(R.string.reminder_before_minutes_unit)) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            singleLine = true
+                            singleLine = true,
+                            shape = com.lingion.sleepy.ui.theme.SleepyTheme.fieldShape,
+                            colors = com.lingion.sleepy.ui.theme.SleepyTheme.fieldColors(),
                         )
                         Text(stringResource(R.string.calendar_alarm_disclaimer), style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error)

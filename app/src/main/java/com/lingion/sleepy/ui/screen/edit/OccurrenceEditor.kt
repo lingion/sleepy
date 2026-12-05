@@ -133,9 +133,9 @@ internal fun OccurrenceEditor(occurrence: CourseOccurrence, table: TimeTableEnti
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
     )
     ModalBottomSheet(onDismissRequest = { if (!busy) onDismiss() }, sheetState = sheetState, modifier = Modifier.testTag("occurrence-sheet")) {
-        Column(Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(com.lingion.sleepy.ui.theme.SleepyTheme.Spacing.md), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(course.courseName, style = MaterialTheme.typography.titleLarge)
-            Text("${occurrence.displayDate} · ${course.nodeString(context)}")
+            Text("${occurrence.displayDate} · ${course.nodeString(context)}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (!editing) {
                 if (glass) {
                     DialogActionButtons(
@@ -155,8 +155,13 @@ internal fun OccurrenceEditor(occurrence: CourseOccurrence, table: TimeTableEnti
                             contentColor = MaterialTheme.colorScheme.onErrorContainer)) { Text(context.getString(R.string.occurrence_delete)) }
                 }
             } else {
-                OutlinedCard(onClick = { showDatePicker = true }, enabled = !busy,
-                    modifier = Modifier.fillMaxWidth().testTag("occurrence-date")) {
+                Surface(
+                    onClick = { showDatePicker = true },
+                    enabled = !busy,
+                    shape = com.lingion.sleepy.ui.component.SettingsLayout.groupShape(),
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    modifier = Modifier.fillMaxWidth().testTag("occurrence-date"),
+                ) {
                     Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Column(Modifier.weight(1f)) {
@@ -200,25 +205,28 @@ internal fun OccurrenceEditor(occurrence: CourseOccurrence, table: TimeTableEnti
                     )
                 } else {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        OutlinedTextField(node, { node = it }, label = { Text(context.getString(R.string.occurrence_node)) }, enabled = !busy, singleLine = true, modifier = Modifier.weight(1f))
-                        OutlinedTextField(step, { step = it }, label = { Text(context.getString(R.string.occurrence_step)) }, enabled = !busy, singleLine = true, modifier = Modifier.weight(1f))
+                        androidx.compose.material3.TextField(node, { node = it }, label = { Text(context.getString(R.string.occurrence_node)) }, enabled = !busy, singleLine = true, shape = com.lingion.sleepy.ui.theme.SleepyTheme.fieldShape, colors = com.lingion.sleepy.ui.theme.SleepyTheme.fieldColors(), modifier = Modifier.weight(1f))
+                        androidx.compose.material3.TextField(step, { step = it }, label = { Text(context.getString(R.string.occurrence_step)) }, enabled = !busy, singleLine = true, shape = com.lingion.sleepy.ui.theme.SleepyTheme.fieldShape, colors = com.lingion.sleepy.ui.theme.SleepyTheme.fieldColors(), modifier = Modifier.weight(1f))
                     }
                 }
-                Row {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
                     Checkbox(custom, { enabled ->
                         if (enabled) TimeTableUtils.effectiveCourseTime(false, "", "", node.toIntOrNull() ?: course.startNode,
                             step.toIntOrNull() ?: course.step, table.timeJson)?.let { start = it.first; end = it.second }
                         custom = enabled
                     }, enabled = !busy)
-                    Text(context.getString(R.string.occurrence_custom_time), Modifier.padding(top = 12.dp))
+                    Text(context.getString(R.string.occurrence_custom_time), style = MaterialTheme.typography.bodyLarge)
                 }
                 if (custom) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OutlinedTextField(start, { start = it }, label = { Text(context.getString(R.string.occurrence_start)) }, enabled = !busy, singleLine = true, modifier = Modifier.weight(1f))
-                    OutlinedTextField(end, { end = it }, label = { Text(context.getString(R.string.occurrence_end)) }, enabled = !busy, singleLine = true, modifier = Modifier.weight(1f))
+                    androidx.compose.material3.TextField(start, { start = it }, label = { Text(context.getString(R.string.occurrence_start)) }, enabled = !busy, singleLine = true, shape = com.lingion.sleepy.ui.theme.SleepyTheme.fieldShape, colors = com.lingion.sleepy.ui.theme.SleepyTheme.fieldColors(), modifier = Modifier.weight(1f))
+                    androidx.compose.material3.TextField(end, { end = it }, label = { Text(context.getString(R.string.occurrence_end)) }, enabled = !busy, singleLine = true, shape = com.lingion.sleepy.ui.theme.SleepyTheme.fieldShape, colors = com.lingion.sleepy.ui.theme.SleepyTheme.fieldColors(), modifier = Modifier.weight(1f))
                 }
                 // 标签复用整组编辑器/添加单次课同一字段键 (course_room), 同功能同措辞。
-                OutlinedTextField(room, { room = it }, label = { Text(context.getString(R.string.course_room)) },
-                    enabled = !busy, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("occurrence-room"))
+                androidx.compose.material3.TextField(room, { room = it }, label = { Text(context.getString(R.string.course_room)) },
+                    enabled = !busy, singleLine = true, shape = com.lingion.sleepy.ui.theme.SleepyTheme.fieldShape, colors = com.lingion.sleepy.ui.theme.SleepyTheme.fieldColors(), modifier = Modifier.fillMaxWidth().testTag("occurrence-room"))
                 if (glass) {
                     DialogActionButtons(
                         confirmText = context.getString(if (busy) R.string.occurrence_busy else R.string.occurrence_save),

@@ -377,7 +377,7 @@ private fun CollapsedGroupItem(
     // 收起状态：去掉尺寸后缀，显示"(多尺寸)"
     val fullName = stringResource(group.primaryVariant.displayNameRes)
     val baseName = extractBaseName(fullName)
-    val displayName = if (group.isMultiSize) "$baseName（多尺寸）" else baseName
+    val displayName = if (group.isMultiSize) stringResource(R.string.widget_multi_size_suffix, baseName) else baseName
     val expandAction = if (group.isMultiSize) stringResource(R.string.expand) else null
     val collapsedState = if (group.isMultiSize) stringResource(R.string.accordion_collapsed) else null
     Column(
@@ -441,10 +441,9 @@ private fun ExpandedGroupItem(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(com.lingion.sleepy.ui.component.SettingsLayout.groupShape())
             .background(colors.surfaceContainer)
-            .border(1.dp, colors.outlineVariant.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
-            .padding(14.dp)
+            .padding(com.lingion.sleepy.ui.component.SettingsLayout.cardInset)
     ) {
         AccordionHeader(
             expanded = true,

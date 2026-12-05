@@ -87,7 +87,10 @@ internal fun WebDavBackupCard(
                     )
                 }
                 SettingsListRow(
-                    title = stringResource(R.string.webdav_upload),
+                    title = if (busy) stringResource(R.string.webdav_working) else stringResource(R.string.webdav_upload),
+                    trailing = if (busy) {
+                        { CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp) }
+                    } else null,
                     onClick = onUpload,
                     enabled = !busy && !settings.passwordNeedsReentry,
                     showDisclosure = false,
@@ -211,31 +214,37 @@ internal fun WebDavSettingsDialog(
                 modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                OutlinedTextField(
+                androidx.compose.material3.TextField(
                     value = serverUrl,
                     onValueChange = { serverUrl = it },
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text(stringResource(R.string.webdav_server_url)) },
                     singleLine = true,
+                    shape = SleepyTheme.fieldShape,
+                    colors = SleepyTheme.fieldColors(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                 )
-                OutlinedTextField(
+                androidx.compose.material3.TextField(
                     value = directory,
                     onValueChange = { directory = it },
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text(stringResource(R.string.webdav_directory)) },
                     supportingText = { Text(stringResource(R.string.webdav_directory_hint)) },
                     singleLine = true,
+                    shape = SleepyTheme.fieldShape,
+                    colors = SleepyTheme.fieldColors(),
                 )
-                OutlinedTextField(
+                androidx.compose.material3.TextField(
                     value = username,
                     onValueChange = { username = it },
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text(stringResource(R.string.webdav_username)) },
                     singleLine = true,
+                    shape = SleepyTheme.fieldShape,
+                    colors = SleepyTheme.fieldColors(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                 )
-                OutlinedTextField(
+                androidx.compose.material3.TextField(
                     value = password,
                     onValueChange = { password = it },
                     modifier = Modifier.fillMaxWidth(),
@@ -249,6 +258,8 @@ internal fun WebDavSettingsDialog(
                         )
                     },
                     singleLine = true,
+                    shape = SleepyTheme.fieldShape,
+                    colors = SleepyTheme.fieldColors(),
                     visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     trailingIcon = {

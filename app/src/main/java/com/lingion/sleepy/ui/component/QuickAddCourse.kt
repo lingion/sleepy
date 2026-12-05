@@ -72,7 +72,9 @@ internal fun QuickAddCourseCapsule(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(14.dp)
+    val shape = com.lingion.sleepy.ui.theme.SleepyTheme.shapes.medium
+    val isGlass = com.lingion.sleepy.ui.theme.LocalUiStyle.current == com.lingion.sleepy.ui.theme.UiStyle.LiquidGlass &&
+        com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost.current != null
     val label = stringResource(R.string.occurrence_quick_add, selection.startNode, selection.endNode)
     val handleHeight = with(LocalDensity.current) { QuickAddResizeHandleHeight.toPx() }
     val pointerGestureFilter = remember(handleHeight) {
@@ -84,10 +86,10 @@ internal fun QuickAddCourseCapsule(
         .testTag("quick-add-capsule")
         .glassControl(shape = shape, tint = colors.primaryContainer, pointerGestureFilter = pointerGestureFilter)
         .background(controlFill(colors.primaryContainer), shape)
-        .border(1.dp, colors.primary, shape)
+        .then(if (isGlass) Modifier else Modifier.border(1.dp, colors.primary, shape))
         .semantics { contentDescription = label }
         .noRippleGlassClickable(onClick = onConfirm)) {
-        Text("+", modifier = Modifier.align(Alignment.Center), color = colors.onPrimaryContainer, fontSize = 24.sp)
+        Text("+", modifier = Modifier.align(Alignment.Center), color = colors.onPrimaryContainer, style = MaterialTheme.typography.headlineSmall)
         for (top in listOf(true, false)) {
             val start by rememberUpdatedState(onResizeStart)
             val resize by rememberUpdatedState(onResize)

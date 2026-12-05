@@ -127,9 +127,9 @@ fun ManagementPage(
                     TextButton(
                         onClick = onOpenAllTables,
                         modifier = if (isLiquidGlass) {
-                            Modifier.padding(top = 8.dp, end = 10.dp).heightIn(min = 28.dp)
+                            Modifier.padding(top = 8.dp, end = 8.dp).heightIn(min = 44.dp)
                         } else {
-                            Modifier.padding(top = 4.dp, end = 8.dp)
+                            Modifier.padding(top = 4.dp, end = 8.dp).heightIn(min = 48.dp)
                         },
                         shape = if (isLiquidGlass) CircleShape else MaterialTheme.shapes.small
                     ) {
@@ -144,7 +144,7 @@ fun ManagementPage(
 
             // 添加课表、添加课程、作息表管理、备份与导出。
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(if (isLiquidGlass) 10.dp else 12.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(SleepyTheme.Spacing.sm)) {
                     ManageCard(
                         icon = if (isLiquidGlass) Icons.Rounded.FileUpload else Icons.Outlined.FileUpload,
                         title = stringResource(R.string.manage_add_table),

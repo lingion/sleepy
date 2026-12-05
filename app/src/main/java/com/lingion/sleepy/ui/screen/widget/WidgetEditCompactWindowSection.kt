@@ -39,29 +39,21 @@ object WidgetEditCompactWindowSection : WidgetEditSection {
         if (!appliesTo(scope.receiverSimpleName)) return
 
         Column(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = stringResource(titleRes),
-                style = SettingsLayout.headingStyle,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Spacer(modifier = Modifier.padding(top = SettingsLayout.headerGap))
-            Surface(
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)),
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Column {
-                    OptionRow(
-                        label = stringResource(R.string.widget_edit_compact_today_first),
-                        selected = scope.compactTodayFirst,
-                        onSelect = { scope.onCompactTodayFirstChange(true) }
-                    )
-                    OptionRow(
-                        label = stringResource(R.string.widget_edit_compact_today_second),
-                        selected = !scope.compactTodayFirst,
-                        onSelect = { scope.onCompactTodayFirstChange(false) }
-                    )
-                }
+            com.lingion.sleepy.ui.component.SettingsSectionTitle(stringResource(titleRes))
+            com.lingion.sleepy.ui.component.SettingsGroupedList {
+                com.lingion.sleepy.ui.component.DisplayModeOption(
+                    label = stringResource(R.string.widget_edit_compact_today_first),
+                    subtitle = "",
+                    selected = scope.compactTodayFirst,
+                    showTopSeparator = false,
+                    onClick = { scope.onCompactTodayFirstChange(true) },
+                )
+                com.lingion.sleepy.ui.component.DisplayModeOption(
+                    label = stringResource(R.string.widget_edit_compact_today_second),
+                    subtitle = "",
+                    selected = !scope.compactTodayFirst,
+                    onClick = { scope.onCompactTodayFirstChange(false) },
+                )
             }
         }
     }

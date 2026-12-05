@@ -164,76 +164,53 @@ fun PeriodTableEditScreen(
 
     val fieldColors = SleepyTheme.fieldColors()
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.period_tables_title)) },
-                navigationIcon = {
-                    val handlePeriodBack: () -> Unit = {
-                        if (!saving) {
-                            if (unsavedNew && onDiscardPending != null) {
-                                onDiscardPending()
-                            } else {
-                                if (unsavedNew) viewModel.discardNewPeriodTable(periodTableId)
-                                onBack()
-                            }
-                        }
+    val handlePeriodBack: () -> Unit = {
+        if (!saving) {
+            if (unsavedNew && onDiscardPending != null) {
+                onDiscardPending()
+            } else {
+                if (unsavedNew) viewModel.discardNewPeriodTable(periodTableId)
+                onBack()
+            }
+        }
+    }
+    com.lingion.sleepy.ui.component.SleepySubpageScaffold(
+        title = stringResource(R.string.period_tables_title),
+        onBack = handlePeriodBack,
+        actions = {
+            val handleCopy: () -> Unit = {
+                scope.launch {
+                    val suggested = viewModel.suggestPeriodTableCopyName(periodTable.id)
+                    if (suggested != null) {
+                        copyName = suggested
+                        showCopyDialog = true
                     }
-                    if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(
-                            icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = stringResource(R.string.back),
-                            onClick = handlePeriodBack,
-                            modifier = Modifier,
-                        )
-                    } else {
-                        IconButton(onClick = handlePeriodBack) {
-                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
-                        }
-                    }
-                },
-                actions = {
-                    val handleCopy: () -> Unit = {
-                        scope.launch {
-                            val suggested = viewModel.suggestPeriodTableCopyName(periodTable.id)
-                            if (suggested != null) {
-                                copyName = suggested
-                                showCopyDialog = true
-                            }
-                        }
-                    }
-                    if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(
-                            icon = Icons.Rounded.Share,
-                            contentDescription = stringResource(R.string.period_table_share_sheet_title),
-                            onClick = { showShareSheet = true },
-                            modifier = Modifier,
-                            tint = colors.onBackground,
-                        )
-                        GlasmioIsolatedIconButton(
-                            icon = Icons.Rounded.ContentCopy,
-                            contentDescription = stringResource(R.string.period_table_copy),
-                            onClick = handleCopy,
-                            modifier = Modifier,
-                            tint = colors.onBackground,
-                        )
-                    } else {
-                        IconButton(onClick = { showShareSheet = true }) {
-                            Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.period_table_share_sheet_title), tint = colors.onBackground)
-                        }
-                        IconButton(onClick = handleCopy) {
-                            Icon(Icons.Outlined.ContentCopy, contentDescription = stringResource(R.string.period_table_copy), tint = colors.onBackground)
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = colors.background,
-                    titleContentColor = colors.onBackground,
-                    navigationIconContentColor = colors.onBackground
+                }
+            }
+            if (glasmioChromeEnabled()) {
+                GlasmioIsolatedIconButton(
+                    icon = Icons.Rounded.Share,
+                    contentDescription = stringResource(R.string.period_table_share_sheet_title),
+                    onClick = { showShareSheet = true },
+                    modifier = Modifier,
+                    tint = colors.onBackground,
                 )
-            )
+                GlasmioIsolatedIconButton(
+                    icon = Icons.Rounded.ContentCopy,
+                    contentDescription = stringResource(R.string.period_table_copy),
+                    onClick = handleCopy,
+                    modifier = Modifier,
+                    tint = colors.onBackground,
+                )
+            } else {
+                IconButton(onClick = { showShareSheet = true }) {
+                    Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.period_table_share_sheet_title), tint = colors.onBackground)
+                }
+                IconButton(onClick = handleCopy) {
+                    Icon(Icons.Outlined.ContentCopy, contentDescription = stringResource(R.string.period_table_copy), tint = colors.onBackground)
+                }
+            }
         },
-        containerColor = colors.background
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
