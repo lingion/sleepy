@@ -43,6 +43,19 @@ object SleepyNativeExporter {
         return "【来自Sleepy】\n课程分享：\n\n<<<SLEEPY-BEGIN>>>\n$body\n<<<SLEEPY-END>>>"
     }
 
+    /** 原始 sleepy-v1 正文 (无 marker、无 chk、不携带私有来源元数据) — 供网页分享链接压缩加密使用 */
+    fun exportRawBody(
+        tableName: String,
+        startDate: String,
+        maxWeek: Int,
+        nodesPerDay: Int,
+        timeJson: String,
+        courses: List<CourseEntity>,
+        periodTable: PeriodTableExport? = null,
+    ): String {
+        return buildBody(tableName, startDate, maxWeek, nodesPerDay, timeJson, courses, periodTable, "", "")
+    }
+
     private fun buildBody(
         tableName: String,
         startDate: String,

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -27,6 +28,7 @@ import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.data.entity.TimeTableEntity
 import com.lingion.sleepy.data.parser.ScheduleExporter
 import com.lingion.sleepy.data.parser.SleepyNativeExporter
+import com.lingion.sleepy.data.parser.SleepyShareLinkCodec
 import com.lingion.sleepy.ui.screen.mine.ExportItem
 import com.lingion.sleepy.ui.screen.mine.exportAndShare
 import com.lingion.sleepy.ui.screen.mine.shareText
@@ -63,6 +65,34 @@ fun ShareScheduleSheet(
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = colors.onSurface,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+            )
+            ExportItem(
+                icon = Icons.Outlined.Link,
+                title = stringResource(R.string.export_web_link_title),
+                subtitle = stringResource(R.string.export_web_link_subtitle),
+                onClick = {
+                    scope.launch {
+                        val link = SleepyShareLinkCodec.encodeScheduleLink(
+                            tableName = table.name,
+                            startDate = table.startDate,
+                            maxWeek = table.maxWeek,
+                            nodesPerDay = table.nodesPerDay,
+                            timeJson = table.timeJson,
+                            courses = courses,
+                        )
+                        shareText(
+                            ctx = ctx,
+                            content = link,
+                            subject = table.name,
+                            onResult = { }
+                        )
+                    }
+                }
+            )
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                thickness = 0.5.dp,
+                color = colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline)
             )
             ExportItem(
                 icon = Icons.Outlined.Star,

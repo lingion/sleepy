@@ -246,6 +246,8 @@
     <string name="import_dropped_hint">这些行被跳过了，检查格式后可以重新导入：</string>
     <string name="import_warnings_title">提示</string>
     <string name="export_native_title">Sleepy 原生格式</string>
+    <string name="export_web_link_title">分享网页预览链接</string>
+    <string name="export_web_link_subtitle">生成加密链接，打开即在 Sleepy Web 预览课表</string>
     <string name="export_native_subtitle">完整备份·体积最小·推荐迁移分享</string>
     <string name="import_start_date_required">请填写学期开始日期</string>
     <string name="start_date_format">日期格式应为YYYY-MM-DD</string>
