@@ -1049,6 +1049,7 @@
     <string name="edge_insert_ok">新增</string>
     <string name="mine_period_tables">作息表</string>
     <string name="period_tables_title">作息表</string>
+    <string name="period_table_edit_title">編輯作息表</string>
     <string name="all_period_tables">所有作息表</string>
     <string name="period_table_bound_count">已綁定 %1$d 張課表</string>
     <string name="period_table_new">新增作息表</string>

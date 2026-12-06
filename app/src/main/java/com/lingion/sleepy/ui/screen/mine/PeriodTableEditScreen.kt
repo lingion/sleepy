@@ -175,7 +175,7 @@ fun PeriodTableEditScreen(
         }
     }
     com.lingion.sleepy.ui.component.SleepySubpageScaffold(
-        title = stringResource(R.string.period_tables_title),
+        title = stringResource(if (isNewUnsaved) R.string.period_tables_title else R.string.period_table_edit_title),
         onBack = handlePeriodBack,
         actions = {
             val handleCopy: () -> Unit = {

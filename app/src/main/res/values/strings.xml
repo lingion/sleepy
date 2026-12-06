@@ -1121,6 +1121,7 @@
     <string name="import_draft_saved_at">保存于 %1$s</string>
     <string name="mine_period_tables">作息表</string>
     <string name="period_tables_title">作息表</string>
+    <string name="period_table_edit_title">编辑作息表</string>
     <string name="all_period_tables">所有作息表</string>
     <string name="period_table_bound_count">已绑定 %1$d 张课表</string>
     <string name="period_table_new">新建作息表</string>
