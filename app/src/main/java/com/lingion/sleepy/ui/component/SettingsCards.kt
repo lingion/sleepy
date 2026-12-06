@@ -348,10 +348,15 @@ fun DisplayModeOption(
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "displayModeOptionLabel",
     )
-    Row(modifier = Modifier.fillMaxWidth().noRippleGlassClickable(onClick)
-        .then(dbg?.let { Modifier.dbgTag(it, text = label, role = "radio") } ?: Modifier)
-        .semantics { this.selected = selected }
-        .heightIn(min = SettingsLayout.minRowHeight).padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        modifier = Modifier.fillMaxWidth().noRippleGlassClickable(onClick)
+            .then(dbg?.let { Modifier.dbgTag(it, text = label, role = "radio") } ?: Modifier)
+            .semantics { this.selected = selected }
+            .heightIn(min = SettingsLayout.minRowHeight)
+            .padding(horizontal = LocalMaterialOptionRowInset.current, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
             Text(text = label, style = SettingsLayout.itemStyle, color = labelColor)
             if (subtitle.isNotBlank()) {
@@ -406,7 +411,7 @@ fun SettingToggleRow(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = SettingsLayout.minRowHeight)
-            .padding(vertical = 8.dp),
+            .padding(horizontal = LocalMaterialOptionRowInset.current, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
