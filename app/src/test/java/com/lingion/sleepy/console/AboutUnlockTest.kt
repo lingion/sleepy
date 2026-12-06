@@ -57,6 +57,7 @@ class AboutUnlockTest {
 
     @Test fun versionInformationCardAlsoOpensPasswordDialog() {
         screen()
+        compose.onNodeWithText("版本信息").assertDoesNotExist()
         repeat(7) { compose.onNodeWithTag("about_version_card").performClick() }
         compose.onNodeWithTag("debug_unlock_dialog").assertIsDisplayed()
     }

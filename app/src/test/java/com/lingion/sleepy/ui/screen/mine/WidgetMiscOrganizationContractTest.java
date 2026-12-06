@@ -81,7 +81,7 @@ public class WidgetMiscOrganizationContractTest {
         String s = source("mine/AboutScreen.kt");
         String page = functionBody(s, "AboutScreen");
         page = page.substring(page.indexOf("// Version info card"));
-        ordered(page, "stringResource(R.string.about_version)", "stringResource(R.string.about_update)", "stringResource(R.string.about_update_check)",
+        ordered(page, "stringResource(R.string.about_version_detail,", "stringResource(R.string.about_update)", "stringResource(R.string.about_update_check)",
             "stringResource(R.string.about_feedback)", "stringResource(R.string.about_qq_title)", "stringResource(R.string.about_author)",
             "AboutExternalLinks(");
         String links = functionBody(s, "AboutExternalLinks");
