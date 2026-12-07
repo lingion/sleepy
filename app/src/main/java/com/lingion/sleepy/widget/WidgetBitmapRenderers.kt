@@ -545,7 +545,7 @@ object WidgetBitmapRenderers {
     // ── 今日导航顶栏按钮 (issue #24: 低对比圆角矩形 + 三角形图标) ──
 
     /** 视图口径: 按钮视图 40×24dp(即点击热区, 大于可视矩形), 底部条高 28dp。 */
-    const val NAV_BUTTON_W_DP = 32f
+    const val NAV_BUTTON_W_DP = 40f
     const val NAV_BUTTON_H_DP = 28f
     const val NAV_HEADER_H_DP = 36f
 

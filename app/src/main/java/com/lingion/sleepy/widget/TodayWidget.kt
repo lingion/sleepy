@@ -159,22 +159,14 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
         fun configureTodayBar(
             context: Context, views: android.widget.RemoteViews,
             widgetId: Int, receiverClass: Class<*>?, data: WidgetData,
-            hidden: Int, wDp: Int, bottomInsetDp: Float = 0f,
+            hidden: Int, wDp: Int,
             showCapsule: Boolean = data.appearance?.showRemainingCourseCapsule ?: true
         ) {
             val navEnabled = receiverClass != null &&
                 TodayWidgetReceiver::class.java.isAssignableFrom(receiverClass)
-            // 条背景 = 卡面同色 (与位图 bg 同一 scheme, 无缝)
+            // 条背景 = 卡面同色 (与位图 bg 同一 scheme, 无缝); navEnabled 时底图已画圆角底色, 条本身透明防双层叠加
             val colors = WidgetBitmapRenderers.todayNavHeaderColors(context, data)
             views.setInt(R.id.widget_today_bar, "setBackgroundColor", if (navEnabled) 0 else colors.bg)
-            if (navEnabled && android.os.Build.VERSION.SDK_INT >= 31) {
-                views.setViewLayoutMargin(
-                    R.id.widget_today_bar,
-                    android.widget.RemoteViews.MARGIN_BOTTOM,
-                    bottomInsetDp,
-                    android.util.TypedValue.COMPLEX_UNIT_DIP
-                )
-            }
             // 「+N」胶囊 (2026-09-14 用户定稿 + 同日 0 值定稿): 恒画 — 有隐藏课 +N,
             // 全部上完/无隐藏课「+0」。长状态行 (今日课程已结束) 整体退场, 0 就是结束
             // 标记; 恒推位图+VISIBLE 也根除 launcher 视图复用残留旧值问题。
@@ -240,7 +232,11 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
             }
         }
 
-        /** The standard layout has 10 dp horizontal padding and 32 dp per control. */
+        /**
+         * 底部条宽档布局放得下判定 (纯函数, JVM 锁死):
+         * pad(10+10) + 可选胶囊(36+4) + 按钮(无导航 0 / 今日态 40+40=80 / 导航态 40+6+40+6+40=132) ≤ wDp。
+         * 放不下 → 换紧凑档 (32×24 钮、零间距)。wDp≤0 → 保守用宽档。
+         */
         internal fun bottomBarWideFits(
             wDp: Int,
             isToday: Boolean,
@@ -248,12 +244,9 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
             showCapsule: Boolean = true
         ): Boolean {
             if (wDp <= 0) return true
-            val requiredWidth = if (navEnabled) {
-                20 + (if (showCapsule) 36 + 4 else 0) + (if (isToday) 2 else 3) * 32
-            } else {
-                if (showCapsule) 60 else 20
-            }
-            return wDp >= requiredWidth
+            val buttons = if (!navEnabled) 0f else if (isToday) 80f else 40f + 6f + 40f + 6f + 40f
+            val capsule = if (showCapsule) 36f + 4f else 0f
+            return 20f + capsule + buttons <= wDp.toFloat()
         }
 
         private fun todayBarLayout(
@@ -381,20 +374,15 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
                     com.lingion.sleepy.R.id.widget_bitmap,
                     "static ${wDp}x${hDp}dp content=$contentH id=$id"
                 )
-                val shown = data.copy(courses = winCourses ?: data.courses)
-                val controlsEndDp = WidgetBitmapRenderers.todayContentHeightDp(shown) +
-                    TodayRowGeometry.NAV_BAR_H_DP - 8f
-                val bottomInset = (hDp - controlsEndDp).coerceAtLeast(0f)
                 configureTodayBar(
-                    context,
-                    views,
-                    id,
-                    receiverClass,
-                    data,
-                    hidden,
-                    wDp,
-                    bottomInset,
-                    showCapsule
+                    context = context,
+                    views = views,
+                    widgetId = id,
+                    receiverClass = receiverClass,
+                    data = data,
+                    hidden = hidden,
+                    wDp = wDp,
+                    showCapsule = showCapsule
                 )
                 if (WidgetResizeCore.isStale(id, pushGen)) {
                     Log.d(TAG, "skip stale static push id=$id gen=$pushGen")

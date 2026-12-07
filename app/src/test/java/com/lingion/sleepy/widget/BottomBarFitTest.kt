@@ -19,7 +19,15 @@ class BottomBarFitTest {
     fun `today state reserves capsule and two controls by default`() {
         assertTrue(
             TodayWidgetReceiver.bottomBarWideFits(
-                124,
+                148,
+                isToday = true,
+                navEnabled = true,
+                showCapsule = true
+            )
+        )
+        assertTrue(
+            TodayWidgetReceiver.bottomBarWideFits(
+                140,
                 isToday = true,
                 navEnabled = true,
                 showCapsule = true
@@ -27,7 +35,7 @@ class BottomBarFitTest {
         )
         assertFalse(
             TodayWidgetReceiver.bottomBarWideFits(
-                123,
+                139,
                 isToday = true,
                 navEnabled = true,
                 showCapsule = true
@@ -39,7 +47,7 @@ class BottomBarFitTest {
     fun `other dates reserve capsule and three controls by default`() {
         assertTrue(
             TodayWidgetReceiver.bottomBarWideFits(
-                156,
+                192,
                 isToday = false,
                 navEnabled = true,
                 showCapsule = true
@@ -47,7 +55,7 @@ class BottomBarFitTest {
         )
         assertFalse(
             TodayWidgetReceiver.bottomBarWideFits(
-                155,
+                148,
                 isToday = false,
                 navEnabled = true,
                 showCapsule = true
@@ -56,10 +64,10 @@ class BottomBarFitTest {
     }
 
     @Test
-    fun `hidden capsule keeps the compact PR 505 width contract`() {
+    fun `hidden capsule reclaims capsule width while keeping 40dp button spacing`() {
         assertTrue(
             TodayWidgetReceiver.bottomBarWideFits(
-                84,
+                100,
                 isToday = true,
                 navEnabled = true,
                 showCapsule = false
@@ -67,7 +75,7 @@ class BottomBarFitTest {
         )
         assertFalse(
             TodayWidgetReceiver.bottomBarWideFits(
-                83,
+                99,
                 isToday = true,
                 navEnabled = true,
                 showCapsule = false
@@ -75,7 +83,7 @@ class BottomBarFitTest {
         )
         assertTrue(
             TodayWidgetReceiver.bottomBarWideFits(
-                116,
+                152,
                 isToday = false,
                 navEnabled = true,
                 showCapsule = false
@@ -83,7 +91,7 @@ class BottomBarFitTest {
         )
         assertFalse(
             TodayWidgetReceiver.bottomBarWideFits(
-                115,
+                151,
                 isToday = false,
                 navEnabled = true,
                 showCapsule = false
