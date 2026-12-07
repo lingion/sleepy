@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.component
 
+import androidx.annotation.StringRes
 import androidx.core.graphics.toColorInt
 import androidx.compose.foundation.Canvas
 
@@ -53,7 +54,8 @@ import com.lingion.sleepy.ui.theme.SleepyTheme
 fun ColorPickerDialog(
     initialHex: String,
     onConfirm: (String) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    @StringRes titleRes: Int = R.string.course_color
 ) {
     val colors = MaterialTheme.colorScheme
 
@@ -87,7 +89,7 @@ fun ColorPickerDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text(stringResource(R.string.course_color), color = colors.onSurface)
+            Text(stringResource(titleRes), color = colors.onSurface)
         },
         text = {
             Column(

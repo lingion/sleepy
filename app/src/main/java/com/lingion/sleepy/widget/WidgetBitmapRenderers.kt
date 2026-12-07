@@ -9,7 +9,6 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.graphics.Typeface
-import androidx.core.graphics.ColorUtils
 import com.lingion.sleepy.R
 import com.lingion.sleepy.SleepyApp
 import com.lingion.sleepy.data.entity.CourseEntity
@@ -82,25 +81,65 @@ object WidgetBitmapRenderers {
 
     private val dayLabels = arrayOf("", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
-    private fun todayScheme(context: Context, data: WidgetData): Scheme {
-        val appearance = data.appearance ?: return scheme(context, data.themeKey, data.isDark)
-        val minimal = appearance.opacity == 0
-        val theme = scheme(context, if (minimal) data.themeKey else com.lingion.sleepy.ui.theme.ThemePresets.KEY_SYSTEM, data.isDark)
-        val ink = if (minimal) 0xFFFFF8EB.toInt() else theme.onPrimaryContainer
-        val cardColor = ColorUtils.blendARGB(theme.primaryContainer, theme.primary, 0.18f)
-        val buttonColor = ColorUtils.blendARGB(theme.primaryContainer, theme.surfaceContainerLowest, 0.55f)
-        return theme.copy(
-            bg = applyAlpha(cardColor, appearance.backgroundAlpha),
-            primary = ink,
+    /**
+     * 纯 Kotlin 解析 Today/TwoDay 外观配色，保留原主题底色并在设置自定义底色时自适应对比度。
+     */
+    internal fun resolveTodayScheme(base: Scheme, appearance: TodayWidgetAppearance?): Scheme {
+        if (appearance == null) return base
+        val alpha = appearance.backgroundAlpha
+        if (appearance.opacity == 0) {
+            val ink = 0xFFFFF8EB.toInt()
+            return base.copy(
+                bg = applyAlpha(base.bg, 0),
+                primary = ink,
+                onSurface = ink,
+                onSurfaceVariant = ink,
+                surfaceVariant = Color.TRANSPARENT,
+                minimal = true,
+                courseColorMarker = appearance.courseColorMarker,
+                courseFillAlpha = 0
+            )
+        }
+        val fillAlpha = if (alpha < 255) alpha else null
+        val customRgb = TodayWidgetAppearanceCore.parseHexRgb(appearance.backgroundColorHex)
+        if (customRgb == null) {
+            return base.copy(
+                bg = applyAlpha(base.bg, alpha),
+                surfaceVariant = applyAlpha(base.surfaceVariant, alpha),
+                minimal = false,
+                courseColorMarker = appearance.courseColorMarker,
+                courseFillAlpha = fillAlpha
+            )
+        }
+        val isCustomDark = CourseColorUtil.luminance(customRgb) < 0.5f
+        val target = if (isCustomDark) 0xFFFFFFFF.toInt() else 0xFF000000.toInt()
+        val ink = TodayWidgetAppearanceCore.blendRgb(customRgb, target, if (isCustomDark) 0.92f else 0.86f)
+        val inkVariant = TodayWidgetAppearanceCore.blendRgb(customRgb, target, if (isCustomDark) 0.72f else 0.62f)
+        val accent = TodayWidgetAppearanceCore.blendRgb(customRgb, target, if (isCustomDark) 0.88f else 0.78f)
+        val btnBg = TodayWidgetAppearanceCore.blendRgb(customRgb, target, if (isCustomDark) 0.16f else 0.10f)
+        return base.copy(
+            bg = applyAlpha(customRgb, alpha),
+            primary = accent,
+            onPrimaryContainer = ink,
             onSurface = ink,
-            onSurfaceVariant = ink,
-            surfaceVariant = if (minimal) Color.TRANSPARENT
-                else applyAlpha(buttonColor, appearance.backgroundAlpha),
-            minimal = minimal,
+            onSurfaceVariant = inkVariant,
+            surfaceVariant = applyAlpha(btnBg, alpha),
+            isDark = isCustomDark,
+            minimal = false,
             courseColorMarker = appearance.courseColorMarker,
-            courseFillAlpha = appearance.backgroundAlpha
+            courseFillAlpha = fillAlpha
         )
     }
+
+    private fun todayScheme(
+        context: Context,
+        themeKey: String,
+        isDark: Boolean,
+        appearance: TodayWidgetAppearance?
+    ): Scheme = resolveTodayScheme(scheme(context, themeKey, isDark), appearance)
+
+    private fun todayScheme(context: Context, data: WidgetData): Scheme =
+        todayScheme(context, data.themeKey, data.isDark, data.appearance)
 
     private fun drawCourse(
         c: Canvas, p: Paint, course: CourseEntity, timeJson: String, x: Float, y: Float, w: Float, h: Float,
@@ -652,6 +691,7 @@ object WidgetBitmapRenderers {
         val c = Canvas(bmp)
         p.color = s.surfaceVariant
         c.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()), h / 2f, h / 2f, p)
+        if (s.minimal) p.setShadowLayer(density, 0f, density, 0x80000000.toInt())
         p.color = s.onSurfaceVariant
         val fm = p.fontMetrics
         c.drawText(text, (w - p.measureText(text)) / 2f, h / 2f - (fm.ascent + fm.descent) / 2f, p)
@@ -665,11 +705,11 @@ object WidgetBitmapRenderers {
     data class TodayNavHeaderColors(val title: Int, val action: Int, val bg: Int)
 
     fun todayNavHeaderColors(context: Context, data: WidgetData): TodayNavHeaderColors {
-        val s = scheme(context, data.themeKey, data.isDark)
+        val s = todayScheme(context, data)
         return TodayNavHeaderColors(
             title = s.primary,
             action = s.primary,
-            bg = applyAlpha(s.bg, data.appearance?.backgroundAlpha ?: 255)
+            bg = s.bg
         )
     }
 
