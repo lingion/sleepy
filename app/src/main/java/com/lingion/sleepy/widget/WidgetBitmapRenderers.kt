@@ -1403,7 +1403,7 @@ object WidgetBitmapRenderers {
         val density = context.resources.displayMetrics.density
         val w = (wDp * density).toInt()
         val h = (hDp * density).toInt()
-        val s = scheme(context, data.themeKey, data.isDark)
+        val s = todayScheme(context, data.themeKey, data.isDark, data.appearance)
         val colorless = AppPrefs.isWidgetColorless(context)
         // issue#26: widget 场景别名 — 渲染时读全局 widget 开关
         val useAlias = AppPrefs.isWidgetUseAlias(context)
@@ -1420,6 +1420,8 @@ object WidgetBitmapRenderers {
         p.color = s.bg
         canvas.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()),
             20f * density, 20f * density, p)
+
+        if (s.minimal) p.setShadowLayer(1.25f * density, 0f, density, 0x80000000.toInt())
 
         val ctx = SleepyApp.get()
         val pad = 12f * density
@@ -1499,7 +1501,8 @@ object WidgetBitmapRenderers {
                 val maxRowH = 36f * density
                 val stackGap = 3f * density
                 val laneGap = 5f * density
-                val sepColor = (s.onSurface and 0x00FFFFFF) or 0x4D000000
+                val sepColor = (s.onSurface and 0x00FFFFFF) or (if (s.minimal) 0x26000000 else 0x4D000000)
+                val dividerPaint = Paint(Paint.ANTI_ALIAS_FLAG)
                 val laneRows = com.lingion.sleepy.util.ConflictLayoutEngine.weekLaneRows(colCourses, day.timeJson)
                 laneRows.forEach { row ->
                     if (row.laneCount == 1) {
@@ -1517,11 +1520,9 @@ object WidgetBitmapRenderers {
                             val laneX = colX + li * (laneW + laneGap)
                             if (li > 0) {
                                 val sepX = laneX - laneGap / 2f
-                                val keepColor = p.color
-                                p.color = sepColor
+                                dividerPaint.color = sepColor
                                 canvas.drawRect(sepX - 0.5f * density, cy, sepX + 0.5f * density,
-                                    cy + laneRowTotalH, p)
-                                p.color = keepColor
+                                    cy + laneRowTotalH, dividerPaint)
                             }
                             val laneCourses = row.courses.filter { row.laneOf[it.id] == li }
                             var ly = cy
@@ -1542,13 +1543,16 @@ object WidgetBitmapRenderers {
             // 列间竖直分隔线
             if (colIdx < data.days.size - 1) {
                 val sepX = colX + colW + colGap / 2f
-                p.color = (s.onSurfaceVariant and 0x00FFFFFF) or 0x20000000
-                canvas.drawRect(sepX - 0.5f * density, listTop, sepX + 0.5f * density, listBottom, p)
+                val colDividerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = (s.onSurfaceVariant and 0x00FFFFFF) or (if (s.minimal) 0x26000000 else 0x20000000)
+                }
+                canvas.drawRect(sepX - 0.5f * density, listTop, sepX + 0.5f * density, listBottom, colDividerPaint)
             }
         }
 
         // FIXED 窗口每列「+N」胶囊 (2026-09-14 用户定稿): 各列独立计数 —
         // 合并「+N 节待上」禁回流 (今天/明天各欠几节必须分得清)。
+        val pillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
         footerTexts?.forEachIndexed { colIdx, text ->
             if (text == null) return@forEachIndexed
             p.textSize = 11f * density
@@ -1559,8 +1563,8 @@ object WidgetBitmapRenderers {
             val cx = pad + colIdx * (colW + colGap) + colW / 2f
             val left = (cx - pillW / 2f).coerceIn(pad, w - pad - pillW)
             val top = h - pad - pillH
-            p.color = s.surfaceVariant
-            canvas.drawRoundRect(RectF(left, top, left + pillW, top + pillH), pillH / 2f, pillH / 2f, p)
+            pillPaint.color = s.surfaceVariant
+            canvas.drawRoundRect(RectF(left, top, left + pillW, top + pillH), pillH / 2f, pillH / 2f, pillPaint)
             p.color = s.onSurfaceVariant
             val fm = p.fontMetrics
             canvas.drawText(text, cx - tw / 2f, top + pillH / 2f - (fm.ascent + fm.descent) / 2f, p)

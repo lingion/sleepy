@@ -45,19 +45,24 @@ open class TwoDayWidgetReceiver : AppWidgetProvider() {
         // FIXED 窗口 (设计 §4.2, 出厂默认): 每列独立窗口 — 今天列 TIME_WINDOW,
         // 明天列 HEAD; 页脚合并为一条 (hiddenAhead 求和)。forceScroll=实验开关 (步骤 4)。
         val forceScroll = WidgetScrollStore.isScrollEnabled(context, id)
+        val showCapsule = data.appearance?.showRemainingCourseCapsule ?: true
         val wins = if (!forceScroll && data.hasTable &&
             data.semesterStatus == DateUtils.SemesterStatus.IN_RANGE &&
             data.days.any { it.courses.isNotEmpty() }
         ) {
-            computeTwoDayWindows(data, hDp.toFloat(), TodayWidgetReceiver.currentNowMin())
+            computeTwoDayWindows(
+                data,
+                hDp.toFloat(),
+                TodayWidgetReceiver.currentNowMin(),
+                footerH = if (showCapsule) FixedWindowCore.FOOTER_H_DP else 0f
+            )
         } else null
         val visibleByCol = wins?.map { w -> w.visible.flatMap { it.row.courses } }
         // 每列独立「+N」(2026-09-14 用户定稿 + 同日 0 值定稿): 今天/明天各说各的,
-        // 恒画 — 上完/没课列显示「+0」; 合并求和禁回流。「已结束」长状态行退场,
-        // statusByCol 仅作 ALL_DONE 列抑制「无课程」文案的标记 (不画字)。
-        val footerTexts = wins?.map { w ->
-            context.getString(R.string.widget_footer_more_short, w.hiddenAheadCourses)
-        }
+        // 恒画 — 上完/没课列显示「+0」; 关闭剩余胶囊开关时不画页脚并回收高度。
+        val footerTexts = if (showCapsule) {
+            wins?.map { w -> context.getString(R.string.widget_footer_more_short, w.hiddenAheadCourses) }
+        } else null
         val statusByCol = wins?.map { w ->
             if (w.status == FixedWindowCore.Status.ALL_DONE) "" else null
         }
@@ -79,12 +84,20 @@ open class TwoDayWidgetReceiver : AppWidgetProvider() {
                 pushGen = gen
             )
         } else {
-            val shell = WidgetBitmapRenderers.renderTwoDay(context, data, wDp.toFloat(), hDp.toFloat(), variant)
+            val translucent = (data.appearance?.opacity ?: 100) < 100
+            val shell = if (translucent) null
+                else WidgetBitmapRenderers.renderTwoDay(context, data, wDp.toFloat(), hDp.toFloat(), variant)
             RemoteViewsWidgetHelper.pushScrollable(
                 context, awm, id, TAG,
                 layoutRes = com.lingion.sleepy.R.layout.widget_scroll_twoday,
                 shellBitmap = shell,
                 scopeExtra = ScrollStripService.StripFactory.SCOPE_TWODAY,
+                configureViews = { views ->
+                    views.setViewVisibility(
+                        R.id.widget_shell,
+                        if (translucent) android.view.View.INVISIBLE else android.view.View.VISIBLE
+                    )
+                },
                 pushGen = gen
             )
         }
@@ -123,7 +136,11 @@ open class TwoDayWidgetReceiver : AppWidgetProvider() {
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         super.onDeleted(context, appWidgetIds)
-        for (id in appWidgetIds) { WidgetBindingStore.remove(context, id); WidgetScrollStore.remove(context, id) }
+        for (id in appWidgetIds) {
+            WidgetBindingStore.remove(context, id)
+            WidgetScrollStore.remove(context, id)
+            TodayWidgetAppearanceStore.remove(context, id)
+        }
     }
 
     companion object {
@@ -149,7 +166,8 @@ open class TwoDayWidgetReceiver : AppWidgetProvider() {
         internal fun computeTwoDayWindows(
             data: TwoDayData,
             hDp: Float,
-            nowMin: Int?
+            nowMin: Int?,
+            footerH: Float = FixedWindowCore.FOOTER_H_DP
         ): List<FixedWindowCore.WindowResult> = data.days.map { day ->
             val availH = hDp - 44f
             val rows = com.lingion.sleepy.util.ConflictLayoutEngine.weekLaneRows(day.courses, day.timeJson)
@@ -167,7 +185,8 @@ open class TwoDayWidgetReceiver : AppWidgetProvider() {
                 mode = if (day.isToday && nowMin != null) FixedWindowCore.Mode.TIME_WINDOW
                 else FixedWindowCore.Mode.HEAD,
                 nowMin = if (day.isToday) nowMin else null,
-                gapDp = 6f
+                gapDp = 6f,
+                footerH = footerH
             )
         }
 
@@ -184,7 +203,7 @@ open class TwoDayWidgetReceiver : AppWidgetProvider() {
             val isSystemDark = (context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
             val isDark = com.lingion.sleepy.util.AppPrefs.isDarkMode(context, isSystemDark)
             val themeKey = com.lingion.sleepy.util.AppPrefs.getThemeKey(context)
-            return try {
+            val data = try {
                 runBlocking {
                     val source = WidgetWeekDataLoader.resolve(
                         appWidgetId,
@@ -234,6 +253,7 @@ open class TwoDayWidgetReceiver : AppWidgetProvider() {
             } catch (_: Throwable) {
                 TwoDayData(days = emptyList(), hasTable = false, isDark = isDark, themeKey = themeKey)
             }
+            return data.copy(appearance = TodayWidgetAppearanceStore.read(context, appWidgetId))
         }
     }
 }

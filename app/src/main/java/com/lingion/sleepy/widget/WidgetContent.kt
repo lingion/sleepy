@@ -203,5 +203,6 @@ data class TwoDayData(
     /** 学期状态（v1.0.37）: 学期外时渲染状态文案不渲染课程 */
     val semesterStatus: DateUtils.SemesterStatus = DateUtils.SemesterStatus.IN_RANGE,
     /** 当前展示周状态。 */
-    val weekDisplayStatus: WeekDisplayStatus = WeekDisplayStatus.NORMAL
+    val weekDisplayStatus: WeekDisplayStatus = WeekDisplayStatus.NORMAL,
+    val appearance: TodayWidgetAppearance? = null
 )
