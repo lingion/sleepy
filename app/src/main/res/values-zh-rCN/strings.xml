@@ -854,7 +854,6 @@
 
     <!-- 关于页面 -->
     <string name="about_title">关于</string>
-    <string name="about_version">版本信息</string>
     <string name="about_version_detail">版本 %1$s（构建 %2$d）</string>
     <string name="about_update">获取更新</string>
     <string name="about_update_detail">GitHub 主站不可用时，自动回退镜像下载</string>

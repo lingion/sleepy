@@ -341,12 +341,6 @@ fun AboutScreen(
                 )
             }
             Spacer(modifier = Modifier.height(24.dp))
-            Text(
-                text = stringResource(R.string.about_version),
-                style = SettingsLayout.headingStyle,
-                color = colors.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = SettingsLayout.headerGap),
-            )
             InfoCard {
                 Row(
                     modifier = Modifier.fillMaxWidth().noRippleClickable { tapVersion() }
