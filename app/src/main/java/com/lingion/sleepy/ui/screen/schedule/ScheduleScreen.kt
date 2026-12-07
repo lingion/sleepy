@@ -184,12 +184,6 @@ fun ScheduleScreen(
     // LaunchedEffect(viewMode) 只管视图切换。
     val floatState = remember(state.selectedTableId) { com.lingion.sleepy.ui.component.CourseFloatState() }
     LaunchedEffect(viewMode) { floatState.dismiss() }
-    LaunchedEffect(state.selectedWeek, floatState.dragging) {
-        // 用户手动换周(非拖拽自动翻) → 浮层不属于当前周, 收层; 自动翻周已 bump week, 不触发。
-        if (!floatState.dragging && floatState.active && floatState.week != state.selectedWeek) {
-            floatState.dismiss()
-        }
-    }
     // 浮框/编辑弹窗的审批问题宿主(与 OccurrenceEditor 同一 OccurrenceSaveDialogs 形态)。
     val floatDialogs = remember(context) { com.lingion.sleepy.ui.screen.edit.OccurrenceSaveDialogs(context) }
     com.lingion.sleepy.ui.screen.edit.OccurrenceSaveDialogHost(floatDialogs)
@@ -360,58 +354,14 @@ fun ScheduleScreen(
                 pageCount = { pagerMaxWeek.coerceAtLeast(1) }
             )
 
-            // Pager 只显示 ViewModel 的周次。恢复的 saveable page 在校准完成前
-            // 不得反向写回 ViewModel, 否则页面恢复与 Room 初始发射会形成反馈环。
-            var syncingFromState by remember { mutableStateOf(false) }
-            var pagerReady by remember { mutableStateOf(false) }
+            ScheduleWeekSelectionEffect(
+                pager = pagerState,
+                selectedWeek = state.selectedWeek,
+                draggingCourse = floatState.dragging,
+                onWeekSettled = viewModel::changeWeek,
+            )
 
-            // 边缘翻页落位: 每次驻留满换页, week 即逻辑真相 (网格 bump),
-            // pager 静止后回写 ViewModel — VM 与 week 双通道一致, 拖拽期间不回写(防腰斩)。
-            // changeWeek 半句 2026-10-28 真机补: 程序化 animateScrollToPage 被下方
-            // currentPage effect 的手势守卫(isScrollInProgress)有意拦截(09-13 防闪烁环),
-            // 漏写则顶栏 chip 停在起拖周 — 网格第 3 周、chip 第 2 周、左箭头跳回第 1 周。
-            // chipPending 半句同日二补: 原守卫「active && !dragging」在合法落点路上
-            // 从未打开 — 松手即 dismiss(), active 与 dragging 同帧落 false, effect 再也
-            // 等不到「浮着但不拖」的瞬间, chip 仍停起拖周。翻过页置位, 这里在
-            // 「非拖拽 且 (浮着 或 待回写)」时统一消费(弹回路/审批弹窗路同样命中)。
-            LaunchedEffect(
-                pagerState.settledPage,
-                floatState.active,
-                floatState.dragging,
-                floatState.chipPending,
-            ) {
-                if (!floatState.dragging && (floatState.active || floatState.chipPending)) {
-                    floatState.week = pagerState.settledPage + 1
-                    viewModel.changeWeek(pagerState.settledPage + 1)
-                    floatState.chipPending = false
-                }
-            }
-
-            // 先用业务状态校准恢复的 pager, 再开放用户手势回写。
-            // Pager 滑动（用户手势）→ 更新 ViewModel。
-            // 恢复帧和程序化滚动都必须被 pagerReady/syncingFromState 双重拦截。
-            LaunchedEffect(pagerState.currentPage) {
-                if (pagerReady && !syncingFromState && pagerState.isScrollInProgress) {
-                    viewModel.changeWeek(pagerState.currentPage + 1)
-                }
-            }
-
-            // ViewModel 变化（TopBar 箭头/下拉菜单点击 / 切表）→ 同步 Pager。
-            // MD3E (Task 6): 程序化跳页一律缓动 — scrollToPage → animateScrollToPage
-            // (计划裁决无瞬时例外); syncingFromState 守卫与 try/finally 结构不变,
-            // 由两份 race 契约测试锁新字面量 (lockstep 改写 2026-10-29)。
-            LaunchedEffect(state.selectedWeek) {
-                val targetPage = (state.selectedWeek - 1).coerceIn(0, pagerMaxWeek - 1)
-                if (pagerState.currentPage != targetPage) {
-                    syncingFromState = true
-                    try {
-                        pagerState.animateScrollToPage(targetPage)
-                    } finally {
-                        syncingFromState = false
-                    }
-                }
-                pagerReady = true
-            }
+            ScheduleFloatWeekEffect(pagerState, state.selectedWeek, floatState)
 
             ScheduleWeekPager(
                 state = pagerState,

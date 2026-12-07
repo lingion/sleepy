@@ -6,9 +6,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -40,6 +42,64 @@ class ScheduleWeekPagerTest {
 
     @Test fun gridReturnBuildsOnlySelectedWeek() = verifyReturn(ViewMode.Cards)
     @Test fun fullWeekReturnBuildsOnlySelectedWeek() = verifyReturn(ViewMode.Full)
+
+    @Test fun crossingHalfwayDuringSwipeOnlyCommitsTheRestingWeek() {
+        val selectedWeek = mutableIntStateOf(3)
+        val writes = mutableListOf<Int>()
+        lateinit var pager: PagerState
+        compose.setContent {
+            pager = rememberPagerState(initialPage = 2) { 10 }
+            ScheduleWeekSelectionEffect(pager, selectedWeek.intValue, false) { week ->
+                writes.add(week)
+                selectedWeek.intValue = week
+            }
+            ScheduleWeekPager(pager, false, Modifier.size(320.dp).testTag("weeks")) { Box(Modifier.fillMaxSize()) }
+        }
+        val weeks = compose.onNodeWithTag("weeks")
+        weeks.performTouchInput {
+            down(Offset(width * 0.9f, centerY))
+            moveTo(Offset(width * 0.7f, centerY))
+            moveTo(Offset(width * 0.2f, centerY))
+        }
+        compose.runOnIdle {
+            assertEquals(3, pager.currentPage)
+            assertTrue(writes.isEmpty())
+        }
+        weeks.performTouchInput { up() }
+        compose.runOnIdle {
+            assertEquals(3, pager.settledPage)
+            assertEquals(listOf(4), writes)
+        }
+    }
+
+    @Test fun arrowNavigationMovesTowardTheRequestedWeekOnEveryFrame() {
+        val selectedWeek = mutableIntStateOf(3)
+        lateinit var pager: PagerState
+        compose.setContent {
+            pager = rememberPagerState(initialPage = 2) { 10 }
+            ScheduleWeekSelectionEffect(pager, selectedWeek.intValue, false) {
+                error("Intermediate page wrote week $it during arrow navigation")
+            }
+            ScheduleWeekPager(pager, false, Modifier.size(320.dp)) { Box(Modifier.fillMaxSize()) }
+        }
+        compose.mainClock.autoAdvance = false
+        for (week in listOf(4, 3)) {
+            var previous = (selectedWeek.intValue - 1).toFloat()
+            val target = (week - 1).toFloat()
+            compose.runOnIdle { selectedWeek.intValue = week }
+            val positions = mutableListOf<Float>()
+            repeat(30) {
+                compose.mainClock.advanceTimeByFrame()
+                val position = compose.runOnIdle { pager.currentPage + pager.currentPageOffsetFraction }
+                assertTrue("Page moved from $previous to $position toward $target",
+                    position in minOf(previous, target)..maxOf(previous, target))
+                positions.add(position)
+                previous = position
+            }
+            assertTrue(positions.any { it > 2f && it < 3f })
+            assertEquals(target, previous, 0f)
+        }
+    }
 
     private fun verifyReturn(mode: ViewMode) {
         val tab = mutableStateOf(Tab.Today)
