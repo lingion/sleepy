@@ -14,10 +14,10 @@
   <img src="https://img.shields.io/github/stars/lingion/sleepy?style=flat-square&logo=github" alt="Stars">
   <img src="https://img.shields.io/github/downloads/lingion/sleepy/total?style=flat-square" alt="Downloads">
   <img src="https://img.shields.io/badge/platform-Android-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android">
-  <a href="https://github.com/lingion/sleepy-ios"><img src="https://img.shields.io/badge/platform-iOS-000000?style=flat-square&logo=apple&logoColor=white" alt="iOS"></a>
+  <a href="https://apps.apple.com/cn/app/sleepy-%E8%AF%BE%E7%A8%8B%E8%A1%A8/id6827001840"><img src="https://img.shields.io/badge/platform-iOS-000000?style=flat-square&logo=apple&logoColor=white" alt="iOS"></a>
   <img src="https://img.shields.io/badge/lang-Kotlin-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin">
   <img src="https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?style=flat-square" alt="Compose">
-  <img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="License">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="License"></a>
   <img src="https://img.shields.io/badge/minSDK-26_(Android_8.0)-green?style=flat-square" alt="Min SDK">
   <img src="https://img.shields.io/badge/QQ群-1063407652-12B7F5?style=flat-square&logo=tencentqq&logoColor=white" alt="QQ 群">
 </p>
@@ -47,7 +47,9 @@
 
 ## iOS 与下载渠道
 
-Android 可在[官网下载页](https://sleepy.is-my.app/download/)选择项目镜像或 GitHub 原站；原始 APK 和校验文件仍保留在 GitHub Releases。独立的 [iOS 版](https://github.com/lingion/sleepy-ios)已在中国大陆以外的 [App Store](https://apps.apple.com/app/id6827001840) 上线。中国大陆区仍在审核中，可通过 [TestFlight](https://testflight.apple.com/join/SxymmDzf) 安装公测版。正式商店与公测独立发布，Android 版本号不代表 iOS 功能完全相同。渠道核对日期为2026年11月10日。
+Android 可在[官网下载页](https://sleepy.is-my.app/download/)选择项目镜像或 GitHub 原站；原始 APK 和校验文件仍保留在 GitHub Releases。
+
+[iOS 版](https://github.com/lingion/sleepy-ios)现已在[中国大陆区 App Store](https://apps.apple.com/cn/app/sleepy-%E8%AF%BE%E7%A8%8B%E8%A1%A8/id6827001840) 上线，其他地区可通过[当地 App Store](https://apps.apple.com/app/id6827001840) 下载。公测版通过 [TestFlight](https://testflight.apple.com/join/SxymmDzf) 独立发布，Android 与 iOS 版的功能可能有所不同。
 
 ## 概要
 

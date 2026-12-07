@@ -14,10 +14,10 @@
   <img src="https://img.shields.io/github/stars/lingion/sleepy?style=flat-square&logo=github" alt="Stars">
   <img src="https://img.shields.io/github/downloads/lingion/sleepy/total?style=flat-square" alt="Downloads">
   <img src="https://img.shields.io/badge/platform-Android-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android">
-  <a href="https://github.com/lingion/sleepy-ios"><img src="https://img.shields.io/badge/platform-iOS-000000?style=flat-square&logo=apple&logoColor=white" alt="iOS"></a>
+  <a href="https://apps.apple.com/cn/app/sleepy-%E8%AF%BE%E7%A8%8B%E8%A1%A8/id6827001840"><img src="https://img.shields.io/badge/platform-iOS-000000?style=flat-square&logo=apple&logoColor=white" alt="iOS"></a>
   <img src="https://img.shields.io/badge/lang-Kotlin-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin">
   <img src="https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?style=flat-square" alt="Compose">
-  <img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="License">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="License"></a>
   <img src="https://img.shields.io/badge/minSDK-26_(Android_8.0)-green?style=flat-square" alt="Min SDK">
   <img src="https://img.shields.io/badge/QQ%20group-1063407652-12B7F5?style=flat-square&logo=tencentqq&logoColor=white" alt="QQ group">
 </p>
@@ -47,7 +47,9 @@
 
 ## iOS and download channels
 
-For Android, choose the [project mirror or GitHub](https://sleepy.is-my.app/en/download/); original APKs and checksums remain on GitHub Releases. The independent [iOS app](https://github.com/lingion/sleepy-ios) is available on the [App Store](https://apps.apple.com/app/id6827001840) outside mainland China. The mainland China release is still under review; install the beta with [TestFlight](https://testflight.apple.com/join/SxymmDzf) there. Store and beta versions are independent, and Android version numbers do not establish iOS feature parity. Availability reviewed on 2026-11-10.
+For Android, choose the [project mirror or GitHub](https://sleepy.is-my.app/en/download/); original APKs and checksums remain on GitHub Releases.
+
+The [iOS app](https://github.com/lingion/sleepy-ios) is now available on the [App Store in mainland China](https://apps.apple.com/cn/app/sleepy-%E8%AF%BE%E7%A8%8B%E8%A1%A8/id6827001840). In other regions, use the [regional App Store link](https://apps.apple.com/app/id6827001840). Beta builds are available separately through [TestFlight](https://testflight.apple.com/join/SxymmDzf). Features may vary between the Android and iOS releases.
 
 ## Overview
 
