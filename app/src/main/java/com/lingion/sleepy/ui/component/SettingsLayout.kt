@@ -58,6 +58,8 @@ import io.github.neoruaa.glasmio.ui.glasmioGroupedListSeparator
 import com.kyant.capsule.ContinuousRoundedRectangle
 
 private val LocalSettingsRowsAlreadyInset = compositionLocalOf { false }
+// Classic option rows normally sit inside a padded card. A bare group delegates its inset to each row.
+internal val LocalMaterialOptionRowInset = compositionLocalOf { 0.dp }
 
 /** Settings-only tokens aligned to Material 3 (8dp grid + List typography) and Glasmio official tokens. */
 object SettingsLayout {
@@ -182,7 +184,9 @@ fun SettingsGroupedList(
                 .fillMaxWidth()
                 .clip(SettingsLayout.groupShape())
                 .background(SettingsLayout.groupColor()),
-        ) { content() }
+        ) {
+            CompositionLocalProvider(LocalMaterialOptionRowInset provides SettingsLayout.cardInset) { content() }
+        }
     }
 }
 
@@ -276,7 +280,9 @@ fun SettingsSectionTitle(title: String) {
             }
         }
     } else {
-        SectionHeader(title)
+        Box(Modifier.padding(horizontal = SettingsLayout.cardInset).padding(bottom = SettingsLayout.headerGap)) {
+            SectionHeader(title)
+        }
     }
 }
 
@@ -318,7 +324,10 @@ fun SettingsGroupedContent(
         modifier = Modifier.fillMaxWidth().padding(horizontal = horizontalInset, vertical = verticalInset),
         verticalArrangement = verticalArrangement,
     ) {
-        CompositionLocalProvider(LocalSettingsRowsAlreadyInset provides true) { content() }
+        CompositionLocalProvider(
+            LocalSettingsRowsAlreadyInset provides true,
+            LocalMaterialOptionRowInset provides 0.dp,
+        ) { content() }
     }
 }
 

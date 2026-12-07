@@ -43,6 +43,10 @@ import com.lingion.sleepy.ui.component.liquidglass.ProvideSleepyGlasmioTheme
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.SleepyTypography
 import com.lingion.sleepy.ui.theme.UiStyle
+import com.lingion.sleepy.ui.screen.mine.WidgetSettingsScreen
+import com.lingion.sleepy.ui.screen.widget.WidgetEditAliasSection
+import com.lingion.sleepy.ui.screen.widget.WidgetEditScope
+import com.lingion.sleepy.ui.screen.widget.WidgetEditScrollSection
 import io.github.neoruaa.glasmio.core.LocalGlassColors
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -215,6 +219,35 @@ class SettingsLayoutTest {
             previousRowWasSeparator = isSeparator
         }
         assertTrue("七个星期行必须显示 Glasmio 的横向分隔线", separatorRuns >= 7)
+    }
+
+    @Test fun widget_advanced_toggle_aligns_with_the_adjacent_navigation_and_appearance_rows() {
+        page { WidgetSettingsScreen() }
+        val left = bounds("共享课表显示").left
+        for (label in listOf("高级选项", "小组件竖排标点优化（实验）", "小组件统一课程底色")) {
+            assertEquals(label, left, bounds(label).left, 1f)
+        }
+        screenshot("widget-advanced-material")
+    }
+
+    @Test fun widget_editor_options_use_one_card_inset_in_both_bare_and_padded_groups() {
+        val scope = WidgetEditScope(widgetId = 1, currentBinding = null, availableTables = emptyList(), onSelectTable = {})
+        page(width = 320, scale = 1.5f) {
+            Column {
+                WidgetEditAliasSection.Content(scope)
+                WidgetEditScrollSection.Content(scope)
+                SettingsGroupedList {
+                    SettingsGroupedContent {
+                        SettingToggleRow("内嵌开关", checked = false, onCheckedChange = {})
+                    }
+                }
+            }
+        }
+        val card = compose.onNodeWithTag("settings-sample").fetchSemanticsNode().boundsInRoot
+        val left = card.left + with(compose.density) { 16.dp.toPx() }
+        for (label in listOf("课程名显示", "原名", "高级选项", "开启强制滚动（实验）？", "内嵌开关")) {
+            assertEquals(label, left, bounds(label).left, 1f)
+        }
     }
 
     @Test fun glass_settings_keep_sleepy_surface_hierarchy_and_wrap_long_labels() {
