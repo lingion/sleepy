@@ -1235,4 +1235,10 @@
     <string name="widget_reset_appearance">外観をリセット</string>
     <string name="widget_course_color_marker">授業に小さな色マーカーを使う</string>
     <string name="widget_show_remaining_course_capsule">残りの授業カプセルを表示</string>
+    <string name="widget_appearance_section_title">ウィジェットの外観</string>
+    <string name="widget_background_color">背景色</string>
+    <string name="widget_background_color_default">デフォルトテーマに従う</string>
+    <string name="widget_background_color_custom">カスタム背景色</string>
+    <string name="widget_add_custom_color">カスタムカラーを追加</string>
+    <string name="widget_remove_custom_color">カスタムカラーを削除</string>
 </resources>

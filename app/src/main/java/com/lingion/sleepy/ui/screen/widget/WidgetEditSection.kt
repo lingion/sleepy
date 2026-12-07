@@ -29,6 +29,11 @@ data class WidgetEditScope(
     val onCompactTodayFirstChange: (Boolean) -> Unit = {},
     val wideGridSettings: com.lingion.sleepy.widget.WeekGridWideSettings = com.lingion.sleepy.widget.WeekGridWideSettings(),
     val onWideGridLabelSideChange: (com.lingion.sleepy.widget.WeekGridWideLabelSide) -> Unit = {},
+    val appearance: com.lingion.sleepy.widget.TodayWidgetAppearance = com.lingion.sleepy.widget.TodayWidgetAppearance(),
+    val onAppearanceChange: (com.lingion.sleepy.widget.TodayWidgetAppearance) -> Unit = {},
+    val customBackgroundColors: List<String> = emptyList(),
+    val onAddCustomBackgroundColor: (String) -> Unit = {},
+    val onRemoveCustomBackgroundColor: (String) -> Unit = {},
 )
 
 /**

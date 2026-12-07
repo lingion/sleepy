@@ -1237,4 +1237,10 @@
     <string name="widget_reset_appearance">Restablecer apariencia</string>
     <string name="widget_course_color_marker">Usar marcadores de color pequeños</string>
     <string name="widget_show_remaining_course_capsule">Mostrar cápsula de cursos restantes</string>
+    <string name="widget_appearance_section_title">Apariencia del widget</string>
+    <string name="widget_background_color">Color de fondo</string>
+    <string name="widget_background_color_default">Seguir tema predeterminado</string>
+    <string name="widget_background_color_custom">Color de fondo personalizado</string>
+    <string name="widget_add_custom_color">Añadir color personalizado</string>
+    <string name="widget_remove_custom_color">Quitar color personalizado</string>
 </resources>
