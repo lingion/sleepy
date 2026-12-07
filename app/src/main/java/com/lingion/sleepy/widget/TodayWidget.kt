@@ -200,10 +200,12 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
                 R.id.widget_today_nav_prev,
                 WidgetBitmapRenderers.renderNavTriangle(context, data, pointLeft = true)
             )
+            views.setContentDescription(R.id.widget_today_nav_prev, "prev 40x28dp w=$wDp")
             views.setImageViewBitmap(
                 R.id.widget_today_nav_next,
                 WidgetBitmapRenderers.renderNavTriangle(context, data, pointLeft = false)
             )
+            views.setContentDescription(R.id.widget_today_nav_next, "next 40x28dp w=$wDp")
             // 回今天 (刷新钮) — 「要么能点要么不存在」: isToday 无回今天语义 → GONE
             views.setImageViewBitmap(
                 R.id.widget_today_nav_today,
@@ -212,6 +214,9 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
             views.setViewVisibility(
                 R.id.widget_today_nav_today,
                 if (data.isToday) android.view.View.GONE else android.view.View.VISIBLE
+            )
+            views.setContentDescription(
+                R.id.widget_today_nav_today, "refresh gone=${data.isToday} w=$wDp"
             )
             // 按钮语义: ◀▶ 翻天, nav_today = 回到今天。同 id 多 PI 必须不同 requestCode。
             val zones = listOf(
