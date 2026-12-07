@@ -1492,30 +1492,26 @@ fun CardsGridView(
                     enter = if (glassCourseMenu) com.lingion.sleepy.ui.component.liquidglass.glassMenuEnter(courseMenuOrigin) else sleepyPopupEnter(),
                     exit = if (glassCourseMenu) com.lingion.sleepy.ui.component.liquidglass.glassMenuExit(courseMenuOrigin) else ExitTransition.None,
                     modifier = followShift
-                        .floatOverlayPlacement(floatState, scrollState, headH + gapH, popupOffset = d(36f)),
+                        .floatOverlayPlacement(floatState, scrollState, headH + gapH, popupOffset = d(36f))
+                        // 居中锚在课程列上，淡入图层按整条菜单测量，避免半透明帧裁掉两侧按钮。
+                        .wrapContentWidth(Alignment.CenterHorizontally, unbounded = true),
                 ) {
                     val lifted = retainedLifted ?: return@AnimatedVisibility
-                    Box(
-                        modifier = Modifier.width(floatState.width),
-                        contentAlignment = Alignment.TopCenter,
-                    ) {
-                        FloatActionPopup(
-                            state = floatState,
-                            scale = scale,
-                            enabled = !glassCourseMenu || courseMenuVisible,
-                            onEdit = {
-                                floatState.dismiss()
-                                // 浮窗已点「调整本次」→ 优先直达回调; 无则退回长按通道。
-                                if (onOccurrenceEdit != null) onOccurrenceEdit(lifted)
-                                else onCourseLongClick?.invoke(lifted)
-                            },
-                            onDelete = {
-                                floatState.dismiss()
-                                onOccurrenceDelete?.invoke(lifted)
-                            },
-                            modifier = Modifier.wrapContentWidth(unbounded = true),
-                        )
-                    }
+                    FloatActionPopup(
+                        state = floatState,
+                        scale = scale,
+                        enabled = !glassCourseMenu || courseMenuVisible,
+                        onEdit = {
+                            floatState.dismiss()
+                            // 浮窗已点「调整本次」→ 优先直达回调; 无则退回长按通道。
+                            if (onOccurrenceEdit != null) onOccurrenceEdit(lifted)
+                            else onCourseLongClick?.invoke(lifted)
+                        },
+                        onDelete = {
+                            floatState.dismiss()
+                            onOccurrenceDelete?.invoke(lifted)
+                        },
+                    )
                 }
             }
         }

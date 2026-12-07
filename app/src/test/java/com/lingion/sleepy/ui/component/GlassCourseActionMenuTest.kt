@@ -4,10 +4,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -50,7 +52,7 @@ class GlassCourseActionMenuTest {
         }
     }
 
-    private fun showGrid() {
+    private fun showGrid(pauseBeforeLift: Boolean = false) {
         compose.setContent {
             SleepyThemeProvider(darkTheme = false, themeKey = "default") {
                 CompositionLocalProvider(LocalUiStyle provides UiStyle.LiquidGlass) {
@@ -69,8 +71,27 @@ class GlassCourseActionMenuTest {
         }
         // CardsGridView clears a previous float when the initial course set is
         // loaded. A real lift happens after that load, as it does here.
+        compose.waitForIdle()
+        if (pauseBeforeLift) compose.mainClock.autoAdvance = false
         compose.runOnIdle { state.lift(course, 1, 1, 1, 2, 80.dp, 0.dp, 60.dp, 80.dp, false) }
-        compose.onNodeWithTag("float-edit").assertIsDisplayed()
+        if (!pauseBeforeLift) compose.onNodeWithTag("float-edit").assertIsDisplayed()
+    }
+
+    @Test fun openingDrawsTheDeleteLabelBeyondTheCourseColumnDuringFadeIn() {
+        showGrid(pauseBeforeLift = true)
+        advanceGridFrames(128)
+        val popup = compose.onNodeWithTag("float-popup")
+        val bounds = popup.fetchSemanticsNode().boundsInRoot
+        val card = compose.onNodeWithTag("float-card").fetchSemanticsNode().boundsInRoot
+        val pixels = popup.captureToImage().toPixelMap()
+        val beyondCard = (card.right - bounds.left).toInt() + 1
+        assertTrue("Delete text should already be painted outside the card width",
+            (beyondCard until pixels.width).any { x ->
+                (0 until pixels.height).any { y ->
+                    val color = pixels[x, y]
+                    color.red - color.green > .25f && color.red - color.blue > .25f
+                }
+            })
     }
 
     @Test fun editingRetainsTheExitButDisablesBothActionsUntilItFinishes() {
