@@ -1049,6 +1049,7 @@
     <string name="edge_insert_ok">追加</string>
     <string name="mine_period_tables">時程表</string>
     <string name="period_tables_title">時程表</string>
+    <string name="period_table_edit_title">時程表を編集</string>
     <string name="all_period_tables">すべての時程表</string>
     <string name="period_table_bound_count">%1$d 件の時間割に使用中</string>
     <string name="period_table_new">新しい時程表</string>

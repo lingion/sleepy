@@ -3,6 +3,7 @@ package com.lingion.sleepy.ui.screen.mine
 import android.os.Looper
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
@@ -142,6 +143,7 @@ class PeriodTableCopyNavigationTest {
             }
         }
         await { model.allPeriodTables.value.any { it.id == 10L } }
+        compose.onNodeWithText("Edit bell schedule").assertIsDisplayed()
         copyTo("Kept copy")
         await { returned == 1 }
         assertEquals(setOf("Existing schedule", "Kept copy"), periods().map { it.name }.toSet())
