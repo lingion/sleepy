@@ -356,7 +356,6 @@
     <string name="mine_subtitle">管理你的课表与设置</string>
     <string name="mine_refresh_widgets">刷新所有小组件</string>
     <string name="mine_refresh_widgets_done">已刷新全部小组件</string>
-    <string name="mine_export">导出课表/作息表</string>
     <!-- Export -->
     <string name="export_title">导出课表/作息表</string>
     <string name="share_sheet_title">分享课表</string>
@@ -427,14 +426,12 @@
     <string name="settings_nav_style">底栏样式</string>
     <string name="settings_nav_style_docked">贴底</string>
     <string name="settings_nav_style_floating">悬浮</string>
-    <string name="settings_section_display_navigation">画面与导航</string>
     <string name="settings_language">语言 / Language</string>
     <string name="settings_display_mode">课程时间显示</string>
     <string name="settings_display_node">节次</string>
     <string name="settings_display_node_sub">所有课程显示为「第N节」</string>
     <string name="settings_display_time">时间</string>
     <string name="settings_display_time_sub">所有课程显示为「HH:mm–HH:mm」</string>
-    <string name="settings_start_view">启动默认页</string>
     <string name="settings_start_view_full">周视图</string>
     <string name="settings_start_view_cards">网格</string>
     <string name="settings_show_view_switcher">显示周视图/网格视图切换栏</string>
@@ -445,7 +442,6 @@
     <string name="settings_grid_sub_teacher_sub">课程名下方显示授课教师（无则不显示）</string>
     <string name="settings_grid_sub_none">无</string>
     <string name="settings_grid_sub_none_sub">网格卡片只显示课程名</string>
-    <string name="settings_pill">主页显示设置</string>
     <string name="settings_pill_scale">网格视图缩放</string>
     <string name="settings_grid_auto_hide_evening">自动收起空白晚间</string>
     <string name="settings_grid_auto_hide_evening_sub">整个学期没有晚课时自动收起晚间节次</string>
@@ -454,16 +450,10 @@
     <string name="settings_grid_adaptive_height_sub">按可用高度自动缩放行高，优先完整显示课表</string>
     <string name="settings_grid_pinch_zoom">双指捏放调整行高</string>
     <string name="settings_grid_pinch_zoom_sub">在课表上用双指上下捏放改变行高；关闭后不可捏放</string>
-    <string name="settings_lab">实验室</string>
-    <string name="settings_lab_sub">实验性功能，默认关闭，可能随版本调整</string>
     <string name="settings_undo_depth">撤回保留步数</string>
-    <string name="settings_undo_depth_sub">-1 为无限, 0 为关闭撤回, 其他数字保留相应步数。默认 5。历史仅存于内存, 杀进程即清空。</string>
     <string name="settings_undo_depth_label">撤回保留步数输入框</string>
-    <string name="settings_migration">数据迁移</string>
     <string name="settings_migration_sub">打包全部课表、作息、偏好与小组件配置为 .sleepybackup 文件，可在新设备上恢复</string>
-    <string name="settings_migration_export">导出全量迁移配置</string>
     <string name="settings_migration_export_sub">生成 .sleepybackup 备份文件</string>
-    <string name="settings_migration_import">从备份导入</string>
     <string name="settings_migration_import_sub">选择 .sleepybackup 文件恢复</string>
     <string name="settings_migration_export_ok">已导出 .sleepybackup</string>
     <string name="settings_migration_export_fail">导出失败</string>
@@ -517,9 +507,7 @@
     <string name="webdav_error_network">无法连接服务器，请检查网络和 HTTPS 证书。</string>
     <string name="webdav_error_generic">WebDAV 操作失败，请检查配置后重试。</string>
     <string name="settings_grid_show_separators">显示网格分隔线</string>
-    <string name="settings_grid_show_separators_sub">在课表网格中显示额外的行列分隔线</string>
     <string name="settings_grid_long_break_spacing">长课间留白</string>
-    <string name="settings_grid_long_break_spacing_sub">检测到较长午间或晚间课间时，增加行间留白</string>
     <string name="settings_pill_week_scale">周视图缩放</string>
     <string name="settings_pill_corner">卡片圆角</string>
     <string name="settings_week_two_column">周视图两栏显示</string>
@@ -531,7 +519,6 @@
     <string name="settings_grid_alias">网格视图显示别名</string>
     <string name="settings_name_original">原名</string>
     <string name="settings_name_alias">别名</string>
-    <string name="settings_show_date">网格视图表头显示日期</string>
     <string name="settings_conflict_style">冲突课程样式</string>
     <string name="settings_conflict_stack">叠层偏移</string>
     <string name="settings_conflict_stack_sub">冲突课程层叠错位，下层课程露出边角</string>
@@ -545,7 +532,6 @@
     <string name="settings_conflict_fold_size_sub">折角符号的大小，拖动同步调整视觉与点按区域</string>
     <string name="settings_visible_days">显示星期</string>
     <string name="settings_visible_days_sub">取消勾选的星期将在课表页和小组件中隐藏</string>
-    <string name="settings_vert_punct">小组件竖排标点优化</string>
     <string name="settings_nearest_busy_day">没课时显示最近有课的一天</string>
     <string name="settings_nearest_busy_day_sub">今天没有剩余课程时，主界面和小组件自动显示最近一个还有课的日子</string>
     <string name="today_nearest_busy_day_banner">最近有课的一天 · %1$d月%2$d日</string>
@@ -562,10 +548,8 @@
     <string name="settings_nearest_busy_day_scope_widget_weekgrid_sub">包含标准、小号与 4×2 横/竖周网格</string>
     <string name="settings_nearest_busy_day_scope_widget_weeklist">周列表与周视图小组件</string>
     <string name="settings_vert_punct_sub">小组件课名竖排时，将（）《》等横排符号替换为竖排形态</string>
-    <string name="settings_widget">小组件设置</string>
     <string name="settings_widget_colorless">小组件统一课程底色</string>
     <string name="settings_widget_colorless_sub">仅将小组件课程底色统一为中性底色，不影响 App 内和自定义颜色课程</string>
-    <string name="settings_course_colorless">App 内课程胶囊统一底色</string>
     <string name="settings_course_colorless_sub">仅将 App 内课程胶囊统一为中性底色，不影响小组件和自定义颜色课程</string>
     <string name="settings_widget_separator">周视图小组件分隔线</string>
     <string name="settings_widget_separator_sub">周视图小组件中课程名之间是否显示分隔线</string>
@@ -584,7 +568,6 @@
     <string name="holiday_list_holidays">法定节假日</string>
     <string name="holiday_list_workdays">补班日</string>
     <string name="holiday_workday_badge">补班</string>
-    <string name="settings_holiday_title">节假日调休设置</string>
     <string name="holiday_makeup_title">调休日按哪天上课</string>
     <string name="holiday_makeup_subtitle">每张课表单独设置。未设置的放假日按当天星期取课，不会替你猜。</string>
     <string name="holiday_mapping_explanation">未配置的法定节假日仍按法定节假日处理；映射仅对当前课表生效，补班日以数据为准。映射会影响课程来源和四种提醒路径（每日摘要、课前提醒、流体云、自动勿扰）。普通用户无需设置，除非学校有特殊安排。</string>
@@ -601,7 +584,6 @@
     <string name="settings_holiday_style">灰显样式</string>
     <string name="settings_holiday_style_grey">灰色</string>
     <string name="settings_holiday_style_strikethrough">灰色加删除线</string>
-    <string name="settings_holiday_workday">忽略补班日</string>
     <string name="settings_holiday_workday_sub">开启周末灰显时，补班的周六、周日不灰显</string>
     <string name="holiday_edit_title">编辑自定义日期</string>
     <string name="holiday_add_title">添加自定义日期</string>
@@ -1118,7 +1100,6 @@
     <string name="import_draft_restore">恢复草稿</string>
     <string name="import_draft_delete">删除草稿</string>
     <string name="import_draft_saved_at">保存于 %1$s</string>
-    <string name="mine_period_tables">作息表</string>
     <string name="period_tables_title">作息表</string>
     <string name="period_table_edit_title">编辑作息表</string>
     <string name="all_period_tables">所有作息表</string>

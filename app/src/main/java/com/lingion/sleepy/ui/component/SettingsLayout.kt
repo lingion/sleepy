@@ -48,14 +48,12 @@ import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.UiStyle
 import io.github.neoruaa.glasmio.core.LocalGlassColors
-import io.github.neoruaa.glasmio.core.LocalGlassDimensions
 import io.github.neoruaa.glasmio.core.LocalGlasmioTextStyles
 import io.github.neoruaa.glasmio.ui.GlasmioGroupedList
 import io.github.neoruaa.glasmio.ui.GlasmioGroupedTableFooter
 import io.github.neoruaa.glasmio.ui.GlasmioSectionTitle
 import io.github.neoruaa.glasmio.ui.glasmioGroupedListBackground
 import io.github.neoruaa.glasmio.ui.glasmioGroupedListSeparator
-import com.kyant.capsule.ContinuousRoundedRectangle
 
 private val LocalSettingsRowsAlreadyInset = compositionLocalOf { false }
 // Classic option rows normally sit inside a padded card. A bare group delegates its inset to each row.
@@ -71,7 +69,6 @@ object SettingsLayout {
     val descriptionGap = SleepyTheme.Spacing.xxs
     val controlGap = SleepyTheme.Spacing.sm
     val minRowHeight = 52.dp
-    val groupRadius = 26.dp
     val dividerInset = SleepyTheme.Spacing.md
 
     val isGlasmioSettings @Composable get() =

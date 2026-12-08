@@ -319,7 +319,6 @@
 
     <string name="mine_title">マイ</string>
     <string name="mine_subtitle">時間割と設定を管理</string>
-    <string name="mine_export">時間割・時程表をエクスポート</string>
     <string name="mine_stat_tables">時間割数</string>
     <string name="mine_stat_courses">授業数</string>
     <string name="mine_stat_period_tables">時程表数</string>
@@ -328,14 +327,12 @@
     <string name="settings_nav_style">下部バーのスタイル</string>
     <string name="settings_nav_style_docked">下部固定</string>
     <string name="settings_nav_style_floating">フローティング</string>
-    <string name="settings_section_display_navigation">画面とナビゲーション</string>
     <string name="settings_language">言語 / Language</string>
     <string name="settings_display_mode">時間表示</string>
     <string name="settings_display_node">時限</string>
     <string name="settings_display_node_sub">すべての授業を「第N時限」と表示</string>
     <string name="settings_display_time">時刻</string>
     <string name="settings_display_time_sub">すべての授業を「HH:mm–HH:mm」と表示</string>
-    <string name="settings_start_view">起動時の表示</string>
     <string name="settings_start_view_full">週表示</string>
     <string name="settings_start_view_cards">グリッド</string>
     <string name="settings_show_view_switcher">表示切り替えバーを表示</string>
@@ -346,7 +343,6 @@
     <string name="settings_grid_sub_teacher_sub">コマ名の下に担当教員を表示（未設定なら非表示）</string>
     <string name="settings_grid_sub_none">なし</string>
     <string name="settings_grid_sub_none_sub">グリッドカードは授業名のみ表示</string>
-    <string name="settings_pill">ホーム表示設定</string>
     <string name="settings_pill_scale">グリッド表示の拡大率</string>
     <string name="settings_grid_auto_hide_evening">空いている夜間コマを自動で隠す</string>
     <string name="settings_grid_auto_hide_evening_sub">学期全体に夜間授業がない場合、夜間のコマを自動で隠します</string>
@@ -355,16 +351,10 @@
     <string name="settings_grid_adaptive_height_sub">画面に収まるよう行の高さを自動調整します</string>
     <string name="settings_grid_pinch_zoom">ピンチで行の高さを調整</string>
     <string name="settings_grid_pinch_zoom_sub">時間割上で2本指の上下ピンチを行の高さ変更に使います。オフでは無効</string>
-    <string name="settings_lab">ラボ</string>
-    <string name="settings_lab_sub">実験的な機能。デフォルトはオフで、バージョンによって変更される可能性があります</string>
     <string name="settings_undo_depth">取り消しの保持ステップ数</string>
-    <string name="settings_undo_depth_sub">-1 は無制限、0 は取り消しを無効、その他の数はそのステップ数を保持。デフォルトは 5。履歴はメモリ内にのみ保存され、プロセス終了時に消去されます。</string>
     <string name="settings_undo_depth_label">取り消し保持ステップ数の入力欄</string>
-<string name="settings_migration">データ移行</string>
     <string name="settings_migration_sub">すべての時間割・時程・設定・ウィジェット設定を .sleepybackup ファイルにまとめ、新しい端末で復元できます</string>
-    <string name="settings_migration_export">移行バックアップを書き出す</string>
     <string name="settings_migration_export_sub">.sleepybackup ファイルを作成</string>
-    <string name="settings_migration_import">バックアップから復元</string>
     <string name="settings_migration_import_sub">.sleepybackup ファイルを選択して復元</string>
     <string name="settings_migration_export_ok">.sleepybackup を書き出しました</string>
     <string name="settings_migration_export_fail">書き出しに失敗しました</string>
@@ -418,9 +408,7 @@
     <string name="webdav_error_network">接続できません。ネットワークと HTTPS 証明書を確認してください。</string>
     <string name="webdav_error_generic">WebDAV に失敗しました。設定を確認して再試行してください。</string>
     <string name="settings_grid_show_separators">グリッド区切り線を表示</string>
-    <string name="settings_grid_show_separators_sub">時間割グリッドに追加の行と列の区切り線を表示します</string>
     <string name="settings_grid_long_break_spacing">長い休み時間の余白</string>
-    <string name="settings_grid_long_break_spacing_sub">検出した昼休みや夕方の長い休み時間に行間を追加します</string>
     <string name="settings_pill_week_scale">週表示の拡大率</string>
     <string name="settings_pill_corner">カードの角丸</string>
     <string name="settings_week_two_column">週ビュー2列表示</string>
@@ -431,7 +419,6 @@
     <string name="settings_grid_alias">グリッドビューで別名を表示</string>
     <string name="settings_name_original">元の名前</string>
     <string name="settings_name_alias">別名</string>
-    <string name="settings_show_date">グリッドヘッダーに日付を表示</string>
     <string name="settings_conflict_style">コマの重なり表示</string>
     <string name="settings_conflict_stack">重ねてずらして表示</string>
     <string name="settings_conflict_stack_sub">コマを重ねてずらし、下のコマの端を見せる</string>
@@ -922,7 +909,6 @@
     <string name="semester_ended">学期は終了しました</string>
     <string name="schedule_week_prefix">第 %1$d 週</string>
     <string name="today_semester_out_hint">学期範囲外のため、授業は参考です</string>
-    <string name="settings_vert_punct">ウィジェット縦書き記号</string>
     <string name="settings_nearest_busy_day">授業がないとき直近の授業日を表示</string>
     <string name="settings_nearest_busy_day_sub">今日の授業が終わったとき、アプリとウィジェットに直近の授業日を表示します</string>
     <string name="today_nearest_busy_day_banner">直近の授業日 · %1$d月%2$d日</string>
@@ -939,10 +925,8 @@
     <string name="settings_nearest_busy_day_scope_widget_weekgrid_sub">標準・小・4×2 横/縦グリッドを含む</string>
     <string name="settings_nearest_busy_day_scope_widget_weeklist">週間リスト・週間ビューウィジェット</string>
     <string name="settings_vert_punct_sub">ウィジェットでコマ名を縦書き表示する際、（）《》などを縦書き用の字形に置き換えます</string>
-    <string name="settings_widget">ウィジェット設定</string>
     <string name="settings_widget_colorless">ウィジェットの授業色を統一</string>
     <string name="settings_widget_colorless_sub">ウィジェットのコマ背景色だけを中立色に統一。アプリ内やカスタム色には影響しません</string>
-    <string name="settings_course_colorless">アプリ内コースカプセルの色を統一</string>
     <string name="settings_course_colorless_sub">アプリ内のコマカプセル色だけを中立色に統一。ウィジェットやカスタム色には影響しません</string>
     <string name="settings_widget_separator">週ウィジェットの区切り線</string>
     <string name="settings_holiday_holiday">祝日の授業をグレー表示</string>
@@ -960,7 +944,6 @@
     <string name="holiday_list_holidays">法定祝日</string>
     <string name="holiday_list_workdays">振替出勤日</string>
     <string name="holiday_workday_badge">出勤日</string>
-    <string name="settings_holiday_title">祝日・週末のグレー表示</string>
     <string name="holiday_makeup_title">振替出勤日の授業曜日</string>
     <string name="holiday_makeup_subtitle">時間割ごとに設定します。未設定の振替出勤日はその曜日自体の時間割を表示し、自動で推測しません。</string>
     <string name="holiday_mapping_explanation">未設定の法定祝日は法定祝日として扱われます。振替設定は現在の時間割だけに適用され、振替出勤日はデータに基づきます。設定は授業の参照元と4つの通知経路（毎日の概要、授業前通知、Fluid Cloud、自動DND）に反映されます。特別な学校行事がなければ、通常は設定不要です。</string>
@@ -977,7 +960,6 @@
     <string name="settings_holiday_style">表示スタイル</string>
     <string name="settings_holiday_style_grey">灰色</string>
     <string name="settings_holiday_style_strikethrough">灰色＋取り消し線</string>
-    <string name="settings_holiday_workday">振替出勤日を無視</string>
     <string name="settings_holiday_workday_sub">週末のグレー表示が有効なとき、振替出勤日はグレー表示しません</string>
     <string name="holiday_edit_title">カスタム日付を編集</string>
     <string name="holiday_add_title">カスタム日付を追加</string>
@@ -1047,7 +1029,6 @@
     <string name="edge_insert_start_label">開始時刻</string>
     <string name="edge_insert_end_label">終了時刻</string>
     <string name="edge_insert_ok">追加</string>
-    <string name="mine_period_tables">時程表</string>
     <string name="period_tables_title">時程表</string>
     <string name="period_table_edit_title">時程表を編集</string>
     <string name="all_period_tables">すべての時程表</string>

@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_schedule_management">時間割の管理</string>
-    <string name="settings_application">アプリの設定</string>
-    <string name="settings_data">データ</string>
     <string name="settings_holidays">祝日と振替授業</string>
     <string name="settings_backup">バックアップと復元</string>
     <string name="settings_backup_create">完全バックアップを作成</string>

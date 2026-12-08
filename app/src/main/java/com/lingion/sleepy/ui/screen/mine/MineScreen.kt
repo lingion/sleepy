@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -287,19 +286,15 @@ private fun StatsCard(
 }
 
 @Composable
-private fun StatItem(value: String, label: String, onClick: (() -> Unit)? = null) {
+private fun StatItem(value: String, label: String, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(SleepyTheme.Spacing.xxs),
-        modifier = if (onClick != null) {
-            Modifier
-                .clip(SleepyTheme.shapes.medium)
-                .noRippleClickable(onClick)
-                .padding(horizontal = SleepyTheme.Spacing.sm, vertical = SleepyTheme.Spacing.xxs)
-        } else {
-            Modifier.padding(horizontal = SleepyTheme.Spacing.sm, vertical = SleepyTheme.Spacing.xxs)
-        },
+        modifier = Modifier
+            .clip(SleepyTheme.shapes.medium)
+            .noRippleClickable(onClick)
+            .padding(horizontal = SleepyTheme.Spacing.sm, vertical = SleepyTheme.Spacing.xxs),
     ) {
         Text(
             text = value,
@@ -318,8 +313,7 @@ private fun StatItem(value: String, label: String, onClick: (() -> Unit)? = null
 private fun SettingsItem(
     icon: ImageVector,
     label: String,
-    onClick: () -> Unit = {},
-    subtitle: String? = null,
+    onClick: () -> Unit,
     detail: String? = null,
     highlighted: Boolean = false,
     showTopSeparator: Boolean = true,
@@ -328,7 +322,6 @@ private fun SettingsItem(
     val isGlasmio = SettingsLayout.isGlasmioSettings
     SettingsListRow(
         title = label,
-        subtitle = subtitle,
         detail = detail,
         leading = {
             if (isGlasmio) {
