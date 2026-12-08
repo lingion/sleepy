@@ -58,9 +58,6 @@ class JwWebViewFrameCaptureTest {
             .toString()
     }
 
-    private fun parse(html: String): List<Any> =
-        if (html.contains("高等数学") || html.contains("操作系统") || html.contains("数据挖掘")) listOf(Any(), Any()) else emptyList()
-
     private fun res(name: String): String =
         javaClass.classLoader.getResourceAsStream("jw/fixtures/adversarial/iframe-nested/$name")!!
             .bufferedReader(Charsets.UTF_8).use { it.readText() }
@@ -79,7 +76,7 @@ class JwWebViewFrameCaptureTest {
             f("L3_inner", "L3_xskbcx_main.html", 2, listOf("(top)", "L2_main"), res("zf_4level_l3.html")),
             f("L4_kb", "L4_xskbcx_with_table.html", 3, listOf("(top)", "L2_main", "L3_inner"), res("zf_4level_l4.html"))
         ))
-        val r = FrameTraversalTree.rankAll(snaps, parse = ::parse)
+        val r = FrameTraversalTree.selectBestFrame(snaps)
         assertEquals(FrameCaptureStatus.OK, r.status)
         assertEquals(listOf("(top)", "L2_main", "L3_inner", "L4_kb"), r.selectedFramePath)
         assertTrue(r.matchedAnchors.contains("Table1"))
@@ -97,7 +94,7 @@ class JwWebViewFrameCaptureTest {
             f("main", "xs_main.aspx", 1, listOf("(top)"), res("zf_3layer_mid.html")),
             f("content", "xskbcx.aspx", 2, listOf("(top)", "main"), res("zf_3layer_inner.html"))
         ))
-        val r = FrameTraversalTree.rankAll(snaps, parse = ::parse)
+        val r = FrameTraversalTree.selectBestFrame(snaps)
         assertEquals(FrameCaptureStatus.OK, r.status)
         assertEquals(listOf("(top)", "main", "content"), r.selectedFramePath)
         assertTrue(r.html.contains("线性代数"))
@@ -113,7 +110,7 @@ class JwWebViewFrameCaptureTest {
             f("menuFrame", "menu_side.html", 1, listOf("(top)"), res("zf_mixed_menu.html")),
             f("lastProgress", "lastProgress_kbcx.html", 1, listOf("(top)"), res("zf_mixed_inner.html"))
         ))
-        val r = FrameTraversalTree.rankAll(snaps, parse = ::parse)
+        val r = FrameTraversalTree.selectBestFrame(snaps)
         assertEquals(FrameCaptureStatus.OK, r.status)
         assertEquals(listOf("(top)", "lastProgress"), r.selectedFramePath)
     }
@@ -129,8 +126,8 @@ class JwWebViewFrameCaptureTest {
             f("(top)", "https://jw.example.edu.cn/default2.aspx", 0, emptyList(), topHtml),
             f("kbcx", "xskbcx_real.html", 1, listOf("(top)"), innerHtml)
         ))
-        // 旧实现的拼接语义会让 getElementById 命中顶层空壳; rankAll 按"解析课程数>0"回退
-        val r = FrameTraversalTree.rankAll(snaps, parse = ::parse)
+        // 旧实现的拼接语义会让 getElementById 命中顶层空壳; 按"解析课程数>0"回退
+        val r = FrameTraversalTree.selectBestFrame(snaps)
         assertEquals(FrameCaptureStatus.OK, r.status)
         assertEquals(listOf("(top)", "kbcx"), r.selectedFramePath)
         assertTrue(r.html.contains("操作系统"))
@@ -194,7 +191,7 @@ class JwWebViewFrameCaptureTest {
             f("noticeFrame", "notice.jsp", 2, listOf("(top)", "mainFrame"), "<html><body>放假通知</body></html>"),
             f("kbFrame", "xskb_list_dk.jsp", 2, listOf("(top)", "mainFrame"), res("qz_deep3_inner.html"))
         ))
-        val r = FrameTraversalTree.rankAll(snaps, parse = { html: String -> if (html.contains("高等代数")) listOf(Any(), Any()) else emptyList<Any>() })
+        val r = FrameTraversalTree.selectBestFrame(snaps)
         assertEquals(FrameCaptureStatus.OK, r.status)
         assertEquals(listOf("(top)", "mainFrame", "kbFrame"), r.selectedFramePath)
         assertFalse(r.selectedFramePath!!.contains("noticeFrame"))
@@ -210,7 +207,6 @@ class JwWebViewFrameCaptureTest {
         assertEquals(RenderReadinessChecker.Readiness.DELAY, RenderReadinessChecker.check(html, 0))
         assertEquals(RenderReadinessChecker.Readiness.DELAY, RenderReadinessChecker.check(html, 2))
         assertEquals(RenderReadinessChecker.Readiness.GIVE_UP, RenderReadinessChecker.check(html, 3))
-        assertEquals(FrameCaptureStatus.CONTAINER_EMPTY_AFTER_DELAY, RenderReadinessChecker.delayedStatus(3))
     }
 
     @Test
@@ -234,15 +230,16 @@ class JwWebViewFrameCaptureTest {
     // ---------- empty-semester 组 ----------
 
     @Test
-    fun `empty grid semester anchors hit but zero courses yields EMPTY_SEMESTER`() {
+    fun `empty grid frame is retained for the readiness check`() {
         val html = resIn("empty-semester", "zf_new_grid_empty.html")
         assertTrue(FrameTraversalTree.findAnchors(html).contains("kbgrid_table_0"))
         assertEquals(RenderReadinessChecker.Readiness.DELAY, RenderReadinessChecker.check(html, 0))
         val snaps = FrameSnapshot.fromJson(json(
             f("(top)", "https://jw.example.edu.cn/jwglxt/kbcx/xskbcx_cxXsgrkb.html", 0, emptyList(), html)
         ))
-        val r = FrameTraversalTree.rankAll(snaps, parse = { emptyList<Any>() })
-        assertEquals(FrameCaptureStatus.EMPTY_SEMESTER, r.status)
+        val r = FrameTraversalTree.selectBestFrame(snaps)
+        assertEquals(FrameCaptureStatus.OK, r.status)
+        assertEquals(RenderReadinessChecker.Readiness.DELAY, RenderReadinessChecker.check(r, 0))
         assertTrue(r.matchedAnchors.contains("kbgrid_table_0"))
     }
 

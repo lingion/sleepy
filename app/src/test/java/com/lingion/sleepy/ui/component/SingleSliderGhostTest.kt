@@ -1,6 +1,5 @@
 package com.lingion.sleepy.ui.component
 
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -54,16 +53,5 @@ class SingleSliderGhostTest {
         assertFalse(singleSliderGhostVisible(current = 7f, baseline = Float.NEGATIVE_INFINITY, epsilon = 0.05f))
         // abs(NaN - x) <= epsilon 在 IEEE754 恒 false → 会误判"可见", 显式挡掉
         assertFalse(singleSliderGhostVisible(current = Float.NaN, baseline = Float.NaN, epsilon = 0.05f))
-    }
-
-    /** 37dp-wide ovals at density 2: W=720, inset=37, center travel=646px. */
-    @Test
-    fun ghost_x_matches_the_shared_linear_oval_path_and_clamps_endpoints() {
-        assertEquals(37f, singleSliderGhostX(720f, 0f, thumbWidthPx = 74f), 0f)
-        assertEquals(360f, singleSliderGhostX(720f, .5f, thumbWidthPx = 74f), 0f)
-        assertEquals(683f, singleSliderGhostX(720f, 1f, thumbWidthPx = 74f), 0f)
-        assertEquals(198.5f, singleSliderGhostX(720f, .25f, thumbWidthPx = 74f), 0f)
-        assertEquals(37f, singleSliderGhostX(720f, -.3f, thumbWidthPx = 74f), 0f)
-        assertEquals(683f, singleSliderGhostX(720f, 1.4f, thumbWidthPx = 74f), 0f)
     }
 }

@@ -64,7 +64,7 @@ object JwParseDiagnostics {
      *  - 只 1 条硬指纹, 既有 LOGIN_FINGERPRINTS score<2 永远漏报;
      *  - 跳转前的 HTML 仍含真实 id="Table1" 骨架, 锚点会先命中,
      *    把过期页误判 OK/EMPTY_SEMESTER 而非 SESSION_EXPIRED。
-     * → 必须在 selectBestFrame / rankAll 中先于锚点 + 先于 looksLikeLoginPage。
+     * → 必须在 selectBestFrame 中先于锚点 + 先于 looksLikeLoginPage。
      *
      * 形态约束 (拒误伤):
      *  - 必须整段 script 体只含此一句 (script 开闭间仅空白);

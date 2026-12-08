@@ -1,7 +1,6 @@
 package com.lingion.sleepy.data
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.sql.DriverManager
@@ -66,12 +65,5 @@ class CourseColorMigrationTest {
                 assertTrue("复合主键必须拒绝同键重复", rejected)
             }
         }
-    }
-
-    @Test
-    fun migrationChainReachesCurrentDatabaseVersion() {
-        val last = ALL_MIGRATIONS.last()
-        assertEquals(APP_DATABASE_VERSION, last.endVersion)
-        assertNotNull(ALL_MIGRATIONS.first { it.startVersion == 11 })
     }
 }

@@ -47,7 +47,7 @@ func TestCRCKnownVector(t *testing.T) {
 	}
 }
 
-func TestPackerDedupBudget(t *testing.T) {
+func TestPackerDeduplicatesWithinDirectory(t *testing.T) {
 	p := newPacker()
 	if !p.add("a/x.txt", "", "hello") {
 		t.Fatal("first add should succeed")
@@ -58,15 +58,21 @@ func TestPackerDedupBudget(t *testing.T) {
 	if !p.add("b/x.txt", "", "hello") {
 		t.Fatal("different dir same body should keep")
 	}
-	// budget: fill with big bodies until overflow drops
-	big := make([]byte, 3*1024*1024)
-	n := 0
-	for i := 0; i < 20; i++ {
-		if p.add(p.uniq("big/f"+string(rune('a'+i))+".bin"), "", string(big)) {
-			n++
-		}
+}
+
+func TestPackerTruncatesToBudgetAndDropsNextEntry(t *testing.T) {
+	p := newPacker()
+	const limit = 2048
+	if !p.addLimit("a.txt", "", "abcd", limit) {
+		t.Fatal("first entry should fit")
 	}
-	if p.used > maxTotalBytes {
-		t.Fatalf("budget exceeded: %d", p.used)
+	if !p.addLimit("b.txt", "", string(bytes.Repeat([]byte("b"), limit)), limit) {
+		t.Fatal("second entry should fill the remaining space")
+	}
+	if got := len(p.entries[1].data); got != limit-4 {
+		t.Fatalf("truncated entry size = %d, want %d", got, limit-4)
+	}
+	if p.addLimit("c.txt", "", "c", limit) || p.used != limit || len(p.entries) != 2 {
+		t.Fatalf("exhausted budget: used=%d, entries=%d", p.used, len(p.entries))
 	}
 }

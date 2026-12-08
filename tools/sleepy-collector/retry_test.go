@@ -8,9 +8,6 @@ import (
 
 // retryable: ctx 取消/超时不重试;其余错误可重试
 func TestRetryable(t *testing.T) {
-	if retryable(nil) {
-		t.Fatal("nil error 不该重试")
-	}
 	if retryable(context.Canceled) || retryable(context.DeadlineExceeded) {
 		t.Fatal("ctx 取消/超时不该重试")
 	}

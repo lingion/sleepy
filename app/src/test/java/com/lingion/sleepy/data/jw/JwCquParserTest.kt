@@ -115,8 +115,8 @@ class JwCquParserTest {
 
     @Test
     fun `empty and malformed input - graceful`() {
-        assertEquals(0, JwCquParser("").let { runCatching { it.generateCourseList() }.getOrDefault(emptyList()) }.size)
-        assertEquals(0, JwCquParser("not json").let { runCatching { it.generateCourseList() }.getOrDefault(emptyList()) }.size)
+        assertEquals(0, JwCquParser("").generateCourseList().size)
+        assertEquals(0, JwCquParser("not json").generateCourseList().size)
         assertEquals(0, JwCquParser("""{"classTimetableVOList":null}""").generateCourseList().size)
     }
 

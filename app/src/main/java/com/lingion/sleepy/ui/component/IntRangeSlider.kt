@@ -2,7 +2,6 @@ package com.lingion.sleepy.ui.component
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Row
@@ -13,22 +12,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.ui.component.liquidglass.GlassRangeSlider
-import com.lingion.sleepy.ui.component.liquidglass.drawSliderGhost
-import com.lingion.sleepy.ui.component.liquidglass.GlassSliderThumbMetrics
 import com.lingion.sleepy.ui.component.liquidglass.liquidGlassControlsEnabled
-import androidx.compose.ui.geometry.CornerRadius
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.coroutineScope
@@ -117,30 +109,6 @@ fun IntRangeSlider(
 }
 
 /**
- * 原位置幽灵是否可见 (纯函数, 单测 IntRangeSliderGhostTest 锁定的就是它;
- * 组件内联同款夹取+比较, 二者语义必须一致):
- * - 初值任一为 null (新建路径无原值) → 永不可见;
- * - 初值按显示口径同构夹取 (os = initialStart.coerceIn(min, max);
- *   oe = initialEnd.coerceIn(os, max) — 交叉脏数据先夹起点再夹终点, 与
- *   displayEnd.coerceIn(displayStart, maxValue) 一致);
- * - 夹取后 (os, oe) 与当前显示区间完全重合 (未拖动或拖回原位) → 不可见;
- * - 其余 (部分重叠也算拖离) → 可见。
- */
-internal fun sliderGhostVisible(
-    currentStart: Int,
-    currentEnd: Int,
-    initialStart: Int?,
-    initialEnd: Int?,
-    minValue: Int,
-    maxValue: Int,
-): Boolean {
-    if (initialStart == null || initialEnd == null) return false
-    val os = initialStart.coerceIn(minValue, maxValue)
-    val oe = initialEnd.coerceIn(os, maxValue)
-    return os != currentStart || oe != currentEnd
-}
-
-/**
  * 单头滑杆原值幽灵是否可见 (纯函数, 单测 SingleSliderGhostTest 锁定)。
  * 需求 2026-10-29 用户定义原话语义: 原设 7dp 改成 8dp/6dp 时, 原 7dp 位置出现
  * 幽灵提醒"这是他上一次的结果"; 拖回原刻度即消失; 退出页面重进基线重算
@@ -162,11 +130,6 @@ internal fun singleSliderGhostVisible(
     return abs(current - baseline) > epsilon
 }
 
-/** App slider and ghost share a linear center path, inset by half the thumb width. */
-internal fun singleSliderGhostX(nodeWidthPx: Float, frac: Float, thumbWidthPx: Float): Float =
-    com.lingion.sleepy.ui.component.liquidglass.sliderVisualX(nodeWidthPx, frac, thumbWidthPx / 2f, false)
-
-/** Material3's original handle/track coordinate mapping, before glass controls were added. */
 internal fun materialSliderGhostX(
     nodeWidthPx: Float,
     frac: Float,
@@ -181,33 +144,6 @@ internal fun materialSliderGhostX(
         ((trackWidth - 2f * corner) * f).roundToInt() + corner
     } else (trackWidth * f).roundToInt().toFloat()
     return thumbWidthPx / 2f + offset
-}
-
-/** Noninteractive original-value marker, matching the selected appearance. */
-@Composable
-internal fun BoxScope.SingleSliderGhostMark(
-    baselineFrac: Float,
-    modifier: Modifier = Modifier,
-    thumbWidthDp: Dp = GlassSliderThumbMetrics.SINGLE_WIDTH.dp,
-    steps: Int = 0,
-) {
-    val primary = MaterialTheme.colorScheme.primary
-    val glass = liquidGlassControlsEnabled()
-    Canvas(modifier.matchParentSize()) {
-        val frac = if (layoutDirection == LayoutDirection.Rtl) 1f - baselineFrac else baselineFrac
-        if (!glass) {
-            val width = 4.dp.toPx()
-            val height = 44.dp.toPx()
-            val x = materialSliderGhostX(size.width, frac, steps, width, 16.dp.toPx())
-            drawRoundRect(primary.copy(alpha = .4f), Offset(x - width / 2, (size.height - height) / 2),
-                Size(width, height), CornerRadius(width / 2))
-            return@Canvas
-        }
-        val thumbWidth = thumbWidthDp.toPx()
-        val thumbHeight = thumbWidth * GlassSliderThumbMetrics.SINGLE_HEIGHT / GlassSliderThumbMetrics.SINGLE_WIDTH
-        val x = singleSliderGhostX(size.width, frac, thumbWidth)
-        drawSliderGhost(Offset(x, size.height / 2f), Size(thumbWidth, thumbHeight), primary)
-    }
 }
 
 /**

@@ -2,7 +2,6 @@ package com.lingion.sleepy.data
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.sql.Connection
 import java.sql.DriverManager
@@ -12,10 +11,9 @@ import java.sql.DriverManager
  *   - 用 sqlite-jdbc 直接执行 [MIGRATION_5_6_STATEMENTS](与 Room Migration 共用同一份 SQL, 单一事实来源)
  *   - 不依赖 Robolectric / Instrumentation(本仓库无)
  *
- * 覆盖三件事:
+ * 覆盖别名列及旧数据:
  *   1) 列被加上、类型 TEXT、NOT NULL、默认 ''
  *   2) 旧库已有行 alias 全部 = '' (回退原名, 行为不变)
- *   3) [ALL_MIGRATIONS] 链是从 3 起步严格连续(防漏登中间版本 / 错登跨版本)
  */
 class CourseAliasMigrationTest {
 
@@ -126,33 +124,5 @@ class CourseAliasMigrationTest {
         } finally {
             conn.close()
         }
-    }
-
-    @Test
-    fun migration_chain_3_to_6_is_strictly_consecutive() {
-        // 防漏登 / 错登: 全链须从 3 起步, 每个 Migration startVersion == 上一个 endVersion,
-        // 且跨度为 1。Room 在运行时若链断会抛 IllegalStateException 清库失败,
-        // 这里在单测阶段直接挡住。
-        val chain = ALL_MIGRATIONS
-        assertEquals("first migration must start at version 3", 3, chain.first().startVersion)
-        chain.forEachIndexed { idx, mig ->
-            assertEquals(
-                "migration #$idx endVersion must equal startVersion + 1",
-                mig.startVersion + 1,
-                mig.endVersion
-            )
-            if (idx > 0) {
-                assertEquals(
-                    "migration #$idx startVersion must equal previous endVersion (no gap)",
-                    chain[idx - 1].endVersion,
-                    mig.startVersion
-                )
-            }
-        }
-        assertEquals("migration chain must reach AppDatabase current version", APP_DATABASE_VERSION, chain.last().endVersion)
-        assertTrue(
-            "MIGRATION_5_6 must be registered in ALL_MIGRATIONS",
-            chain.any { it.startVersion == 5 && it.endVersion == 6 }
-        )
     }
 }

@@ -10,7 +10,7 @@ package com.lingion.sleepy.ui.screen.imports
  *   4) 三段兜底取 (xnm,xqm): URL → 页面 #xnm/#xqm → fetch index 页 + native 选学期
  *   5) POST pathPrefix + /kbcx/xskbcx_cxXsgrkb.html 拿 JSON
  *   6) 嗅探: kbList → OK; login_slogin+csrftoken+密码框 → SESSION_EXPIRED; 解析失败 → SESSION_EXPIRED
- *   7) 回调 {ok, data, format:'zf_new'} 给 native, JwImportViewModel.parseZfNewBridgeResult 拆包
+ *   7) 回调 {ok, data, format:'zf_new'} 给 native
  *
  * 失败兜底: 捕获任何异常 → onWiseduResult({ok:false, kind:'FORMAT_ERROR', err}),
  * 由 native 侧 tryAllParsers 已抓到的 outerHTML 接管。

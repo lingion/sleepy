@@ -21,6 +21,15 @@ class CourseImportPolicyTest {
         assertEquals(ImportDecision(true, false), ImportDecision())
     }
 
+    @Test fun `existing overlap does not reject an unrelated incoming course`() {
+        val existing = listOf(course("A"), course("B"), course("C"))
+        val conflict = course("Same period")
+        val free = course("Later period", node = 2)
+        val incoming = listOf(conflict, free)
+        assertEquals(listOf(free), CourseImportPolicy.selectIncoming(incoming, existing, false, timeJson))
+        assertEquals(incoming, CourseImportPolicy.selectIncoming(incoming, existing, true, timeJson))
+    }
+
     @Test fun `opposite week parity is not a conflict`() {
         assertFalse(CourseImportPolicy.conflicts(course("Odd").copy(type = 1), course("Even").copy(type = 2), timeJson))
         assertTrue(CourseImportPolicy.conflicts(course("Odd").copy(type = 1), course("Every"), timeJson))

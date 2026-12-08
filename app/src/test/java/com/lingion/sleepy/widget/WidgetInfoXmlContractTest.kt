@@ -363,12 +363,8 @@ class WidgetInfoXmlContractTest {
     )
 
     @Test
-    fun `every receiver has a tier entry and vice versa`() {
-        assertEquals(tierByReceiver.keys, keyByReceiver.keys)
-    }
-
-    @Test
     fun `placement sizes match the three tiers exactly`() {
+        assertEquals(tierByReceiver.keys, keyByReceiver.keys)
         tierByReceiver.forEach { (receiver, tier) ->
             val (minW, minH, cell) = tier
             val (cellW, cellH) = cell.split('x')

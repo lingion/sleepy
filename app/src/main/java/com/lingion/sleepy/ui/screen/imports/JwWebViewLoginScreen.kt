@@ -2196,8 +2196,6 @@ private const val EAMS5_FETCH_JS = """
       //   F. studentId=2024210001&...        ← 在查询串里
       // 用一条宽松正则覆盖 A–F: 键名后 [=:] 可有引号, 值允许 \w (数字/字母/下划线)。
       // 命中后取第一个纯数字/字母数字串; 不依赖引号, 不依赖分号终止。
-      // 与 JVM 端 EAMS5_STUDENT_ID_REGEX (data/jw/Eams5PathPrefix.kt) 同形 —
-      // 单测锁契约, JS 端保持字符串字面量 (WebView JS context 无 JVM 调用通道)。
       var m = html.match(/studentId\s*[=:]\s*['"]?([A-Za-z0-9]+)['"]?/);
       var sid = m ? m[1] : null;
       if (!sid) {
@@ -2207,15 +2205,15 @@ private const val EAMS5_FETCH_JS = """
         m = /for-std\/course-table\/info\/(\d+)/.exec(ctx.finalUrl);
         if (m) sid = m[1];
       }
-      if (!sid) return null;
+      if (!sid) {
+        window.__sleepyBridge.onWiseduResult(JSON.stringify({ok:false, err:'未取到 studentId,请在 course-table 页面停留后再试'}));
+        return null;
+      }
       var sem = extractedSemester;
       return {studentId: sid, semesterId: sem || ''};
     })
     .then(function(ctx){
-      if (!ctx) {
-        window.__sleepyBridge.onWiseduResult(JSON.stringify({ok:false, err:'未取到 studentId,请在 course-table 页面停留后再试'}));
-        return null;
-      }
+      if (!ctx) return null;
       var sid = ctx.studentId;
       var sem = ctx.semesterId;
       // 2) info 页拿 bizTypeId (参考仓 parseBizTypeId: /bizTypeId\s*:\s*(\d+)/ 同形)
@@ -2340,8 +2338,6 @@ private const val EAMS5_FETCH_JS = """
  *     one.hfut.edu.cn 门户拦截模式, hint 落 JS 内部, Kotlin 侧仅两条件分支);
  *   - 全程零凭据接触 (无 password/value 属性读取, 无 URL 编解码 → 两盐零落地);
  *   - 相对 endpoint 在 /https/<hex>/eams/ 与 vhost /eams/ 两形态下均自动保前缀;
- *   - §4 pattern/needle/模板/缺省值与 ClassicEamsWebVpn.kt 逐字符一致,
- *     NbccClassicEamsWebViewContractTest 锁死 (唯一容差 = JS 壳内 \/ 转义)。
  */
 private const val CLASSIC_EAMS_FETCH_JS = """
 (function(){

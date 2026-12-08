@@ -209,11 +209,6 @@ class TimeTableUtilsEdgeNodeTest {
     }
 
     @Test
-    fun reclaimUnusedEdgeNodes_noop_when_no_edges_present() {
-        assertEquals(baseStandard, TimeTableUtils.reclaimUnusedEdgeNodes(baseStandard, emptySet()))
-    }
-
-    @Test
     fun reclaimUnusedEdgeNodes_does_not_remove_standard_nodes() {
         // 即便 usedNodes 为空, 标准 1..12 也绝不回收
         assertEquals(baseStandard, TimeTableUtils.reclaimUnusedEdgeNodes(baseStandard, emptySet()))

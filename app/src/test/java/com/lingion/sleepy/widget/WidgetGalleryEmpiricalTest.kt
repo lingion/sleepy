@@ -80,36 +80,6 @@ class WidgetGalleryEmpiricalTest {
     }
 
     @Test
-    fun `dummy single-size group omits multi-size suffix`() {
-        val sampleVariant = ALL_WIDGET_VARIANTS.first()
-        val dummySingleGroup = WidgetGalleryGroup(
-            key = "DummySingle",
-            primaryVariant = sampleVariant,
-            allVariants = listOf(sampleVariant)
-        )
-        assertFalse("单尺寸组 isMultiSize 必须为 false", dummySingleGroup.isMultiSize)
-        assertEquals(
-            "单尺寸组不包含 (多尺寸) 后缀",
-            "测试组件",
-            dummySingleGroup.formattedName("测试组件")
-        )
-        assertTrue("单尺寸组 remainingVariants 为空", dummySingleGroup.remainingVariants.isEmpty())
-
-        val multiGroup = WidgetGalleryGroup(
-            key = "DummyMulti",
-            primaryVariant = sampleVariant,
-            allVariants = listOf(sampleVariant, ALL_WIDGET_VARIANTS[1])
-        )
-        assertTrue("多尺寸组 isMultiSize 必须为 true", multiGroup.isMultiSize)
-        assertEquals(
-            "多尺寸组包含 (多尺寸) 后缀",
-            "测试组件(多尺寸)",
-            multiGroup.formattedName("测试组件")
-        )
-        assertEquals(1, multiGroup.remainingVariants.size)
-    }
-
-    @Test
     fun `accordion expansion and collapse interactions`() {
         compose.setContent {
             SleepyThemeProvider(darkTheme = false, themeKey = "default") {

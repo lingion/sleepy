@@ -4,8 +4,11 @@ import com.lingion.sleepy.data.entity.CourseEntity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Base64
+import javax.crypto.AEADBadTagException
 
 class SleepyShareLinkCodecTest {
 
@@ -16,11 +19,6 @@ class SleepyShareLinkCodecTest {
         "C高等数学|1|1-2|1-16|0|张教授|主楼201|#FF6750A4",
         "C计算机网络|3|3-4|1-16:2|0|李老师|实验楼B305|#FF00897B",
     ).joinToString("\n")
-
-    private val goldenIv = byteArrayOf(
-        0x00, 0x01, 0x02, 0x03, 0x04, 0x05,
-        0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b,
-    )
 
     // Exact token produced by Sleepy Web (fflate deflateSync + WebCrypto AES-128-GCM)
     private val webGoldenToken =
@@ -88,17 +86,11 @@ class SleepyShareLinkCodecTest {
         assertNull(SleepyShareLinkCodec.extractToken("https://sleepy.is-my.app/preview/#/课表"))
     }
 
-    @Test(expected = Exception::class)
-    fun rejectsTamperedToken() {
-        val token = SleepyShareLinkCodec.encodeToken(goldenBody, iv = goldenIv)
-        val flipped = token.dropLast(1) + if (token.last() == 'A') 'B' else 'A'
-        SleepyShareLinkCodec.decodeToken(flipped)
-    }
-
     @Test
-    fun printsAndVerifiesAndroidDeterministicGoldenToken() {
-        val androidToken = SleepyShareLinkCodec.encodeToken(goldenBody, iv = goldenIv)
-        println("ANDROID_GOLDEN_TOKEN=$androidToken")
-        assertEquals(goldenBody, SleepyShareLinkCodec.decodeToken(androidToken))
+    fun rejectsTamperedToken() {
+        val envelope = Base64.getUrlDecoder().decode(webGoldenToken)
+        envelope[envelope.lastIndex] = (envelope.last().toInt() xor 1).toByte()
+        val tampered = Base64.getUrlEncoder().withoutPadding().encodeToString(envelope)
+        assertThrows(AEADBadTagException::class.java) { SleepyShareLinkCodec.decodeToken(tampered) }
     }
 }

@@ -177,31 +177,6 @@ private class FoldCutShape(
 }
 
 /**
- * 标记命中区尺寸计算(纯 JVM 可测,单位与调用方约定一致):
- *
- * 命中区 = 标记视觉区 + MARK_HIT_PAD 总内延(约两指宽容差),**绝不铺满整卡**——
- * hidden 存在时若 overlay 可点区铺满顶卡,「点主体=编辑最上层」(设计 §4)全域不可达。
- *
- * 返回 (w, h),调用方按变体锚到对应角/边。NONE 无标记 → (0, 0) 不可点。
- * v7.8.4 修订: RAIL 不再有侧边竖轨, 命中区复用 STACK 风格 —— 自身区间右下 36dp 见方。
- */
-fun markHitArea(
-    variant: ConflictVariant,
-    cardWidth: Float,
-    cardHeight: Float,
-    railWidth: Float = RAIL_INSET_DP,
-    railSegmentHeight: Float = cardHeight
-): Pair<Float, Float> = when (variant) {
-    ConflictVariant.STACK, ConflictVariant.FOLD, ConflictVariant.RAIL -> {
-        // 右下/右上 16dp 视觉基准 + 20dp 总内延 → 36dp 见方
-        val side = (MARK_SQUARE_DP + MARK_HIT_PAD_DP)
-            .coerceAtMost(cardWidth).coerceAtMost(cardHeight)
-        side to side
-    }
-    ConflictVariant.NONE -> 0f to 0f
-}
-
-/**
  * FOLD 折角切换命中区尺寸(纯 JVM 可测,v7.10.16h,用户 2026-09-03):
  * 用户原话——「折角符号本身和被折起来的那块空白区域」都要能点。折痕直角边 f
  * 跟用户拖杆设置走(v7.10.16o,foldSize 参数,默认旧值 16dp),flap 与缺角空白合占

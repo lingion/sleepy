@@ -43,7 +43,4 @@ object PinWidgetRouting {
     @JvmStatic
     fun resolveClass(type: String?): Class<out android.appwidget.AppWidgetProvider> =
         typeKeyToClass[type?.trim()?.lowercase()] ?: WeekGridWidgetProvider::class.java
-
-    /** 暴露路由表 key 集合（测试断言用）。 */
-    internal fun routableTypes(): Set<String> = typeKeyToClass.keys
 }

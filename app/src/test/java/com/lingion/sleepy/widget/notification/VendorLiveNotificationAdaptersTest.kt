@@ -16,6 +16,7 @@ class VendorLiveNotificationAdaptersTest {
         assertEquals(LiveCardVendor.MEIZU, detectLiveCardVendor("Meizu"))
         assertEquals(LiveCardVendor.HUAWEI, detectLiveCardVendor("HUAWEI"))
         assertEquals(LiveCardVendor.HONOR, detectLiveCardVendor("HONOR"))
+        assertEquals(LiveCardVendor.GENERIC, detectLiveCardVendor("google"))
         assertEquals(LiveCardVendor.GENERIC, detectLiveCardVendor("Acme"))
     }
 

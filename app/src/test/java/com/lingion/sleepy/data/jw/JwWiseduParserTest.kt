@@ -75,8 +75,8 @@ class JwWiseduParserTest {
 
     @Test
     fun `empty and malformed input - graceful`() {
-        assertEquals(0, JwWiseduParser("").let { runCatching { it.generateCourseList() }.getOrDefault(emptyList()) }.size)
-        assertEquals(0, JwWiseduParser("not json").let { runCatching { it.generateCourseList() }.getOrDefault(emptyList()) }.size)
+        assertEquals(0, JwWiseduParser("").generateCourseList().size)
+        assertEquals(0, JwWiseduParser("not json").generateCourseList().size)
         assertEquals(0, JwWiseduParser("""{"code":"0","datas":{}}""").generateCourseList().size)
     }
 }

@@ -1,6 +1,7 @@
 package com.lingion.sleepy.data.jw
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -10,47 +11,16 @@ import org.junit.Test
 class JwQzParserNoTableTest {
 
     @Test
-    fun `JwQzParser throws JwParseException when kbtable missing`() {
-        val html = "<html><body><div>no kbtable here</div></body></html>"
-        try {
-            JwQzParser(html).generateCourseList()
-            org.junit.Assert.fail("应抛 JwParseException")
-        } catch (e: JwParseException) {
-            assertTrue("attempts 非空", e.attempts.isNotEmpty())
-            assertEquals(0, e.attempts[0].courseCount)
-            assertEquals("NO_TABLE_CONTAINER_MARKER", e.attempts[0].exception)
-            assertEquals("JwQzParser", e.attempts[0].parserName)
-        }
-    }
-
-    @Test
-    fun `JwQzBrParser inherits throw on missing kbtable`() {
-        val html = "<html><body></body></html>"
-        try {
-            JwQzBrParser(html).generateCourseList()
-            org.junit.Assert.fail("应抛 JwParseException")
-        } catch (e: JwParseException) {
-            assertEquals("NO_TABLE_CONTAINER_MARKER", e.attempts[0].exception)
-        }
-    }
-
-    @Test
-    fun `JwQzWithNodeParser inherits throw on missing kbtable`() {
-        try {
-            JwQzWithNodeParser("<html></html>").generateCourseList()
-            org.junit.Assert.fail("应抛 JwParseException")
-        } catch (e: JwParseException) {
-            assertEquals("NO_TABLE_CONTAINER_MARKER", e.attempts[0].exception)
-        }
-    }
-
-    @Test
-    fun `JwQzCrazyParser inherits throw on missing kbtable`() {
-        try {
-            JwQzCrazyParser("<html></html>").generateCourseList()
-            org.junit.Assert.fail("应抛 JwParseException")
-        } catch (e: JwParseException) {
-            assertEquals("NO_TABLE_CONTAINER_MARKER", e.attempts[0].exception)
+    fun `missing timetable reports the common QZ error for every variant`() {
+        val html = "<html><body>no timetable</body></html>"
+        val parsers = listOf(JwQzParser(html), JwQzBrParser(html), JwQzWithNodeParser(html), JwQzCrazyParser(html))
+        for (parser in parsers) {
+            val name = parser.javaClass.simpleName
+            val error = assertThrows(name, JwParseException::class.java) { parser.generateCourseList() }
+            val attempt = error.attempts.first()
+            assertEquals(name, 0, attempt.courseCount)
+            assertEquals(name, "NO_TABLE_CONTAINER_MARKER", attempt.exception)
+            assertEquals(name, "JwQzParser", attempt.parserName)
         }
     }
 

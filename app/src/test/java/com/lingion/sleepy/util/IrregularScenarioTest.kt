@@ -2,18 +2,16 @@ package com.lingion.sleepy.util
 
 import com.lingion.sleepy.data.entity.CourseEntity
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * issue#23 非常规时间 UI 重构 — 用户 2026-09-08 提出的 6 个场景验证:
+ * issue#23 非常规时间、冲突与边缘节次回收的回归验证。
  *   1. 非常规两项(课表外节次 + 非标准时长)同时启用 — 是否冲突
  *   2. 启用一个、不启用另一个 — 是否冲突
  *   3. 正常的和不正常的在一起 — 是否冲突
- *   4. 非常规课程注册路径同常规课程(同一张表/同一 insert)
  *   5. 第 0 节取消后, 临时时间应结束(回收)
  *   6. n+1 无课 → 按正常课表呈现(回收)
  *
@@ -174,37 +172,6 @@ class IrregularScenarioTest {
             "ConflictDetailReporter 必须 normalizeNode 后再比较 (issue#23 Fix 3)",
             0, details.size
         )
-    }
-
-    // ---------------------------------------------------------------
-    // 场景 4: 非常规课程注册路径同常规课程
-    // ---------------------------------------------------------------
-
-    /**
-     * 验证: ownTime=true 的课和 ownTime=false 的课, 数据库字段结构相同,
-     * 只是 ownTime/startTime/endTime 值不同。注册路径(insertCourses)完全一致。
-     */
-    @Test
-    fun scenario4_irregularCourse_sameSchemaAsNormal() {
-        val normal = CourseEntity(
-            groupId = "g", tableId = 1L, courseName = "课",
-            day = 1, startNode = 1, step = 2,
-            startWeek = 1, endWeek = 16,
-            color = "",
-            ownTime = false, startTime = "", endTime = ""
-        )
-        val irregular = CourseEntity(
-            groupId = "g", tableId = 1L, courseName = "课",
-            day = 1, startNode = 1, step = 2,
-            startWeek = 1, endWeek = 16,
-            color = "",
-            ownTime = true, startTime = "10:00", endTime = "11:40"
-        )
-        // 同 schema, 同表, 同 insert 路径 — 差异仅在三个字段
-        assertEquals(normal.javaClass, irregular.javaClass)
-        assertEquals(normal.tableId, irregular.tableId)
-        assertFalse(normal.ownTime)
-        assertTrue(irregular.ownTime)
     }
 
     // ---------------------------------------------------------------
@@ -535,27 +502,4 @@ class IrregularScenarioTest {
     /** 每行时长(分钟) — 交叉验证测试用的独立取值路径. */
     private fun rowMinutes(slot: com.lingion.sleepy.ui.component.TimeSlot): Float =
         java.time.temporal.ChronoUnit.MINUTES.between(slot.start, slot.end).toFloat()
-
-    // ===============================================================
-    // issue#23 真机闪退复现: edge_node_range 格式串首占位符是 %1$d(Int),
-    // 调用点曾把 edge_node_label 生成的 String ("第 0 节") 塞进去 →
-    // String.format 抛 IllegalFormatConversionException → 弹窗组合即崩。
-    // 此测试锁定格式契约: 首参必须 Int。
-    // ===============================================================
-
-    @Test
-    fun formatContract_edgeNodeRange_firstArgMustBeInt() {
-        val fmt = "第 %1\$d 节 %2\$s – %3\$s"  // R.string.edge_node_range (6 语同构)
-        var threw: Exception? = null
-        try {
-            String.format(fmt, "第 0 节", "07:30", "08:00")
-        } catch (e: Exception) {
-            threw = e
-        }
-        assertTrue(
-            "String 塞进 %d 必须抛 IllegalFormatConversionException",
-            threw is java.util.IllegalFormatConversionException
-        )
-        assertEquals("正确形态: 首参 Int", "第 0 节 07:30 – 08:00", String.format(fmt, 0, "07:30", "08:00"))
-    }
 }

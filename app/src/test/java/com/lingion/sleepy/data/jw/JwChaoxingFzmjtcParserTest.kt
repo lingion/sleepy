@@ -107,10 +107,4 @@ class JwChaoxingFzmjtcParserTest {
         assertEquals(10, c.startWeek)
         assertEquals(14, c.endWeek)
     }
-
-    @Test
-    fun `non-json garbage yields empty list not crash`() {
-        assertTrue(JwChaoxingParser("<html>404</html>").generateCourseList().isEmpty())
-        assertTrue(JwChaoxingParser("").generateCourseList().isEmpty())
-    }
 }

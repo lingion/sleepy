@@ -75,24 +75,28 @@ class OwnershipTest(unittest.TestCase):
         self.assertFalse(row.get('enableFetch', False))
         self.assertEqual('retained-wakeup-declared-owner', result['action'])
 
-    def test_wakeup_declaration_needs_live_public_evidence(self):
-        for patch in [
-            dict(http=0),
-            dict(http=404),
-            dict(source='import'),
-            dict(url='http://10.10.181.1/jw'),
-            dict(url='http://[fd00::1]/jw'),
-            dict(url='https://example.invalid/REDACTED/jw'),
-        ]:
-            row = copy.deepcopy(self.row)
-            self.proof = dict(catalogId='school:1', name='甲大学', status='unknown', sources=[],
-                              source='wakeup-batch-probe', http=200)
-            self.proof['url'] = row['url'] = patch.pop('url', row['url'])
-            self.proof.update(patch)
-            result = apply_ownership([row], {'entries': [copy.deepcopy(self.proof)]}, set())[0]
-            with self.subTest(**patch):
-                self.assertEqual(('', None, 'pending', False), (row['url'], row['type'], row['status'], row['enableFetch']))
-                self.assertEqual('withheld-new-unproven-owner', result['action'])
+    def test_batch_declarations_need_live_public_evidence(self):
+        for source in ('wakeup-batch-probe', 'shiguang-batch-probe'):
+            for patch in (
+                dict(http=0),
+                dict(http=404),
+                dict(source='import'),
+                dict(url='http://10.10.181.1/jw'),
+                dict(url='http://[fd00::1]/jw'),
+                dict(url='https://example.invalid/REDACTED/jw'),
+            ):
+                with self.subTest(source=source, patch=patch):
+                    row = copy.deepcopy(self.row)
+                    row['url'] = patch.get('url', row['url'])
+                    proof = dict(catalogId='school:1', name='甲大学', status='unknown', sources=[],
+                                 source=source, http=200, url=row['url'])
+                    proof.update(patch)
+                    result = apply_ownership([row], {'entries': [proof]}, set())[0]
+                    self.assertEqual(('', None, 'pending', False),
+                                     (row['url'], row['type'], row['status'], row['enableFetch']))
+                    self.assertEqual('withheld-new-unproven-owner', result['action'])
+
+    def test_declaration_without_a_probe_is_withheld(self):
         self.proof = dict(catalogId='school:1', name='甲大学', url=self.row['url'], status='unknown', sources=[])
         row, result = self.apply()
         self.assertEqual('', row['url'])
@@ -114,29 +118,6 @@ class OwnershipTest(unittest.TestCase):
         self.assertEqual('unverified', row['status'])
         self.assertFalse(row.get('enableFetch', False))
         self.assertEqual('retained-shiguang-declared-owner', result['action'])
-
-    def test_shiguang_declaration_needs_live_public_evidence(self):
-        for patch in [
-            dict(http=0),
-            dict(http=404),
-            dict(source='import'),
-            dict(url='http://10.10.181.1/jw'),
-            dict(url='http://[fd00::1]/jw'),
-            dict(url='https://example.invalid/REDACTED/jw'),
-        ]:
-            row = copy.deepcopy(self.row)
-            self.proof = dict(catalogId='school:1', name='甲大学', status='unknown', sources=[],
-                              source='shiguang-batch-probe', http=200)
-            self.proof['url'] = row['url'] = patch.pop('url', row['url'])
-            self.proof.update(patch)
-            result = apply_ownership([row], {'entries': [copy.deepcopy(self.proof)]}, set())[0]
-            with self.subTest(**patch):
-                self.assertEqual(('', None, 'pending', False), (row['url'], row['type'], row['status'], row['enableFetch']))
-                self.assertEqual('withheld-new-unproven-owner', result['action'])
-        self.proof = dict(catalogId='school:1', name='甲大学', url=self.row['url'], status='unknown', sources=[])
-        row, result = self.apply()
-        self.assertEqual('', row['url'])
-        self.assertEqual('withheld-new-unproven-owner', result['action'])
 
     def test_shiguang_retained_graduate_identity_stays_grad_scoped(self):
         self.row['name'] = self.proof['name'] = '甲大学 - 研究生'
