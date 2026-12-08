@@ -32,4 +32,28 @@ class AppPrefsIsolationTest {
     fun conflictLayerPreferenceKeepsItsPersistedKey() {
         assertEquals("conflict_default_top", AppPrefs.KEY_CONFLICT_DEFAULT_TOP)
     }
+
+    @Test
+    fun gridOptionsDefaultOffAndUseTheirOwnPersistedValues() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("sleepy_prefs", Context.MODE_PRIVATE)
+        assertFalse(AppPrefs.isGridPinchZoom(context))
+        assertFalse(AppPrefs.isGridShowSeparators(context))
+        assertFalse(AppPrefs.isGridLongBreakSpacing(context))
+
+        prefs.edit().putFloat("grid_row_scale", 1.25f).apply()
+        AppPrefs.setGridPinchZoom(context, true)
+        assertTrue(prefs.getBoolean("grid_pinch_zoom", false))
+        assertEquals(1.25f, AppPrefs.getGridRowScale(context), 0f)
+        assertTrue(AppPrefs.isGridPinchZoom(context))
+        AppPrefs.setGridShowSeparators(context, true)
+        assertTrue(prefs.getBoolean("grid_show_separators", false))
+        assertTrue(AppPrefs.isGridShowSeparators(context))
+        assertFalse(AppPrefs.isGridLongBreakSpacing(context))
+        AppPrefs.setGridLongBreakSpacing(context, true)
+        AppPrefs.setGridShowSeparators(context, false)
+        assertTrue(prefs.getBoolean("grid_long_break_spacing", false))
+        assertTrue(AppPrefs.isGridLongBreakSpacing(context))
+        assertFalse(AppPrefs.isGridShowSeparators(context))
+    }
 }

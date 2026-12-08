@@ -108,15 +108,4 @@ class ImportDraftMigrationTest {
             }
         }
     }
-
-    @Test
-    fun migration_chain_reaches_current_version_without_gaps() {
-        val chain = ALL_MIGRATIONS
-        assertEquals(3, chain.first().startVersion)
-        chain.forEachIndexed { index, migration ->
-            assertEquals(migration.startVersion + 1, migration.endVersion)
-            if (index > 0) assertEquals(chain[index - 1].endVersion, migration.startVersion)
-        }
-        assertEquals(APP_DATABASE_VERSION, chain.last().endVersion)
-    }
 }

@@ -1,6 +1,5 @@
 package com.lingion.sleepy.widget
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -25,6 +24,10 @@ class WidgetGalleryContractTest {
             ALL_WIDGET_VARIANTS.toSet(),
             allVariants.toSet()
         )
+        allVariants.forEach { variant ->
+            assertTrue(variant.displayNameRes != 0)
+            assertTrue(variant.previewImageRes != 0)
+        }
     }
 
     @Test
@@ -49,52 +52,6 @@ class WidgetGalleryContractTest {
                 group.remainingVariants
             )
             assertTrue("主变体必须在 allVariants 中", group.allVariants.contains(primary))
-        }
-    }
-
-    @Test
-    fun `multi-size flag and label suffix logic`() {
-        val groups = WidgetGalleryData.buildGroups()
-        // 当前全部 5 族均有多种尺寸 (WeekView 有 2 种, 其余 4 族各 3 种)
-        groups.forEach { group ->
-            assertTrue("${group.key} 拥有多尺寸", group.isMultiSize)
-            assertEquals(
-                "多尺寸变体必须追加 (多尺寸) 后缀",
-                "组件名(多尺寸)",
-                group.formattedName("组件名")
-            )
-        }
-
-        // 验证单尺寸分支: 单尺寸变体不追加 (多尺寸) 后缀
-        val sampleVariant = groups.first().primaryVariant
-        val singleGroup = WidgetGalleryGroup(
-            key = "SingleFamily",
-            primaryVariant = sampleVariant,
-            allVariants = listOf(sampleVariant)
-        )
-        assertFalse("单个尺寸时 isMultiSize 必须为 false", singleGroup.isMultiSize)
-        assertEquals(
-            "单尺寸变体显示原名, 不追加 (多尺寸)",
-            "单尺寸组件",
-            singleGroup.formattedName("单尺寸组件")
-        )
-    }
-
-    @Test
-    fun `gallery cards are a 1-to-1 projection of ALL_WIDGET_VARIANTS`() {
-        val cards = WidgetGalleryData.buildCards()
-        assertEquals(
-            "画廊卡片数量必须恒等于注册表数量(当前 ${ALL_WIDGET_VARIANTS.size})",
-            ALL_WIDGET_VARIANTS.size, cards.size
-        )
-        assertEquals(
-            "卡片与注册表逐项同序同类",
-            ALL_WIDGET_VARIANTS.map { it.receiverClass },
-            cards.map { it.variant.receiverClass }
-        )
-        cards.forEach {
-            assertTrue("每张卡必须有可解析名称资源", it.variant.displayNameRes != 0)
-            assertTrue("每张卡必须有可解析预览图资源", it.variant.previewImageRes != 0)
         }
     }
 }

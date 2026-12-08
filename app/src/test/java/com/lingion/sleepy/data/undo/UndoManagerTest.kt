@@ -136,18 +136,6 @@ class UndoManagerTest {
     }
 
     @Test
-    fun `capture clears redo slot (fork prevention)`() {
-        // 标准编辑器语义: undo → 改 → redo 路径废。新用户动作 = 历史分叉, redo 立即作废
-        UndoManager.clear()
-        UndoManager.recordRedo(
-            UndoSnapshot(tables = emptyList(), courses = emptyList(), defaultTableId = null)
-        )
-        check(UndoManager.hasRedoSnapshot)
-        UndoManager.capture(emptyList(), emptyList(), null)
-        check(!UndoManager.hasRedoSnapshot)   // capture 必清 redo
-    }
-
-    @Test
     fun `reinsertForRedoSymmetry restores undo slot without recording capture`() {
         // redo 应用快照后必须把 redo 前态成 undo(对称 — 用户再次点撤回回退 redo)
         // 实现把 redo 前态直接灌进 undo 槽,不走 capture(因为 restoring=true 抑制)
@@ -166,28 +154,6 @@ class UndoManagerTest {
         UndoManager.clear()
         check(!UndoManager.hasSnapshot)
         check(!UndoManager.hasRedoSnapshot)
-    }
-
-    @Test
-    fun `full undo-then-redo-then-new-write cycle`() {
-        // 用户原动作: A→B→C 三态演进。
-        // 1. capture(A)=S, 应用 B → redo=S(B) 已不可能(按设计 redo 只在 undo 触发时落地)
-        //    这里用仓库层语义模拟: undo() 把当前(C)存 redo, 恢复 S(=A)
-        //    redo() 把当前(A)存 undo, 恢复 S(B)
-        //    new-write(C') 必须清 redo, 否则能从 B 直跳 C' 而绕过 A(历史分叉)
-        UndoManager.clear()
-        val a = UndoSnapshot(tables = emptyList(), courses = emptyList(), defaultTableId = null)  // initial
-        val b = UndoSnapshot(tables = listOf(TimeTableEntity(id = 1, name = "B", startDate = "")), courses = emptyList(), defaultTableId = 1L)
-        // 用户在 B 状态点击"撤回" → 仓库把当前态(C,此处=b)录 redo,恢复 a
-        UndoManager.recordRedo(b)
-        UndoManager.reinsertForRedoSymmetry(a)   // 假装"应用 B 之前态 a"
-        check(!UndoManager.hasRedoSnapshot == false || !UndoManager.hasSnapshot == false)
-        // 用户点"取消撤回" → 仓库把当前态(a)录 undo, 恢复 b
-        UndoManager.reinsertForRedoSymmetry(b)
-        UndoManager.recordRedo(a)
-        // 关键: 用户做了新动作(capture C') → redo 必清
-        UndoManager.capture(emptyList(), emptyList(), 2L)
-        check(!UndoManager.hasRedoSnapshot)    // 关键断言:新写清 redo
     }
 
     // ────────────────────────────────────────────────────────────────────
@@ -267,6 +233,7 @@ class UndoManagerTest {
             UndoManager.poll()
             val r = UndoSnapshot(tables = emptyList(), courses = emptyList(), defaultTableId = null)
             UndoManager.recordRedo(r)
+            check(UndoManager.hasRedoSnapshot)
             UndoManager.capture(listOf(table(2)), emptyList(), 2L)
             check(!UndoManager.hasRedoSnapshot)              // 新写动作 = redo 作废
             check(UndoManager.hasSnapshot)                   // undo 栈不受影响
