@@ -32,6 +32,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
@@ -369,7 +370,7 @@ fun SettingsListRow(
                                 io.github.neoruaa.glasmio.icons.SfIcon(
                                     "chevron.forward",
                                     contentDescription = null,
-                                    modifier = Modifier.requiredSize(22.dp),
+                                    modifier = Modifier.requiredSize(22.dp).testTag("settings-disclosure"),
                                     size = 22.dp,
                                     fontSize = 17.sp,
                                     weight = FontWeight(590),
@@ -438,7 +439,7 @@ fun SettingsListRow(
                         imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                         contentDescription = null,
                         tint = SettingsLayout.secondaryContentColor().copy(alpha = SleepyTheme.Alpha.inactive),
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(20.dp).testTag("settings-disclosure"),
                     )
                 }
             }
