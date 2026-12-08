@@ -463,7 +463,7 @@ fun HolidaySettingsScreen(
                 val yearDates = holidaySegments
                     .flatMap { s -> generateSequence(s.startDate) { if (it < s.endDate) it.plusDays(1) else null } }
                     .toSet()
-                val orphanEntries = transfers.filter { it.sourceDate !in yearDates }.sortedBy { it.sourceDate }
+                val orphanEntries = transfers.filter { HolidayRangeOps.HolidayTransferOps.isOrphanFor(it, yearDates) }.sortedBy { it.sourceDate }
 
                 if (orphanEntries.isNotEmpty() || merged.removed.isNotEmpty()) {
                     item(key = "holiday_maintenance_header") {

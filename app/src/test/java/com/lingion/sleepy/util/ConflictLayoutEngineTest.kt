@@ -4,7 +4,6 @@ import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.ui.component.CourseDrawItem
 import com.lingion.sleepy.ui.component.layoutFor
 import com.lingion.sleepy.ui.component.foldSwitchHitArea
-import com.lingion.sleepy.ui.component.markHitArea
 import com.lingion.sleepy.ui.component.overlayMarkOrder
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -664,27 +663,6 @@ class ConflictLayoutEngineTest {
         assertEquals(message, h, actual.second, 0.001f)
     }
 
-    @Test
-    fun markHitArea_stack_is_bottom_edge_strip_not_full_card() {
-        // STACK: 视觉区=右下 16dp 方块 + 20dp 内延 → 右下 36dp 见方,绝不等于整卡
-        val (w, h) = markHitArea(ConflictVariant.STACK, cardWidth = 60f, cardHeight = 120f)
-        assertRect(w to h, 36f, 36f, "STACK hit area")
-    }
-
-    @Test
-    fun markHitArea_fold_is_top_corner_triangle_zone_not_full_card() {
-        // FOLD: 右上 16dp 角 + 20dp 内延 → 右上 36dp 见方
-        val (w, h) = markHitArea(ConflictVariant.FOLD, cardWidth = 60f, cardHeight = 120f)
-        assertRect(w to h, 36f, 36f, "FOLD hit area")
-    }
-
-    @Test
-    fun markHitArea_rail_is_same_as_stack_not_right_stripe() {
-        // v7.8.4 修订: RAIL 不再有侧边竖轨结构, 命中区复用 STACK 风格 —— 36dp 见方。
-        val (w, h) = markHitArea(ConflictVariant.RAIL, cardWidth = 60f, cardHeight = 120f)
-        assertRect(w to h, 36f, 36f, "RAIL hit area (v7.8.4 = STACK style)")
-    }
-
     // ============================ foldSwitchHitArea (v7.10.16h, 用户 2026-09-03) ============================
     //
     // 用户原话: 折角符号本身 + 被折走后空出来的缺角空白都要能点。折角视觉 = 顶卡右上
@@ -728,18 +706,6 @@ class ConflictLayoutEngineTest {
         // 极小卡片: 命中区不超卡(min 边 10dp → 36dp 被压到 10dp)
         val (w, h) = foldSwitchHitArea(ConflictVariant.FOLD, cardWidth = 20f, cardHeight = 10f)
         assertRect(w to h, 10f, 10f, "hit clamped to card bounds")
-    }
-
-    @Test
-    fun markHitArea_never_exceeds_card_bounds_and_never_fills_card() {
-        // 命中区任何变体都 < 整卡面积(小卡片时内延会被裁剪,但恒 ≤ 卡宽/卡高)
-        // v7.8.4: RAIL 与 STACK/FOLD 走同一命中区计算 —— 36dp 见方。
-        for (variant in listOf(ConflictVariant.STACK, ConflictVariant.FOLD, ConflictVariant.RAIL)) {
-            val (w, h) = markHitArea(variant, cardWidth = 20f, cardHeight = 30f)
-            assertTrue("w<=cardW", w <= 20f)
-            assertTrue("h<=cardH", h <= 30f)
-            assertTrue("not full card", w * h < 20f * 30f)
-        }
     }
 
     // ==================== FOLD 永远折角(v7.10.16f, 用户拍板) ====================

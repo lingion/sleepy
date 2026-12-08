@@ -2338,8 +2338,6 @@ private const val EAMS5_FETCH_JS = """
  *     one.hfut.edu.cn 门户拦截模式, hint 落 JS 内部, Kotlin 侧仅两条件分支);
  *   - 全程零凭据接触 (无 password/value 属性读取, 无 URL 编解码 → 两盐零落地);
  *   - 相对 endpoint 在 /https/<hex>/eams/ 与 vhost /eams/ 两形态下均自动保前缀;
- *   - §4 pattern/needle/模板/缺省值与 ClassicEamsWebVpn.kt 逐字符一致,
- *     NbccClassicEamsWebViewContractTest 锁死 (唯一容差 = JS 壳内 \/ 转义)。
  */
 private const val CLASSIC_EAMS_FETCH_JS = """
 (function(){

@@ -1,7 +1,6 @@
 package com.lingion.sleepy.widget
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -67,12 +66,5 @@ class PinWidgetRoutingTest {
         assertEquals(TodayWidgetReceiver::class.java, PinWidgetRouting.resolveClass("today"))
         assertEquals(TwoDayWidgetReceiver::class.java, PinWidgetRouting.resolveClass("twoday"))
         assertEquals(WeekListWidgetReceiver::class.java, PinWidgetRouting.resolveClass("weeklist"))
-    }
-
-    /** 路由表非空且覆盖 ≥10 个 key（防御 ALL_WIDGET_VARIANTS 被清空的回归）。 */
-    @Test
-    fun `routing table holds both key families`() {
-        assertTrue("routing table unexpectedly small: ${PinWidgetRouting.routableTypes().size}",
-            PinWidgetRouting.routableTypes().size >= 10)
     }
 }

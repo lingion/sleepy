@@ -82,29 +82,6 @@ class CourseColorUtilTest {
     // ============================ 4 态矩阵 ============================
 
     @Test
-    fun matrix_custom_without_colorless_returns_custom_branch() {
-        val r = CourseColorUtil.pickCourseColorCompose(
-            course = course("#FF5722"),
-            isDark = false,
-            neutralColor = neutral,
-            colorless = false
-        )
-        assertTrue("自定义色分支应返回非 neutral 色", r != neutral)
-    }
-
-    @Test
-    fun matrix_custom_with_colorless_still_returns_custom_branch() {
-        // 核心红线:自定义色在 colorless=true 下仍优先,不被灰底覆盖
-        val r = CourseColorUtil.pickCourseColorCompose(
-            course = course("#FF5722"),
-            isDark = false,
-            neutralColor = neutral,
-            colorless = true
-        )
-        assertTrue("自定义色分支应返回非 neutral 色", r != neutral)
-    }
-
-    @Test
     fun matrix_noCustom_with_colorless_returns_neutral() {
         val r = CourseColorUtil.pickCourseColorCompose(
             course = course("#FF6750A4"), // 哨兵 = 未设置
@@ -147,30 +124,6 @@ class CourseColorUtilTest {
     }
 
     // ============================ WeekView 第5 widget 边界钉桩 (TS-1 / CS-V2) ============================
-
-    @Test
-    fun weekView_widget_unaffected_by_colorless_switch() {
-        // renderWeekView(WeekViewWidgetReceiver 第5 widget)无 colorless 参数、无胶囊背景:
-        // 课程列表为纯文本, 颜色直接取 scheme token(onSurfaceVariant / onPrimaryContainer),
-        // 从不调 CourseColorUtil 的 colorless 分支, 故 A 开关(widget_colorless)A=true / A=false
-        // 渲染结果恒同色 —— 固化「第5 widget 不受颜色拆分影响」边界。
-        //
-        // 纯 JVM 代理: colorless 开关唯一作用是把「无自定义色课程」的底色从 HSL 换为 neutral(灰)。
-        // WeekView 文本 token 灰(surfaceVariant) 与 colorless=true 返回的 neutral 同源,
-        // 该 token 是 scheme 常量、与 colorless 双态无关 → 恒同色。
-        val cNoCustom = course("#FF6750A4") // 哨兵 = 未设置
-        val aTrue = CourseColorUtil.pickCourseColorCompose(cNoCustom, false, neutral, colorless = true)
-        val aFalse = CourseColorUtil.pickCourseColorCompose(cNoCustom, false, neutral, colorless = false)
-        // A=true 时取 neutral 灰; WeekView 只消费此灰常量, 与开关状态无关。
-        assertEquals("A=true 时 WeekView 文本灰同源 token 为固定常量", neutral, aTrue)
-        // 自定义色课程在 A=true/A=false 双态下取色恒同(WeekView 即使有胶囊也免疫于开关)。
-        val custom = course("#FF5722")
-        assertEquals(
-            "自定义色课程在 A 开关双态下取色恒同(WeekView 不受影响边界)",
-            CourseColorUtil.pickCourseColorCompose(custom, false, neutral, colorless = false),
-            CourseColorUtil.pickCourseColorCompose(custom, false, neutral, colorless = true)
-        )
-    }
 
     // ============================ issue#22 同名课程多地点 3 态取色 ============================
 

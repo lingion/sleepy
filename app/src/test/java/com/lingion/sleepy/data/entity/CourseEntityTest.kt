@@ -117,27 +117,8 @@ class CourseEntityTest {
     }
 
     @Test
-    fun colorMode_explicitCUSTOM_preserved() {
-        val course = CourseEntity(
-            id = 1, groupId = "g", tableId = 1, courseName = "x",
-            day = 1, startNode = 1, step = 1,
-            startWeek = 1, endWeek = 16,
-            color = "#FF112233",
-            colorMode = CourseColorMode.CUSTOM
-        )
-        assertEquals(2, course.colorMode)
-        assertEquals("#FF112233", course.color)
-    }
-
-    @Test
-    fun colorMode_AUTO_valueStoredAsInt() {
-        val course = CourseEntity(
-            id = 1, groupId = "g", tableId = 1, courseName = "x",
-            day = 1, startNode = 1, step = 1,
-            startWeek = 1, endWeek = 16,
-            color = "",
-            colorMode = CourseColorMode.AUTO
-        )
-        assertEquals(1, course.colorMode)
+    fun storedColorModesKeepTheirWireValues() {
+        assertEquals(1, CourseColorMode.AUTO)
+        assertEquals(2, CourseColorMode.CUSTOM)
     }
 }

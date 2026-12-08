@@ -38,8 +38,8 @@ enum class DumpStage(val labelRes: Int) {
 data class DiagDumpProgress(
     val stage: DumpStage,
     val stepsDone: Int,
-    val totalCount: Int = DumpStage.entries.size,
 ) {
+    val totalCount: Int get() = DumpStage.entries.size
     val percent: Int
-        get() = if (totalCount <= 0) 0 else (stepsDone * 100 / totalCount).coerceIn(0, 100)
+        get() = (stepsDone * 100 / totalCount).coerceIn(0, 100)
 }

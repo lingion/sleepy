@@ -57,8 +57,29 @@ async function execute(html, {url='https://jwgl.webvpn.nbcc.cn/eams/courseTableF
     assert.equal(result.ok,true);assert.equal(new URLSearchParams(calls[0].options.body).get('semester.id'),'279');
   });
   await check('login redirect rejects data',async()=>{
-    const {result}=await execute(entry,{responseUrl:'https://jwgl.webvpn.nbcc.cn/login'});
-    assert.equal(result.ok,false);assert.equal(result.data,undefined);
+    for (const path of ['/login', '/login?service=x', '/eams/users/sign_in']) {
+      const {result} = await execute(entry, {responseUrl: 'https://jwgl.webvpn.nbcc.cn' + path});
+      assert.equal(result.ok, false, path);
+      assert.equal(result.data, undefined);
+    }
+  });
+  await check('recorded school pages retain their own student, semester and candidate order', async () => {
+    for (const [school, student, term] of [['nbcc', '2024000001', '279'], ['nankai', '2023000001', '4384']]) {
+      const page = fs.readFileSync('app/src/test/resources/jw/fixtures/classic_eams/' + school + '-entry-page.html', 'utf8');
+      const {calls, result} = await execute(page, {response: '<html>No schedule data</html>'});
+      assert.equal(result.ok, false);
+      assert.deepEqual(calls.map(call => call.options.body), [
+        'ignoreHead=1&setting.kind=std&startWeek=&project.id=1&semester.id=' + term + '&ids=' + student,
+        'ignoreHead=1&setting.kind=std&startWeek=&semester.id=' + term + '&ids=' + student,
+      ], school);
+    }
+  });
+  await check('distinct hidden term is tried after both calendar candidates', async () => {
+    const {calls} = await execute(entry + "<script>semesterCalendar({value:'279'})</script>", {response: '{}'});
+    assert.deepEqual(calls.map(call => {
+      const body = new URLSearchParams(call.options.body);
+      return [body.get('semester.id'), body.get('project.id')];
+    }), [['279', '9'], ['279', null], ['280', '9']]);
   });
   await check('Nankai entry navigation accepts hidden fields',async()=>{
     const {calls,result}=await execute('<html>portal</html>',{url:'https://eamis.nankai.edu.cn/eams/index.action',response:entry});

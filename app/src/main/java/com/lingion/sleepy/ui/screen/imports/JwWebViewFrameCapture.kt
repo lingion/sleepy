@@ -241,7 +241,7 @@ object FrameTraversalTree {
 
     /**
      * 硬指纹 logout-redirect 帧搜索 — 单条即判, 不依赖 score≥2 门槛, 不依赖锚点。
-     * 用于 selectBestFrame / rankAll 的最早分支: 检测到立即 SESSION_EXPIRED,
+     * 用于 selectBestFrame 的最早分支: 检测到立即 SESSION_EXPIRED,
      * 越过 anchor-based OK 与 EMPTY_SEMESTER 分支 (老正方 CAS 化部署的"登录态失效"
      * 形态在跳转前的 HTML 仍含真实 id="Table1" 骨架, 锚点会先命中而误判 OK/EMPTY_SEMESTER)。
      *
@@ -325,10 +325,7 @@ object FrameTraversalTree {
      *  ④ 全部可达 frame 均无锚点: 跨域 > WRONG_PAGE。
      *  ⑤ 全部 frame 不可达(顶层都跨域): blocked 非空 → CROSS_DOMAIN_IFRAME_BLOCKED, 否则 WRONG_PAGE。
      */
-    fun selectBestFrame(snapshots: FrameSnapshotList, maxDepth: Int = 8, declaredType: String? = null): FrameCaptureResult =
-        selectFrame(snapshots, maxDepth, declaredType, probeSchemas = true)
-
-    private fun selectFrame(snapshots: FrameSnapshotList, maxDepth: Int, declaredType: String?, probeSchemas: Boolean): FrameCaptureResult {
+    fun selectBestFrame(snapshots: FrameSnapshotList, maxDepth: Int = 8, declaredType: String? = null): FrameCaptureResult {
         val blocked = findBlockedFrames(snapshots)
         val reachable = snapshots.frames.filter { it.outerHTML != null && it.depth <= maxDepth }
         val maxDepthReached = snapshots.frames.maxOfOrNull { it.depth } ?: 0
@@ -370,7 +367,7 @@ object FrameTraversalTree {
                     allFrames = allFrames,
                 )
             }
-        } else if (probeSchemas && declaredType.isNullOrBlank()) {
+        } else if (declaredType.isNullOrBlank()) {
             val candidates = rankedCandidates(snapshots, maxDepth)
             val parsed = probeCourseFrames(snapshots, maxDepth, candidates) {
                 JwParserRegistry.selectBest(it).first
@@ -487,73 +484,6 @@ object FrameTraversalTree {
         }
         return bestCandidate?.let { it to bestCount }
     }
-
-    /**
-     * 解析驱动的候选回退: 把"锚点命中"升级为"锚点命中 且 parser 产出 > 0 课"。
-     *
-     * @param parse 单个 frame HTML 的解析函数 — 抓取层不依赖解析层, 通过高阶函数注入。
-     * @return 课程数最大的候选(并列取排序靠前者); 全部 0 课 → status=EMPTY_SEMESTER(锚点命中过)。
-     */
-    fun rankAll(
-        snapshots: FrameSnapshotList,
-        maxDepth: Int = 8,
-        parse: (String) -> List<*>
-    ): FrameCaptureResult {
-        val blocked = findBlockedFrames(snapshots)
-        val maxDepthReached = snapshots.frames.maxOfOrNull { it.depth } ?: 0
-        // 硬指纹 logout-redirect 先于锚点 + 先于 parser 解析 (见 helper doc)
-        val logoutFrame = findLogoutRedirectFrame(snapshots, maxDepth)
-        if (logoutFrame != null) {
-            return FrameCaptureResult(
-                selectedFramePath = logoutFrame.parentPath + (logoutFrame.frameName ?: ""),
-                html = logoutFrame.outerHTML ?: "",
-                matchedAnchors = emptyList(),
-                status = FrameCaptureStatus.SESSION_EXPIRED,
-                blockedFrames = blocked,
-                maxDepthReached = maxDepthReached,
-                skippedFrames = emptyList(),
-                diagnosticHint = "检测到登录页/会话过期特征(${logoutFrame.frameName ?: "(top)"} 含 logout.aspx 跳转脚本)，请重新登录后再点「导入此页」"
-            )
-        }
-        sessionExpiredResult(snapshots, maxDepth)?.let { return it }
-        val candidates = rankedCandidates(snapshots, maxDepth)
-        val parsed = probeCourseFrames(snapshots, maxDepth, candidates, parse)
-        val bestCandidate = parsed?.first
-        val bestCount = parsed?.second ?: 0
-        val skipped = computeSkipped(snapshots, maxDepth, candidates + listOfNotNull(bestCandidate))
-
-        val first = candidates.firstOrNull()
-        if (bestCandidate != null && bestCount > 0) {
-            return FrameCaptureResult(
-                selectedFramePath = bestCandidate.snapshot.parentPath + (bestCandidate.snapshot.frameName ?: ""),
-                html = bestCandidate.snapshot.outerHTML ?: "",
-                matchedAnchors = bestCandidate.anchors,
-                courseCount = bestCount,
-                status = FrameCaptureStatus.OK,
-                blockedFrames = blocked,
-                maxDepthReached = maxDepthReached,
-                skippedFrames = skipped
-            )
-        }
-
-        if (first != null) {
-            // 有锚点候选但全部 0 课 → EMPTY_SEMESTER
-            return FrameCaptureResult(
-                selectedFramePath = first.snapshot.parentPath + (first.snapshot.frameName ?: ""),
-                html = first.snapshot.outerHTML ?: "",
-                matchedAnchors = first.anchors,
-                courseCount = 0,
-                status = FrameCaptureStatus.EMPTY_SEMESTER,
-                blockedFrames = blocked,
-                maxDepthReached = maxDepthReached,
-                skippedFrames = skipped,
-                diagnosticHint = "已尝试 ${candidates.size} 个含课表容器的 frame, 均未解析出课程"
-            )
-        }
-
-        // 候选为空 → 与 selectBestFrame 一致(登录指纹 > 跨域 > WRONG_PAGE)
-        return selectFrame(snapshots, maxDepth, declaredType = null, probeSchemas = false)
-    }
 }
 
 object RenderReadinessChecker {
@@ -603,7 +533,4 @@ object RenderReadinessChecker {
         if (lower.contains("<table") || lower.contains("<div") || lower.contains("<form")) return false
         return true
     }
-
-    fun delayedStatus(retryCount: Int): FrameCaptureStatus =
-        if (retryCount >= 3) FrameCaptureStatus.CONTAINER_EMPTY_AFTER_DELAY else FrameCaptureStatus.OK
 }

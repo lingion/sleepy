@@ -82,8 +82,6 @@ class JwJouAdaptationTest {
         assertEquals(FrameCaptureStatus.SESSION_EXPIRED, r.status)
         assertTrue(r.diagnosticHint.contains("重新登录"))
         assertFalse(r.diagnosticHint.contains("__VIEWSTATE"))
-        val r2 = FrameTraversalTree.rankAll(snaps, parse = { emptyList<Any>() })
-        assertEquals(FrameCaptureStatus.SESSION_EXPIRED, r2.status)
     }
 
     @Test
@@ -94,9 +92,7 @@ class JwJouAdaptationTest {
             f("(top)", "https://zf.jou.edu.cn/login_cas.aspx", 0, emptyList(), expired),
             f("content", "https://zf.jou.edu.cn/xskbcx.aspx", 1, listOf("(top)"), real)
         ))
-        val r = FrameTraversalTree.rankAll(snaps, parse = { html: String ->
-            JwOldZfParser(html).generateCourseList()
-        })
+        val r = FrameTraversalTree.selectBestFrame(snaps)
         assertEquals(FrameCaptureStatus.SESSION_EXPIRED, r.status)
         assertTrue("hint 应提示重新登录", r.diagnosticHint.contains("重新登录"))
     }
