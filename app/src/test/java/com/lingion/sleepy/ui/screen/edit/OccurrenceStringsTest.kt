@@ -6,6 +6,19 @@ import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
 class OccurrenceStringsTest {
+    @Test fun edgeNodeRangeFormatsTheNodeAndBothTimesInEveryLocale() {
+        val res = File(System.getProperty("sleepy.test.root"), "app/src/main/res")
+        val locales = listOf("values", "values-zh-rCN", "values-zh-rTW", "values-en", "values-ja", "values-es")
+        for (locale in locales) {
+            val xml = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File(res, "$locale/strings.xml"))
+            val nodes = xml.getElementsByTagName("string")
+            val format = (0 until nodes.length).map(nodes::item)
+                .single { it.attributes.getNamedItem("name").nodeValue == "edge_node_range" }.textContent
+            val label = String.format(java.util.Locale.ROOT, format, 13, "17:50", "18:35")
+            assertTrue("$locale: $label", listOf("13", "17:50", "18:35").all(label::contains))
+        }
+    }
+
     @Test fun allSupportedLocalesTranslateEveryOccurrenceStringWithMatchingPlaceholders() {
         val resources = sequenceOf(File("src/main/res"), File("app/src/main/res")).first { it.isDirectory }
         fun strings(locale: String): Map<String, String> {

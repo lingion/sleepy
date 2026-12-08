@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_schedule_management">課表管理</string>
-    <string name="settings_application">應用程式設定</string>
-    <string name="settings_data">資料</string>
     <string name="settings_holidays">假日與補課</string>
     <string name="settings_backup">備份與還原</string>
     <string name="settings_backup_create">建立完整備份</string>

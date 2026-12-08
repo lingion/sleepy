@@ -78,97 +78,9 @@ class WidgetEditCoreTest {
         assertEquals(2, calls)
     }
 
-    // ---- initialBinding ----
-
     @Test
-    fun `initialBinding returns null when key absent`() {
-        val raw = mutableMapOf<String, Long>()
-        assertNull(WidgetEditCore.initialBinding(raw, 42))
-    }
-
-    @Test
-    fun `initialBinding returns value when key present`() {
-        val raw = mutableMapOf<String, Long>("app_widget_42" to 7L)
-        assertEquals(7L, WidgetEditCore.initialBinding(raw, 42))
-    }
-
-    @Test
-    fun `initialBinding ignores foreign keys`() {
-        val raw = mutableMapOf<String, Long>("other" to 1L, "app_widget_1" to 9L)
-        // widget id 42 absent; must not pick up unrelated entries
-        assertNull(WidgetEditCore.initialBinding(raw, 42))
-    }
-
-    // ---- applyBindingChange ----
-
-    @Test
-    fun `applyBindingChange with non-null writes key`() {
-        val raw = mutableMapOf<String, Long>()
-        WidgetEditCore.applyBindingChange(raw, 42, 7L)
-        assertEquals(7L, raw["app_widget_42"])
-    }
-
-    @Test
-    fun `applyBindingChange with non-null overwrites existing value`() {
-        val raw = mutableMapOf<String, Long>("app_widget_42" to 1L)
-        WidgetEditCore.applyBindingChange(raw, 42, 9L)
-        assertEquals(9L, raw["app_widget_42"])
-    }
-
-    @Test
-    fun `applyBindingChange with null deletes key`() {
-        val raw = mutableMapOf<String, Long>("app_widget_42" to 7L)
-        WidgetEditCore.applyBindingChange(raw, 42, null)
-        assertNull(raw["app_widget_42"])
-    }
-
-    @Test
-    fun `applyBindingChange null on empty map is a no-op`() {
-        val raw = mutableMapOf<String, Long>()
-        WidgetEditCore.applyBindingChange(raw, 42, null)
-        assertTrue(raw.isEmpty())
-    }
-
-    @Test
-    fun `applyBindingChange non-null followed by null clears the entry`() {
-        val raw = mutableMapOf<String, Long>()
-        WidgetEditCore.applyBindingChange(raw, 42, 7L)
-        WidgetEditCore.applyBindingChange(raw, 42, null)
-        assertNull(WidgetEditCore.initialBinding(raw, 42))
-    }
-
-    // ---- displayBinding (sentinel 0L / absent -> null = follow default) ----
-
-    @Test
-    fun `displayBinding returns null for absent entry`() {
-        assertNull(WidgetEditCore.displayBinding(null))
-    }
-
-    @Test
-    fun `displayBinding translates the first-add sentinel to follow-default`() {
-        assertNull(WidgetEditCore.displayBinding(0L))
-    }
-
-    @Test
-    fun `displayBinding keeps an explicit binding`() {
+    fun `displayBinding distinguishes explicit IDs from follow-default values`() {
+        for (raw in listOf(null, 0L, -3L)) assertNull(WidgetEditCore.displayBinding(raw))
         assertEquals(7L, WidgetEditCore.displayBinding(7L))
-    }
-
-    @Test
-    fun `displayBinding treats non-positive values as follow-default`() {
-        assertNull(WidgetEditCore.displayBinding(-3L))
-    }
-
-    @Test
-    fun `displayBinding round-trips with applyBindingChange`() {
-        // Rebind by id: write, read back through the display translation,
-        // clear, read back as default (R2 rebind + unbind).
-        val raw = mutableMapOf<String, Long>()
-        WidgetEditCore.applyBindingChange(raw, 11, 5L)
-        assertEquals(5L, WidgetEditCore.displayBinding(WidgetEditCore.initialBinding(raw, 11)))
-        WidgetEditCore.applyBindingChange(raw, 11, 8L)
-        assertEquals(8L, WidgetEditCore.displayBinding(WidgetEditCore.initialBinding(raw, 11)))
-        WidgetEditCore.applyBindingChange(raw, 11, null)
-        assertNull(WidgetEditCore.displayBinding(WidgetEditCore.initialBinding(raw, 11)))
     }
 }

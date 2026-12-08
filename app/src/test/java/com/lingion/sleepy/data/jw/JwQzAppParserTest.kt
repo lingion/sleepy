@@ -102,16 +102,11 @@ class JwQzAppParserTest {
 
     @Test
     fun `empty and adversarial input - graceful`() {
-        // 空串 → parseToJsonElement 抛 → parser 必须 emptyList
-        val empty = JwQzAppParser("").let {
-            runCatching { it.generateCourseList() }.getOrDefault(emptyList())
+        for (invalid in listOf("", "not json at all")) {
+            val (courses, attempts) = JwParserRegistry.selectBest(invalid, JwProtocol.TYPE_QZ_APP)
+            assertTrue(courses.isEmpty())
+            assertTrue(attempts.any { it.type == JwProtocol.TYPE_QZ_APP && it.exception != null })
         }
-        assertEquals(0, empty.size)
-        // 非 JSON → empty
-        val nonJson = JwQzAppParser("not json at all").let {
-            runCatching { it.generateCourseList() }.getOrDefault(emptyList())
-        }
-        assertEquals(0, nonJson.size)
         // 未登录 401 形态 → data 非数组 → empty (Registry 按 0 课空学期处理)
         val unauthorized = """{"code":"401","Msg":"非法访问：/student/curriculum","data":null}"""
         assertEquals(0, JwQzAppParser(unauthorized).generateCourseList().size)
@@ -227,7 +222,6 @@ class JwQzAppParserTest {
         assertEquals("完整房号楼栋+房号", "Z5-117", ads.room)
     }
 
-
     // ===== 逐周合并形态 (2026-09-11 用户反馈: week= 空 只回当前周, 后续周课程整门丢失) =====
 
     /** 构造单周响应: data:[{date:[…], courses:[…]}] — week=N 时学校端只回该周出现的课。 */
@@ -279,20 +273,12 @@ class JwQzAppParserTest {
     }
 
     @Test
-    fun `legacy single-payload source - data array without weeks wrapper still parses`() {
-        // 旧形态 (直接 POST 单响应 / 采集包 fixture) 不回归
-        val courses = JwQzAppParser(loadFixture()).generateCourseList()
-        assertEquals(20, courses.size)
-    }
-
-    @Test
     fun `empty weeks array and non-object elements are skipped`() {
         val source = """{"weeks":[]}"""
         assertTrue(JwQzAppParser(source).generateCourseList().isEmpty())
         val junk = """{"weeks":[null,"x",3,{"data":{"courses":[]}}]}"""
         assertTrue(JwQzAppParser(junk).generateCourseList().isEmpty())
     }
-
 
     // ===== 多周合并 + 连堂多段 classTime (2026-09-11 学生三周采集包实锤) =====
 

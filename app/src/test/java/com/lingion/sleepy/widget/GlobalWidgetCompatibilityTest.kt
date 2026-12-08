@@ -46,13 +46,4 @@ class GlobalWidgetCompatibilityTest {
         assertTrue(ids.containsAll(setOf("vivo", "xiaomi", "oppo", "honor", "huawei", "meizu")))
         assertTrue(ids.containsAll(setOf("harmonyos-next", "snapdragon-spaces")))
     }
-
-    @Test
-    fun `every listed standard vendor has the concrete provider matrix`() {
-        assertTrue(standardWidgetVendors().isNotEmpty())
-        assertTrue(ALL_WIDGET_VARIANTS.size >= 13)
-        standardWidgetVendors().forEach { vendor ->
-            assertTrue("${vendor.displayName} has no AppWidget variants", ALL_WIDGET_VARIANTS.isNotEmpty())
-        }
-    }
 }

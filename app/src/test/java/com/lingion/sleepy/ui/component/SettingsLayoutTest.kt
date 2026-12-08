@@ -200,9 +200,6 @@ class SettingsLayoutTest {
         assertTrue("星期项必须各占一行，不能叠在一起", dayBounds.zipWithNext().all { (top, bottom) ->
             top.bottom <= bottom.top
         })
-        assertTrue("星期行必须按周一到周日的顺序排列", dayBounds.zipWithNext().all { (top, bottom) ->
-            top.center.y < bottom.center.y
-        })
         assertEquals("子项文字应与分组标题保持同一内容边线", cardTitle.left, dayBounds.first().left, 1f)
         assertTrue("展开内容应有七行的实际高度", dayBounds.last().bottom - dayBounds.first().top >= with(compose.density) { 7 * 40.dp.toPx() })
 

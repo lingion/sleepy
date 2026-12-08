@@ -32,6 +32,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
@@ -48,14 +49,12 @@ import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.UiStyle
 import io.github.neoruaa.glasmio.core.LocalGlassColors
-import io.github.neoruaa.glasmio.core.LocalGlassDimensions
 import io.github.neoruaa.glasmio.core.LocalGlasmioTextStyles
 import io.github.neoruaa.glasmio.ui.GlasmioGroupedList
 import io.github.neoruaa.glasmio.ui.GlasmioGroupedTableFooter
 import io.github.neoruaa.glasmio.ui.GlasmioSectionTitle
 import io.github.neoruaa.glasmio.ui.glasmioGroupedListBackground
 import io.github.neoruaa.glasmio.ui.glasmioGroupedListSeparator
-import com.kyant.capsule.ContinuousRoundedRectangle
 
 private val LocalSettingsRowsAlreadyInset = compositionLocalOf { false }
 // Classic option rows normally sit inside a padded card. A bare group delegates its inset to each row.
@@ -71,7 +70,6 @@ object SettingsLayout {
     val descriptionGap = SleepyTheme.Spacing.xxs
     val controlGap = SleepyTheme.Spacing.sm
     val minRowHeight = 52.dp
-    val groupRadius = 26.dp
     val dividerInset = SleepyTheme.Spacing.md
 
     val isGlasmioSettings @Composable get() =
@@ -372,7 +370,7 @@ fun SettingsListRow(
                                 io.github.neoruaa.glasmio.icons.SfIcon(
                                     "chevron.forward",
                                     contentDescription = null,
-                                    modifier = Modifier.requiredSize(22.dp),
+                                    modifier = Modifier.requiredSize(22.dp).testTag("settings-disclosure"),
                                     size = 22.dp,
                                     fontSize = 17.sp,
                                     weight = FontWeight(590),
@@ -441,7 +439,7 @@ fun SettingsListRow(
                         imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                         contentDescription = null,
                         tint = SettingsLayout.secondaryContentColor().copy(alpha = SleepyTheme.Alpha.inactive),
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(20.dp).testTag("settings-disclosure"),
                     )
                 }
             }

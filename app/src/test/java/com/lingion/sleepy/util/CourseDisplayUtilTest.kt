@@ -2,7 +2,6 @@ package com.lingion.sleepy.util
 
 import com.lingion.sleepy.data.entity.CourseEntity
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -38,14 +37,10 @@ class CourseDisplayUtilTest {
 
     @Test
     fun switch_on_with_blank_alias_falls_back_to_original() {
-        val c = course(name = "大学英语", alias = "   ")
-        assertEquals("大学英语", CourseDisplayUtil.displayName(c, useAlias = true))
-    }
-
-    @Test
-    fun switch_on_with_empty_alias_falls_back_to_original() {
-        val c = course(name = "大学英语", alias = "")
-        assertEquals("大学英语", CourseDisplayUtil.displayName(c, useAlias = true))
+        for (alias in listOf("", "   ")) {
+            val c = course(name = "大学英语", alias = alias)
+            assertEquals("大学英语", CourseDisplayUtil.displayName(c, useAlias = true))
+        }
     }
 
     @Test
@@ -55,11 +50,4 @@ class CourseDisplayUtilTest {
         assertEquals("数据结构", CourseDisplayUtil.displayName(c) { false })
     }
 
-    @Test
-    fun alias_is_display_only_field() {
-        // 别名不影响 inWeek/startNode 等业务字段
-        val c = course(name = "数据结构", alias = "DS")
-        assertTrue(c.inWeek(3))
-        assertEquals(3, c.startNode)
-    }
 }

@@ -68,11 +68,6 @@ public class SettingsNavigationStructureTest {
         for (String token : new String[]{"MigrationModule.DATABASE", "MigrationModule.PREFERENCES", "MigrationModule.WIDGETS", "ImportMode.OVERWRITE", "ImportMode.MERGE", "settings_migration_import_dialog_text", ".sleepybackup"})
             assertTrue("Backup lost " + token, s.contains(token));
     }
-    @Test public void editingDraftSurvivesTheHolidayChildPage() throws Exception {
-        String s = screen("EditTableScreen");
-        for (String token : new String[]{"var name by rememberSaveable", "var startDate by rememberSaveable", "var maxWeekText by rememberSaveable", "var pendingBind by rememberSaveable", "var editSessionStarted by rememberSaveable", "viewModel.editStateFor(", "saver = TimeSlotRowsSaver", "stateSaver = SmartPeriodConfigSaver"})
-            assertTrue("Edit draft must survive child navigation: " + token, s.contains(token));
-    }
     @Test public void immutablePreferenceKeysRemainUnchanged() throws Exception {
         String prefs = source("util/AppPrefs.kt");
         for (String key : new String[]{"nav_dock", "start_view", "undo_depth", "grid_show_separators", "grid_long_break_spacing"})

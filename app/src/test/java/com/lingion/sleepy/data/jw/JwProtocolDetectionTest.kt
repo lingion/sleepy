@@ -202,25 +202,16 @@ class JwProtocolDetectionTest(
     }
 
     @Test
-    fun `detectProtocolFromUrl 判型符合期望`() {
-        if (url == null) return
-        val actual = JwImportViewModel.detectProtocolFromUrlForTest(url)
-        assertEquals("[$caseName] URL 层判型", expectedFromUrl, actual)
-    }
-
-    @Test
-    fun `detectProtocolFromHtml 判型符合期望`() {
-        if (htmlFile == null) return
-        val html = loadHtml(htmlFile)
-        val actual = JwImportViewModel.detectProtocolFromHtmlForTest(html)
-        assertEquals("[$caseName] HTML 层判型", expectedFromHtml, actual)
-    }
-
-    @Test
-    fun `detectProtocol 组合判型与期望一致`() {
-        if (url == null && htmlFile == null) return
-        val html = htmlFile?.let { loadHtml(it) } ?: ""
-        val effective = JwImportViewModel.detectProtocolForTest(html, url)
+    fun `识别样本提供的输入并按优先级组合判型`() {
+        require(url != null || htmlFile != null) { "缺少判型输入: $caseName" }
+        if (url != null) {
+            assertEquals("[$caseName] URL 层判型", expectedFromUrl, JwImportViewModel.detectProtocolFromUrlForTest(url))
+        }
+        val html = htmlFile?.let { loadHtml(it) }
+        if (html != null) {
+            assertEquals("[$caseName] HTML 层判型", expectedFromHtml, JwImportViewModel.detectProtocolFromHtmlForTest(html))
+        }
+        val effective = JwImportViewModel.detectProtocolForTest(html.orEmpty(), url)
         // 组合判型: URL 层命中则返回 URL 结果;否则 HTML 层;否则 null
         val expected = expectedFromUrl ?: expectedFromHtml
         assertEquals("[$caseName] 组合判型", expected, effective)

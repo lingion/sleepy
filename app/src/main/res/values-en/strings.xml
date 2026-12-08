@@ -337,7 +337,6 @@
 
     <string name="mine_title">Me</string>
     <string name="mine_subtitle">Manage schedules and settings</string>
-    <string name="mine_export">Export Timetable/Bell Schedule</string>
     <string name="mine_stat_tables">Schedules</string>
     <string name="mine_stat_courses">Courses</string>
     <string name="mine_stat_period_tables">Bell schedules</string>
@@ -346,14 +345,12 @@
     <string name="settings_nav_style">Bottom bar style</string>
     <string name="settings_nav_style_docked">Docked</string>
     <string name="settings_nav_style_floating">Floating</string>
-    <string name="settings_section_display_navigation">Display and navigation</string>
     <string name="settings_language">Language</string>
     <string name="settings_display_mode">Time Display</string>
     <string name="settings_display_node">Periods</string>
     <string name="settings_display_node_sub">All courses show as \"Period N\"</string>
     <string name="settings_display_time">Times</string>
     <string name="settings_display_time_sub">All courses show as \"HH:mm–HH:mm\"</string>
-    <string name="settings_start_view">Default view on launch</string>
     <string name="settings_start_view_full">Week view</string>
     <string name="settings_start_view_cards">Grid</string>
     <string name="settings_show_view_switcher">Show view switcher</string>
@@ -364,7 +361,6 @@
     <string name="settings_grid_sub_teacher_sub">Show the teacher under the course name (hidden if none)</string>
     <string name="settings_grid_sub_none">None</string>
     <string name="settings_grid_sub_none_sub">Grid cards show course name only</string>
-    <string name="settings_pill">Home display</string>
     <string name="settings_pill_scale">Grid view zoom</string>
     <string name="settings_grid_auto_hide_evening">Hide empty evening periods</string>
     <string name="settings_grid_auto_hide_evening_sub">Hide evening periods when there are no evening classes all term</string>
@@ -373,16 +369,10 @@
     <string name="settings_grid_adaptive_height_sub">Scale row heights to fit the timetable on screen</string>
     <string name="settings_grid_pinch_zoom">Pinch to resize rows</string>
     <string name="settings_grid_pinch_zoom_sub">Use a two-finger vertical pinch on the timetable to change row height; disabled when off</string>
-    <string name="settings_lab">Lab</string>
-    <string name="settings_lab_sub">Experimental features, off by default and may change between versions</string>
     <string name="settings_undo_depth">Undo history depth</string>
-    <string name="settings_undo_depth_sub">-1 for unlimited, 0 to disable undo, any other number keeps that many steps. Default 5. History lives in memory only and clears when the app process ends.</string>
     <string name="settings_undo_depth_label">Undo history depth input</string>
-    <string name="settings_migration">Data migration</string>
     <string name="settings_migration_sub">Pack all timetables, period tables, preferences and widget settings into a .sleepybackup file that can be restored on a new device</string>
-    <string name="settings_migration_export">Export full migration backup</string>
     <string name="settings_migration_export_sub">Create a .sleepybackup file</string>
-    <string name="settings_migration_import">Import from backup</string>
     <string name="settings_migration_import_sub">Pick a .sleepybackup file to restore</string>
     <string name="settings_migration_export_ok">.sleepybackup exported</string>
     <string name="settings_migration_export_fail">Export failed</string>
@@ -436,9 +426,7 @@
     <string name="webdav_error_network">Could not connect. Check the network and HTTPS certificate.</string>
     <string name="webdav_error_generic">WebDAV failed. Check the settings and try again.</string>
     <string name="settings_grid_show_separators">Show grid separators</string>
-    <string name="settings_grid_show_separators_sub">Show additional row and column separators in the timetable grid</string>
     <string name="settings_grid_long_break_spacing">Long-break spacing</string>
-    <string name="settings_grid_long_break_spacing_sub">Add extra row spacing for detected long midday or evening breaks</string>
     <string name="settings_pill_week_scale">Week view zoom</string>
     <string name="settings_pill_corner">Card corners</string>
     <string name="settings_week_two_column">Two-column week view</string>
@@ -449,7 +437,6 @@
     <string name="settings_grid_alias">Show alias in grid view</string>
     <string name="settings_name_original">Original</string>
     <string name="settings_name_alias">Alias</string>
-    <string name="settings_show_date">Show dates in grid header</string>
     <string name="settings_conflict_style">Conflicting course style</string>
     <string name="settings_conflict_stack">Stacked offset</string>
     <string name="settings_conflict_stack_sub">Overlapping courses with the lower one peeking out at the edge</string>
@@ -938,7 +925,6 @@
     <string name="semester_ended">Semester is over</string>
     <string name="schedule_week_prefix">Week %1$d</string>
     <string name="today_semester_out_hint">Outside the semester range — classes shown for reference</string>
-    <string name="settings_vert_punct">Widget vertical punctuation</string>
     <string name="settings_nearest_busy_day">Show nearest class day when free</string>
     <string name="settings_nearest_busy_day_sub">Show the nearest day with classes in the app and widgets when no classes remain today</string>
     <string name="today_nearest_busy_day_banner">Next class day · %1$d/%2$d</string>
@@ -955,10 +941,8 @@
     <string name="settings_nearest_busy_day_scope_widget_weekgrid_sub">Includes standard, small, and 4×2 horizontal/vertical grids</string>
     <string name="settings_nearest_busy_day_scope_widget_weeklist">Week list &amp; week view widgets</string>
     <string name="settings_vert_punct_sub">When course names render vertically in widgets, swap ( ) 《 》 for vertical forms</string>
-    <string name="settings_widget">Widget settings</string>
     <string name="settings_widget_colorless">Uniform widget course colors</string>
     <string name="settings_widget_colorless_sub">Neutralize only widget course colors; in-app and custom colors are not affected</string>
-    <string name="settings_course_colorless">Uniform in-app course-pill colors</string>
     <string name="settings_course_colorless_sub">Neutralize only in-app course pill colors; widget and custom colors are not affected</string>
     <string name="settings_widget_separator">Week-widget separator</string>
     <string name="settings_holiday_holiday">Gray out public holidays</string>
@@ -976,7 +960,6 @@
     <string name="holiday_list_holidays">Public holidays</string>
     <string name="holiday_list_workdays">Make-up workdays</string>
     <string name="holiday_workday_badge">Workday</string>
-    <string name="settings_holiday_title">Holiday make-up schedule</string>
     <string name="holiday_makeup_title">Make-up day class source</string>
     <string name="holiday_makeup_subtitle">Set per timetable. Unmapped make-up days keep their own schedule — nothing is guessed.</string>
     <string name="holiday_mapping_explanation">An unconfigured public holiday remains a legal holiday. Mappings are scoped to the current timetable, and make-up workdays come from the data. A mapping affects the course source and all four reminder paths: daily summary, before-class reminder, Fluid Cloud, and automatic DND. Ordinary users do not need a mapping unless their school has a special arrangement.</string>
@@ -993,7 +976,6 @@
     <string name="settings_holiday_style">Dimming style</string>
     <string name="settings_holiday_style_grey">Gray</string>
     <string name="settings_holiday_style_strikethrough">Gray with strikethrough</string>
-    <string name="settings_holiday_workday">Ignore make-up workdays</string>
     <string name="settings_holiday_workday_sub">Make-up Saturdays and Sundays stay normal when weekend dimming is on</string>
     <string name="holiday_edit_title">Edit custom dates</string>
     <string name="holiday_add_title">Add custom dates</string>
@@ -1066,7 +1048,6 @@
     <string name="edge_insert_start_label">Start time</string>
     <string name="edge_insert_end_label">End time</string>
     <string name="edge_insert_ok">Add</string>
-    <string name="mine_period_tables">Bell schedule</string>
     <string name="period_tables_title">Bell schedule</string>
     <string name="period_table_edit_title">Edit bell schedule</string>
     <string name="all_period_tables">All bell schedules</string>

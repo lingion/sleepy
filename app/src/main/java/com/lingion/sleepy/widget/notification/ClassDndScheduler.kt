@@ -55,7 +55,7 @@ class ClassDndScheduler(private val context: Context) {
          * 当 saved, 下次 leave 时反而恢复到 NONE 而不是用户原状态)。
          */
         @Volatile
-        internal var savedFilter: Int = NotificationManager.INTERRUPTION_FILTER_ALL
+        private var savedFilter: Int = NotificationManager.INTERRUPTION_FILTER_ALL
 
         private const val DND_STATE_FILE = "sleepy_class_dnd_state"
         private const val KEY_DND_OWNED = "entered_by_app"
@@ -66,10 +66,6 @@ class ClassDndScheduler(private val context: Context) {
 
         fun launchRebuildFromReceiver(appContext: Context) {
             scope.launch { ClassDndScheduler(appContext).rebuildAlarms() }
-        }
-
-        internal fun resetSavedFilterForTest() {
-            savedFilter = NotificationManager.INTERRUPTION_FILTER_ALL
         }
 
         /** 当前时刻是否处于某节课区间 [start, end) 内。 */

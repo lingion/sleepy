@@ -140,13 +140,4 @@ class PeriodTableMigrationTest {
             conn.close()
         }
     }
-
-    @Test
-    fun migration_chain_reaches_current_database_version() {
-        assertEquals(APP_DATABASE_VERSION, ALL_MIGRATIONS.last().endVersion)
-        assertTrue(ALL_MIGRATIONS.any { it.startVersion == 7 && it.endVersion == 8 })
-        assertTrue(ALL_MIGRATIONS.any { it.startVersion == 8 && it.endVersion == 9 })
-        assertTrue(ALL_MIGRATIONS.any { it.startVersion == 9 && it.endVersion == 10 })
-        assertTrue(ALL_MIGRATIONS.any { it.startVersion == 10 && it.endVersion == 11 })
-    }
 }

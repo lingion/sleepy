@@ -27,13 +27,13 @@ func TestLooksBase64Body(t *testing.T) {
 }
 
 func TestEncodeBodyLike(t *testing.T) {
-	b64 := "WE5YUURNPTIwMjYtMjAyNy0x"
-	plain := "XNXQDM=2026-2027-1"
-	if got := encodeBodyLike(b64, plain); got == plain {
-		t.Errorf("base64 原始体应编码后回发, got 明文 %q", got)
+	original := "WE5YUURNPTIwMjYtMjAyNy0x"
+	const want = "cGFnZT0y"
+	if got := encodeBodyLike(original, "page=2"); got != want {
+		t.Errorf("encoded request body = %q, want %q", got, want)
 	}
-	if got := encodeBodyLike(plain, plain); got != plain {
-		t.Errorf("明文原始体应原样回发, got %q", got)
+	if got := encodeBodyLike("page=1", "page=2"); got != "page=2" {
+		t.Errorf("plain request body = %q, want %q", got, "page=2")
 	}
 }
 

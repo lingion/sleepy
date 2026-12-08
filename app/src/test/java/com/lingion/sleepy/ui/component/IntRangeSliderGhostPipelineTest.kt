@@ -120,11 +120,11 @@ class IntRangeSliderGhostPipelineTest {
         }
     }
 
-    @Test fun initial_equal_current_no_ghost_at_rest() {
+    @Test fun outOfRangeBaselineMatchingTheDisplayedRangeDoesNotShowAGhost() {
         val holder = Holder()
-        page(holder, initialStart = 1, initialEnd = 8)
+        page(holder, initialStart = -1, initialEnd = holder.end)
         compose.waitForIdle()
-        assertFalse("初值与当前重合时不得渲染幽灵", ghostExists())
+        assertFalse(ghostExists())
     }
 
     @Test fun dragging_away_reveals_ghost_and_keeps_slider_working() {

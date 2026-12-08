@@ -319,7 +319,6 @@
 
     <string name="mine_title">我的</string>
     <string name="mine_subtitle">管理你的課表與設定</string>
-    <string name="mine_export">匯出課表/作息表</string>
     <string name="mine_stat_tables">課表數</string>
     <string name="mine_stat_courses">課程數</string>
     <string name="mine_stat_period_tables">作息表數</string>
@@ -328,14 +327,12 @@
     <string name="settings_nav_style">底欄樣式</string>
     <string name="settings_nav_style_docked">貼底</string>
     <string name="settings_nav_style_floating">懸浮</string>
-    <string name="settings_section_display_navigation">畫面與導覽</string>
     <string name="settings_language">語言 / Language</string>
     <string name="settings_display_mode">課程時間顯示</string>
     <string name="settings_display_node">節次</string>
     <string name="settings_display_node_sub">所有課程顯示為「第N節」</string>
     <string name="settings_display_time">時間</string>
     <string name="settings_display_time_sub">所有課程顯示為「HH:mm–HH:mm」</string>
-    <string name="settings_start_view">啟動預設頁</string>
     <string name="settings_start_view_full">週檢視</string>
     <string name="settings_start_view_cards">網格</string>
     <string name="settings_show_view_switcher">顯示週檢視/網格檢視切換欄</string>
@@ -346,7 +343,6 @@
     <string name="settings_grid_sub_teacher_sub">課程名下方顯示授課教師（無則不顯示）</string>
     <string name="settings_grid_sub_none">無</string>
     <string name="settings_grid_sub_none_sub">網格卡片只顯示課程名</string>
-    <string name="settings_pill">主頁顯示設定</string>
     <string name="settings_pill_scale">網格檢視縮放</string>
     <string name="settings_grid_auto_hide_evening">自動收起空白晚間</string>
     <string name="settings_grid_auto_hide_evening_sub">整個學期沒有晚課時自動收起晚間節次</string>
@@ -355,16 +351,10 @@
     <string name="settings_grid_adaptive_height_sub">按可用高度自動縮放行高，優先完整顯示課表</string>
     <string name="settings_grid_pinch_zoom">雙指捏放調整行高</string>
     <string name="settings_grid_pinch_zoom_sub">在課表上用雙指上下捏放改變行高；關閉後不可捏放</string>
-    <string name="settings_lab">實驗室</string>
-    <string name="settings_lab_sub">實驗性功能，預設關閉，可能隨版本調整</string>
     <string name="settings_undo_depth">撤回保留步數</string>
-    <string name="settings_undo_depth_sub">-1 為無限, 0 為關閉撤回, 其他數字保留相應步數。預設 5。歷史僅存於記憶體, 終止程序即清空。</string>
     <string name="settings_undo_depth_label">撤回保留步數輸入框</string>
-<string name="settings_migration">資料遷移</string>
     <string name="settings_migration_sub">將全部課表、作息、偏好與小工具設定打包為 .sleepybackup 檔案，可在新裝置上還原</string>
-    <string name="settings_migration_export">匯出全量遷移設定</string>
     <string name="settings_migration_export_sub">產生 .sleepybackup 備份檔案</string>
-    <string name="settings_migration_import">從備份匯入</string>
     <string name="settings_migration_import_sub">選擇 .sleepybackup 檔案還原</string>
     <string name="settings_migration_export_ok">已匯出 .sleepybackup</string>
     <string name="settings_migration_export_fail">匯出失敗</string>
@@ -418,9 +408,7 @@
     <string name="webdav_error_network">無法連線至伺服器，請檢查網路和 HTTPS 憑證。</string>
     <string name="webdav_error_generic">WebDAV 操作失敗，請檢查設定後重試。</string>
     <string name="settings_grid_show_separators">顯示網格分隔線</string>
-    <string name="settings_grid_show_separators_sub">在課表網格中顯示額外的行列分隔線</string>
     <string name="settings_grid_long_break_spacing">長課間留白</string>
-    <string name="settings_grid_long_break_spacing_sub">偵測到較長午間或晚間課間時增加行間留白</string>
     <string name="settings_pill_week_scale">週檢視縮放</string>
     <string name="settings_pill_corner">卡片圓角</string>
     <string name="settings_week_two_column">週視圖兩欄顯示</string>
@@ -431,7 +419,6 @@
     <string name="settings_grid_alias">網格視圖顯示別名</string>
     <string name="settings_name_original">原名</string>
     <string name="settings_name_alias">別名</string>
-    <string name="settings_show_date">網格視圖表頭顯示日期</string>
     <string name="settings_conflict_style">衝突課程樣式</string>
     <string name="settings_conflict_stack">疊層偏移</string>
     <string name="settings_conflict_stack_sub">衝突課程層疊錯位，下層課程露出邊角</string>
@@ -921,7 +908,6 @@
     <string name="semester_ended">學期已結束</string>
     <string name="schedule_week_prefix">第 %1$d 週</string>
     <string name="today_semester_out_hint">學期範圍外，課程僅供參考</string>
-    <string name="settings_vert_punct">小工具直排標點最佳化</string>
     <string name="settings_nearest_busy_day">沒課時顯示最近有課的一天</string>
     <string name="settings_nearest_busy_day_sub">今天沒有剩餘課程時，主介面和小工具自動顯示最近一個還有課的日子</string>
     <string name="today_nearest_busy_day_banner">最近有課的一天 · %1$d月%2$d日</string>
@@ -938,10 +924,8 @@
     <string name="settings_nearest_busy_day_scope_widget_weekgrid_sub">包含標準、小號與 4×2 橫/直週網格</string>
     <string name="settings_nearest_busy_day_scope_widget_weeklist">週列表與週檢視小工具</string>
     <string name="settings_vert_punct_sub">小工具課名直排時，將（）《》等橫排符號替換為直排形態</string>
-    <string name="settings_widget">小工具設定</string>
     <string name="settings_widget_colorless">小工具統一課程底色</string>
     <string name="settings_widget_colorless_sub">僅將小工具課程底色統一為中性底色，不影響 App 內和自訂顏色課程</string>
-    <string name="settings_course_colorless">App 內課程膠囊統一底色</string>
     <string name="settings_course_colorless_sub">僅將 App 內課程膠囊統一為中性底色，不影響小工具和自訂顏色課程</string>
     <string name="settings_widget_separator">週檢視小工具分隔線</string>
     <string name="settings_holiday_holiday">法定假日課程灰顯</string>
@@ -959,7 +943,6 @@
     <string name="holiday_list_holidays">法定假日</string>
     <string name="holiday_list_workdays">補班日</string>
     <string name="holiday_workday_badge">補班</string>
-    <string name="settings_holiday_title">假日課程灰顯</string>
     <string name="holiday_makeup_title">補班日依哪天上課</string>
     <string name="holiday_makeup_subtitle">每張課表個別設定。未設定的補班日照常顯示當天課表，不會替你猜測。</string>
     <string name="holiday_mapping_explanation">未設定的法定假日仍會按法定假日處理；對應只套用於目前課表，補班日以資料為準。對應會影響課程來源及四種提醒途徑（每日摘要、課前提醒、流體雲、自動勿擾）。一般使用者不需要設定，除非學校有特殊安排。</string>
@@ -976,7 +959,6 @@
     <string name="settings_holiday_style">灰顯樣式</string>
     <string name="settings_holiday_style_grey">灰色</string>
     <string name="settings_holiday_style_strikethrough">灰色加刪除線</string>
-    <string name="settings_holiday_workday">忽略補班日</string>
     <string name="settings_holiday_workday_sub">開啟週末灰顯時，補班的週六、週日不灰顯</string>
     <string name="holiday_edit_title">編輯自訂日期</string>
     <string name="holiday_add_title">新增自訂日期</string>
@@ -1046,7 +1028,6 @@
     <string name="edge_insert_start_label">起始時間</string>
     <string name="edge_insert_end_label">結束時間</string>
     <string name="edge_insert_ok">新增</string>
-    <string name="mine_period_tables">作息表</string>
     <string name="period_tables_title">作息表</string>
     <string name="period_table_edit_title">編輯作息表</string>
     <string name="all_period_tables">所有作息表</string>

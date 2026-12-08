@@ -1,19 +1,6 @@
 package com.lingion.sleepy.widget
 
 /**
- * 画廊卡片 = ALL_WIDGET_VARIANTS 的 1:1 投影(设计 §4 不变量②)。
- *
- * 数量零硬编码: 注册表新增变体,画廊自动多一张卡片。
- * 纯数据、纯函数 — displayNameRes/previewImageRes 只是资源 id,
- * 不触碰 Android runtime,因此 [buildCards] 可进 JVM 单测。
- */
-data class WidgetGalleryCard(
-    val variant: WidgetVariantInfo,
-) {
-    val receiverName: String = variant.receiverClass.name
-}
-
-/**
  * 画廊组件家族分组结构 (Milestone 1, PR 295)。
  *
  * 将 ALL_WIDGET_VARIANTS 按 5 个主家族 (WeekGrid, Today, WeekList, WeekView, TwoDay) 聚类。
@@ -27,13 +14,7 @@ data class WidgetGalleryGroup(
     val allVariants: List<WidgetVariantInfo>,
     val isMultiSize: Boolean = allVariants.size > 1,
     val remainingVariants: List<WidgetVariantInfo> = allVariants.filter { it != primaryVariant },
-) {
-    /**
-     * 格式化展示名称: 若为多尺寸组件则追加 "(多尺寸)", 单尺寸只显示原名。
-     */
-    fun formattedName(baseName: String): String =
-        if (isMultiSize) "$baseName(多尺寸)" else baseName
-}
+)
 
 object WidgetGalleryData {
     /**
@@ -76,9 +57,6 @@ object WidgetGalleryData {
             )
         }
     }
-
-    fun buildCards(): List<WidgetGalleryCard> =
-        ALL_WIDGET_VARIANTS.map { WidgetGalleryCard(it) }
 
     private fun widgetFamilyKey(variant: WidgetVariantInfo): String =
         variant.receiverClass.simpleName

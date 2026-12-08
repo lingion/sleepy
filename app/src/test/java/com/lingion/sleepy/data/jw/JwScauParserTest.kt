@@ -2,31 +2,11 @@
 package com.lingion.sleepy.data.jw
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * 华南农业大学 (SCAU) jwxt.scau.edu.cn 解析器测试 — SOP v1.11
- *
- * 测试覆盖 docs/history/scau-cross-verify-2026-10-13/protocol-matrix.md 及原始 13 个 regex_invariants (INV-12 跳过,
- * 该选择器为 AIScheduleSCAU 独有, WakeUp 主备路径均不命中):
- *   INV-1  节次 regex
- *   INV-2  周次片段过滤
- *   INV-3  table[border=1] 主路径
- *   INV-4  table[border=1][bordercolor=#000000] 降级
- *   INV-5  td[valign=top]
- *   INV-6  <head>/</head> 切片
- *   INV-7  <br> split
- *   INV-8  ：(U+FF1A) 全角冒号 split
- *   INV-9  (单)/(双) 半角
- *   INV-10 (单)/(双) 全角
- *   INV-11 substring → type 1/2
- *   INV-13 ： UTF-16 (与 INV-8 等价验证)
- *
- * fixture: app/src/test/resources/jw/scau_sample.html (3 行 × 7 单元格主路径 + 7 列降级路径)
- */
+/** 华南农业大学课表解析、协议识别及采集样本回归。 */
 class JwScauParserTest {
     @Test
     fun `pinned greyovo Element UI shape parses sparse schedule`() {
@@ -159,66 +139,12 @@ class JwScauParserTest {
         assertEquals(8, e)
     }
 
-    // ---- INV-3: table[border=1] 主路径选择器 ----
-
     @Test
-    fun `INV-3 主路径选择器 table border 1 matches fixture`() {
-        val parser = JwScauParser(sample())
-        val features = parser.matchedFeatures()
-        assertTrue(
-            "expected scau:border-primary in features, got=$features",
-            "scau:border-primary" in features
-        )
-    }
-
-    @Test
-    fun `INV-3 主路径 selects courses from border 1 table`() {
-        val parser = JwScauParser(sample())
-        val courses = parser.generateCourseList()
-        assertEquals(12, courses.size)
-    }
-
-    // ---- INV-4: table[border=1][bordercolor=#000000] 降级选择器 ----
-
-    @Test
-    fun `INV-4 降级选择器 bordercolor 000000 matches fallback`() {
-        val parser = JwScauParser(sample())
-        val features = parser.matchedFeatures()
-        assertTrue(
-            "expected scau:bordercolor-fallback in features, got=$features",
-            "scau:bordercolor-fallback" in features
-        )
-    }
-
-    // ---- INV-5: td[valign=top] ----
-
-    @Test
-    fun `INV-5 td valign top selector hit in fixture`() {
-        val parser = JwScauParser(sample())
-        val features = parser.matchedFeatures()
-        assertTrue(
-            "expected scau:valign-top-td in features, got=$features",
-            "scau:valign-top-td" in features
-        )
-    }
-
-    // ---- INV-6: <head>/</head> 切片 ----
-
-    @Test
-    fun `INV-6 head-slice detected in source`() {
-        val parser = JwScauParser(sample())
-        val features = parser.matchedFeatures()
-        assertTrue(
-            "expected scau:head-slice in features, got=$features",
-            "scau:head-slice" in features
-        )
-    }
-
-    @Test
-    fun `INV-6 head-slice raw markers present`() {
-        val src = sample()
-        assertTrue("source must contain <head>", src.contains("<head>"))
-        assertTrue("source must contain </head>", src.contains("</head>"))
+    fun `diagnostics identify both supported table layouts and their markers`() {
+        val features = JwScauParser(sample()).matchedFeatures()
+        for (marker in listOf("border-primary", "bordercolor-fallback", "valign-top-td", "head-slice", "fullwidth-colon")) {
+            assertTrue("missing $marker in $features", "scau:$marker" in features)
+        }
     }
 
     // ---- INV-7: <br> split 字段分隔 ----
@@ -231,19 +157,6 @@ class JwScauParserTest {
         assertEquals("张三", math.teacher)
         assertEquals("六教6A201", math.room)
         assertEquals(1, math.day)
-    }
-
-    // ---- INV-8: 全角冒号 split (降级 line0 = name:teacher) ----
-
-    @Test
-    fun `INV-8 全角冒号 split separates name and teacher in fallback`() {
-        val src = sample()
-        assertTrue("source must contain ：", src.contains("："))
-        val parser = JwScauParser(src)
-        val courses = parser.generateCourseList()
-        assertEquals(12, courses.size)
-        val math = courses.single { it.name == "高等数学" }
-        assertEquals("张三", math.teacher)
     }
 
     // ---- INV-9: 半角 (单)/(双) parity ----
@@ -275,44 +188,11 @@ class JwScauParserTest {
         assertEquals(2, seCourse?.type)
     }
 
-    // ---- INV-11: substring 单/双 → type 1/2 ----
-
-    @Test
-    fun `INV-11 substring parity parsing via JwParity adjustedRange`() {
-        val (s2, e2) = JwParity.adjustedRange(5, 16, 2)
-        assertEquals(6, s2)
-        assertEquals(16, e2)
-
-        val (s1, e1) = JwParity.adjustedRange(3, 15, 1)
-        assertEquals(3, s1)
-        assertEquals(15, e1)
-
-        val (s0, e0) = JwParity.adjustedRange(1, 16, 0)
-        assertEquals(1, s0)
-        assertEquals(16, e0)
-    }
-
-    // ---- INV-13: 全角冒号 UTF-16 ----
-
-    @Test
-    fun `INV-13 全角冒号 is U+FF1A in UTF-16`() {
-        val fullwidthColon = '：'
-        assertEquals(0xFF1A, fullwidthColon.code)
-        assertEquals(1, fullwidthColon.toString().length)
-
-        val parser = JwScauParser(sample())
-        val features = parser.matchedFeatures()
-        assertTrue(
-            "expected scau:fullwidth-colon in features, got=$features",
-            "scau:fullwidth-colon" in features
-        )
-    }
-
     // ---- 端到端综合 ----
 
     @Test
     fun `end-to-end primary path yields 12 courses with correct day and node mapping`() {
-        val parser = JwScauParser(sample())
+        val parser = JwParserRegistry.parserFor("scau", sample())
         val courses = parser.generateCourseList()
         assertEquals(12, courses.size)
 
@@ -351,26 +231,6 @@ class JwScauParserTest {
         )
     }
 
-    // ---- 关键分隔符常量 ----
-
-    @Test
-    fun `selectors match findings protocol matrix exactly`() {
-        assertEquals("table[border=1]", JwScauParser.SELECTOR_PRIMARY_TABLE)
-        assertEquals("table[border=1][bordercolor=#000000]", JwScauParser.SELECTOR_FALLBACK_TABLE)
-        assertEquals("td[valign=top]", JwScauParser.SELECTOR_TD_VALIGN_TOP)
-    }
-
-    @Test
-    fun `REGISTRATION with JwParserRegistry FACTORY (uncommented)`() {
-        val factories = JwParserRegistry::class.java.getDeclaredField("FACTORIES").apply {
-            isAccessible = true
-        }.get(JwParserRegistry) as Map<*, *>
-        assertTrue(
-            "TYPE_SCAU must be registered in FACTORIES, got=$factories",
-            "scau" in factories
-        )
-    }
-
     @Test
     fun `no collision with JwQzParser selector strategy`() {
         val qzHtml = "<html><body><div id='kbtable'><table><tr><td><font title='老师'>test</font></td></tr></table></div></body></html>"
@@ -379,11 +239,6 @@ class JwScauParserTest {
             "SCAU on Qz HTML should yield low confidence, got=${scauParser.confidence()}",
             scauParser.confidence() < 80
         )
-        assertFalse(
-            "SCAU parser should NOT contain Qz-specific 'kbtable' selector",
-            JwScauParser.SELECTOR_PRIMARY_TABLE.contains("kbtable") ||
-                JwScauParser.SELECTOR_FALLBACK_TABLE.contains("kbtable") ||
-                JwScauParser.SELECTOR_TD_VALIGN_TOP.contains("kbtable")
-        )
+        assertTrue(scauParser.generateCourseList().isEmpty())
     }
 }

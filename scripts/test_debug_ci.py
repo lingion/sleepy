@@ -214,7 +214,12 @@ class PackageTest(unittest.TestCase):
         outside = self.root / "outside.apk"
         outside.write_bytes(apk.read_bytes())
         apk.unlink()
-        apk.symlink_to(outside)
+        try:
+            apk.symlink_to(outside)
+        except OSError as error:
+            if getattr(error, "winerror", None) == 1314:
+                self.skipTest("Windows requires symlink privileges for this filesystem test")
+            raise
         with self.assertRaises(ValueError):
             self.package("armeabi-v7a")
 

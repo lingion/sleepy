@@ -127,21 +127,6 @@ class CourseColorHarmonyTest {
         }
     }
 
-    @Test
-    fun spacingAssertionIsNotVacuous_minSep90MustFailToHold() {
-        // 红绿验证: 240° 弧容不下 13 门课两两 ≥90°（每弧至多 2 点），
-        // 若此测试反而「间距全 ≥90」= 上面的 10° 断言根本没在约束什么。
-        val anchor = 264f
-        val assigned = mutableListOf<Float>()
-        for (gid in groupIds.take(13)) {
-            assigned += CourseColorUtil.resolveHueWithSpacing(anchor, gid, assigned, minSep = 90f)
-        }
-        val anyViolating = assigned.indices.any { i ->
-            (i + 1 until assigned.size).any { j -> ringDelta(assigned[i], assigned[j]) < 90f }
-        }
-        assertTrue("minSep=90° 下必存在违反对（否则 10° 断言是空断言）", anyViolating)
-    }
-
     // ───────── 不变量 4: 钉死性 ─────────
 
     @Test

@@ -1,87 +1,90 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.test.core.app.ApplicationProvider
+import com.lingion.sleepy.R
+import com.lingion.sleepy.SleepyApp
+import com.lingion.sleepy.data.entity.PeriodTableEntity
+import com.lingion.sleepy.data.entity.TimeTableEntity
+import com.lingion.sleepy.ui.component.PeriodTableShareSheet
+import com.lingion.sleepy.ui.component.ShareScheduleSheet
+import com.lingion.sleepy.ui.screen.imports.AddTableScreen
+import com.lingion.sleepy.ui.theme.SleepyThemeProvider
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
-import java.io.File
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "zh-rCN-w400dp-h1600dp-port-mdpi", application = SleepyApp::class)
 class NativeFormatOrderContractTest {
-    private val root = File(System.getProperty("sleepy.test.root") ?: ".")
+    @get:Rule val compose = createComposeRule()
+    private val app: SleepyApp get() = ApplicationProvider.getApplicationContext()
+    private val table = TimeTableEntity(name = "Test timetable", startDate = "2026-09-07", isDefault = true)
+    private val period = PeriodTableEntity(name = "Test bell schedule")
 
-    private fun source(path: String): String = File(root, path).readText()
-
-    private fun titleKeys(source: String): List<String> = Regex(
-        """\btitle\s*=\s*stringResource\(R\.string\.([a-z_]+)\)"""
-    ).findAll(source).map { it.groupValues[1] }.toList()
-
-    @Test
-    fun `Sleepy native format is first in the import format list`() {
-        val src = source("app/src/main/java/com/lingion/sleepy/ui/screen/imports/ImportSheet.kt")
-        val listStart = src.indexOf("text = stringResource(R.string.import_supported_formats)")
-        assertTrue("Import supported-formats heading is missing", listStart >= 0)
-        val listEnd = src.indexOf("Spacer(modifier = Modifier.height(24.dp))", listStart)
-        assertTrue("Import supported-formats list boundary is missing", listEnd > listStart)
-
-        val rows = Regex(
-            """FormatRow\(\s*name\s*=\s*stringResource\(R\.string\.([a-z_]+)\)"""
-        ).findAll(src.substring(listStart, listEnd)).map { it.groupValues[1] }.toList()
-
-        assertEquals("format_plain", rows.firstOrNull())
-        val strings = source("app/src/main/res/values-zh-rCN/strings.xml")
-        assertTrue(
-            "The first format must be identified as Sleepy native",
-            strings.contains("<string name=\"format_plain_desc\">Sleepy 原生格式")
-        )
+    private fun show(content: @Composable () -> Unit) {
+        compose.setContent { SleepyThemeProvider(content = content) }
     }
 
-    @Test
-    fun `Sleepy native formats precede compatible formats in course export`() {
-        val src = source("app/src/main/java/com/lingion/sleepy/ui/screen/mine/ExportScreen.kt")
-        val listStart = src.indexOf("} else if (table != null) {")
-        assertTrue("Course export list is missing", listStart >= 0)
-        val listEnd = src.indexOf(
-            "settingsSection(R.string.settings_export_calendar_assistants)",
-            listStart
-        )
-        assertTrue("Course export list boundary is missing", listEnd > listStart)
-
-        assertEquals(
-            listOf("export_web_link_title", "settings_export_native_file_title", "export_share_title", "export_json_title"),
-            titleKeys(src.substring(listStart, listEnd))
-        )
+    @Test fun importIdentifiesNativeFormatAboveCompatibleFormats() {
+        show { AddTableScreen(onBack = {}, onCreateNewTable = {}, onJwImportRequested = {}, onImported = {}) }
+        fun title(id: Int) = compose.onNodeWithText(app.getString(id), useUnmergedTree = true)
+        val native = title(R.string.format_plain)
+        native.performScrollTo().assertIsDisplayed()
+        val description = app.getString(R.string.format_plain_desc)
+        compose.onNodeWithText(description, useUnmergedTree = true).assertIsDisplayed()
+        assertTrue(description.contains("Sleepy 原生格式"))
+        val nativeBottom = native.getUnclippedBoundsInRoot().bottom
+        for (id in listOf(R.string.format_wakeup_share, R.string.format_wakeup_json,
+            R.string.format_ics, R.string.format_csv, R.string.format_html)) {
+            assertTrue(app.getString(id), nativeBottom <= title(id).getUnclippedBoundsInRoot().top)
+        }
     }
 
-    @Test
-    fun `Sleepy native format is first in period table export`() {
-        val src = source("app/src/main/java/com/lingion/sleepy/ui/screen/mine/ExportScreen.kt")
-        val listStart = src.indexOf("// 作息表保留原生与 JSON；课表按分享、日历与助手分组。")
-        assertTrue("Export list grouping marker is missing", listStart >= 0)
-        val listEnd = src.indexOf("} else if (table != null) {", listStart)
-        assertTrue("Period-table export list boundary is missing", listEnd > listStart)
+    // Each format action exposes its title and summary together on the clickable row.
+    private fun actionTitles(): List<String> = compose.onAllNodes(hasClickAction())
+        .fetchSemanticsNodes()
+        .sortedBy { it.boundsInRoot.top }
+        .mapNotNull { node ->
+            node.config.getOrElse(SemanticsProperties.Text) { emptyList() }
+                .takeIf { it.size >= 2 }?.first()?.text
+        }
 
-        assertEquals(
-            listOf("period_table_share_native_title", "period_table_share_json_title"),
-            titleKeys(src.substring(listStart, listEnd))
-        )
+    private fun titles(vararg ids: Int) = ids.map { app.getString(it) }
+
+    @Test fun selectingExportTargetShowsItsFormatsInOrder() {
+        runBlocking {
+            app.database.timeTableDao().insert(table)
+            app.database.periodTableDao().insert(period)
+        }
+        show { ExportScreen(onBack = {}) }
+        compose.waitUntil(10_000) { compose.onAllNodesWithText(table.name).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(listOf(table.name) + titles(
+            R.string.export_web_link_title, R.string.settings_export_native_file_title, R.string.export_share_title,
+            R.string.export_json_title, R.string.calendar_import_title, R.string.export_ics_title, R.string.export_xiaoai_title,
+        ), actionTitles())
+        compose.onNodeWithText(table.name).performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithText(period.name).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(period.name).performClick()
+        assertEquals(listOf(period.name) + titles(R.string.period_table_share_native_title, R.string.period_table_share_json_title), actionTitles())
     }
 
-    @Test
-    fun `Sleepy native formats are first in the schedule share sheet`() {
-        val src = source("app/src/main/java/com/lingion/sleepy/ui/component/ShareScheduleSheet.kt")
-
-        assertEquals(
-            listOf("export_web_link_title", "export_native_title", "export_share_title", "export_json_title", "export_ics_title"),
-            titleKeys(src)
-        )
+    @Test fun scheduleShareShowsLinkAndNativeFileBeforeCompatibleFormats() {
+        show { ShareScheduleSheet(table, emptyList(), onDismiss = {}) }
+        assertEquals(titles(R.string.export_web_link_title, R.string.export_native_title, R.string.export_share_title,
+            R.string.export_json_title, R.string.export_ics_title), actionTitles())
     }
 
-    @Test
-    fun `Sleepy native format is first in period table share sheet`() {
-        val src = source("app/src/main/java/com/lingion/sleepy/ui/component/PeriodTableShareSheet.kt")
-
-        assertEquals(
-            listOf("period_table_share_native_title", "period_table_share_json_title"),
-            titleKeys(src)
-        )
+    @Test fun periodShareShowsNativeFileThenJson() {
+        show { PeriodTableShareSheet(period, onDismiss = {}) }
+        assertEquals(titles(R.string.period_table_share_native_title, R.string.period_table_share_json_title), actionTitles())
     }
 }

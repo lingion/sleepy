@@ -1,7 +1,6 @@
 package com.lingion.sleepy.widget
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -82,61 +81,6 @@ class WidgetBindingCoreTest {
         WidgetBindingCore.write(data, -1, 5L)
         assertEquals("app_widget_-1", WidgetBindingCore.key(-1))
         assertEquals(5L, WidgetBindingCore.read(data, -1))
-    }
-
-    @Test
-    fun `WidgetBindingStore exposes the expected public API`() {
-        // Compile-time API contract; reflection just gives us a sanity check.
-        val methods = WidgetBindingStore::class.java.declaredMethods.map { it.name }.toSet()
-        assertNotNull(methods)
-        assertTrue("get missing", "get" in methods)
-        assertTrue("put missing", "put" in methods)
-        assertTrue("remove missing", "remove" in methods)
-        assertTrue("getAll missing", "getAll" in methods)
-    }
-
-    // ---- resolveBoundTableId (lazy invalidation helper) ----
-
-    @Test
-    fun `resolveBoundTableId returns null when binding is null`() {
-        val result = WidgetBindingCore.resolveBoundTableId<Long>(null) { it }
-        assertNull(result)
-    }
-
-    @Test
-    fun `resolveBoundTableId returns null when loader returns null (deleted table)`() {
-        // Simulating a table that was deleted after the binding was created.
-        // The lookup closure returning null is the signal.
-        val result = WidgetBindingCore.resolveBoundTableId(42L) { _ -> null }
-        assertNull(result)
-    }
-
-    @Test
-    fun `resolveBoundTableId returns loaded entity when table exists`() {
-        val sentinel = "table-42"
-        val result = WidgetBindingCore.resolveBoundTableId(42L) { _ -> sentinel }
-        assertEquals(sentinel, result)
-    }
-
-    @Test
-    fun `resolveBoundTableId does not invoke loader when binding is null`() {
-        var loaderCalled = false
-        WidgetBindingCore.resolveBoundTableId<Long>(null) {
-            loaderCalled = true
-            it
-        }
-        assertEquals(false, loaderCalled)
-    }
-
-    @Test
-    fun `WidgetTableResolver exposes resolveBoundTable`() {
-        // The body of resolveBoundTable is a thin wrapper around
-        // WidgetBindingCore.resolveBoundTableId which is covered by the unit
-        // tests above. This pin just guards against accidental removal of the
-        // Android facade method that loadDataSync will call from each receiver.
-        val method = com.lingion.sleepy.widget.WidgetTableResolver::class.java
-            .declaredMethods.firstOrNull { it.name == "resolveBoundTable" }
-        assertNotNull("resolveBoundTable must exist on WidgetTableResolver", method)
     }
 
     // ---- sentinel 0L round-trip (issue #24 F1 R2: binding persists by widget id) ----

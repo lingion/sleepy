@@ -319,7 +319,6 @@
 
     <string name="mine_title">Ajustes</string>
     <string name="mine_subtitle">Gestiona horarios y configuración</string>
-    <string name="mine_export">Exportar horario/períodos</string>
     <string name="mine_stat_tables">Horarios</string>
     <string name="mine_stat_courses">Cursos</string>
     <string name="mine_stat_period_tables">Horarios de períodos</string>
@@ -328,14 +327,12 @@
     <string name="settings_nav_style">Estilo de barra inferior</string>
     <string name="settings_nav_style_docked">Acoplada</string>
     <string name="settings_nav_style_floating">Flotante</string>
-    <string name="settings_section_display_navigation">Pantalla y navegación</string>
     <string name="settings_language">Idioma / Language</string>
     <string name="settings_display_mode">Visualización de hora</string>
     <string name="settings_display_node">Períodos</string>
     <string name="settings_display_node_sub">Todos los cursos muestran \"Período N\"</string>
     <string name="settings_display_time">Horas</string>
     <string name="settings_display_time_sub">Todos los cursos muestran \"HH:mm–HH:mm\"</string>
-    <string name="settings_start_view">Vista al iniciar</string>
     <string name="settings_start_view_full">Vista semanal</string>
     <string name="settings_start_view_cards">Cuadrícula</string>
     <string name="settings_show_view_switcher">Mostrar barra de cambio de vista</string>
@@ -346,7 +343,6 @@
     <string name="settings_grid_sub_teacher_sub">Muestra el profesor bajo el nombre del curso (oculto si no hay)</string>
     <string name="settings_grid_sub_none">Ninguno</string>
     <string name="settings_grid_sub_none_sub">Las tarjetas solo muestran el nombre</string>
-    <string name="settings_pill">Ajustes de pantalla de inicio</string>
     <string name="settings_pill_scale">Zoom de la vista de cuadrícula</string>
     <string name="settings_grid_auto_hide_evening">Ocultar periodos nocturnos vacíos</string>
     <string name="settings_grid_auto_hide_evening_sub">Oculta los periodos nocturnos si no hay clases nocturnas en todo el semestre</string>
@@ -355,16 +351,10 @@
     <string name="settings_grid_adaptive_height_sub">Ajusta la altura de las filas para que el horario quepa en pantalla</string>
     <string name="settings_grid_pinch_zoom">Pellizco para ajustar filas</string>
     <string name="settings_grid_pinch_zoom_sub">Pellizco vertical con dos dedos en el horario para cambiar la altura de fila; desactivado si está apagado</string>
-    <string name="settings_lab">Laboratorio</string>
-    <string name="settings_lab_sub">Funciones experimentales, desactivadas por defecto; pueden cambiar entre versiones</string>
     <string name="settings_undo_depth">Pasos conservados al deshacer</string>
-    <string name="settings_undo_depth_sub">-1 para ilimitado, 0 para desactivar deshacer, cualquier otro número conserva esa cantidad de pasos. Valor predeterminado: 5. El historial se guarda solo en memoria y se borra al terminar el proceso de la aplicación.</string>
     <string name="settings_undo_depth_label">Campo de pasos conservados al deshacer</string>
-    <string name="settings_migration">Migración de datos</string>
     <string name="settings_migration_sub">Empaqueta todos los horarios, cuadros de periodos, preferencias y ajustes de widgets en un archivo .sleepybackup que puedes restaurar en otro dispositivo</string>
-    <string name="settings_migration_export">Exportar copia de migración completa</string>
     <string name="settings_migration_export_sub">Crear un archivo .sleepybackup</string>
-    <string name="settings_migration_import">Importar desde copia</string>
     <string name="settings_migration_import_sub">Elige un archivo .sleepybackup para restaurar</string>
     <string name="settings_migration_export_ok">.sleepybackup exportado</string>
     <string name="settings_migration_export_fail">Error al exportar</string>
@@ -418,9 +408,7 @@
     <string name="webdav_error_network">No se pudo conectar. Comprueba la red y el certificado HTTPS.</string>
     <string name="webdav_error_generic">Falló WebDAV. Comprueba la configuración e inténtalo de nuevo.</string>
     <string name="settings_grid_show_separators">Mostrar separadores de cuadrícula</string>
-    <string name="settings_grid_show_separators_sub">Mostrar separadores adicionales en la cuadrícula del horario</string>
     <string name="settings_grid_long_break_spacing">Espacio para descansos largos</string>
-    <string name="settings_grid_long_break_spacing_sub">Añadir espacio para descansos largos de mediodía o tarde detectados</string>
     <string name="settings_pill_week_scale">Zoom de la vista semanal</string>
     <string name="settings_pill_corner">Esquinas de tarjetas</string>
     <string name="settings_week_two_column">Vista semanal en dos columnas</string>
@@ -431,7 +419,6 @@
     <string name="settings_grid_alias">Mostrar alias en la vista de cuadrícula</string>
     <string name="settings_name_original">Original</string>
     <string name="settings_name_alias">Alias</string>
-    <string name="settings_show_date">Fechas en el encabezado de la cuadrícula</string>
     <string name="settings_conflict_style">Estilo de clases en conflicto</string>
     <string name="settings_conflict_stack">Apilado con desplazamiento</string>
     <string name="settings_conflict_stack_sub">Las clases se apilan desplazadas y la inferior asoma por el borde</string>
@@ -922,7 +909,6 @@
     <string name="semester_ended">El semestre terminó</string>
     <string name="schedule_week_prefix">Semana %1$d</string>
     <string name="today_semester_out_hint">Fuera del rango del semestre: las clases son solo de referencia</string>
-    <string name="settings_vert_punct">Puntuación vertical en widgets</string>
     <string name="settings_nearest_busy_day">Mostrar el próximo día con clases si no hay clase</string>
     <string name="settings_nearest_busy_day_sub">Muestra el día más cercano con clases en la app y los widgets cuando no queden clases hoy</string>
     <string name="today_nearest_busy_day_banner">Próximo día con clases · %2$d/%1$d</string>
@@ -939,10 +925,8 @@
     <string name="settings_nearest_busy_day_scope_widget_weekgrid_sub">Incluye estándar, pequeño y cuadrículas 4×2 horizontal/vertical</string>
     <string name="settings_nearest_busy_day_scope_widget_weeklist">Widgets de lista y vista semanal</string>
     <string name="settings_vert_punct_sub">Cuando los nombres se muestren en vertical en los widgets, cambia ( ) 《 》 por sus formas verticales</string>
-    <string name="settings_widget">Ajustes del widget</string>
     <string name="settings_widget_colorless">Colores uniformes de cursos en widgets</string>
     <string name="settings_widget_colorless_sub">Neutraliza solo los colores de fondo en widgets; no afecta a la app ni colores personalizados</string>
-    <string name="settings_course_colorless">Color uniforme de cápsulas en la app</string>
     <string name="settings_course_colorless_sub">Neutraliza solo los colores de las cápsulas en la app; no afecta a widgets ni colores personalizados</string>
     <string name="settings_widget_separator">Separador del widget semanal</string>
     <string name="settings_holiday_holiday">Atenuar festivos oficiales</string>
@@ -960,7 +944,6 @@
     <string name="holiday_list_holidays">Festivos oficiales</string>
     <string name="holiday_list_workdays">Días de recuperación</string>
     <string name="holiday_workday_badge">Laborable</string>
-    <string name="settings_holiday_title">Atenuar cursos en festivos</string>
     <string name="holiday_makeup_title">Asignación de días de recuperación</string>
     <string name="holiday_makeup_subtitle">Se configura por horario. Los días de recuperación sin asignar conservan su propio horario; no se hacen suposiciones.</string>
     <string name="holiday_mapping_explanation">Un festivo oficial sin configurar sigue siendo festivo legal. Las asignaciones solo se aplican al horario actual y los días de recuperación proceden de los datos. Una asignación afecta al origen de los cursos y a las cuatro vías de recordatorio: resumen diario, aviso previo, Fluid Cloud y DND automático. Los usuarios normales no necesitan asignarla salvo que su centro tenga una disposición especial.</string>
@@ -977,7 +960,6 @@
     <string name="settings_holiday_style">Estilo de atenuación</string>
     <string name="settings_holiday_style_grey">Gris</string>
     <string name="settings_holiday_style_strikethrough">Gris con tachado</string>
-    <string name="settings_holiday_workday">Ignorar días de recuperación</string>
     <string name="settings_holiday_workday_sub">Los sábados y domingos de recuperación no se atenúan cuando el atenuado de fin de semana está activado</string>
     <string name="holiday_edit_title">Editar fechas personalizadas</string>
     <string name="holiday_add_title">Añadir fechas personalizadas</string>
@@ -1047,7 +1029,6 @@
     <string name="edge_insert_start_label">Hora de inicio</string>
     <string name="edge_insert_end_label">Hora de fin</string>
     <string name="edge_insert_ok">Añadir</string>
-    <string name="mine_period_tables">Horario de períodos</string>
     <string name="period_tables_title">Horario de períodos</string>
     <string name="period_table_edit_title">Editar horario de períodos</string>
     <string name="all_period_tables">Todos los horarios de períodos</string>

@@ -42,22 +42,11 @@ class JwGdutFrameCaptureTest {
         }
     }
 
-    @Test fun `parser driven ranking receives script timetable candidate`() {
-        val result = FrameTraversalTree.rankAll(snapshots()) {
-            JwChengFangParser(it).generateCourseList()
-        }
-        assertEquals(FrameCaptureStatus.OK, result.status)
-        assertEquals(2, result.courseCount)
-        assertEquals("list", result.selectedFramePath!!.last())
-    }
-
-    @Test fun `explicit empty script timetable is an empty semester`() {
+    @Test fun `explicit empty timetable is retained for the declared parser`() {
         val html = "<html><script>var kbxx = [];</script></html>"
-        val result = FrameTraversalTree.rankAll(snapshots(html)) {
-            JwChengFangParser(it).generateCourseList()
-        }
-        assertEquals(FrameCaptureStatus.EMPTY_SEMESTER, result.status)
+        val result = FrameTraversalTree.selectBestFrame(snapshots(html), declaredType = "cf")
         assertEquals("list", result.selectedFramePath!!.last())
+        assertTrue(JwChengFangParser(result.html).generateCourseList().isEmpty())
     }
 
     @Test fun `unrelated and broken script arrays do not become timetable containers`() {
@@ -162,12 +151,11 @@ class JwGdutFrameCaptureTest {
     }
 
     @Test fun `parser driven frame ranking tries readable frames without named anchors`() {
-        val html = "<table><tr><td>结构可解析课程</td></tr></table>"
-        val parsed = listOf(JwCourse("结构可解析课程", "", "", 1, 1, 2, 1, 2))
-        val result = FrameTraversalTree.rankAll(snapshots(html)) { if (it == html) parsed else emptyList<JwCourse>() }
+        val html = timetable.replace("kbxx", "courseData")
+        val result = FrameTraversalTree.selectBestFrame(snapshots(html))
         assertEquals(FrameCaptureStatus.OK, result.status)
         assertEquals("list", result.selectedFramePath!!.last())
-        assertEquals(1, result.courseCount)
+        assertEquals(2, result.courseCount)
     }
 
     @Test fun `expired sibling or ancestor rejects cached script courses and empty semesters`() {
@@ -181,7 +169,7 @@ class JwGdutFrameCaptureTest {
                 assertEquals(frameName, FrameCaptureStatus.SESSION_EXPIRED,
                     FrameTraversalTree.selectBestFrame(frames, declaredType = "cf").status)
                 assertEquals(frameName, FrameCaptureStatus.SESSION_EXPIRED,
-                    FrameTraversalTree.rankAll(frames) { JwChengFangParser(it).generateCourseList() }.status)
+                    FrameTraversalTree.selectBestFrame(frames).status)
             }
         }
     }
@@ -202,7 +190,7 @@ class JwGdutFrameCaptureTest {
             assertEquals(FrameCaptureStatus.OK,
                 FrameTraversalTree.selectBestFrame(frames, maxDepth = 3, declaredType = "cf").status)
             assertEquals(FrameCaptureStatus.OK,
-                FrameTraversalTree.rankAll(frames, maxDepth = 3) { JwChengFangParser(it).generateCourseList() }.status)
+                FrameTraversalTree.selectBestFrame(frames, maxDepth = 3).status)
         }
     }
 

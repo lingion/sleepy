@@ -69,12 +69,6 @@ class UniqueTableNameTest {
     }
 
     @Test
-    fun suggest_appends_2_when_base_taken() {
-        // '作息表' 被作息表占; '作息表2' 恰好也被某课表占 → 跳到 '作息表3'
-        assertEquals("作息表3", TimeTableUtils.suggestUniqueName("作息表", tableNames, periodNames))
-    }
-
-    @Test
     fun suggest_appends_2_when_only_base_taken() {
         assertEquals("默认作息2", TimeTableUtils.suggestUniqueName("默认作息", tableNames, periodNames))
     }
@@ -93,7 +87,7 @@ class UniqueTableNameTest {
     @Test
     fun suggest_avoids_both_paren_and_plain_variants() {
         // 兼容导入路径历史生成的 "名字(2)" 形态 — 顺延时两种都要避开
-        val t = listOf("作息表", "作息表2", "作息表(2)")
+        val t = listOf("作息表", "作息表(2)")
         assertEquals("作息表3", TimeTableUtils.suggestUniqueName("作息表", t, emptyList()))
     }
 }

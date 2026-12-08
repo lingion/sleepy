@@ -13,10 +13,6 @@ import com.lingion.sleepy.data.entity.TimeTableEntity
  * - [filterAvailableTables] takes a `countCourses: (Long) -> Int` so the
  *   caller can wrap a `suspend fun` (Room DAO) without forcing coroutine
  *   plumbing into the core.
- * - [initialBinding] and [applyBindingChange] are thin re-exports of
- *   [WidgetBindingCore] so the ViewModel has one cohesive surface to test
- *   against, and so the edit-screen semantics live next to each other
- *   rather than scattered between two files.
  */
 internal object WidgetEditCore {
 
@@ -30,24 +26,6 @@ internal object WidgetEditCore {
         all: List<TimeTableEntity>,
         countCourses: (Long) -> Int
     ): List<TimeTableEntity> = all.filter { countCourses(it.id) > 0 }
-
-    /** Read the current binding for [widgetId] from the raw prefs map. */
-    fun initialBinding(raw: Map<String, Long>, widgetId: Int): Long? =
-        WidgetBindingCore.read(raw, widgetId)
-
-    /**
-     * Apply a binding change in pure data. `null` means "remove" (revert
-     * to the app-wide default table). The Android facade is responsible
-     * for persisting the resulting map back to SharedPreferences.
-     */
-    fun applyBindingChange(
-        raw: MutableMap<String, Long>,
-        widgetId: Int,
-        newTableId: Long?
-    ) {
-        if (newTableId == null) WidgetBindingCore.delete(raw, widgetId)
-        else WidgetBindingCore.write(raw, widgetId, newTableId)
-    }
 
     /**
      * Translate a raw stored binding into the value the picker UI treats as

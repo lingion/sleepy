@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_schedule_management">Gestión de horarios</string>
-    <string name="settings_application">Ajustes de la aplicación</string>
-    <string name="settings_data">Datos</string>
     <string name="settings_holidays">Festivos y clases de recuperación</string>
     <string name="settings_backup">Copia de seguridad y restauración</string>
     <string name="settings_backup_create">Crear copia completa</string>

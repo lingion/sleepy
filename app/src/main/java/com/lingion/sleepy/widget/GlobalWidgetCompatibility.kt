@@ -52,6 +52,3 @@ val GLOBAL_WIDGET_VENDORS: List<GlobalWidgetVendor> = listOf(
     GlobalWidgetVendor("meizu", "Meizu / Flyme", WidgetIntegrationTier.STANDARD_APP_WIDGET, true, "No public Aicy card protocol"),
     GlobalWidgetVendor("snapdragon-spaces", "Qualcomm Snapdragon Spaces", WidgetIntegrationTier.PLATFORM_BOUND, false, "Separate XR platform"),
 )
-
-fun standardWidgetVendors(): List<GlobalWidgetVendor> =
-    GLOBAL_WIDGET_VENDORS.filter { it.standardAppWidgetSupported }

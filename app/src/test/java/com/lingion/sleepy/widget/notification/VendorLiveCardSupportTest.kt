@@ -1,47 +1,33 @@
 package com.lingion.sleepy.widget.notification
 
+import android.content.Context
+import android.os.Build
+import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.util.ReflectionHelpers
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], application = android.app.Application::class)
 class VendorLiveCardSupportTest {
-
-    @Test
-    fun `flyme version parses only well-formed display strings`() {
-        // Default Build.DISPLAY on JVM is "" -> -1. Regex must not throw.
-        val parsed = VendorLiveCardSupport.flymeVersion()
-        // Either a known version (-1 = unknown, or positive), but not random.
-        assertTrue(parsed >= -1)
-    }
-
-    @Test
-    fun `vivo scene list method signature is stable`() {
-        val nmClass = Class.forName("android.app.NotificationManager")
-        val method = nmClass.methods.firstOrNull { it.name == "setSuperXInfosSceneList" }
-        // On JVM the class is missing the hidden API -> undefined behavior only
-        // when we actually call. Lock the symbol existence for downstream calls.
-        // (The class itself is on the bootclasspath only on device.)
-        assertTrue(
-            "setSuperXInfosSceneList must keep the four-parameter signature when exposed",
-            method == null || method.parameterTypes.size == 4,
-        )
-    }
-
-    @Test
-    fun `support object exposes every probe the renderer relies on`() {
-        val probes = listOf(
-            VendorLiveCardSupport::flymeLiveEnabled,
-            VendorLiveCardSupport::flymeVersion,
-            VendorLiveCardSupport::samsungNowBarFeature,
-            VendorLiveCardSupport::vivoRegisterSceneList,
-        )
-        assertEquals(4, probes.size)
-        probes.forEach { probe ->
-            assertNotNull(probe)
-            assertNotEquals("Probe ${probe.name} must have a name", "", probe.name)
+    @Test fun flymeVersionReadsTheDisplayStringOrReturnsUnknown() {
+        val original = Build.DISPLAY
+        try {
+            for ((display, major) in listOf("Flyme 11.2.0" to 11, "flyme 10" to 10, "Android 15" to -1)) {
+                ReflectionHelpers.setStaticField(Build::class.java, "DISPLAY", display)
+                assertEquals(display, major, VendorLiveCardSupport.flymeVersion())
+            }
+        } finally {
+            ReflectionHelpers.setStaticField(Build::class.java, "DISPLAY", original)
         }
+    }
+
+    @Test fun missingVivoExtensionLeavesStandardNotificationsAvailable() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        assertFalse(VendorLiveCardSupport.vivoRegisterSceneList(context, listOf("course")))
     }
 }
