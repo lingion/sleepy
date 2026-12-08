@@ -2,9 +2,13 @@ package com.lingion.sleepy.ui.component
 
 import android.graphics.Bitmap
 import android.content.Context
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import com.lingion.sleepy.ui.screen.schedule.ScheduleWeekPager
+import com.lingion.sleepy.ui.screen.schedule.ScheduleWeekSelectionEffect
+import com.lingion.sleepy.ui.screen.schedule.ScheduleFloatWeekEffect
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableIntStateOf
@@ -187,6 +191,73 @@ class FloatDragRegressionTest {
 
     @Test fun regrabbingFloatingCardSurvivesRealPagerChanges() {
         verifyPagerGesture(startOnOverlay = true)
+    }
+
+    @Test fun cancelingDropReleasedDuringEdgePagingRestoresFloatingCard() {
+        val selectedWeek = mutableIntStateOf(1)
+        var confirmMove: ((Boolean) -> Unit)? = null
+        lateinit var pager: PagerState
+        compose.setContent {
+            SleepyThemeProvider(darkTheme = false, themeKey = "default") {
+                pager = rememberPagerState { 3 }
+                val scope = rememberCoroutineScope()
+                ScheduleWeekSelectionEffect(pager, selectedWeek.intValue, state.dragging) { selectedWeek.intValue = it }
+                ScheduleFloatWeekEffect(pager, selectedWeek.intValue, state)
+                ScheduleWeekPager(pager, state.dragging, Modifier.size(360.dp, 640.dp)) { page ->
+                    CardsGridView(
+                        courses = if (page == 0) listOf(course) else emptyList(),
+                        timeSlots = TimeTableUtils.timeSlotsFor(TimeTableUtils.DEFAULT_TIME_JSON),
+                        currentWeek = page + 1, floatState = state, floatMaxWeek = 3,
+                        onCourseClick = {},
+                        onOccurrenceMove = { _, _, _, _, _, onResult -> confirmMove = onResult },
+                        onEdgeDrag = {
+                            scope.launch {
+                                pager.animateScrollToPage(state.week - 1, animationSpec = tween(
+                                    FLOAT_PAGE_ANIM_MS.toInt(), easing = FLOAT_PAGE_EASING))
+                            }
+                        },
+                    )
+                }
+            }
+        }
+        compose.onNodeWithText("Drag").performTouchInput { longClick() }
+        val card = compose.onNodeWithTag("float-card")
+        card.performTouchInput {
+            down(center)
+            moveBy(Offset(100f, 0f), 50)
+        }
+        compose.runOnIdle { assertTrue(state.dragging) }
+        compose.mainClock.autoAdvance = false
+        card.performTouchInput {
+            moveBy(Offset(360.dp.toPx(), 0f), 100)
+        }
+        compose.mainClock.advanceTimeUntil(2000) {
+            state.week == 2 && pager.isScrollInProgress && pager.currentPageOffsetFraction != 0f
+        }
+        compose.onRoot().performTouchInput { up() }
+        compose.mainClock.advanceTimeByFrame()
+        compose.runOnIdle {
+            assertNotNull(confirmMove)
+            assertFalse(state.dragging)
+            assertTrue(pager.isScrollInProgress)
+            assertEquals(1, selectedWeek.intValue)
+            assertTrue("Floating card must survive release before the week settles", state.active)
+        }
+        compose.mainClock.autoAdvance = true
+        compose.runOnIdle {
+            assertEquals(2, selectedWeek.intValue)
+            assertEquals(2, state.week)
+            assertFalse(state.chipPending)
+            assertNotEquals(state.originX, state.x)
+            checkNotNull(confirmMove)(false)
+        }
+        compose.onNodeWithTag("float-card").assertIsDisplayed()
+        compose.runOnIdle {
+            assertEquals(state.originX, state.x)
+            assertEquals(state.originY, state.y)
+            selectedWeek.intValue = 3
+        }
+        compose.onNodeWithTag("float-card").assertDoesNotExist()
     }
 
     private fun verifyPagerGesture(startOnOverlay: Boolean) {
