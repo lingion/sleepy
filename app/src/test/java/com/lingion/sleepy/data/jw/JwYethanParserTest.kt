@@ -120,8 +120,8 @@ class JwYethanParserTest {
 
     @Test
     fun `empty and malformed input - graceful`() {
-        assertEquals(0, JwYethanParser("").let { runCatching { it.generateCourseList() }.getOrDefault(emptyList()) }.size)
-        assertEquals(0, JwYethanParser("not json").let { runCatching { it.generateCourseList() }.getOrDefault(emptyList()) }.size)
+        assertEquals(0, JwYethanParser("").generateCourseList().size)
+        assertEquals(0, JwYethanParser("not json").generateCourseList().size)
         assertEquals(0, JwYethanParser("""{"code":"00000","data":null}""").generateCourseList().size)
     }
 

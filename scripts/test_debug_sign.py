@@ -174,7 +174,7 @@ class ArchiveTest(unittest.TestCase):
                 for name, body in entries:
                     output.writestr(name, body)
             debug_sign.extract_bundle(archive, root / "out")
-            return sorted(str(path.relative_to(root / "out")) for path in (root / "out").rglob("*") if path.is_file())
+            return sorted(path.relative_to(root / "out").as_posix() for path in (root / "out").rglob("*") if path.is_file())
 
     def test_only_plain_apks_and_metadata_are_extracted(self):
         self.assertEqual(self.extract([("summary-info.json", "{}"),

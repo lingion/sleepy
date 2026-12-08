@@ -40,7 +40,7 @@ class LiquidGlassShaderContractTest {
 
     private val agsl: String by lazy {
         RuntimeEnvironment.getApplication().assets
-            .open("shaders/liquid_glass.agsl").reader().readText()
+            .open("shaders/liquid_glass.agsl").bufferedReader().use { it.readLines().joinToString("\n") }
     }
 
     /** AGSL 里声明的 uniform 名 → float 个数。 */

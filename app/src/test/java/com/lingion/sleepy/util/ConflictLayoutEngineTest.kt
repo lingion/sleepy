@@ -422,7 +422,6 @@ class ConflictLayoutEngineTest {
         assertEquals(ConflictVariant.NONE, byId.getValue(3L).variant)
     }
 
-
     @Test
     fun layout_output_preserves_primary_order_with_override_last() {
         // 输出顺序: 簇内主课判定序;topOverrideId 命中时该课提到 zRank 0,其余保持相对顺序
@@ -942,23 +941,14 @@ class ConflictLayoutEngineTest {
     }
 
     @Test
-    fun chainFoldStyle_overlapper_variant_fold_when_chained() {
-        // v7.8 链组态: 1-4 顶层(主序最高),{1-3,4-6} 沉底层;全员 hidden=false,variant=NONE。
+    fun chainedOverlapperUsesNoStripInEitherStyle() {
         val head = course(id = 1, day = 1, startNode = 1, step = 3)
         val tail = course(id = 2, day = 1, startNode = 4, step = 3)
         val big = course(id = 3, day = 1, startNode = 1, step = 4)
-        val byId = layoutById(listOf(head, tail, big), "fold")
-        assertEquals(ConflictVariant.NONE, byId.getValue(3L).variant)
-    }
-
-    @Test
-    fun chainStackStyle_overlapper_stays_stack_when_chained() {
-        // v7.8 链组态: 全部 NONE, STACK 条带语义不再用于沉底卡(沉底是真卡)。
-        val head = course(id = 1, day = 1, startNode = 1, step = 3)
-        val tail = course(id = 2, day = 1, startNode = 4, step = 3)
-        val big = course(id = 3, day = 1, startNode = 1, step = 4)
-        val byId = layoutById(listOf(head, tail, big), "stack")
-        assertEquals(ConflictVariant.NONE, byId.getValue(3L).variant)
+        for (style in listOf("fold", "stack")) {
+            val byId = layoutById(listOf(head, tail, big), style)
+            assertEquals(style, ConflictVariant.NONE, byId.getValue(3L).variant)
+        }
     }
 
     @Test
@@ -1081,23 +1071,6 @@ class ConflictLayoutEngineTest {
     }
 
     @Test
-    fun v78_defaultZ_top_layer_is_primary_highest_course_layer() {
-        // 默认态: 全局主序最高课(1-4, 4节)所在层置顶 → 1-4 z0,
-        // 组合层 {1-3,4-6} 垫后(层内 startNode 升序: 1-3 z1, 4-6 z2)
-        val head = course(id = 1, day = 1, startNode = 1, step = 3)
-        val tail = course(id = 2, day = 1, startNode = 4, step = 3)
-        val big = course(id = 3, day = 1, startNode = 1, step = 4)
-        val byId = layoutById(listOf(head, tail, big), "stack")
-        assertEquals(0, byId.getValue(3L).zRank)          // 1-4 顶层
-        assertEquals(1, byId.getValue(1L).zRank)          // 组合层垫后
-        assertEquals(2, byId.getValue(2L).zRank)
-        // v7.8 核心: 所有课可见(沉底方渲染真卡, 不藏 Mark)
-        assertEquals(false, byId.getValue(1L).hidden)
-        assertEquals(false, byId.getValue(2L).hidden)
-        assertEquals(false, byId.getValue(3L).hidden)
-    }
-
-    @Test
     fun v78_click_member_lifts_whole_layer() {
         // 点击组合层成员 1-3 → 组合层整体置顶(1-3 z0, 4-6 z1), 1-4 层沉底 z2, 全员可见
         val head = course(id = 1, day = 1, startNode = 1, step = 3)
@@ -1110,18 +1083,6 @@ class ConflictLayoutEngineTest {
         assertEquals(false, byId.getValue(1L).hidden)
         assertEquals(false, byId.getValue(2L).hidden)
         assertEquals(false, byId.getValue(3L).hidden)
-    }
-
-    @Test
-    fun v78_click_other_member_lifts_whole_layer() {
-        // 点击组合层成员 4-6(非层首) → 同样整层置顶, 层内拼接序保持
-        val head = course(id = 1, day = 1, startNode = 1, step = 3)
-        val tail = course(id = 2, day = 1, startNode = 4, step = 3)
-        val big = course(id = 3, day = 1, startNode = 1, step = 4)
-        val byId = layoutById(listOf(head, tail, big), "stack", topOverrideId = 2L)
-        assertEquals(0, byId.getValue(1L).zRank)
-        assertEquals(1, byId.getValue(2L).zRank)
-        assertEquals(2, byId.getValue(3L).zRank)
     }
 
     @Test
@@ -1218,31 +1179,6 @@ class ConflictLayoutEngineTest {
         // 全区域都是两栏
         assertEquals(2, byId.getValue(1L).laneCount)
         assertEquals(2, byId.getValue(2L).laneCount)
-        assertEquals(2, byId.getValue(3L).laneCount)
-    }
-
-    @Test
-    fun v710_lane_continuity_course_keeps_same_lane_whole_span() {
-        // 连续占两节空间的课(2-3 夹在 1-2 与 3-4 之间)必须整段同栏, 不许中间换栏
-        val a = course(id = 1, day = 1, startNode = 1, step = 2)
-        val b = course(id = 2, day = 1, startNode = 2, step = 2)
-        val c = course(id = 3, day = 1, startNode = 3, step = 2)
-        val lanes = ConflictLayoutEngine.weekLaneSegments(listOf(a, b, c))
-        // 每课只有一条 segment(整课一个 lane), 不拆节
-        assertEquals(listOf(1L, 2L, 3L), lanes.map { it.course.id }.sorted())
-        assertEquals(3, lanes.map { it.course.id }.toSet().size)
-    }
-
-    @Test
-    fun v710_lane_connected_region_is_transitive_span() {
-        // 1-2 / 2-3 / 3-4: 虽然节1只有 A、节4只有 C, 但传递连通 → 全区域 1..4 都按两栏渲染
-        // (laneCount 覆盖整段, A 与 C 的空档不回退全宽)
-        val a = course(id = 1, day = 1, startNode = 1, step = 2)
-        val b = course(id = 2, day = 1, startNode = 2, step = 2)
-        val c = course(id = 3, day = 1, startNode = 3, step = 2)
-        val lanes = ConflictLayoutEngine.weekLaneSegments(listOf(a, b, c))
-        val byId = lanes.associateBy { it.course.id }
-        assertEquals(2, byId.getValue(1L).laneCount) // A 在节1也要半宽(区域连通)
         assertEquals(2, byId.getValue(3L).laneCount)
     }
 

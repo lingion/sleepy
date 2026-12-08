@@ -8,6 +8,7 @@ import com.lingion.sleepy.R
 import com.lingion.sleepy.ui.theme.SleepyThemeProvider
 import com.lingion.sleepy.ui.theme.UiStyle
 import com.lingion.sleepy.util.AppPrefs
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -25,7 +26,8 @@ class MineSettingsNavigationContractTest {
     private fun checkEntries(style: UiStyle) {
         val context = ApplicationProvider.getApplicationContext<Context>()
         AppPrefs.setUiStyle(context, style)
-        compose.setContent { SleepyThemeProvider { MineScreen() } }
+        var displayClicks = 0
+        compose.setContent { SleepyThemeProvider { MineScreen(onOpenScheduleDisplay = { displayClicks++ }) } }
         val list = compose.onNode(hasScrollToNodeAction())
         val titles = listOf(
             R.string.mine_appearance, R.string.mine_schedule_settings, R.string.reminder_title,
@@ -39,6 +41,10 @@ class MineSettingsNavigationContractTest {
             val withinRow = hasAnyAncestor(row)
             compose.onNode(hasTestTag("mine-entry-icon") and withinRow, useUnmergedTree = true).assertIsDisplayed()
             compose.onNode(hasTestTag("settings-disclosure") and withinRow, useUnmergedTree = true).assertIsDisplayed()
+            if (title == R.string.mine_schedule_settings) {
+                compose.onNode(row, useUnmergedTree = true).performClick()
+                compose.runOnIdle { assertEquals(1, displayClicks) }
+            }
         }
     }
 }

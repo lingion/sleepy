@@ -26,7 +26,16 @@ class JwPostgradContainerResilienceTest(private val type: String, private val so
         assertTrue(type, parser.confidence() > 0)
         assertEquals(type, listOf(expected), JwParserRegistry.selectBest(text, type).first)
     }
-    @Test fun `semantic course layout survives presentation container renaming`() = verify(mutate(::rename))
+    @Test fun `semantic course layout survives presentation changes`() {
+        verify(mutate(::rename))
+        if (type in listOf("cupl_post", "ysu_post", "shtu_post", "zju_post")) {
+            verify(mutate { html ->
+                val document = Jsoup.parse(rename(html))
+                document.selectFirst("table tr")!!.before("<tr><th colspan='8'>课程表标题</th></tr>")
+                document.outerHtml()
+            })
+        }
+    }
     @Test fun `unrelated surrounding tables cannot shadow the complete layout`() {
         for (wrap in listOf<(String)->String>({ noise + it }, { it + noise }, { "<section>"+noise+rename(it)+noise+"</section>" })) verify(mutate(wrap))
     }
@@ -45,14 +54,6 @@ class JwPostgradContainerResilienceTest(private val type: String, private val so
             val second = Jsoup.parse(rename(html))
             first.body().appendChildren(second.body().children().toList())
             first.outerHtml()
-        })
-    }
-    @Test fun `a presentation title row cannot shift the declared period`() {
-        if (type !in listOf("cupl_post", "ysu_post", "shtu_post", "zju_post")) return
-        verify(mutate { html ->
-            val document = Jsoup.parse(rename(html))
-            document.selectFirst("table tr")!!.before("<tr><th colspan='8'>课程表标题</th></tr>")
-            document.outerHtml()
         })
     }
     companion object {

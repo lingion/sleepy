@@ -21,7 +21,7 @@ def body_at(text, start):
 class ReminderSettingsStructureTest(unittest.TestCase):
     def test_reminder_order(self):
         text = source('ReminderScreen').split('LazyColumn(', 1)[1]
-        labels = ['reminder_master_title', 'settings_table_reminder_scope',
+        labels = ['reminder_master_title', 'TableReminderCard(',
                   'reminder_before_class_title', 'reminder_daily_title',
                   'reminder_date_rules_title', 'reminder_class_dnd_title',
                   'ReminderReliabilityCard(']
@@ -69,7 +69,7 @@ class ReminderSettingsStructureTest(unittest.TestCase):
 
     def test_date_editing_is_inside_management_after_mappings(self):
         text = source('HolidaySettingsScreen')
-        card = body_at(text, text.index('private fun HolidayTransferCard('))
+        card = body_at(text, text.index('fun HolidayTransferCard('))
         self.assertNotIn('onEditSegment', card)
         order = ['HolidayTransferCard(', 'settings_holiday_dates)', 'merged.active.forEach',
                  'HolidayDateManagementRow(', 'holiday_add_entry', 'settings_holiday_maintenance']

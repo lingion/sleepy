@@ -2,7 +2,8 @@ package main
 
 import (
 	"crypto/sha256"
-	"encoding/hex"
+	"fmt"
+	"os"
 	"testing"
 )
 
@@ -46,16 +47,19 @@ func TestDistBinaryNamePerPlatform(t *testing.T) {
 }
 
 func TestSelfSHA256MatchesFileContent(t *testing.T) {
-	// selfSHA256 对磁盘上真实文件算哈希 — 这里借当前测试二进制验证流程可用且长度合法
+	path, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
 	sum, err := selfSHA256()
 	if err != nil {
 		t.Fatalf("selfSHA256: %v", err)
 	}
-	if len(sum) != 64 {
-		t.Fatalf("sha256 hex length = %d, want 64", len(sum))
+	if want := fmt.Sprintf("%x", sha256.Sum256(data)); sum != want {
+		t.Fatalf("executable checksum = %s, want %s", sum, want)
 	}
-	if _, err := hex.DecodeString(sum); err != nil {
-		t.Fatalf("not hex: %v", err)
-	}
-	_ = sha256.New // 保持 import
 }
