@@ -1,10 +1,19 @@
 package com.lingion.sleepy.ui.screen.mine
 
 import android.content.Context
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.core.app.ApplicationProvider
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.lingion.sleepy.MainTabs
 import com.lingion.sleepy.R
+import com.lingion.sleepy.Tab
+import com.lingion.sleepy.ui.nav.SleepyNavigator
+import com.lingion.sleepy.ui.nav.SleepyRoute
+import com.lingion.sleepy.ui.nav.rememberSleepyNavigator
+import com.lingion.sleepy.ui.screen.schedule.ViewMode
 import com.lingion.sleepy.ui.theme.SleepyThemeProvider
 import com.lingion.sleepy.ui.theme.UiStyle
 import com.lingion.sleepy.util.AppPrefs
@@ -26,8 +35,23 @@ class MineSettingsNavigationContractTest {
     private fun checkEntries(style: UiStyle) {
         val context = ApplicationProvider.getApplicationContext<Context>()
         AppPrefs.setUiStyle(context, style)
-        var displayClicks = 0
-        compose.setContent { SleepyThemeProvider { MineScreen(onOpenScheduleDisplay = { displayClicks++ }) } }
+        lateinit var navigator: SleepyNavigator
+        compose.setContent {
+            SleepyThemeProvider {
+                navigator = rememberSleepyNavigator()
+                MainTabs(
+                    currentTab = Tab.Mine,
+                    setCurrentTab = {},
+                    navigator = navigator,
+                    mainVm = viewModel(),
+                    mainScope = rememberCoroutineScope(),
+                    viewMode = ViewMode.Full,
+                    onViewModeChange = {},
+                    onCreateNewTable = {},
+                    holder = rememberSaveableStateHolder(),
+                )
+            }
+        }
         val list = compose.onNode(hasScrollToNodeAction())
         val titles = listOf(
             R.string.mine_appearance, R.string.mine_schedule_settings, R.string.reminder_title,
@@ -41,10 +65,10 @@ class MineSettingsNavigationContractTest {
             val withinRow = hasAnyAncestor(row)
             compose.onNode(hasTestTag("mine-entry-icon") and withinRow, useUnmergedTree = true).assertIsDisplayed()
             compose.onNode(hasTestTag("settings-disclosure") and withinRow, useUnmergedTree = true).assertIsDisplayed()
-            if (title == R.string.mine_schedule_settings) {
-                compose.onNode(row, useUnmergedTree = true).performClick()
-                compose.runOnIdle { assertEquals(1, displayClicks) }
-            }
         }
+        val scheduleSettings = hasText(context.getString(R.string.mine_schedule_settings))
+        list.performScrollToNode(scheduleSettings)
+        compose.onNode(hasClickAction() and scheduleSettings).performClick()
+        compose.runOnIdle { assertEquals(SleepyRoute.ScheduleDisplay, navigator.backStack.last()) }
     }
 }

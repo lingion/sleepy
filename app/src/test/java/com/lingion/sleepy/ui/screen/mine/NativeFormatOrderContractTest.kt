@@ -72,6 +72,7 @@ class NativeFormatOrderContractTest {
             R.string.export_json_title, R.string.calendar_import_title, R.string.export_ics_title, R.string.export_xiaoai_title,
         ), actionTitles())
         compose.onNodeWithText(table.name).performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithText(period.name).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText(period.name).performClick()
         assertEquals(listOf(period.name) + titles(R.string.period_table_share_native_title, R.string.period_table_share_json_title), actionTitles())
     }

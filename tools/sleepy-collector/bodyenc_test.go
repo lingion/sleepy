@@ -32,6 +32,9 @@ func TestEncodeBodyLike(t *testing.T) {
 	if got := encodeBodyLike(original, "page=2"); got != want {
 		t.Errorf("encoded request body = %q, want %q", got, want)
 	}
+	if got := encodeBodyLike("page=1", "page=2"); got != "page=2" {
+		t.Errorf("plain request body = %q, want %q", got, "page=2")
+	}
 }
 
 func TestIsErrPage(t *testing.T) {
