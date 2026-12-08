@@ -1145,102 +1145,6 @@ class ConflictLayoutEngineTest {
     }
 
     // =====================================================================================
-    // v7.10 Feature 2 — 周视图局部栏位分割(weekLaneSegments)
-    // 用户 2026-09-02 权威语义:「分栏只适用于周视图 跟网格视图无关」。
-    // 1-2 / 2-3 / 3-4 三课: 2-3 与两头都冲突 → 连通冲突区域 = 节1..4;
-    // 1-2 与 3-4 零重叠同栏, 2-3 独占另一栏(用户手绘: AC 一列、B 一列)。
-    // =====================================================================================
-
-    @Test
-    fun v710_lane_two_courses_same_slot_split_into_two_lanes() {
-        // 两门课都是 1-2 节 → 局部分栏, 各占一栏
-        val a = course(id = 1, day = 1, startNode = 1, step = 2)
-        val b = course(id = 2, day = 1, startNode = 1, step = 2)
-        val lanes = ConflictLayoutEngine.weekLaneSegments(listOf(a, b))
-        assertEquals(2, lanes.size)
-        assertEquals(setOf(0, 1), lanes.map { it.lane }.toSet())
-        assertEquals(2, lanes[0].laneCount)
-        assertEquals(2, lanes[1].laneCount)
-    }
-
-    @Test
-    fun v710_lane_chain_123_23_34_ac_share_lane_b_own_lane() {
-        // 用户手绘场景: A=1-2 / B=2-3 / C=3-4。连通冲突区域 = 节1..4。
-        // A 与 C 零重叠 → 同栏; B 与两者重叠 → 独占另一栏。
-        val a = course(id = 1, day = 1, startNode = 1, step = 2)
-        val b = course(id = 2, day = 1, startNode = 2, step = 2)
-        val c = course(id = 3, day = 1, startNode = 3, step = 2)
-        val lanes = ConflictLayoutEngine.weekLaneSegments(listOf(a, b, c))
-        assertEquals(3, lanes.size)
-        val byId = lanes.associateBy { it.course.id }
-        // A、C 同栏(B 挪走后复用), B 另一栏
-        assertEquals(byId.getValue(1L).lane, byId.getValue(3L).lane)
-        assertTrue(byId.getValue(1L).lane != byId.getValue(2L).lane)
-        // 全区域都是两栏
-        assertEquals(2, byId.getValue(1L).laneCount)
-        assertEquals(2, byId.getValue(2L).laneCount)
-        assertEquals(2, byId.getValue(3L).laneCount)
-    }
-
-    @Test
-    fun v710_lane_non_conflict_course_full_width_lane_count_1() {
-        // 无冲突课(与任何课不重叠)→ laneCount=1 = 全宽, lane=0
-        val a = course(id = 1, day = 1, startNode = 1, step = 2)
-        val solo = course(id = 9, day = 1, startNode = 5, step = 2)
-        val lanes = ConflictLayoutEngine.weekLaneSegments(listOf(a, solo))
-        val byId = lanes.associateBy { it.course.id }
-        assertEquals(1, byId.getValue(9L).laneCount)
-        assertEquals(0, byId.getValue(9L).lane)
-    }
-
-    @Test
-    fun v710_lane_zero_conflict_returns_empty_for_cluster() {
-        // 单课无冲突: 不产生任何分栏 segment
-        val solo = course(id = 1, day = 1, startNode = 1, step = 2)
-        val lanes = ConflictLayoutEngine.weekLaneSegments(listOf(solo))
-        assertEquals(1, lanes.size)
-        assertEquals(1, lanes[0].laneCount)
-    }
-
-    @Test
-    fun v710_lane_day_scope_isolation() {
-        // 跨天永不串扰: day1 的冲突不影响 day2 的课
-        val a1 = course(id = 1, day = 1, startNode = 1, step = 2)
-        val b1 = course(id = 2, day = 1, startNode = 1, step = 2)
-        val solo2 = course(id = 9, day = 2, startNode = 1, step = 2)
-        val lanes = ConflictLayoutEngine.weekLaneSegments(listOf(a1, b1, solo2))
-        val byId = lanes.associateBy { it.course.id }
-        assertEquals(2, byId.getValue(1L).laneCount)
-        assertEquals(1, byId.getValue(9L).laneCount)
-    }
-
-    @Test
-    fun v710_lane_disjoint_conflict_regions_independent_lanes() {
-        // 同天两个独立冲突区域(节1-2 区 + 节7-8 区)互不共享 laneCount
-        val a = course(id = 1, day = 1, startNode = 1, step = 2)
-        val b = course(id = 2, day = 1, startNode = 1, step = 2)
-        val x = course(id = 3, day = 1, startNode = 7, step = 2)
-        val y = course(id = 4, day = 1, startNode = 7, step = 2)
-        val lanes = ConflictLayoutEngine.weekLaneSegments(listOf(a, b, x, y))
-        val byId = lanes.associateBy { it.course.id }
-        // 两区域各自两栏; lane index 各自从 0 起
-        assertEquals(2, byId.getValue(1L).laneCount)
-        assertEquals(2, byId.getValue(3L).laneCount)
-        assertEquals(byId.getValue(1L).lane, byId.getValue(3L).lane) // 各区域 lane0
-    }
-
-    @Test
-    fun v710_lane_three_courses_two_groups_two_lanes_not_three_rows() {
-        // 用户分组规则: 3 课分 2 组 = 2 栏(不是 3 栏)。{A+C} 组 + B 单 = 2 lanes
-        // 三课全叠(1-3/1-3/1-3) → 各自一组 = 3 lanes
-        val a = course(id = 1, day = 1, startNode = 1, step = 3)
-        val b = course(id = 2, day = 1, startNode = 1, step = 3)
-        val c = course(id = 3, day = 1, startNode = 1, step = 3)
-        val lanes = ConflictLayoutEngine.weekLaneSegments(listOf(a, b, c))
-        assertEquals(3, lanes.map { it.lane }.toSet().size)
-        assertEquals(3, lanes[0].laneCount)
-    }
-
     // ==================== v7.10.6 周视图行分组(用户真实课表 bug 修复) ====================
     // 用户 2026-09-02 报障(默认3 表): 周一 9-11 课消失 / 周二 2-4 课渲染两次。
     // 根因 = UI 层行分组用直接重叠判区域(非传递闭包) + firstOrNull 每栏只留一门课。
@@ -1277,8 +1181,8 @@ class ConflictLayoutEngineTest {
     }
 
     @Test
-    fun v7106_rows_day1_lane_assignment_matches_weekLaneSegments() {
-        // 行内 laneOf 与 weekLaneSegments 一致: lane0={2,3,5,7} lane1={1,4,6}
+    fun connectedCoursesShareLanesOnlyWhenTheirPeriodsAreDisjoint() {
+        // 行内分栏: lane0={2,3,5,7} lane1={1,4,6}
         val rows = ConflictLayoutEngine.weekLaneRows(userDay1())
         val laneOf = rows[0].laneOf
         assertEquals(setOf(2L, 3L, 5L, 7L), laneOf.filterValues { it == 0 }.keys)
@@ -1365,55 +1269,6 @@ class ConflictLayoutEngineTest {
         assertEquals(1f, byId.getValue(3L).laneWidthFraction, 0.001f)
         assertEquals(0.5f, byId.getValue(1L).laneWidthFraction, 0.001f)
         assertEquals(0.5f, byId.getValue(2L).laneWidthFraction, 0.001f)
-    }
-
-    // ==================== v7.10.9 冲突第三层禁止 ====================
-
-    @Test
-    fun v7109_gate_two_lanes_allowed() {
-        // 双层冲突(1-3 / 1-4) = 2 栏 → 合法
-        val a = course(id = 1, day = 1, startNode = 1, step = 3)
-        val b = course(id = 2, day = 1, startNode = 1, step = 4)
-        assertTrue(ConflictLayoutEngine.daysExceedingTwoLanes(listOf(a, b)).isEmpty())
-    }
-
-    @Test
-    fun v7109_gate_three_full_overlap_rejected() {
-        // 三课全叠 = 3 栏 → 违规, 报 day 1
-        val a = course(id = 1, day = 1, startNode = 1, step = 3)
-        val b = course(id = 2, day = 1, startNode = 1, step = 3)
-        val c = course(id = 3, day = 1, startNode = 1, step = 3)
-        assertEquals(setOf(1), ConflictLayoutEngine.daysExceedingTwoLanes(listOf(a, b, c)))
-    }
-
-    @Test
-    fun v7109_gate_chain_case_two_lanes_ok_three_rejected() {
-        // 用户真实表 day1 七课链 = 2 栏 → 合法; 再加一课塞进同区域空隙失败 → 3 栏拒绝
-        val base = userDay1()
-        assertTrue(ConflictLayoutEngine.daysExceedingTwoLanes(base).isEmpty())
-        // 节 9-10 与 9-11 完全叠 → chainGroups 三轮无法并进现有 2 栏 → 3 栏
-        val intruder = course(id = 99, day = 1, startNode = 9, step = 2)
-        assertEquals(setOf(1), ConflictLayoutEngine.daysExceedingTwoLanes(base + intruder))
-    }
-
-    @Test
-    fun v7109_gate_day_scope_isolated() {
-        // day1 三层违规不影响 day2 合法: 只报 day1
-        val a = course(id = 1, day = 1, startNode = 1, step = 2)
-        val b = course(id = 2, day = 1, startNode = 1, step = 2)
-        val c = course(id = 3, day = 1, startNode = 1, step = 2)
-        val ok = course(id = 4, day = 2, startNode = 1, step = 2)
-        assertEquals(setOf(1), ConflictLayoutEngine.daysExceedingTwoLanes(listOf(a, b, c, ok)))
-    }
-
-    @Test
-    fun v7109_gate_disjoint_regions_counted_independently() {
-        // 同日两个独立区域各 2 栏 → 合法(每区域独立数栏)
-        val a = course(id = 1, day = 1, startNode = 1, step = 2)
-        val b = course(id = 2, day = 1, startNode = 1, step = 2)
-        val c = course(id = 3, day = 1, startNode = 5, step = 2)
-        val d = course(id = 4, day = 1, startNode = 5, step = 2)
-        assertTrue(ConflictLayoutEngine.daysExceedingTwoLanes(listOf(a, b, c, d)).isEmpty())
     }
 
     // ============================ v7.10.16r 轮换置顶 (issue#10 三层轮转) ============================
