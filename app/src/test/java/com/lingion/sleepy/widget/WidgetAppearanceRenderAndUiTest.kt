@@ -12,6 +12,10 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.geometry.Offset
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.Configuration
@@ -236,6 +240,38 @@ class WidgetAppearanceRenderAndUiTest {
         compose.onNodeWithTag("widget-reset-appearance", useUnmergedTree = true).performScrollTo().performClick()
         assertNull(TodayWidgetAppearanceStore.read(app, 91).backgroundColorHex)
         assertEquals(TodayWidgetAppearance(), TodayWidgetAppearanceStore.read(app, 91))
+    }
+
+    @Test
+    fun `opacity drag persists the intermediate value delivered at release`() {
+        val info = AppWidgetProviderInfo().apply {
+            provider = ComponentName(app, TwoDayWidgetReceiver::class.java)
+        }
+        Shadows.shadowOf(AppWidgetManager.getInstance(app)).addBoundWidget(94, info)
+        compose.setContent {
+            SleepyThemeProvider(darkTheme = false, themeKey = ThemePresets.KEY_DEFAULT) {
+                WidgetEditScreen(94, {})
+            }
+        }
+        compose.waitUntil(10_000) {
+            Shadows.shadowOf(Looper.getMainLooper()).idle()
+            compose.onAllNodesWithTag("widget-opacity-slider", useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        val slider = compose.onNodeWithTag("widget-opacity-slider", useUnmergedTree = true)
+        slider.performScrollTo().performTouchInput {
+            down(Offset(width * .8f, centerY))
+            moveTo(Offset(width * .5f, centerY), 200)
+            up()
+        }
+        compose.waitUntil(5_000) { TodayWidgetAppearanceStore.read(app, 94).opacity != 100 }
+        // Relative drag: moving 30% of the track left from 100% yields 68% after the 2dp inset.
+        assertEquals(68, TodayWidgetAppearanceStore.read(app, 94).opacity)
+        for (percent in listOf(37, 1, 99, 0, 100)) {
+            slider.performSemanticsAction(SemanticsActions.SetProgress) { it(percent.toFloat()) }
+            compose.waitUntil(5_000) { TodayWidgetAppearanceStore.read(app, 94).opacity == percent }
+            assertEquals(percent, TodayWidgetAppearanceStore.read(app, 94).opacity)
+        }
     }
 
     @Test

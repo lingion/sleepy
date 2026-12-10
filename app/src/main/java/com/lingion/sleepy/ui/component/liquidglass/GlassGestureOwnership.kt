@@ -44,7 +44,8 @@ internal fun Modifier.materialSliderGestureOwnership(
             while (true) {
                 val event = awaitPointerEvent(PointerEventPass.Initial)
                 val pointer = event.changes.firstOrNull { it.id == pointerId } ?: break
-                if (pointer.isConsumed) break
+                // Material consumes ordinary position updates; cancellation is a consumed up.
+                if (pointer.isConsumed && !pointer.pressed) break
                 if (!pointer.pressed) {
                     val next = event.changes.firstOrNull { it.pressed }
                     event.changes.forEach { it.consume() }

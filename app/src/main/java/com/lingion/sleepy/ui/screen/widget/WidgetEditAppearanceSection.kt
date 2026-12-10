@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -106,7 +107,9 @@ object WidgetEditAppearanceSection : WidgetEditSection {
         val themeKey by remember(context) { AppPrefs.themeKeyFlow(context) }
             .collectAsState(initial = AppPrefs.getThemeKey(context))
 
-        var opacity by remember(scope.widgetId, appearance.opacity) {
+        val currentAppearance by rememberUpdatedState(appearance)
+        val onAppearanceChange by rememberUpdatedState(scope.onAppearanceChange)
+        var opacity by remember(scope.widgetId) {
             mutableIntStateOf(appearance.opacity)
         }
         var showColorPicker by remember { mutableStateOf(false) }
@@ -206,11 +209,16 @@ object WidgetEditAppearanceSection : WidgetEditSection {
                         onValueChange = { value ->
                             val rounded = value.roundToInt().coerceIn(0, 100)
                             opacity = rounded
+                            val latest = currentAppearance
+                            if (rounded != latest.opacity) {
+                                onAppearanceChange(latest.copy(opacity = rounded))
+                            }
                         },
                         onValueChangeFinished = {
                             val committed = opacity.coerceIn(0, 100)
-                            if (committed != appearance.opacity) {
-                                scope.onAppearanceChange(appearance.copy(opacity = committed))
+                            val latest = currentAppearance
+                            if (committed != latest.opacity) {
+                                onAppearanceChange(latest.copy(opacity = committed))
                             }
                         },
                         valueRange = 0f..100f,
