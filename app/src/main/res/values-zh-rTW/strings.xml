@@ -1201,6 +1201,10 @@
     <string name="widget_background_opacity">背景不透明度 %1$d%%</string>
     <string name="widget_reset_appearance">恢復預設外觀</string>
     <string name="widget_course_color_marker">使用課程小色標</string>
+    <string name="widget_preview_sample_math">高等數學</string>
+    <string name="widget_preview_sample_english">大學英語</string>
+    <string name="widget_preview_sample_math_room">主樓 201</string>
+    <string name="widget_preview_sample_english_room">外語樓 305</string>
     <string name="widget_show_remaining_course_capsule">顯示剩餘課程膠囊</string>
     <string name="widget_appearance_section_title">小工具外觀</string>
     <string name="widget_background_color">背景底色</string>

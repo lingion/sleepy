@@ -1243,6 +1243,10 @@
     <string name="widget_background_opacity">Background opacity %1$d%%</string>
     <string name="widget_reset_appearance">Reset appearance</string>
     <string name="widget_course_color_marker">Use small course color markers</string>
+    <string name="widget_preview_sample_math">Advanced Mathematics</string>
+    <string name="widget_preview_sample_english">College English</string>
+    <string name="widget_preview_sample_math_room">Main Building 201</string>
+    <string name="widget_preview_sample_english_room">Language Building 305</string>
     <string name="widget_show_remaining_course_capsule">Show remaining course capsule</string>
     <string name="widget_appearance_section_title">Widget appearance</string>
     <string name="widget_background_color">Background color</string>

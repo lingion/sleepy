@@ -115,14 +115,14 @@ object WidgetEditAppearanceSection : WidgetEditSection {
             null, scope.widgetId, scope.currentBinding, scope.useAlias, twoDayMode
         ) {
             value = if (twoDayMode) null else withContext(Dispatchers.IO) {
-                TodayWidgetReceiver.loadDataSync(context, scope.widgetId)
+                WidgetAppearancePreview.loadToday(context, scope.widgetId)
             }
         }
         val previewTwoDayData by produceState<TwoDayData?>(
             null, scope.widgetId, scope.currentBinding, scope.useAlias, twoDayMode
         ) {
             value = if (!twoDayMode) null else withContext(Dispatchers.IO) {
-                TwoDayWidgetReceiver.loadDataSync(context, scope.widgetId)
+                WidgetAppearancePreview.loadTwoDay(context, scope.widgetId)
             }
         }
 
