@@ -15,6 +15,7 @@ import com.lingion.sleepy.util.DateUtils
 import com.lingion.sleepy.util.HolidayManager
 import com.lingion.sleepy.util.TimeTableUtils
 import com.lingion.sleepy.util.WeekDisplayResolver
+import com.lingion.sleepy.util.WeekDisplayStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -23,6 +24,7 @@ import kotlinx.coroutines.runBlocking
 import java.time.LocalDate
 import java.time.LocalTime
 import com.lingion.sleepy.util.AppClock
+import com.lingion.sleepy.util.AppPrefs
 
 /**
  * 桌面 Today 小组件 — 同步 RemoteViews + Canvas (v1.0.29 起, 从 Glance 移植)。
@@ -118,7 +120,7 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
                     -1L -> TodayDateNavStore.shift(context, widgetId, LocalDate.now(AppClock), -1L)
                     1L -> TodayDateNavStore.shift(context, widgetId, LocalDate.now(AppClock), 1L)
                     else -> {
-                        if (action == ACTION_RESET_DAY) TodayDateNavStore.remove(context, widgetId)
+                        if (action == ACTION_RESET_DAY) toggleNearestBusyDay(context, widgetId)
                     }
                 }
                 push(context, AppWidgetManager.getInstance(context), widgetId)
@@ -143,6 +145,32 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
             ACTION_NEXT_DAY -> 1L
             else -> null
         }
+
+        internal suspend fun toggleNearestBusyDay(context: Context, widgetId: Int) {
+            val today = LocalDate.now(AppClock)
+            val current = loadDataSync(context, widgetId)
+            val source = WidgetWeekDataLoader.resolve(
+                widgetId, nearestBusyDayEnabled = AppPrefs.isNearestBusyDayEnabledForWidgetToday(context)
+            )
+            val nearest = source?.display?.targetDate?.takeIf {
+                it != today && source.display.status == WeekDisplayStatus.NEAREST_BUSY_DAY &&
+                    source.coursesOn(it).isNotEmpty()
+            }
+            val target = resolveCenterButtonTarget(current.date, nearest, today)
+            if (target == null) TodayDateNavStore.remove(context, widgetId)
+            else TodayDateNavStore.select(context, widgetId, today, target)
+        }
+
+        internal fun resolveCenterButtonTarget(
+            current: LocalDate,
+            nearest: LocalDate?,
+            today: LocalDate = LocalDate.now(AppClock)
+        ): LocalDate? =
+            when {
+                nearest == null -> null
+                current == nearest -> today
+                else -> nearest
+            }
 
         /** (widgetId, zone 序号) → 唯一 requestCode — 同 id 多 PI 不同 extras 必须不同 code。 */
         fun navRequestCode(widgetId: Int, ordinal: Int): Int = widgetId * 3 + ordinal
@@ -206,19 +234,20 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
                 WidgetBitmapRenderers.renderNavTriangle(context, data, pointLeft = false)
             )
             views.setContentDescription(R.id.widget_today_nav_next, "next 40x28dp w=$wDp")
-            // 回今天 (刷新钮) — 「要么能点要么不存在」: isToday 无回今天语义 → GONE
+            // 中间刷新钮在最近有课日和今天之间往返；没有最近有课日时隐藏。
             views.setImageViewBitmap(
                 R.id.widget_today_nav_today,
                 WidgetBitmapRenderers.renderNavRefresh(context, data)
             )
             views.setViewVisibility(
                 R.id.widget_today_nav_today,
-                if (data.isToday) android.view.View.GONE else android.view.View.VISIBLE
+                if (data.isToday && data.nearestBusyTargetDate == null) android.view.View.GONE else android.view.View.VISIBLE
             )
             views.setContentDescription(
-                R.id.widget_today_nav_today, "refresh gone=${data.isToday} w=$wDp"
+                R.id.widget_today_nav_today,
+                "refresh visible=${!data.isToday || data.nearestBusyTargetDate != null} w=$wDp"
             )
-            // 按钮语义: ◀▶ 翻天, nav_today = 回到今天。同 id 多 PI 必须不同 requestCode。
+            // 按钮语义: ◀▶ 翻天, nav_today = 今天与最近有课日往返。同 id 多 PI 必须不同 requestCode。
             val zones = listOf(
                 Triple(R.id.widget_today_nav_prev, ACTION_PREV_DAY, 0),
                 Triple(R.id.widget_today_nav_next, ACTION_NEXT_DAY, 1),
@@ -246,10 +275,11 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
             wDp: Int,
             isToday: Boolean,
             navEnabled: Boolean,
-            showCapsule: Boolean = true
+            showCapsule: Boolean = true,
+            showCenterButton: Boolean = !isToday
         ): Boolean {
             if (wDp <= 0) return true
-            val buttons = if (!navEnabled) 0f else if (isToday) 80f else 40f + 6f + 40f + 6f + 40f
+            val buttons = if (!navEnabled) 0f else if (showCenterButton) 132f else 80f
             val capsule = if (showCapsule) 36f + 4f else 0f
             return 20f + capsule + buttons <= wDp.toFloat()
         }
@@ -258,9 +288,10 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
             wDp: Int,
             isToday: Boolean,
             navEnabled: Boolean,
-            showCapsule: Boolean
+            showCapsule: Boolean,
+            showCenterButton: Boolean
         ): Int =
-            if (bottomBarWideFits(wDp, isToday, navEnabled, showCapsule)) R.layout.widget_today_nav_static
+            if (bottomBarWideFits(wDp, isToday, navEnabled, showCapsule, showCenterButton)) R.layout.widget_today_nav_static
             else R.layout.widget_today_nav_static_compact
 
         /**
@@ -317,7 +348,8 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
                             wDp,
                             data.isToday,
                             navEnabled = false,
-                            showCapsule = showCapsule
+                            showCapsule = showCapsule,
+                            showCenterButton = !data.isToday || data.nearestBusyTargetDate != null
                         ),
                         configureViews = { v: android.widget.RemoteViews ->
                             configureTodayBar(
@@ -364,7 +396,8 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
                         wDp,
                         data.isToday,
                         navEnabled = true,
-                        showCapsule = showCapsule
+                        showCapsule = showCapsule,
+                        showCenterButton = !data.isToday || data.nearestBusyTargetDate != null
                     )
                 )
                 views.setImageViewBitmap(com.lingion.sleepy.R.id.widget_bitmap, shell)
@@ -490,10 +523,10 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
          */
         fun loadDataSync(context: Context, appWidgetId: Int): WidgetData {
             val now = LocalDate.now(AppClock)
-            val manualNavigation = TodayDateNavStore.hasNavigation(context, appWidgetId)
+            val target = TodayDateNavStore.target(context, appWidgetId, now)
+            val manualNavigation = TodayDateNavStore.hasNavigation(context, appWidgetId, now)
             return loadDataForDate(
-                context, appWidgetId,
-                TodayDateNavStore.target(context, appWidgetId, now), now,
+                context, appWidgetId, target, now,
                 autoNearestBusyDay = !manualNavigation
             )
         }
@@ -540,6 +573,10 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
                             semesterStatus = status,
                             isToday = effectiveTarget == today,
                             isGrey = isGrey,
+                            nearestBusyTargetDate = source.display.targetDate.takeIf {
+                                it != today && source.display.status == com.lingion.sleepy.util.WeekDisplayStatus.NEAREST_BUSY_DAY &&
+                                    source.coursesOn(it).isNotEmpty()
+                            },
                             weekDisplayStatus = WeekDisplayResolver.statusForSelectedDate(
                                 source.display, effectiveTarget
                             )

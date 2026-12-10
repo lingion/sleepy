@@ -44,6 +44,14 @@ class BottomBarFitTest {
     }
 
     @Test
+    fun `today with nearest busy target reserves the third control`() {
+        assertFalse(TodayWidgetReceiver.bottomBarWideFits(
+            140, isToday = true, navEnabled = true, showCapsule = true, showCenterButton = true))
+        assertTrue(TodayWidgetReceiver.bottomBarWideFits(
+            192, isToday = true, navEnabled = true, showCapsule = true, showCenterButton = true))
+    }
+
+    @Test
     fun `other dates reserve capsule and three controls by default`() {
         assertTrue(
             TodayWidgetReceiver.bottomBarWideFits(

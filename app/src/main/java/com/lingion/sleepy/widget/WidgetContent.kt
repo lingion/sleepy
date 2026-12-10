@@ -50,7 +50,9 @@ data class WidgetData(
     val isGrey: Boolean = false,
     /** 当前展示周状态：下一周/周末返回实际周/本周已结束。 */
     val weekDisplayStatus: WeekDisplayStatus = WeekDisplayStatus.NORMAL,
-    val appearance: TodayWidgetAppearance? = null
+    val appearance: TodayWidgetAppearance? = null,
+    /** A non-today busy date offered by the center navigation button. */
+    val nearestBusyTargetDate: LocalDate? = null
 ) {
     val dayName: String get() = DateUtils.localizedDay(date.dayOfWeek.value, com.lingion.sleepy.SleepyApp.get())
     val dateLabel: String get() = "${date.monthValue}/${date.dayOfMonth}"

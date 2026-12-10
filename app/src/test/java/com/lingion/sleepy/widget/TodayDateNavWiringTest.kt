@@ -46,6 +46,15 @@ class TodayDateNavWiringTest {
         assertNull(TodayWidgetReceiver.navDelta("android.appwidget.action.APPWIDGET_UPDATE"))
     }
 
+    @Test
+    fun `center button toggles nearest busy day and today`() {
+        val today = LocalDate.of(2026, 12, 10)
+        val nearest = LocalDate.of(2026, 12, 12)
+        assertEquals(today, TodayWidgetReceiver.resolveCenterButtonTarget(nearest, nearest, today))
+        assertEquals(nearest, TodayWidgetReceiver.resolveCenterButtonTarget(today, nearest, today))
+        assertNull(TodayWidgetReceiver.resolveCenterButtonTarget(today, null))
+    }
+
     // ---- R2 PendingIntent requestCode 反碰撞: (widgetId, zoneOrdinal) 全空间唯一 ----
 
     @Test
