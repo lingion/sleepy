@@ -232,7 +232,13 @@ class WidgetAppearanceRenderAndUiTest {
                 .fetchSemanticsNodes().isNotEmpty()
         }
 
-        compose.onNodeWithTag("widget-appearance-preview", useUnmergedTree = true).assertIsDisplayed()
+        compose.waitUntil(10_000) {
+            Shadows.shadowOf(Looper.getMainLooper()).idle()
+            compose.onAllNodesWithTag("widget-appearance-preview", useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("widget-appearance-preview", useUnmergedTree = true)
+            .performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("widget-bg-swatch-default", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("widget-bg-swatch-#141619", useUnmergedTree = true).performScrollTo().performClick()
         assertEquals("#141619", TodayWidgetAppearanceStore.read(app, 91).backgroundColorHex)
