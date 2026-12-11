@@ -56,7 +56,7 @@ object WidgetBitmapRenderers {
      * 之前硬编码 Default 紫色 → 不跟随 app 主题/system 动态取色 → 移植到 RemoteViews 后仍是错的。
      * 现在接收 themeKey, 完全对齐 WeekGridWidgetProvider.renderBitmap 的取色方式。
      */
-    private fun scheme(context: Context, themeKey: String, isDark: Boolean): Scheme {
+    internal fun schemeForAppearance(context: Context, themeKey: String, isDark: Boolean): Scheme {
         val s = resolveSchemePublic(context, themeKey, isDark)
         fun androidx.compose.ui.graphics.Color.toIntArgb(): Int =
             (0xFF shl 24) or ((this.red * 255).toInt() shl 16) or
@@ -136,9 +136,12 @@ object WidgetBitmapRenderers {
         themeKey: String,
         isDark: Boolean,
         appearance: TodayWidgetAppearance?
-    ): Scheme = resolveTodayScheme(scheme(context, themeKey, isDark), appearance)
+    ): Scheme = resolveTodayScheme(schemeForAppearance(context, themeKey, isDark), appearance)
 
     private fun todayScheme(context: Context, data: WidgetData): Scheme =
+        todayScheme(context, data.themeKey, data.isDark, data.appearance)
+
+    private fun weekScheme(context: Context, data: WeekData): Scheme =
         todayScheme(context, data.themeKey, data.isDark, data.appearance)
 
     private fun drawCourse(
@@ -900,7 +903,7 @@ object WidgetBitmapRenderers {
         val density = context.resources.displayMetrics.density
         val w = (wDp * density).toInt()
         val h = (hDp * density).toInt()
-        val s = scheme(context, data.themeKey, data.isDark)
+        val s = weekScheme(context, data)
         val colorless = AppPrefs.isWidgetColorless(context)
         // issue#26: widget 场景别名 — 渲染时读全局 widget 开关
         val useAlias = AppPrefs.isWidgetUseAlias(context)
@@ -1224,7 +1227,7 @@ object WidgetBitmapRenderers {
         val density = context.resources.displayMetrics.density
         val w = (wDp * density).toInt()
         val h = (hDp * density).toInt()
-        val s = scheme(context, data.themeKey, data.isDark)
+        val s = weekScheme(context, data)
         val showSeparator = AppPrefs.isWidgetSeparator(context)
         // issue#26: widget 场景别名 — 渲染时读全局 widget 开关
         val useAlias = AppPrefs.isWidgetUseAlias(context)

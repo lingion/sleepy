@@ -193,7 +193,8 @@ data class WeekData(
      * NEAREST_BUSY_DAY 档时被自动跳到的那一天（周网格 SMALL 最小档
      * weekGridMinimumTodayData 用它定位单日; 其他档位/来源为 null 时回退旧口径）。
      */
-    val nearestBusyTargetDate: LocalDate? = null
+    val nearestBusyTargetDate: LocalDate? = null,
+    val appearance: TodayWidgetAppearance? = null
 )
 
 /** 两天视图数据 */

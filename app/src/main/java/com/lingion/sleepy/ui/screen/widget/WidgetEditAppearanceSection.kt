@@ -81,19 +81,16 @@ import kotlin.math.roundToInt
 object WidgetEditAppearanceSection : WidgetEditSection {
     override val titleRes: Int = R.string.widget_appearance_section_title
 
-    private val SUPPORTED_RECEIVERS = setOf(
-        "TodayWidgetReceiver",
-        "TodaySmallWidgetReceiver",
-        "TodayWideWidgetReceiver",
-        "TwoDayWidgetReceiver",
-        "TwoDaySmallWidgetReceiver",
-        "TwoDayWideWidgetReceiver",
-    )
-
-    fun appliesTo(receiverSimpleName: String?): Boolean = receiverSimpleName in SUPPORTED_RECEIVERS
+    fun appliesTo(receiverSimpleName: String?): Boolean =
+        com.lingion.sleepy.widget.ALL_WIDGET_VARIANTS.any {
+            it.receiverClass.simpleName == receiverSimpleName
+        }
 
     internal fun isTwoDay(receiverSimpleName: String?): Boolean =
         receiverSimpleName?.startsWith("TwoDay") == true
+
+    internal fun isToday(receiverSimpleName: String?): Boolean =
+        receiverSimpleName?.startsWith("Today") == true
 
     @OptIn(ExperimentalLayoutApi::class)
     @Composable
@@ -103,6 +100,9 @@ object WidgetEditAppearanceSection : WidgetEditSection {
         val context = LocalContext.current
         val appearance = scope.appearance
         val twoDayMode = isTwoDay(scope.receiverSimpleName)
+        val standardPreview = isToday(scope.receiverSimpleName) || twoDayMode
+        val wideGridPreview = WidgetEditWideGridSection.appliesTo(scope.receiverSimpleName)
+        val sharedPreview = standardPreview || wideGridPreview
         val continuousGlassInput = liquidGlassControlsEnabled()
         val themeKey by remember(context) { AppPrefs.themeKeyFlow(context) }
             .collectAsState(initial = AppPrefs.getThemeKey(context))
@@ -114,6 +114,9 @@ object WidgetEditAppearanceSection : WidgetEditSection {
         }
         var showColorPicker by remember { mutableStateOf(false) }
 
+        val liveAppearance = remember(appearance, opacity) {
+            appearance.copy(opacity = opacity)
+        }
         val previewTodayData by produceState<WidgetData?>(
             null, scope.widgetId, scope.currentBinding, scope.useAlias, twoDayMode
         ) {
@@ -128,27 +131,46 @@ object WidgetEditAppearanceSection : WidgetEditSection {
                 WidgetAppearancePreview.loadTwoDay(context, scope.widgetId)
             }
         }
-
-        val liveAppearance = remember(appearance, opacity) {
-            appearance.copy(opacity = opacity)
+        val otherPreviewBitmap by produceState<android.graphics.Bitmap?>(
+            null, scope.widgetId, scope.currentBinding, scope.useAlias, scope.receiverSimpleName, liveAppearance, themeKey
+        ) {
+            value = if (sharedPreview) null else withContext(Dispatchers.IO) {
+                WidgetAppearancePreview.loadOtherBitmap(
+                    context, scope.widgetId, scope.receiverSimpleName.orEmpty(), liveAppearance)
+            }
         }
+
         val previewBitmap = remember(
             previewTodayData,
             previewTwoDayData,
+            otherPreviewBitmap,
             liveAppearance,
             themeKey,
-            twoDayMode
+            twoDayMode,
+            scope.scrollEnabled
         ) {
-            if (twoDayMode) {
+            if (wideGridPreview) {
+                null
+            } else if (!standardPreview) {
+                otherPreviewBitmap?.asImageBitmap()
+            } else if (twoDayMode) {
                 previewTwoDayData?.let { data ->
+                    val inputs = TwoDayWidgetReceiver.computeTwoDayWindowInputs(
+                        context = context,
+                        data = data,
+                        hDp = 120f,
+                        nowMin = TodayWidgetReceiver.currentNowMin(),
+                        showCapsule = liveAppearance.showRemainingCourseCapsule,
+                        forceScroll = scope.scrollEnabled
+                    )
                     WidgetBitmapRenderers.renderTwoDay(
                         context = context,
                         data = data.copy(appearance = liveAppearance),
                         wDp = 280f,
                         hDp = 120f,
-                        footerTexts = if (liveAppearance.showRemainingCourseCapsule && data.days.isNotEmpty()) {
-                            data.days.map { context.getString(R.string.widget_footer_more_short, 0) }
-                        } else null
+                        visibleByCol = inputs.visibleByCol,
+                        footerTexts = inputs.footerTexts,
+                        statusByCol = inputs.statusByCol
                     ).asImageBitmap()
                 }
             } else {
@@ -313,6 +335,7 @@ object WidgetEditAppearanceSection : WidgetEditSection {
                     }
                 }
 
+                if (standardPreview) {
                 if (!SettingsLayout.isGlasmioSettings) {
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = SettingsLayout.dividerInset),
@@ -344,6 +367,7 @@ object WidgetEditAppearanceSection : WidgetEditSection {
                     },
                     dbg = "widget_capsule"
                 )
+                }
 
                 SettingsListRow(
                     title = stringResource(R.string.widget_reset_appearance),

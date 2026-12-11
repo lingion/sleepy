@@ -71,6 +71,11 @@ class WeekGridWideShapeScreenTest {
         }
         compose.onNodeWithTag("wide-preview-VERTICAL", useUnmergedTree = true).assertDoesNotExist()
         compose.onNodeWithTag("wide-shape-ORIGINAL").assertDoesNotExist()
+        compose.onNodeWithTag("widget-opacity-slider", useUnmergedTree = true)
+            .performScrollTo()
+            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetProgress) { it(55f) }
+        compose.onNodeWithTag("wide-preview-HORIZONTAL", useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag("wide-preview-status", useUnmergedTree = true).assertDoesNotExist()
         compose.onNodeWithTag("wide-label-RIGHT").performScrollTo().performClick().assertIsSelected()
         assertEquals(WeekGridWideLabelSide.RIGHT, WeekGridWideSettingsStore.read(app, 81).labelSide)
         assertEquals(WeekGridWideMode.HORIZONTAL, WeekGridWideSettingsStore.read(app, 81).mode)

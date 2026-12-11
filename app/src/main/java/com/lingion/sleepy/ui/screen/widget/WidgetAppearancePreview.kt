@@ -8,6 +8,7 @@ import com.lingion.sleepy.util.TimeTableUtils
 import com.lingion.sleepy.util.WeekDisplayResolver
 import com.lingion.sleepy.util.WeekDisplayStatus
 import com.lingion.sleepy.widget.DayData
+import com.lingion.sleepy.widget.TodayWidgetAppearance
 import com.lingion.sleepy.widget.TodayWidgetAppearanceStore
 import com.lingion.sleepy.widget.TodayWidgetReceiver
 import com.lingion.sleepy.widget.TwoDayData
@@ -37,6 +38,43 @@ internal object WidgetAppearancePreview {
         date = today, courses = sampleCourses(context, today), timeJson = TimeTableUtils.DEFAULT_TIME_JSON,
         hasTable = true, themeKey = ThemePresets.KEY_DEFAULT, appearance = appearance
     )
+
+    suspend fun loadOtherBitmap(
+        context: Context, widgetId: Int, receiverName: String, appearance: TodayWidgetAppearance
+    ): android.graphics.Bitmap {
+        val density = context.resources.displayMetrics.density
+        if (receiverName.startsWith("WeekGridVertical") || receiverName.startsWith("WeekGridHorizontal")) {
+            val settings = com.lingion.sleepy.widget.WeekGridWideSettingsStore.read(context, widgetId)
+            val now = java.time.LocalDateTime.now(AppClock)
+            val data = com.lingion.sleepy.widget.WeekGridWideWidgetProvider.loadData(context, widgetId, settings, now)
+                .copy(appearance = appearance)
+            return com.lingion.sleepy.widget.WeekGridWideRenderer.renderBitmap(
+                context, data, settings, now, (280f * density).toInt(), (160f * density).toInt())
+        }
+        val data = (if (receiverName.startsWith("WeekList")) {
+            com.lingion.sleepy.widget.WeekListWidgetReceiver.loadDataSync(context, widgetId)
+        } else if (receiverName.startsWith("WeekView")) {
+            com.lingion.sleepy.widget.WeekViewWidgetReceiver.loadDataSync(context, widgetId)
+        } else {
+            com.lingion.sleepy.widget.WeekGridWidgetProvider.loadWeekData(context, widgetId)
+        }).copy(appearance = appearance)
+        val small = receiverName.startsWith("WeekListSmall") || receiverName.startsWith("WeekViewSmall")
+        val variant = if (small) com.lingion.sleepy.widget.WidgetVariant.SMALL else com.lingion.sleepy.widget.WidgetVariant.REGULAR
+        val width = if (small) 140f else 280f
+        if (receiverName.startsWith("WeekList")) {
+            return com.lingion.sleepy.widget.WidgetBitmapRenderers.renderWeekList(context, data, width, 160f, variant)
+        }
+        if (receiverName.startsWith("WeekView")) {
+            return com.lingion.sleepy.widget.WidgetBitmapRenderers.renderWeekView(context, data, width, 160f, variant)
+        }
+        if (receiverName.startsWith("WeekGridSmall")) {
+            val today = com.lingion.sleepy.widget.WidgetBitmapRenderers.weekGridMinimumTodayData(data, LocalDate.now(AppClock))
+            return com.lingion.sleepy.widget.WidgetBitmapRenderers.renderToday(
+                context, today.copy(appearance = appearance), 160f, 160f, showBackToToday = false)
+        }
+        return com.lingion.sleepy.widget.WeekGridWidgetProvider.renderBitmap(
+            context, data, (280f * density).toInt(), (250f * density).toInt())
+    }
 
     suspend fun loadToday(context: Context, widgetId: Int): WidgetData {
         val today = LocalDate.now(AppClock)

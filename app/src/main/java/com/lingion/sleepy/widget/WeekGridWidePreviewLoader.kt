@@ -33,8 +33,8 @@ internal object WeekGridWidePreviewLoader {
 
     /** Cold, screen-owned stream: leaving/stopping cancels IO and unregisters all listeners. */
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    fun observe(context: Context, widgetId: Int): Flow<WideGridPreviews> = callbackFlow {
-        val prefs = listOf("sleepy_prefs", WidgetBindingCore.PREFS_NAME, "widget_wide_grid").map {
+    fun observe(context: Context, widgetId: Int, liveAppearance: TodayWidgetAppearance? = null): Flow<WideGridPreviews> = callbackFlow {
+        val prefs = listOf("sleepy_prefs", WidgetBindingCore.PREFS_NAME, "widget_wide_grid", "widget_today_appearance").map {
             context.getSharedPreferences(it, Context.MODE_PRIVATE)
         }
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> trySend(Unit) }
@@ -56,7 +56,7 @@ internal object WeekGridWidePreviewLoader {
     }.conflate().transformLatest {
         emit(WideGridPreviews(WideGridPreviewStatus.LOADING))
         try {
-            val result = load(context, widgetId, WeekGridWideSettingsStore.read(context, widgetId))
+            val result = load(context, widgetId, WeekGridWideSettingsStore.read(context, widgetId), liveAppearance = liveAppearance)
             currentCoroutineContext().ensureActive()
             // A newer invalidation cancels this block, including a synchronous bitmap render.
             if (result.status != WideGridPreviewStatus.STALE) emit(result)
@@ -69,7 +69,7 @@ internal object WeekGridWidePreviewLoader {
     }.flowOn(Dispatchers.IO)
 
     suspend fun load(context: Context, widgetId: Int, settings: WeekGridWideSettings,
-        now: LocalDateTime = LocalDateTime.now(AppClock)): WideGridPreviews = withContext(Dispatchers.IO) {
+        now: LocalDateTime = LocalDateTime.now(AppClock), liveAppearance: TodayWidgetAppearance? = null): WideGridPreviews = withContext(Dispatchers.IO) {
         currentCoroutineContext().ensureActive()
         val manager = AppWidgetManager.getInstance(context.applicationContext)
         val receiver = manager.getAppWidgetInfo(widgetId)?.provider
@@ -91,7 +91,8 @@ internal object WeekGridWidePreviewLoader {
         val height = (160 * density).toInt().coerceAtLeast(1)
         val frames = listOf(mode).map { mode ->
             currentCoroutineContext().ensureActive()
-            val data = WeekGridWideWidgetProvider.dataForSource(context, source, mode, now, dark, theme)
+            val data = WeekGridWideWidgetProvider.dataForSource(context, source, mode, now, dark, theme).copy(
+                appearance = liveAppearance ?: TodayWidgetAppearanceStore.read(context, widgetId))
             WideGridPreview(mode, data, WeekGridWideRenderer.renderBitmap(context, data,
                 settings.copy(mode = mode), now, width, height))
         }

@@ -45,28 +45,15 @@ open class TwoDayWidgetReceiver : AppWidgetProvider() {
         // FIXED 窗口 (设计 §4.2, 出厂默认): 每列独立窗口 — 今天列 TIME_WINDOW,
         // 明天列 HEAD; 页脚合并为一条 (hiddenAhead 求和)。forceScroll=实验开关 (步骤 4)。
         val forceScroll = WidgetScrollStore.isScrollEnabled(context, id)
-        val showCapsule = data.appearance?.showRemainingCourseCapsule ?: true
-        val wins = if (!forceScroll && data.hasTable &&
-            data.semesterStatus == DateUtils.SemesterStatus.IN_RANGE &&
-            data.days.any { it.courses.isNotEmpty() }
-        ) {
-            computeTwoDayWindows(
-                data,
-                hDp.toFloat(),
-                TodayWidgetReceiver.currentNowMin(),
-                footerH = if (showCapsule) FixedWindowCore.FOOTER_H_DP else 0f
-            )
-        } else null
-        val visibleByCol = wins?.map { w -> w.visible.flatMap { it.row.courses } }
-        // 每列独立「+N」(2026-09-14 用户定稿 + 同日 0 值定稿): 今天/明天各说各的,
-        // 恒画 — 上完/没课列显示「+0」; 关闭剩余胶囊开关时不画页脚并回收高度。
-        val footerTexts = if (showCapsule) {
-            wins?.map { w -> context.getString(R.string.widget_footer_more_short, w.hiddenAheadCourses) }
-        } else null
-        val statusByCol = wins?.map { w ->
-            if (w.status == FixedWindowCore.Status.ALL_DONE) "" else null
-        }
-        if (contentH <= hDp || wins != null) {
+        val inputs = computeTwoDayWindowInputs(
+            context, data, hDp.toFloat(), TodayWidgetReceiver.currentNowMin(),
+            showCapsule = data.appearance?.showRemainingCourseCapsule ?: true,
+            forceScroll = forceScroll
+        )
+        val visibleByCol = inputs.visibleByCol
+        val footerTexts = inputs.footerTexts
+        val statusByCol = inputs.statusByCol
+        if (contentH <= hDp || inputs.visibleByCol != null) {
             RemoteViewsWidgetHelper.renderAndPush(
                 context, awm, id, TAG,
                 loadData = { data },
@@ -163,6 +150,35 @@ open class TwoDayWidgetReceiver : AppWidgetProvider() {
          * 逐字节同源 (timeJson 聚类, 单行 36, 堆叠 maxStack×36+(maxStack−1)×3, 行距 6)。
          * 今天列 TIME_WINDOW(nowMin), 明天列 HEAD。
          */
+        internal data class WindowInputs(
+            val visibleByCol: List<List<com.lingion.sleepy.data.entity.CourseEntity>>?,
+            val footerTexts: List<String?>?,
+            val statusByCol: List<String?>?
+        )
+
+        /** Desktop and edit preview consume the exact same window renderer inputs. */
+        internal fun computeTwoDayWindowInputs(
+            context: Context,
+            data: TwoDayData,
+            hDp: Float,
+            nowMin: Int?,
+            showCapsule: Boolean,
+            forceScroll: Boolean
+        ): WindowInputs {
+            val wins = if (!forceScroll && data.hasTable &&
+                data.semesterStatus == DateUtils.SemesterStatus.IN_RANGE &&
+                data.days.any { it.courses.isNotEmpty() }
+            ) computeTwoDayWindows(data, hDp, nowMin,
+                footerH = if (showCapsule) FixedWindowCore.FOOTER_H_DP else 0f) else null
+            return WindowInputs(
+                visibleByCol = wins?.map { it.visible.flatMap { entry -> entry.row.courses } },
+                footerTexts = if (showCapsule) wins?.map {
+                    context.getString(R.string.widget_footer_more_short, it.hiddenAheadCourses)
+                } else null,
+                statusByCol = wins?.map { if (it.status == FixedWindowCore.Status.ALL_DONE) "" else null }
+            )
+        }
+
         internal fun computeTwoDayWindows(
             data: TwoDayData,
             hDp: Float,

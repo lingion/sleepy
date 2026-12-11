@@ -54,13 +54,13 @@ object WidgetEditWideGridSection : WidgetEditSection {
         val lifecycleOwner = LocalLifecycleOwner.current
         val theme by remember(context) { AppPrefs.themeKeyFlow(context) }
             .collectAsState(initial = AppPrefs.getThemeKey(context))
-        var previews by remember(scope.widgetId, scope.currentBinding, scope.wideGridSettings, scope.useAlias, theme, configuration) {
-            mutableStateOf(WideGridPreviews(WideGridPreviewStatus.LOADING))
-        }
-        LaunchedEffect(scope.widgetId, scope.currentBinding, scope.wideGridSettings, scope.useAlias, theme, configuration, lifecycleOwner) {
+        var previews by remember { mutableStateOf(WideGridPreviews(WideGridPreviewStatus.LOADING)) }
+        LaunchedEffect(scope.widgetId, scope.currentBinding, scope.wideGridSettings, scope.useAlias, theme, configuration, scope.appearance, lifecycleOwner) {
             val renderContext = context.createConfigurationContext(Configuration(configuration))
             lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                WeekGridWidePreviewLoader.observe(renderContext, scope.widgetId).collect { previews = it }
+                WeekGridWidePreviewLoader.observe(renderContext, scope.widgetId, scope.appearance).collect {
+                    if (it.frames.isNotEmpty() || previews.frames.isEmpty()) previews = it
+                }
             }
         }
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -98,7 +98,7 @@ internal fun WideGridPreviewContent(
             WideGridPreviewStatus.ERROR -> R.string.widget_wide_grid_preview_error
             WideGridPreviewStatus.READY -> null
         }
-        message?.let {
+        message?.takeIf { previews.frames.isEmpty() }?.let {
             Text(
                 text = stringResource(it),
                 modifier = Modifier.testTag("wide-preview-status"),

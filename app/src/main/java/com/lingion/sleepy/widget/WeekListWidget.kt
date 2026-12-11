@@ -128,7 +128,7 @@ open class WeekListWidgetReceiver : AppWidgetProvider() {
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         super.onDeleted(context, appWidgetIds)
-        for (id in appWidgetIds) { WidgetBindingStore.remove(context, id); WidgetScrollStore.remove(context, id); WidgetCompactWindowStore.remove(context, id) }
+        for (id in appWidgetIds) { WidgetBindingStore.remove(context, id); WidgetScrollStore.remove(context, id); WidgetCompactWindowStore.remove(context, id); TodayWidgetAppearanceStore.remove(context, id) }
     }
 
     companion object {
@@ -211,7 +211,7 @@ open class WeekListWidgetReceiver : AppWidgetProvider() {
                 }
             } catch (_: Throwable) {
                 WeekData(days = emptyList(), hasTable = false, isDark = isDark, themeKey = themeKey)
-            }
+            }.copy(appearance = TodayWidgetAppearanceStore.read(context, appWidgetId))
         }
     }
 }

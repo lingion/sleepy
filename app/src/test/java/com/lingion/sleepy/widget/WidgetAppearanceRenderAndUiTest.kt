@@ -11,11 +11,14 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.dp
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.Configuration
@@ -24,10 +27,12 @@ import com.lingion.sleepy.SleepyApp
 import com.lingion.sleepy.data.AppDatabase
 import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.data.repository.ScheduleRepository
+import com.lingion.sleepy.ui.screen.widget.WidgetAppearancePreview
 import com.lingion.sleepy.ui.screen.widget.WidgetEditScreen
 import com.lingion.sleepy.ui.theme.SleepyThemeProvider
 import com.lingion.sleepy.ui.theme.ThemePresets
 import com.lingion.sleepy.util.DateUtils
+import com.lingion.sleepy.util.TimeTableUtils
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -188,6 +193,89 @@ class WidgetAppearanceRenderAndUiTest {
     }
 
     @Test
+    fun `every registered widget receiver supports background appearance`() {
+        val missing = ALL_WIDGET_VARIANTS.map { it.receiverClass.simpleName }.filterNot {
+            com.lingion.sleepy.ui.screen.widget.WidgetEditAppearanceSection.appliesTo(it)
+        }
+        assertEquals(emptyList<String>(), missing)
+        assertEquals(15, ALL_WIDGET_VARIANTS.size)
+    }
+
+    @Test
+    fun `week family renderers apply custom background opacity`() {
+        val week = WeekData(
+            days = emptyList(), hasTable = false,
+            appearance = TodayWidgetAppearance(opacity = 40, backgroundColorHex = "#223344")
+        )
+        val bitmaps = listOf(
+            WidgetBitmapRenderers.renderWeekList(app, week, 280f, 160f),
+            WidgetBitmapRenderers.renderWeekView(app, week, 280f, 160f),
+            WeekGridWidgetProvider.renderBitmap(app, week, 280, 250),
+            WeekGridWideRenderer.renderBitmap(
+                app, week, WeekGridWideSettings(), java.time.LocalDateTime.now(), 280, 160)
+        )
+        val background = WidgetBitmapRenderers.resolveTodayScheme(
+            WidgetBitmapRenderers.schemeForAppearance(app, week.themeKey, week.isDark), week.appearance).bg
+        assertEquals(102, Color.alpha(background))
+        assertEquals(0x223344, background and 0xFFFFFF)
+        bitmaps.forEach { bitmap ->
+            // Bottom-center is inside the background, beyond both the empty-state
+            // copy and the rounded-corner antialiasing region.
+            val pixel = bitmap.getPixel(bitmap.width / 2, bitmap.height - 6)
+            assertEquals("Every renderer applies the requested alpha", 102, Color.alpha(pixel))
+            val expectedRgb = background and 0xFFFFFF
+            assertTrue("Every renderer keeps the selected RGB within pre-multiplied pixel rounding",
+                listOf(Color.red(pixel), Color.green(pixel), Color.blue(pixel)).zip(
+                    listOf(Color.red(background), Color.green(background), Color.blue(background))
+                ).all { (actual, expected) -> kotlin.math.abs(actual - expected) <= 3 })
+        }
+    }
+
+    @Test
+    fun `twoday preview windows match desktop clipping and hidden course counts`() {
+        val courses = (1..4).map { index ->
+            sampleCourse(index.toLong()).copy(startNode = (index - 1) * 2 + 1, step = 1)
+        }
+        val data = TwoDayData(
+            days = listOf(DayData(LocalDate.now(), 1, courses, TimeTableUtils.DEFAULT_TIME_JSON)),
+            hasTable = true
+        )
+        val windows = TwoDayWidgetReceiver.computeTwoDayWindows(data, 120f, null)
+        assertEquals(1, windows.single().visible.size)
+        assertEquals(3, windows.single().hiddenAheadCourses)
+        assertTrue(windows.single().footer)
+    }
+
+    @Test
+    fun `every week preview renders the live appearance rather than the stored value`() = runBlocking {
+        TodayWidgetAppearanceStore.write(app, 95, TodayWidgetAppearance())
+        val live = TodayWidgetAppearance(opacity = 35, backgroundColorHex = "#223344")
+        ALL_WIDGET_VARIANTS.map { it.receiverClass.simpleName }
+            .filterNot { it.startsWith("Today") || it.startsWith("TwoDay") }
+            .forEach { receiver ->
+                val bitmap = com.lingion.sleepy.ui.screen.widget.WidgetAppearancePreview
+                    .loadOtherBitmap(app, 95, receiver, live)
+                // Each variant lays out headers and columns differently. Locate
+                // an actual background pixel without depending on that layout.
+                val alpha = 89
+                val expectedChannels = listOf(0x22, 0x33, 0x44).map { (it * alpha + 127) / 255 }
+                val matchesLiveBackground = (0 until bitmap.height).any { y ->
+                    (0 until bitmap.width).any { x ->
+                        val pixel = bitmap.getPixel(x, y)
+                        val channels = listOf(Color.red(pixel), Color.green(pixel), Color.blue(pixel))
+                        Color.alpha(pixel) == alpha &&
+                            (channels.zip(expectedChannels).all { (actual, target) ->
+                                kotlin.math.abs(actual - target) <= 1
+                            } || channels.zip(listOf(0x22, 0x33, 0x44)).all { (actual, target) ->
+                                kotlin.math.abs(actual - target) <= 3
+                            })
+                    }
+                }
+                assertTrue("$receiver uses the live opacity and color", matchesLiveBackground)
+            }
+    }
+
+    @Test
     fun `twoday window reclaims footer height when remaining capsule is hidden`() {
         val courses = (1..5).map { idx ->
             sampleCourse(idx.toLong()).copy(
@@ -210,7 +298,38 @@ class WidgetAppearanceRenderAndUiTest {
     }
 
     @Test
-    fun `widget edit screen shows appearance controls for TwoDay and hides for WeekGrid`() {
+    fun `twoday preview inputs preserve capsule scroll and all done states`() {
+        val data = TwoDayData(
+            days = listOf(
+                DayData(LocalDate.now(), LocalDate.now().dayOfWeek.value, listOf(sampleCourse()), TimeTableUtils.DEFAULT_TIME_JSON),
+                DayData(LocalDate.now().plusDays(1), LocalDate.now().plusDays(1).dayOfWeek.value, listOf(sampleCourse(2)), TimeTableUtils.DEFAULT_TIME_JSON)
+            ),
+            hasTable = true
+        )
+        val capsuleOff = TwoDayWidgetReceiver.computeTwoDayWindowInputs(
+            app, data, 120f, 23 * 60, showCapsule = false, forceScroll = false)
+        assertNull(capsuleOff.footerTexts)
+        assertEquals(listOf("", null), capsuleOff.statusByCol)
+        assertEquals(emptyList<Any>(), capsuleOff.visibleByCol?.first())
+
+        val scrolling = TwoDayWidgetReceiver.computeTwoDayWindowInputs(
+            app, data, 120f, 23 * 60, showCapsule = true, forceScroll = true)
+        assertNull(scrolling.visibleByCol)
+        assertNull(scrolling.footerTexts)
+        assertNull(scrolling.statusByCol)
+    }
+
+    @Test
+    fun `small week previews use compact widget dimensions`() = runBlocking {
+        val appearance = TodayWidgetAppearance(opacity = 40, backgroundColorHex = "#223344")
+        for (receiver in listOf("WeekListSmallWidgetReceiver", "WeekViewSmallWidgetReceiver")) {
+            val bitmap = WidgetAppearancePreview.loadOtherBitmap(app, 96, receiver, appearance)
+            assertEquals("$receiver must use the compact preview width", 140, bitmap.width)
+        }
+    }
+
+    @Test
+    fun `widget edit screen shows appearance controls for TwoDay and WeekGrid`() {
         val twoDayInfo = AppWidgetProviderInfo().apply {
             provider = ComponentName(app, TwoDayWidgetReceiver::class.java)
         }
@@ -265,14 +384,19 @@ class WidgetAppearanceRenderAndUiTest {
                 .fetchSemanticsNodes().isNotEmpty()
         }
         val slider = compose.onNodeWithTag("widget-opacity-slider", useUnmergedTree = true)
-        slider.performScrollTo().performTouchInput {
-            down(Offset(width * .8f, centerY))
-            moveTo(Offset(width * .5f, centerY), 200)
-            up()
+        slider.performScrollTo()
+        slider.performTouchInput { down(Offset(width - 12.dp.toPx(), centerY)) }
+        slider.performTouchInput { moveTo(Offset(width * .6f, centerY), 200) }
+        compose.runOnIdle {
+            assertTrue("The real edit screen must retain a live drag", TodayWidgetAppearanceStore.read(app, 94).opacity < 100)
         }
-        compose.waitUntil(5_000) { TodayWidgetAppearanceStore.read(app, 94).opacity != 100 }
-        // Relative drag: moving 30% of the track left from 100% yields 68% after the 2dp inset.
-        assertEquals(68, TodayWidgetAppearanceStore.read(app, 94).opacity)
+        slider.performTouchInput { moveTo(Offset(width * .5f, centerY), 400) }
+        slider.performTouchInput { up() }
+        compose.waitForIdle()
+        val persisted = TodayWidgetAppearanceStore.read(app, 94).opacity
+        assertEquals(50, persisted)
+        // The second move occurs after the parent has persisted and recomposed the rounded value.
+        assertEquals(50, TodayWidgetAppearanceStore.read(app, 94).opacity)
         for (percent in listOf(37, 1, 99, 0, 100)) {
             slider.performSemanticsAction(SemanticsActions.SetProgress) { it(percent.toFloat()) }
             compose.waitUntil(5_000) { TodayWidgetAppearanceStore.read(app, 94).opacity == percent }
@@ -281,7 +405,7 @@ class WidgetAppearanceRenderAndUiTest {
     }
 
     @Test
-    fun `widget edit screen hides appearance section for WeekGrid`() {
+    fun `widget edit screen shows background appearance for WeekGrid`() {
         val gridInfo = AppWidgetProviderInfo().apply {
             provider = ComponentName(app, WeekGridWidgetProvider::class.java)
         }
@@ -292,7 +416,28 @@ class WidgetAppearanceRenderAndUiTest {
                 WidgetEditScreen(93, {})
             }
         }
-        compose.waitForIdle()
-        assertEquals(0, compose.onAllNodesWithTag("widget-opacity-slider", useUnmergedTree = true).fetchSemanticsNodes().size)
+        compose.waitUntil(10_000) {
+            Shadows.shadowOf(Looper.getMainLooper()).idle()
+            compose.onAllNodesWithTag("widget-opacity-slider", useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("widget-bg-swatch-default", useUnmergedTree = true)
+            .performScrollTo().assertIsDisplayed()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("widget-appearance-preview", useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        val preview = compose.onNodeWithTag("widget-appearance-preview", useUnmergedTree = true)
+        preview.performScrollTo()
+        val defaultImage = preview.captureToImage().toPixelMap()
+        val defaultPixel = defaultImage[defaultImage.width / 2, defaultImage.height - 6]
+        com.lingion.sleepy.util.AppPrefs.setThemeKey(app, ThemePresets.KEY_OCEAN)
+        compose.waitUntil(10_000) {
+            Shadows.shadowOf(Looper.getMainLooper()).idle()
+            val image = preview.captureToImage().toPixelMap()
+            image[image.width / 2, image.height - 6] != defaultPixel
+        }
+        assertEquals(0, compose.onAllNodesWithTag("widget_course_marker", useUnmergedTree = true)
+            .fetchSemanticsNodes().size)
     }
 }

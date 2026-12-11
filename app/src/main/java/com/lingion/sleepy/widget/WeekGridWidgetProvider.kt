@@ -99,7 +99,7 @@ open class WeekGridWidgetProvider : AppWidgetProvider() {
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         super.onDeleted(context, appWidgetIds)
-        for (id in appWidgetIds) { WidgetBindingStore.remove(context, id); WidgetScrollStore.remove(context, id) }
+        for (id in appWidgetIds) { WidgetBindingStore.remove(context, id); WidgetScrollStore.remove(context, id); TodayWidgetAppearanceStore.remove(context, id) }
     }
 
     private fun renderWidget(context: Context, awm: AppWidgetManager, widgetId: Int) {
@@ -133,7 +133,7 @@ open class WeekGridWidgetProvider : AppWidgetProvider() {
         // REGULAR 或容器被拖大 ≥150dp → 全量网格排版(行为与改动前逐字节一致)。
         val variant = variantHint
         if (variant == WidgetVariant.SMALL && wDp < 150f) {
-            val todayData = WidgetBitmapRenderers.weekGridMinimumTodayData(data, LocalDate.now(AppClock))
+            val todayData = WidgetBitmapRenderers.weekGridMinimumTodayData(data, LocalDate.now(AppClock)).copy(appearance = data.appearance)
             Log.d(TAG, "vSmall minimum → today face: courses=${todayData.courses.size}")
             TodayWidgetReceiver.pushTodayData(context, awm, widgetId, WidgetVariant.SMALL, todayData)
             return
@@ -220,12 +220,16 @@ open class WeekGridWidgetProvider : AppWidgetProvider() {
             fun androidx.compose.ui.graphics.Color.toIntArgb(): Int =
                 (0xFF shl 24) or ((this.red * 255).toInt() shl 16) or
                     ((this.green * 255).toInt() shl 8) or (this.blue * 255).toInt()
-            val bgSurface       = scheme.surface.toIntArgb()
-            val bgContainer     = scheme.surfaceContainer.toIntArgb()
+            val appearanceScheme = data.appearance?.let {
+                WidgetBitmapRenderers.resolveTodayScheme(
+                    WidgetBitmapRenderers.schemeForAppearance(context, data.themeKey, isDark), it)
+            }
+            val bgSurface       = appearanceScheme?.bg ?: scheme.surface.toIntArgb()
+            val bgContainer     = appearanceScheme?.bg ?: scheme.surfaceContainer.toIntArgb()
             val bgToday         = scheme.primaryContainer.toIntArgb()
-            val fgPrimary       = scheme.primary.toIntArgb()
-            val fgOnSurface     = scheme.onSurface.toIntArgb()
-            val fgOnSurfaceVar  = scheme.onSurfaceVariant.toIntArgb()
+            val fgPrimary       = appearanceScheme?.primary ?: scheme.primary.toIntArgb()
+            val fgOnSurface     = appearanceScheme?.onSurface ?: scheme.onSurface.toIntArgb()
+            val fgOnSurfaceVar  = appearanceScheme?.onSurfaceVariant ?: scheme.onSurfaceVariant.toIntArgb()
             val gridLine        = scheme.surfaceVariant.toIntArgb()
             // 统一底色开关的中性底 = 所选主题的 secondaryContainer (2026-09-28 用户令:
             // 与「我的」页「刷新所有小组件」FilledTonalButton 同色, 即主题色淡调)
@@ -1080,7 +1084,7 @@ open class WeekGridWidgetProvider : AppWidgetProvider() {
                 WeekData(days = emptyList(), hasTable = false, isDark = isDark,
                     themeKey = themeKey,
                     showDate = showDate, visibleDays = visibleDays)
-            }
+            }.copy(appearance = TodayWidgetAppearanceStore.read(context, appWidgetId))
         }
     }
 }

@@ -76,6 +76,7 @@ abstract class WeekGridWideWidgetProvider : AppWidgetProvider() {
     override fun onDeleted(context: Context, ids: IntArray) {
         for (id in ids) {
             WidgetBindingStore.remove(context, id)
+            TodayWidgetAppearanceStore.remove(context, id)
             WeekGridWideSettingsStore.remove(context, id)
         }
         super.onDeleted(context, ids)
@@ -108,8 +109,10 @@ abstract class WeekGridWideWidgetProvider : AppWidgetProvider() {
                 id, now,
                 nearestBusyDayEnabled = AppPrefs.isNearestBusyDayEnabledForWidgetWeekGrid(context)
             )
-                ?: return WeekData(emptyList(), false, isDark = dark, themeKey = theme)
-            return dataForSource(context, source, settings.mode, now, dark, theme)
+                ?: return WeekData(emptyList(), false, isDark = dark, themeKey = theme,
+                    appearance = TodayWidgetAppearanceStore.read(context, id))
+            return dataForSource(context, source, settings.mode, now, dark, theme).copy(
+                appearance = TodayWidgetAppearanceStore.read(context, id))
         }
 
         /** Shared date/data policy for the receivers and their instance previews. */

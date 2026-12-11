@@ -141,12 +141,14 @@ internal object WeekGridWideRenderer {
         val bitmap = Bitmap.createBitmap(widthPx.coerceAtLeast(1), heightPx.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val d = context.resources.displayMetrics.density
+        val appearanceScheme = WidgetBitmapRenderers.resolveTodayScheme(
+            WidgetBitmapRenderers.schemeForAppearance(context, data.themeKey, data.isDark), data.appearance)
         val scheme = resolveSchemePublic(context, data.themeKey, data.isDark)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        paint.color = scheme.surface.toArgb()
+        paint.color = appearanceScheme.bg
         canvas.drawRoundRect(RectF(0f, 0f, widthPx.toFloat(), heightPx.toFloat()), 16f * d, 16f * d, paint)
         val vertical = settings.mode == WeekGridWideMode.VERTICAL
-        paint.color = scheme.onSurfaceVariant.toArgb()
+        paint.color = appearanceScheme.onSurfaceVariant
         paint.textAlign = Paint.Align.CENTER
         paint.textSize = 9f * d
         if (!vertical) {
@@ -215,7 +217,7 @@ internal object WeekGridWideRenderer {
             paint.flags = paint.flags and Paint.STRIKE_THRU_TEXT_FLAG.inv(); paint.alpha = 255
         }
         if (!data.hasTable) {
-            paint.color = scheme.onSurface.toArgb(); paint.textSize = 12f * d
+            paint.color = appearanceScheme.onSurface; paint.textSize = 12f * d
             canvas.drawText(context.getString(com.lingion.sleepy.R.string.widget_create_schedule), widthPx / 2f, heightPx / 2f, paint)
         }
         return bitmap

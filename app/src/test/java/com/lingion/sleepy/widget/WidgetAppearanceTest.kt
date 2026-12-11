@@ -134,28 +134,16 @@ class WidgetAppearanceTest {
     }
 
     @Test
-    fun `appearance section applies to all Today and TwoDay receivers only`() {
-        val supported = listOf(
-            "TodayWidgetReceiver",
-            "TodaySmallWidgetReceiver",
-            "TodayWideWidgetReceiver",
-            "TwoDayWidgetReceiver",
-            "TwoDaySmallWidgetReceiver",
-            "TwoDayWideWidgetReceiver",
-        )
-        supported.forEach { assertTrue("$it should be supported", WidgetEditAppearanceSection.appliesTo(it)) }
+    fun `appearance section applies to every registered widget receiver`() {
+        ALL_WIDGET_VARIANTS.forEach {
+            val receiver = it.receiverClass.simpleName
+            assertTrue("$receiver should be supported", WidgetEditAppearanceSection.appliesTo(receiver))
+        }
 
         val unsupported = listOf(
             null,
-            "WeekGridWidgetProvider",
-            "WeekGridSmallWidgetProvider",
-            "WeekGridHorizontalWidgetProvider",
-            "WeekGridVerticalWidgetProvider",
-            "WeekListWidgetReceiver",
-            "WeekListSmallWidgetReceiver",
-            "WeekListWideWidgetReceiver",
-            "WeekViewWidgetReceiver",
-            "WeekViewSmallWidgetReceiver",
+            "UnknownWidgetProvider",
+            "TodayWidgetProvider",
         )
         unsupported.forEach { assertFalse("$it should not be supported", WidgetEditAppearanceSection.appliesTo(it)) }
     }
