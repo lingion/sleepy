@@ -73,6 +73,25 @@ class WeekGridWidePreviewTest {
         }
     }
 
+    @Test fun fixedPreviewUsesLiveAppearanceBeforeStoreWrite() = runBlocking {
+        table("Live appearance", isDefault = true)
+        val live = TodayWidgetAppearance(opacity = 35, backgroundColorHex = "#223344")
+        val result = WeekGridWidePreviewLoader.load(app, 51, WeekGridWideSettings(), now, liveAppearance = live)
+        assertEquals(live, result.frames.single().data.appearance)
+        val alpha = 89
+        val expected = listOf(0x22, 0x33, 0x44).map { (it * alpha + 127) / 255 }
+        val bitmap = result.frames.single().bitmap
+        val found = (0 until bitmap.height).any { y -> (0 until bitmap.width).any { x ->
+            val pixel = bitmap.getPixel(x, y)
+            android.graphics.Color.alpha(pixel) == alpha && listOf(
+                android.graphics.Color.red(pixel), android.graphics.Color.green(pixel), android.graphics.Color.blue(pixel)
+            ).zip(expected).all { (actual, target) -> kotlin.math.abs(actual - target) <= 1 } ||
+                listOf(android.graphics.Color.red(pixel), android.graphics.Color.green(pixel), android.graphics.Color.blue(pixel))
+                    .zip(listOf(0x22, 0x33, 0x44)).all { (actual, target) -> kotlin.math.abs(actual - target) <= 3 }
+        } }
+        assertTrue("fixed preview must use the live background and opacity", found)
+    }
+
     @Test fun followingDefaultIsResolvedAgainAndEmptyNeverInjectsSampleCourses() = runBlocking {
         val a = table("Default A", isDefault = true)
         val b = table("Default B")

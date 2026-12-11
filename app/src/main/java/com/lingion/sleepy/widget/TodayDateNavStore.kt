@@ -30,9 +30,9 @@ object TodayDateNavStore {
         return LocalDate.ofEpochDay(epoch)
     }
 
-    /** true 表示用户曾经手动翻过日期；自动周末切换不得覆盖这类导航态。 */
-    fun hasNavigation(context: Context, widgetId: Int): Boolean =
-        read(context, widgetId) != null
+    /** 仅锚点仍属于今天时，手动导航才覆盖自动最近有课日。 */
+    fun hasNavigation(context: Context, widgetId: Int, today: LocalDate): Boolean =
+        read(context, widgetId)?.anchorEpochDay == today.toEpochDay()
 
     /** 把日期推进 ±deltaDays (锚点刷新为 today); 钳制在 Core.MAX_ABS_OFFSET_DAYS 内。 */
     fun shift(context: Context, widgetId: Int, today: LocalDate, deltaDays: Long) {
@@ -41,6 +41,16 @@ object TodayDateNavStore {
             val newEntry = TodayDateNavCore.shift(entry, today.toEpochDay(), deltaDays)
             val raw = loadAll(context).toMutableMap()
             TodayDateNavCore.write(raw, widgetId, newEntry)
+            saveAll(context, raw)
+        }
+    }
+
+    /** Select an explicit day, including the nearest-busy-day/today toggle. */
+    fun select(context: Context, widgetId: Int, today: LocalDate, target: LocalDate) {
+        synchronized(writeLock) {
+            val raw = loadAll(context).toMutableMap()
+            TodayDateNavCore.write(raw, widgetId,
+                TodayDateNavCore.Entry(target.toEpochDay(), today.toEpochDay()))
             saveAll(context, raw)
         }
     }

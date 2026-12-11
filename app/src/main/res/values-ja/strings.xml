@@ -1231,4 +1231,18 @@
     <string name="widget_week_grid_vertical_label">週間時間割・縦向き7日間・4×2</string>
     <string name="widget_week_grid_horizontal_label">週間時間割・横向き3日間・4×2</string>
     <string name="widget_wide_grid_preview">ウィジェットのプレビュー</string>
+    <string name="widget_background_opacity">背景の不透明度 %1$d%%</string>
+    <string name="widget_reset_appearance">外観をリセット</string>
+    <string name="widget_course_color_marker">授業に小さな色マーカーを使う</string>
+    <string name="widget_preview_sample_math">高等数学</string>
+    <string name="widget_preview_sample_english">大学英語</string>
+    <string name="widget_preview_sample_math_room">本館 201</string>
+    <string name="widget_preview_sample_english_room">外国語棟 305</string>
+    <string name="widget_show_remaining_course_capsule">残りの授業カプセルを表示</string>
+    <string name="widget_appearance_section_title">ウィジェットの外観</string>
+    <string name="widget_background_color">背景色</string>
+    <string name="widget_background_color_default">デフォルトテーマに従う</string>
+    <string name="widget_background_color_custom">カスタム背景色</string>
+    <string name="widget_add_custom_color">カスタムカラーを追加</string>
+    <string name="widget_remove_custom_color">カスタムカラーを削除</string>
 </resources>

@@ -32,6 +32,8 @@ data class WidgetEditUiState(
     /** 最小档三天窗口 — 本实例一档 (2026-09-15: per-widget; true=今日居第一位) */
     val compactTodayFirst: Boolean = true,
     val wideGridSettings: WeekGridWideSettings = WeekGridWideSettings(),
+    val appearance: TodayWidgetAppearance = TodayWidgetAppearance(),
+    val customBackgroundColors: List<String> = emptyList(),
 )
 
 /**
@@ -79,6 +81,8 @@ class WidgetEditViewModel(
                 scrollEnabled = WidgetScrollStore.isScrollEnabled(ctx, widgetId),
                 compactTodayFirst = WidgetCompactWindowStore.isTodayFirst(ctx, widgetId),
                 wideGridSettings = WeekGridWideSettingsStore.read(ctx, widgetId),
+                appearance = TodayWidgetAppearanceStore.read(ctx, widgetId),
+                customBackgroundColors = TodayWidgetAppearanceStore.readCustomColors(ctx),
             )
         }
     }
@@ -101,6 +105,46 @@ class WidgetEditViewModel(
      * 设计 §6: 切换强制滚动(实验)。本实例一档 (per-widget, 写 WidgetScrollStore),
      * 写后 reload + 全量重推 (评审 #25: 否则「看着没生效」) — 与 setUseAlias 同管线。
      */
+    fun setAppearance(appearance: TodayWidgetAppearance) {
+        TodayWidgetAppearanceStore.write(ctx, widgetId, appearance)
+        _state.value = _state.value.copy(appearance = appearance)
+        viewModelScope.launch { runCatching { WidgetUpdater.notifyDataChanged(ctx) } }
+    }
+
+    fun addCustomBackgroundColor(hex: String) {
+        val normalized = TodayWidgetAppearanceCore.normalizeHex(hex) ?: return
+        val updated = TodayWidgetAppearanceStore.addCustomColor(ctx, normalized)
+        val current = _state.value.appearance
+        val next = current.copy(
+            backgroundColorHex = normalized,
+            opacity = if (current.opacity == 0) 85 else current.opacity
+        )
+        TodayWidgetAppearanceStore.write(ctx, widgetId, next)
+        _state.value = _state.value.copy(
+            appearance = next,
+            customBackgroundColors = updated
+        )
+        viewModelScope.launch { runCatching { WidgetUpdater.notifyDataChanged(ctx) } }
+    }
+
+    fun removeCustomBackgroundColor(hex: String) {
+        val normalized = TodayWidgetAppearanceCore.normalizeHex(hex) ?: return
+        val updated = TodayWidgetAppearanceStore.removeCustomColor(ctx, normalized)
+        val current = _state.value.appearance
+        val next = if (current.backgroundColorHex.equals(normalized, ignoreCase = true)) {
+            current.copy(backgroundColorHex = null).also {
+                TodayWidgetAppearanceStore.write(ctx, widgetId, it)
+            }
+        } else {
+            current
+        }
+        _state.value = _state.value.copy(
+            appearance = next,
+            customBackgroundColors = updated
+        )
+        viewModelScope.launch { runCatching { WidgetUpdater.notifyDataChanged(ctx) } }
+    }
+
     fun setWideGridLabelSide(side: WeekGridWideLabelSide) {
         setWideGridSettings(WeekGridWideSettingsStore.read(ctx, widgetId).copy(labelSide = side))
     }

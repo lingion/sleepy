@@ -26,6 +26,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import kotlin.math.roundToInt
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -71,6 +72,77 @@ class GlassSliderInteractionTest {
         ))
     }
 
+    @Test fun classicSliderTicksOnPressAndStepCrossings() {
+        val ticks = mutableListOf<Int>()
+        compose.setContent {
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val feedbackView = remember {
+                object : android.view.View(context) {
+                    override fun performHapticFeedback(feedbackConstant: Int, flags: Int): Boolean {
+                        ticks += feedbackConstant
+                        return true
+                    }
+                }
+            }
+            MaterialTheme {
+                CompositionLocalProvider(LocalDockInputTimeNanos provides { compose.mainClock.currentTime * 1_000_000L },
+                    LocalUiStyle provides UiStyle.Classic,
+                    androidx.compose.ui.platform.LocalView provides feedbackView) {
+                    Box(Modifier.padding(32.dp)) {
+                        GlassSlider(value.floatValue, { value.floatValue = it },
+                            Modifier.width(280.dp).testTag("slider"), steps = 9,
+                            onValueChangeFinished = { commits++ })
+                    }
+                }
+            }
+        }
+        val slider = compose.onNodeWithTag("slider")
+        slider.performTouchInput {
+            val startX = 2.dp.toPx() + (width - 4.dp.toPx()) * .4f
+            down(Offset(startX, centerY))
+            repeat(6) { moveBy(Offset((width - 4.dp.toPx()) * .3f / 6f, 0f)) }
+        }
+        compose.runOnIdle {
+            assertTrue("经典路径按下加跨三档必须至少四次微振, 实际 ${ticks.size}", ticks.size >= 4)
+        }
+        slider.performTouchInput { up() }
+        compose.runOnIdle { assertEquals(1, commits) }
+    }
+
+    @Test fun classicSliderDoesNotTickWhenDisabled() {
+        val ticks = mutableListOf<Int>()
+        compose.setContent {
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val feedbackView = remember {
+                object : android.view.View(context) {
+                    override fun performHapticFeedback(feedbackConstant: Int, flags: Int): Boolean {
+                        ticks += feedbackConstant
+                        return true
+                    }
+                }
+            }
+            MaterialTheme {
+                CompositionLocalProvider(LocalDockInputTimeNanos provides { compose.mainClock.currentTime * 1_000_000L },
+                    LocalUiStyle provides UiStyle.Classic,
+                    androidx.compose.ui.platform.LocalView provides feedbackView) {
+                    Box(Modifier.padding(32.dp)) {
+                        GlassSlider(value.floatValue, { value.floatValue = it },
+                            Modifier.width(280.dp).testTag("slider"), enabled = false, steps = 9)
+                    }
+                }
+            }
+        }
+        compose.onNodeWithTag("slider").performTouchInput {
+            down(Offset(width * .4f, centerY))
+            moveTo(Offset(width * .7f, centerY), 200)
+            up()
+        }
+        compose.runOnIdle {
+            assertTrue("禁用滑杆不得产生微振", ticks.isEmpty())
+            assertEquals(.4f, value.floatValue, .001f)
+        }
+    }
+
     @Test fun heldThumbGrowsAroundItsCenterAndSettlesBack() {
         show()
         val thumb = compose.onNodeWithTag("glass-slider-end")
@@ -97,6 +169,88 @@ class GlassSliderInteractionTest {
         compose.onNodeWithTag("slider").performTouchInput { click(Offset(halfThumb + (width - halfThumb * 2) * .8f, centerY)) }
         compose.runOnIdle { assertEquals(.8f, value.floatValue, .001f); assertEquals(1, commits) }
         compose.onNodeWithTag("ghost").assertExists()
+    }
+
+    @Test fun roundedControlledUpdatesDoNotCancelContinuousDrag() {
+        val rounded = mutableFloatStateOf(100f)
+        compose.setContent {
+            MaterialTheme {
+                CompositionLocalProvider(LocalDockInputTimeNanos provides { compose.mainClock.currentTime * 1_000_000L },
+                    LocalUiStyle provides UiStyle.LiquidGlass) {
+                    GlassHost {
+                        GlassSlider(rounded.floatValue, { rounded.floatValue = it.roundToInt().toFloat() },
+                            Modifier.width(280.dp).testTag("slider"), valueRange = 0f..100f,
+                            onValueChangeFinished = { commits++ })
+                    }
+                }
+            }
+        }
+        val slider = compose.onNodeWithTag("slider")
+        compose.onNodeWithTag("glass-slider-end").performTouchInput { down(center) }
+        slider.performTouchInput { moveTo(Offset(width * .6f, centerY.toFloat()), 200) }
+        val firstMove = compose.runOnIdle {
+            rounded.floatValue.also { assertTrue("First move must keep the gesture alive", it < 100f) }
+        }
+        slider.performTouchInput { moveTo(Offset(width * .5f, centerY.toFloat()), 400) }
+        slider.performTouchInput { up() }
+        compose.runOnIdle {
+            assertTrue("Second move must remain in the same pointer epoch", rounded.floatValue < firstMove)
+            assertEquals(1, commits)
+        }
+    }
+
+    @Test fun classicSliderKeepsTrackingAfterRoundedControlledUpdates() {
+        val rounded = mutableFloatStateOf(100f)
+        compose.setContent {
+            MaterialTheme {
+                CompositionLocalProvider(LocalUiStyle provides UiStyle.Classic) {
+                    GlassSlider(rounded.floatValue, { rounded.floatValue = it.roundToInt().toFloat() },
+                    Modifier.width(280.dp).testTag("slider"), valueRange = 0f..100f,
+                        steps = 99, onValueChangeFinished = { commits++ })
+                }
+            }
+        }
+        val slider = compose.onNodeWithTag("slider")
+        slider.performTouchInput {
+            down(Offset(width - 12.dp.toPx(), centerY.toFloat()))
+        }
+        slider.performTouchInput { moveTo(Offset(width * .6f, centerY.toFloat()), 200) }
+        compose.runOnIdle { assertTrue("First move must keep the gesture alive", rounded.floatValue < 100f) }
+        slider.performTouchInput { moveTo(Offset(width * .5f, centerY.toFloat()), 400) }
+        slider.performTouchInput { up() }
+        compose.runOnIdle {
+            assertEquals(50f, rounded.floatValue, .001f)
+            assertEquals(1, commits)
+        }
+    }
+
+    @Test fun rangeDragDoesNotOverwriteAnExternalUpdateToTheOtherThumb() {
+        val range = mutableStateOf(2f..7f)
+        val updates = mutableListOf<ClosedFloatingPointRange<Float>>()
+        compose.setContent {
+            MaterialTheme {
+                CompositionLocalProvider(LocalDockInputTimeNanos provides { compose.mainClock.currentTime * 1_000_000L },
+                    LocalUiStyle provides UiStyle.LiquidGlass) {
+                    GlassHost {
+                        GlassRangeSlider(range.value, { range.value = it; updates += it },
+                            Modifier.width(280.dp).testTag("range"), 1f..10f, 8)
+                    }
+                }
+            }
+        }
+        val slider = compose.onNodeWithTag("range")
+        slider.performTouchInput { down(Offset(width * .8f, centerY)) }
+        slider.performTouchInput { moveTo(Offset(width * .75f, centerY), 200) }
+        val count = compose.runOnIdle {
+            range.value = 3f..range.value.endInclusive
+            updates.size
+        }
+        slider.performTouchInput { moveTo(Offset(width * .7f, centerY), 400) }
+        slider.performTouchInput { up() }
+        compose.runOnIdle {
+            assertEquals(3f, range.value.start, 0f)
+            assertEquals("External updates end the pointer epoch", count, updates.size)
+        }
     }
 
     @Test fun cancelledSliderDragDoesNotCommitAndNextTapStillWorks() {

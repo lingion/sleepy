@@ -1240,4 +1240,18 @@
     <string name="widget_week_grid_vertical_label">Week grid · Vertical 7 days · 4×2</string>
     <string name="widget_week_grid_horizontal_label">Week grid · Horizontal 3 days · 4×2</string>
     <string name="widget_wide_grid_preview">Widget preview</string>
+    <string name="widget_background_opacity">Background opacity %1$d%%</string>
+    <string name="widget_reset_appearance">Reset appearance</string>
+    <string name="widget_course_color_marker">Use small course color markers</string>
+    <string name="widget_preview_sample_math">Advanced Mathematics</string>
+    <string name="widget_preview_sample_english">College English</string>
+    <string name="widget_preview_sample_math_room">Main Building 201</string>
+    <string name="widget_preview_sample_english_room">Language Building 305</string>
+    <string name="widget_show_remaining_course_capsule">Show remaining course capsule</string>
+    <string name="widget_appearance_section_title">Widget appearance</string>
+    <string name="widget_background_color">Background color</string>
+    <string name="widget_background_color_default">Follow theme</string>
+    <string name="widget_background_color_custom">Custom background color</string>
+    <string name="widget_add_custom_color">Add custom color</string>
+    <string name="widget_remove_custom_color">Remove custom color</string>
 </resources>

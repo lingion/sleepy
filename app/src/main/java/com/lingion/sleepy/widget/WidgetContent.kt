@@ -49,7 +49,10 @@ data class WidgetData(
     /** 原始日期是否按节假日/周末规则置灰；调休取课仍使用映射后的 weekday。 */
     val isGrey: Boolean = false,
     /** 当前展示周状态：下一周/周末返回实际周/本周已结束。 */
-    val weekDisplayStatus: WeekDisplayStatus = WeekDisplayStatus.NORMAL
+    val weekDisplayStatus: WeekDisplayStatus = WeekDisplayStatus.NORMAL,
+    val appearance: TodayWidgetAppearance? = null,
+    /** A non-today busy date offered by the center navigation button. */
+    val nearestBusyTargetDate: LocalDate? = null
 ) {
     val dayName: String get() = DateUtils.localizedDay(date.dayOfWeek.value, com.lingion.sleepy.SleepyApp.get())
     val dateLabel: String get() = "${date.monthValue}/${date.dayOfMonth}"
@@ -190,7 +193,8 @@ data class WeekData(
      * NEAREST_BUSY_DAY 档时被自动跳到的那一天（周网格 SMALL 最小档
      * weekGridMinimumTodayData 用它定位单日; 其他档位/来源为 null 时回退旧口径）。
      */
-    val nearestBusyTargetDate: LocalDate? = null
+    val nearestBusyTargetDate: LocalDate? = null,
+    val appearance: TodayWidgetAppearance? = null
 )
 
 /** 两天视图数据 */
@@ -202,5 +206,6 @@ data class TwoDayData(
     /** 学期状态（v1.0.37）: 学期外时渲染状态文案不渲染课程 */
     val semesterStatus: DateUtils.SemesterStatus = DateUtils.SemesterStatus.IN_RANGE,
     /** 当前展示周状态。 */
-    val weekDisplayStatus: WeekDisplayStatus = WeekDisplayStatus.NORMAL
+    val weekDisplayStatus: WeekDisplayStatus = WeekDisplayStatus.NORMAL,
+    val appearance: TodayWidgetAppearance? = null
 )
