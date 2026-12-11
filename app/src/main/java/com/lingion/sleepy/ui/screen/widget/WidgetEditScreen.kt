@@ -33,11 +33,14 @@ fun WidgetEditScreen(
     // automatically. Each section must implement WidgetEditSection.
     val sections: List<WidgetEditSection> = remember(state.receiverSimpleName) {
         buildList {
+            // 预览置顶不变量: 带预览图的分区永远排在所有交互控件之前 —
+            // 网格族的预览在 WideGrid 分区, 今日/双日/其余族的预览在 Appearance
+            // 分区头部, 两者互斥, 谁承载预览谁先上。
+            if (WidgetEditWideGridSection.appliesTo(state.receiverSimpleName)) add(WidgetEditWideGridSection)
             if (WidgetEditAppearanceSection.appliesTo(state.receiverSimpleName)) add(WidgetEditAppearanceSection)
             add(WidgetEditScheduleSection)
             add(WidgetEditAliasSection)
             if (WidgetEditCompactWindowSection.appliesTo(state.receiverSimpleName)) add(WidgetEditCompactWindowSection)
-            if (WidgetEditWideGridSection.appliesTo(state.receiverSimpleName)) add(WidgetEditWideGridSection)
             if (state.receiverSimpleName?.contains("WeekGrid") != true) add(WidgetEditScrollSection)
         }
     }
