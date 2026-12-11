@@ -237,7 +237,7 @@ class WidgetAppearanceRenderAndUiTest {
             sampleCourse(index.toLong()).copy(startNode = (index - 1) * 2 + 1, step = 1)
         }
         val data = TwoDayData(
-            days = listOf(DayData(LocalDate.now(), 1, courses, TimeTableUtils.DEFAULT_TIME_JSON)),
+            days = listOf(DayData(LocalDate.now(com.lingion.sleepy.util.AppClock), 1, courses, TimeTableUtils.DEFAULT_TIME_JSON)),
             hasTable = true
         )
         val windows = TwoDayWidgetReceiver.computeTwoDayWindows(data, 120f, null)
@@ -299,10 +299,13 @@ class WidgetAppearanceRenderAndUiTest {
 
     @Test
     fun `twoday preview inputs preserve capsule scroll and all done states`() {
+        // 造数日期与业务判定同用 AppClock (Asia/Shanghai): 裸 LocalDate.now() 走
+        // JVM 默认时区, CI 在 UTC 16 时后与业务日期差一天, 「今天」列判定翻转。
+        val today = LocalDate.now(com.lingion.sleepy.util.AppClock)
         val data = TwoDayData(
             days = listOf(
-                DayData(LocalDate.now(), LocalDate.now().dayOfWeek.value, listOf(sampleCourse()), TimeTableUtils.DEFAULT_TIME_JSON),
-                DayData(LocalDate.now().plusDays(1), LocalDate.now().plusDays(1).dayOfWeek.value, listOf(sampleCourse(2)), TimeTableUtils.DEFAULT_TIME_JSON)
+                DayData(today, today.dayOfWeek.value, listOf(sampleCourse()), TimeTableUtils.DEFAULT_TIME_JSON),
+                DayData(today.plusDays(1), today.plusDays(1).dayOfWeek.value, listOf(sampleCourse(2)), TimeTableUtils.DEFAULT_TIME_JSON)
             ),
             hasTable = true
         )

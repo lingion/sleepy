@@ -73,6 +73,7 @@ internal fun Modifier.floatOverlayPlacement(
     scroll: ScrollState,
     header: Dp,
     popupOffset: Dp? = null,
+    stackedPopup: Boolean = false,
 ): Modifier = composed {
     val spec = if (state.dragging && state.dropTarget == null) snap<Dp>()
         else tween<Dp>(FLOAT_SNAP_ANIM_MS.toInt(), easing = FLOAT_PAGE_EASING)
@@ -89,9 +90,14 @@ internal fun Modifier.floatOverlayPlacement(
                 (if (popupOffset == null) top else (top - popupOffset).coerceAtLeast(0.dp)).roundToPx())
         }.layout { measurable, constraints ->
             val w = state.width.roundToPx().coerceAtLeast(0)
-            val childConstraints = if (popupOffset == null)
-                Constraints.fixed(w, height.value.roundToPx().coerceAtLeast(0))
-            else constraints.copy(minWidth = w, maxWidth = w)
+            val childConstraints = when {
+                popupOffset == null ->
+                    Constraints.fixed(w, height.value.roundToPx().coerceAtLeast(0))
+                // 末列竖排: 骨架高 = 卡高 + 上下各一段留白, 两枚胶囊贴上下两端。
+                stackedPopup -> Constraints.fixed(
+                    w, (height.value + popupOffset * 2).roundToPx().coerceAtLeast(0))
+                else -> constraints.copy(minWidth = w, maxWidth = w)
+            }
             val placeable = measurable.measure(childConstraints)
             layout(placeable.width, placeable.height) { placeable.place(0, 0) }
         }

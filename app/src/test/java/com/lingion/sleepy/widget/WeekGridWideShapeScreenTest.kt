@@ -48,7 +48,10 @@ class WeekGridWideShapeScreenTest {
 
     @Test fun instanceEditShowsOnlyItsOwnLivePreviewAndPersistsLabelSide() {
         val app = androidx.test.core.app.ApplicationProvider.getApplicationContext<com.lingion.sleepy.SleepyApp>()
-        androidx.work.WorkManager.initialize(app, androidx.work.Configuration.Builder().build())
+        // 共享 JVM 里其他测试类可能已初始化 (CI 类序不定), 裸 initialize 会抛 already initialized。
+        if (!androidx.work.WorkManager.isInitialized()) {
+            androidx.work.WorkManager.initialize(app, androidx.work.Configuration.Builder().build())
+        }
         com.lingion.sleepy.SleepyApp::class.java.getDeclaredField("instance").apply { isAccessible = true }.set(null, app)
         val db = androidx.room.Room.inMemoryDatabaseBuilder(app, com.lingion.sleepy.data.AppDatabase::class.java)
             .allowMainThreadQueries().build()
