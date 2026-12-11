@@ -12,6 +12,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
 
 /** Own touch input before Material's slop detector; retain its rendering and semantics.
  * SliderState performs discrete snapping; Material's default 4dp handle defines input travel.
@@ -26,7 +28,15 @@ internal fun Modifier.materialSliderGestureOwnership(
     val update by rememberUpdatedState(onValueChange)
     val finish by rememberUpdatedState(onFinished)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    return glassGestureOwnership(enabled).pointerInput(state, enabled, rtl) {
+    return semantics {
+        setProgress { progress ->
+            if (!enabled) return@setProgress false
+            state.value = progress.coerceIn(state.trackRange.start, state.trackRange.endInclusive)
+            update(state.value)
+            finish?.invoke()
+            true
+        }
+    }.glassGestureOwnership(enabled).pointerInput(state, enabled, rtl) {
         if (!enabled) return@pointerInput
         awaitEachGesture {
             val down = awaitFirstDown(pass = PointerEventPass.Initial)
@@ -35,12 +45,19 @@ internal fun Modifier.materialSliderGestureOwnership(
             var pointerId = down.id
             var moved = false
             var movedHorizontally = false
-            // Material's raw offset is initialized only by its internal onPress path.
-            // Keep an unsnapped value here so small movements accumulate across steps.
+            // Material snaps SliderState on every assignment. Keep the pointer's
+            // unsnapped position separately from the parent's controlled echo.
             var dragValue = state.value
             val inset = 2.dp.toPx()
             val trackWidth = (size.width - 2 * inset).coerceAtLeast(1f)
             val range = state.trackRange.endInclusive - state.trackRange.start
+            val downValue = state.trackRange.start +
+                (if (rtl) 1f - (down.position.x - inset) / trackWidth
+                else (down.position.x - inset) / trackWidth).coerceIn(0f, 1f) * range
+            val mapping = if (kotlin.math.abs(downValue - state.value) / range * trackWidth <= 24.dp.toPx()) {
+                GlassSliderDragMapping(down.position.x, state.value, size.width.toFloat(), range, 0f, rtl)
+            } else null
+            if (mapping == null) dragValue = downValue
             while (true) {
                 val event = awaitPointerEvent(PointerEventPass.Initial)
                 val pointer = event.changes.firstOrNull { it.id == pointerId } ?: break
@@ -50,9 +67,8 @@ internal fun Modifier.materialSliderGestureOwnership(
                     val next = event.changes.firstOrNull { it.pressed }
                     event.changes.forEach { it.consume() }
                     if (next == null) {
-                        if (!moved && !movedHorizontally) {
-                            val fraction = ((down.position.x - inset) / trackWidth).coerceIn(0f, 1f)
-                            state.value = state.trackRange.start + (if (rtl) 1f - fraction else fraction) * range
+                        if (!moved && !movedHorizontally && mapping == null) {
+                            state.value = downValue
                             update(state.value)
                         }
                         finish?.invoke()
@@ -62,11 +78,13 @@ internal fun Modifier.materialSliderGestureOwnership(
                     continue
                 }
                 if ((pointer.position - down.position).getDistance() > viewConfiguration.touchSlop) moved = true
-                val dx = pointer.position.x - pointer.previousPosition.x
-                if (dx != 0f) {
+                if (pointer.position.x != pointer.previousPosition.x) {
                     movedHorizontally = true
-                    dragValue = (dragValue + (if (rtl) -dx else dx) / trackWidth * range)
+                    dragValue = (dragValue + (if (rtl) -1f else 1f) *
+                        (pointer.position.x - pointer.previousPosition.x) / trackWidth * range)
                         .coerceIn(state.trackRange.start, state.trackRange.endInclusive)
+                    // Publish Material's snapped state while retaining the raw
+                    // position for the next event, including sub-step movements.
                     state.value = dragValue
                     update(state.value)
                 }

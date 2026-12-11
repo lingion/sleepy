@@ -98,11 +98,10 @@ fun GlassSlider(
             ?.let { 0f..((it - valueRange.start) / span).coerceIn(0f, 1f) }
         Box {
             androidx.compose.material3.Slider(
-                state = state, onValueChange = onValueChange,
+                state = state, onValueChange = {},
                 modifier = modifier
                     .materialSliderGestureOwnership(state, enabled, onValueChange, onValueChangeFinished),
                 enabled = enabled,
-                onValueChangeFinished = onValueChangeFinished,
             )
             MaterialSliderGhost(ghost, steps, range = false, tag = ghostTag)
         }
@@ -226,18 +225,23 @@ private fun GlassSliderBody(
     val travelDistanceDp = (measuredWidthPx / density.density - restingWidth).coerceAtLeast(0f) *
         (if (rtl) -1f else 1f)
     // Both thumb sizes share the same silhouette and isotropic lift.
-    val startDriver = rememberTimedGlassControlMotion(fraction(start), enabled, GlassControlMotionSpec.NativeSlider, travelDistanceDp)
-    val endDriver = rememberTimedGlassControlMotion(fraction(end), enabled, GlassControlMotionSpec.NativeSlider, travelDistanceDp)
+    val pointerEchoTolerance = if (steps > 0) .5f / (steps + 1)
+        else if (span > 2f) .5f / span else 0f
+    val startDriver = rememberTimedGlassControlMotion(fraction(start), enabled, GlassControlMotionSpec.NativeSlider,
+        travelDistanceDp, preserveActivePointer = true, pointerEchoTolerance = pointerEchoTolerance)
+    val endDriver = rememberTimedGlassControlMotion(fraction(end), enabled, GlassControlMotionSpec.NativeSlider,
+        travelDistanceDp, preserveActivePointer = true, pointerEchoTolerance = pointerEchoTolerance)
     val startMotion = startDriver.motion
     val endMotion = endDriver.motion
     val startRevision = startDriver.requestRevision
     val endRevision = endDriver.requestRevision
-    val controlledValueChanged = fraction(start) != startDriver.requestedPosition ||
-        fraction(end) != endDriver.requestedPosition
+    val externalStartChange = abs(fraction(start) - startDriver.requestedPosition) > pointerEchoTolerance
+    val externalEndChange = abs(fraction(end) - endDriver.requestedPosition) > pointerEchoTolerance
     SideEffect {
-        // A range is one controlled value. An external update to its other
-        // handle must also end the current pointer, while matching echoes do not.
-        if (controlledValueChanged && startRevision == startDriver.requestRevision &&
+        // Each driver's echo has already been handled by synchronize. Only a
+        // real controlled update, including one to the other range handle,
+        // may invalidate an active pointer epoch.
+        if ((externalStartChange || externalEndChange) && startRevision == startDriver.requestRevision &&
             endRevision == endDriver.requestRevision) {
             val receivedNanos = inputTimeNanos()
             startDriver.cancelPointerInput(receivedNanos)
@@ -376,7 +380,9 @@ private fun GlassSliderBody(
                             cancelSample = null
                         }
                     } finally {
-                        if (!released) driver.cancel(epoch, cancelReceipt ?: inputTimeNanos(), cancelSample)
+                        if (!released) {
+                            driver.cancel(epoch, cancelReceipt ?: inputTimeNanos(), cancelSample)
+                        }
                         active = -1
                         if (released) finish?.invoke()
                     }

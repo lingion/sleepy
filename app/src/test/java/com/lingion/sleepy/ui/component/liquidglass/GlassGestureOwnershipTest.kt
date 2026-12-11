@@ -141,7 +141,7 @@ class GlassGestureOwnershipTest {
             compose.density.density
         // Fifty individually sub-step deltas must accumulate to one quarter of the domain.
         val smallDelta = railWidth * .25f / 50f
-        control.performTouchInput { down(center); repeat(50) { moveBy(Offset(smallDelta, 0f)) } }
+        control.performTouchInput { down(Offset(2.dp.toPx() + railWidth * .25f, centerY)); repeat(50) { moveBy(Offset(smallDelta, 0f)) } }
         val first = compose.runOnIdle {
             assertEquals(.5f, value.floatValue, .001f)
             assertEquals(0, scroll.value)
@@ -150,6 +150,21 @@ class GlassGestureOwnershipTest {
         control.performTouchInput { up(); down(center); repeat(50) { moveBy(Offset(smallDelta, 0f)) }; up() }
         compose.runOnIdle { assertEquals(first + .25f, value.floatValue, .001f); assertEquals(2, finished) }
         assertPageScrolls()
+    }
+
+    @Test fun classicRailPressThenFineDragStartsAtThePressedPosition() {
+        style = UiStyle.Classic
+        value.floatValue = 1f
+        show("slider")
+        val control = compose.onNodeWithTag("control")
+        control.performTouchInput {
+            down(Offset(width * .5f, centerY))
+            moveBy(Offset(1f, 0f))
+        }
+        compose.runOnIdle {
+            assertTrue("the first move must start at the pressed rail position", value.floatValue < .55f)
+        }
+        control.performTouchInput { up() }
     }
 
     @Test fun classicSliderSecondFingerContinuesWithoutValueJump() {

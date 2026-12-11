@@ -295,8 +295,13 @@ class TimedGlassControlMotion(
 
     /** A matching controlled-value echo must not cancel a newer pointer epoch. */
     fun synchronize(target: Float, enabled: Boolean, receivedNanos: Long, observedRevision: Int = requestRevision,
-        animateSelection: Boolean = false) {
+        animateSelection: Boolean = false, preserveActivePointer: Boolean = false,
+        pointerEchoTolerance: Float = 0f) {
         if (observedRevision != requestRevision) return
+        // Accept only an echo compatible with rounding this pointer's request.
+        // A parent retaining its old value still cancels the active epoch.
+        if (preserveActivePointer && requestedEpoch != null && enabled == inputEnabled &&
+            kotlin.math.abs(target - requestedPosition) <= pointerEchoTolerance) return
         if (target == requestedPosition && enabled == inputEnabled) return
         val activate = animateSelection && inputEnabled && enabled && requestedEpoch == null && target != requestedPosition
         requestedEpoch = null
@@ -364,6 +369,8 @@ fun rememberTimedGlassControlMotion(
     spec: GlassControlMotionSpec,
     travelDistanceDp: Float = 0f,
     animateExternalChanges: Boolean = false,
+    preserveActivePointer: Boolean = false,
+    pointerEchoTolerance: Float = 0f,
 ): TimedGlassControlMotion {
     val driver = remember(spec) { TimedGlassControlMotion(target, spec, travelDistanceDp, enabled) }
     val inputTimeNanos by rememberUpdatedState(LocalDockInputTimeNanos.current)
@@ -373,7 +380,9 @@ fun rememberTimedGlassControlMotion(
     val observedRevision = driver.requestRevision
     SideEffect {
         driver.motion.updateMotionDistance(travelDistanceDp)
-        driver.synchronize(target, enabled, inputTimeNanos(), observedRevision, animateSelection = animateExternalChanges)
+        driver.synchronize(target, enabled, inputTimeNanos(), observedRevision,
+            animateSelection = animateExternalChanges, preserveActivePointer = preserveActivePointer,
+            pointerEchoTolerance = pointerEchoTolerance)
     }
     LaunchedEffect(driver) {
         val durationScale = coroutineContext[MotionDurationScale]

@@ -82,8 +82,9 @@ class DisplaySliderGhostPipelineTest {
         val slider = gridScaleSlider()
         val railWidth = slider.fetchSemanticsNode().boundsInRoot.width - 4f * 2f
         val delta = (targetValue - currentGridScale()) / .6f * railWidth
+        val startX = 2f * compose.density.density + railWidth * (currentGridScale() - .7f) / .6f
         slider.performTouchInput {
-            down(center)
+            down(Offset(startX, centerY))
             repeat(6) { moveBy(Offset(delta / 6f, 0f)) }
             up()
         }
