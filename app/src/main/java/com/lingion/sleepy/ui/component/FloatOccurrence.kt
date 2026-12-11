@@ -168,7 +168,27 @@ class CourseFloatState {
         submit(lifted, lifted.day, startNode, step) { saved -> if (saved) dismiss() else revertSpan() }
     }
     internal var cardBounds: Rect? by mutableStateOf(null)
-    internal var popupBounds: Rect? by mutableStateOf(null)
+    /** 菜单命中矩形按槽登记: 横排整条一枚, 末列竖排上下两枚各一槽。
+     *  布局回调直写 snapshot 槽 (与横排原实现同构) — 经 SideEffect 桥接会丢订阅:
+     *  SideEffect 读 state 不建立重组, 槽写入后永不再同步, 空档层把按钮当空白消费。 */
+    internal var popupRowBounds: Rect? by mutableStateOf(null)
+    internal var popupEditBounds: Rect? by mutableStateOf(null)
+    internal var popupDeleteBounds: Rect? by mutableStateOf(null)
+    internal val popupBoundsList: List<Rect>
+        get() = listOfNotNull(popupRowBounds, popupEditBounds, popupDeleteBounds)
+    internal fun clearPopupBounds() {
+        popupRowBounds = null
+        popupEditBounds = null
+        popupDeleteBounds = null
+    }
+    /** 兼容单矩形读取口 (存量断言): 取并集包围盒。 */
+    internal val popupBounds: Rect?
+        get() = popupBoundsList.takeIf { it.isNotEmpty() }?.reduce { acc, r ->
+            Rect(
+                left = minOf(acc.left, r.left), top = minOf(acc.top, r.top),
+                right = maxOf(acc.right, r.right), bottom = maxOf(acc.bottom, r.bottom),
+            )
+        }
 
     // ---- 弹簧归位 (Task 4: springFloatBack 名实相符) ----
     // springFloatBack 不再瞬时写回 x/y, 只置 returnTick; 宿主 LaunchedEffect(returnTick)
@@ -257,7 +277,7 @@ class CourseFloatState {
         dropTarget = null
         snapX = x; snapY = y; snapHeight = height // 未拖拽 = 原位渲染
         cardBounds = null
-        popupBounds = null
+        clearPopupBounds()
     }
 
     fun dismiss() {
@@ -270,7 +290,7 @@ class CourseFloatState {
         lastDragDirY = 0
         dropTarget = null
         cardBounds = null
-        popupBounds = null
+        clearPopupBounds()
     }
 }
 
@@ -313,7 +333,7 @@ fun Modifier.dismissFloatOnOutsidePress(
             if (!state.active || state.dragging || down.isConsumed) return@awaitEachGesture
             val position = coordinates?.localToRoot(down.position) ?: return@awaitEachGesture
             val onLifted = state.cardBounds?.contains(position) == true ||
-                state.popupBounds?.contains(position) == true
+                state.popupBoundsList.any { it.contains(position) }
             if (onLifted) return@awaitEachGesture
             down.consume()
             val pending = blankPress
@@ -511,7 +531,9 @@ internal fun FloatingOccurrenceCard(
     }
 }
 
-/** 浮卡上方的小浮框: 编辑这一节 / 删除本次(复用单次课操作文案, 口径与编辑器一致)。 */
+/** 浮卡上方的小浮框: 编辑这一节 / 删除本次(复用单次课操作文案, 口径与编辑器一致)。
+ *  [stackedEdgeColumn] = 课程在本周最右一列: 横排会伸出屏幕右缘被裁, 改竖排 —
+ *  「调整本次」挂卡顶、「删除本次」挂卡底, 各自独立胶囊居中, 两枚分别登记命中矩形。 */
 @Composable
 internal fun FloatActionPopup(
     state: CourseFloatState,
@@ -520,45 +542,79 @@ internal fun FloatActionPopup(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    stackedEdgeColumn: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape((10 * scale).dp)
     val acceptsInput by rememberUpdatedState(enabled)
     val edit by rememberUpdatedState(onEdit)
     val delete by rememberUpdatedState(onDelete)
-    SideEffect { if (!enabled) state.popupBounds = null }
-    DisposableEffect(state) { onDispose { state.popupBounds = null } }
-    Row(
-        modifier = modifier
-            .shadow((4 * scale).dp, shape, clip = false)
-            .glassControl(shape = shape, grouped = true, enabled = enabled)
-            .clip(shape)
-            .background(controlFill(colors.surfaceContainerHigh))
-            .border(1.dp, colors.outlineVariant, shape)
-            .onGloballyPositioned { if (enabled) state.popupBounds = it.boundsInRoot() }
-            .testTag("float-popup"),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = stringResource(R.string.occurrence_adjust),
-            style = MaterialTheme.typography.labelLarge.copy(
-                fontWeight = FontWeight.SemiBold,
-                fontSize = (12 * scale).sp,
-            ),
-            color = colors.primary,
-            modifier = Modifier.testTag("float-edit").noRippleGlassClickable(enabled) { if (acceptsInput) edit() }
-                .padding(horizontal = (14 * scale).dp, vertical = (8 * scale).dp),
-        )
-        Box(Modifier.width(1.dp).height(20.dp).background(colors.outlineVariant))
-        Text(
-            text = stringResource(R.string.occurrence_delete),
-            style = MaterialTheme.typography.labelLarge.copy(
-                fontWeight = FontWeight.SemiBold,
-                fontSize = (12 * scale).sp,
-            ),
-            color = colors.error,
-            modifier = Modifier.testTag("float-delete").noRippleGlassClickable(enabled) { if (acceptsInput) delete() }
-                .padding(horizontal = (14 * scale).dp, vertical = (8 * scale).dp),
-        )
+    SideEffect { if (!enabled) state.clearPopupBounds() }
+    DisposableEffect(state) { onDispose { state.clearPopupBounds() } }
+    val labelStyle = MaterialTheme.typography.labelLarge.copy(
+        fontWeight = FontWeight.SemiBold,
+        fontSize = (12 * scale).sp,
+    )
+    val capsuleChrome = Modifier
+        .shadow((4 * scale).dp, shape, clip = false)
+        .glassControl(shape = shape, grouped = true, enabled = enabled)
+        .clip(shape)
+        .background(controlFill(colors.surfaceContainerHigh))
+        .border(1.dp, colors.outlineVariant, shape)
+    if (stackedEdgeColumn) {
+        // 竖排: 外层 Column 只当定位骨架(高=卡高+上下留白), 两枚胶囊各占一端。
+        // 命中矩形直写各自 snapshot 槽 — 布局回调与空档判定层读同一 state, 无桥接。
+        androidx.compose.foundation.layout.Column(
+            modifier = modifier.testTag("float-popup"),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = stringResource(R.string.occurrence_adjust),
+                style = labelStyle,
+                color = colors.primary,
+                modifier = capsuleChrome
+                    .onGloballyPositioned { if (enabled) state.popupEditBounds = it.boundsInRoot() }
+                    .testTag("float-edit").noRippleGlassClickable(enabled) { if (acceptsInput) edit() }
+                    .padding(horizontal = (14 * scale).dp, vertical = (8 * scale).dp),
+            )
+            Text(
+                text = stringResource(R.string.occurrence_delete),
+                style = labelStyle,
+                color = colors.error,
+                modifier = capsuleChrome
+                    .onGloballyPositioned { if (enabled) state.popupDeleteBounds = it.boundsInRoot() }
+                    .testTag("float-delete").noRippleGlassClickable(enabled) { if (acceptsInput) delete() }
+                    .padding(horizontal = (14 * scale).dp, vertical = (8 * scale).dp),
+            )
+        }
+    } else {
+        Row(
+            modifier = modifier
+                .then(capsuleChrome)
+                .onGloballyPositioned { coords ->
+                    state.popupEditBounds = null
+                    state.popupDeleteBounds = null
+                    state.popupRowBounds = if (enabled) coords.boundsInRoot() else null
+                }
+                .testTag("float-popup"),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.occurrence_adjust),
+                style = labelStyle,
+                color = colors.primary,
+                modifier = Modifier.testTag("float-edit").noRippleGlassClickable(enabled) { if (acceptsInput) edit() }
+                    .padding(horizontal = (14 * scale).dp, vertical = (8 * scale).dp),
+            )
+            Box(Modifier.width(1.dp).height(20.dp).background(colors.outlineVariant))
+            Text(
+                text = stringResource(R.string.occurrence_delete),
+                style = labelStyle,
+                color = colors.error,
+                modifier = Modifier.testTag("float-delete").noRippleGlassClickable(enabled) { if (acceptsInput) delete() }
+                    .padding(horizontal = (14 * scale).dp, vertical = (8 * scale).dp),
+            )
+        }
     }
 }

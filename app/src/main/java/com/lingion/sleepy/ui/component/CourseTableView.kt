@@ -1487,12 +1487,15 @@ fun CardsGridView(
                 val glassCourseMenu = com.lingion.sleepy.ui.theme.LocalUiStyle.current == com.lingion.sleepy.ui.theme.UiStyle.LiquidGlass &&
                     com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost.current != null
                 val courseMenuOrigin = androidx.compose.ui.graphics.TransformOrigin(.5f, 1f)
+                // 末列判据只看课程所在列 = 本周可见列的最右一列 (星期日等);
+                // 其余列保持完整横向双按钮, 不做任何扩展边界。
+                val menuStackedEdge = retainedLifted?.day == sortedDays.lastOrNull() && retainedLifted != null
                 AnimatedVisibility(
                     visible = courseMenuVisible,
                     enter = if (glassCourseMenu) com.lingion.sleepy.ui.component.liquidglass.glassMenuEnter(courseMenuOrigin) else sleepyPopupEnter(),
                     exit = if (glassCourseMenu) com.lingion.sleepy.ui.component.liquidglass.glassMenuExit(courseMenuOrigin) else ExitTransition.None,
                     modifier = followShift
-                        .floatOverlayPlacement(floatState, scrollState, headH + gapH, popupOffset = d(36f))
+                        .floatOverlayPlacement(floatState, scrollState, headH + gapH, popupOffset = d(36f), stackedPopup = menuStackedEdge)
                         // 居中锚在课程列上，淡入图层按整条菜单测量，避免半透明帧裁掉两侧按钮。
                         .wrapContentWidth(Alignment.CenterHorizontally, unbounded = true),
                 ) {
@@ -1500,6 +1503,7 @@ fun CardsGridView(
                     FloatActionPopup(
                         state = floatState,
                         scale = scale,
+                        stackedEdgeColumn = menuStackedEdge,
                         enabled = !glassCourseMenu || courseMenuVisible,
                         onEdit = {
                             floatState.dismiss()
