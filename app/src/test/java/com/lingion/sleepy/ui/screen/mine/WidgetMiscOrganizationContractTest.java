@@ -61,8 +61,11 @@ public class WidgetMiscOrganizationContractTest {
     @Test public void instanceLayoutOptionsPrecedeExperimentalScrolling() throws Exception {
         String s = source("widget/WidgetEditScreen.kt");
         s = s.substring(s.indexOf("val sections:"));
+        // 预览置顶后 WideGrid 分区(承载网格预览)移到页首, 不再属于布局选项序列;
+        // 其位置不变量由 WidgetEditPreviewOrderTest 锁「预览恒在控件上方」。
         ordered(s, "WidgetEditScheduleSection", "WidgetEditAliasSection", "WidgetEditCompactWindowSection",
-            "WidgetEditWideGridSection", "WidgetEditScrollSection");
+            "WidgetEditScrollSection");
+        assertTrue(s.contains("WidgetEditWideGridSection"));
         String scroll = source("widget/WidgetEditScrollSection.kt");
         assertTrue(scroll.contains("titleRes: Int = R.string.settings_widget_advanced"));
         assertTrue(scroll.contains("if (scope.receiverSimpleName?.contains(\"WeekGrid\") == true) return"));
