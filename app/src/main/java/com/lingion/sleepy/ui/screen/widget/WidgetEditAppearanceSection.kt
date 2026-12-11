@@ -112,6 +112,11 @@ object WidgetEditAppearanceSection : WidgetEditSection {
         var opacity by remember(scope.widgetId) {
             mutableIntStateOf(appearance.opacity)
         }
+        // 幽灵基线锚进页时刻, 绝不接落库 setter (对齐 DisplaySlider 契约):
+        // 拖动即落库会让 appearance.opacity 跟着当前值跑, 基线必须独立采样一次。
+        val opacityBaseline = remember(scope.widgetId) {
+            com.lingion.sleepy.widget.TodayWidgetAppearanceStore.read(context, scope.widgetId).opacity
+        }
         var showColorPicker by remember { mutableStateOf(false) }
 
         val liveAppearance = remember(appearance, opacity) {
@@ -245,8 +250,9 @@ object WidgetEditAppearanceSection : WidgetEditSection {
                         },
                         valueRange = 0f..100f,
                         steps = if (continuousGlassInput) 0 else 99,
-                        initialValue = appearance.opacity.toFloat(),
+                        initialValue = opacityBaseline.toFloat(),
                         ghostEpsilon = 0.5f,
+                        ghostTag = "widget-opacity-slider-ghost",
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("widget-opacity-slider")

@@ -72,6 +72,77 @@ class GlassSliderInteractionTest {
         ))
     }
 
+    @Test fun classicSliderTicksOnPressAndStepCrossings() {
+        val ticks = mutableListOf<Int>()
+        compose.setContent {
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val feedbackView = remember {
+                object : android.view.View(context) {
+                    override fun performHapticFeedback(feedbackConstant: Int, flags: Int): Boolean {
+                        ticks += feedbackConstant
+                        return true
+                    }
+                }
+            }
+            MaterialTheme {
+                CompositionLocalProvider(LocalDockInputTimeNanos provides { compose.mainClock.currentTime * 1_000_000L },
+                    LocalUiStyle provides UiStyle.Classic,
+                    androidx.compose.ui.platform.LocalView provides feedbackView) {
+                    Box(Modifier.padding(32.dp)) {
+                        GlassSlider(value.floatValue, { value.floatValue = it },
+                            Modifier.width(280.dp).testTag("slider"), steps = 9,
+                            onValueChangeFinished = { commits++ })
+                    }
+                }
+            }
+        }
+        val slider = compose.onNodeWithTag("slider")
+        slider.performTouchInput {
+            val startX = 2.dp.toPx() + (width - 4.dp.toPx()) * .4f
+            down(Offset(startX, centerY))
+            repeat(6) { moveBy(Offset((width - 4.dp.toPx()) * .3f / 6f, 0f)) }
+        }
+        compose.runOnIdle {
+            assertTrue("经典路径按下加跨三档必须至少四次微振, 实际 ${ticks.size}", ticks.size >= 4)
+        }
+        slider.performTouchInput { up() }
+        compose.runOnIdle { assertEquals(1, commits) }
+    }
+
+    @Test fun classicSliderDoesNotTickWhenDisabled() {
+        val ticks = mutableListOf<Int>()
+        compose.setContent {
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val feedbackView = remember {
+                object : android.view.View(context) {
+                    override fun performHapticFeedback(feedbackConstant: Int, flags: Int): Boolean {
+                        ticks += feedbackConstant
+                        return true
+                    }
+                }
+            }
+            MaterialTheme {
+                CompositionLocalProvider(LocalDockInputTimeNanos provides { compose.mainClock.currentTime * 1_000_000L },
+                    LocalUiStyle provides UiStyle.Classic,
+                    androidx.compose.ui.platform.LocalView provides feedbackView) {
+                    Box(Modifier.padding(32.dp)) {
+                        GlassSlider(value.floatValue, { value.floatValue = it },
+                            Modifier.width(280.dp).testTag("slider"), enabled = false, steps = 9)
+                    }
+                }
+            }
+        }
+        compose.onNodeWithTag("slider").performTouchInput {
+            down(Offset(width * .4f, centerY))
+            moveTo(Offset(width * .7f, centerY), 200)
+            up()
+        }
+        compose.runOnIdle {
+            assertTrue("禁用滑杆不得产生微振", ticks.isEmpty())
+            assertEquals(.4f, value.floatValue, .001f)
+        }
+    }
+
     @Test fun heldThumbGrowsAroundItsCenterAndSettlesBack() {
         show()
         val thumb = compose.onNodeWithTag("glass-slider-end")

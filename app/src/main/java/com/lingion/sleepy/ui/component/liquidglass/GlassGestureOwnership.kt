@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.material3.SliderState
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
@@ -28,6 +29,7 @@ internal fun Modifier.materialSliderGestureOwnership(
     val update by rememberUpdatedState(onValueChange)
     val finish by rememberUpdatedState(onFinished)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val view = LocalView.current
     return semantics {
         setProgress { progress ->
             if (!enabled) return@setProgress false
@@ -38,9 +40,18 @@ internal fun Modifier.materialSliderGestureOwnership(
         }
     }.glassGestureOwnership(enabled).pointerInput(state, enabled, rtl) {
         if (!enabled) return@pointerInput
+        // Same tick cadence as the liquid path: press plus each snapped-step crossing.
+        fun tickOf(value: Float): Int {
+            val span = (state.trackRange.endInclusive - state.trackRange.start).coerceAtLeast(.0001f)
+            val fraction = ((value - state.trackRange.start) / span).coerceIn(0f, 1f)
+            return (fraction * (if (state.steps > 0) state.steps + 1 else 40))
+                .let { kotlin.math.round(it) }.toInt()
+        }
         awaitEachGesture {
             val down = awaitFirstDown(pass = PointerEventPass.Initial)
             down.consume()
+            LiquidGlassHaptics.selectionClick(view)
+            var lastTick = tickOf(state.value)
             // Relative motion leaves the value unchanged for purely vertical detours.
             var pointerId = down.id
             var moved = false
@@ -87,6 +98,8 @@ internal fun Modifier.materialSliderGestureOwnership(
                     // position for the next event, including sub-step movements.
                     state.value = dragValue
                     update(state.value)
+                    val tick = tickOf(state.value)
+                    if (tick != lastTick) { LiquidGlassHaptics.selectionClick(view); lastTick = tick }
                 }
                 event.changes.forEach { it.consume() }
             }

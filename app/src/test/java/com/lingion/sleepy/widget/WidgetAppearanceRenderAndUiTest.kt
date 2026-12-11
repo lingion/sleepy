@@ -368,6 +368,52 @@ class WidgetAppearanceRenderAndUiTest {
     }
 
     @Test
+    fun `opacity ghost anchors page entry baseline and survives live persistence`() {
+        val info = AppWidgetProviderInfo().apply {
+            provider = ComponentName(app, TwoDayWidgetReceiver::class.java)
+        }
+        Shadows.shadowOf(AppWidgetManager.getInstance(app)).addBoundWidget(95, info)
+        TodayWidgetAppearanceStore.write(app, 95, TodayWidgetAppearance(opacity = 80))
+        compose.setContent {
+            SleepyThemeProvider(darkTheme = false, themeKey = ThemePresets.KEY_DEFAULT) {
+                WidgetEditScreen(95, {})
+            }
+        }
+        compose.waitUntil(10_000) {
+            Shadows.shadowOf(Looper.getMainLooper()).idle()
+            compose.onAllNodesWithTag("widget-opacity-slider", useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        val ghostTag = "widget-opacity-slider-ghost"
+        org.junit.Assert.assertFalse(
+            "进页基线=现值时不得渲染幽灵",
+            compose.onAllNodesWithTag(ghostTag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        )
+        val slider = compose.onNodeWithTag("widget-opacity-slider", useUnmergedTree = true)
+        slider.performScrollTo()
+        slider.performTouchInput { down(Offset(width - 12.dp.toPx(), centerY)) }
+        slider.performTouchInput { moveTo(Offset(width * .5f, centerY), 300) }
+        compose.waitForIdle()
+        assertTrue(
+            "拖离进页基线后幽灵必须出现",
+            compose.onAllNodesWithTag(ghostTag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        )
+        slider.performTouchInput { up() }
+        compose.waitForIdle()
+        assertEquals(50, TodayWidgetAppearanceStore.read(app, 95).opacity)
+        assertTrue(
+            "落库后幽灵必须仍对照进页基线80显示 (基线绝不接 setter)",
+            compose.onAllNodesWithTag(ghostTag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        )
+        slider.performSemanticsAction(SemanticsActions.SetProgress) { it(80f) }
+        compose.waitUntil(5_000) { TodayWidgetAppearanceStore.read(app, 95).opacity == 80 }
+        org.junit.Assert.assertFalse(
+            "拖回进页基线刻度后幽灵必须消失",
+            compose.onAllNodesWithTag(ghostTag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        )
+    }
+
+    @Test
     fun `opacity drag persists the intermediate value delivered at release`() {
         val info = AppWidgetProviderInfo().apply {
             provider = ComponentName(app, TwoDayWidgetReceiver::class.java)
