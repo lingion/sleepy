@@ -79,7 +79,6 @@ class GlassGestureOwnershipTest {
         compose.runOnIdle {
             assertEquals(0, scroll.value)
             if (!cancelGesture && (style == UiStyle.LiquidGlass || kind == "slider" || kind == "hue")) when (kind) {
-                "switch" -> assertTrue(checked.value)
                 "slider", "range", "hue" -> assertTrue(value.floatValue > .5f)
                 else -> assertEquals(1, selected.intValue)
             }
@@ -278,11 +277,70 @@ class GlassGestureOwnershipTest {
         compose.runOnIdle { assertTrue("Page remains scrollable after release/cancel", scroll.value > before) }
     }
 
-    @Test fun switchOwnsVerticalAndDiagonalDrag() = dragAndRelease("switch")
+    @Test fun switchVerticalFirstDragScrollsPageWithoutToggling() {
+        show("switch")
+        val control = compose.onNodeWithTag("control")
+        control.performTouchInput {
+            down(center)
+            advanceEventTime(300)
+            moveBy(Offset(0f, -100f))
+        }
+        compose.runOnIdle {
+            assertTrue("vertical-first movement starting on the glass switch must scroll the page", scroll.value > 0)
+            assertFalse(checked.value)
+        }
+        control.performTouchInput {
+            moveBy(Offset(width * .65f, -80f))
+            moveBy(Offset(0f, 40f))
+        }
+        compose.runOnIdle {
+            assertTrue(scroll.value > 0)
+            assertFalse("a yielded scroll gesture must not toggle the switch", checked.value)
+        }
+        control.performTouchInput { up() }
+        compose.runOnIdle {
+            assertTrue(scroll.value > 0)
+            assertFalse(checked.value)
+        }
+        assertPageScrolls()
+    }
+
+    @Test fun switchHorizontalFirstDragOwnsWholeGesture() {
+        show("switch")
+        val control = compose.onNodeWithTag("control")
+        control.performTouchInput {
+            down(center)
+            moveBy(Offset(width * .55f, 0f))
+        }
+        compose.runOnIdle { assertEquals(0, scroll.value) }
+        control.performTouchInput {
+            moveBy(Offset(0f, -100f))
+            moveBy(Offset(0f, 40f))
+        }
+        compose.runOnIdle { assertEquals("locked switch must keep vertical detours off the page", 0, scroll.value) }
+        control.performTouchInput { up() }
+        compose.runOnIdle { assertTrue("horizontal drag must toggle on release", checked.value) }
+        assertPageScrolls()
+    }
+
+    @Test fun switchCancelAfterHorizontalLockReleasesWithoutToggling() {
+        show("switch")
+        val control = compose.onNodeWithTag("control")
+        control.performTouchInput {
+            down(center)
+            moveBy(Offset(width * .55f, 0f))
+            cancel()
+        }
+        compose.runOnIdle {
+            assertEquals(0, scroll.value)
+            assertFalse(checked.value)
+        }
+        assertPageScrolls()
+    }
+
     @Test fun sliderOwnsVerticalAndDiagonalDrag() = dragAndRelease("slider")
     @Test fun rangeOwnsVerticalAndDiagonalDrag() = dragAndRelease("range")
     @Test fun tabsOwnVerticalAndDiagonalDrag() = dragAndRelease("tabs")
-    @Test fun cancelReleasesSwitch() = dragAndRelease("switch", true)
     @Test fun cancelReleasesSlider() = dragAndRelease("slider", true)
     @Test fun cancelReleasesTabs() = dragAndRelease("tabs", true)
 
