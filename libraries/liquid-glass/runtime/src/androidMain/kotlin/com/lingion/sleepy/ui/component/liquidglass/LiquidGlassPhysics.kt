@@ -371,7 +371,7 @@ object FlClashSprings {
  * FlClash 导航栏动力学与几何公式常量。
  */
 object FlClashDockPhysics {
-    const val BAR_HEIGHT = 62f
+    const val BAR_HEIGHT = 70f
     const val BAR_PADDING = 4f
     const val EDGE_MARGIN = 21f
     const val SHADOW_ROOM = 8f

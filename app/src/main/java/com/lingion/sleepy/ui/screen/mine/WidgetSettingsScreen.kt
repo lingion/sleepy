@@ -13,7 +13,6 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.lingion.sleepy.ui.component.liquidglass.glassButtonShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
@@ -169,11 +168,11 @@ fun WidgetSettingsScreen(
                             refreshWidgets()
                         }
                     )
-                    if (!SettingsLayout.isGlasmioSettings) HorizontalDivider(color = colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
                     SettingToggleRow(
                         label = stringResource(R.string.settings_widget_separator),
                         subtitle = stringResource(R.string.settings_widget_separator_sub),
                         checked = widgetSeparator,
+                        showTopSeparator = false,
                         onCheckedChange = {
                             widgetSeparator = it
                             AppPrefs.setWidgetSeparator(context, it)

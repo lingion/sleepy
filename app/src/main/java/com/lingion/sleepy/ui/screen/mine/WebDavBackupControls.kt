@@ -31,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -374,6 +375,7 @@ internal fun WebDavRemoteBackupDialog(
     val colors = MaterialTheme.colorScheme
     AlertDialog(
         onDismissRequest = { if (!busy) onDismiss() },
+        shape = webDavDialogShape(),
         title = { Text(stringResource(R.string.webdav_remote_title)) },
         text = {
             if (backups.isEmpty()) {
@@ -415,6 +417,11 @@ internal fun WebDavRemoteBackupDialog(
         },
     )
 }
+
+@Composable
+private fun webDavDialogShape(): Shape =
+    if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f)
+    else SleepyTheme.shapes.extraLarge
 
 private fun formatBackupSize(sizeBytes: Long): String = when {
     sizeBytes < 1024 -> "$sizeBytes B"
