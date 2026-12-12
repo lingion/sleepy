@@ -18,7 +18,7 @@
 
 FLClash 的几何、样式、着色器和底栏交互移植在提交 c2490785 及其后续修订中有明确记录。Flutter 超椭圆路径移植注明了引擎修订 adc901062556672b4138e18a4dc62a4be8f4b3c2。Kyant 模块的原始基线和逐文件 blob 标识见 third-party/kyant-backdrop/UPSTREAM.json。
 
-当前 Kyant 模块还保留了 SleepDown 的定制类及修改说明。因此同时署名 Kyant 与 SleepDown；不能仅凭 Kyant 原始许可推断定制部分的许可。SleepDown 的导入修订没有记录，此处保留这个缺口，不编造提交号。NexioSchedule 的行为参考范围沿用该模块已有说明。
+当前 Kyant 模块还保留了 SleepDown 的定制类及修改说明。因此同时署名 Kyant 与 SleepDown；不能仅凭 Kyant 原始许可推断定制部分的许可。SleepDown 的历史获取修订没有记录；2026-11-14 已用逐字节比对固定等价源修订 d02898140327796946f2b140cb3ca87390595810（42 个 runtime 文件与 README 全匹配，清单见 UPSTREAM.json），不把它冒充历史获取提交号。NexioSchedule 的行为参考范围沿用该模块已有说明。
 
 SleepDown 当前许可与第三方声明于 2026 年 11 月 3 日通过 GitHub API 读取。保留的上游声明描述的是 SleepDown 的内容，不能据此宣称 Sleepy 使用了其中的 Shizuku、Miuix 或 WebDAV 依赖。
 

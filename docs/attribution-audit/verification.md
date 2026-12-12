@@ -45,6 +45,6 @@ GitHub API 与本地引用依据核对了其中 183 项仓库记录；另外三�
 
 ## 保留的出处限制
 
-SleepDown 定制模块的导入修订没有记录。现已保留其当前非商业、源码可见许可 1.1 和第三方声明，并将它与 Kyant 原始 Apache-2.0 内容区分；这次补全不代表已经确认定制代码的分发许可兼容性。DataV 数据授权仍沿用现有数据出处文件的未确认状态。
+SleepDown 定制模块的历史获取修订没有记录；2026-11-14 已固定逐字节等价源修订 d02898140327796946f2b140cb3ca87390595810（42 个 runtime 文件与 README 全匹配，见 third-party/kyant-backdrop/UPSTREAM.json）。现已保留其当前非商业、源码可见许可 1.1 和第三方声明，并将它与 Kyant 原始 Apache-2.0 内容区分；这次补全不代表已经确认定制代码的分发许可兼容性。DataV 数据授权仍沿用现有数据出处文件的未确认状态。
 
 Signal-Chat-Backup、miosegit/MiPushSDK 与 ECSA-Thu 的历史地址本次没有确认。JetIsland、VLC 和 Mifos Mobile 的错误历史链接经项目搜索与仓库元数据复核后修正，旧拼写保存在 historical_name 字段。

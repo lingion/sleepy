@@ -2415,9 +2415,10 @@
     {
       "project": "xiaomanjun233/SleepDown-Schedule",
       "group": "sources",
-      "usage": "Source of the customized Kyant module imported into Sleepy. Third-party Kyant code retains Apache-2.0; SleepDown-owned changes are separately attributed under its source-available notice. The imported customization revision is not recorded; this entry does not certify redistribution compatibility.",
+      "usage": "Source of the customized Kyant module imported into Sleepy. Third-party Kyant code retains Apache-2.0; SleepDown-owned changes are separately attributed under its source-available notice. The historical acquisition revision is unrecorded; a byte-for-byte equivalent source revision d02898140327796946f2b140cb3ca87390595810 was verified on 2026-11-14 (42 runtime files plus README, see UPSTREAM.json). This entry does not certify redistribution compatibility.",
       "evidence": [
-        "third-party/kyant-backdrop/README.md"
+        "third-party/kyant-backdrop/README.md",
+        "third-party/kyant-backdrop/UPSTREAM.json"
       ],
       "license": "SleepDown source-available non-commercial 1.1",
       "kind": "source-assets",
