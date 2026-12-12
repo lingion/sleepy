@@ -73,7 +73,6 @@ fun GlassSwitch(
     val lift = motion.lift
     val geometryLift = motion.geometryLift
     val input = if (onCheckedChange == null) Modifier else Modifier
-        .glassGestureOwnership(enabled)
         .toggleable(
             value = checked, enabled = enabled, role = Role.Switch,
             interactionSource = interactions, indication = null,
@@ -92,7 +91,12 @@ fun GlassSwitch(
                 val epoch = driver.begin(pressed = true, dragging = true,
                     receivedNanos = downReceipt, sampleUptimeMillis = down.uptimeMillis)
                     ?: return@awaitEachGesture
-                down.consume()
+                // DOWN alone never owns the gesture. Until a move crosses touch
+                // slop the axis is undecided: vertical-first movement cancels
+                // back to the ancestor scrollable without toggling (classic
+                // switch parity); only a horizontal-first crossing locks the
+                // whole gesture here, including later vertical detours.
+                var ownsGesture: Boolean? = null
                 var position = start
                 var moved = false
                 var released = false
@@ -116,13 +120,31 @@ fun GlassSwitch(
                             break
                         }
                         val dx = pointer.position.x - down.position.x
+                        val dy = pointer.position.y - down.position.y
+                        if (ownsGesture == null) {
+                            val adx = kotlin.math.abs(dx)
+                            val ady = kotlin.math.abs(dy)
+                            ownsGesture = when {
+                                // A second finger joins a gesture already in
+                                // progress; keep owning it until the last up.
+                                event.changes.any { it.id != down.id && it.pressed } -> true
+                                ady > viewConfiguration.touchSlop && ady >= adx -> false
+                                adx > viewConfiguration.touchSlop -> true
+                                else -> null
+                            }
+                            if (ownsGesture == false) {
+                                released = true
+                                driver.cancel(epoch, receivedNanos, pointer.uptimeMillis)
+                                break
+                            }
+                        }
                         if (kotlin.math.abs(dx) > viewConfiguration.touchSlop) moved = true
                         if (moved) {
                             position = (start + dx * (if (rtl) -1f else 1f) / travel).coerceIn(0f, 1f)
                         }
                         driver.move(epoch, position, dragging = true,
                             receivedNanos = receivedNanos, sampleUptimeMillis = pointer.uptimeMillis)
-                        pointer.consume()
+                        if (ownsGesture == true) pointer.consume()
                         // A pointerInput restart has no delivered CANCEL sample.
                         cancelReceipt = null
                         cancelSample = null
