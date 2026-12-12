@@ -752,7 +752,7 @@ Bug 反馈和新学校适配请提交到 [Issues](https://github.com/lingion/sle
 
 Sleepy 自有代码使用 GPL-3.0 发布；第三方内容保留各自的许可与署名。完整的源码移植、依赖、数据、设计资料、参考仓库和贡献者见 [引用来源与致谢](ACKNOWLEDGEMENTS.md)，应用内「我的 → 关于 → 开源声明」通过链接打开[官网许可与致谢](https://sleepy.is-my.app/licenses/)，保留完整条目及许可原文。
 
-本项目的液态玻璃源码模块基于 [SleepDown课程表](https://github.com/xiaomanjun233/SleepDown-Schedule) 修改，原作者为 **xiaomanjun233**。Sleepy 由本项目维护，修改包括 Android 构建接线、Compose 版本适配及 FLClash 底栏集成。SleepDown 自有内容采用非商业、源码可见许可 1.1，Kyant 原始代码保留 Apache-2.0；FLClash 移植保留 GPL-3.0，Flutter 超椭圆移植保留 BSD-3-Clause。[许可原文与来源范围](ACKNOWLEDGEMENTS.md#源码来源声明)随仓库和应用保留。
+本项目的液态玻璃由三条来源链构成：背景 backdrop 源码模块（`:kyant-backdrop`）基于 [SleepDown课程表](https://github.com/xiaomanjun233/SleepDown-Schedule) 修改，原作者为 **xiaomanjun233**，SleepDown 自有内容采用非商业、源码可见许可 1.1，Kyant 原始代码（2.0.0 基线 `bebb11a9`）保留 Apache-2.0，本地修改包括 Android 构建接线与 Compose 版本适配；生产渲染 runtime（`:liquid-glass-runtime`）移植 FLClash 的着色器、光学、几何与底栏交互，Kotlin 与 AGSL 移植保留 GPL-3.0，Flutter 超椭圆算法移植保留 BSD-3-Clause；悬浮底栏、顶栏与玻璃控件自 2026-12 起运行于 [NEORUAA/Glasmio](https://github.com/NEORUAA/Glasmio) 0.1.4（Apache-2.0），由 GlasmioChromeBridge 接线并继续消费上述 backdrop 与 runtime。[许可原文与来源范围](ACKNOWLEDGEMENTS.md#源码来源声明)随仓库和应用保留。
 
 ---
 
