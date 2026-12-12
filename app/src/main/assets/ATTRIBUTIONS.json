@@ -18,10 +18,11 @@
     {
       "project": "NEORUAA/Glasmio",
       "group": "dependencies",
-      "usage": "Runtime UI dependency for Liquid Glass navigation chrome and controls.",
+      "usage": "Runtime UI dependency for Liquid Glass navigation chrome and controls; UI components ported onto Glasmio in PR #496 via GlasmioChromeBridge and 7 source files importing io.github.neoruaa.glasmio.",
       "evidence": [
         "app/build.gradle.kts",
-        "docs/attribution-audit/glasmio.md"
+        "docs/attribution-audit/glasmio.md",
+        "app/src/main/java/com/lingion/sleepy/ui/component/liquidglass/GlasmioChromeBridge.kt"
       ],
       "url": "https://github.com/NEORUAA/Glasmio",
       "author": "NEORUAA",
@@ -2645,6 +2646,45 @@
         "status": "verified",
         "method": "GitHub repository API and cited local evidence",
         "canonical": "NanoHttpd/nanohttpd"
+      }
+    },
+    {
+      "project": "square/okhttp",
+      "group": "libraries",
+      "usage": "WebDAV backup HTTP client, com.squareup.okhttp3:okhttp:5.5.1; mockwebserver3 and okhttp-tls in tests.",
+      "evidence": [
+        "app/build.gradle.kts",
+        "gradle/libs.versions.toml",
+        "app/src/main/java/com/lingion/sleepy/data/backup/WebDavClient.kt"
+      ],
+      "license": "Apache-2.0",
+      "kind": "dependency",
+      "url": "https://github.com/square/okhttp",
+      "author": "Square, Inc.",
+      "verification": {
+        "checked": "2026-12-12",
+        "status": "verified",
+        "method": "GitHub repository API and upstream LICENSE; API resolves square/okhttp to renamed owner lysine-dev/okhttp, Maven coordinate remains com.squareup.okhttp3",
+        "canonical": "square/okhttp"
+      }
+    },
+    {
+      "project": "square/okio",
+      "group": "libraries",
+      "usage": "Transitive I/O library of OkHttp; okio.Buffer used directly in WebDAV client tests.",
+      "evidence": [
+        "app/src/test/java/com/lingion/sleepy/data/backup/WebDavClientTest.kt",
+        "gradle/libs.versions.toml"
+      ],
+      "license": "Apache-2.0",
+      "kind": "dependency",
+      "url": "https://github.com/square/okio",
+      "author": "Square, Inc.",
+      "verification": {
+        "checked": "2026-12-12",
+        "status": "verified",
+        "method": "GitHub repository API and upstream LICENSE; API resolves square/okio to renamed owner lysine-dev/okio",
+        "canonical": "square/okio"
       }
     },
     {
