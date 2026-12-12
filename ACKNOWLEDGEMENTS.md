@@ -12,7 +12,7 @@ SleepDown 的导入修订未在现有记录中固定，当前保留的许可文�
 
 ## 贡献者与既有教务致谢
 
-感谢 lingion、jim139129、Kerry1020、YYiChen、Cold577、LzBsA、echo0731、X-art-hash，以及提供学校样本、真机测试、问题反馈、翻译和使用建议的同学。贡献者账户已与 GitHub contributors 接口和已合并 PR 交叉核对。
+感谢 lingion、jim139129、Kerry1020、YYiChen、Cold577、Sunrongguo2008、LzBsA、PE884818、echo0731、X-art-hash、z2bguoguo，以及提供学校样本、真机测试、问题反馈、翻译和使用建议的同学。贡献者账户已与 GitHub contributors 接口和已合并 PR 交叉核对。
 
 [完整贡献历史](https://github.com/lingion/sleepy/graphs/contributors)与[问题及反馈](https://github.com/lingion/sleepy/issues)保留持续更新的记录。dependabot 依赖维护记录见仓库提交历史。
 
