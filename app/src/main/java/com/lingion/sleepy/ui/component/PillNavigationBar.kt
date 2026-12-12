@@ -105,7 +105,7 @@ val LocalNavExtraBottomPadding = compositionLocalOf { 0.dp }
 object NavDockSpec {
     val horizontalMargin = 16.dp   // 左右距屏幕边缘
     val bottomFloat = 12.dp        // 胶囊底边再悬于手势条上方的高度
-    val capsuleHeight = 64.dp      // 胶囊本体高(icon+label 双行, 比贴底 76dp 收一档)
+    val capsuleHeight = 70.dp      // 胶囊本体高(icon+label 双行, 比贴底 76dp 收一档)
     val itemSeat = 56.dp           // 每 tab 座位宽(≥48dp 触摸目标)
     val itemGap = 4.dp             // 座位间距
     val innerPad = 8.dp            // 胶囊内边距
@@ -431,14 +431,14 @@ private fun DockNavigationBar(
                 onBarGeometry(c.positionInRoot().x, c.positionInRoot().y, true)
             }
     ) {
-        // thumb 色块包住整个座位(图标+文字全包, 不留半包): 56×52dp, y=6dp 起
-        // 座位内容(图标24+间距2+label~14=40dp)垂直居中于 64dp → 内容顶 12dp;
-        // thumb 6..58dp 完整罩住内容, 上下各留 6dp 呼吸, 不破胶囊轮廓
+        // thumb 色块包住整个座位(图标+文字全包, 不留半包): 56×56dp, y=7dp 起
+        // 座位内容(图标24+间距2+label~14=40dp)垂直居中于 70dp → 内容顶 15dp;
+        // thumb 7..63dp 完整罩住内容, 上下各留 8dp 呼吸, 不破胶囊轮廓
         // 横向定位: translationX = thumbX - seatHalf(28) → thumb 中心 = 座位中心
         Box(
             Modifier
-                .offset(y = 6.dp)
-                .size(width = NavDockSpec.itemSeat, height = 52.dp)
+                .offset(y = 7.dp)
+                .size(width = NavDockSpec.itemSeat, height = 56.dp)
                 .graphicsLayer {
                     alpha = if (state.thumbPlaced) 1f else 0f
                     translationX = state.thumbX.value - seatHalf
