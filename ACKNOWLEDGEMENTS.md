@@ -2,7 +2,7 @@
 
 感谢为 Sleepy 提供源码、数据、协议资料、设计参考和反馈的作者、维护者与使用者。
 
-本次核对日期为 2026-11-03，代码基线为 `3751fddb`。下表补齐现有学校与教务协议致谢之外的 193 项来源，并保留已有致谢入口。每项分别记录用途、许可状态和本仓库中的依据；调研、历史原型和间接参考不等同于当前依赖。
+本次核对日期为 2026-11-03，代码基线为 `3751fddb`。下表补齐现有学校与教务协议致谢之外的 195 项来源，并保留已有致谢入口。每项分别记录用途、许可状态和本仓库中的依据；调研、历史原型和间接参考不等同于当前依赖。
 
 ## 源码来源声明
 
@@ -54,6 +54,8 @@ SleepDown 的导入修订未在现有记录中固定，当前保留的许可文�
 | [jhy/jsoup](https://github.com/jhy/jsoup)，jhy | MIT | HTML parsing for timetable import. | [gradle/libs.versions.toml](gradle/libs.versions.toml) |
 | [coil-kt/coil](https://github.com/coil-kt/coil)，coil-kt | Apache-2.0 | Image loading and Compose integration. | [gradle/libs.versions.toml](gradle/libs.versions.toml) |
 | [NanoHttpd/nanohttpd](https://github.com/NanoHttpd/nanohttpd)，NanoHttpd | BSD-3-Clause | Local agent debug console HTTP server, 2.3.1. | [app/build.gradle.kts](app/build.gradle.kts) |
+| [square/okhttp](https://github.com/square/okhttp)，Square, Inc. | Apache-2.0 | WebDAV backup HTTP client, com.squareup.okhttp3:okhttp:5.5.1; mockwebserver3 and okhttp-tls in tests. | [app/build.gradle.kts](app/build.gradle.kts)；[gradle/libs.versions.toml](gradle/libs.versions.toml)；[app/src/main/java/com/lingion/sleepy/data/backup/WebDavClient.kt](app/src/main/java/com/lingion/sleepy/data/backup/WebDavClient.kt) |
+| [square/okio](https://github.com/square/okio)，Square, Inc. | Apache-2.0 | Transitive I/O library of OkHttp; okio.Buffer used directly in WebDAV client tests. | [app/src/test/java/com/lingion/sleepy/data/backup/WebDavClientTest.kt](app/src/test/java/com/lingion/sleepy/data/backup/WebDavClientTest.kt)；[gradle/libs.versions.toml](gradle/libs.versions.toml) |
 | [junit-team/junit4](https://github.com/junit-team/junit4)，junit-team | EPL-1.0 | JUnit 4 test framework. | [gradle/libs.versions.toml](gradle/libs.versions.toml) |
 | [junit-team/junit5](https://github.com/junit-team/junit-framework)，junit-team | EPL-2.0 | JUnit Jupiter parameterized test support. | [gradle/libs.versions.toml](gradle/libs.versions.toml) |
 | [stleary/JSON-java](https://github.com/stleary/JSON-java)，stleary | Public Domain | JVM JSON implementation for tests. | [gradle/libs.versions.toml](gradle/libs.versions.toml) |
@@ -67,7 +69,7 @@ SleepDown 的导入修订未在现有记录中固定，当前保留的许可文�
 
 | 项目与作者 | 许可记录 | 用途 | 本仓库依据 |
 | --- | --- | --- | --- |
-| [NEORUAA/Glasmio](https://github.com/NEORUAA/Glasmio)，NEORUAA | Apache-2.0 | Runtime UI dependency for Liquid Glass navigation chrome and controls. | [app/build.gradle.kts](app/build.gradle.kts)；[docs/attribution-audit/glasmio.md](docs/attribution-audit/glasmio.md) |
+| [NEORUAA/Glasmio](https://github.com/NEORUAA/Glasmio)，NEORUAA | Apache-2.0 | Runtime UI dependency for Liquid Glass navigation chrome and controls; UI components ported onto Glasmio in PR #496 via GlasmioChromeBridge and 7 source files importing io.github.neoruaa.glasmio. | [app/build.gradle.kts](app/build.gradle.kts)；[docs/attribution-audit/glasmio.md](docs/attribution-audit/glasmio.md)；[app/src/main/java/com/lingion/sleepy/ui/component/liquidglass/GlasmioChromeBridge.kt](app/src/main/java/com/lingion/sleepy/ui/component/liquidglass/GlasmioChromeBridge.kt) |
 
 ## 日历与地理数据
 
