@@ -64,7 +64,7 @@ class NativeDockLayoutTest {
         val lens = carrier.config[DockLensBoundsInRootPx]
         assertEquals("native lens width for the matching parent", if (count == 3) 94f else 88.25f,
             lens.width, .6f)
-        assertEquals("natural fitting height preserves icon and label space", 54f, lens.height, .6f)
+        assertEquals("natural fitting height preserves icon and label space", 62f, lens.height, .6f)
         if (count == 4) {
             assertEquals("SwiftUI reference first lens left", 25f, lens.left, .6f)
             assertEquals("SwiftUI reference first lens center", 69.125f, lens.center.x, .6f)

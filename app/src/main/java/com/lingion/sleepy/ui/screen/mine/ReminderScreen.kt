@@ -1196,6 +1196,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                             title = stringResource(R.string.reminder_class_dnd_title),
                             subtitle = stringResource(R.string.reminder_class_dnd_sub),
                             checked = classDndEnabled,
+                            showTopSeparator = false,
                             onCheckedChange = { on ->
                                 val nm = context.getSystemService(android.app.NotificationManager::class.java)
                                 if (on && nm != null && !nm.isNotificationPolicyAccessGranted) {
@@ -1380,6 +1381,7 @@ private fun ReminderToggleRow(
     tag: String? = null,
     checked: Boolean,
     enabled: Boolean = true,
+    showTopSeparator: Boolean = true,
     onCheckedChange: (Boolean) -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
@@ -1400,6 +1402,7 @@ private fun ReminderToggleRow(
             },
             onClick = { onCheckedChange(!checked) },
             enabled = enabled,
+            showTopSeparator = showTopSeparator,
             showDisclosure = false,
             titleColor = colors.onSurface,
         )

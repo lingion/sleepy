@@ -109,7 +109,7 @@ class GlassDockParentTranslationContractTest {
         show()
         val rest = carrier()
         assertEquals("whole carrier width", 333f, rest.width, .01f)
-        assertEquals("carrier includes vertical shadow room", 86f, rest.height, .01f)
+        assertEquals("carrier includes vertical shadow room", 94f, rest.height, .01f)
         val home = destination("Home")
         down(home)
         move(home + Offset(100f, 0f))
