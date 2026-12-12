@@ -42,7 +42,7 @@ def render(manifest):
              '## 源码来源声明', '', LOCALES['values'][3], '',
              'SleepDown 的导入修订未在现有记录中固定，当前保留的许可文本是本次查询快照。这项出处补全不表示已经确认定制代码的分发许可兼容性。ChinaGeoJson 的代码许可与 DataV 数据授权也分别记录，沿用原数据清单中的未确认状态。', '',
              '## 贡献者与既有教务致谢', '',
-             '感谢 lingion、jim139129、Kerry1020、YYiChen、Cold577、LzBsA、echo0731、X-art-hash，以及提供学校样本、真机测试、问题反馈、翻译和使用建议的同学。贡献者账户已与 GitHub contributors 接口和已合并 PR 交叉核对。', '',
+             '感谢 lingion、jim139129、Kerry1020、YYiChen、Cold577、Sunrongguo2008、LzBsA、PE884818、echo0731、X-art-hash、z2bguoguo，以及提供学校样本、真机测试、问题反馈、翻译和使用建议的同学。贡献者账户已与 GitHub contributors 接口和已合并 PR 交叉核对。', '',
              '[完整贡献历史](https://github.com/lingion/sleepy/graphs/contributors)与[问题及反馈](https://github.com/lingion/sleepy/issues)保留持续更新的记录。dependabot 依赖维护记录见仓库提交历史。', '',
              '既有教务来源包括 WakeUp / WakeupSchedule_BUPT、拾光 shiguang_warehouse、LumaSchedule、各学校维护者和协议交叉验证项目。原有逐校、逐仓与六语言致谢全部保留：', '',
              '- [官网开源许可与致谢](https://sleepy.is-my.app/licenses/)',
