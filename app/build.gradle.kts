@@ -272,7 +272,7 @@ dependencies {
     implementation(project(":liquid-glass-runtime"))
     implementation("io.github.kyant0:shapes:1.2.1")
     // Glasmio iOS 27 Liquid Glass Dock & TopBar controls (guarded at runtime for API 31+)
-    implementation("io.github.neoruaa.glasmio:glasmio-ui:0.1.4")
+    implementation("io.github.neoruaa.glasmio:glasmio-ui:0.1.6")
 
     // Room
     implementation(libs.room.runtime)
