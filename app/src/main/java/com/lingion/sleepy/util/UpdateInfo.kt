@@ -96,7 +96,14 @@ private fun htmlToMarkdown(html: String): String {
         "\n\n$hashes ${m.groupValues[2].trim()}\n\n"
     }
     s = Regex("""<li[^>]*>(.*?)</li>""", RegexOption.DOT_MATCHES_ALL).replace(s) { m ->
-        "\n- ${m.groupValues[1].trim()}"
+        // Astro/marked wraps list-item contents in <p> when a list follows
+        // other block content. Unwrap those paragraphs before emitting the
+        // Markdown bullet; otherwise the result becomes a bare "-" paragraph
+        // followed by a separate paragraph, breaking the mirror fallback.
+        val content = m.groupValues[1]
+            .replace(Regex("""</?p\b[^>]*>"""), "")
+            .trim()
+        "\n- $content"
     }
     s = Regex("""</?[uo]l[^>]*>""").replace(s, "\n")
     s = Regex("""<p[^>]*>(.*?)</p>""", RegexOption.DOT_MATCHES_ALL).replace(s) { m ->
