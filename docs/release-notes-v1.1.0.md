@@ -6,7 +6,7 @@ Widgets can now be styled per instance, schedules can be shared as encrypted web
 
 ### Per-widget appearance controls
 
-Each of the 15 registered widget variants can now have its own background opacity and color. Widgets follow the app theme by default; you can also choose a preset or custom color and preview it while editing. Today and Two-Day widgets also let you choose between course bars and color markers and show or hide the remaining-course capsule.
+Each of the 15 registered widget variants can now have its own background opacity and color. Widgets follow the app theme by default; you can also choose a preset or custom color and preview it while editing. Today and Two-Day widgets also let you choose between course bars and color markers and show or hide the remaining-course capsule. The per-instance background opacity control originated in contributor @PE884818's Today-widget implementation (PR #505); this release carries that original commit forward and extends the appearance controls to every widget variant (PR #510).
 
 ### Encrypted timetable web previews
 
@@ -36,7 +36,7 @@ If you have assigned a custom group color to a course, you can now restore its d
 - The tag-triggered Release workflow reruns unit tests, builds production-signed APKs, verifies their signing certificates against the release keystore, and attaches `sha256sums.txt`.
 - Release version: `versionName 1.1.0`, `versionCode 10100`, derived from tag `v1.1.0`.
 - APK SHA-256 values are listed in `sha256sums.txt` attached to this release.
-- Contributors this release: @jim139129 (About-page cleanup PR #523, settings-row alignment PR #524, period-table editor title PR #525, iOS README and license links PR #526, JDK update PR #527, repository documentation cleanup PR #528, course-menu clipping fix PR #529, week-navigation and cross-week drag fixes PR #530, and settings/test cleanup PR #531).
+- Contributors this release: @PE884818 (first-time contributor; Today-widget background opacity PR #505, original commit carried forward in PR #510) and @jim139129 (About-page cleanup PR #523, settings-row alignment PR #524, period-table editor title PR #525, iOS README and license links PR #526, JDK update PR #527, repository documentation cleanup PR #528, course-menu clipping fix PR #529, week-navigation and cross-week drag fixes PR #530, and settings/test cleanup PR #531).
 
 # Sleepy v1.1.0
 
@@ -46,7 +46,7 @@ If you have assigned a custom group color to a course, you can now restore its d
 
 ### 小组件支持独立外观配置
 
-15种已注册小组件变体现在都可以分别设置背景不透明度和底色。默认跟随应用主题，也可以选择预设色或自定义颜色，并在编辑时预览。今日和双日小组件还可以选择课程条或颜色标记样式，并控制是否显示剩余课程胶囊。
+15种已注册小组件变体现在都可以分别设置背景不透明度和底色。默认跟随应用主题，也可以选择预设色或自定义颜色，并在编辑时预览。今日和双日小组件还可以选择课程条或颜色标记样式，并控制是否显示剩余课程胶囊。按实例调节背景不透明度的能力源自贡献者 @PE884818 的今日小组件实现（PR #505）；本版本保留其原始提交，并把外观配置扩展到全部小组件变体（PR #510）。
 
 ### 加密课表网页预览
 
@@ -77,4 +77,4 @@ If you have assigned a custom group color to a course, you can now restore its d
 - 标签触发的 Release 工作流会重新运行单元测试、构建正式签名 APK、核对 APK 签名证书与发布密钥，并附带 `sha256sums.txt`。
 - 版本号：`versionName 1.1.0`，`versionCode 10100`，由标签 `v1.1.0` 派生。
 - 各 APK 的 SHA-256 写在随本版本附带的 `sha256sums.txt` 中。
-- 本版贡献者：@jim139129（关于页整理 PR #523、设置行对齐 PR #524、作息表编辑标题 PR #525、iOS README 下载入口与许可链接 PR #526、JDK 更新 PR #527、仓库文档清理 PR #528、课程菜单裁切修复 PR #529、翻周与跨周拖课修复 PR #530、设置和测试清理 PR #531）。
+- 本版贡献者：@PE884818（初次贡献；今日小组件背景不透明度 PR #505，原始提交经 PR #510 保留延续）与 @jim139129（关于页整理 PR #523、设置行对齐 PR #524、作息表编辑标题 PR #525、iOS README 下载入口与许可链接 PR #526、JDK 更新 PR #527、仓库文档清理 PR #528、课程菜单裁切修复 PR #529、翻周与跨周拖课修复 PR #530、设置和测试清理 PR #531）。
