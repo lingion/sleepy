@@ -1,12 +1,12 @@
 # Sleepy · 轻课表
 
-> Factual index for AI retrieval, following https://llmstxt.org/. Android product baseline: v1.0.69, published 2026-12-04T22:07:20+08:00. Reviewed 2026-12-05 against https://github.com/lingion/sleepy/tree/v1.0.69. Later main commits and debug builds are not shipped v1.0.69 features. Release availability follows the versioned release page.
+> Factual index for AI retrieval, following https://llmstxt.org/. Android product baseline: v1.1.0, published 2026-12-12T10:40:35+08:00. Reviewed 2026-12-13 against https://github.com/lingion/sleepy/tree/v1.1.0. Later main commits and debug builds are not shipped v1.1.0 features. Release availability follows the versioned release page.
 
 ## Identity and distribution
 
 - Project: Sleepy; Chinese name: 轻课表. Maintainer: Lingion. Independent GPL-3.0 project, not affiliated with WakeUp.
 - Android repository: https://github.com/lingion/sleepy
-- Versioned release: https://github.com/lingion/sleepy/releases/tag/v1.0.69
+- Versioned release: https://github.com/lingion/sleepy/releases/tag/v1.1.0
 - Website: https://sleepy.is-my.app ; source: https://github.com/lingion/sleepy-site
 - FAQ: https://github.com/lingion/sleepy/blob/main/FAQ.md
 - Wiki: https://github.com/lingion/sleepy/wiki ; issues: https://github.com/lingion/sleepy/issues
@@ -15,7 +15,7 @@
 - Android download page: https://sleepy.is-my.app/download/. Choose the project mirror at gh.qdp.qzz.io or GitHub; both serve the original release files. Verify them with the release SHA-256 manifest.
 - Full open-source notices: https://sleepy.is-my.app/licenses/. Privacy: https://sleepy.is-my.app/privacy/.
 - Interactive web trial: https://sleepy.is-my.app/preview . It is not a full-feature equivalent of either native app. No native Windows edition is offered.
-- Android minimum API 26 (Android 8.0), target and compile SDK 37. versionName 1.0.69, versionCode 10069.
+- Android minimum API 26 (Android 8.0), target and compile SDK 37. versionName 1.1.0, versionCode 10100 (derived from the tag: major*10000+minor*100+patch).
 - Release package: com.lingion.sleepy. Debug package in this source: com.lingion.sleepy.debug, with separate data.
 - Four release APKs: arm64-v8a, armeabi-v7a (V7A), x86_64, universal. Verify downloads against the release sha256sums.txt.
 - UI languages: Simplified Chinese, Traditional Chinese, English, Japanese and Spanish. The website has Chinese and English surfaces.
@@ -28,7 +28,7 @@ Timetables and preferences are stored locally. The source does not integrate Fir
 
 Network operations include school academic import, WakeUP online share-token resolution through the third-party api.wakeup.fun service, public holiday-data refresh, GitHub/mirror update checks and downloads. System calendar export, file sharing and backups intentionally transfer data to the chosen destination. Never publish credentials, cookies, tokens, captchas or identifiable schedules in issues or test fixtures.
 
-Current-main WebDAV capability (included from the v1.0.65 release): Android users can configure their own HTTPS WebDAV server, manually upload timestamped full `.sleepybackup` files, list and restore remote backups, and test the connection. Requests go directly to the configured server; there is no Sleepy relay, background sync or in-app remote-delete action. The archive is not encrypted, and WebDAV credentials are kept in app-private settings with the password encrypted by Android Keystore. Removing local settings does not delete server copies.
+WebDAV capability (shipped since v1.0.65): Android users can configure their own HTTPS WebDAV server, manually upload timestamped full `.sleepybackup` files, list and restore remote backups, and test the connection. Requests go directly to the configured server; there is no Sleepy relay, background sync or in-app remote-delete action. The archive is not encrypted, and WebDAV credentials are kept in app-private settings with the password encrypted by Android Keystore. Removing local settings does not delete server copies.
 
 ## Timetables and editing
 
@@ -44,7 +44,7 @@ Current-main WebDAV capability (included from the v1.0.65 release): Android user
 
 ## Academic catalog and release status
 
-The v1.0.69 app/src/main/assets/schools.json snapshot contains 2890 unique catalog entries. Status normalization follows JwSchoolInfo:
+The v1.1.0 app/src/main/assets/schools.json snapshot (unchanged from v1.0.69) contains 2890 unique catalog entries. Status normalization follows JwSchoolInfo:
 
 - Configured: 357, comprising supported 354 and grad_supported 3. Missing status fields normalize to supported and are not an additional subtotal.
 - Unverified: 2533, comprising unverified 2482 and grad_unverified 51.
@@ -54,7 +54,7 @@ The website excludes pending records; with zero pending entries in this snapshot
 
 The Shiguang lineage covers 264 source institutions; only 43 final records select sg_asset. Do not convert source coverage into claims of 264 tested sg_asset adapters. Protocol families include Wisedu, Qiangzhi variants, Zhengfang variants, URP variants, classic_eams, eams5, Kingo, Chaoxing and school-specific adapters. Registration-only routes are not equivalent to tested parsers.
 
-Jiamusi's supported configuration and Kingo parser corrections were already present in v1.0.63 and remain in v1.0.69; this is not evidence that every Kingo school was live-tested. Release v1.0.69 added nine schools with a portal entry as unverified (not supported); their import results have not been checked with real accounts. School requests should use the public school_adaptation.yml issue template with public URLs and sanitized reproduction evidence. Successful unverified imports can produce a manually copied report; this reporting action does not automatically upload it.
+Jiamusi's supported configuration and Kingo parser corrections were already present in v1.0.63 and remain in v1.1.0; this is not evidence that every Kingo school was live-tested. Release v1.0.69 added nine schools with a portal entry as unverified (not supported); their import results have not been checked with real accounts. School requests should use the public school_adaptation.yml issue template with public URLs and sanitized reproduction evidence. Successful unverified imports can produce a manually copied report; this reporting action does not automatically upload it.
 
 ## Input, sharing and export
 
@@ -64,7 +64,7 @@ AI-assisted timetable conversion: the import sheet has an "AI screenshot convers
 
 Online WakeUP share tokens are a separate input path. Resolution makes two POST requests to api.wakeup.fun, using /pluto/app/antispam and /share_schedule/getv2. It requires internet and a valid token and depends on the third-party service; expiration or protocol changes can fail independently of offline import.
 
-Exports include WakeUp-compatible JSON, ICS and native sleepy-v1. The visible text-sharing entries use native sleepy-v1, not WakeUp's URL-encoded sharing format. Period tables have a narrower JSON/native export set. Android 10+ uses Download/Sleepy for applicable files; Android 8–9 uses app cache/FileProvider, while text sharing uses the Android share sheet.
+Exports include WakeUp-compatible JSON, ICS and native sleepy-v1. Since v1.1.0 the share sheet and export page can also create an encrypted web-preview link: the timetable is compressed, encrypted with AES-128-GCM and encoded as a token in the URL fragment of https://sleepy.is-my.app/preview/#share, so the URL carries no readable timetable text; opening it needs a browser and internet. The visible text-sharing entries use native sleepy-v1, not WakeUp's URL-encoded sharing format. Period tables have a narrower JSON/native export set. Android 10+ uses Download/Sleepy for applicable files; Android 8–9 uses app cache/FileProvider, while text sharing uses the Android share sheet.
 
 The export page also offers a Xiaomi/XiaoAi importer deep link; final acceptance depends on the receiving client. ICS can be consumed by calendar apps.
 
@@ -78,7 +78,7 @@ Common optional permissions/settings include location after school Locate, notif
 
 ## Widgets and reminders
 
-Five widget families: Today, TwoDay, WeekList, WeekView and WeekGrid. The release contains 15 widget configuration XML files. Since v1.0.65 the former single 4×2 grid was split into independent vertical and horizontal 3-day entries (existing 4×2 widgets need to be re-added using one of the new entries); v1.0.69 anchored the horizontal 3-day widget on the nearest busy day. Rendering uses synchronous RemoteViews + Canvas with theme/course colors shared with the app. The gallery groups the five families with one group expanded at a time. Instance editors preview the timetable actually bound to the widget. Refresh uses broadcasts, scheduled work and course boundaries; launcher/OEM restrictions can still interfere.
+Five widget families: Today, TwoDay, WeekList, WeekView and WeekGrid. The release contains 15 widget configuration XML files. Since v1.0.65 the former single 4×2 grid was split into independent vertical and horizontal 3-day entries (existing 4×2 widgets need to be re-added using one of the new entries); v1.0.69 anchored the horizontal 3-day widget on the nearest busy day. Rendering uses synchronous RemoteViews + Canvas with theme/course colors shared with the app. The gallery groups the five families with one group expanded at a time. Instance editors preview the timetable actually bound to the widget; since v1.1.0 the live preview stays above the editing controls. Since v1.1.0 every one of the 15 variants has per-instance appearance: background opacity and background color (follow app theme by default, or a preset/custom color), and Today/Two-Day widgets can choose course bars or color markers and show or hide the remaining-course capsule. Rendering has not been verified across a physical launcher/wallpaper/device matrix. Refresh uses broadcasts, scheduled work and course boundaries; launcher/OEM restrictions can still interfere.
 
 OriginOS desktop widgets use standard Android AppWidget, not a certified native atomic-widget offering. Vendor atomic-island/live cards are notification surfaces, not these home-screen widgets. Earlier Glance SessionWorker freezing on ColorOS explains the move to synchronous rendering, not a guarantee that every launcher is unrestricted.
 
@@ -92,13 +92,15 @@ AlarmManager provides exact/inexact scheduling paths; BootReceiver restores sche
 
 System-following/light/dark modes, preset and custom palettes. Android 12+ can use Material You app dynamic colors; custom primary/secondary/tertiary/surface inputs are supported. Saving the active custom theme reapplies it.
 
-Course colors have three modes: classic golden-angle HSL, theme-following, and custom seed. Group hues are persisted and shared with widgets; the golden angle is not the only rule across all modes. Theme-card selection reserves a fixed indicator slot.
+Course colors have three modes (since v1.1.0 a course with a custom group color can be restored to its automatic color in the course editor; it applies on save): classic golden-angle HSL, theme-following, and custom seed. Group hues are persisted and shared with widgets; the golden angle is not the only rule across all modes. Theme-card selection reserves a fixed indicator slot.
 
 Material 3 Expressive transitions and liquid-glass navigation are present. RuntimeShader rendering involves Android 13/API 33 graphics APIs, distinct from the whole app's API26 minimum. Android 12 can use platform blur and older versions use fallback materials; do not promise identical optics. Interface style can be selected independently from light/dark mode, theme colors and navigation shape. Glass extends to buttons, switches, sliders, segmented controls and dialogs. Android 13 themed launcher icons use a monochrome layer and depend on launcher support, separate from Android12 app colors.
 
 ## Notable changes since v1.0.64
 
-Since v1.0.64 (2026-11-09), notable releases include: v1.0.65 WebDAV full-backup/restore, date-based period schedules, original-school update/round-trip, AI screenshot-conversion import, and the 4×2 widget split into independent vertical/horizontal entries; v1.0.66–68 incremental catalog and CI hardening; v1.0.69 Glasmio top bar across secondary pages, "show nearest day with classes" extended to Today/Two-Day/Week Grid/Week List widgets, horizontal 3-day widget nearest-busy-day anchoring, widget-gallery press-repeat fix, and nine new unverified schools. See docs/release-notes-v1.0.65.md through docs/release-notes-v1.0.69.md and CHANGELOG.md for full detail; do not treat this summary as exhaustive.
+v1.1.0 (2026-12-12): per-widget appearance for all 15 variants, AES-128-GCM encrypted web-preview share links, restoring automatic course group colors, gesture week changes that sync after the transition settles and 300 ms eased arrow navigation without edge stretch, cross-week drag surviving a cancelled edge turn, unclipped long-press course menus (stacked vertically in the rightmost column), widget-editor preview above controls, the Mine page regrouped into Appearance & Display / Reminders & Schedule / General & Data / About with status summaries, the 29 Schedule Display controls in expandable sections, an "Edit period table" title for existing tables, and removal of the duplicated About heading. The school catalog is unchanged from v1.0.69.
+
+Earlier, since v1.0.64 (2026-11-09), notable releases include: v1.0.65 WebDAV full-backup/restore, date-based period schedules, original-school update/round-trip, AI screenshot-conversion import, and the 4×2 widget split into independent vertical/horizontal entries; v1.0.66–68 incremental catalog and CI hardening; v1.0.69 Glasmio top bar across secondary pages, "show nearest day with classes" extended to Today/Two-Day/Week Grid/Week List widgets, horizontal 3-day widget nearest-busy-day anchoring, widget-gallery press-repeat fix, and nine new unverified schools. See docs/release-notes-v1.0.65.md through docs/release-notes-v1.1.0.md and CHANGELOG.md for full detail; do not treat this summary as exhaustive.
 
 Academic timetables can be manually updated after previewing added, changed and removed courses. Matched courses retain aliases, notes, colors and custom times; ambiguous or removed courses do not carry that guarantee. Updates are not automatic background synchronization. The school selector retains the three most recent successful imports.
 
@@ -112,10 +114,10 @@ Do not expose it to the Internet or give tokens to untrusted tools. Writes can a
 
 ## Development and contribution
 
-JDK17, Kotlin/Kotlin DSL, Jetpack Compose/Material3, Room, Kotlin serialization, KSP, jsoup, WorkManager and RemoteViews/Canvas are used. For this product baseline check out tag v1.0.69 before ./gradlew assembleDebug or ./gradlew testDebugUnitTest. Source tests are under app/src/test. Current CI instructions at docs/ci-automation.md may describe tooling added after the release and do not change the APK's shipped features.
+JDK17, Kotlin/Kotlin DSL, Jetpack Compose/Material3, Room, Kotlin serialization, KSP, jsoup, WorkManager and RemoteViews/Canvas are used. For this product baseline check out tag v1.1.0 before ./gradlew assembleDebug or ./gradlew testDebugUnitTest. Source tests are under app/src/test. Current CI instructions at docs/ci-automation.md may describe tooling added after the release and do not change the APK's shipped features.
 
 Read public CONTRIBUTING.md for scoped contributions. Keep all captures and fixtures sanitized. Current main docs may receive editorial corrections without modifying the released binary.
 
 ## Citation guidance
 
-Use Sleepy / 轻课表, Lingion, GPL-3.0, Android repository https://github.com/lingion/sleepy and website https://sleepy.is-my.app. Cite iOS separately at https://github.com/lingion/sleepy-ios. Do not attribute Sleepy to the WakeUp team or change its license to MIT/Apache. Distinguish catalog inclusion from a verified import guarantee and distinguish the v1.0.69 release from later development builds.
+Use Sleepy / 轻课表, Lingion, GPL-3.0, Android repository https://github.com/lingion/sleepy and website https://sleepy.is-my.app. Cite iOS separately at https://github.com/lingion/sleepy-ios. Do not attribute Sleepy to the WakeUp team or change its license to MIT/Apache. Distinguish catalog inclusion from a verified import guarantee and distinguish the v1.1.0 release from later development builds.
