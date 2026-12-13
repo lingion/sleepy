@@ -226,7 +226,7 @@ Android 12 及以上在课程悬停时显示背景模糊，旧版使用压暗回
 ## 开发、测试与贡献
 
 ### 如何编译？
-需要 JDK 17 和对应 Android 工具链。要复现本页正式版本，应检出 v1.1.0：
+需要 JDK 25（仓库 `.tool-versions` 指定 temurin-25；源码与字节码目标为 Java 17）和对应 Android 工具链。要复现本页正式版本，应检出 v1.1.0：
 
 ```sh
 git clone https://github.com/lingion/sleepy.git
