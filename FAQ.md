@@ -1,6 +1,6 @@
 # Sleepy · 轻课表 FAQ
 
-> 已发布版本基线为 Android v1.0.69，发布于 2026-12-04 UTC+8。内容核对日期：2026-12-05。功能以[v1.0.69 发布源码](https://github.com/lingion/sleepy/tree/v1.0.69)和该版本 APK 为准。更多说明见[项目 Wiki](https://github.com/lingion/sleepy/wiki)。
+> 已发布版本基线为 Android v1.1.0，发布于 2026-12-12 UTC+8。内容核对日期：2026-12-13。功能以[v1.1.0 发布源码](https://github.com/lingion/sleepy/tree/v1.1.0)和该版本 APK 为准。更多说明见[项目 Wiki](https://github.com/lingion/sleepy/wiki)。
 
 ## 项目是什么
 
@@ -30,7 +30,7 @@
 最低 Android 8.0（API 26），target 和 compile SDK 为 37。正式包名是 `com.lingion.sleepy`，当前源码的 debug 包名是 `com.lingion.sleepy.debug`，数据分别保存。最低系统要求不代表所有图形效果和厂商实况通知都能在旧系统上工作。
 
 ### 本 FAQ 以哪个版本为基线？最新正式版在哪里下载？
-本页功能说明的核对基线是 Android v1.0.69（versionCode 10069），发布于 2026-12-04 UTC+8，历史版本见 [v1.0.69 发布页](https://github.com/lingion/sleepy/releases/tag/v1.0.69)。最新 Android 正式版请查看[官网下载页](https://sleepy.is-my.app/download/)或 [GitHub 最新正式发布](https://github.com/lingion/sleepy/releases/latest)，已安装版本可在应用"关于"页查看。
+本页功能说明的核对基线是 Android v1.1.0（versionCode 10100），发布于 2026-12-12 UTC+8，历史版本见 [v1.1.0 发布页](https://github.com/lingion/sleepy/releases/tag/v1.1.0)。最新 Android 正式版请查看[官网下载页](https://sleepy.is-my.app/download/)或 [GitHub 最新正式发布](https://github.com/lingion/sleepy/releases/latest)，已安装版本可在应用"关于"页查看。
 
 ### 提供哪些 APK ABI？
 正式发布提供四种 APK：
@@ -43,10 +43,10 @@
 发布页提供 `sha256sums.txt`，可核对下载文件。不要把 PR CI 的测试产物当成正式更新。
 
 ### 有 iOS、Windows 或网页版本吗？
-iOS 版在独立仓库 [lingion/sleepy-ios](https://github.com/lingion/sleepy-ios) 维护，基于 SwiftUI + WidgetKit 原生实现。Sleepy iOS 已在中国大陆区及其他地区的 [App Store](https://apps.apple.com/app/id6827001840) 上架，App Store 是唯一官方安装与更新渠道；TestFlight 入口已于 2026-11-25 移除，不再提供公测渠道。最低系统和可用功能以 App Store 页面为准，不能据 Android v1.0.69 推断两端功能完全相同。另有[官网](https://sleepy.is-my.app)和[在线体验](https://sleepy.is-my.app/preview/)；网页预览不等于原生应用全部能力。Windows 原生版暂无。
+iOS 版在独立仓库 [lingion/sleepy-ios](https://github.com/lingion/sleepy-ios) 维护，基于 SwiftUI + WidgetKit 原生实现。Sleepy iOS 已在中国大陆区及其他地区的 [App Store](https://apps.apple.com/app/id6827001840) 上架，App Store 是唯一官方安装与更新渠道；TestFlight 入口已于 2026-11-25 移除，不再提供公测渠道。最低系统和可用功能以 App Store 页面为准，不能据 Android v1.1.0 推断两端功能完全相同。另有[官网](https://sleepy.is-my.app)和[在线体验](https://sleepy.is-my.app/preview/)；网页预览不等于原生应用全部能力。Windows 原生版暂无。
 
 ### 支持哪些界面语言？
-Android v1.0.69 包含简体中文、繁体中文、英文、日文和西班牙文。网页官网目前提供中文、英文两种语言，不能将两者的语言范围混为一谈。
+Android v1.1.0 包含简体中文、繁体中文、英文、日文和西班牙文。网页官网目前提供中文、英文两种语言，不能将两者的语言范围混为一谈。
 
 ## 导入与导出
 
@@ -54,7 +54,7 @@ Android v1.0.69 包含简体中文、繁体中文、英文、日文和西班牙�
 先在学校选择页搜索全名或别名，再尝试输入教务 URL 识别。目录收录不等于已适配，更不代表登录一定成功。没有对应条目、显示待适配或导入失败时，可使用[学校适配模板](https://github.com/lingion/sleepy/issues/new?template=school_adaptation.yml)提供公开教务地址、失败页面和步骤；不要提供登录凭据或未脱敏数据。
 
 ### 学校目录有多少条？哪些已经配置？
-v1.0.69 的原始目录快照共 2890 条。按应用状态规则归一后：
+v1.1.0 的原始目录快照共 2890 条（与 v1.0.69 相同）。按应用状态规则归一后：
 
 - 已配置 357 条：`supported` 354 条，`grad_supported` 3 条。省略状态字段的条目按兼容规则计入 supported，不重复相加。
 - 未验证 2533 条：`unverified` 2482 条，`grad_unverified` 51 条。有可用解析通路的条目需要确认后尝试。v1.0.69 新增 9 所有教务入口的学校，均以未验证状态收录（未标记为已配置），尚未经真实账号核实。
@@ -98,6 +98,9 @@ Sleepy 的原生纯文本交换格式，带 `chk` 完整性字段，可直接阅
 课表可导出 WakeUp 兼容 JSON、ICS 和 `sleepy-v1`。导出页和顶栏分享面板的分享文本使用原生 sleepy-v1，不是 WakeUp 的 URL 编码分享文本。作息表可导出 JSON 或 sleepy-v1。来源元数据随已接线的 JSON、分享和原生文本路径保留，不代表每种导出格式均保留这些字段；追加导入不替换目标课表来源。
 
 Android 10 及以上将相应文件写到 `Download/Sleepy/`，Android 8 至 9 使用应用缓存与 FileProvider 分享；文本使用系统分享面板。ICS 可交给系统日历或支持 iCalendar 的应用。单表导出不等于全量备份。
+
+### 能把课表做成网页链接分享给别人看吗？
+自 v1.1.0 起，可以在课表分享弹窗或导出页生成网页预览链接。课表内容先压缩，再用 AES-128-GCM 加密，编码成令牌放进 `https://sleepy.is-my.app/preview/#share` 链接里，URL 中没有可读的课表文本。对方用浏览器打开即可预览；打开时需要浏览器和网络。拿到完整链接的人都能看到课表，请只发给信任的人。
 
 ### 可以导出到小爱课程表吗？
 可以。导出页提供“导出到小爱课程表”，在本地生成并校验周次、日期和作息字段后，通过深链交给小爱课程表导入器。能否接收和最终显示取决于设备上的小爱客户端。
@@ -157,6 +160,8 @@ Android 12 及以上在课程悬停时显示背景模糊，旧版使用压暗回
 4. **WeekView**：周视图缩略图。
 5. **WeekGrid**：完整节次网格，包含七天纵向滚动和横向三天两种独立形态（自 v1.0.65 起原单一 4×2 宽网格已拆分为独立的纵向、横向两个入口，升级后原 4×2 组件需重新添加其中一种）；v1.0.69 起横向三天形态锚定在最近有课日。
 
+自 v1.1.0 起，15 种小组件变体都能按实例单独设置背景不透明度和底色：默认跟随应用主题，也可选预设色或自定义颜色，编辑时实时预览（预览固定显示在编辑控件上方）。今日和双日小组件还可以选择课程条或颜色标记样式，并开关剩余课程胶囊。不同桌面、壁纸和机型上的实际效果尚未做实机矩阵验证。
+
 采用同步 `RemoteViews + Canvas` 渲染，按桌面尺寸提供变体。"添加或管理桌面小组件"页按五类折叠展示，同一时间展开一组；支持固定到桌面和实例管理。实例编辑页使用所绑定的真实课表预览。
 
 ### 为什么 OPPO / 一加 / ColorOS 桌面上的 widget 可能空白？
@@ -205,7 +210,7 @@ Android 12 及以上在课程悬停时显示背景模糊，旧版使用压暗回
 可创建和编辑自定义主题，设置主色、次色、第三强调色和表面色调。编辑正在使用的自定义主题并保存后会重新应用配色，不需要切到其他主题再切回来。
 
 ### 课程颜色是怎么决定的？能跟随主题吗？
-课程配色有经典撒色、跟随主题、自定义三档。经典撒色使用稳定黄金角 HSL 分布；跟随主题围绕主题色安排课程色；自定义使用所选种子色。课程色相按课程组保存，应用与小组件共享派生规则，不是所有模式都只使用黄金角。
+课程配色有经典撒色、跟随主题、自定义三档。经典撒色使用稳定黄金角 HSL 分布；跟随主题围绕主题色安排课程色；自定义使用所选种子色。课程色相按课程组保存，应用与小组件共享派生规则，不是所有模式都只使用黄金角。自 v1.1.0 起，给课程设置过自定义组色后，可以在课程编辑页恢复默认自动配色；保存课程时才生效，不保存直接离开会丢弃改动。
 
 ### 选中主题卡片会改变卡片尺寸吗？
 选中指示器占固定槽位，选中与未选中保持相同布局尺寸，通过颜色和对勾区分状态。
@@ -221,12 +226,12 @@ Android 12 及以上在课程悬停时显示背景模糊，旧版使用压暗回
 ## 开发、测试与贡献
 
 ### 如何编译？
-需要 JDK 17 和对应 Android 工具链。要复现本页正式版本，应检出 v1.0.69：
+需要 JDK 17 和对应 Android 工具链。要复现本页正式版本，应检出 v1.1.0：
 
 ```sh
 git clone https://github.com/lingion/sleepy.git
 cd sleepy
-git switch --detach v1.0.69
+git switch --detach v1.1.0
 ./gradlew assembleDebug
 ```
 
@@ -251,7 +256,7 @@ Windows 使用 `gradlew.bat assembleDebug`，产物位于 `app/build/outputs/apk
 ## 相关链接
 
 - 源码：[github.com/lingion/sleepy](https://github.com/lingion/sleepy)
-- 发布：[v1.0.69](https://github.com/lingion/sleepy/releases/tag/v1.0.69)
+- 发布：[v1.1.0](https://github.com/lingion/sleepy/releases/tag/v1.1.0)
 - Wiki：[github.com/lingion/sleepy/wiki](https://github.com/lingion/sleepy/wiki)
 - Issue：[github.com/lingion/sleepy/issues](https://github.com/lingion/sleepy/issues)
 - 许可证：[GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html)
