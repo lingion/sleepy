@@ -254,11 +254,43 @@ object FrameTraversalTree {
             .maxByOrNull { it.depth }
     }
 
+    private val hhuLoginAction = Regex(
+        """(?i)(?:cas/login|authserver/login|logon\.do|login_slogin\.html|loginToXk|j_spring_security_check)(?:[/?#;]|$)"""
+    )
+
+    private val hhuExpiryText = listOf("会话已超时", "会话已过期", "请重新登录", "您的账号在其它地方登录")
+    private val hhuInlineHidden = Regex("""(?i)(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)\s*(?:!\s*important\s*)?(?:;|$)""")
+
+    private fun hasHhuLoginEvidence(html: String): Boolean {
+        // A portal's scripts and navigation can mention its login route even on an authenticated page.
+        if (!html.contains("<form", ignoreCase = true) && hhuExpiryText.none { it in html }) return false
+        val doc = org.jsoup.Jsoup.parse(html)
+        doc.select("template, [hidden], [aria-hidden=true]").remove()
+        doc.select("[style]").filter { hhuInlineHidden.containsMatchIn(it.attr("style")) }.forEach { it.remove() }
+        val loginForm = doc.select("form").any { form ->
+            // WebVPN can keep an old authorization action and hidden routing fields on a valid page.
+            val password = form.selectFirst("input[type=password], input[autocomplete=current-password]:not([type=hidden])") != null
+            val userOrCode = form.select("input:not([type=hidden])").any { field ->
+                field.attr("name").lowercase() in setOf("username", "account", "loginname", "userid", "otp", "verificationcode") ||
+                    field.attr("autocomplete").lowercase() in setOf("username", "one-time-code")
+            }
+            (password && userOrCode) ||
+                (hhuLoginAction.containsMatchIn(form.attr("action")) && (password || userOrCode))
+        }
+        val text = doc.body().text()
+        return loginForm || hhuExpiryText.any { it in text }
+    }
+
     /** Login state belongs to the capture, not just the frame that still holds cached courses. */
-    private fun sessionExpiredResult(snapshots: FrameSnapshotList, maxDepth: Int): FrameCaptureResult? {
+    private fun sessionExpiredResult(
+        snapshots: FrameSnapshotList, maxDepth: Int, declaredType: String?
+    ): FrameCaptureResult? {
         val reachable = snapshots.frames.filter { it.outerHTML != null && it.depth <= maxDepth }
-        val login = reachable.filter { looksLikeLoginPage(it.outerHTML!!) }.maxByOrNull { it.depth }
-            ?: return null
+        val hhuGrid = reachable.any { JwParserRegistry.isHhuTimetable(declaredType, it.outerHTML!!) }
+        val login = reachable.filter { frame ->
+            val html = frame.outerHTML!!
+            if (hhuGrid) hasHhuLoginEvidence(html) else looksLikeLoginPage(html)
+        }.maxByOrNull { it.depth } ?: return null
         return FrameCaptureResult(
             selectedFramePath = login.parentPath + (login.frameName ?: ""),
             html = login.outerHTML!!,
@@ -320,7 +352,7 @@ object FrameTraversalTree {
     /**
      * 选择规则(优先级自上而下, 来自 11 份 case.json 的 frameStrategy 字段):
      *  ① 可达 = outerHTML != null 且 depth <= maxDepth(默认 8)。
-     *  ② 任一可达 frame 命中登录指纹则拒绝缓存数据；已声明协议先由注册的解析器检查。
+     *  ② 确认登录页时拒绝缓存数据；已声明协议先由注册的解析器检查。
      *  ③ 其余候选按锚点数降序 → 深度降序 → DOM 顺序升序，排序第一名为初选。
      *  ④ 全部可达 frame 均无锚点: 跨域 > WRONG_PAGE。
      *  ⑤ 全部 frame 不可达(顶层都跨域): blocked 非空 → CROSS_DOMAIN_IFRAME_BLOCKED, 否则 WRONG_PAGE。
@@ -348,7 +380,7 @@ object FrameTraversalTree {
                 allFrames = allFrames
             )
         }
-        sessionExpiredResult(snapshots, maxDepth)?.let { return it }
+        sessionExpiredResult(snapshots, maxDepth, declaredType)?.let { return it }
         // The registry already knows supported protocols. A second type/id whitelist
         // must not discard readable data before its parser gets to inspect it.
         if (JwParserRegistry.supports(declaredType)) {

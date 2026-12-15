@@ -279,6 +279,8 @@ object JwParserRegistry {
         return JwHhuTimetableParser(html).takeIf { it.matches() }
     }
 
+    internal fun isHhuTimetable(type: String?, html: String): Boolean = hhuParser(type, html) != null
+
     /** Check registration without constructing a parser or interpreting a page. */
     fun supports(type: String?): Boolean = type != null && FACTORIES.containsKey(type)
 

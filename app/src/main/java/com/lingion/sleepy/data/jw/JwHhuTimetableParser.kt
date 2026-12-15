@@ -59,7 +59,7 @@ internal class JwHhuTimetableParser(source: String) : JwParser(source) {
         }
 
         for (field in content.children()) {
-            if (field.tagName() != "font") continue
+            if (field.tagName() != "font" || inlineDisplayNone.containsMatchIn(field.attr("style"))) continue
             val text = field.text().trim()
             when {
                 !field.hasAttr("title") && text.isNotEmpty() -> {
@@ -83,6 +83,8 @@ internal class JwHhuTimetableParser(source: String) : JwParser(source) {
     }
 
     private companion object {
+        // The grid interleaves inline-hidden duplicate/action fonts with displayed course fields.
+        val inlineDisplayNone = Regex("""(?i)(?:^|;)\s*display\s*:\s*none\s*(?:!\s*important\s*)?(?:;|$)""")
         val timePattern = Regex("""(.+?)\s*\[([0-9,，、\s-]+)节?]\s*""")
         val sectionBands = listOf(1..2, 3..5, 6..7, 8..9, 10..12)
         val dayLabels = "一二三四五六日".map { "星期$it" }
