@@ -1,9 +1,14 @@
 package com.lingion.sleepy.ui.component
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.EaseInOutSine
+import androidx.compose.animation.core.EaseInSine
+import androidx.compose.animation.core.EaseOutSine
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -24,6 +29,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlin.math.PI
+import kotlin.math.round
 import kotlin.math.sin
 
 private const val NavIconActivationDurationMs = 150
@@ -122,8 +128,8 @@ class NavIconDriver internal constructor(internal val key: NavIconMotionKey) {
     // Set before the first suspension so same-frame launches also coalesce.
     private var pulseActive = false
 
-    // GearSpin 专用: 累计弧度(跨 360 不跳变)。
-    private val spin = Animatable(0f)
+    // 齿轮用累计弧度，课表用格子序号，其余图标用 [-1, 1] 的往复位移。
+    private val pressMotion = Animatable(0f)
 
     internal fun markSelected(selected: Boolean) {
         wasSelected = selected
@@ -132,12 +138,12 @@ class NavIconDriver internal constructor(internal val key: NavIconMotionKey) {
     /** 部件渲染层逐帧直读用(draw lambda 里读 state → 仅本节点重绘)。 */
     internal fun pulsePhase(): Float = pulse.value
 
-    internal fun spinRadians(): Float = spin.value
+    internal fun pressValue(): Float = pressMotion.value
 
     internal suspend fun activate() {
         if (key == NavIconMotionKey.GearSpin) {
-            spin.animateTo(
-                spin.value + PI.toFloat() / 2f,
+            pressMotion.animateTo(
+                pressMotion.value + PI.toFloat() / 2f,
                 tween(NavIconActivationDurationMs, easing = FastOutSlowInEasing),
             )
             return
@@ -183,11 +189,36 @@ class NavIconDriver internal constructor(internal val key: NavIconMotionKey) {
         }
     }
 
-    /** pressed 期间持续缓转(齿轮); 调用方取消即停, 角度停在当前值。 */
-    internal suspend fun runPressLoop() {
+    /** 松开或取消时 collectLatest 终止循环。齿轮保留角度，其余图标平滑归位。 */
+    internal suspend fun onPressChanged(pressed: Boolean) {
+        if (key == NavIconMotionKey.PageFlip) {
+            if (pressed) {
+                pressMotion.snapTo(0f)
+                pressMotion.animateTo(6f, infiniteRepeatable(tween(1200, easing = LinearEasing)))
+            } else if (pressMotion.value != 0f) {
+                // 整数位置为原始大小，松手只收回当前格，避免倒放经过前几格。
+                pressMotion.animateTo(round(pressMotion.value), tween(100))
+            }
+            return
+        }
+        if (key != NavIconMotionKey.GearSpin) {
+            if (pressed) {
+                pressMotion.animateTo(0f, infiniteRepeatable(keyframes {
+                    durationMillis = 1200
+                    0f at 0 using EaseOutSine
+                    1f at 300 using EaseInOutSine
+                    -1f at 900 using EaseInSine
+                    0f at 1200
+                }))
+            } else if (pressMotion.value != 0f) {
+                pressMotion.animateTo(0f, tween(120))
+            }
+            return
+        }
+        if (!pressed) return
         while (true) {
-            spin.animateTo(
-                spin.value + PI.toFloat() / 6f,
+            pressMotion.animateTo(
+                pressMotion.value + PI.toFloat() / 6f,
                 spring(
                     dampingRatio = Spring.DampingRatioNoBouncy,
                     stiffness = Spring.StiffnessVeryLow,
@@ -200,7 +231,7 @@ class NavIconDriver internal constructor(internal val key: NavIconMotionKey) {
         // 动作几何单真源 = transformFor(纯函数, 契约测试直接锁它);
         // 本处只负责把它灌进 GraphicsLayerScope。四属性全显式赋值 →
         // 非该 key 的分量恒回默认(0/1), 不留上一 key 的残值。
-        val t = transformFor(key, pulse.value, spin.value, layer.size.height)
+        val t = transformFor(key, pulse.value, pressMotion.value, layer.size.height)
         layer.scaleX = t.scaleX
         layer.scaleY = t.scaleY
         layer.translationY = t.translationY
@@ -235,7 +266,7 @@ internal fun shouldActivate(selectedNow: Boolean, wasSelected: Boolean): Boolean
  * 驱动调度。每个 bar(DockGlassBar / DockNavigationBar)只调一次 —
  * 玻璃双遍绘制共享 drivers 列表但 effects 只挂一份, 防脉冲双触发。
  *
- * @param press 连续按压信号 getter(仅 GearSpin 消费)。契约: lambda 必须
+ * @param press 各项的连续按压信号 getter。契约: lambda 必须
  *   读取 remember 出的**状态对象**(motion.lifted / cellPressed 列表),
  *   禁止捕获重组期快照的原始值 — effect 不随重组重启, 读旧对象才拿得到活值。
  *   玻璃 = motion.lifted(透镜在场即按住); 经典 dock = 本项手势 down/up。
@@ -262,12 +293,9 @@ fun NavIconDriverEffects(
     }
     LaunchedEffect(drivers) {
         drivers.forEachIndexed { i, d ->
-            if (d.key != NavIconMotionKey.GearSpin) return@forEachIndexed
+            if (d.key == NavIconMotionKey.None) return@forEachIndexed
             launch {
-                snapshotFlow { press(i) }.collectLatest { pressed ->
-                    // 松开 → collectLatest 取消 runPressLoop, 角度停在当前值。
-                    if (pressed) d.runPressLoop()
-                }
+                snapshotFlow { press(i) }.collectLatest { d.onPressChanged(it) }
             }
         }
     }
@@ -292,7 +320,7 @@ class OfficialNavIconMotion internal constructor(
     /** [index] = Tab.ordinal。越界 → null(与无动画逐位一致)。 */
     fun driverFor(index: Int): NavIconDriver? = drivers.getOrNull(index)
 
-    /** 连续按压跟踪(仅 GearSpin 消费); 图标侧经 observePressTracker 观察。 */
+    /** 每个导航项独立跟踪按压，由 observePressTracker 更新。 */
     fun pressTrackerFor(index: Int): MutableState<Boolean>? = pressed.getOrNull(index)
 }
 
@@ -326,7 +354,7 @@ fun rememberOfficialNavIconMotion(
  * (齿轮多转一瞬, 抬起即停) — 换取零侵入, 可接受。
  */
 fun Modifier.observePressTracker(pressed: MutableState<Boolean>): Modifier =
-    pointerInput(Unit) {
+    pointerInput(pressed) {
         awaitEachGesture {
             try {
                 awaitFirstDown(requireUnconsumed = false)
