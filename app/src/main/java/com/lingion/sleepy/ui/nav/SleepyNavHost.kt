@@ -1133,7 +1133,7 @@ private fun PlainRailItem(
     onClick: () -> Unit,
     motion: OfficialNavIconMotion? = null,
 ) {
-    // 按压跟踪挂整项(比图标 24dp 命中区大): 齿轮按住缓转, 其它 key 无消费者=零影响。
+    // 按压跟踪挂整项，让图标与文字区域都能触发按住动效。
     val tracker = motion?.pressTrackerFor(tab.ordinal)
     NavigationRailItem(
         colors = NavigationRailItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.secondaryContainer),

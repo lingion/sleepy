@@ -13,12 +13,16 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.Tab
 import com.lingion.sleepy.ui.component.NavIconMotionKey
 import com.lingion.sleepy.ui.component.OfficialNavIconMotion
+import com.lingion.sleepy.ui.component.navIconPartsFor
+import com.lingion.sleepy.ui.component.observePressTracker
 import com.lingion.sleepy.ui.component.rememberOfficialNavIconMotion
 import com.lingion.sleepy.ui.theme.SleepyThemeProvider
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -42,8 +46,7 @@ import org.robolectric.annotation.GraphicsMode
  *    恒等断言只适用于会回零的 key);
  * 4. 每个 tab 都必须有按压跟踪接线(贴底生产代码对 pressTrackerFor 用 !!,
  *    null 即线上崩溃);
- * 5. press 信号必须被 effects 活读消费: 置 true → 齿轮持续缓转,
- *    置 false → 停在当前角度不再动。
+ * 5. 按住时仅对应图标持续运动，松开或取消后复位，齿轮停在当前角度。
  *
  * 手法与 TabContentTransitionPixelTest 一致: 手动帧时钟 + captureToImage,
  * 静止帧两两全等(确定性), 中间帧允许抗锯齿差异但"必须有差异"是硬断言。
@@ -75,7 +78,8 @@ class OfficialNavIconMotionTest {
                             modifier = Modifier
                                 .size(48.dp)
                                 .background(Color.White)
-                                .testTag(tab.name),
+                                .testTag(tab.name)
+                                .observePressTracker(motion.value!!.pressTrackerFor(tab.ordinal)!!),
                         ) {
                             NavigationTabIcon(tab, showUpdateDot = false, motion = motion.value)
                         }
@@ -188,6 +192,58 @@ class OfficialNavIconMotionTest {
         Tab.entries.forEach { tab ->
             val tracker = ref.value!!.pressTrackerFor(tab.ordinal)
             assertTrue("$tab 缺按压跟踪接线", tracker != null)
+        }
+    }
+
+    @Test
+    fun scheduleHold_scalesOneCellAtATime_inReadingOrder() {
+        val ref = MutableRef()
+        setHarness(ref)
+        val driver = ref.value!!.driverFor(Tab.Schedule.ordinal)!!
+        val cells = navIconPartsFor(driver.key)!!.drop(1).sortedWith(compareBy({ it.pivotY }, { it.pivotX }))
+        val node = compose.onNodeWithTag(Tab.Schedule.name)
+        node.performTouchInput { down(center) }
+        compose.waitForIdle()
+        val order = mutableListOf<Int>()
+        repeat(80) {
+            compose.mainClock.advanceTimeBy(32)
+            val phase = driver.pressValue()
+            val active = cells.indices.filter { i ->
+                val t = cells[i].motion(0f, phase)
+                assertEquals(t.scaleX, t.scaleY, 0f)
+                assertEquals(0f, t.translationUnitsY, 0f)
+                t.scaleX > 1f
+            }
+            assertTrue("同时放大了多格", active.size <= 1)
+            active.singleOrNull()?.let { if (order.lastOrNull() != it) order += it }
+        }
+        node.performTouchInput { up() }
+        assertEquals((0..5).toList() + (0..5).toList(), order.take(12))
+    }
+
+    @Test
+    fun hold_animatesOnlyPressedIcon_repeatsAndReturnsToRest() {
+        val ref = MutableRef()
+        setHarness(ref)
+        val rest = Tab.entries.associateWith { capture(it.name) }
+        for (tab in listOf(Tab.Schedule, Tab.Today, Tab.Mine)) {
+            val node = compose.onNodeWithTag(tab.name)
+            node.performTouchInput { down(center) }
+            compose.waitForIdle()
+            compose.mainClock.advanceTimeBy(128)
+            assertTrue("$tab 按住时图标没动", !framesEqual(rest.getValue(tab), capture(tab.name)))
+            for (other in Tab.entries.filter { it != tab }) {
+                assertTrue("按住 $tab 时 $other 串动", framesEqual(rest.getValue(other), capture(other.name)))
+            }
+
+            compose.mainClock.advanceTimeBy(1200)
+            val later = capture(tab.name)
+            compose.mainClock.advanceTimeBy(192)
+            assertTrue("$tab 长按时动画停了", !framesEqual(later, capture(tab.name)))
+            node.performTouchInput { if (tab == Tab.Today) cancel() else up() }
+            compose.waitForIdle()
+            compose.mainClock.advanceTimeBy(400)
+            assertTrue("$tab 松手后未复位", framesEqual(rest.getValue(tab), capture(tab.name)))
         }
     }
 
