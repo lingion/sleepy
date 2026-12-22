@@ -270,15 +270,31 @@ object JwParserRegistry {
     fun allCandidates(html: String): List<Pair<String?, JwParser>> =
         TYPE_PRIORITY.keys.mapNotNull { type -> FACTORIES[type]?.let { type to it(html) } }
 
-    fun parserFor(type: String, html: String): JwParser =
-        FACTORIES[type]?.invoke(html) ?: throw IllegalArgumentException("协议 $type 暂不支持")
+    fun parserFor(type: String, html: String, school: JwSchoolInfo? = null): JwParser =
+        hhuParser(type, html, school)
+            ?: FACTORIES[type]?.invoke(html) ?: throw IllegalArgumentException("协议 $type 暂不支持")
+
+    private fun hhuParser(declaredType: String?, html: String, school: JwSchoolInfo?): JwHhuTimetableParser? {
+        if (declaredType != null && declaredType != JwProtocol.TYPE_URP && declaredType != JwProtocol.TYPE_QZ) return null
+        if (school?.isHhuUndergraduateSource != true) return null
+        return JwHhuTimetableParser(html).takeIf { it.matches() }
+    }
+
+    internal fun isHhuTimetable(type: String?, html: String, school: JwSchoolInfo?): Boolean = hhuParser(type, html, school) != null
 
     /** Check registration without constructing a parser or interpreting a page. */
     fun supports(type: String?): Boolean = type != null && FACTORIES.containsKey(type)
 
     private data class Row(val type: String?, val attempt: ParserAttempt, val result: List<JwCourse>)
 
-    fun selectBest(html: String, declaredType: String? = null): Pair<List<JwCourse>, List<ParserAttempt>> {
+    fun selectBest(html: String, declaredType: String? = null, school: JwSchoolInfo? = null): Pair<List<JwCourse>, List<ParserAttempt>> {
+        hhuParser(declaredType, html, school)?.let { parser ->
+            val courses = parser.generateCourseList()
+            return courses to listOf(ParserAttempt(
+                "JwHhuTimetableParser", declaredType ?: JwProtocol.TYPE_URP,
+                courses.size, parser.confidence(), parser.matchedFeatures(), null
+            ))
+        }
         val candidates = allCandidates(html).toMutableList()
         if (declaredType != null && candidates.none { it.first == declaredType }) {
             FACTORIES[declaredType]?.let { candidates += declaredType to it(html) }
