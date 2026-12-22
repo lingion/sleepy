@@ -108,6 +108,7 @@ internal val DockLensBoundsInRootPx = SemanticsPropertyKey<Rect>("DockLensBounds
 internal val DockMaterialDark = SemanticsPropertyKey<Boolean>("DockMaterialDark")
 internal val DockBackdropLuma = SemanticsPropertyKey<Float>("DockBackdropLuma")
 internal val DockOrdinaryTint = SemanticsPropertyKey<Color>("DockOrdinaryTint")
+internal val DockIconDrivers = SemanticsPropertyKey<List<NavIconDriver>>("DockIconDrivers")
 /** Experimental until retained-source notifications and native optical calibration are complete. */
 internal val LocalDockBackdropAppearanceEnabled = androidx.compose.runtime.compositionLocalOf { false }
 
@@ -203,11 +204,11 @@ fun LiquidGlassNavigationBar(
     var selectionRequest by remember { mutableIntStateOf(0) }
 
     // 图标专属动效驱动表(NavIconMotion.kt): bar 层一份, 透镜内外双遍 DestinationsRow
-    // 共享同一实例 → 两圈相位逐帧一致, 透镜像素不撕裂。pressed = 手指按住 bar 且
-    // 透镜正落在本格(lensSpring.value 为连续座位坐标, 半格内算覆盖)。
+    // 共享同一实例 → 两圈相位逐帧一致, 透镜像素不撕裂。pressed = 手指
+    // 当前所在格。不看透镜位置: 按下远处格时透镜要滑过中间各格, 会依次带动途经图标。
     val iconDrivers = rememberNavIconDrivers(items, clampedSelected)
     NavIconDriverEffects(iconDrivers, clampedSelected) { i ->
-        pressedIndex != null && abs(lensSpring.value - i) < 0.5f
+        pressedIndex == i
     }
 
     // 外部 selectedIndex 改变时, 驱动镜头滑向目标
@@ -537,6 +538,7 @@ fun LiquidGlassNavigationBar(
                     .semantics {
                         this[DockMaterialDark] = materialDark
                         this[DockOrdinaryTint] = ordinaryTint
+                        this[DockIconDrivers] = iconDrivers
                         sampledLuma?.let { this[DockBackdropLuma] = it }
                     }
                     .then(if (backdropAppearanceEnabled && backdrop != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

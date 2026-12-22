@@ -30,7 +30,7 @@ import kotlin.math.sin
  * "外框+洞" 全集再互裁。
  *
  * 单位: pivot/位移均在 vector 视口 24 域; 渲染层按 layerPx/24 换算。
- * pulse∈[0,1](激活脉冲相位, 峰值随剧本 1 或 sin 包络), spinRad=累计弧度 —
+ * pulse∈[0,1] 表示选中脉冲，press 表示齿轮角度、课表格子进度或往复位移。
  * 与 [NavIconDriver] 动画剧本同步驱动。
  */
 internal data class PartTransform(
@@ -48,7 +48,7 @@ internal class NavIconPart(
     val pivotY: Float,
     /** 视口坐标裁剪盒(共享外框的分区件用); null = 整子路径集直接画。 */
     val clipViewport: Rect? = null,
-    val motion: (pulse: Float, spinRad: Float) -> PartTransform,
+    val motion: (pulse: Float, press: Float) -> PartTransform,
 )
 
 // ═══════ 课表 PageFlip: 框体稳定不动，中间 6 个日期格子按顺序依次闪出 ═══════
@@ -66,9 +66,15 @@ private const val calDot5 = "M11.35,16h1.3c.19,0 .35,.16 .35,.35v1.3c0,.19-.16,.
 private const val calDot6 = "M15.35,16h1.3c.19,0 .35,.16 .35,.35v1.3c0,.19-.16,.35-.35,.35h-1.3c-.19,0-.35-.16-.35-.35v-1.3c0-.19,.16-.35,.35-.35z"
 
 // 顺序错峰闪现：progress = 1 - pulse 从 0 到 1。每格按索引延迟逐个弹出
-private fun calStaggeredDot(index: Int): (Float, Float) -> PartTransform = { pulse, _ ->
+private fun calStaggeredDot(index: Int): (Float, Float) -> PartTransform = { pulse, press ->
     if (pulse <= 0f) {
-        PartTransform()
+        val progress = press - index
+        if (progress > 0f && progress < 1f) {
+            val scale = 1f + 0.75f * sin(progress * PI.toFloat())
+            PartTransform(scaleX = scale, scaleY = scale)
+        } else {
+            PartTransform()
+        }
     } else {
         val progress = (1f - pulse).coerceIn(0f, 1f)
         val start = index * 0.08f
@@ -93,8 +99,12 @@ private const val todayFrameAndHoles =
 
 private const val todayCenterSquare = "M7,11h5v5H7z"
 
-private fun todayCenterSquareMotion(pulse: Float): PartTransform {
-    if (pulse <= 0f) return PartTransform()
+private fun todayCenterSquareMotion(pulse: Float, press: Float): PartTransform {
+    if (pulse <= 0f) {
+        // 方格沿小弧线在左右两列之间跳动。
+        val x = press * press
+        return PartTransform(translationUnitsX = 5f * x, translationUnitsY = -4f * x * (1f - x))
+    }
     val progress = (1f - pulse).coerceIn(0f, 1f)
     val pop = sin(progress * PI.toFloat())
     val scale = progress + 0.35f * pop
@@ -111,8 +121,8 @@ private const val personBody =
     "M12,14c-2.67,0 -8,1.34 -8,4v2h16v-2c0,-2.66 -5.33,-4 -8,-4z" +
         "M12,16c2.7,0 5.8,1.29 6,2L6,18c0.23,-0.72 3.31,-2 6,-2z"
 
-private fun personHeadMotion(pulse: Float): PartTransform {
-    if (pulse <= 0f) return PartTransform()
+private fun personHeadMotion(pulse: Float, press: Float): PartTransform {
+    if (pulse <= 0f) return PartTransform(rotationZ = 14f * press, translationUnitsX = 1.3f * press)
     val progress = (1f - pulse).coerceIn(0f, 1f)
     val decay = pulse
     val rot = 18f * decay * sin(progress * 4f * PI.toFloat())
@@ -157,7 +167,7 @@ private val pageFlipParts = listOf(
 
 private val hopParts = listOf(
         NavIconPart(todayFrameAndHoles, pivotX = 12f, pivotY = 12f) { _, _ -> PartTransform() },
-        NavIconPart(todayCenterSquare, pivotX = 9.5f, pivotY = 13.5f) { p, _ -> todayCenterSquareMotion(p) },
+        NavIconPart(todayCenterSquare, pivotX = 9.5f, pivotY = 13.5f, motion = ::todayCenterSquareMotion),
     )
 
 private val gearParts = listOf(
@@ -171,7 +181,7 @@ private val gearParts = listOf(
     )
 
 private val jellyParts = listOf(
-        NavIconPart(personHeadRing, pivotX = 12f, pivotY = 10f) { p, _ -> personHeadMotion(p) },
+        NavIconPart(personHeadRing, pivotX = 12f, pivotY = 10f, motion = ::personHeadMotion),
         NavIconPart(personBody, pivotX = 12f, pivotY = 20f) { _, _ -> PartTransform() },
     )
 
@@ -212,7 +222,7 @@ internal fun splitSubpaths(pathData: String): List<String> {
  * 变换数学: 部件几何在 24 视口域, 画布尺寸 layerPx → k=layerPx/24。
  * 每件 CTM(外→内) = 整体 k 缩放 → 平移(视口单位) → 旋转(pivot) → 缩放(pivot);
  * clip 盒在部件局部 24 域给出, 随该件平移/缩放 → 裁窗跟着部件走(Hop 撕开感来源)。
- * pulse/spin 在 draw lambda 内直读 driver(Animatable.value) → 仅本 Canvas 节点逐帧重绘。
+ * pulse/press 在 draw lambda 内直读 driver(Animatable.value) → 仅本 Canvas 节点逐帧重绘。
  */
 @Composable
 internal fun NavPartIcon(
@@ -247,9 +257,9 @@ internal fun NavPartIcon(
         Canvas(Modifier.fillMaxSize()) {
             val k = size.minDimension / 24f
             val pulse = driver.pulsePhase()
-            val spin = driver.spinRadians()
+            val press = driver.pressValue()
             for ((i, part) in parts.withIndex()) {
-                val t = part.motion(pulse, spin)
+                val t = part.motion(pulse, press)
                 if (t.alpha <= 0f) continue
                 val c = drawContext.canvas
                 c.save()
