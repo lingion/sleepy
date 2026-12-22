@@ -95,6 +95,38 @@ class JwHhuTimetableParserTest {
         )
     }
 
+    private fun crossBandGrid(vararg bands: String): String {
+        val entry = """<div class="kbcontent"><font>跨节示例</font><font title="周次(节次)">1-10(周)[6-7-8节]</font></div>"""
+        return bands.fold(html) { page, band ->
+            val cell = "<th>$band</th><td></td>"
+            check(cell in page)
+            page.replace(cell, "<th>$band</th><td>$entry</td>")
+        }
+    }
+
+    @Test fun crossBandCourseUsesItsDisplayedPeriodRange() {
+        val page = crossBandGrid("第三大节")
+        val courses = JwImportViewModel.parseHtmlStatic(page, JwProtocol.TYPE_URP, hhu).first
+        val crossBand = JwCourse("跨节示例", day = 1, startNode = 6, endNode = 8, startWeek = 1, endWeek = 10)
+        assertEquals(9, courses.size)
+        assertEquals(crossBand, courses.single { it.name == "跨节示例" })
+    }
+
+    @Test fun sameCrossBandCourseInBothRowsIsImportedOnce() {
+        fun parse(vararg bands: String) =
+            JwImportViewModel.parseHtmlStatic(crossBandGrid(*bands), JwProtocol.TYPE_URP, hhu).first
+        val expected = parse("第三大节")
+        assertEquals(1, expected.count { it.name == "跨节示例" })
+        assertEquals(expected, parse("第三大节", "第四大节"))
+    }
+
+    @Test fun periodsOutsideTheSchoolDayStillInvalidateTheGrid() {
+        for (range in listOf("[0-1节]", "[12-13节]")) {
+            val page = crossBandGrid("第三大节").replace("[6-7-8节]", range)
+            assertEquals(emptyList<JwCourse>(), JwHhuTimetableParser(page).generateCourseList())
+        }
+    }
+
     @Test fun recognizedMalformedPageDoesNotEmitAPartialSchedule() {
         assertEquals(emptyList<JwCourse>(), JwParserRegistry.selectBest(
             html.replace("[06-07]", "[xx]").replace("9-13(周)", "坏数据"), JwProtocol.TYPE_URP, hhu

@@ -14,11 +14,11 @@ internal class JwHhuTimetableParser(source: String) : JwParser(source) {
     override fun generateCourseList(): List<JwCourse> {
         val result = linkedSetOf<JwCourse>()
         val bands = rows ?: return emptyList()
-        for ((bandIndex, row) in bands.withIndex()) {
+        for (row in bands) {
             for ((dayIndex, cell) in row.drop(1).withIndex()) {
                 for (content in cell.children()) {
                     if (content.tagName() != "div" || !content.hasClass("kbcontent")) continue
-                    val data = parseCell(content, dayIndex + 1, sectionBands[bandIndex]) ?: return emptyList()
+                    val data = parseCell(content, dayIndex + 1) ?: return emptyList()
                     result += data
                 }
             }
@@ -26,7 +26,7 @@ internal class JwHhuTimetableParser(source: String) : JwParser(source) {
         return result.toList()
     }
 
-    private fun parseCell(content: Element, day: Int, band: IntRange): List<JwCourse>? {
+    private fun parseCell(content: Element, day: Int): List<JwCourse>? {
         val courses = mutableListOf<JwCourse>()
         var name = ""
         var room = ""
@@ -42,7 +42,7 @@ internal class JwHhuTimetableParser(source: String) : JwParser(source) {
             if (weekRanges.isEmpty()) return false
             val rawNodes = match.groupValues[2].split(Regex("[-,，、\\s]+"))
             val nodes = rawNodes.map { it.toIntOrNull() ?: return false }
-            if (nodes.any { it !in band } || nodes.zipWithNext().any { (a, b) -> a >= b }) return false
+            if (nodes.any { it !in 1..12 } || nodes.zipWithNext().any { (a, b) -> a >= b }) return false
             val runs = mutableListOf<IntRange>()
             for (node in nodes) {
                 val prior = runs.lastOrNull()
@@ -86,7 +86,6 @@ internal class JwHhuTimetableParser(source: String) : JwParser(source) {
         // The grid interleaves inline-hidden duplicate/action fonts with displayed course fields.
         val inlineDisplayNone = Regex("""(?i)(?:^|;)\s*display\s*:\s*none\s*(?:!\s*important\s*)?(?:;|$)""")
         val timePattern = Regex("""(.+?)\s*\[([0-9,，、\s-]+)节?]\s*""")
-        val sectionBands = listOf(1..2, 3..5, 6..7, 8..9, 10..12)
         val dayLabels = "一二三四五六日".map { "星期$it" }
         val bandLabels = "一二三四五".map { "第${it}大节" }
 
