@@ -536,11 +536,11 @@ This section is for contributors and downstream developers: check the tech stack
 
 | Category | Technology and version |
 |---|---|
-| Language | Kotlin 2.4.21; Java / Kotlin JVM target 17 |
-| UI | Jetpack Compose (BOM 2026.09.00) + Material 3 1.5.0-rc01, with Expressive components and motion |
+| Language | Kotlin 2.5.0; Java / Kotlin JVM target 17 |
+| UI | Jetpack Compose (BOM 2026.09.00) + Material 3 1.5.0, with Expressive components and motion |
 | Liquid Glass and colors | Glasmio 0.1.4 (floating dock and top bar controls), local `:kyant-backdrop`, Kyant Shapes 1.2.1, Material Color Utilities 1.10.0 |
 | Navigation | Navigation 3 1.1.7 + NavigationEvent 1.2.0; Lifecycle ViewModel Navigation 3 2.11.0 |
-| Storage | Room 2.8.5; code generation via KSP 2.3.14 |
+| Storage | Room 2.8.5; code generation via KSP 2.3.15 |
 | Preferences | SharedPreferences (`AppPrefs`); DataStore Preferences 1.3.0 declared, unused |
 | Coroutines | kotlinx-coroutines 1.11.0 |
 | Serialization | kotlinx-serialization-json 1.13.0 |
