@@ -262,7 +262,7 @@ fun JwWebViewLoginScreen(
                     fail("采集期间页面已改变，请在所选学期课表重新导入")
                     return@launch
                 }
-                captureOnce(wv, school.type) { current ->
+                captureOnce(wv, school) { current ->
                     if (token != thuCaptureToken.get()) return@captureOnce
                     if (webViewRef !== wv || wv.url != initialUrl ||
                         current.status !in setOf(FrameCaptureStatus.OK, FrameCaptureStatus.EMPTY_SEMESTER) ||
@@ -813,7 +813,7 @@ fun JwWebViewLoginScreen(
                     return@CaptureBar
                 }
                 // T7: DFS frame 抓取 + ready 重试, 决策在 JVM 层(可测可日志)
-                captureWithRetry(wv, 0, school.type) { r ->
+                captureWithRetry(wv, 0, school) { r ->
                     Log.d("JwWebView", "captured frame=${r.selectedFramePath} anchors=${r.matchedAnchors} status=${r.status}")
                     // #18: UCAS 入口是 SEP 门户, 学生登录后常停在 SEP 应用列表页点导入
                     // (还没跳到 xkgo 课表页) → hint 换成精确动线指引, Activity 对
@@ -2943,7 +2943,8 @@ const val RESOURCE_REPLAY_JS = """
 """
 
 /** 单次抓取: evaluateJavascript → FrameSnapshot.fromJson → selectBestFrame。回调已在主线程。 */
-private fun captureOnce(wv: WebView, declaredType: String?, onResult: (FrameCaptureResult) -> Unit) {
+private fun captureOnce(wv: WebView, school: JwSchoolInfo, onResult: (FrameCaptureResult) -> Unit) {
+    val declaredType = school.type
     wv.evaluateJavascript(
         (if (declaredType == JwProtocol.TYPE_THU) CAPTURE_FRAMES_JS_TEMPLATE.replace(
             "win.document.documentElement.outerHTML", JwThuSemesterCapture.LIVE_HTML_JS)
@@ -2960,7 +2961,7 @@ private fun captureOnce(wv: WebView, declaredType: String?, onResult: (FrameCapt
                 val unquoted = if (raw.startsWith("\""))
                     org.json.JSONTokener(raw).nextValue().toString()
                 else raw
-                onResult(FrameTraversalTree.selectBestFrame(FrameSnapshotList.fromJson(unquoted), declaredType = declaredType))
+                onResult(FrameTraversalTree.selectBestFrame(FrameSnapshotList.fromJson(unquoted), declaredType = declaredType, school = school))
             } catch (e: Exception) {
                 Log.e("JwWebView", "parse frame snapshot failed", e)
                 onResult(FrameCaptureResult(null, "", emptyList(),
@@ -2971,14 +2972,14 @@ private fun captureOnce(wv: WebView, declaredType: String?, onResult: (FrameCapt
 }
 
 /** 带重试的抓取: 空壳 iframe / 延迟渲染容器按 1500ms 间隔重试, 至多 3 次。 */
-private fun captureWithRetry(wv: WebView, retryCount: Int, declaredType: String?, onResult: (FrameCaptureResult) -> Unit) {
-    captureOnce(wv, declaredType) { first ->
+private fun captureWithRetry(wv: WebView, retryCount: Int, school: JwSchoolInfo, onResult: (FrameCaptureResult) -> Unit) {
+    captureOnce(wv, school) { first ->
         val readiness = RenderReadinessChecker.check(first, retryCount)
         when (readiness) {
             RenderReadinessChecker.Readiness.READY -> onResult(first)
             RenderReadinessChecker.Readiness.DELAY -> {
                 Log.d("JwWebView", "frame not ready, retry #${retryCount + 1} after 1500ms")
-                wv.postDelayed({ captureWithRetry(wv, retryCount + 1, declaredType, onResult) }, 1500L)
+                wv.postDelayed({ captureWithRetry(wv, retryCount + 1, school, onResult) }, 1500L)
             }
             RenderReadinessChecker.Readiness.GIVE_UP -> onResult(first.copy(
                 status = when {

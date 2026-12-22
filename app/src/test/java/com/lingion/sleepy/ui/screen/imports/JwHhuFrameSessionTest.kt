@@ -1,6 +1,7 @@
 package com.lingion.sleepy.ui.screen.imports
 
 import com.lingion.sleepy.data.jw.JwProtocol
+import com.lingion.sleepy.data.jw.JwSchoolInfo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -93,12 +94,23 @@ class JwHhuFrameSessionTest {
         assertEquals(FrameCaptureStatus.SESSION_EXPIRED, capture(shell, otherPage).status)
     }
 
-    private fun capture(top: String, child: String): FrameCaptureResult =
+    @Test
+    fun identicalGridFromAnotherSchoolKeepsItsOwnSessionChecks() {
+        val other = JwSchoolInfo("X", "示例大学", type = JwProtocol.TYPE_QZ, catalogId = "X_示例大学")
+        for (type in listOf(JwProtocol.TYPE_QZ, JwProtocol.TYPE_URP, null)) {
+            assertEquals(FrameCaptureStatus.SESSION_EXPIRED, capture(shell, timetable, other.copy(type = type)).status)
+        }
+    }
+
+    private fun capture(
+        top: String, child: String,
+        school: JwSchoolInfo = JwSchoolInfo("H", "河海大学", type = JwProtocol.TYPE_URP, catalogId = "H_河海大学"),
+    ): FrameCaptureResult =
         FrameTraversalTree.selectBestFrame(
             FrameSnapshotList("https://vpn.example.test/app", 8, listOf(
                 FrameSnapshot("(top)", null, 0, emptyList(), top, null),
                 FrameSnapshot("schedule", null, 1, listOf("(top)"), child, null),
             )),
-            declaredType = JwProtocol.TYPE_URP,
+            declaredType = school.type, school = school,
         )
 }

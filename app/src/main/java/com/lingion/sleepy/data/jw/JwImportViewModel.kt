@@ -107,11 +107,11 @@ class JwImportViewModel(application: Application) : AndroidViewModel(application
      * T8 重写：parseHtml 分发表与 tryAllParsers 候选都走 JwParserRegistry。
      * 保留原签名 suspend fun parseHtml(html, protocolType): List<JwCourse> 不变（T9 依赖）。
      */
-    suspend fun parseHtml(html: String, protocolType: String): List<JwCourse> = withContext(Dispatchers.IO) {
+    suspend fun parseHtml(html: String, protocolType: String, school: JwSchoolInfo? = null): List<JwCourse> = withContext(Dispatchers.IO) {
         // jw_home = 登记型（URL 可信、无服务端协议指纹）: 与空白协议同处理,
         // 登录后按实际页面自动检测已收录协议（selectBest run-all）。
         if (isAutoDetectProtocol(protocolType)) {
-            val (result, attempts) = JwParserRegistry.selectBest(html, declaredType = null)
+            val (result, attempts) = JwParserRegistry.selectBest(html, declaredType = null, school = school)
             lastAttempts = attempts
             lastDiagAttempts = attempts.map {
                 JwParseDiagnostics.ParserAttempt(it.parserName, it.courseCount, it.exception)
@@ -119,7 +119,7 @@ class JwImportViewModel(application: Application) : AndroidViewModel(application
             return@withContext result
         }
         // 显式分发（含已知 type 的 JwParseException 包装）
-        val (result, attempts) = parseHtmlStatic(html, protocolType)
+        val (result, attempts) = parseHtmlStatic(html, protocolType, school)
         lastAttempts = attempts
         lastDiagAttempts = attempts.map {
             JwParseDiagnostics.ParserAttempt(it.parserName, it.courseCount, it.exception)
@@ -241,6 +241,7 @@ class JwImportViewModel(application: Application) : AndroidViewModel(application
         internal fun parseHtmlStatic(
             html: String,
             protocolType: String,
+            school: JwSchoolInfo? = null,
         ): Pair<List<JwCourse>, List<JwParserRegistry.ParserAttempt>> {
             // Older SCAU directory entries declare QZ, and their legacy URL may detect ZF.
             // Only a fully parsed pinned Element UI course-table shape can override them.
@@ -258,7 +259,7 @@ class JwImportViewModel(application: Application) : AndroidViewModel(application
                 return parseHtmlStatic(html, JwProtocol.TYPE_ECUPL_SCRIPT)
             }
             val parser = try {
-                JwParserRegistry.parserFor(protocolType, html)
+                JwParserRegistry.parserFor(protocolType, html, school)
             } catch (e: IllegalArgumentException) {
                 // 已知 type 不在 FACTORIES 表：包装 JwParseException 给 T9 分类
                 throw JwParseException(

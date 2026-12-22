@@ -27,6 +27,14 @@ data class JwSchoolInfo(
     val catalogId: String = "",
 ) {
     val stableKey: String get() = catalogId.ifBlank { "${sortKey}_${name}" }
+    /** The five-band QZ grid is shared by other schools; use the selected source to identify HHU. */
+    internal val isHhuUndergraduateSource: Boolean get() {
+        if (catalogId.isNotBlank() || sortKey.isNotBlank()) return stableKey == "H_河海大学"
+        // A custom URL has no directory key. Match its actual host, not a name in the URL path.
+        val uri = runCatching { java.net.URI(url) }.getOrNull() ?: return false
+        return uri.scheme.equals("https", ignoreCase = true) && uri.rawUserInfo == null &&
+            uri.host?.lowercase() in setOf("jwxt.hhu.edu.cn", "webvpn.hhu.edu.cn")
+    }
     val isUnverified: Boolean get() = status == STATUS_UNVERIFIED || status == STATUS_GRAD_UNVERIFIED
     /** Unverified entries require an explicit user confirmation before navigation. */
     val canImport: Boolean get() = (isSupported || (isUnverified && JwParserRegistry.supports(type))) && hasUrl

@@ -1157,7 +1157,7 @@ class JwImportActivity : ComponentActivity() {
                                                     else JwShsmuCaptureCalendar.Basis.EXISTING_TABLE,
                                                 )
                                             }
-                                            val courses = jwViewModel.parseHtml(htmlForParse, effectiveType ?: "")
+                                            val courses = jwViewModel.parseHtml(htmlForParse, effectiveType ?: "", sch)
                                             thuSkippedCount = if (effectiveType == JwProtocol.TYPE_THU)
                                                 jwViewModel.lastAttempts.firstOrNull { it.type == JwProtocol.TYPE_THU }
                                                     ?.matchedFeatures?.firstOrNull { it.startsWith("thu:skipped-unsupported=") }

@@ -4,6 +4,7 @@ import com.lingion.sleepy.data.jw.JwChengFangParser
 import com.lingion.sleepy.data.jw.JwNewUrpSuperParser
 import com.lingion.sleepy.data.jw.JwParseDiagnostics
 import com.lingion.sleepy.data.jw.JwParserRegistry
+import com.lingion.sleepy.data.jw.JwSchoolInfo
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URI
@@ -283,10 +284,10 @@ object FrameTraversalTree {
 
     /** Login state belongs to the capture, not just the frame that still holds cached courses. */
     private fun sessionExpiredResult(
-        snapshots: FrameSnapshotList, maxDepth: Int, declaredType: String?
+        snapshots: FrameSnapshotList, maxDepth: Int, declaredType: String?, school: JwSchoolInfo?
     ): FrameCaptureResult? {
         val reachable = snapshots.frames.filter { it.outerHTML != null && it.depth <= maxDepth }
-        val hhuGrid = reachable.any { JwParserRegistry.isHhuTimetable(declaredType, it.outerHTML!!) }
+        val hhuGrid = reachable.any { JwParserRegistry.isHhuTimetable(declaredType, it.outerHTML!!, school) }
         val login = reachable.filter { frame ->
             val html = frame.outerHTML!!
             if (hhuGrid) hasHhuLoginEvidence(html) else looksLikeLoginPage(html)
@@ -357,7 +358,7 @@ object FrameTraversalTree {
      *  ④ 全部可达 frame 均无锚点: 跨域 > WRONG_PAGE。
      *  ⑤ 全部 frame 不可达(顶层都跨域): blocked 非空 → CROSS_DOMAIN_IFRAME_BLOCKED, 否则 WRONG_PAGE。
      */
-    fun selectBestFrame(snapshots: FrameSnapshotList, maxDepth: Int = 8, declaredType: String? = null): FrameCaptureResult {
+    fun selectBestFrame(snapshots: FrameSnapshotList, maxDepth: Int = 8, declaredType: String? = null, school: JwSchoolInfo? = null): FrameCaptureResult {
         val blocked = findBlockedFrames(snapshots)
         val reachable = snapshots.frames.filter { it.outerHTML != null && it.depth <= maxDepth }
         val maxDepthReached = snapshots.frames.maxOfOrNull { it.depth } ?: 0
@@ -380,13 +381,13 @@ object FrameTraversalTree {
                 allFrames = allFrames
             )
         }
-        sessionExpiredResult(snapshots, maxDepth, declaredType)?.let { return it }
+        sessionExpiredResult(snapshots, maxDepth, declaredType, school)?.let { return it }
         // The registry already knows supported protocols. A second type/id whitelist
         // must not discard readable data before its parser gets to inspect it.
         if (JwParserRegistry.supports(declaredType)) {
             for (frame in reachable.sortedByDescending { it.depth }) {
                 val count = runCatching {
-                    JwParserRegistry.parserFor(declaredType!!, frame.outerHTML!!).generateCourseList().size
+                    JwParserRegistry.parserFor(declaredType!!, frame.outerHTML!!, school).generateCourseList().size
                 }.getOrDefault(0)
                 if (count > 0) return FrameCaptureResult(
                     selectedFramePath = frame.parentPath + (frame.frameName ?: ""),
@@ -402,7 +403,7 @@ object FrameTraversalTree {
         } else if (declaredType.isNullOrBlank()) {
             val candidates = rankedCandidates(snapshots, maxDepth)
             val parsed = probeCourseFrames(snapshots, maxDepth, candidates) {
-                JwParserRegistry.selectBest(it).first
+                JwParserRegistry.selectBest(it, school = school).first
             }
             if (parsed != null) {
                 val (candidate, count) = parsed

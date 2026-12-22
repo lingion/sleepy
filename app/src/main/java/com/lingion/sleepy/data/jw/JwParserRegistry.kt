@@ -270,24 +270,25 @@ object JwParserRegistry {
     fun allCandidates(html: String): List<Pair<String?, JwParser>> =
         TYPE_PRIORITY.keys.mapNotNull { type -> FACTORIES[type]?.let { type to it(html) } }
 
-    fun parserFor(type: String, html: String): JwParser =
-        hhuParser(type, html)
+    fun parserFor(type: String, html: String, school: JwSchoolInfo? = null): JwParser =
+        hhuParser(type, html, school)
             ?: FACTORIES[type]?.invoke(html) ?: throw IllegalArgumentException("协议 $type 暂不支持")
 
-    private fun hhuParser(declaredType: String?, html: String): JwHhuTimetableParser? {
+    private fun hhuParser(declaredType: String?, html: String, school: JwSchoolInfo?): JwHhuTimetableParser? {
         if (declaredType != null && declaredType != JwProtocol.TYPE_URP && declaredType != JwProtocol.TYPE_QZ) return null
+        if (school?.isHhuUndergraduateSource != true) return null
         return JwHhuTimetableParser(html).takeIf { it.matches() }
     }
 
-    internal fun isHhuTimetable(type: String?, html: String): Boolean = hhuParser(type, html) != null
+    internal fun isHhuTimetable(type: String?, html: String, school: JwSchoolInfo?): Boolean = hhuParser(type, html, school) != null
 
     /** Check registration without constructing a parser or interpreting a page. */
     fun supports(type: String?): Boolean = type != null && FACTORIES.containsKey(type)
 
     private data class Row(val type: String?, val attempt: ParserAttempt, val result: List<JwCourse>)
 
-    fun selectBest(html: String, declaredType: String? = null): Pair<List<JwCourse>, List<ParserAttempt>> {
-        hhuParser(declaredType, html)?.let { parser ->
+    fun selectBest(html: String, declaredType: String? = null, school: JwSchoolInfo? = null): Pair<List<JwCourse>, List<ParserAttempt>> {
+        hhuParser(declaredType, html, school)?.let { parser ->
             val courses = parser.generateCourseList()
             return courses to listOf(ParserAttempt(
                 "JwHhuTimetableParser", declaredType ?: JwProtocol.TYPE_URP,
