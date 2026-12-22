@@ -248,6 +248,32 @@ class OfficialNavIconMotionTest {
     }
 
     @Test
+    fun repressDuringReturn_continuesFromCurrentPose() {
+        val ref = MutableRef()
+        setHarness(ref)
+        for (tab in listOf(Tab.Schedule, Tab.Today, Tab.Mine)) {
+            val driver = ref.value!!.driverFor(tab.ordinal)!!
+            val node = compose.onNodeWithTag(tab.name)
+            node.performTouchInput { down(center) }
+            compose.waitForIdle()
+            compose.mainClock.advanceTimeBy(320)
+            node.performTouchInput { up() }
+            compose.waitForIdle()
+            compose.mainClock.advanceTimeBy(32)
+            val returning = driver.pressValue()
+            assertTrue("$tab 复位途中应离开静止位, 实际 $returning", returning % 1f != 0f)
+            node.performTouchInput { down(center) }
+            compose.waitForIdle()
+            compose.mainClock.advanceTimeByFrame()
+            compose.mainClock.advanceTimeByFrame()
+            assertEquals("$tab 复位途中再按时跳变", returning, driver.pressValue(), 0.5f)
+            node.performTouchInput { up() }
+            compose.waitForIdle()
+            compose.mainClock.advanceTimeBy(400)
+        }
+    }
+
+    @Test
     fun pressSignal_isLiveRead_gearSpinsWhileHeld_andStopsOnRelease() {
         val ref = MutableRef()
         setHarness(ref)

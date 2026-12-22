@@ -33,21 +33,22 @@ import kotlin.math.round
 import kotlin.math.sin
 
 private const val NavIconActivationDurationMs = 150
+private const val NavIconRepressSettleMs = 60
 
 /**
  * Dock tab 图标的专属动效键 — 按语义命名, 不按 ordinal 匹配(增删 tab 不串位)。
  */
 enum class NavIconMotionKey {
-    /** 课表: 选中瞬间竖向压扁回弹(翻页感)。 */
+    /** 课表: 选中瞬间竖向压扁回弹(翻页感); 按住期间六格依次缩放。 */
     PageFlip,
 
-    /** 今日: 选中瞬间向上跃起 + 过冲回落。 */
+    /** 今日: 选中瞬间向上跃起 + 过冲回落; 按住期间方块沿弧线往返。 */
     Hop,
 
     /** 管理: 选中转 90 度; 按住/拖拽期间持续缓转。 */
     GearSpin,
 
-    /** 我的: 选中果冻式 squash-stretch 弹跳。 */
+    /** 我的: 选中果冻式 squash-stretch 弹跳; 按住期间头部左右轻晃。 */
     Jelly,
 
     /** 不参与动效(默认, 行为与无动画完全一致)。 */
@@ -193,16 +194,19 @@ class NavIconDriver internal constructor(internal val key: NavIconMotionKey) {
     internal suspend fun onPressChanged(pressed: Boolean) {
         if (key == NavIconMotionKey.PageFlip) {
             if (pressed) {
+                // 复位途中再按: 先收到最近的静止位再从左上角开始, 避免缩放瞬断。
+                settlePress(round(pressMotion.value), NavIconRepressSettleMs)
                 pressMotion.snapTo(0f)
                 pressMotion.animateTo(6f, infiniteRepeatable(tween(1200, easing = LinearEasing)))
-            } else if (pressMotion.value != 0f) {
+            } else {
                 // 整数位置为原始大小，松手只收回当前格，避免倒放经过前几格。
-                pressMotion.animateTo(round(pressMotion.value), tween(100))
+                settlePress(round(pressMotion.value), 100)
             }
             return
         }
         if (key != NavIconMotionKey.GearSpin) {
             if (pressed) {
+                settlePress(0f, NavIconRepressSettleMs)
                 pressMotion.animateTo(0f, infiniteRepeatable(keyframes {
                     durationMillis = 1200
                     0f at 0 using EaseOutSine
@@ -210,8 +214,8 @@ class NavIconDriver internal constructor(internal val key: NavIconMotionKey) {
                     -1f at 900 using EaseInSine
                     0f at 1200
                 }))
-            } else if (pressMotion.value != 0f) {
-                pressMotion.animateTo(0f, tween(120))
+            } else {
+                settlePress(0f, 120)
             }
             return
         }
@@ -225,6 +229,10 @@ class NavIconDriver internal constructor(internal val key: NavIconMotionKey) {
                 ),
             )
         }
+    }
+
+    private suspend fun settlePress(target: Float, durationMs: Int) {
+        if (pressMotion.value != target) pressMotion.animateTo(target, tween(durationMs))
     }
 
     internal fun applyTo(layer: GraphicsLayerScope) {
@@ -267,9 +275,9 @@ internal fun shouldActivate(selectedNow: Boolean, wasSelected: Boolean): Boolean
  * 玻璃双遍绘制共享 drivers 列表但 effects 只挂一份, 防脉冲双触发。
  *
  * @param press 各项的连续按压信号 getter。契约: lambda 必须
- *   读取 remember 出的**状态对象**(motion.lifted / cellPressed 列表),
+ *   读取 remember 出的**状态对象**(pressedIndex / cellPressed 列表),
  *   禁止捕获重组期快照的原始值 — effect 不随重组重启, 读旧对象才拿得到活值。
- *   玻璃 = motion.lifted(透镜在场即按住); 经典 dock = 本项手势 down/up。
+ *   玻璃 = 手指当前所在格(拖动时随手指换格); 经典 dock = 本项手势 down/up。
  */
 @Composable
 fun NavIconDriverEffects(
@@ -351,7 +359,7 @@ fun rememberOfficialNavIconMotion(
  * 环, 均无法外部订阅按压; 注入回调要改命中判定通路, 违背"只动图标"边界。
  *
  * 已知近似: 观察器挂在整格矩形, 胶囊弧外透明角的死区触摸也会算按下
- * (齿轮多转一瞬, 抬起即停) — 换取零侵入, 可接受。
+ * (图标多动一瞬, 抬起即停) — 换取零侵入, 可接受。
  */
 fun Modifier.observePressTracker(pressed: MutableState<Boolean>): Modifier =
     pointerInput(pressed) {
