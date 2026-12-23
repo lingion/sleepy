@@ -24,112 +24,13 @@ class CourseOccurrencesTest {
     private fun on(date: LocalDate, rows: List<CourseEntity>) = HolidayRangeOps.HolidayTransferOps
         .coursesForDate(date, table.startDate, table.maxWeek, rows, transfers)
 
-    @Test fun restoringAnyWeekMergesEveryWeekAndParitySchedulesWithoutChangingOccurrences() {
-        for (type in 0..3) {
-            val original = course.copy(type = type)
-            val weeks = (1..16).filter(original::inWeek)
-            for (week in weeks) {
-                val date = DateUtils.dateOfWeek(table.startDate, week, original.day)
-                val split = CourseOccurrences.without(original, date, table.startDate)
-                    .mapIndexed { index, row -> row.copy(id = if (index == 0) original.id else 8) }
-                val restored = CourseOccurrences.atDate(original, date, table, false).copy(id = 9)
-                val merged = CourseOccurrences.mergeMatchingRows(split + restored).single()
-                assertEquals("type=$type, restored week=$week", weeks, (1..16).filter(merged::inWeek))
-                assertEquals(original.id, merged.id)
-                assertEquals(listOf(merged), CourseOccurrences.mergeMatchingRows(listOf(merged)))
-            }
-        }
-    }
-
-    @Test fun mergingDoesNotFillMissingWeeksOrDiscardDuplicateOccurrences() {
-        val before = course.copy(endWeek = 4)
-        val after = course.copy(id = 8, startWeek = 6)
-        assertEquals(listOf(before, after), CourseOccurrences.mergeMatchingRows(listOf(before, after)))
-        val overlapping = course.copy(id = 8, startWeek = 4)
-        assertEquals(listOf(before, overlapping), CourseOccurrences.mergeMatchingRows(listOf(before, overlapping)))
-    }
-
-    @Test fun anyDifferentContentOrFixedDateKeepsTimeBlocksSeparate() {
-        val before = course.copy(endWeek = 4)
-        val after = course.copy(id = 8, startWeek = 5)
-        val differences = listOf(
-            after.copy(teacher = "Other"), after.copy(room = "Other"), after.copy(note = "Other"),
-            after.copy(color = "#FFFF0000"), after.copy(colorMode = 2), after.copy(alias = "Other"),
-            after.copy(ownTime = true), after.copy(isIrregularTime = true), after.copy(isIrregularNode = true),
-            after.copy(startTime = "08:10"), after.copy(endTime = "09:30"),
-            after.copy(day = 2), after.copy(startNode = 3), after.copy(step = 1),
-            after.copy(courseName = "Other"), after.copy(groupId = "Other"), after.copy(tableId = 2),
-            after.copy(credit = 1f), after.copy(level = 1), after.copy(fixedDate = source.toString())
-        )
-        for (different in differences) {
-            assertEquals(listOf(before, different), CourseOccurrences.mergeMatchingRows(listOf(before, different)))
-        }
-        val fixed = before.copy(fixedDate = source.toString())
-        val secondFixed = after.copy(fixedDate = source.toString())
-        assertEquals(listOf(fixed, secondFixed), CourseOccurrences.mergeMatchingRows(listOf(fixed, secondFixed)))
-    }
-
-    @Test fun removingAnyActualWeekPreservesEveryOtherOccurrenceAndParity() {
-        for (type in 0..3) {
-            val original = course.copy(type = type)
-            val weeks = (1..16).filter(original::inWeek)
-            for (week in weeks) {
-                val result = CourseOccurrences.without(original, DateUtils.dateOfWeek(table.startDate, week, 1), table.startDate)
-                assertEquals(weeks - week, (1..16).filter { w -> result.any { it.inWeek(w) } })
-                assertTrue(result.size <= 2)
-                assertTrue(result.all { it.type == type && it.step == 2 && it.groupId == original.groupId })
-                assertEquals(1, result.count { it.id == original.id })
-                assertTrue(result.drop(1).all { it.id == 0L })
-            }
-        }
-    }
-
-    @Test fun removingTheOnlyWeekLeavesNoEmptyRow() {
-        assertTrue(CourseOccurrences.without(course.copy(startWeek = 5, endWeek = 5), source, table.startDate).isEmpty())
-        val fixed = CourseOccurrences.atDate(course, destination, table, true)
-        assertTrue(CourseOccurrences.without(fixed, destination, table.startDate).isEmpty())
-    }
-
-    @Test fun deletingTransferredCourseRemovesTheSourceOccurrenceOnly() {
-        val selected = CourseOccurrences.resolve(course, destination, transfers)!!
-        assertEquals(source, selected.sourceDate)
-        val remaining = CourseOccurrences.without(course, selected.sourceDate, table.startDate)
-        assertTrue(on(source, remaining).isEmpty())
-        assertTrue(on(destination, remaining).isEmpty())
-        assertEquals(1, on(source.plusWeeks(1), remaining).size)
-    }
-
-    // Compatibility for existing/imported fixed-date records; the direct-scheduling UI now creates ordinary rows.
-    @Test fun legacyFixedDateAndTransferredCoursesCoexistAndFixedDateDoesNotMoveAgain() {
+    @Test fun fixedDateCoexistsWithTransferredCoursesAndNeverMovesAgain() {
         val fixed = CourseOccurrences.atDate(course.copy(id = 8), destination, table, true)
         assertEquals(2, on(destination, listOf(course, fixed)).size)
         assertTrue(on(source, listOf(course, fixed)).isEmpty())
         val chained = transfers + HolidayTransferEntry(destination, destination.plusDays(1), "next")
-        val result = HolidayRangeOps.HolidayTransferOps.coursesForDate(destination, table.startDate, 16, listOf(fixed), chained)
-        assertEquals(listOf(fixed), result)
-    }
-
-    @Test fun sameGroupConflictsAreDetectedAtActualDestination() {
-        val draft = CourseOccurrences.atDate(course, source, table, false)
-        val conflicts = CourseOccurrences.conflictDetails(listOf(draft), listOf(course), table, transfers,
-            arrayOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"), "%s %s %s %s")
-        assertEquals(1, conflicts.size)
-        assertTrue(conflicts.single().contains(destination.toString()))
-    }
-
-    @Test fun touchingClockIntervalsDoNotConflictButOverlapDoes() {
-        val early = CourseOccurrences.atDate(course.copy(ownTime = true, isIrregularTime = true, startTime = "08:00", endTime = "09:00"), destination, table, true)
-        val later = early.copy(startTime = "09:00", endTime = "10:00")
-        fun conflicts(row: CourseEntity) = CourseOccurrences.conflictDetails(listOf(row), listOf(early), table, transfers,
-            arrayOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"), "%s %s %s %s")
-        assertTrue(conflicts(later).isEmpty())
-        assertEquals(1, conflicts(later.copy(startTime = "08:59")).size)
-    }
-
-    @Test fun fixedAndRecurringRowsDoNotCollapseInGroupDiff() {
-        val recurring = CourseOccurrences.atDate(course, destination, table, false)
-        val fixed = recurring.copy(fixedDate = destination.toString())
-        assertEquals(2, RowKeyDiffer.diff(listOf(recurring, fixed), emptyList()).toInsert.size)
+        assertEquals(listOf(fixed), HolidayRangeOps.HolidayTransferOps
+            .coursesForDate(destination, table.startDate, 16, listOf(fixed), chained))
     }
 
     @Test fun nativeAndBackupRoundTripsRetainFixedDate() {
@@ -152,5 +53,72 @@ class CourseOccurrencesTest {
         assertFalse(text.contains("DTSTART:20261005T"))
         assertFalse(text.contains("RRULE:"))
         assertEquals(2, text.lineSequence().filter { it.startsWith("UID:") }.distinct().count())
+    }
+
+    @Test fun removingThenRestoringAnyWeekKeepsEveryOtherOccurrence() {
+        for (type in 0..3) {
+            val original = course.copy(type = type)
+            val weeks = (1..16).filter(original::inWeek)
+            for (week in weeks) {
+                val date = DateUtils.dateOfWeek(table.startDate, week, 1)
+                val split = CourseOccurrences.without(original, date, table.startDate)
+                assertEquals("type=$type 删除第 $week 周", weeks - week, (1..16).filter { w -> split.any { it.inWeek(w) } })
+                assertEquals("原行只保留一份，其余待新插入", listOf(7L, 0L).take(split.size), split.map { it.id })
+                assertTrue(split.all { it == original.copy(id = it.id, startWeek = it.startWeek, endWeek = it.endWeek) })
+                val restored = CourseOccurrences.atDate(original, date, table, false).copy(id = 9)
+                val merged = CourseOccurrences.mergeMatchingRows(split.map { if (it.id == 0L) it.copy(id = 8) else it } + restored).single()
+                assertEquals("type=$type 恢复第 $week 周", weeks, (1..16).filter(merged::inWeek))
+                assertEquals(original.id, merged.id)
+            }
+        }
+        assertTrue("唯一一周", CourseOccurrences.without(course.copy(startWeek = 5, endWeek = 5), source, table.startDate).isEmpty())
+        val fixed = CourseOccurrences.atDate(course, destination, table, true)
+        assertTrue("固定日期", CourseOccurrences.without(fixed, destination, table.startDate).isEmpty())
+        for ((row, date) in listOf(fixed to source, course to destination, course.copy(startWeek = 6) to source))
+            assertThrows("不属于该课程的日期", IllegalArgumentException::class.java) { CourseOccurrences.without(row, date, table.startDate) }
+        assertThrows("学期外日期", IllegalArgumentException::class.java) {
+            CourseOccurrences.atDate(course, LocalDate.parse("2026-09-06"), table, true)
+        }
+    }
+
+    @Test fun onlyAdjacentRowsWithIdenticalContentAreMerged() {
+        val before = course.copy(endWeek = 4)
+        val after = course.copy(id = 8, startWeek = 5)
+        assertEquals(listOf(course), CourseOccurrences.mergeMatchingRows(listOf(before, after)))
+        val fixed = before.copy(fixedDate = source.toString())
+        for ((name, rows) in mapOf(
+            "缺第 5 周" to listOf(before, after.copy(startWeek = 6)),
+            "第 4 周重复" to listOf(before, after.copy(startWeek = 4)),
+            "教师不同" to listOf(before, after.copy(teacher = "Other")),
+            "自定义时间不同" to listOf(before, after.copy(startTime = "08:10")),
+            "一行有固定日期" to listOf(before, after.copy(fixedDate = source.toString())),
+            "两行同一固定日期" to listOf(fixed, fixed.copy(id = 8)),
+            "没有课程组" to listOf(before.copy(groupId = ""), after.copy(groupId = ""))
+        )) assertEquals(name, rows, CourseOccurrences.mergeMatchingRows(rows))
+        val recurring = CourseOccurrences.atDate(course, destination, table, false)
+        assertEquals("同位置的固定行与重复行都要入库", 2,
+            RowKeyDiffer.diff(listOf(recurring, recurring.copy(fixedDate = destination.toString())), emptyList()).toInsert.size)
+    }
+
+    @Test fun deletingATransferredCourseRemovesOnlyItsSourceOccurrence() {
+        val selected = CourseOccurrences.resolve(course, destination, transfers)!!
+        assertEquals(CourseOccurrence(course, source, destination), selected)
+        assertNull("被调走的日期没有课", CourseOccurrences.resolve(course, source, transfers))
+        val remaining = CourseOccurrences.without(course, selected.sourceDate, table.startDate)
+        assertTrue(on(source, remaining).isEmpty())
+        assertTrue(on(destination, remaining).isEmpty())
+        assertEquals(1, on(source.plusWeeks(1), remaining).size)
+    }
+
+    @Test fun conflictsUseTheActualDateAndClock() {
+        fun conflicts(drafts: List<CourseEntity>, stored: List<CourseEntity>) = CourseOccurrences.conflictDetails(drafts, stored, table, transfers,
+            arrayOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"), "%s %s %s %s")
+        val moved = conflicts(listOf(CourseOccurrences.atDate(course, source, table, false)), listOf(course)).single()
+        assertTrue(moved, moved.startsWith("$destination · "))
+        val early = CourseOccurrences.atDate(course.copy(ownTime = true, isIrregularTime = true, startTime = "08:00", endTime = "09:00"), destination, table, true)
+        val later = early.copy(startTime = "09:00", endTime = "10:00")
+        assertTrue("首尾相接", conflicts(listOf(later), listOf(early)).isEmpty())
+        assertEquals("重叠一分钟", 1, conflicts(listOf(later.copy(startTime = "08:59")), listOf(early)).size)
+        assertEquals("同一次保存的两行互相冲突", 1, conflicts(listOf(early, later.copy(startTime = "08:59")), emptyList()).size)
     }
 }

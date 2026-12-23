@@ -1,78 +1,46 @@
 package com.lingion.sleepy.util
 
-import org.junit.Assert.assertEquals
-import org.junit.After
-import org.junit.Test
-import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
 
-/**
- * Task 4 虚拟时钟核心语义：
- *  - setAbsolute 后日期/时间 = 目标时刻；
- *  - offsetBy 平移 millis 且 offsetMs 可查；
- *  - reset 回真实时间；
- *  - 时区固定 Asia/Shanghai（与全 app 业务日期口径一致）。
- */
+/** 虚拟时钟：时区固定上海，可设绝对时刻、可累加平移、可复位。 */
 class AppClockTest {
-
     @After
     fun tearDown() = AppClock.reset()
 
     @Test
-    fun setAbsolute_shiftsDateAndTimeToTarget() {
-        // 2027-01-01 08:30 Asia/Shanghai
+    fun setAbsolute_movesShanghaiDateAndTimeToTarget() {
         val target = LocalDate.of(2027, 1, 1).atTime(8, 30)
             .atZone(ZoneId.of("Asia/Shanghai")).toInstant().toEpochMilli()
+        val before = System.currentTimeMillis()
         AppClock.setAbsolute(target)
         assertEquals(LocalDate.of(2027, 1, 1), LocalDate.now(AppClock))
-        // setAbsolute 用真实 System.currentTimeMillis() 反算 offset, 断言时跨出 1ms tick
-        // 会读到 08:30:00.001; 截到秒吸收 tick, 真实偏移错误仍由下一行 ±2ms 兜住
-        assertEquals(LocalTime.of(8, 30), LocalTime.now(AppClock).truncatedTo(ChronoUnit.SECONDS))
-        assertEquals(target.toDouble(), AppClock.millis().toDouble(), 2.0)
+        assertEquals(LocalTime.of(8, 30), LocalTime.now(AppClock).truncatedTo(ChronoUnit.MINUTES))
+        // 设定后时钟继续走, 走过的不会超过真实流逝的时间
+        val elapsed = AppClock.millis() - target
+        assertTrue(elapsed in 0..System.currentTimeMillis() - before)
     }
 
     @Test
-    fun absoluteByDayOffset_movesExactlyNDays() {
-        val realToday = LocalDate.now(AppClock)
-        AppClock.setAbsolute(AppClock.millis() + 10L * 24 * 3600_000)
-        assertEquals(realToday.plusDays(10), LocalDate.now(AppClock))
-    }
-
-    @Test
-    fun offsetMoves_millisDiffEqualsDelta() {
-        val before = AppClock.millis()
+    fun offsetBy_accumulatesUntilReset() {
         AppClock.offsetBy(3_600_000L)
-        val after = AppClock.millis()
-        assertEquals(3_600_000.0, (after - before).toDouble(), 5.0)
-        assertEquals(3_600_000L, AppClock.offsetMs)
-    }
-
-    @Test
-    fun offsetBy_isCumulative() {
-        AppClock.offsetBy(1_000L)
         AppClock.offsetBy(2_000L)
-        assertEquals(3_000L, AppClock.offsetMs)
-    }
-
-    @Test
-    fun reset_returnsToRealTime() {
-        AppClock.offsetBy(86_400_000L)
+        assertEquals(3_602_000L, AppClock.offsetMs)
+        assertRunsAheadBy(3_602_000L)
         AppClock.reset()
-        assertEquals(0L, AppClock.offsetMs)
-        assertEquals(System.currentTimeMillis().toDouble(), AppClock.millis().toDouble(), 2.0)
+        assertRunsAheadBy(0L)
     }
 
-    @Test
-    fun zoneIsShanghai_likeRestOfApp() {
-        assertEquals(ZoneId.of("Asia/Shanghai"), AppClock.getZone())
-    }
-
-    @Test
-    fun instantNow_equivalentToMillis() {
-        val i = Instant.now(AppClock)
-        assertEquals(AppClock.millis().toDouble(), i.toEpochMilli().toDouble(), 2.0)
+    /** 夹在前后两次系统时间之间比较, 机器再忙也不会误报。 */
+    private fun assertRunsAheadBy(offset: Long) {
+        val before = System.currentTimeMillis()
+        val actual = AppClock.millis() - offset
+        assertTrue(actual in before..System.currentTimeMillis())
     }
 }

@@ -1,76 +1,54 @@
 package com.lingion.sleepy.util
 
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
+import java.net.URLDecoder
+import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class FeedbackComposerTest {
     private val diagnostic = FeedbackComposer.Diagnostic(
-        versionName = "1.0.42",
-        versionCode = 42,
-        androidVersion = "14",
-        brand = "Google",
-        model = "Pixel 7",
-        resolution = "1080x2400",
-        locale = "zh-CN",
-        isDebug = true,
+        versionName = "1.0.42", versionCode = 42, androidVersion = "14", brand = "Google",
+        model = "Pixel_7", resolution = "1080x2400", locale = "zh-CN", isDebug = true,
     )
+    private val block = """
+        ---
+        **Version:** 1.0.42
+        **VersionCode:** 42
+        **Android:** 14
+        **Device:** Google Pixel\_7
+        **Resolution:** 1080x2400
+        **Locale:** zh-CN
+        **Build:** Debug
+    """.trimIndent()
 
     @Test
-    fun githubUrl_encodesTitleBodyAndAppendsDiagnostics() {
-        val result = FeedbackComposer.githubIssueUrl("Bug: 中文 & 符号", "描述\n含 & 符号", diagnostic)
-        assertTrue(result.startsWith("https://github.com/lingion/sleepy/issues/new?"))
-        assertTrue(result.contains("title="))
-        assertTrue(result.contains("body="))
-        assertFalse(result.contains(" "))
-        // The diagnostic block (separately verified) ends up inside body=
-        assertTrue(result.contains("VersionCode%3A") || result.contains("VersionCode%3a"))
-        assertTrue(result.contains("Android%3A") || result.contains("Android%3a"))
+    fun diagnosticBlock_listsFieldsAndEscapesMarkdown() {
+        assertEquals(block, FeedbackComposer.formatDiagnostic(diagnostic))
+        assertEquals(
+            block.replace("1.0.42", "\\*\\`\\[x\\]\\(y\\)").replace("Debug", "Release"),
+            FeedbackComposer.formatDiagnostic(diagnostic.copy(versionName = "*`[x](y)", isDebug = false)),
+        )
     }
 
+    /** 各字段先按与号拆开再解码，正文里的与号和换行不能破坏参数边界。 */
     @Test
-    fun githubUrl_includesTemplateBeforeTitle() {
-        val result = FeedbackComposer.githubIssueUrl("Test", "Desc", diagnostic, "bug_report")
-        assertTrue(result.indexOf("template=") < result.indexOf("title="))
-    }
+    fun links_encodeFieldsAndAppendDiagnostics() {
+        fun params(url: String) = url.substringAfter('?').split('&').map {
+            it.substringBefore('=') to URLDecoder.decode(it.substringAfter('='), "UTF-8")
+        }
+        val body = "描述\n含 & 符号"
+        val github = FeedbackComposer.githubIssueUrl("Bug: 中文 & 符号", body, diagnostic, "bug_report")
+        assertEquals("https://github.com/lingion/sleepy/issues/new", github.substringBefore('?'))
+        assertEquals(
+            listOf("template" to "bug_report", "title" to "Bug: 中文 & 符号", "body" to "$body\n\n$block"),
+            params(github),
+        )
+        assertEquals(
+            listOf("title", "body"),
+            params(FeedbackComposer.githubIssueUrl("t", "b", diagnostic)).map { it.first },
+        )
 
-    @Test
-    fun mailtoUri_usesConfirmedAddressAndEncodesFields() {
-        val result = FeedbackComposer.mailtoUri("中文标题", "内容\n和&符号", diagnostic)
-        assertTrue(result.startsWith("mailto:lingion@hrbeu.edu.cn?subject="))
-        assertTrue(result.contains("body="))
-        assertFalse(result.contains(" "))
-        assertTrue(result.contains("VersionCode%3A") || result.contains("VersionCode%3a"))
-    }
-
-    @Test
-    fun diagnosticBlock_containsAllFieldsAndBuildType() {
-        val block = FeedbackComposer.formatDiagnostic(diagnostic)
-        assertTrue(block.contains("**Version:** 1.0.42"))
-        assertTrue(block.contains("**VersionCode:** 42"))
-        assertTrue(block.contains("**Android:** 14"))
-        assertTrue(block.contains("**Device:** Google Pixel 7"))
-        assertTrue(block.contains("**Resolution:** 1080x2400"))
-        assertTrue(block.contains("**Locale:** zh-CN"))
-        assertTrue(block.contains("**Build:** Debug"))
-    }
-
-    @Test
-    fun diagnosticBlock_releaseBuild_isMarkedRelease() {
-        val block = FeedbackComposer.formatDiagnostic(diagnostic.copy(isDebug = false))
-        assertTrue(block.contains("**Build:** Release"))
-        assertFalse(block.contains("**Build:** Debug"))
-    }
-
-    @Test
-    fun diagnosticBlock_escapesMarkdownCharacters() {
-        val block = FeedbackComposer.formatDiagnostic(diagnostic.copy(versionName = "**injected**"))
-        assertTrue(block.contains("\\*\\*injected\\*\\*"))
-    }
-
-    @Test
-    fun urls_haveNoTrailingAmpersand() {
-        assertFalse(FeedbackComposer.githubIssueUrl("Test", "Desc", diagnostic).endsWith("&"))
-        assertFalse(FeedbackComposer.mailtoUri("Test", "Desc", diagnostic).endsWith("&"))
+        val mail = FeedbackComposer.mailtoUri("中文标题", body, diagnostic)
+        assertEquals("mailto:lingion@hrbeu.edu.cn", mail.substringBefore('?'))
+        assertEquals(listOf("subject" to "中文标题", "body" to "$body\n\n$block"), params(mail))
     }
 }
