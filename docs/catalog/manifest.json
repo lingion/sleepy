@@ -21,7 +21,7 @@
   "sources": [
     {
       "path": "scripts/data/school_catalog_baseline.json",
-      "sha256": "18d56ebfb7be90637716c60f8b3038bd08c6327e46de8b2a60d6decfc17951e8"
+      "sha256": "e25b01e76cf4bab7b428c731d86e45d1b50778ce50eafed231f6f72188facc0e"
     },
     {
       "path": "scripts/data/official_schools.json",
@@ -45,7 +45,7 @@
     },
     {
       "path": "scripts/data/school_url_evidence.json",
-      "sha256": "117598a36b9776ddbc75a1a3e4e4e7c3b1677e06f4b5e59b75afa1e7731ef252"
+      "sha256": "91d19cd28cef11c4081fbb52f87933c973926962d2640fda029cd8db4e8e0602"
     },
     {
       "path": "scripts/data/school_catalog_domain_reference.json",
@@ -59,13 +59,13 @@
   "matchingPolicy": "Exact trimmed full names plus reviewed school_catalog_renames.json; no fuzzy aliases or graduate/campus suffix removal. Historical source rows remain independently traceable.",
   "ownershipAudit": {
     "evidenceCounts": {
-      "unknown": 2277,
-      "verified": 747,
+      "unknown": 2278,
+      "verified": 746,
       "contradicted": 1
     },
     "actions": {
-      "retained-existing-config-ownership-unresolved": 141,
-      "ownership-confirmed": 747,
+      "retained-existing-config-ownership-unresolved": 142,
+      "ownership-confirmed": 746,
       "retained-wakeup-declared-owner": 590,
       "retained-wakeup-662-declared-owner": 1304,
       "retained-shiguang-adapters-owner": 56,
@@ -1646,9 +1646,9 @@
       {
         "catalogId": "N_南宁师范大学",
         "name": "南宁师范大学",
-        "ownershipStatus": "verified",
-        "action": "ownership-confirmed",
-        "operationalUrl": "http://jw.nnnu.edu.cn/jsxsd/",
+        "ownershipStatus": "unknown",
+        "action": "retained-existing-config-ownership-unresolved",
+        "operationalUrl": "https://sso.nnnu.edu.cn/login?service=http://jw.nnnu.edu.cn/sso.jsp",
         "authenticatedImportTested": false
       },
       {

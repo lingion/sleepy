@@ -1696,7 +1696,7 @@
 | 南京中医药大学（泰州） | 待验证·可尝试 | nanjingzhongyiyaodaxuetaizhou | https://jwgl.njucm.edu.cn/student/login | cumtb | wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; wakeup:fb438b1e0d7f556a4814 |
 | 南开大学 | 已实现配置 | nankaidaxue | https://eamis.nankai.edu.cn/ | classic_eams | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; N_南开大学 |
 | 南宁理工学院 | 待验证·可尝试 | nanningligongxueyuan | https://bwgljw.yinghuaonline.com/gllgdxbwglxy/ | qz | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4145013645 |
-| 南宁师范大学 | 已实现配置 | nanningshifandaxue | http://jw.nnnu.edu.cn/jsxsd/ | qz | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; N_南宁师范大学 |
+| 南宁师范大学 | 已实现配置 | nanningshifandaxue | https://sso.nnnu.edu.cn/login?service=http://jw.nnnu.edu.cn/sso.jsp | qz | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; N_南宁师范大学 |
 | 南宁师范大学师园学院 | 待验证·可尝试 | nanningshifandaxueshiyuanxueyuan | http://jw.gxsy.edu.cn | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4145013642 |
 | 南宁学院 | 已实现配置 | nanningxueyuan | https://jw.unn.edu.cn/xtgl/login_slogin.html | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; N_南宁学院 |
 | 南宁职业技术学院 | 已实现配置 | nanningzhiyejishuxueyuan | http://jwxt.ncvt.net:8088/jwglxt/ | zf_new | existing-baseline; N_南宁职业技术学院 |
