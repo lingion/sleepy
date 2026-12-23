@@ -1,57 +1,21 @@
 package com.lingion.sleepy.ui.screen.imports
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/** 退出导入:没有在导入就直接退出;导入中先确认,继续、留草稿、删草稿三种选择各走各的。 */
 class JwImportExitStateTest {
-
     @Test
-    fun `request exit finishes directly when no import is active`() {
-        val result = reduceExitDraftState(ExitDraftState(), ExitDraftEvent.RequestExit)
-
-        assertEquals(ExitDraftOutcome.FinishDirectly, result.outcome)
-        assertFalse(result.state.confirmationVisible)
-    }
-
-    @Test
-    fun `request exit opens confirmation while import is active`() {
-        val result = reduceExitDraftState(
-            ExitDraftState(activeImport = true),
-            ExitDraftEvent.RequestExit
-        )
-
-        assertEquals(ExitDraftOutcome.None, result.outcome)
-        assertTrue(result.state.confirmationVisible)
-    }
-
-    @Test
-    fun `continue closes confirmation without completing exit`() {
-        val result = reduceExitDraftState(
-            ExitDraftState(activeImport = true, confirmationVisible = true),
-            ExitDraftEvent.Choose(ExitDraftChoice.Continue)
-        )
-
-        assertEquals(ExitDraftOutcome.None, result.outcome)
-        assertFalse(result.state.confirmationVisible)
-        assertTrue(result.state.activeImport)
-    }
-
-    @Test
-    fun `keep draft and delete draft are distinct terminal choices`() {
-        val keep = reduceExitDraftState(
-            ExitDraftState(activeImport = true, confirmationVisible = true),
-            ExitDraftEvent.Choose(ExitDraftChoice.KeepDraft)
-        )
-        val delete = reduceExitDraftState(
-            ExitDraftState(activeImport = true, confirmationVisible = true),
-            ExitDraftEvent.Choose(ExitDraftChoice.DeleteDraft)
-        )
-
-        assertEquals(ExitDraftOutcome.KeepDraft, keep.outcome)
-        assertEquals(ExitDraftOutcome.DeleteDraft, delete.outcome)
-        assertFalse(keep.state.confirmationVisible)
-        assertFalse(delete.state.confirmationVisible)
+    fun `exit asks first while importing and follows the chosen action`() {
+        val active = ExitDraftState(activeImport = true)
+        val asking = active.copy(confirmationVisible = true)
+        fun choose(choice: ExitDraftChoice) = ExitDraftEvent.Choose(choice)
+        for ((state, event, expected) in listOf(
+            Triple(ExitDraftState(), ExitDraftEvent.RequestExit, ExitDraftState() to ExitDraftOutcome.FinishDirectly),
+            Triple(active, ExitDraftEvent.RequestExit, asking to ExitDraftOutcome.None),
+            Triple(asking, choose(ExitDraftChoice.Continue), active to ExitDraftOutcome.None),
+            Triple(asking, choose(ExitDraftChoice.KeepDraft), active to ExitDraftOutcome.KeepDraft),
+            Triple(asking, choose(ExitDraftChoice.DeleteDraft), active to ExitDraftOutcome.DeleteDraft),
+        )) assertEquals("$state $event", expected, reduceExitDraftState(state, event).let { it.state to it.outcome })
     }
 }

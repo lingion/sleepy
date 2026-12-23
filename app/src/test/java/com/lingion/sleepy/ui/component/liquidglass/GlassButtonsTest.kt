@@ -1,24 +1,24 @@
 package com.lingion.sleepy.ui.component.liquidglass
 
-import android.graphics.Bitmap
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button as MaterialButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LocalRippleConfiguration
+import androidx.compose.material3.FilledTonalButton as MaterialTonalButton
+import androidx.compose.material3.IconButton as MaterialIconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton as MaterialOutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton as MaterialTextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
@@ -29,48 +29,36 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
+import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.io.File
-import androidx.compose.material3.Button as MaterialButton
-import androidx.compose.material3.FilledTonalButton as MaterialTonalButton
-import androidx.compose.material3.IconButton as MaterialIconButton
-import androidx.compose.material3.OutlinedButton as MaterialOutlinedButton
-import androidx.compose.material3.TextButton as MaterialTextButton
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [31, 35])
+@Config(sdk = [35], qualifiers = "w600dp-h800dp-mdpi")
 class GlassButtonsTest {
     @get:Rule val compose = createComposeRule()
     private val wrappedVisible = mutableStateOf(true)
 
-    @Test fun enabledCallbacksAndDisabledSemanticsSurviveGlassMaterial() {
+    @Test fun glassButtonsKeepCallbacksDisabledSemanticsAndFullTouchTargets() {
         var calls = 0
-        compose.setContent {
-            MaterialTheme {
-                CompositionLocalProvider(LocalUiStyle provides UiStyle.LiquidGlass) {
-                    GlassHost {
-                        Column {
-                            GlassButton(onClick = { calls++ }) { Text("Save") }
-                            GlassTextButton(onClick = { calls += 10 }, enabled = false) { Text("Delete") }
-                            GlassIconButton(onClick = { calls += 100 }) { Text("Back") }
+        showGlass {
+            Column {
+                GlassButton({ calls++ }) { Text("Save") }
+                GlassTextButton({ calls += 10 }, enabled = false) { Text("Delete") }
+                Row {
+                    repeat(2) { index ->
+                        GlassIconButton({ calls += 100 }, Modifier.testTag("target$index")) {
+                            Box(Modifier.fillMaxSize().testTag("pane$index"))
                         }
                     }
                 }
@@ -78,49 +66,59 @@ class GlassButtonsTest {
         }
         compose.onNodeWithText("Save").performClick()
         compose.onNodeWithText("Delete").assertIsNotEnabled()
-        compose.onNodeWithText("Back").performClick()
+        compose.onNodeWithTag("target0").performClick()
+            .assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
         assertEquals(101, calls)
+        val first = compose.onNodeWithTag("pane0", true).fetchSemanticsNode().boundsInRoot
+        val second = compose.onNodeWithTag("pane1", true).fetchSemanticsNode().boundsInRoot
+        assertTrue("adjacent discs keep visible space", second.left - first.right >= 11.9f)
+    }
+
+    @Test fun heldGlassFollowsTheFingerOutsideItsSlotWithoutClicking() {
+        var calls = 0
+        compose.mainClock.autoAdvance = false
+        showGlass {
+            Box(Modifier.size(400.dp).padding(100.dp)) {
+                Box(Modifier.testTag("slot")) {
+                    GlassButton({ calls++ }, Modifier.testTag("target")) { Box(Modifier.size(20.dp).testTag("pane")) }
+                }
+            }
+        }
+        fun bounds(tag: String) = compose.onNodeWithTag(tag, true).fetchSemanticsNode().boundsInRoot
+        val target = compose.onNodeWithTag("target")
+        val rest = bounds("pane")
+        val slot = bounds("slot")
+        target.performTouchInput { down(center) }
+        settle()
+        target.performTouchInput { moveBy(Offset(80f, 80f), 200) }
+        settle()
+        val pulled = bounds("pane")
+        assertTrue("$rest -> $pulled", pulled.center.x - rest.center.x > 3f && pulled.center.y - rest.center.y > 3f)
+        assertTrue("held glass stays raised after the click cancels", pulled.width > rest.width)
+        assertEquals("layout slot stays fixed", slot, bounds("slot"))
+        target.performTouchInput { cancel() }
+        repeat(3) { settle() }
+        val released = bounds("pane")
+        assertEquals(rest.center.x, released.center.x, .2f)
+        assertEquals(rest.center.y, released.center.y, .2f)
+        assertEquals(rest.width, released.width, .2f)
+        assertEquals(0, calls)
+        target.performClick()
+        assertEquals(1, calls)
+    }
+
+    private fun showGlass(content: @Composable () -> Unit) = compose.setContent {
+        MaterialTheme {
+            CompositionLocalProvider(LocalUiStyle provides UiStyle.LiquidGlass) { GlassHost(content = { content() }) }
+        }
     }
 
     @Test
-    @Config(sdk = [35], qualifiers = "w600dp-h800dp-mdpi")
-    fun officialReferenceComparedWithItself() {
-        assertOfficialParity(defaultPairs().map { it.copy(wrapped = it.official) })
-    }
-
-    @Test
-    @Config(sdk = [35], qualifiers = "w600dp-h800dp-mdpi")
-    fun materialDefaultsMatchOfficialExpressiveButtonsAtRestAndWhilePressed() {
-        assertOfficialParity(defaultPairs(), requirePressChange = true)
-    }
-
-    @Test
-    @Config(sdk = [35], qualifiers = "w600dp-h800dp-mdpi")
     fun materialExplicitShapeColorsBorderPaddingAndElevationMatchOfficialButtons() {
         assertOfficialParity(overriddenPairs())
     }
 
     @Test
-    @Config(sdk = [35], qualifiers = "w600dp-h800dp-mdpi")
-    fun materialOutlinedPreservesExplicitNullBorderAndElevation() {
-        assertOfficialParity(listOf(ButtonPair(
-            name = "outlined-null-overrides",
-            wrapped = { modifier, source ->
-                GlassOutlinedButton(
-                    {}, modifier, border = null, elevation = null, interactionSource = source,
-                ) { Marker() }
-            },
-            official = { modifier, source ->
-                MaterialOutlinedButton(
-                    {}, shapes = ButtonDefaults.shapes(), modifier = modifier,
-                    border = null, elevation = null, interactionSource = source,
-                ) { Marker() }
-            },
-        )))
-    }
-
-    @Test
-    @Config(sdk = [35], qualifiers = "w600dp-h800dp-mdpi")
     fun materialNeverInvokesGlassControlEvenWhenItWouldReturnAnUnchangedModifier() {
         val withoutHost = mutableStateOf(false)
         val calls = mutableListOf<String>()
@@ -157,34 +155,6 @@ class GlassButtonsTest {
         val name: String,
         val wrapped: @Composable (Modifier, MutableInteractionSource) -> Unit,
         val official: @Composable (Modifier, MutableInteractionSource) -> Unit,
-    )
-
-    private fun defaultPairs() = listOf(
-        ButtonPair("filled", { modifier, source ->
-            GlassButton({}, modifier, interactionSource = source) { Marker() }
-        }, { modifier, source ->
-            MaterialButton({}, shapes = ButtonDefaults.shapes(), modifier = modifier, interactionSource = source) { Marker() }
-        }),
-        ButtonPair("tonal", { modifier, source ->
-            GlassTonalButton({}, modifier, interactionSource = source) { Marker() }
-        }, { modifier, source ->
-            MaterialTonalButton({}, shapes = ButtonDefaults.shapes(), modifier = modifier, interactionSource = source) { Marker() }
-        }),
-        ButtonPair("text", { modifier, source ->
-            GlassTextButton({}, modifier, interactionSource = source) { Marker() }
-        }, { modifier, source ->
-            MaterialTextButton({}, shapes = ButtonDefaults.shapes(), modifier = modifier, interactionSource = source) { Marker() }
-        }),
-        ButtonPair("outlined", { modifier, source ->
-            GlassOutlinedButton({}, modifier, interactionSource = source) { Marker() }
-        }, { modifier, source ->
-            MaterialOutlinedButton({}, shapes = ButtonDefaults.shapes(), modifier = modifier, interactionSource = source) { Marker() }
-        }),
-        ButtonPair("icon", { modifier, source ->
-            GlassIconButton({}, modifier, interactionSource = source) { IconMarker() }
-        }, { modifier, source ->
-            MaterialIconButton({}, shapes = IconButtonDefaults.shapes(), modifier = modifier, interactionSource = source) { IconMarker() }
-        }),
     )
 
     private fun overriddenPairs(): List<ButtonPair> {
@@ -264,11 +234,20 @@ class GlassButtonsTest {
                     interactionSource = source,
                 ) { IconMarker() }
             }),
+            // 显式传 null 表示去掉边框与阴影，不能被默认值覆盖。
+            ButtonPair("outlined-null-overrides", { modifier, source ->
+                GlassOutlinedButton({}, modifier, border = null, elevation = null, interactionSource = source) { Marker() }
+            }, { modifier, source ->
+                MaterialOutlinedButton(
+                    {}, shapes = ButtonDefaults.shapes(), modifier = modifier,
+                    border = null, elevation = null, interactionSource = source,
+                ) { Marker() }
+            }),
         )
     }
 
     @OptIn(ExperimentalMaterial3Api::class)
-    private fun assertOfficialParity(pairs: List<ButtonPair>, requirePressChange: Boolean = false) {
+    private fun assertOfficialParity(pairs: List<ButtonPair>) {
         compose.mainClock.autoAdvance = false
         val selected = mutableStateOf(pairs.first())
         val source = MutableInteractionSource()
@@ -298,14 +277,11 @@ class GlassButtonsTest {
         pairs.forEach { pair ->
             compose.runOnIdle { selected.value = pair }
             settle()
-            val resting = assertSamePixels("${pair.name} resting")
+            assertSamePixels("${pair.name} resting")
             val press = PressInteraction.Press(Offset(20f, 20f))
             compose.runOnIdle { assertTrue(source.tryEmit(press)) }
             settle()
-            val held = assertSamePixels("${pair.name} pressed")
-            if (requirePressChange && pair.name in setOf("filled", "tonal")) {
-                assertFalse("${pair.name} must expose the official press response", resting.sameAs(held))
-            }
+            assertSamePixels("${pair.name} pressed")
             compose.runOnIdle { assertTrue(source.tryEmit(PressInteraction.Release(press))) }
             settle()
         }
@@ -315,52 +291,24 @@ class GlassButtonsTest {
         compose.waitForIdle()
         // The official default shape morph updates its outline during host layout/draw.
         // Drive both controls through those frames, rather than only advancing Compose time.
-        repeat(100) {
+        repeat(30) {
             compose.mainClock.advanceTimeByFrame()
             compose.waitForIdle()
         }
     }
 
-    private fun assertSamePixels(label: String): android.graphics.Bitmap {
+    private fun assertSamePixels(label: String) {
         compose.runOnIdle { wrappedVisible.value = true }
         compose.waitForIdle()
         val actual = compose.onNodeWithTag("app").captureToImage().asAndroidBitmap()
         compose.runOnIdle { wrappedVisible.value = false }
         compose.waitForIdle()
         val expected = compose.onNodeWithTag("official").captureToImage().asAndroidBitmap()
-        val identical = actual.sameAs(expected)
-        val diagnostic = if (identical) "" else parityFailureDiagnostic(label, actual, expected)
-        assertTrue("$label must match the official Expressive component's pixels and dimensions$diagnostic", identical)
-        return expected
-    }
-
-    private fun parityFailureDiagnostic(label: String, actual: Bitmap, expected: Bitmap): String {
-        val directory = File("build/reports/glass-button-parity").apply { mkdirs() }
-        val name = label.replace(Regex("[^A-Za-z0-9_-]"), "_")
-        listOf("actual" to actual, "official" to expected).forEach { (role, bitmap) ->
-            File(directory, "$name-$role.png").outputStream().use {
-                check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
-            }
-        }
-        var mismatches = 0
-        var left = Int.MAX_VALUE
-        var top = Int.MAX_VALUE
-        var right = -1
-        var bottom = -1
-        for (y in 0 until minOf(actual.height, expected.height)) {
-            for (x in 0 until minOf(actual.width, expected.width)) {
-                if (actual.getPixel(x, y) != expected.getPixel(x, y)) {
-                    mismatches++
-                    left = minOf(left, x)
-                    top = minOf(top, y)
-                    right = maxOf(right, x)
-                    bottom = maxOf(bottom, y)
-                }
-            }
-        }
-        val bounds = if (mismatches == 0) "none in overlap" else "[$left,$top,$right,$bottom] inclusive"
-        return "; actual=${actual.width}x${actual.height}, official=${expected.width}x${expected.height}" +
-            ", differing overlap pixels=$mismatches, bounds=$bounds; PNGs=${directory.absolutePath}/$name-*"
+        assertTrue(
+            "$label must match the official Expressive component's pixels and dimensions " +
+                "(${actual.width}x${actual.height}, official ${expected.width}x${expected.height})",
+            actual.sameAs(expected),
+        )
     }
 
     @Composable

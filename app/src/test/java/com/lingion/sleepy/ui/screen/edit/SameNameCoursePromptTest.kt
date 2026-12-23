@@ -47,7 +47,6 @@ class SameNameCoursePromptTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
     private var errorColor = 0
-    private var otherTextColor = 0
     private var renamed = 0
     private var modified = 0
 
@@ -62,14 +61,10 @@ class SameNameCoursePromptTest {
     private fun text(id: Int): String = context.getString(id)
 
     @Before fun reset() {
-        renamed = 0
-        modified = 0
-        keyboard.shown = 0
         compose.setContent {
             CompositionLocalProvider(LocalSoftwareKeyboardController provides keyboard) {
                 SleepyThemeProvider(darkTheme = false, themeKey = "default") {
                     errorColor = MaterialTheme.colorScheme.error.toArgb()
-                    otherTextColor = MaterialTheme.colorScheme.onSurface.toArgb()
                     // 宽度取手机上基础信息卡去掉内边距后的大致宽度
                     Column(Modifier.width(288.dp)) {
                         SameNameCoursePrompt(onRename = { renamed++ }, onModifyExisting = { modified++ })
@@ -90,44 +85,21 @@ class SameNameCoursePromptTest {
         return counts.filterKeys { it != background }.maxByOrNull { it.value }!!.key
     }
 
-    @Test fun promptTextIsSingleParagraphAndDrawnInErrorRed() {
-        val warning = inkColorOf(R.string.course_name_exists)
-        assertEquals(errorColor, warning)
-        assertTrue("红色不能和普通文字色相同", errorColor != otherTextColor)
-        assertTrue("提示文字不应强制换行", !text(R.string.course_name_exists).contains('\n'))
-    }
+    @Test fun promptIsRedAnnouncedPolitelyAndOffersRenamingFirst() {
+        val warning = compose.onNodeWithText(text(R.string.course_name_exists)).assertIsDisplayed()
+        val rename = compose.onNodeWithText(text(R.string.course_name_rename))
+        val modify = compose.onNodeWithText(text(R.string.course_name_modify_existing))
+        assertEquals(errorColor, inkColorOf(R.string.course_name_exists))
+        // 提示是打字过程中冒出来的: 读屏标记挂在这一行自己身上
+        warning.assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+        val first = rename.getBoundsInRoot()
+        val second = modify.getBoundsInRoot()
+        assertTrue("「改名」应排在前面", first.top < second.top || (first.top == second.top && first.left < second.left))
 
-    @Test fun renameComesBeforeModifyingTheExistingCourse() {
-        compose.onNodeWithText(text(R.string.course_name_exists)).assertIsDisplayed()
-        val rename = compose.onNodeWithText(text(R.string.course_name_rename)).getBoundsInRoot()
-        val modify = compose.onNodeWithText(text(R.string.course_name_modify_existing)).getBoundsInRoot()
-        val renameFirst = rename.top < modify.top || (rename.top == modify.top && rename.left < modify.left)
-        assertTrue("「改名」应排在「在同名课程基础上修改」之前", renameFirst)
-    }
-
-    @Test fun eachButtonSendsItsOwnAction() {
-        // 每点一下马上核对: 两个按钮的动作对调时, 两个计数最后都是 1, 只看总数发现不了
-        compose.onNodeWithText(text(R.string.course_name_modify_existing)).performClick()
-        assertEquals("点了「在同名课程基础上修改」之后", 1, modified)
-        assertEquals("点了「在同名课程基础上修改」之后", 0, renamed)
-
-        compose.onNodeWithText(text(R.string.course_name_rename)).performClick()
-        assertEquals(1, modified)
-        assertEquals(1, renamed)
-    }
-
-    /** 用户把键盘收掉以后点「改名」: 光标回到课名框, 键盘也要回来, 不用再点一次输入框。 */
-    @Test fun tappingRenameAlsoBringsTheKeyboardBack() {
-        compose.onNodeWithText(text(R.string.course_name_modify_existing)).performClick()
-        assertEquals("点「在同名课程基础上修改」不拉键盘", 0, keyboard.shown)
-
-        compose.onNodeWithText(text(R.string.course_name_rename)).performClick()
-        assertEquals("点「改名」应拉起键盘", 1, keyboard.shown)
-    }
-
-    /** 提示是打字过程中冒出来的: 读屏软件礼貌地读「已存在同名课程」这一行, 标记挂在这一行自己身上。 */
-    @Test fun theScreenReaderWatchesTheWarningLineItself() {
-        compose.onNodeWithText(text(R.string.course_name_exists))
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+        // 每点一下马上核对: 动作对调时, 两个计数最后都是 1, 只看总数发现不了
+        modify.performClick()
+        assertEquals("改名次数, 修改次数, 键盘拉起次数", listOf(0, 1, 0), listOf(renamed, modified, keyboard.shown))
+        rename.performClick()
+        assertEquals("改名次数, 修改次数, 键盘拉起次数", listOf(1, 1, 1), listOf(renamed, modified, keyboard.shown))
     }
 }

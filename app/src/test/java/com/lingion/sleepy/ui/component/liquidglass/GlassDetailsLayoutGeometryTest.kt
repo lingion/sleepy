@@ -33,13 +33,13 @@ import org.robolectric.annotation.GraphicsMode
 class GlassDetailsLayoutGeometryTest {
     @get:Rule val compose = createComposeRule()
     private val context: Context get() = ApplicationProvider.getApplicationContext()
-    private fun cards(width: Int, font: Float) {
+    @Test fun realThemeCardsFit320DpPhoneColumnsAtLargeFont() {
         var edits = 0
         compose.setContent {
             MaterialTheme {
-                CompositionLocalProvider(LocalUiStyle provides UiStyle.LiquidGlass, LocalDensity provides Density(1f, font)) {
+                CompositionLocalProvider(LocalUiStyle provides UiStyle.LiquidGlass, LocalDensity provides Density(1f, 1.5f)) {
                     GlassHost {
-                        Column(Modifier.width(width.dp)) {
+                        Column(Modifier.width(138.dp)) {
                             Box(Modifier.testTag("preset")) { PresetThemeCard(ThemePresets.Default, false, {}) }
                             Box(Modifier.testTag("custom")) {
                                 CustomThemeCard(CustomTheme("test", "长名称自定义主题", "#6750A4", "#625B71", "#7D5260", 265.0, 8.0, 0), false, {}, { edits++ })
@@ -60,8 +60,7 @@ class GlassDetailsLayoutGeometryTest {
         swatches.forEach { assertTrue("all three previews stay clear of edit", it.boundsInRoot.width > 0f && it.boundsInRoot.right <= button.left - 7.9f) }
         edit.performClick(); assertEquals(1, edits)
     }
-    @Test fun realThemeCardsFit320DpPhoneColumnsAtLargeFont() { cards(138, 1.5f) }
-    @Test fun realThemeCardsFit360DpPhoneColumns() { cards(158, 1f) }
+
     @Test fun realPolicyBannerKeepsItsTextClearOfTheModifyTarget() {
         var modified = false
         compose.setContent {

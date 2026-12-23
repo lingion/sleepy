@@ -1,5 +1,7 @@
 package com.lingion.sleepy.ui.component.liquidglass
 
+import org.junit.Assert.assertNotNull
+import androidx.compose.ui.test.onNodeWithText
 import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -134,6 +136,36 @@ class GlassDropdownMenuTest {
             assertEquals(2, dismissals)
             assertEquals(0, selections)
             assertTrue(WindowInspector.getGlobalWindowViews().none { it.javaClass.simpleName == "PopupLayout" })
+        }
+    }
+
+    @Test fun aMenuInsideAnAlertSamplesItsImmediateDialogNotThePage() {
+        var dialogScene: GlassHostState? = null
+        var menuSource: GlassHostState? = null
+        compose.setContent {
+            MaterialTheme {
+                CompositionLocalProvider(LocalUiStyle provides UiStyle.LiquidGlass) {
+                    GlassHost {
+                        GlassAlertDialog(
+                            onDismissRequest = {}, confirmButton = { Text("Confirm") },
+                            text = {
+                                dialogScene = LocalGlassPopupScene.current
+                                Box(Modifier.size(120.dp)) {
+                                    GlassDropdownMenu(expanded = true, onDismissRequest = {}) {
+                                        menuSource = LocalGlassOverlaySamplingHost.current
+                                        Text("Nested menu")
+                                    }
+                                }
+                            },
+                        )
+                    }
+                }
+            }
+        }
+        compose.onNodeWithText("Nested menu").assertIsDisplayed()
+        compose.runOnIdle {
+            assertNotNull(dialogScene)
+            assertSame("the submenu must use the alert scene rather than the underlying route scene", dialogScene, menuSource)
         }
     }
 }

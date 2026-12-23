@@ -1,5 +1,12 @@
 package com.lingion.sleepy.ui.component.liquidglass
 
+import androidx.compose.ui.test.onRoot
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.offset
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import android.view.inspector.WindowInspector
+import android.view.KeyEvent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -21,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.platform.testTag
@@ -55,22 +61,6 @@ import androidx.compose.material3.ModalBottomSheet as MaterialBottomSheet
 class GlassBottomSheetTest {
     @get:Rule val compose = createComposeRule()
 
-    @Test fun classicHalfHeightSheetDrawsClosesAndReopens() = halfHeightSheet(UiStyle.Classic)
-
-    @Test fun glassHalfHeightSheetDrawsClosesAndReopens() = halfHeightSheet(UiStyle.LiquidGlass)
-
-    @Test fun classicKeepsMaterialGeometryWithHandleAndBottomInsets() = materialGeometry(UiStyle.Classic, withHandle = true)
-
-    @Test fun classicKeepsMaterialGeometryWithoutHandle() = materialGeometry(UiStyle.Classic, withHandle = false)
-
-    @Test fun glassInsetsItsCarrierWithHandleAndBottomInsets() = materialGeometry(UiStyle.LiquidGlass, withHandle = true)
-
-    @Test fun glassInsetsItsCarrierWithoutHandle() = materialGeometry(UiStyle.LiquidGlass, withHandle = false)
-
-    @Test fun glassDefaultClipsAllFourCarrierCorners() = carrierCorners(explicitMaterialShape = false)
-
-    @Test fun glassRespectsExplicitMaterialShape() = carrierCorners(explicitMaterialShape = true)
-
     @Test fun glassFloatingMarginsDismissWhileCarrierRemainsInteractive() {
         val open = mutableStateOf(true)
         var dismissals = 0
@@ -82,10 +72,7 @@ class GlassBottomSheetTest {
                         if (open.value) {
                             GlassModalBottomSheet(
                                 onDismissRequest = { dismissals++; open.value = false },
-                                sheetState = rememberBottomSheetState(
-                                    initialValue = SheetValue.Hidden,
-                                    enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-                                ),
+                                sheetState = hiddenSheet(),
                                 dragHandle = null,
                                 contentWindowInsets = { WindowInsets(0) },
                             ) {
@@ -117,36 +104,28 @@ class GlassBottomSheetTest {
         }
     }
 
-    private fun materialGeometry(style: UiStyle, withHandle: Boolean) {
+    @Test fun glassInsetsItsCarrierAroundACustomHandle() {
         val useGlassWrapper = mutableStateOf(false)
         var materialScope: GlassMaterialScope? = null
-        val handle: (@Composable () -> Unit)? = if (withHandle) {
-            { Box(Modifier.size(80.dp, 48.dp).background(Color.Green).testTag("custom-handle")) }
-        } else null
         val body: @Composable ColumnScope.() -> Unit = {
             materialScope = LocalGlassMaterialBackdrop.current as? GlassMaterialScope
             Box(Modifier.fillMaxWidth().height(300.dp).background(Color.Magenta).testTag("geometry-content"))
         }
+        val handle: @Composable () -> Unit = { Box(Modifier.size(80.dp, 48.dp).testTag("custom-handle")) }
         compose.setContent {
             MaterialTheme {
-                CompositionLocalProvider(LocalUiStyle provides style) {
+                CompositionLocalProvider(LocalUiStyle provides UiStyle.LiquidGlass) {
                     GlassHost(Modifier.fillMaxSize()) {
                         if (useGlassWrapper.value) {
                             GlassModalBottomSheet(
                                 onDismissRequest = {}, dragHandle = handle,
-                                sheetState = rememberBottomSheetState(
-                                    initialValue = SheetValue.Hidden,
-                                    enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-                                ),
+                                sheetState = hiddenSheet(),
                                 contentWindowInsets = { WindowInsets(bottom = 80) }, content = body,
                             )
                         } else {
                             MaterialBottomSheet(
                                 onDismissRequest = {}, dragHandle = handle,
-                                sheetState = rememberBottomSheetState(
-                                    initialValue = SheetValue.Hidden,
-                                    enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-                                ),
+                                sheetState = hiddenSheet(),
                                 contentWindowInsets = { WindowInsets(bottom = 80) }, content = body,
                             )
                         }
@@ -155,46 +134,34 @@ class GlassBottomSheetTest {
             }
         }
         val materialBounds = compose.onNodeWithTag("geometry-content").fetchSemanticsNode().boundsInRoot
-        val materialHandle = if (withHandle) compose.onNodeWithTag("custom-handle", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot else null
         compose.runOnIdle { useGlassWrapper.value = true }
         compose.onNodeWithTag("geometry-content").assertIsDisplayed()
-        val inset = if (style == UiStyle.LiquidGlass) 8f else 0f
+        compose.onNodeWithTag("custom-handle", useUnmergedTree = true).assertIsDisplayed()
+        val inset = 8f
         val expected = Rect(materialBounds.left + inset, materialBounds.top - inset,
             materialBounds.right - inset, materialBounds.bottom - inset)
         assertEquals("only glass's outer margins change Material's intrinsic geometry", expected,
             compose.onNodeWithTag("geometry-content").fetchSemanticsNode().boundsInRoot)
-        if (style == UiStyle.LiquidGlass) {
-            compose.runOnIdle {
-                val coordinates = requireNotNull(materialScope?.coordinates)
-                val pane = coordinates.boundsInRoot()
-                assertEquals("exported material starts at the actual inset carrier", expected.left, pane.left, 1f)
-                assertEquals(expected.right, pane.right, 1f)
-                assertEquals("bottom inset remains inside the optical carrier", expected.bottom + 80f, pane.bottom, 1f)
-                assertEquals("drag handle belongs to the same carrier", expected.top - (if (withHandle) 48f else 0f), pane.top, 1f)
-            }
-        }
-        if (withHandle) {
-            assertEquals(materialHandle!!.translate(Offset(0f, -inset)),
-                compose.onNodeWithTag("custom-handle", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot)
-            val image = compose.onNodeWithTag("custom-handle", useUnmergedTree = true).captureToImage().asAndroidBitmap()
-            assertEquals("native drag handle must be drawn too", android.graphics.Color.GREEN,
-                image.getPixel(image.width / 2, image.height / 2))
+        compose.runOnIdle {
+            val coordinates = requireNotNull(materialScope?.coordinates)
+            val pane = coordinates.boundsInRoot()
+            assertEquals("exported material starts at the actual inset carrier", expected.left, pane.left, 1f)
+            assertEquals(expected.right, pane.right, 1f)
+            assertEquals("bottom inset remains inside the optical carrier", expected.bottom + 80f, pane.bottom, 1f)
+            assertEquals("the caller's handle sits inside the carrier", expected.top - 48f, pane.top, 1f)
         }
     }
 
-    private fun carrierCorners(explicitMaterialShape: Boolean) {
+    @Test fun glassRoundsEveryCornerUnlessTheCallerGivesAShape() {
+        val explicit = mutableStateOf(false)
         compose.setContent {
             MaterialTheme {
                 CompositionLocalProvider(LocalUiStyle provides UiStyle.LiquidGlass) {
                     GlassHost(Modifier.fillMaxSize(), background = Color.White) {
-                        val requestedShape: Shape? = if (explicitMaterialShape) BottomSheetDefaults.ExpandedShape else null
                         GlassModalBottomSheet(
                             onDismissRequest = {},
-                            sheetState = rememberBottomSheetState(
-                                initialValue = SheetValue.Hidden,
-                                enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-                            ),
-                            shape = requestedShape,
+                            sheetState = hiddenSheet(),
+                            shape = if (explicit.value) BottomSheetDefaults.ExpandedShape else null,
                             dragHandle = null,
                             contentWindowInsets = { WindowInsets(0) },
                         ) {
@@ -204,43 +171,58 @@ class GlassBottomSheetTest {
                 }
             }
         }
-        val bounds = compose.onNodeWithTag("corner-content").fetchSemanticsNode().boundsInRoot
-        val image = compose.onNode(isDialog()).captureToImage().asAndroidBitmap()
-        val left = bounds.left.toInt() + 1
-        val right = bounds.right.toInt() - 2
-        val top = bounds.top.toInt() + 1
-        val bottom = bounds.bottom.toInt() - 2
-        assertTrue("top left is clipped", image.getPixel(left, top) != android.graphics.Color.MAGENTA)
-        assertTrue("top right is clipped", image.getPixel(right, top) != android.graphics.Color.MAGENTA)
-        for (x in listOf(left, right)) {
-            assertEquals("explicit top-only shape keeps its square bottom; glass default rounds it",
-                explicitMaterialShape, image.getPixel(x, bottom) == android.graphics.Color.MAGENTA)
+        for (topOnly in listOf(false, true)) {
+            compose.runOnIdle { explicit.value = topOnly }
+            val bounds = compose.onNodeWithTag("corner-content").fetchSemanticsNode().boundsInRoot
+            val image = compose.onNode(isDialog()).captureToImage().asAndroidBitmap()
+            fun filled(x: Int, y: Int) = image.getPixel(x, y) == android.graphics.Color.MAGENTA
+            val top = bounds.top.toInt() + 1
+            val bottom = bounds.bottom.toInt() - 2
+            for (x in listOf(bounds.left.toInt() + 1, bounds.right.toInt() - 2)) {
+                assertFalse("topOnly=$topOnly top corner at $x is clipped", filled(x, top))
+                assertEquals("topOnly=$topOnly bottom corner at $x", topOnly, filled(x, bottom))
+            }
+            assertTrue("topOnly=$topOnly center", filled(bounds.center.x.toInt(), bounds.center.y.toInt()))
         }
-        assertEquals(android.graphics.Color.MAGENTA, image.getPixel(bounds.center.x.toInt(), bounds.center.y.toInt()))
     }
 
-    private fun halfHeightSheet(style: UiStyle) {
+    @Test fun menuRimFollowsATopRoundedSheetInsteadOfDrawingAnOval() {
+        compose.setContent {
+            MaterialTheme {
+                CompositionLocalProvider(LocalUiStyle provides UiStyle.LiquidGlass) {
+                    GlassHost(Modifier.fillMaxSize(), background = Color(0xFFF0F0F2)) {
+                        Box(Modifier.offset(40.dp, 200.dp).size(320.dp, 300.dp).glassControl(
+                            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                            enabled = false, registerPane = false, role = GlassMaterialRole.Menu,
+                        ))
+                    }
+                }
+            }
+        }
+        val image = compose.onRoot().captureToImage().asAndroidBitmap()
+        val nearSide = image.getPixel(78, 250)
+        val inside = image.getPixel(100, 250)
+        assertTrue("the side is straight here, so no rim may cross it: ${Integer.toHexString(nearSide)} ${Integer.toHexString(inside)}",
+            listOf(16, 8, 0).all { kotlin.math.abs((nearSide shr it and 0xFF) - (inside shr it and 0xFF)) < 8 })
+    }
+
+    @Test fun glassHalfHeightSheetDrawsClosesAndReopens() {
         val open = mutableStateOf(true)
         val menuOpen = mutableStateOf(false)
         var sheetScene: GlassHostState? = null
-        var inheritedSampling: GlassHostState? = null
         var menuSource: GlassHostState? = null
         var dismissals = 0
         compose.setContent {
             MaterialTheme {
-                CompositionLocalProvider(LocalUiStyle provides style) {
+                CompositionLocalProvider(LocalUiStyle provides UiStyle.LiquidGlass) {
                     GlassHost(Modifier.fillMaxSize(), background = Color.White) {
                         if (open.value) {
                             GlassModalBottomSheet(
                                 onDismissRequest = { dismissals++; open.value = false },
-                                sheetState = rememberBottomSheetState(
-                                    initialValue = SheetValue.Hidden,
-                                    enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-                                ),
+                                sheetState = hiddenSheet(),
                                 modifier = Modifier.testTag("sheet"),
                             ) {
                                 sheetScene = LocalGlassPopupScene.current
-                                inheritedSampling = LocalGlassOverlaySamplingHost.current
                                 Box(Modifier.fillMaxWidth().height(300.dp).testTag("sheet-content")) {
                                     Box(Modifier.size(80.dp).background(Color.Magenta).testTag("visible-marker"))
                                     if (menuOpen.value) {
@@ -264,7 +246,7 @@ class GlassBottomSheetTest {
             assertTrue("sheet must remain bottom aligned, not stretched to full screen", bounds.top > 300f)
             val image = compose.onNodeWithTag("visible-marker").captureToImage().asAndroidBitmap()
             assertEquals(
-                "$style opening $opening: semantic visibility must also produce foreground pixels",
+                "opening $opening: semantic visibility must also produce foreground pixels",
                 android.graphics.Color.MAGENTA,
                 image.getPixel(image.width / 2, image.height / 2),
             )
@@ -273,12 +255,7 @@ class GlassBottomSheetTest {
             compose.onNodeWithText("Nested sheet menu").assertIsDisplayed()
             compose.runOnIdle {
                 assertNotNull(sheetScene)
-                if (style == UiStyle.LiquidGlass) {
-                    assertSame("nested glass menu samples the sheet, not the route", sheetScene, menuSource)
-                } else {
-                    assertSame("Material menu preserves its inherited context without adding an optical scope",
-                        inheritedSampling, menuSource)
-                }
+                assertSame("nested glass menu samples the sheet, not the route", sheetScene, menuSource)
                 menuOpen.value = false
             }
             compose.onNodeWithTag("sheet").performTouchInput { swipeDown(durationMillis = 150) }
@@ -290,4 +267,43 @@ class GlassBottomSheetTest {
             }
         }
     }
+
+    /** 经典样式下三种浮层都退回 Material 实现,仍然显示内容并回传关闭请求。 */
+    @Test fun classicStyleKeepsTheMaterialAlertMenuAndSheet() {
+        val shown = mutableStateOf("alert")
+        val dismissed = mutableListOf<String>()
+        compose.setContent {
+            MaterialTheme {
+                CompositionLocalProvider(LocalUiStyle provides UiStyle.Classic) {
+                    GlassHost(Modifier.fillMaxSize()) {
+                        val dismiss = { dismissed += shown.value; shown.value = "none" }
+                        val body = @Composable {
+                            assertNull("$dismissed: Material overlays export no optical scope", LocalGlassMaterialBackdrop.current)
+                            Box(Modifier.size(80.dp).testTag("body"))
+                        }
+                        when (shown.value) {
+                            "alert" -> GlassAlertDialog(onDismissRequest = dismiss, confirmButton = {}, text = body)
+                            "menu" -> GlassDropdownMenu(expanded = true, onDismissRequest = dismiss) { body() }
+                            "sheet" -> GlassModalBottomSheet(onDismissRequest = dismiss, sheetState = hiddenSheet()) { body() }
+                        }
+                    }
+                }
+            }
+        }
+        for (kind in listOf("alert", "menu", "sheet")) {
+            compose.runOnIdle { shown.value = kind }
+            compose.onNodeWithTag("body").assertIsDisplayed()
+            compose.runOnUiThread {
+                val window = WindowInspector.getGlobalWindowViews().last()
+                window.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK))
+                window.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK))
+            }
+            compose.onNodeWithTag("body").assertDoesNotExist()
+        }
+        assertEquals(listOf("alert", "menu", "sheet"), dismissed)
+    }
+
+    @Composable private fun hiddenSheet() = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+    )
 }

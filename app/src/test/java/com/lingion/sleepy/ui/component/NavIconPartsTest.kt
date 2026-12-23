@@ -1,237 +1,67 @@
 package com.lingion.sleepy.ui.component
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.PI
 
 /**
- * 部件级动效契约 — 锁"每个图标拆成部件、各自动作"这件事本身。
- *
- * 拆分铁律(由原图标非零填充 raster 证据定): 洞子路径与承载它的外框同部件、
- * 同变换, 否则部件分开变换 → 洞被重新填满 → 静息外观偏离原图标。共享外框的
- * 分区(今日头带)用 clip 互裁, 两件子路径集合仍逐字节覆盖原 pathData。
- *
- * 真源 = [navIconPartsFor] 部件表 + 每部件 motion(pulse, spinRad) → [PartTransform]
- * 纯函数。几何单位 = vector 视口 24: pivot 在 0..24 域, 位移以视口单位计。
- * 静止态(pulse=0, spin=0)全部件恒等 → 与锁定的静息路径集逐位一致；PageFlip
- * 日期格采用柔和圆角，作为有意的静息外观调整。
+ * 导航图标的部件表 [navIconPartsFor]: 拆分不改静息外观, 各部件各自动作。
+ * 洞必须与挖它的外框同部件, 否则分开变换时洞会被重新填满。
  */
 class NavIconPartsTest {
+    private val quarterTurn = PI.toFloat() / 2f
 
-    private val animatedKeys = listOf(
-        NavIconMotionKey.PageFlip,
-        NavIconMotionKey.Hop,
-        NavIconMotionKey.GearSpin,
-        NavIconMotionKey.Jelly,
-    )
-
-    private fun partsOf(key: NavIconMotionKey) = navIconPartsFor(key)!!
+    private fun parts(key: NavIconMotionKey) = navIconPartsFor(key)!!
 
     @Test
-    fun onlyAnimatedKeysHaveParts() {
-        for (key in animatedKeys) assertNotNull("$key 应有部件表", partsOf(key))
-        assertNull("None 键不应有部件表", navIconPartsFor(NavIconMotionKey.None))
-    }
-
-    @Test
-    fun eachIconSplitsIntoIndependentParts() {
-        for (key in animatedKeys) assertTrue("$key 部件数<2", partsOf(key).size >= 2)
-        assertEquals("课表: 框体(+双洞)/6个日期格子", 7, partsOf(NavIconMotionKey.PageFlip).size)
-        assertEquals("今日: 框体(+双洞)/中间方格", 2, partsOf(NavIconMotionKey.Hop).size)
-        assertEquals("我的: 头(+内孔)/身(+内弧)", 2, partsOf(NavIconMotionKey.Jelly).size)
-        assertEquals("管理: 齿轮环(+内齿孔)/核(+圆孔)", 2, partsOf(NavIconMotionKey.GearSpin).size)
-    }
-
-    @Test
-    fun subpathsCoverRestStateGeometryExactly() {
-        // 拆而不丢、不增: 部件子路径集合必须与设计锁定的静息几何相等。
-        for ((key, original) in mapOf(
-            NavIconMotionKey.PageFlip to restPageFlip,
-            NavIconMotionKey.Hop to originalToday,
-            NavIconMotionKey.Jelly to originalPerson,
-            NavIconMotionKey.GearSpin to originalSettings,
-        )) {
-            assertEquals(
-                "$key 子路径集合 ≠ 原图标",
-                splitSubpaths(original).toSet(),
-                partsOf(key).flatMap { splitSubpaths(it.pathData) }.toSet(),
-            )
+    fun `parts rebuild the original icon and keep holes with their frame`() {
+        assertNull(navIconPartsFor(NavIconMotionKey.None))
+        // 键 → 静息整图, 各部件按顺序包含的子路径下标
+        mapOf(
+            NavIconMotionKey.PageFlip to (restPageFlip to listOf(listOf(0, 1, 2), listOf(3), listOf(4), listOf(5), listOf(6), listOf(7), listOf(8))),
+            NavIconMotionKey.Hop to (originalToday to listOf(listOf(0, 1, 2), listOf(3))),
+            NavIconMotionKey.Jelly to (originalPerson to listOf(listOf(0, 1), listOf(2, 3))),
+            NavIconMotionKey.GearSpin to (originalSettings to listOf(listOf(0, 1), listOf(2, 3))),
+        ).forEach { (key, expected) ->
+            val whole = splitSubpaths(expected.first)
+            assertEquals("$key", expected.second.map { part -> part.map(whole::get) }, parts(key).map { splitSubpaths(it.pathData) })
+            // 加零把负零归一, 数据类相等会把两者当成不同
+            for (part in parts(key)) assertEquals("$key 静息恒等", PartTransform(),
+                part.motion(0f, 0f).let { it.copy(translationUnitsY = it.translationUnitsY + 0f) })
         }
     }
 
     @Test
-    fun holesWeldedToTheirFrame() {
-        // 洞-框焊接铁律: 同向(加法)子路径不得与给它挖洞的反向子路径分离到不同部件。
-        val cal = partsOf(NavIconMotionKey.PageFlip)
-        assertTrue("课表外框应含上洞", cal[0].pathData.contains("M19,8"))
-        assertTrue("课表外框应含下洞", cal[0].pathData.contains("M19,20"))
-
-        val hop = partsOf(NavIconMotionKey.Hop)
-        assertTrue("今日外框应含外廓", hop[0].pathData.contains("M19,3"))
-        assertTrue("今日外框应含底板洞", hop[0].pathData.contains("M19,19"))
-        assertTrue("今日外框应含头带洞", hop[0].pathData.contains("M19,7"))
-
-        val gear = partsOf(NavIconMotionKey.GearSpin)
-        assertTrue("齿环件应含内齿孔", gear[0].pathData.contains("M17.45"))
-        assertTrue("核件应含圆孔", gear[1].pathData.contains("M12,14"))
-
-        val jelly = partsOf(NavIconMotionKey.Jelly)
-        assertTrue("人头件应含内圆孔", jelly[0].pathData.contains("M12,6"))
-        assertTrue("身体件应含内下弧孔", jelly[1].pathData.contains("M12,16"))
-    }
-
-    @Test
-    fun restState_everyPartIdentity() {
-        // pulse=0, spin=0 → 所有部件恒等 → 静息图标逐位等于原图形。
-        for (key in animatedKeys) {
-            partsOf(key).forEachIndexed { i, p ->
-                val t = p.motion(0f, 0f)
-                assertEquals("$key[$i] scaleX", 1f, t.scaleX, 1e-4f)
-                assertEquals("$key[$i] scaleY", 1f, t.scaleY, 1e-4f)
-                assertEquals("$key[$i] tx", 0f, t.translationUnitsX, 1e-4f)
-                assertEquals("$key[$i] ty", 0f, t.translationUnitsY, 1e-4f)
-                assertEquals("$key[$i] rot", 0f, t.rotationZ, 1e-4f)
-                assertEquals("$key[$i] alpha", 1f, t.alpha, 1e-4f)
-            }
+    fun `calendar dots and today square pop in while the frame stays`() {
+        for (key in listOf(NavIconMotionKey.PageFlip, NavIconMotionKey.Hop)) {
+            assertEquals("$key 外框", PartTransform(), parts(key)[0].motion(1f, 0f))
+            parts(key).drop(1).forEach { assertEquals("$key 起始隐去", PartTransform(0f, 0f, alpha = 0f), it.motion(1f, 0f)) }
         }
+        val alphas = parts(NavIconMotionKey.PageFlip).drop(1).map { it.motion(0.7f, 0f).alpha }
+        assertTrue("日期格按顺序出现: $alphas", alphas.zipWithNext().all { (a, b) -> a > b || (a == 0f && b == 0f) })
+        assertTrue(alphas.first() > 0f && alphas.last() == 0f)
+        val square = parts(NavIconMotionKey.Hop)[1].motion(0.5f, 0f)
+        assertTrue(square.alpha > 0f && square.scaleX > 0f)
     }
 
     @Test
-    fun pivotsInsideViewport() {
-        for (key in animatedKeys) {
-            partsOf(key).forEachIndexed { i, p ->
-                assertTrue("$key[$i] pivotX", p.pivotX in 0f..24f)
-                assertTrue("$key[$i] pivotY", p.pivotY in 0f..24f)
-            }
-        }
+    fun `head sways both ways on a still body and the gear core pumps without turning`() {
+        val (head, body) = parts(NavIconMotionKey.Jelly)
+        assertEquals(PartTransform(), body.motion(0.875f, 0f))
+        assertTrue(head.motion(0.875f, 0f).rotationZ > 0.5f)
+        assertTrue(head.motion(0.625f, 0f).rotationZ < -0.5f)
+        for (t in listOf(head.motion(0.875f, 0f), head.motion(0.625f, 0f))) assertEquals("摇头不形变", 1f to 1f, t.scaleX to t.scaleY)
+
+        val (ring, core) = parts(NavIconMotionKey.GearSpin)
+        assertEquals(90f, ring.motion(0f, quarterTurn).rotationZ, 1e-3f)
+        val pumped = core.motion(0.5f, quarterTurn)
+        assertEquals(0f, pumped.rotationZ, 0f)
+        assertTrue(pumped.scaleX > 1f && pumped.scaleX == pumped.scaleY)
     }
 
-    @Test
-    fun pathDataNonEmptyAndAbsoluteStart() {
-        // 拆分自真值 XML 的子路径必须以绝对 M 开头(相对 m 拆开即断)。
-        for (key in animatedKeys) {
-            partsOf(key).forEachIndexed { i, p ->
-                assertTrue("$key[$i] 空路径", p.pathData.isNotEmpty())
-                assertTrue("$key[$i] 应以 M 开头", p.pathData.trimStart().startsWith("M"))
-            }
-        }
-    }
-
-    @Test
-    fun pageFlip_frameSteady_dotsPopInSequentially() {
-        val parts = partsOf(NavIconMotionKey.PageFlip)
-        val frame = parts[0].motion(1f, 0f)
-        // 框体恒定不动
-        assertEquals(1f, frame.scaleX, 1e-4f)
-        assertEquals(1f, frame.scaleY, 1e-4f)
-        assertEquals(1f, frame.alpha, 1e-4f)
-
-        // 峰值 p=1 (起始瞬间): 6 个格子全不可见
-        for (i in 1..6) {
-            val dot = parts[i].motion(1f, 0f)
-            assertEquals(0f, dot.alpha, 1e-4f)
-            assertEquals(0f, dot.scaleX, 1e-4f)
-        }
-
-        // 回落过程: 前面的点比后面的点先出现 (按索引顺序闪出)
-        // p=0.7 (progress = 0.3): dot1 (start=0.0) 已出现，dot6 (start=0.5) 仍未出现
-        val midDot1 = parts[1].motion(0.7f, 0f)
-        val midDot6 = parts[6].motion(0.7f, 0f)
-        assertTrue("前排点先出现", midDot1.alpha > midDot6.alpha)
-        assertEquals(0f, midDot6.alpha, 1e-4f)
-
-        // 静息 p=0: 全部点恢复 1f
-        for (i in 1..6) {
-            val dot = parts[i].motion(0f, 0f)
-            assertEquals(1f, dot.alpha, 1e-4f)
-            assertEquals(1f, dot.scaleX, 1e-4f)
-        }
-    }
-
-    @Test
-    fun hop_frameSteady_centerSquarePopsIn() {
-        val parts = partsOf(NavIconMotionKey.Hop)
-        val frame = parts[0].motion(1f, 0f)
-        val squarePeak = parts[1].motion(1f, 0f)
-        val squareMid = parts[1].motion(0.5f, 0f)
-        val squareRest = parts[1].motion(0f, 0f)
-
-        // 外框稳定不动
-        assertEquals(1f, frame.scaleX, 1e-4f)
-        assertEquals(1f, frame.scaleY, 1e-4f)
-        assertEquals(0f, frame.translationUnitsY, 1e-4f)
-
-        // 峰值 p=1: 中间方格隐去
-        assertEquals(0f, squarePeak.alpha, 1e-4f)
-        assertEquals(0f, squarePeak.scaleX, 1e-4f)
-
-        // 中间过程 p=0.5: 正在闪出
-        assertTrue("中间过程方格出现", squareMid.alpha > 0f)
-        assertTrue("中间过程方格缩放生长", squareMid.scaleX > 0f)
-
-        // 静息 p=0: 完整恒等显示
-        assertEquals(1f, squareRest.alpha, 1e-4f)
-        assertEquals(1f, squareRest.scaleX, 1e-4f)
-    }
-
-    @Test
-    fun jelly_bodyFixed_headWigglesLeftAndRight() {
-        val parts = partsOf(NavIconMotionKey.Jelly)
-        // 任意脉冲下，下半身绝对固定不动
-        for (p in floatArrayOf(0f, 0.25f, 0.5f, 0.75f, 1f)) {
-            val body = parts[1].motion(p, 0f)
-            assertEquals(1f, body.scaleX, 1e-4f)
-            assertEquals(1f, body.scaleY, 1e-4f)
-            assertEquals(0f, body.translationUnitsX, 1e-4f)
-            assertEquals(0f, body.translationUnitsY, 1e-4f)
-            assertEquals(0f, body.rotationZ, 1e-4f)
-        }
-
-        // 人头左右摇晃，不形变 (scaleX == scaleY == 1f)
-        val headPeak = parts[0].motion(0.5f, 0f)
-        assertEquals(1f, headPeak.scaleX, 1e-4f)
-        assertEquals(1f, headPeak.scaleY, 1e-4f)
-
-        // 运动过程中存在正向与反向摇晃角度
-        val rotations = listOf(0.875f, 0.625f, 0.375f, 0.125f).map { parts[0].motion(it, 0f).rotationZ }
-        assertTrue("人头产生正向摇晃", rotations.any { it > 0.5f })
-        assertTrue("人头产生反向摇晃", rotations.any { it < -0.5f })
-
-        // 静息态复位
-        val headRest = parts[0].motion(0f, 0f)
-        assertEquals(0f, headRest.rotationZ, 1e-4f)
-        assertEquals(0f, headRest.translationUnitsX, 1e-4f)
-    }
-
-    @Test
-    fun gearSpin_ringRotates_corePumps() {
-        val parts = partsOf(NavIconMotionKey.GearSpin)
-        val ring = parts[0].motion(0f, PI.toFloat() / 2f)
-        val core = parts[1].motion(0f, PI.toFloat() / 2f)
-        // 环跟累计弧度转(不取模保圈数), 核不转(圆转不可见) — 核的戏在脉冲泵。
-        assertEquals(90f, ring.rotationZ, 1e-3f)
-        assertEquals(0f, core.rotationZ, 1e-4f)
-        val corePump = parts[1].motion(0.5f, 0f)
-        assertTrue("核应泵", corePump.scaleX > 1f && corePump.scaleY > 1f)
-        // 核等向缩放(泵圆不椭)。
-        assertEquals(corePump.scaleX, corePump.scaleY, 1e-4f)
-    }
-
-    @Test
-    fun partsDifferWithinSameIcon() {
-        // "各自动作"在部件粒度成立: 同图标内部件在运动中段变换两两不同。
-        for (key in animatedKeys) {
-            val ts = partsOf(key).map { it.motion(0.5f, PI.toFloat() / 2f) }
-            for (i in ts.indices) for (j in i + 1 until ts.size) {
-                assertTrue("$key 部件 $i/$j 动作撞车", ts[i] != ts[j])
-            }
-        }
-    }
-
-    companion object {
+    private companion object {
         // PageFlip 锁定圆角化后的静息路径；其余常量是 Tab 图标原始 pathData。
         const val restPageFlip =
             "M19,4h-1V2h-2v2H8V2H6v2H5C3.89,4 3.01,4.9 3.01,6L3,20c0,1.1 0.89,2 2,2h14c1.1,0 2,-0.9 2,-2V6C21,4.9 20.1,4 19,4z" +

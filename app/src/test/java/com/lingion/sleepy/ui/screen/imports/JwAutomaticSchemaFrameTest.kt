@@ -1,7 +1,8 @@
 package com.lingion.sleepy.ui.screen.imports
 
 import com.lingion.sleepy.data.jw.JwNewUrpParser
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class JwAutomaticSchemaFrameTest {
@@ -19,25 +20,11 @@ class JwAutomaticSchemaFrameTest {
         assertEquals(html,result.html)
         assertEquals(JwNewUrpParser(html).generateCourseList().size,result.courseCount)
         assertEquals(2,result.allFrames.size)
-    }
-
-    @Test fun `an empty decorated frame cannot hide another frames actual schema`() {
-        val result=FrameTraversalTree.selectBestFrame(snapshots("<table id='Table1'><tr><td>暂无课程</td></tr></table>"))
-        assertEquals(FrameCaptureStatus.OK,result.status)
-        assertEquals(html,result.html)
-        assertTrue(result.courseCount>0)
-    }
-
-    @Test fun `declared schema capture records its successfully parsed count`() {
-        val result=FrameTraversalTree.selectBestFrame(snapshots(),declaredType="urp_new")
-        assertEquals(FrameCaptureStatus.OK,result.status)
-        assertEquals(html,result.html)
-        assertEquals(JwNewUrpParser(html).generateCourseList().size,result.courseCount)
-    }
-
-    @Test fun `all reachable frames still guard automatic schema capture login state`() {
-        val result=FrameTraversalTree.selectBestFrame(snapshots("<form action='/authserver/login'><input type='password'></form>"))
-        assertEquals(FrameCaptureStatus.SESSION_EXPIRED,result.status)
+        // 声明了协议,或另一个框架里有空的课表容器,都不能改变结果。
+        val empty="<table id='Table1'><tr><td>暂无课程</td></tr></table>"
+        for (other in listOf(FrameTraversalTree.selectBestFrame(snapshots(),declaredType="urp_new"), FrameTraversalTree.selectBestFrame(snapshots(empty)))) {
+            assertEquals(listOf(result.status,result.html,result.courseCount), listOf(other.status,other.html,other.courseCount))
+        }
     }
 
     @Test fun `no schema and no known container remains a wrong page`() {

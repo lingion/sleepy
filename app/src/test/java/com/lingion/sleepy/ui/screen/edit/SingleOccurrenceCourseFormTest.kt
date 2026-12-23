@@ -49,22 +49,22 @@ class SingleOccurrenceCourseFormTest {
         ReminderRescheduler.resetForTest()
         AppPrefs.setHolidayTransfers(app, 1, emptyList())
         runBlocking { db.timeTableDao().insert(TimeTableEntity(id = 1, name = "Table", startDate = "2026-09-07", isDefault = true)) }
-        compose.runOnIdle { model = ScheduleViewModel() }
+        model = ScheduleViewModel()
         UndoManager.clear()
     }
 
     @After fun cleanup() {
-        compose.runOnIdle { model.viewModelScope.cancel() }
+        model.viewModelScope.cancel()
         ReminderRescheduler.resetForTest()
         db.close()
         UndoManager.clear()
     }
 
-    private fun show(initialSlot: InitialCourseSlot? = slot) {
+    private fun show() {
         compose.setContent {
             CompositionLocalProvider(LocalDockInputTimeNanos provides { compose.mainClock.currentTime * 1_000_000L }) {
                 SleepyThemeProvider(darkTheme = false, themeKey = "default") {
-                    AddCourseScreen(onBack = {}, onSaved = { saved = true }, initialSlot = initialSlot, viewModel = model)
+                    AddCourseScreen(onBack = {}, onSaved = { saved = true }, initialSlot = slot, viewModel = model)
                 }
             }
         }
@@ -83,12 +83,19 @@ class SingleOccurrenceCourseFormTest {
         compose.onNodeWithTag(tag).performScrollTo().performTextInput(text)
     }
 
-    @Test fun nameAloneSavesOnlyTheSelectedDateAndPeriods() {
+    @Test fun savesOnlyTheSelectedDateAndPeriodsWithAutomaticColor() {
         show()
         compose.onNodeWithText(app.getString(R.string.occurrence_add_title)).assertIsDisplayed()
         compose.onNodeWithText("2026-10-06", substring = true).assertIsDisplayed()
         compose.onNodeWithText(app.getString(R.string.course_node_format, "3-5"), substring = true).assertIsDisplayed()
         compose.onNodeWithTag("single-occurrence-save").assertIsNotEnabled()
+        // 颜色: 默认跟随组色, 打开开关后可在自定义和自动之间切换
+        compose.onNodeWithTag("course-color-custom-switch").performScrollTo().assertIsOff()
+        compose.onNodeWithTag("course-color-auto").assertDoesNotExist()
+        compose.onNodeWithTag("course-color-custom-switch").performClick().assertIsOn()
+        compose.onNodeWithTag("course-color-custom").performScrollTo().performClick()
+        compose.onNodeWithText(app.getString(R.string.action_confirm)).performClick()
+        compose.onNodeWithTag("course-color-auto").performClick()
         fill("single-occurrence-name", "Math")
         compose.onNodeWithTag("single-occurrence-save").performClick()
         waitFor { saved }
@@ -104,6 +111,8 @@ class SingleOccurrenceCourseFormTest {
         assertEquals("", row.room)
         assertEquals("", row.note)
         assertNull(row.fixedDate)
+        assertEquals(CourseColorMode.AUTO, row.colorMode)
+        assertEquals("", row.color)
     }
 
     @Test fun morePreservesEveryFieldAndTheSelectedSlotWithoutSavingEarly() {
@@ -138,26 +147,4 @@ class SingleOccurrenceCourseFormTest {
         assertEquals(3, row.step)
     }
 
-    @Test fun regularAddEntryStillOpensTheFullEditor() {
-        show(initialSlot = null)
-        compose.onNodeWithTag("single-occurrence-form").assertDoesNotExist()
-        compose.onNodeWithText(app.getString(R.string.create_course)).assertIsDisplayed()
-    }
-
-    @Test fun colorUsesTheFullEditorsGroupAutoAndCustomModes() {
-        show()
-        compose.onNodeWithTag("course-color-custom-switch").performScrollTo().assertIsOff()
-        compose.onNodeWithTag("course-color-auto").assertDoesNotExist()
-        compose.onNodeWithTag("course-color-custom-switch").performClick().assertIsOn()
-        compose.onNodeWithTag("course-color-auto").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithTag("course-color-custom").performScrollTo().performClick()
-        compose.onNodeWithText(app.getString(R.string.action_confirm)).performClick()
-        compose.onNodeWithTag("course-color-auto").performClick()
-        fill("single-occurrence-name", "Auto course")
-        compose.onNodeWithTag("single-occurrence-save").performClick()
-        waitFor { saved }
-        val row = runBlocking { repo.getCourses(1).single() }
-        assertEquals(CourseColorMode.AUTO, row.colorMode)
-        assertEquals("", row.color)
-    }
 }

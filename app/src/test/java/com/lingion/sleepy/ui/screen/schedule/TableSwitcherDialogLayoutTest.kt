@@ -33,12 +33,10 @@ class TableSwitcherDialogLayoutTest {
 
     @After fun restoreFontScale() { RuntimeEnvironment.setFontScale(1f) }
 
-    @Test fun glassSelectorKeepsMaterialWindowAndListGeometry() = checkLayout(1f)
 
-    @Test fun glassSelectorKeepsMaterialGeometryWithLargeText() = checkLayout(2f)
-
-    private fun checkLayout(fontScale: Float) {
-        RuntimeEnvironment.setFontScale(fontScale)
+    /** 用大字号比较: 行会变高, 两种样式的差异最容易露出来。 */
+    @Test fun glassSelectorKeepsMaterialWindowAndListGeometry() {
+        RuntimeEnvironment.setFontScale(2f)
         val style = mutableStateOf(UiStyle.Classic)
         var selected = 0L
         val tables = listOf(

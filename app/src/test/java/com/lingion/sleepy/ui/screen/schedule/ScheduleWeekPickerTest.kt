@@ -1,5 +1,8 @@
 package com.lingion.sleepy.ui.screen.schedule
 
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import android.view.Gravity
 import android.view.WindowManager
 import android.view.inspector.WindowInspector
@@ -45,16 +48,13 @@ class ScheduleWeekPickerTest {
     private val backing = mutableStateOf(Color.Red)
     private lateinit var host: GlassHostState
 
-    @Test fun materialPickerUsesCenteredWindowAndSelectsWeek() = checkPicker(UiStyle.Classic)
-    @Test fun glassPickerUsesCenteredWindowAndSelectsWeek() = checkPicker(UiStyle.LiquidGlass)
+    @Test fun materialPickerIsCenteredOpaqueAndSelectsWeek() = checkPicker(UiStyle.Classic)
 
-    @Test fun materialPickerCentersCompleteAndPartialRows() = checkRowCentering(UiStyle.Classic)
-    @Test fun glassPickerCentersCompleteAndPartialRows() = checkRowCentering(UiStyle.LiquidGlass)
+    @Test fun glassPickerIsCenteredSamplesItsSceneAndSelectsWeek() = checkPicker(UiStyle.LiquidGlass)
 
-    @Test fun glassPickerRespondsToTheSceneBehindItsActualDialogWindow() = checkBacking(UiStyle.LiquidGlass)
-    @Test fun materialPickerRetainsItsOfficialOpaqueContainer() = checkBacking(UiStyle.Classic)
+    private var maxWeek by mutableIntStateOf(17) // 质数, 任何列数都会留下不满的末行
 
-    private fun show(style: UiStyle, maxWeek: Int = 60, onSelect: (Int) -> Unit = {}) {
+    private fun show(style: UiStyle, onSelect: (Int) -> Unit) {
         compose.setContent {
             MaterialTheme {
                 CompositionLocalProvider(LocalUiStyle provides style) {
@@ -73,6 +73,9 @@ class ScheduleWeekPickerTest {
     private fun checkPicker(style: UiStyle) {
         var selected = 0
         show(style) { selected = it }
+        checkBacking(style)
+        checkRowCentering()
+        maxWeek = 60
         compose.onNodeWithTag("schedule_week_dialog").assertIsDisplayed()
         compose.onNodeWithTag("schedule_week#2").assertIsSelected()
         compose.runOnIdle {
@@ -88,10 +91,7 @@ class ScheduleWeekPickerTest {
         compose.runOnIdle { assertEquals(60, selected) }
     }
 
-    private fun checkRowCentering(style: UiStyle) {
-        // A prime count leaves a partial final row at either dialog's width.
-        val maxWeek = 17
-        show(style, maxWeek)
+    private fun checkRowCentering() {
         val grid = compose.onNodeWithTag("schedule_week_grid").fetchSemanticsNode().boundsInRoot
         val rows = (1..maxWeek).map { week ->
             compose.onNodeWithTag("schedule_week#$week").assertIsDisplayed()
@@ -112,7 +112,6 @@ class ScheduleWeekPickerTest {
     }
 
     private fun checkBacking(style: UiStyle) {
-        show(style)
         fun sample(): Int {
             repeat(5) {
                 compose.mainClock.advanceTimeByFrame()

@@ -1,11 +1,10 @@
 package com.lingion.sleepy.ui.screen.schedule
 
-import android.os.Looper
-import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.lingion.sleepy.SleepyApp
+import com.lingion.sleepy.awaitOnMainLooper
 import com.lingion.sleepy.data.AppDatabase
 import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.data.entity.PeriodTableEntity
@@ -22,19 +21,14 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], application = SleepyApp::class)
 class SchedulePolicyEdgeInsertionSaveTest {
-    @get:Rule val compose = createComposeRule()
     private lateinit var db: AppDatabase
     private lateinit var repo: ScheduleRepository
     private lateinit var model: ScheduleViewModel
@@ -47,18 +41,15 @@ class SchedulePolicyEdgeInsertionSaveTest {
         SleepyApp::class.java.getDeclaredField("repository\$delegate").apply { isAccessible = true }.set(app, lazyOf(repo))
         ReminderRescheduler.resetForTest()
         UndoManager.clear()
-        compose.runOnIdle { model = ScheduleViewModel() }
+        model = ScheduleViewModel()
     }
 
     @After fun cleanup() {
         val job = model.viewModelScope.coroutineContext[Job]!!
-        compose.runOnIdle { model.viewModelScope.cancel() }
+        model.viewModelScope.cancel()
         // Cancellation requests are asynchronous while Room is querying. Wait
         // for the observers to finish before closing their connection pool.
-        compose.waitUntil(10_000) {
-            shadowOf(Looper.getMainLooper()).idle()
-            job.isCompleted
-        }
+        awaitOnMainLooper { job.isCompleted }
         ReminderRescheduler.resetForTest()
         UndoManager.clear()
         db.close()
@@ -108,17 +99,12 @@ class SchedulePolicyEdgeInsertionSaveTest {
             runBlocking { repo.updateTableRemappingCourses(edited.copy(nodesPerDay = 3)) }
         } else {
             var finished = false
-            compose.runOnIdle {
-                model.startEditSession(table.id, period).apply {
-                    updateDraft(period.copy(timeJson = newJson, nodesPerDay = 3))
-                    selectPolicy(policy)
-                }
-                model.executePolicyAndSave(table.id, edited, newJson, "", 3) { finished = true }
+            model.startEditSession(table.id, period).apply {
+                updateDraft(period.copy(timeJson = newJson, nodesPerDay = 3))
+                selectPolicy(policy)
             }
-            compose.waitUntil(10_000) {
-                shadowOf(Looper.getMainLooper()).idle()
-                finished
-            }
+            model.executePolicyAndSave(table.id, edited, newJson, "", 3) { finished = true }
+            awaitOnMainLooper { finished }
         }
 
         runBlocking {

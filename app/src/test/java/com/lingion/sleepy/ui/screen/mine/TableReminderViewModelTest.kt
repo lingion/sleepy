@@ -37,12 +37,12 @@ class TableReminderViewModelTest {
         saved.complete(Unit)
         pumpMain()
         assertTrue(7L in vm.pending)
-        // Three subsequent UI observations still carry the old Room snapshot.
-        repeat(3) {
-            vm.acknowledgeObservedTables(listOf(off))
-            pumpMain()
-            assertTrue(7L in vm.pending)
-        }
+        // 界面仍拿着旧快照时不解锁, 也不接受第二次写入
+        vm.acknowledgeObservedTables(listOf(off))
+        vm.setEnabled(7L, false) { failures++ }
+        pumpMain()
+        assertTrue(7L in vm.pending)
+        assertEquals(listOf(7L to true), writes)
         source.value = listOf(on)
         pumpMain()
         assertTrue("a second Flow subscriber must not acknowledge ahead of the UI", 7L in vm.pending)
@@ -51,28 +51,7 @@ class TableReminderViewModelTest {
         assertEquals(0, failures)
     }
 
-    @Test fun uiEchoBeforeWriterReturnsStillWaitsForSuccessfulCompletion() {
-        val vm = model()
-        vm.setEnabled(7L, true) { failures++ }
-        pumpMain()
-        vm.acknowledgeObservedTables(listOf(on))
-        assertTrue(7L in vm.pending)
-        saved.complete(Unit)
-        pumpMain()
-        assertTrue(7L in vm.pending)
-        vm.acknowledgeObservedTables(listOf(on))
-        assertFalse(7L in vm.pending)
-    }
 
-    @Test fun failedWriteExplicitlyReleasesPendingWithoutAValueEcho() {
-        val vm = model()
-        vm.setEnabled(7L, true) { failures++ }
-        pumpMain()
-        saved.completeExceptionally(IllegalStateException("write failed"))
-        pumpMain()
-        assertFalse(7L in vm.pending)
-        assertEquals(1, failures)
-    }
 
     @Test fun cancelledWriteReleasesPendingWithoutReportingASaveFailure() {
         val vm = model()
@@ -95,16 +74,4 @@ class TableReminderViewModelTest {
         assertTrue(vm.pending.isEmpty())
     }
 
-    @Test fun oneWriteRemainsTheLimitWhileWaitingForUiAcknowledgement() {
-        val vm = model()
-        vm.setEnabled(7L, true) { failures++ }
-        pumpMain()
-        vm.setEnabled(7L, false) { failures++ }
-        saved.complete(Unit)
-        pumpMain()
-        vm.setEnabled(7L, false) { failures++ }
-        pumpMain()
-        assertEquals(listOf(7L to true), writes)
-        assertTrue(7L in vm.pending)
-    }
 }

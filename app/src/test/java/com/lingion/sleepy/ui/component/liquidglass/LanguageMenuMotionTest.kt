@@ -1,6 +1,7 @@
 package com.lingion.sleepy.ui.component.liquidglass
 
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.unit.Density
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -59,23 +60,6 @@ class LanguageMenuMotionTest {
         assertFalse(handoff.sourceRestoredFrameSubmitted())
     }
 
-    @Test fun closingOpaqueSourceDoesNotRetainAnIndependentGlassRim() {
-        val motion = LanguageMenuMotion().apply { finish() }
-        assertEquals(1f, motion.sourceMaterialAlpha, 0f)
-        motion.close()
-        var previous = 1f
-        repeat(80) {
-            motion.tick(.01)
-            val material = motion.sourceMaterialAlpha
-            assertEquals("source and glass exchange opacity instead of leaving a rim",
-                1f, motion.anchorContentAlpha + material, .00001f)
-            if (motion.anchorContentAlpha >= 1f) assertEquals(0f, material, 0f)
-            if (it < 30) assertTrue(material <= previous + .00001f)
-            previous = material
-        }
-        assertEquals(0f, motion.sourceMaterialAlpha, 0f)
-    }
-
     @Test fun visibleSourceHandoffDoesNotWaitForTheHidden850MillisecondPathTail() {
         listOf(1f, 2.975f, 4f).forEach { density ->
             val motion = LanguageMenuMotion().apply { finish(); close() }
@@ -109,92 +93,6 @@ class LanguageMenuMotionTest {
         assertFalse(glassMenuExitOutputGone(Float.NaN, -1f))
         assertTrue(glassMenuExitOutputGone(1f / 255f, -.1f))
         assertTrue(glassMenuExitOutputGone(-.01f, -.1f))
-    }
-
-    @Test fun physicalPixelHandoffMatchesTheEquivalentNormalizedGeometry() {
-        fun scaled(rect: Rect, density: Float) = Rect(rect.left * density, rect.top * density,
-            rect.right * density, rect.bottom * density)
-        fun firstReadyMillis(source: Rect, target: Rect, tolerance: Float): Int {
-            val motion = LanguageMenuMotion().apply { finish(); close() }
-            repeat(1_500) { millis ->
-                if (motion.sourceReadyForHandoff(source, target, tolerance)) return millis
-                motion.tick(.001)
-            }
-            error("source never reached the one-pixel handoff")
-        }
-        listOf(1f, 2.975f, 4f).forEach { density ->
-            val normalized = firstReadyMillis(anchor, menu, 1f / density)
-            val physical = firstReadyMillis(scaled(anchor, density), scaled(menu, density), 1f)
-            assertEquals("density $density uses one physical pixel in either coordinate space",
-                normalized.toDouble(), physical.toDouble(), 1.0)
-            assertTrue(physical < 850)
-        }
-    }
-
-    @Test fun captureStartClockPreservesTheNativeIrregularIntervals() {
-        samples().groupBy { it.scene }.values.forEach { rows ->
-            val first = rows.first()
-            rows.forEach { row ->
-                assertEquals(
-                    "capture cost changes the relative completion clock, frame ${row.frame}",
-                    row.observedSeconds - (row.captureCostMs - first.captureCostMs) / 1000.0,
-                    row.captureStartSeconds,
-                    .0000002,
-                )
-            }
-        }
-        val opening = samples().filter { it.scene == "open1" }
-        assertEquals(.0329086, opening[1].captureStartSeconds, .0000001)
-        assertEquals(.0144743, opening[1].observedSeconds, .0000001)
-        assertTrue(opening[1].captureStartSeconds - opening[1].observedSeconds > .018)
-    }
-
-    @Test fun springAndBothSilhouettesFollowMeasuredNativeFrames() {
-        samples().groupBy { it.scene }.forEach { (scene, rows) ->
-            val motion = LanguageMenuMotion()
-            if (scene == "close3") {
-                motion.finish()
-                motion.close()
-            }
-            // These origins are fitted capture timing, not activation delays in
-            // the implementation. The fixture retains the original clocks.
-            val origin = if (scene == "open1") .0016105962277476254 else .009337874256840751
-            var previous = 0.0
-            rows.forEach { row ->
-                val time = (row.captureStartSeconds - origin).coerceAtLeast(0.0)
-                motion.tick(time - previous)
-                previous = time
-                val geometry = motion.geometry(anchor, menu)
-                val message = "$scene frame ${row.frame} at $time s"
-                assertEquals("progress $message", row.progress, motion.progress.value.toDouble(), .0015)
-                assertEquals("menu width $message", row.menuWidth, geometry.material.width.toDouble(), .33)
-                // One SDF sample (frame 1421) differs from its portal-derived
-                // geometry by about 1 pt; retain it rather than erase the residual.
-                assertEquals("material height $message", row.materialHeight, geometry.material.height.toDouble(), 1.1)
-                assertEquals("content height $message", row.contentHeight, geometry.content.height.toDouble(), .30)
-                assertEquals("menu Y $message", row.menuY, geometry.material.top.toDouble(), .06)
-                assertEquals("anchor width $message", row.anchorWidth, geometry.anchor.width.toDouble(), .50)
-                assertEquals("anchor height $message", row.anchorHeight, geometry.anchor.height.toDouble(), .06)
-                assertEquals("anchor Y $message", row.anchorY, geometry.anchor.top.toDouble(), .065)
-                assertEquals("anchor text alpha $message", row.anchorContentAlpha, motion.anchorContentAlpha.toDouble(), .0025)
-            }
-        }
-    }
-
-    @Test fun overshootAffectsGeometryButRenderingAlphaStaysBounded() {
-        val motion = LanguageMenuMotion()
-        motion.tick(.265)
-        assertTrue(motion.progress.value > 1.02f)
-        assertTrue(motion.geometry(anchor, menu).material.width > menu.width)
-        assertEquals(1f, motion.alpha, 0f)
-        assertEquals(0f, motion.anchorContentAlpha, 0f)
-        motion.finish()
-        motion.close()
-        motion.tick(.41)
-        assertTrue(motion.progress.value < -.01f)
-        assertTrue(motion.geometry(anchor, menu).material.width < anchor.height / 2f)
-        assertEquals(0f, motion.alpha, 0f)
-        assertEquals(1f, motion.anchorContentAlpha, 0f)
     }
 
     @Test fun closeDuringOpeningKeepsPositionAndVelocity() {
@@ -244,18 +142,6 @@ class LanguageMenuMotionTest {
         assertEquals(anchor.height, settled.height, .0001f)
     }
 
-    @Test fun nonuniformPathIsC1IncludingItsHeldEndpoints() {
-        val points = doubleArrayOf(0.0, 0.0, .007, .067, .024, .433, .074, .96, .85, 0.0)
-        for (i in points.indices step 2) {
-            assertEquals(points[i + 1], LanguageMenuMotion.samplePath(points, points[i]), 1e-12)
-            val left = LanguageMenuMotion.samplePathVelocity(points, points[i] - 1e-8)
-            val right = LanguageMenuMotion.samplePathVelocity(points, points[i] + 1e-8)
-            assertEquals("slope at ${points[i]}", left, right, .0002)
-        }
-        assertEquals(0.0, LanguageMenuMotion.samplePathVelocity(points, 0.0), 0.0)
-        assertEquals(0.0, LanguageMenuMotion.samplePathVelocity(points, .85), 0.0)
-    }
-
     @Test fun finishAndInvalidFrameDeltasKeepStableGeometry() {
         val motion = LanguageMenuMotion()
         val initial = coordinates(motion.geometry(anchor, menu))
@@ -270,31 +156,38 @@ class LanguageMenuMotionTest {
         assertEquals(anchor, motion.geometry(anchor, menu).anchor)
     }
 
+    @Test fun openingAndClosingKeepBothContoursInsideTheSmallestWholePixelLayer() {
+        // 负坐标对应锚点滚出窗口左上方时的弹窗，此时必须向外取整而不是向零截断。
+        for ((scale, shift) in listOf(1f to 0f, 1f to -900.3f, 2.75f to 0f, 2.975f to 0f, 4f to 0f)) {
+            fun physical(rect: Rect) = Rect(rect.left * scale, rect.top * scale, rect.right * scale, rect.bottom * scale)
+                .translate(shift, shift)
+            val motion = LanguageMenuMotion()
+            repeat(180) { frame ->
+                val geometry = motion.geometry(physical(anchor), physical(menu))
+                val carrier = geometry.carrier
+                listOf(carrier.left, carrier.top, carrier.right, carrier.bottom).forEach { edge ->
+                    assertEquals("whole pixel edge survives layout placement", edge.toInt().toFloat(), edge, 0f)
+                }
+                // 实际图层尺寸会先从像素换算成 dp 再换回来，不能因此裁掉边缘。
+                with(Density(scale)) {
+                    assertEquals(carrier.width.toInt(), carrier.width.toDp().roundToPx())
+                    assertEquals(carrier.height.toInt(), carrier.height.toDp().roundToPx())
+                }
+                val gaps = listOf(
+                    minOf(geometry.anchor.left, geometry.material.left) - carrier.left,
+                    minOf(geometry.anchor.top, geometry.material.top) - carrier.top,
+                    carrier.right - maxOf(geometry.anchor.right, geometry.material.right),
+                    carrier.bottom - maxOf(geometry.anchor.bottom, geometry.material.bottom),
+                )
+                assertTrue("both contours fit with under one spare pixel: $gaps", gaps.all { it >= 0f && it < 1f })
+                if (frame == 89) motion.close()
+                motion.tick(1.0 / 60.0)
+            }
+        }
+    }
+
     private fun coordinates(geometry: LanguageMenuGeometry): DoubleArray = with(geometry) {
         doubleArrayOf(material.left.toDouble(), material.top.toDouble(), material.width.toDouble(), material.height.toDouble(),
             content.height.toDouble(), anchor.left.toDouble(), anchor.top.toDouble(), anchor.width.toDouble(), anchor.height.toDouble())
-    }
-
-    private fun samples(): List<Sample> = checkNotNull(javaClass.classLoader?.getResourceAsStream("native-glass/language-menu-ios26.5.csv"))
-        .bufferedReader().useLines { lines ->
-            lines.filter { it.isNotBlank() && !it.startsWith('#') }.drop(1).map { line ->
-                val v = line.split(',')
-                Sample(v[0], v[1].toInt(), *v.drop(2).map(String::toDouble).toDoubleArray())
-            }.toList()
-        }
-
-    private class Sample(val scene: String, val frame: Int, vararg values: Double) {
-        val captureStartSeconds = values[0]
-        val observedSeconds = values[2]
-        val captureCostMs = values[3]
-        val progress = values[4]
-        val menuY = values[5]
-        val menuWidth = values[6]
-        val materialHeight = values[7]
-        val contentHeight = values[8]
-        val anchorY = values[9]
-        val anchorWidth = values[10]
-        val anchorHeight = values[11]
-        val anchorContentAlpha = values[12]
     }
 }

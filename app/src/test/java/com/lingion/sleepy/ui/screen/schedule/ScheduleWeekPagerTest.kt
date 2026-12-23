@@ -1,5 +1,7 @@
 package com.lingion.sleepy.ui.screen.schedule
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -39,9 +41,6 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], qualifiers = "w360dp-h640dp-port-xhdpi")
 class ScheduleWeekPagerTest {
     @get:Rule val compose = createComposeRule()
-
-    @Test fun gridReturnBuildsOnlySelectedWeek() = verifyReturn(ViewMode.Cards)
-    @Test fun fullWeekReturnBuildsOnlySelectedWeek() = verifyReturn(ViewMode.Full)
 
     @Test fun crossingHalfwayDuringSwipeOnlyCommitsTheRestingWeek() {
         val selectedWeek = mutableIntStateOf(3)
@@ -101,7 +100,9 @@ class ScheduleWeekPagerTest {
         }
     }
 
-    private fun verifyReturn(mode: ViewMode) {
+    /** 切回课表页时曾一次重建三周, 明显卡顿; 只有拖课到边缘时才需要相邻两周。 */
+    @Test fun returningToTheTimetableBuildsOnlyTheSelectedWeek() {
+        var mode by mutableStateOf(ViewMode.Cards)
         val tab = mutableStateOf(Tab.Today)
         val dragging = mutableStateOf(false)
         val mounted = mutableSetOf<Int>()
@@ -141,34 +142,39 @@ class ScheduleWeekPagerTest {
                 }
             }
         }
-        compose.runOnIdle { tab.value = Tab.Schedule }
-        compose.waitForIdle()
-        compose.runOnIdle {
-            assertEquals("Opening the timetable must not build offscreen weeks", setOf(9), built)
-            tab.value = Tab.Today
-        }
-        compose.waitForIdle()
-        compose.runOnIdle {
-            assertTrue(mounted.isEmpty())
+        for (next in listOf(ViewMode.Cards, ViewMode.Full)) {
+            compose.runOnIdle { mode = next; tab.value = Tab.Today }
+            compose.waitForIdle()
             built.clear()
-            tab.value = Tab.Schedule
-        }
-        compose.waitForIdle()
-        compose.runOnIdle { assertEquals("Returning must not rebuild three weeks", setOf(9), built) }
+            compose.runOnIdle { tab.value = Tab.Schedule }
+            compose.waitForIdle()
+            compose.runOnIdle {
+                assertEquals("Opening the timetable must not build offscreen weeks", setOf(9), built)
+                tab.value = Tab.Today
+            }
+            compose.waitForIdle()
+            compose.runOnIdle {
+                assertTrue(mounted.isEmpty())
+                built.clear()
+                tab.value = Tab.Schedule
+            }
+            compose.waitForIdle()
+            compose.runOnIdle { assertEquals("Returning must not rebuild three weeks", setOf(9), built) }
 
-        compose.onNodeWithTag("weeks").performTouchInput { swipeLeft() }
-        compose.runOnIdle { assertEquals(10, pager.settledPage) }
-        compose.onNodeWithTag("weeks").performTouchInput { swipeRight() }
-        compose.runOnIdle {
-            assertEquals(9, pager.settledPage)
-            dragging.value = true
+            compose.onNodeWithTag("weeks").performTouchInput { swipeLeft() }
+            compose.runOnIdle { assertEquals(10, pager.settledPage) }
+            compose.onNodeWithTag("weeks").performTouchInput { swipeRight() }
+            compose.runOnIdle {
+                assertEquals(9, pager.settledPage)
+                dragging.value = true
+            }
+            compose.waitForIdle()
+            compose.runOnIdle {
+                assertTrue("Edge dragging still needs both adjacent weeks", mounted.containsAll(setOf(8, 9, 10)))
+                dragging.value = false
+            }
+            compose.waitForIdle()
+            compose.runOnIdle { assertTrue("Ending a drag must release extra pages", mounted.size <= 2) }
         }
-        compose.waitForIdle()
-        compose.runOnIdle {
-            assertTrue("Edge dragging still needs both adjacent weeks", mounted.containsAll(setOf(8, 9, 10)))
-            dragging.value = false
-        }
-        compose.waitForIdle()
-        compose.runOnIdle { assertTrue("Ending a drag must release extra pages", mounted.size <= 2) }
     }
 }

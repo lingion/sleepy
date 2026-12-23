@@ -4,24 +4,31 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerState
+import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.R as MaterialR
 import androidx.compose.material3.SelectableDates
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toPixelMap
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -29,10 +36,18 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.LayoutDirection
+import com.lingion.sleepy.ui.component.liquidglass.GlassDatePickerDialog
 import com.lingion.sleepy.ui.component.liquidglass.GlassHost
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
+import java.text.NumberFormat
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.format.TextStyle
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -42,44 +57,92 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.text.NumberFormat
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.ZoneOffset
-import java.time.format.TextStyle
-import java.util.Locale
-import androidx.compose.material3.R as MaterialR
 
-/** Render the app's actual picker over distinct carriers, without relying on glass shaders. */
 @OptIn(ExperimentalMaterial3Api::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "en-rUS-w400dp-h800dp-mdpi")
-class DatePickerTransparencyTest {
+class SleepyDatePickerTest {
     @get:Rule val compose = createComposeRule()
     private val backdrop = mutableStateOf(BackdropColors.first())
+    private val hostEnabled = mutableStateOf(true)
     private var officialContainer = Color.Unspecified
     private var selectedDayContainer = Color.Unspecified
     private var selectedYearContainer = Color.Unspecified
     private lateinit var state: DatePickerState
 
-    @Test fun glassExposesItsCarrierInCalendarInputAndYearSelection() {
-        show(UiStyle.LiquidGlass, hostEnabled = true)
-        checkAllModes(transparent = true)
+    @Test fun glassExposesItsCarrierInEveryModeOnlyWhileAHostExists() {
+        show()
+        for (enabled in listOf(true, false)) {
+            compose.runOnIdle { hostEnabled.value = enabled }
+            compose.waitForIdle()
+            checkCarriers("calendar", transparent = enabled, selectedDayContainer)
+            compose.onNodeWithContentDescription("Switch to text input mode").performClick()
+            checkCarriers("input", transparent = enabled)
+            compose.onNodeWithContentDescription("Switch to calendar input mode").performClick()
+            compose.onNodeWithText("January 2026").performClick()
+            checkCarriers("years", transparent = enabled, selectedYearContainer)
+        }
     }
 
-    @Test fun materialKeepsItsOfficialContainerInEveryMode() {
-        show(UiStyle.Classic, hostEnabled = true)
-        checkAllModes(transparent = false)
-    }
+    /** 输入框淡出期间不能继续占着焦点, 否则键盘会挡住展开中的日历。 */
+    @Test fun leavingInputModeReleasesFocusAndExpandsTheDayGridInPlace() {
+        show(dialog = true)
+        fun input() = compose.onNode(hasSetTextAction())
+        fun focusInput() {
+            input().performSemanticsAction(SemanticsActions.RequestFocus) { it() }
+            input().assertIsFocused()
+        }
+        fun assertCalendar() = compose.runOnIdle {
+            assertEquals(DisplayMode.Picker, state.displayMode)
+            assertEquals(JanuaryFirst2026, state.selectedDateMillis)
+        }
+        val day = dayLabel(JanuaryFirst2026)
+        for (glass in listOf(false, true)) {
+            compose.mainClock.autoAdvance = true
+            compose.runOnIdle { hostEnabled.value = glass }
+            compose.waitForIdle()
+            compose.mainClock.autoAdvance = false
+            compose.onNodeWithContentDescription("Switch to text input mode").performClick()
+            compose.mainClock.advanceTimeBy(100)
+            focusInput()
+            compose.onNodeWithContentDescription("Switch to calendar input mode").performClick()
+            compose.mainClock.advanceTimeByFrame()
+            input().assertIsNotFocused()
+            // 越过 Material 原有的 300ms 自动聚焦时限, 迟到的请求也不能抢回焦点。
+            repeat(5) {
+                compose.mainClock.advanceTimeBy(150)
+                assertEquals("glass=$glass", 0,
+                    compose.onAllNodes(hasSetTextAction() and isFocused()).fetchSemanticsNodes().size)
+                assertCalendar()
+            }
+        }
 
-    @Test fun glassWithoutAHostKeepsTheOfficialFallbackContainer() {
-        show(UiStyle.LiquidGlass, hostEnabled = false)
-        checkAllModes(transparent = false)
+        compose.onNodeWithContentDescription("Switch to text input mode").performClick()
+        compose.mainClock.advanceTimeBy(1_000)
+        focusInput()
+        compose.runOnIdle {
+            state.displayMode = DisplayMode.Picker
+            Snapshot.sendApplyNotifications()
+        }
+        compose.mainClock.advanceTimeByFrame()
+        input().assertIsNotFocused()
+        var firstOffset = Float.NaN
+        for (step in listOf(0L, 84L, 100L, 200L)) {
+            compose.mainClock.advanceTimeBy(step)
+            val dayBounds = compose.onNodeWithText(day).getUnclippedBoundsInRoot()
+            val navigation = compose.onNodeWithContentDescription("Change to next month").getUnclippedBoundsInRoot()
+            assertTrue(dayBounds.bottom > dayBounds.top && navigation.bottom > navigation.top)
+            val offset = (dayBounds.top - navigation.bottom).value
+            if (firstOffset.isNaN()) firstOffset = offset
+            assertTrue(offset > 0f)
+            assertEquals("展开途中日期网格相对月份导航不能漂移", firstOffset, offset, 1f)
+            assertCalendar()
+        }
     }
 
     @Test fun glassYearGridReplacesDaysThroughoutItsTransitionAndPreservesTheSelectedDate() {
-        show(UiStyle.LiquidGlass, hostEnabled = true, yearRange = 2024..2028)
+        show(yearRange = 2024..2028)
         val selectedDay = dayLabel(JanuaryFirst2026)
         compose.onNodeWithText(selectedDay).assertExists()
         compose.mainClock.autoAdvance = false
@@ -109,7 +172,7 @@ class DatePickerTransparencyTest {
     @Test fun glassHonorsSelectableDaysYearsAndBothMonthBoundaries() {
         val blockedDate = dateMillis(2026, 1, 2)
         show(
-            UiStyle.LiquidGlass, hostEnabled = true, yearRange = 2026..2027,
+            yearRange = 2026..2027,
             selectableDates = object : SelectableDates {
                 override fun isSelectableYear(year: Int) = year != 2027
                 override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis != blockedDate
@@ -134,7 +197,7 @@ class DatePickerTransparencyTest {
     @Test fun glassUsesTheStateLocaleAndMirrorsItsCalendarInRtl() {
         val locale = Locale.forLanguageTag("ar-EG")
         show(
-            UiStyle.LiquidGlass, hostEnabled = true, yearRange = 2024..2028,
+            yearRange = 2024..2028,
             locale = locale, direction = LayoutDirection.Rtl,
         )
         val first = compose.onNodeWithText(dayLabel(JanuaryFirst2026)).getUnclippedBoundsInRoot()
@@ -158,12 +221,11 @@ class DatePickerTransparencyTest {
     }
 
     private fun show(
-        style: UiStyle,
-        hostEnabled: Boolean,
         yearRange: IntRange = DatePickerDefaults.YearRange,
         selectableDates: SelectableDates = DatePickerDefaults.AllDates,
-        locale: Locale? = null,
+        locale: Locale = Locale.US,
         direction: LayoutDirection = LayoutDirection.Ltr,
+        dialog: Boolean = false,
     ) {
         compose.setContent {
             MaterialExpressiveTheme {
@@ -171,26 +233,19 @@ class DatePickerTransparencyTest {
                 officialContainer = officialColors.containerColor
                 selectedDayContainer = officialColors.selectedDayContainerColor
                 selectedYearContainer = officialColors.selectedYearContainerColor
-                CompositionLocalProvider(LocalUiStyle provides style, LocalLayoutDirection provides direction) {
-                    GlassHost(enabled = hostEnabled) {
+                CompositionLocalProvider(LocalUiStyle provides UiStyle.LiquidGlass, LocalLayoutDirection provides direction) {
+                    GlassHost(enabled = hostEnabled.value) {
                         Box(Modifier.background(backdrop.value).testTag(CarrierTag)) {
-                            state = if (locale == null) {
-                                rememberDatePickerState(
+                            state = remember(hostEnabled.value) {
+                                DatePickerState(
+                                    locale = locale,
                                     initialSelectedDateMillis = JanuaryFirst2026,
                                     initialDisplayedMonthMillis = JanuaryFirst2026,
                                     yearRange = yearRange, selectableDates = selectableDates,
                                 )
-                            } else {
-                                remember(locale) {
-                                    DatePickerState(
-                                        locale = locale,
-                                        initialSelectedDateMillis = JanuaryFirst2026,
-                                        initialDisplayedMonthMillis = JanuaryFirst2026,
-                                        yearRange = yearRange, selectableDates = selectableDates,
-                                    )
-                                }
                             }
-                            SleepyDatePicker(state)
+                            if (dialog) GlassDatePickerDialog({}, confirmButton = {}) { SleepyDatePicker(state) }
+                            else SleepyDatePicker(state)
                         }
                     }
                 }
@@ -210,27 +265,13 @@ class DatePickerTransparencyTest {
     private fun dateMillis(year: Int, month: Int, day: Int): Long =
         LocalDate.of(year, month, day).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
 
-    private fun checkAllModes(transparent: Boolean) {
-        compose.waitForIdle()
-        checkCarriers("calendar", transparent, selectedDayContainer)
-
-        compose.onNodeWithContentDescription("Switch to text input mode").performClick()
-        checkCarriers("input", transparent)
-
-        compose.onNodeWithContentDescription("Switch to calendar input mode").performClick()
-        compose.onNodeWithText("January 2026").performClick()
-        checkCarriers("years", transparent, selectedYearContainer)
-    }
-
     private fun checkCarriers(mode: String, transparent: Boolean, selection: Color? = null) {
         for (carrierColor in BackdropColors) {
             compose.runOnIdle { backdrop.value = carrierColor }
             val pixels = compose.onNodeWithTag(CarrierTag).captureToImage().toPixelMap()
             val expected = if (transparent) carrierColor else officialContainer
             assertEquals("$mode header over $carrierColor", expected, pixels[8, 8])
-            // These margins are outside labels and selection pills. The lower
-            // point also lies inside the year grid's own background, so clearing
-            // only the outer DateEntryContainer would not satisfy this check.
+            // 下方取样点同时落在年份网格自己的背景里, 只清外层容器通不过。
             assertEquals("$mode body over $carrierColor", expected, pixels[16, pixels.height - 24])
             selection?.let {
                 assertTrue("$mode must retain its official selected color", pixels.contains(it))
@@ -239,11 +280,7 @@ class DatePickerTransparencyTest {
     }
 
     private fun PixelMap.contains(color: Color): Boolean {
-        for (y in 0 until height) {
-            for (x in 0 until width) {
-                if (this[x, y] == color) return true
-            }
-        }
+        for (y in 0 until height) for (x in 0 until width) if (this[x, y] == color) return true
         return false
     }
 

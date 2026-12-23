@@ -1,15 +1,33 @@
 package com.lingion.sleepy.ui.component
 
+import android.content.Context
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
+import com.lingion.sleepy.R
 import com.lingion.sleepy.data.entity.CourseEntity
+import com.lingion.sleepy.data.entity.TimeTableEntity
+import com.lingion.sleepy.ui.component.liquidglass.GlassHost
+import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
+import com.lingion.sleepy.ui.screen.edit.OccurrenceEditor
+import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.SleepyThemeProvider
+import com.lingion.sleepy.ui.theme.UiStyle
+import com.lingion.sleepy.util.AppPrefs
+import com.lingion.sleepy.util.CourseOccurrence
 import com.lingion.sleepy.util.TimeTableUtils
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -59,45 +77,19 @@ class CourseOccurrenceGestureTest {
         compose.runOnIdle { assertEquals(1, clicks) }
     }
 
-    @Test fun capsuleHandlesResizeUsingScaledRowsAndPassTheWholeRange() {
-        var added: Triple<Int, Int, Int>? = null
-        compose.setContent {
-            SleepyThemeProvider(darkTheme = false, themeKey = "default") {
-                Box(Modifier.size(360.dp, 640.dp)) {
-                    CardsGridView(courses = listOf(course),
-                        timeSlots = TimeTableUtils.timeSlotsFor(TimeTableUtils.DEFAULT_TIME_JSON),
-                        rowHeightScale = 1.4f, onCourseClick = {},
-                        onQuickAdd = { day, node, step -> added = Triple(day, node, step) })
-                }
-            }
-        }
-        val rowHeight = compose.onNodeWithTag("add-course-2-3").fetchSemanticsNode().boundsInRoot.top -
-            compose.onNodeWithTag("add-course-2-2").fetchSemanticsNode().boundsInRoot.top
-        compose.onNodeWithTag("add-course-2-3").performTouchInput { click() }
-        compose.onNodeWithTag("quick-add-top", useUnmergedTree = true).performTouchInput {
-            swipe(center, center - androidx.compose.ui.geometry.Offset(0f, rowHeight), 300)
-        }
-        compose.onNodeWithTag("quick-add-bottom", useUnmergedTree = true).performTouchInput {
-            swipe(center, center + androidx.compose.ui.geometry.Offset(0f, rowHeight), 300)
-        }
-        compose.runOnIdle { assertNull(added) }
-        compose.onNodeWithTag("quick-add-capsule").performTouchInput { click() }
-        compose.runOnIdle { assertEquals(Triple(2, 2, 3), added) }
-    }
-
     @Test fun liquidGlassModeDoesNotStealCapsuleResizeHandles() {
-        val app = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
-        val previous = com.lingion.sleepy.util.AppPrefs.getUiStyle(app)
-        com.lingion.sleepy.util.AppPrefs.setUiStyle(app, com.lingion.sleepy.ui.theme.UiStyle.LiquidGlass)
+        val app = ApplicationProvider.getApplicationContext<Context>()
+        val previous = AppPrefs.getUiStyle(app)
+        AppPrefs.setUiStyle(app, UiStyle.LiquidGlass)
         try {
             var added: Triple<Int, Int, Int>? = null
-            var activeStyle: com.lingion.sleepy.ui.theme.UiStyle? = null
+            var activeStyle: UiStyle? = null
             var hasGlassHost = false
             compose.setContent {
                 SleepyThemeProvider(darkTheme = false, themeKey = "default") {
-                    com.lingion.sleepy.ui.component.liquidglass.GlassHost(Modifier.size(360.dp, 640.dp)) {
-                        activeStyle = com.lingion.sleepy.ui.theme.LocalUiStyle.current
-                        hasGlassHost = com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost.current != null
+                    GlassHost(Modifier.size(360.dp, 640.dp)) {
+                        activeStyle = LocalUiStyle.current
+                        hasGlassHost = LocalGlassHost.current != null
                         Box(Modifier.size(360.dp, 640.dp).testTag("gesture-root")) {
                             CardsGridView(
                                 courses = listOf(course),
@@ -111,7 +103,7 @@ class CourseOccurrenceGestureTest {
                 }
             }
             compose.runOnIdle {
-                assertEquals(com.lingion.sleepy.ui.theme.UiStyle.LiquidGlass, activeStyle)
+                assertEquals(UiStyle.LiquidGlass, activeStyle)
                 assertTrue("LiquidGlass test must run inside an active GlassHost", hasGlassHost)
             }
             val rowHeight = compose.onNodeWithTag("add-course-2-3").fetchSemanticsNode().boundsInRoot.top -
@@ -119,7 +111,7 @@ class CourseOccurrenceGestureTest {
             compose.onNodeWithTag("add-course-2-3").performTouchInput { click() }
             val initialLeft = compose.onNodeWithTag("quick-add-capsule").fetchSemanticsNode().boundsInRoot.left
             val root = compose.onNodeWithTag("gesture-root")
-            fun dragHandle(tag: String, delta: androidx.compose.ui.geometry.Offset) {
+            fun dragHandle(tag: String, delta: Offset) {
                 val rootBounds = root.fetchSemanticsNode().boundsInRoot
                 val start = compose.onNodeWithTag(tag, useUnmergedTree = true)
                     .fetchSemanticsNode().boundsInRoot.center - rootBounds.topLeft
@@ -132,55 +124,27 @@ class CourseOccurrenceGestureTest {
                 assertEquals("Glass drag pull must not translate capsule during handle resize", initialLeft, midLeft, 0.5f)
                 root.performTouchInput { up() }
             }
-            dragHandle("quick-add-top", androidx.compose.ui.geometry.Offset(12f, -rowHeight))
-            dragHandle("quick-add-bottom", androidx.compose.ui.geometry.Offset(-12f, rowHeight))
+            dragHandle("quick-add-top", Offset(12f, -rowHeight))
+            dragHandle("quick-add-bottom", Offset(-12f, rowHeight))
             compose.runOnIdle { assertNull(added) }
             compose.onNodeWithTag("quick-add-capsule").performTouchInput { click() }
             compose.runOnIdle { assertEquals(Triple(2, 2, 3), added) }
         } finally {
-            com.lingion.sleepy.util.AppPrefs.setUiStyle(app, previous)
+            AppPrefs.setUiStyle(app, previous)
         }
     }
 
-    @Test fun capsuleCanShrinkToOnePeriodAndWeekChangesDiscardIt() {
-        val week = androidx.compose.runtime.mutableIntStateOf(1)
-        var added: Triple<Int, Int, Int>? = null
-        compose.setContent {
-            SleepyThemeProvider(darkTheme = false, themeKey = "default") {
-                Box(Modifier.size(360.dp, 640.dp)) {
-                    CardsGridView(courses = listOf(course), currentWeek = week.intValue,
-                        timeSlots = TimeTableUtils.timeSlotsFor(TimeTableUtils.DEFAULT_TIME_JSON),
-                        onCourseClick = {}, onQuickAdd = { day, node, step -> added = Triple(day, node, step) })
-                }
-            }
-        }
-        val rowHeight = compose.onNodeWithTag("add-course-2-2").fetchSemanticsNode().boundsInRoot.top -
-            compose.onNodeWithTag("add-course-2-1").fetchSemanticsNode().boundsInRoot.top
-        compose.onNodeWithTag("add-course-2-1").performTouchInput { click() }
-        compose.onNodeWithTag("quick-add-bottom", useUnmergedTree = true).performTouchInput {
-            swipe(center, center + androidx.compose.ui.geometry.Offset(0f, rowHeight * 2), 300)
-        }
-        compose.onNodeWithTag("quick-add-top", useUnmergedTree = true).performTouchInput {
-            swipe(center, center + androidx.compose.ui.geometry.Offset(0f, rowHeight * 4), 300)
-        }
-        compose.onNodeWithTag("quick-add-capsule").performTouchInput { click() }
-        compose.runOnIdle { assertEquals(Triple(2, 3, 1), added); added = null }
-        compose.onNodeWithTag("add-course-2-1").performTouchInput { click() }
-        compose.runOnIdle { week.intValue = 2 }
-        compose.onNodeWithTag("quick-add-capsule").assertDoesNotExist()
-        compose.runOnIdle { assertNull(added) }
-    }
-
-    @Test fun capsuleResizeIncludesTheVisibleLunchGap() {
-        val app = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
-        val previous = com.lingion.sleepy.util.AppPrefs.isGridLongBreakSpacing(app)
-        com.lingion.sleepy.util.AppPrefs.setGridLongBreakSpacing(app, true)
+    @Test fun capsuleResizeSpansTheLunchGapShrinksToOnePeriodAndIsDiscardedOnWeekChange() {
+        val app = ApplicationProvider.getApplicationContext<Context>()
+        val previous = AppPrefs.isGridLongBreakSpacing(app)
+        AppPrefs.setGridLongBreakSpacing(app, true)
         try {
+            val week = mutableIntStateOf(1)
             var added: Triple<Int, Int, Int>? = null
             compose.setContent {
                 SleepyThemeProvider(darkTheme = false, themeKey = "default") {
                     Box(Modifier.size(360.dp, 640.dp)) {
-                        CardsGridView(courses = listOf(course), timeJson = TimeTableUtils.DEFAULT_TIME_JSON,
+                        CardsGridView(courses = listOf(course), currentWeek = week.intValue, timeJson = TimeTableUtils.DEFAULT_TIME_JSON,
                             timeSlots = TimeTableUtils.timeSlotsFor(TimeTableUtils.DEFAULT_TIME_JSON),
                             onCourseClick = {}, onQuickAdd = { day, node, step -> added = Triple(day, node, step) })
                     }
@@ -192,13 +156,29 @@ class CourseOccurrenceGestureTest {
             assertTrue("Fixture must contain a wider lunch gap", fifth.top - fourth.top > fourth.top - third.top)
             compose.onNodeWithTag("add-course-2-4").performTouchInput { click() }
             compose.onNodeWithTag("quick-add-bottom", useUnmergedTree = true).performTouchInput {
-                swipe(center, center + androidx.compose.ui.geometry.Offset(0f, fifth.bottom - fourth.bottom), 300)
+                swipe(center, center + Offset(0f, fifth.bottom - fourth.bottom), 300)
             }
             assertEquals(fifth.bottom, compose.onNodeWithTag("quick-add-capsule").fetchSemanticsNode().boundsInRoot.bottom, 1f)
             compose.onNodeWithTag("quick-add-capsule").performTouchInput { click() }
-            compose.runOnIdle { assertEquals(Triple(2, 4, 2), added) }
+            compose.runOnIdle { assertEquals(Triple(2, 4, 2), added); added = null }
+
+            val rowHeight = fourth.top - third.top
+            compose.onNodeWithTag("add-course-2-1").performTouchInput { click() }
+            compose.onNodeWithTag("quick-add-bottom", useUnmergedTree = true).performTouchInput {
+                swipe(center, center + Offset(0f, rowHeight * 2), 300)
+            }
+            compose.onNodeWithTag("quick-add-top", useUnmergedTree = true).performTouchInput {
+                swipe(center, center + Offset(0f, rowHeight * 4), 300)
+            }
+            compose.onNodeWithTag("quick-add-capsule").performTouchInput { click() }
+            compose.runOnIdle { assertEquals("不能缩到一节以下", Triple(2, 3, 1), added); added = null }
+
+            compose.onNodeWithTag("add-course-2-1").performTouchInput { click() }
+            compose.runOnIdle { week.intValue = 2 }
+            compose.onNodeWithTag("quick-add-capsule").assertDoesNotExist()
+            compose.runOnIdle { assertNull(added) }
         } finally {
-            com.lingion.sleepy.util.AppPrefs.setGridLongBreakSpacing(app, previous)
+            AppPrefs.setGridLongBreakSpacing(app, previous)
         }
     }
 
@@ -217,62 +197,50 @@ class CourseOccurrenceGestureTest {
         compose.runOnIdle { assertEquals(7L, selected) }
     }
 
-    /** 2026-10-27 用户裁决: 浮窗「调整本次」直接进编辑表单, 不再二次点击菜单。
-     *  startInEdit = true 打开即表单态; 默认 false 保留两级菜单(下一条用例锁定)。 */
-    @Test fun occurrenceEditorOpensStraightIntoTheEditFormWhenStartInEdit() {
-        val table = com.lingion.sleepy.data.entity.TimeTableEntity(id = 1, name = "Table", startDate = "2026-10-05", maxWeek = 1)
-        val date = java.time.LocalDate.parse("2026-10-05")
-        val app = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+    @Test fun occurrenceEditorCanOpenDirectlyAndItsDatePickerRestrictsSemesterAndOnlyAppliesConfirmedSelection() {
+        val table = TimeTableEntity(id = 1, name = "Table", startDate = "2026-10-05", maxWeek = 1)
+        val date = LocalDate.parse("2026-10-05")
+        val app = ApplicationProvider.getApplicationContext<Context>()
+        val direct = mutableStateOf(true)
         compose.setContent {
             SleepyThemeProvider(darkTheme = false, themeKey = "default") {
-                com.lingion.sleepy.ui.screen.edit.OccurrenceEditor(
-                    com.lingion.sleepy.util.CourseOccurrence(course, date, date), table,
-                    onDismiss = {}, startInEdit = true
-                )
+                key(direct.value) {
+                    OccurrenceEditor(CourseOccurrence(course, date, date), table,
+                        onDismiss = {}, startInEdit = direct.value)
+                }
             }
         }
+        // 浮窗「调整本次」直接进表单; 默认入口仍是两级菜单。
         compose.onNodeWithTag("occurrence-sheet").assertIsDisplayed()
         compose.onNodeWithTag("occurrence-date").assertIsDisplayed()
-        compose.onNodeWithText(app.getString(com.lingion.sleepy.R.string.occurrence_save)).assertIsDisplayed()
-        compose.onNodeWithText(app.getString(com.lingion.sleepy.R.string.occurrence_delete)).assertDoesNotExist()
-    }
-
-    @Test fun datePickerRestrictsSemesterAndOnlyAppliesConfirmedSelection() {
-        val table = com.lingion.sleepy.data.entity.TimeTableEntity(id = 1, name = "Table", startDate = "2026-10-05", maxWeek = 1)
-        val date = java.time.LocalDate.parse("2026-10-05")
-        val app = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
-        compose.setContent {
-            SleepyThemeProvider(darkTheme = false, themeKey = "default") {
-                com.lingion.sleepy.ui.screen.edit.OccurrenceEditor(
-                    com.lingion.sleepy.util.CourseOccurrence(course, date, date), table, {}
-                )
-            }
-        }
-        compose.onNodeWithText(app.getString(com.lingion.sleepy.R.string.occurrence_adjust)).performClick()
-        compose.onNodeWithText(app.getString(com.lingion.sleepy.R.string.occurrence_date)).assertExists()
-        compose.onNodeWithText(app.getString(com.lingion.sleepy.R.string.occurrence_save)).assertIsDisplayed()
-        val formatter = java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.FULL)
+        compose.onNodeWithText(app.getString(R.string.occurrence_delete)).assertDoesNotExist()
+        compose.runOnIdle { direct.value = false }
+        compose.onNodeWithTag("occurrence-date").assertDoesNotExist()
+        compose.onNodeWithText(app.getString(R.string.occurrence_adjust)).performClick()
+        compose.onNodeWithText(app.getString(R.string.occurrence_date)).assertExists()
+        compose.onNodeWithText(app.getString(R.string.occurrence_save)).assertIsDisplayed()
+        val formatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)
             .withLocale(app.resources.configuration.locales[0])
         compose.onNodeWithTag("occurrence-date").performClick()
         compose.onNodeWithText("2026年10月5日 星期一").assertIsSelected()
         compose.onNodeWithText("2026年10月4日 星期日").assertIsNotEnabled()
         compose.onNodeWithText("2026年10月12日 星期一").assertIsNotEnabled()
         compose.onNodeWithText("2026年10月6日 星期二").performClick()
-        compose.onNodeWithText(app.getString(com.lingion.sleepy.R.string.cancel)).performClick()
+        compose.onNodeWithText(app.getString(R.string.cancel)).performClick()
         compose.onNodeWithTag("occurrence-date").assertTextContains(date.format(formatter))
         compose.onNodeWithTag("occurrence-date").performClick()
         compose.onNodeWithText("2026年10月5日 星期一").assertIsSelected()
         compose.onNodeWithText("2026年10月6日 星期二").performClick()
-        compose.onNodeWithText(app.getString(com.lingion.sleepy.R.string.ok)).performClick()
+        compose.onNodeWithText(app.getString(R.string.ok)).performClick()
         compose.onNodeWithTag("occurrence-date").assertTextContains(date.plusDays(1).format(formatter))
         compose.onNodeWithTag("occurrence-date").performClick()
         compose.onNodeWithText("2026年10月6日 星期二").assertIsSelected()
-        compose.onNodeWithText(app.getString(com.lingion.sleepy.R.string.cancel)).performClick()
+        compose.onNodeWithText(app.getString(R.string.cancel)).performClick()
     }
 
     @Test fun longPressOnStackedCourseBadgeLetsTheUserChooseTheOccurrence() {
-        val app = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
-        com.lingion.sleepy.util.AppPrefs.setConflictStyle(app, "stack")
+        val app = ApplicationProvider.getApplicationContext<Context>()
+        AppPrefs.setConflictStyle(app, "stack")
         var selected: Long? = null
         compose.setContent {
             SleepyThemeProvider(darkTheme = false, themeKey = "default") {

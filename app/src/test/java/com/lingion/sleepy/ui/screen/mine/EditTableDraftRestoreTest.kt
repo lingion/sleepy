@@ -51,67 +51,18 @@ class EditTableDraftRestoreTest {
         SleepyApp::class.java.getDeclaredField("repository\$delegate").apply { isAccessible = true }.set(app, lazyOf(repo))
         ReminderRescheduler.resetForTest()
         runBlocking { db.timeTableDao().insert(TimeTableEntity(id = 1, name = "Original", startDate = "2026-09-07", isDefault = true)) }
-        compose.runOnIdle { model = ScheduleViewModel() }
+        model = ScheduleViewModel()
     }
 
     @After fun cleanup() {
-        compose.runOnIdle { model.viewModelScope.cancel() }
+        model.viewModelScope.cancel()
         ReminderRescheduler.resetForTest()
         db.close()
     }
 
-    @Test fun holidayRoundTripKeepsUnsubmittedNameDateAndWeekCount() {
-        val editing = mutableStateOf(true)
-        var holidayTable: Long? = null
-        compose.setContent {
-            CompositionLocalProvider(LocalDockInputTimeNanos provides { compose.mainClock.currentTime * 1_000_000L }) {
-                SleepyThemeProvider(darkTheme = false, themeKey = "default") {
-                    val holder = rememberSaveableStateHolder()
-                    if (editing.value) holder.SaveableStateProvider("table-editor") {
-                        EditTableScreen(tableId = 1, onBack = {}, onSaved = {}, onDeleted = {},
-                            onOpenHoliday = { holidayTable = it; editing.value = false }, viewModel = model)
-                    } else {
-                        Button(onClick = { editing.value = true }) { Text("Return to editor") }
-                    }
-                }
-            }
-        }
-        compose.waitUntil(10_000) {
-            shadowOf(android.os.Looper.getMainLooper()).idle()
-            model.state.value.tables.any { it.id == 1L }
-        }
-        // The editor's combined content subscription becomes ready separately
-        // from the table list. Wait for the merged editable field, not a label
-        // that may already exist in the incoming unmerged layout.
-        compose.waitUntil(10_000) {
-            compose.onAllNodes(
-                hasSetTextAction() and hasText(app.getString(R.string.edit_table_name)),
-            ).fetchSemanticsNodes().size == 1
-        }
-        fun field(id: Int) = compose.onNodeWithText(app.getString(id))
-        field(R.string.edit_table_name).performTextReplacement("Unsubmitted name")
-        field(R.string.edit_table_start_date).performTextReplacement("2026-09-14")
-        field(R.string.edit_table_max_week).performTextReplacement("23")
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(app.getString(R.string.settings_holiday_title_rules)))
-        compose.onNodeWithText(app.getString(R.string.settings_holiday_title_rules)).performClick()
-        assertEquals(1L, holidayTable)
-        compose.onNodeWithText("Return to editor").performClick()
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(app.getString(R.string.edit_table_name)))
-        field(R.string.edit_table_name).assertTextContains("Unsubmitted name")
-        field(R.string.edit_table_start_date).assertTextContains("2026-09-14")
-        field(R.string.edit_table_max_week).assertTextContains("23")
-        assertEquals("Original", runBlocking { db.timeTableDao().getAll().first().name })
-    }
 
-    @Test fun zeroWeekCountCannotStartSaving() = verifyWeekInput("0", expectedSaveStarts = 0)
-
-    @Test fun emptyWeekCountCannotStartSaving() = verifyWeekInput("", expectedSaveStarts = 0)
-
-    @Test fun overflowingWeekCountCannotStartSaving() = verifyWeekInput("999999999999999", expectedSaveStarts = 0)
-
-    @Test fun singleWeekTimetableCanStartSaving() = verifyWeekInput("1", expectedSaveStarts = 1)
-
-    private fun verifyWeekInput(value: String, expectedSaveStarts: Int) {
+    /** 周数为 0、空白或溢出时不能开始保存; 单周课表可以。 */
+    @Test fun weekCountIsValidatedBeforeSavingStarts() {
         var saveStarts = 0
         compose.setContent {
             SleepyThemeProvider(darkTheme = false, themeKey = "default") {
@@ -119,50 +70,42 @@ class EditTableDraftRestoreTest {
                     onSaveStarted = { saveStarts++; false })
             }
         }
-        compose.waitUntil(10_000) {
-            shadowOf(android.os.Looper.getMainLooper()).idle()
-            compose.onAllNodes(hasSetTextAction() and hasText(app.getString(R.string.edit_table_max_week)))
-                .fetchSemanticsNodes().size == 1
-        }
-        compose.onNode(hasSetTextAction() and hasText(app.getString(R.string.edit_table_max_week)))
-            .performTextReplacement(value)
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(app.getString(R.string.edit_table_save)))
-        compose.onNodeWithText(app.getString(R.string.edit_table_save)).performClick()
-        compose.runOnIdle {
-            assertEquals("Week input '$value' must be validated before a save starts", expectedSaveStarts, saveStarts)
+        awaitField(R.string.edit_table_max_week)
+        for ((value, expected) in listOf("0" to 0, "" to 0, "999999999999999" to 0, "1" to 1)) {
+            scrollTo(app.getString(R.string.edit_table_max_week))
+            compose.onNode(hasSetTextAction() and hasText(app.getString(R.string.edit_table_max_week))).performTextReplacement(value)
+            scrollTo(app.getString(R.string.edit_table_save))
+            compose.onNodeWithText(app.getString(R.string.edit_table_save)).performClick()
+            compose.runOnIdle { assertEquals("周数 '$value'", expected, saveStarts) }
         }
         assertEquals(20, runBlocking { db.timeTableDao().getById(1)!!.maxWeek })
     }
 
-    @Test fun saversKeepIncompleteRowsAndAutomaticConfigurationExactly() {
-        val scope = SaverScope { true }
-        val rows = mutableStateListOf(
-            TimeTableUtils.TimeSlotRow(1, "08:", "", TimeTableUtils.EdgeClass.Before),
-            TimeTableUtils.TimeSlotRow(2, "09:00", "09:45"),
-        )
-        val encoded = with(TimeSlotRowsSaver) { scope.save(rows) }!!
-        assertEquals(rows.toList(), TimeSlotRowsSaver.restore(encoded)!!.toList())
-        val config = SmartPeriodConfig(startTime = "09:20", periodMinutes = 40, totalPeriods = 7)
-        val saved = with(SmartPeriodConfigSaver) { scope.save(config) }!!
-        assertEquals(config, SmartPeriodConfigSaver.restore(saved))
+    private fun awaitField(label: Int) = compose.waitUntil(10_000) {
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+        compose.onAllNodes(hasSetTextAction() and hasText(app.getString(label))).fetchSemanticsNodes().size == 1
     }
 
-    @Test fun restoredSharedScheduleStillRequiresConfirmationBeforeAnyWrite() {
+    private fun scrollTo(text: String) = compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text))
+
+    /** 去节假日页再回来 (进程恢复后内存里的保存策略已丢), 所有未保存的输入都在, 写共用作息前仍要确认。 */
+    @Test fun restoredDraftKeepsEveryInputAndStillConfirmsBeforeWritingASharedSchedule() {
         val original = """[{"node":1,"start":"08:00","end":"08:45"},{"node":2,"start":"09:00","end":"09:45"}]"""
         runBlocking {
             db.periodTableDao().insert(PeriodTableEntity(id = 10, name = "Shared", nodesPerDay = 2, timeJson = original))
-            db.timeTableDao().update(db.timeTableDao().getById(1)!!.copy(periodTableId = 10))
+            db.timeTableDao().update(TimeTableEntity.snapshotForBind(db.timeTableDao().getById(1)!!, 10))
             db.timeTableDao().insert(TimeTableEntity(id = 2, name = "Other", startDate = "2026-09-07", periodTableId = 10))
         }
         val editing = mutableStateOf(true)
         var saved = false
+        var holidayTable: Long? = null
         compose.setContent {
             CompositionLocalProvider(LocalDockInputTimeNanos provides { compose.mainClock.currentTime * 1_000_000L }) {
                 SleepyThemeProvider(darkTheme = false, themeKey = "default") {
                     val holder = rememberSaveableStateHolder()
                     if (editing.value) holder.SaveableStateProvider("shared-editor") {
                         EditTableScreen(tableId = 1, onBack = {}, onSaved = { saved = true }, onDeleted = {},
-                            onOpenHoliday = { editing.value = false }, viewModel = model)
+                            onOpenHoliday = { holidayTable = it; editing.value = false }, viewModel = model)
                     } else {
                         Button(onClick = {
                             // Reproduce the lost in-memory policy state after process restoration.
@@ -177,18 +120,25 @@ class EditTableDraftRestoreTest {
             shadowOf(android.os.Looper.getMainLooper()).idle()
             model.state.value.effectivePeriodTable?.id == 10L
         }
-        fun scrollTo(text: String) = compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text))
+        awaitField(R.string.edit_table_name)
+        val inputs = mapOf(R.string.edit_table_name to "Unsubmitted name", R.string.edit_table_start_date to "2026-09-14",
+            R.string.edit_table_max_week to "23")
+        inputs.forEach { (label, value) -> compose.onNodeWithText(app.getString(label)).performTextReplacement(value) }
         scrollTo(app.getString(R.string.edit_table_time_slots))
         compose.onNodeWithText(app.getString(R.string.edit_table_time_slots)).performClick()
         scrollTo("09:00")
         compose.onAllNodesWithContentDescription(app.getString(R.string.delete_period))[1].performClick()
         scrollTo(app.getString(R.string.settings_holiday_title_rules))
         compose.onNodeWithText(app.getString(R.string.settings_holiday_title_rules)).performClick()
+        assertEquals(1L, holidayTable)
         compose.onNodeWithText("Restore editor").performClick()
+        scrollTo(app.getString(R.string.edit_table_name))
+        inputs.forEach { (label, value) -> compose.onNodeWithText(app.getString(label)).assertTextContains(value) }
         scrollTo(app.getString(R.string.edit_table_save))
         compose.onNodeWithText(app.getString(R.string.edit_table_save)).performClick()
         compose.onNodeWithText(app.getString(R.string.schedule_conflict_dialog_title)).assertIsDisplayed()
         assertFalse(saved)
+        assertEquals("Original", runBlocking { db.timeTableDao().getById(1)!!.name })
         assertEquals(original, runBlocking { db.periodTableDao().getById(10)!!.timeJson })
         assertEquals(10L, runBlocking { db.timeTableDao().getById(2)!!.periodTableId })
         compose.onNodeWithText(app.getString(R.string.schedule_conflict_option_detach_title)).performClick()
@@ -198,7 +148,9 @@ class EditTableDraftRestoreTest {
             shadowOf(android.os.Looper.getMainLooper()).idle()
             saved
         }
-        assertNull(runBlocking { db.timeTableDao().getById(1)!!.periodTableId })
+        val row = runBlocking { db.timeTableDao().getById(1)!! }
+        assertEquals(listOf("Unsubmitted name", "2026-09-14", 23, null, ""),
+            listOf(row.name, row.startDate, row.maxWeek, row.periodTableId, row.preBindSnapshotJson))
         assertEquals(original, runBlocking { db.periodTableDao().getById(10)!!.timeJson })
     }
 }

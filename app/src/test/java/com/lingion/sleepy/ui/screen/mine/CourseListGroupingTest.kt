@@ -12,15 +12,10 @@ class CourseListGroupingTest {
         day = 1, startNode = 1, step = 2, startWeek = 1, endWeek = 16, color = "#6750A4"
     )
 
-    @Test
-    fun matchingTeacherAndRoomAreSharedAcrossTimes() {
-        val friday = monday.copy(day = 5, teacher = " 王老师", room = "A101 ")
-        val group = groupCoursesForList(listOf(monday, friday)).single()
-        assertTrue(group.hasSharedTeacherAndRoom)
-    }
 
     @Test
-    fun sameNameKeepsAllArrangementsTogetherWhenEitherDetailVaries() {
+    fun sameNameCoursesFormOneGroupAndShareDetailsOnlyWhenTheyMatch() {
+        assertTrue(groupCoursesForList(listOf(monday, monday.copy(day = 5, teacher = " 王老师", room = "A101 "))).single().hasSharedTeacherAndRoom)
         val friday = monday.copy(day = 5, groupId = "math-friday")
         for (variant in listOf(friday.copy(room = "B202"), friday.copy(teacher = "李老师"), friday.copy(room = ""))) {
             val rows = listOf(monday, variant)

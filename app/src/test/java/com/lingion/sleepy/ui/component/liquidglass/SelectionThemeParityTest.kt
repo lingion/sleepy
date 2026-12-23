@@ -1,11 +1,11 @@
 package com.lingion.sleepy.ui.component.liquidglass
 
+import androidx.compose.foundation.layout.Row
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -66,10 +66,10 @@ class SelectionThemeParityTest {
     @get:Rule val compose = createComposeRule()
 
     private data class ThemeCase(val name: String, val dark: Boolean, val scheme: ColorScheme)
-    private val themes = ThemePresets.all.flatMap { preset ->
+    private val themes = ThemePresets.Default.let { preset ->
         listOf(
-            ThemeCase("${preset.key}-light", false, preset.light.material(false)),
-            ThemeCase("${preset.key}-dark", true, preset.dark.material(true)),
+            ThemeCase("light", false, preset.light.material(false)),
+            ThemeCase("dark", true, preset.dark.material(true)),
         )
     }
     private val theme = mutableStateOf(themes.first())

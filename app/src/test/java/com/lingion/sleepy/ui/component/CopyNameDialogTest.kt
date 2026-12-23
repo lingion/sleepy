@@ -42,13 +42,15 @@ class CopyNameDialogTest {
     private var confirmations = 0
     private var dismissals = 0
 
-    private fun show(style: UiStyle, fontScale: Float = 1f) {
+    private val style = mutableStateOf(UiStyle.Classic)
+
+    private fun show(fontScale: Float = 1f) {
         // Dialog installs its own Android density. Set the actual configuration
         // so both the Activity and the separate dialog window see the same scale.
         RuntimeEnvironment.setFontScale(fontScale)
         compose.setContent {
             MaterialExpressiveTheme {
-                CompositionLocalProvider(LocalUiStyle provides style) {
+                CompositionLocalProvider(LocalUiStyle provides style.value) {
                     GlassHost {
                         CopyNameDialog(
                             title = if (period.value) "复制作息表" else "创建副本",
@@ -66,38 +68,35 @@ class CopyNameDialogTest {
         }
     }
 
-    @Test fun materialCopiesShareDefaultSizeSpacingAndButtons() = checkDefaultLayout(UiStyle.Classic)
-    @Test fun glassCopiesShareDefaultSizeSpacingAndButtons() = checkDefaultLayout(UiStyle.LiquidGlass)
-
-    private fun checkDefaultLayout(style: UiStyle) {
-        show(style)
-        val timetable = bounds("copy_dialog")
-        val field = bounds("copy_field")
-        val confirm = bounds("copy_confirm")
-        val dismiss = bounds("copy_dismiss")
-        assertEquals(20f, confirm.top - field.bottom, .1f)
-        if (style == UiStyle.LiquidGlass) {
-            assertEquals("footer owns the sole left inset", 16f, dismiss.left - timetable.left, .1f)
-            assertEquals("footer owns the sole right inset", 16f, timetable.right - confirm.right, .1f)
-            assertEquals(140f, confirm.width, .1f)
-            assertEquals(confirm.width, dismiss.width, .1f)
-            assertEquals(8f, confirm.left - dismiss.right, .1f)
-            assertEquals(16f, timetable.bottom - confirm.bottom, .1f)
-            assertEquals("the field keeps its separate body inset", 30f, field.left - timetable.left, .1f)
-            assertEquals("action row remains centered on the pane", timetable.center.x,
-                (dismiss.left + confirm.right) / 2f, .1f)
+    @Test fun copyDialogsShareOneSizeSpacingAndButtonsPerDesignSystem() {
+        show()
+        for (current in listOf(UiStyle.Classic, UiStyle.LiquidGlass)) {
+            compose.runOnIdle { style.value = current; period.value = false }
+            val dialog = bounds("copy_dialog")
+            val field = bounds("copy_field")
+            val confirm = bounds("copy_confirm")
+            val dismiss = bounds("copy_dismiss")
+            assertEquals("$current", 20f, confirm.top - field.bottom, .1f)
+            assertEquals("$current", confirm.height, dismiss.height, .1f)
+            assertTrue("$current", confirm.height >= 48f)
+            if (current == UiStyle.LiquidGlass) {
+                assertEquals("左内距只由页脚给", 16f, dismiss.left - dialog.left, .1f)
+                assertEquals("右内距只由页脚给", 16f, dialog.right - confirm.right, .1f)
+                assertEquals(16f, dialog.bottom - confirm.bottom, .1f)
+                assertEquals(140f, confirm.width, .1f)
+                assertEquals(140f, dismiss.width, .1f)
+                assertEquals(8f, confirm.left - dismiss.right, .1f)
+                assertEquals("输入框用正文内距", 30f, field.left - dialog.left, .1f)
+            }
+            compose.runOnIdle { period.value = true }
+            assertEquals("$current 课表与作息表副本同尺寸", dialog.size, bounds("copy_dialog").size)
         }
-        assertEquals(confirm.height, dismiss.height, .1f)
-        assertTrue(confirm.height >= 48f)
-        compose.runOnIdle { period.value = true }
-        val periodTable = bounds("copy_dialog")
-        assertEquals("default copies share their design system's width", timetable.width, periodTable.width, .1f)
-        assertEquals("default copies share their design system's height", timetable.height, periodTable.height, .1f)
     }
 
     @Test fun blankAndDuplicateNamesCannotConfirmAndValidNamesKeepCallbacks() {
         name.value = ""
-        show(UiStyle.LiquidGlass)
+        style.value = UiStyle.LiquidGlass
+        show()
         compose.onNodeWithTag("copy_confirm").assertIsNotEnabled()
         compose.onNodeWithTag("copy_field").performTextReplacement("New table")
         compose.onNodeWithTag("copy_confirm").assertIsEnabled()
@@ -112,11 +111,14 @@ class CopyNameDialogTest {
         assertEquals(1, dismissals)
     }
 
-    @Test fun materialCopyButtonsGrowForLargeText() = checkLargeText(UiStyle.Classic)
-    @Test fun glassCopyButtonsGrowForLargeText() = checkLargeText(UiStyle.LiquidGlass)
+    @Test fun copyButtonsGrowForLargeText() {
+        show(fontScale = 2f)
+        assertLargeTextFits()
+        compose.runOnIdle { style.value = UiStyle.LiquidGlass }
+        assertLargeTextFits()
+    }
 
-    private fun checkLargeText(style: UiStyle) {
-        show(style, fontScale = 2f)
+    private fun assertLargeTextFits() {
         compose.onNodeWithTag("copy_confirm").performScrollTo().assertIsDisplayed()
         listOf("确定" to "copy_confirm", "取消" to "copy_dismiss").forEach { (label, tag) ->
             val layouts = mutableListOf<TextLayoutResult>()

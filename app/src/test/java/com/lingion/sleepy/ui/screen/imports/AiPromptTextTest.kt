@@ -8,46 +8,20 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 
 /**
- * 锁定 AI 截图转换提示词的资源原文。
- *
- * 资源里的 XML 实体与反斜杠转义由 aapt 解码: 写成 &lt; 才会得到字符 <, 写成 &amp;lt; 会把字面量
- * "&lt;" 发给 AI; 写成 \n 会变成真实换行, 写成 \\n 才是给 AI 看的两个字符。
- * 这些错误肉眼难察, 故用测试锁住。
+ * 提示词写在资源文件里,打包时会再解一次转义:少写一层反斜杠,给 AI 看的两个字符就变成真换行;
+ * 多写一层实体,AI 就会收到 &lt; 字样。肉眼看资源文件看不出来,所以核对解码后的文字。
  */
 @RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "zh-rCN")
 class AiPromptTextTest {
-
-    private val prompt: String
-        get() = RuntimeEnvironment.getApplication().getString(R.string.ai_prompt_text)
-
     @Test
-    fun promptContainsNoLeftoverXmlEntities() {
-        assertFalse("提示词不得含字面量 &lt;", prompt.contains("&lt;"))
-        assertFalse("提示词不得含字面量 &gt;", prompt.contains("&gt;"))
-        assertFalse("提示词不得含字面量 &amp;", prompt.contains("&amp;"))
-    }
-
-    @Test
-    fun escapeListShowsRealCharacters() {
-        // 解析器 SleepyNativeFormat.RESERVED 的字符集: \ | " \n \t < { (
-        // 提示词以「字符前加反斜杠」的说明列出, 显示文本为: | \ \" < { (
-        assertTrue(prompt.contains("| \\ \\\" < { ("))
-    }
-
-    @Test
-    fun escapeInstructionKeepsLiteralBackslashSequences() {
-        assertTrue("换行说明必须是两个字符 \\n", prompt.contains("写成 \\n 两个字符"))
-        assertTrue("制表符说明必须是两个字符 \\t", prompt.contains("制表符写成 \\t\n"))
-    }
-
-    @Test
-    fun promptStartsWithSleepyV1Contract() {
-        assertTrue(prompt.startsWith("任务："))
-        assertTrue(prompt.contains("输出第一行必须是 #sleepy-v1"))
+    fun promptReachesTheAiWithTheIntendedCharacters() {
+        val prompt = RuntimeEnvironment.getApplication().getString(R.string.ai_prompt_text)
+        for (entity in listOf("&lt;", "&gt;", "&amp;")) assertFalse(entity, prompt.contains(entity))
+        for (text in listOf("输出第一行必须是 #sleepy-v1", "| \\ \\\" < { (", "写成 \\n 两个字符", "制表符写成 \\t\n")) {
+            assertTrue(text, prompt.contains(text))
+        }
     }
 }

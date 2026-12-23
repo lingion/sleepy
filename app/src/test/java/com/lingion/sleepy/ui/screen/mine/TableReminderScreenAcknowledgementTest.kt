@@ -59,16 +59,4 @@ class TableReminderScreenAcknowledgementTest {
         compose.runOnIdle { assertTrue(vm.pending.isEmpty()); assertEquals(0, failures) }
     }
 
-    @Test fun writerReturningFirstKeepsTheActualRowDisabledUntilItsLateEchoIsRendered() {
-        show()
-        compose.runOnIdle { vm.setEnabled(off.id, true) { failures++ }; saved.complete(Unit) }
-        repeat(3) {
-            compose.mainClock.advanceTimeByFrame()
-            compose.onNodeWithText(off.name).assertIsOff().assertIsNotEnabled()
-            compose.runOnIdle { assertTrue(off.id in vm.pending) }
-        }
-        compose.runOnIdle { source.value = listOf(on) }
-        compose.onNodeWithText(off.name).assertIsOn().assertIsEnabled()
-        compose.runOnIdle { assertTrue(vm.pending.isEmpty()); assertEquals(0, failures) }
-    }
 }

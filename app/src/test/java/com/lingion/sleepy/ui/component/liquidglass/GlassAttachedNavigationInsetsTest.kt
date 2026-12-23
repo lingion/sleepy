@@ -35,16 +35,8 @@ import org.robolectric.annotation.Config
 class GlassAttachedNavigationInsetsTest {
     @get:Rule val compose = createComposeRule()
 
-    @Test fun lateNavigationInsetsGrowTheBarWithoutSqueezingItsItems() {
-        verifyInsetChange(initialBottom = 0, nextBottom = 64)
-    }
-
-    @Test fun navigationModeChangeCanShrinkAnAlreadyMeasuredBar() {
-        verifyInsetChange(initialBottom = 64, nextBottom = 24)
-    }
-
-    private fun verifyInsetChange(initialBottom: Int, nextBottom: Int) {
-        val insets = MutableWindowInsets(WindowInsets(bottom = initialBottom))
+    @Test fun laterNavigationInsetsResizeTheBarWithoutSqueezingItsItems() {
+        val insets = MutableWindowInsets(WindowInsets(bottom = 0))
         val selected = mutableIntStateOf(0)
         var measuredHeight = 0
         compose.setContent {
@@ -72,13 +64,14 @@ class GlassAttachedNavigationInsetsTest {
         }
         val originalItemHeight = compose.onNodeWithTag("tab-0").fetchSemanticsNode().boundsInRoot.height
         val originalBarHeight = compose.onNodeWithTag("navigation").fetchSemanticsNode().boundsInRoot.height
-        compose.runOnIdle { insets.insets = WindowInsets(bottom = nextBottom) }
-        val changedBarHeight = compose.onNodeWithTag("navigation").fetchSemanticsNode().boundsInRoot.height
-        assertEquals("Bar must follow the new navigation inset after its first measurement",
-            originalBarHeight + nextBottom - initialBottom, changedBarHeight, .5f)
-        assertEquals("Item content keeps its full height when the system inset changes",
-            originalItemHeight, compose.onNodeWithTag("tab-0").fetchSemanticsNode().boundsInRoot.height, .5f)
-        compose.runOnIdle { assertEquals(changedBarHeight.toInt(), measuredHeight) }
+        for (inset in listOf(64, 24)) {
+            compose.runOnIdle { insets.insets = WindowInsets(bottom = inset) }
+            val changedBarHeight = compose.onNodeWithTag("navigation").fetchSemanticsNode().boundsInRoot.height
+            assertEquals("bar follows inset $inset", originalBarHeight + inset, changedBarHeight, .5f)
+            assertEquals("items keep their height at inset $inset",
+                originalItemHeight, compose.onNodeWithTag("tab-0").fetchSemanticsNode().boundsInRoot.height, .5f)
+            compose.runOnIdle { assertEquals("reported height at inset $inset", changedBarHeight.toInt(), measuredHeight) }
+        }
         compose.onNodeWithText("Mine").performClick()
         compose.onNodeWithTag("tab-3").assertIsSelected()
     }

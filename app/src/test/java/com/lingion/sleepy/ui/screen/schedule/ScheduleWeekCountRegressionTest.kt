@@ -17,38 +17,22 @@ class ScheduleWeekCountRegressionTest {
         transfers = transfers,
     )
 
-    @Test fun zeroWeekStoredTimetableKeepsAnAccessibleFirstWeek() {
-        val state = state(0)
-        assertEquals(1, state.displayMaxWeek)
-        assertEquals(0, (state.selectedWeek - 1).coerceIn(0, state.displayMaxWeek - 1))
-        assertEquals("Course", state.currentWeekCourses.single().courseName)
+    private val makeup = listOf(HolidayTransferEntry(LocalDate.of(2026, 9, 7), LocalDate.of(2027, 1, 25), "makeup"))
+
+    /** 历史数据里周数可能是 0 或负数, 曾导致翻页器崩溃; 学期外的补课周要多给一页。 */
+    @Test fun displayedWeekCountIsNeverBelowOneAndIncludesMakeupWeeks() {
+        assertEquals(listOf(1, 1, 20, 21), listOf(state(-3), state(0), state(20), state(20, makeup)).map { it.displayMaxWeek })
+        assertEquals(1, state(0).selectedWeek)
+        assertEquals("Course", state(0).currentWeekCourses.single().courseName)
     }
 
-    @Test fun negativeStoredWeekCountKeepsAnAccessibleFirstWeek() {
-        val state = state(-3)
-        assertEquals(1, state.displayMaxWeek)
-        assertEquals(0, (state.selectedWeek - 1).coerceIn(0, state.displayMaxWeek - 1))
-    }
-
-    @Test fun validTimetableAndMakeupWeekRetainTheirOriginalExtent() {
-        assertEquals(20, state(20).displayMaxWeek)
-        val transfer = HolidayTransferEntry(LocalDate.of(2026, 9, 7), LocalDate.of(2027, 1, 25), "makeup")
-        assertEquals(21, state(20, listOf(transfer)).displayMaxWeek)
-    }
-
-    @Test fun shorteningSemesterClampsManualSelectionAndExpandingKeepsIt() {
-        val selected = state(20).copy(selectedWeek = 20, weekSelectionManual = true)
-        val shortened = selected.withWeekRange(tables = state(18).tables)
-        assertEquals(18, shortened.selectedWeek)
-        assertTrue(shortened.weekSelectionManual)
-        assertEquals(18, shortened.withWeekRange(tables = selected.tables).selectedWeek)
-    }
-
-    @Test fun shorteningSemesterKeepsManualWeekWhileMakeupWeekIsAvailable() {
-        val transfer = HolidayTransferEntry(LocalDate.of(2026, 9, 7), LocalDate.of(2027, 1, 25), "makeup")
-        val selected = state(20, listOf(transfer)).copy(selectedWeek = 21, weekSelectionManual = true)
+    @Test fun shorteningSemesterClampsManualSelectionUnlessAMakeupWeekStillShowsIt() {
+        val selected = state(20, makeup).copy(selectedWeek = 21, weekSelectionManual = true)
         val shortened = selected.withWeekRange(tables = state(18).tables)
         assertEquals(21, shortened.selectedWeek)
-        assertEquals(18, shortened.withWeekRange(transfers = emptyList()).selectedWeek)
+        val clamped = shortened.withWeekRange(transfers = emptyList())
+        assertEquals(18, clamped.selectedWeek)
+        assertTrue(clamped.weekSelectionManual)
+        assertEquals("学期改长后不跳周", 18, clamped.withWeekRange(tables = selected.tables).selectedWeek)
     }
 }

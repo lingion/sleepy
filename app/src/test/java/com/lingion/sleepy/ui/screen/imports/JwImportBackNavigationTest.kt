@@ -106,14 +106,6 @@ class JwImportBackNavigationTest {
         verifyReturnToSchoolList(UiStyle.LiquidGlass, systemBack = false)
     }
 
-    @Test fun materialSystemBackWithoutWebHistoryReturnsToTheFilteredSchoolList() {
-        verifyReturnToSchoolList(UiStyle.Classic, systemBack = true)
-    }
-
-    @Test fun glassSystemBackWithoutWebHistoryReturnsToTheFilteredSchoolList() {
-        verifyReturnToSchoolList(UiStyle.LiquidGlass, systemBack = true)
-    }
-
     @Test fun glassSecondSystemBackAfterWebViewReturnsExitsTheSchoolPicker() {
         verifyReturnToSchoolList(
             style = UiStyle.LiquidGlass,

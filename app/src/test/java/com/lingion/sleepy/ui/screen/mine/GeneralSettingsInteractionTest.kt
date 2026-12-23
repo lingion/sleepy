@@ -53,7 +53,7 @@ class GeneralSettingsInteractionTest {
 
     @After fun cleanup() { UndoManager.clear(); UndoManager.applyMaxDepth(5) }
 
-    @Test fun modesPersistAndKeepTheLastPositiveLimit() {
+    @Test fun modesPersistKeepTheLastPositiveLimitAndRejectZero() {
         show()
         choose(R.string.settings_undo_off)
         assertDepth(0)
@@ -67,16 +67,13 @@ class GeneralSettingsInteractionTest {
         choose(R.string.settings_undo_off)
         choose(R.string.settings_undo_limited)
         assertDepth(12)
-    }
-
-    @Test fun invalidLimitDoesNotPersistAndReenteringLimitedShowsItsActualValue() {
-        show()
-        choose(R.string.settings_undo_limited)
+        // 填 0 不落库; 重新进入「限定」后回到默认值, 输入框如实显示
         compose.onNode(hasSetTextAction()).performTextReplacement("0")
-        assertDepth(7)
+        assertDepth(12)
         choose(R.string.settings_undo_off)
         choose(R.string.settings_undo_limited)
         assertDepth(5)
         compose.onNode(hasSetTextAction()).assertTextContains("5")
     }
+
 }

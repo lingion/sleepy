@@ -6,7 +6,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
@@ -38,8 +41,8 @@ import java.io.File
 class MeetingBlockHeaderLayoutTest {
     @get:Rule val compose = createComposeRule()
     private val context: Context get() = ApplicationProvider.getApplicationContext()
-    private lateinit var renderedTitle: String
-    private fun action(id: Int) = compose.onNodeWithContentDescription(context.getString(id))
+    private var renderedTitle by mutableStateOf("时段 1")
+    private fun delete() = compose.onNodeWithContentDescription(context.getString(R.string.delete_slot))
     private fun headerMatcher() = hasClickAction() and hasAnyDescendant(hasText(renderedTitle))
     private fun chevron() = compose.onNode(
         hasTestTag(AccordionHeaderChevronTag) and hasAnyAncestor(headerMatcher()),
@@ -60,18 +63,39 @@ class MeetingBlockHeaderLayoutTest {
         chevron().assert(SemanticsMatcher.keyNotDefined(SemanticsActions.OnClick))
             .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.ContentDescription))
     }
-    private fun render(width: Int = 360, font: Float = 1f, title: String = "时段 1", removable: Boolean = true, remove: () -> Unit = {}): MeetingBlockDraft {
-        renderedTitle = title
-        val block = MeetingBlockDraft(id = 1, days = mutableStateListOf(1), startNode = 1, step = 2, startTime = "08:00", endTime = "09:40")
+    private val block = MeetingBlockDraft(id = 1, days = mutableStateListOf(1), startNode = 1, step = 2, startTime = "08:00", endTime = "09:40")
+
+    private fun assertHeader(removable: Boolean = true) {
+        assertToggleState(expanded = false)
+        val text = compose.onNodeWithText(renderedTitle, useUnmergedTree = true).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val arrow = chevron().assertIsDisplayed().fetchSemanticsNode()
+        val actions = if (removable) listOf(delete().assertIsDisplayed().fetchSemanticsNode(), arrow) else listOf(arrow)
+        actions.fold(text) { previous, next ->
+            assertTrue("标题、删除、箭头从左到右不重叠: $renderedTitle", previous.right <= next.boundsInRoot.left)
+            next.boundsInRoot
+        }
+        val minimum = 48f * compose.density.density - 1f
+        actions.forEach { assertTrue("48dp action target", it.touchBoundsInRoot.width >= minimum && it.touchBoundsInRoot.height >= minimum) }
+        assertEquals(actions.first().boundsInRoot.width, arrow.boundsInRoot.width, .5f)
+        assertEquals(actions.first().boundsInRoot.height, arrow.boundsInRoot.height, .5f)
+    }
+
+    @Test fun titleAndChevronToggleWhileSeparateDeleteOnlyRemoves() {
+        var removals = 0
+        var narrow by mutableStateOf(false)
+        var removable by mutableStateOf(true)
         compose.setContent {
             SleepyThemeProvider(darkTheme = false, themeKey = "default") {
-                CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, font), LocalUiStyle provides UiStyle.LiquidGlass) {
+                CompositionLocalProvider(
+                    LocalDensity provides Density(LocalDensity.current.density, if (narrow) 1.5f else 1f),
+                    LocalUiStyle provides UiStyle.LiquidGlass,
+                ) {
                     GlassHost {
-                        Surface(Modifier.width(width.dp).testTag("meeting-block-card-root")) {
+                        Surface(Modifier.width(if (narrow) 280.dp else 360.dp)) {
                             MeetingBlockEditor(
-                                title = title, block = block, groupSourceColorHex = "#FF6750A4", canRemove = removable,
+                                title = renderedTitle, block = block, groupSourceColorHex = "#FF6750A4", canRemove = removable,
                                 issues = emptyList(), fieldShape = SleepyTheme.shapes.medium, fieldColors = TextFieldDefaults.colors(),
-                                maxStd = 12, maxWeek = 20, timeJson = "", candidates = emptyList(), onRemove = remove,
+                                maxStd = 12, maxWeek = 20, timeJson = "", candidates = emptyList(), onRemove = { removals++ },
                                 onPickEdge = {}, onEditSlot = { _, _, _ -> }, onDeselectEdge = {},
                             )
                         }
@@ -79,63 +103,27 @@ class MeetingBlockHeaderLayoutTest {
                 }
             }
         }
-        return block
-    }
-    private fun assertHeader(title: String) {
-        assertToggleState(expanded = false)
-        val text = compose.onNodeWithText(title, useUnmergedTree = true).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
-        val cross = action(R.string.delete_slot).assertIsDisplayed().fetchSemanticsNode()
-        val arrow = chevron().assertIsDisplayed().fetchSemanticsNode()
-        assertTrue("title, delete, chevron order", text.right <= cross.boundsInRoot.left && cross.boundsInRoot.right <= arrow.boundsInRoot.left)
-        val minimum = 48f * compose.density.density - 1f
-        listOf(cross, arrow).forEach { assertTrue("48dp action target", it.touchBoundsInRoot.width >= minimum && it.touchBoundsInRoot.height >= minimum) }
-        assertEquals(cross.boundsInRoot.width, arrow.boundsInRoot.width, .5f)
-        assertEquals(cross.boundsInRoot.height, arrow.boundsInRoot.height, .5f)
-    }
-    private fun capture(name: String) {
-        if (!System.getProperty("sleepy.test.settingsScreenshots", "false").toBoolean()) return
-        val directory = File("build/reports/meeting-block-layout").apply { mkdirs() }
-        File(directory, "$name.png").outputStream().use {
-            assertTrue(compose.onNodeWithTag("meeting-block-card-root").captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it))
-        }
-    }
-    @Test fun titleThenDeleteThenChevronHaveSeparateEqualTargets() {
-        render(); assertHeader("时段 1"); capture("header_order_and_bounds_normal")
-    }
-    @Test fun singleBlockKeepsOnlyTheTrailingChevron() {
-        render(removable = false)
-        action(R.string.delete_slot).assertDoesNotExist()
-        assertToggleState(expanded = false)
-        val arrow = chevron().assertIsDisplayed().fetchSemanticsNode()
-        assertTrue(compose.onNodeWithText("时段 1", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.right <= arrow.boundsInRoot.left)
-        assertTrue(arrow.touchBoundsInRoot.width >= 48f * compose.density.density - 1f)
-        assertTrue(arrow.touchBoundsInRoot.height >= 48f * compose.density.density - 1f)
-        capture("header_single_block_no_delete")
-    }
-    @Test fun textAndChevronToggleWhileDeleteOnlyRemoves() {
-        var removals = 0
-        val block = render(remove = { removals++ })
-        assertFalse(block.expanded)
-        compose.onNodeWithText("时段 1", useUnmergedTree = true).performTouchInput { click() }
+        assertHeader()
+        compose.onNodeWithText(renderedTitle, useUnmergedTree = true).performTouchInput { click() }
         assertTrue(block.expanded)
         assertToggleState(expanded = true)
+        delete().performTouchInput { click() }
+        assertEquals(1, removals)
+        assertTrue("删除不改变展开状态", block.expanded)
         chevron().performTouchInput { click() }
         assertFalse(block.expanded)
-        assertToggleState(expanded = false)
-        action(R.string.delete_slot).performTouchInput { click() }
-        assertEquals(1, removals)
-        assertFalse(block.expanded)
-        compose.onNodeWithText("时段 1", useUnmergedTree = true).performTouchInput { click() }
-        assertTrue(block.expanded)
-        action(R.string.delete_slot).performTouchInput { click() }
+        delete().performTouchInput { click() }
         assertEquals(2, removals)
-        assertTrue("Delete leaves an expanded header expanded", block.expanded)
-        assertToggleState(expanded = true)
-        capture("header_interactivity_verified")
-    }
-    @Test fun narrowLargeFontKeepsLongTitleClearOfBothActions() {
-        val title = "长标题超长课程上课时段排版核验长文本换行不能挤压右侧按钮"
-        render(width = 280, font = 1.5f, title = title); assertHeader(title)
-        capture("header_narrow_large_font_anti_squeeze")
+        assertFalse(block.expanded)
+
+        narrow = true
+        renderedTitle = "长标题超长课程上课时段排版核验长文本换行不能挤压右侧按钮"
+        compose.waitForIdle()
+        assertHeader()
+
+        removable = false // 只有一个时段时不能删除
+        compose.waitForIdle()
+        delete().assertDoesNotExist()
+        assertHeader(removable = false)
     }
 }

@@ -1,7 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
 import android.content.Context
-import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,7 +13,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -24,7 +22,6 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
-import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -48,7 +45,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowToast
-import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -102,7 +98,6 @@ class TableReminderInlineCardTest {
         compose.onNodeWithText(title).assert(SemanticsMatcher.expectValue(
             SemanticsProperties.StateDescription, context.getString(R.string.accordion_collapsed),
         ))
-        capture(style, "collapsed")
         val top = compose.onNodeWithText(title).fetchSemanticsNode().boundsInRoot.top
         open()
         compose.onNodeWithText(off.name).assertIsDisplayed().assertIsOff().assertIsEnabled()
@@ -115,71 +110,30 @@ class TableReminderInlineCardTest {
         val row = compose.onNodeWithText(off.name).fetchSemanticsNode().boundsInRoot
         val after = compose.onNodeWithText(afterTitle).fetchSemanticsNode().boundsInRoot
         assertTrue(before.bottom <= header.top && header.bottom <= row.top && row.bottom <= after.top)
-        capture(style, "expanded")
         open()
         compose.onNodeWithText(off.name).assertDoesNotExist()
         compose.onNodeWithText(afterTitle).assertIsDisplayed()
         assertTrue(writes.isEmpty())
     }
 
-    private fun capture(style: UiStyle, state: String) {
-        val directory = File(System.getenv("SLEEPY_REMINDER_CAPTURE_DIR") ?: "build/test-snapshots/reminder-inline")
-        check(directory.isDirectory || directory.mkdirs())
-        val bitmap = compose.onNodeWithTag("reminder-inline-preview").captureToImage().asAndroidBitmap()
-        File(directory, "reminder-inline-${style.name.lowercase()}-$state.png").outputStream().use {
-            check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
-        }
-    }
 
-    @Test fun rowWritesOnAndOffWithoutCollapsingTheSection() {
-        val model = TableReminderViewModel(source) { id, enabled ->
-            writes += id to enabled
-            source.value = source.value.map { if (it.id == id) it.copy(reminderEnabled = enabled) else it }
-        }
-        show(model)
-        open()
-        compose.onNodeWithText(off.name).performClick().assertIsOn().assertIsEnabled()
-        compose.onNodeWithText(off.name).performClick().assertIsOff().assertIsEnabled()
-        compose.onNodeWithText(title).assert(SemanticsMatcher.expectValue(
-            SemanticsProperties.StateDescription, context.getString(R.string.accordion_expanded),
-        ))
-        compose.onNodeWithText(beforeTitle).assertIsDisplayed()
-        compose.onNodeWithText(afterTitle).assertIsDisplayed()
-        assertEquals(listOf(off.id to true, off.id to false), writes)
-    }
 
-    @Test fun masterOffHintTracksTheParentToggleAndKeepsEmptyState() {
-        source.value = emptyList()
-        show()
+
+
+
+    @Test fun emptyHintWaitsForLoadingAndSubtitleTracksTheMasterSwitch() {
+        val loading = MutableSharedFlow<List<TimeTableEntity>>(replay = 1)
+        show(TableReminderViewModel(loading) { _, _ -> })
         open()
+        val empty = compose.onNodeWithText(context.getString(R.string.table_reminder_empty))
+        empty.assertDoesNotExist()
+        compose.runOnIdle { assertTrue(loading.tryEmit(emptyList())) }
+        empty.assertIsDisplayed()
         compose.onNodeWithText(context.getString(R.string.table_reminder_subtitle)).assertIsDisplayed()
-        compose.onNodeWithText(context.getString(R.string.table_reminder_empty)).assertIsDisplayed()
         compose.runOnIdle { masterEnabled = false }
         compose.onNodeWithText(context.getString(R.string.table_reminder_master_off)).assertIsDisplayed()
-        compose.onNodeWithText(context.getString(R.string.table_reminder_empty)).assertIsDisplayed()
+        empty.assertIsDisplayed()
         compose.onNodeWithText(context.getString(R.string.table_reminder_subtitle)).assertDoesNotExist()
-    }
-
-    @Test fun loadingDoesNotPretendToBeAnEmptyTableList() {
-        val loading = MutableSharedFlow<List<TimeTableEntity>>(replay = 1)
-        val model = TableReminderViewModel(loading) { _, _ -> }
-        show(model)
-        open()
-        compose.onNodeWithText(context.getString(R.string.table_reminder_empty)).assertDoesNotExist()
-        compose.runOnIdle { assertTrue(loading.tryEmit(emptyList())) }
-        compose.onNodeWithText(context.getString(R.string.table_reminder_empty)).assertIsDisplayed()
-    }
-
-    @Test fun echoBeforeWriterReturnsOnlyUnlocksAfterTheWritePhaseChanges() {
-        show()
-        open()
-        compose.onNodeWithText(off.name).performClick().assertIsNotEnabled()
-        compose.runOnIdle { source.value = listOf(on) }
-        compose.onNodeWithText(off.name).assertIsOn().assertIsNotEnabled()
-        compose.runOnIdle { saved.complete(Unit) }
-        compose.onNodeWithText(off.name).assertIsOn().assertIsEnabled()
-        compose.runOnIdle { assertTrue(vm.pending.isEmpty()) }
-        assertEquals(listOf(off.id to true), writes)
     }
 
     @Test fun writerReturningBeforeEchoKeepsOnlyThatTablePendingAcrossCollapse() {
@@ -209,9 +163,9 @@ class TableReminderInlineCardTest {
 
     @Test fun failedSaveKeepsDatabaseValueShowsFeedbackAndAllowsRetry() {
         var attempts = 0
-        val model = TableReminderViewModel(source) { _, _ ->
-            attempts++
-            error("Save rejected")
+        val model = TableReminderViewModel(source) { id, enabled ->
+            if (++attempts <= 2) error("Save rejected")
+            source.value = source.value.map { if (it.id == id) it.copy(reminderEnabled = enabled) else it }
         }
         show(model)
         open()
@@ -224,5 +178,9 @@ class TableReminderInlineCardTest {
             assertTrue(model.pending.isEmpty())
             assertEquals(context.getString(R.string.table_reminder_save_failed), ShadowToast.getTextOfLatestToast())
         }
+        // 恢复正常后开和关都能写入, 分区不收起
+        compose.onNodeWithText(off.name).performClick().assertIsOn().assertIsEnabled()
+        compose.onNodeWithText(off.name).performClick().assertIsOff().assertIsEnabled()
+        assertEquals(4, attempts)
     }
 }

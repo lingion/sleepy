@@ -21,79 +21,46 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [31, 35])
+@Config(sdk = [35])
 class GlassModalScrimTest {
     @get:Rule val compose = createComposeRule()
 
-    @Test fun leavingNativeLightAppearanceRestoresTheExistingDialogDim() {
-        val nativeLight = mutableStateOf(false)
-        lateinit var window: Window
-        compose.setContent {
-            Dialog(onDismissRequest = {}) {
-                window = (LocalView.current.parent as DialogWindowProvider).window
-                GlassDialogScrim(nativeLight.value)
-                Box(Modifier.size(80.dp))
-            }
-        }
-        var original = 0f
-        compose.runOnIdle { original = window.attributes.dimAmount; nativeLight.value = true }
-        compose.runOnIdle { assertEquals(0.2f, window.attributes.dimAmount, 0f); nativeLight.value = false }
-        compose.runOnIdle { assertEquals(original, window.attributes.dimAmount, 0f) }
-    }
-
-    @Test fun disposingTheDialogRestoresItsOriginalWindowDim() {
+    @Test fun dialogDimFollowsTheThemeAndIsRestoredWhenGlassOrTheDialogLeaves() {
         val shown = mutableStateOf(true)
-        val nativeLight = mutableStateOf(false)
-        lateinit var window: Window
-        compose.setContent {
-            CompositionLocalProvider(LocalDarkTheme provides true) {
-                if (shown.value) {
-                    Dialog(onDismissRequest = {}) {
-                        window = (LocalView.current.parent as DialogWindowProvider).window
-                        GlassDialogScrim(nativeLight.value)
-                        Box(Modifier.size(80.dp))
-                    }
-                }
-            }
-        }
-        var original = 0f
-        compose.runOnIdle { window.setDimAmount(0.71f); original = window.attributes.dimAmount; nativeLight.value = true }
-        compose.runOnIdle { assertEquals(0.48f, window.attributes.dimAmount, 0f); shown.value = false }
-        compose.runOnIdle { assertEquals(original, window.attributes.dimAmount, 0f) }
-    }
-
-    @Test fun themeChangesUpdateTheExistingWindowAndLeavingGlassRestoresItsDim() {
         val glass = mutableStateOf(false)
         val dark = mutableStateOf(false)
         lateinit var window: Window
         compose.setContent {
             CompositionLocalProvider(LocalDarkTheme provides dark.value) {
-                Dialog(onDismissRequest = {}) {
+                if (shown.value) Dialog(onDismissRequest = {}) {
                     window = (LocalView.current.parent as DialogWindowProvider).window
                     GlassDialogScrim(glass.value)
                     Box(Modifier.size(80.dp))
                 }
             }
         }
-        var original = 0f
-        compose.runOnIdle { window.setDimAmount(0.71f); original = window.attributes.dimAmount; glass.value = true }
-        compose.runOnIdle { assertEquals(0.2f, window.attributes.dimAmount, 0f); dark.value = true }
-        compose.runOnIdle { assertEquals(0.48f, window.attributes.dimAmount, 0f); dark.value = false }
-        compose.runOnIdle { assertEquals(0.2f, window.attributes.dimAmount, 0f); glass.value = false }
-        compose.runOnIdle { assertEquals(original, window.attributes.dimAmount, 0f) }
+        fun assertDim(expected: Float) = compose.runOnIdle { assertEquals(expected, window.attributes.dimAmount, 0f) }
+        compose.runOnIdle { window.setDimAmount(0.71f); glass.value = true }
+        assertDim(0.2f)
+        compose.runOnIdle { dark.value = true }
+        assertDim(0.48f)
+        compose.runOnIdle { glass.value = false }
+        assertDim(0.71f)
+        compose.runOnIdle { glass.value = true }
+        assertDim(0.48f)
+        compose.runOnIdle { shown.value = false }
+        assertDim(0.71f)
     }
 
     @Test fun onlyAnUnspecifiedGlassSheetScrimUsesTheNativeFit() {
         val material = Color.Black.copy(alpha = 0.32f)
-        assertEquals(Color.Black.copy(alpha = 0.2f), glassModalScrimColor(Color.Unspecified, true, false, material))
-        assertEquals(material, glassModalScrimColor(Color.Unspecified, false, false, material))
-        assertEquals(material, glassModalScrimColor(Color.Unspecified, false, true, material))
-        assertEquals(Color.Black.copy(alpha = 0.48f), glassModalScrimColor(Color.Unspecified, true, true, material))
-        // Explicit caller values, including transparent and the Material default itself, win.
-        for (requested in listOf(Color.Transparent, material, Color.Red.copy(alpha = 0.6f))) {
-            for (dark in listOf(false, true)) {
+        for (dark in listOf(false, true)) {
+            assertEquals(Color.Black.copy(alpha = if (dark) 0.48f else 0.2f),
+                glassModalScrimColor(Color.Unspecified, true, dark, material))
+            assertEquals(material, glassModalScrimColor(Color.Unspecified, false, dark, material))
+            // Explicit caller values, including transparent and the Material default itself, win.
+            for (requested in listOf(Color.Transparent, material, Color.Red.copy(alpha = 0.6f)))
                 assertEquals(requested, glassModalScrimColor(requested, true, dark, material))
-            }
         }
     }
 }

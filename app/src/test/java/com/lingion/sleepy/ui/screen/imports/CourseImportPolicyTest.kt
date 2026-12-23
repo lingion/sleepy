@@ -3,7 +3,9 @@ package com.lingion.sleepy.ui.screen.imports
 import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.util.CourseImportPolicy
 import com.lingion.sleepy.util.TimeTableUtils
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CourseImportPolicyTest {
@@ -17,20 +19,16 @@ class CourseImportPolicyTest {
         TimeTableUtils.TimeSlotRow(2, "08:55", "09:40"),
     ))
 
-    @Test fun `backup is enabled and conflicting courses are skipped by default`() {
+    @Test fun `backup is on and conflicts are skipped unless the user keeps them`() {
         assertEquals(ImportDecision(true, false), ImportDecision())
-    }
-
-    @Test fun `existing overlap does not reject an unrelated incoming course`() {
-        val existing = listOf(course("A"), course("B"), course("C"))
-        val conflict = course("Same period")
-        val free = course("Later period", node = 2)
-        val incoming = listOf(conflict, free)
-        assertEquals(listOf(free), CourseImportPolicy.selectIncoming(incoming, existing, false, timeJson))
+        val existing = listOf(course("Existing"))
+        val incoming = listOf(course("Overlap"), course("Free", 2))
+        assertEquals(listOf(incoming[1]), CourseImportPolicy.selectIncoming(incoming, existing, false, timeJson))
         assertEquals(incoming, CourseImportPolicy.selectIncoming(incoming, existing, true, timeJson))
     }
 
-    @Test fun `opposite week parity is not a conflict`() {
+    @Test fun `different days and opposite week parity are not conflicts`() {
+        assertFalse(CourseImportPolicy.conflicts(course("Mon"), course("Tue").copy(day = 2), timeJson))
         assertFalse(CourseImportPolicy.conflicts(course("Odd").copy(type = 1), course("Even").copy(type = 2), timeJson))
         assertTrue(CourseImportPolicy.conflicts(course("Odd").copy(type = 1), course("Every"), timeJson))
         assertFalse(CourseImportPolicy.conflicts(
@@ -46,26 +44,9 @@ class CourseImportPolicyTest {
         assertTrue(CourseImportPolicy.conflicts(irregular, course("First"), timeJson))
     }
 
-    @Test fun `conflict switch keeps all or skips overlaps without editing original courses`() {
-        val original = listOf(course("Existing"))
-        val incoming = listOf(course("Overlap"), course("Free", 2))
-        for (backup in listOf(false, true)) {
-            for (append in listOf(false, true)) {
-                val decision = ImportDecision(backup, append)
-                val accepted = CourseImportPolicy.selectIncoming(incoming, original, decision.appendConflicts, timeJson)
-                assertEquals(if (append) incoming else listOf(incoming[1]), accepted)
-                assertEquals(listOf(course("Existing")), original)
-            }
-        }
-    }
-
     @Test fun `conflicting source courses are retained when target is empty`() {
         val incoming = listOf(course("A"), course("B"))
         assertEquals(incoming, CourseImportPolicy.selectIncoming(incoming, emptyList(), false, timeJson))
-    }
-
-    @Test fun `all conflicts disabled produces no courses to save`() {
-        assertTrue(CourseImportPolicy.selectIncoming(listOf(course("New")), listOf(course("Old")), false, timeJson).isEmpty())
     }
 
     @Test fun `preview and commit filter agree for mixed parity and custom times`() {

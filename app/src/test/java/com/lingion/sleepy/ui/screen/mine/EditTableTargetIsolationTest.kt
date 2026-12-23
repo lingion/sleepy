@@ -78,13 +78,13 @@ class EditTableTargetIsolationTest {
             db.courseDao().insert(course(1, "Selected course A"))
             db.courseDao().insert(course(1, "Selected course B"))
         }
-        compose.runOnIdle { model = ScheduleViewModel() }
+        model = ScheduleViewModel()
         await { model.state.value.selectedTableId == 1L && model.state.value.courses.size == 2 }
     }
 
     @After fun cleanup() {
         val modelJob = model.viewModelScope.coroutineContext[Job]!!
-        compose.runOnIdle { modelJob.cancel() }
+        modelJob.cancel()
         await { modelJob.isCompleted }
         runBlocking { modelJob.cancelAndJoin() }
         ReminderRescheduler.resetForTest()
@@ -93,23 +93,15 @@ class EditTableTargetIsolationTest {
         db.close()
     }
 
-    @Test fun deletingAnEmptyUnselectedTableDoesNotClaimTheSelectedTablesCourses() {
-        showEditor()
-        openDeleteConfirmation()
-
-        compose.onNodeWithText(app.getString(R.string.edit_table_delete_msg, "Edited timetable"))
-            .assertIsDisplayed()
-        compose.onNodeWithText(app.getString(R.string.edit_table_delete_msg_count, "Edited timetable", 2))
-            .assertDoesNotExist()
-        assertEquals(1L, model.state.value.selectedTableId)
-        assertEquals(2, runBlocking { db.courseDao().getByTable(1).size })
-    }
 
     @Test fun deletionCountAndDeletionBothUseTheExplicitTargetTable() {
-        runBlocking { db.courseDao().insert(course(2, "Edited course")) }
         var deleted = false
         showEditor(onDeleted = { deleted = true })
         openDeleteConfirmation()
+        // 目标课表没有课时, 不能把当前选中课表的课数算进来
+        compose.onNodeWithText(app.getString(R.string.edit_table_delete_msg, "Edited timetable")).assertIsDisplayed()
+        runBlocking { db.courseDao().insert(course(2, "Edited course")) }
+        await { model.observeTableEditorContent(2).value?.courseCount == 1 }
 
         compose.onNodeWithText(app.getString(R.string.edit_table_delete_msg_count, "Edited timetable", 1))
             .assertIsDisplayed()
@@ -165,38 +157,21 @@ class EditTableTargetIsolationTest {
         assertEquals(1L, model.state.value.selectedTableId)
     }
 
-    @Test fun hiddenEditorsKeepSeparateCurrentSnapshotsWithoutAVisibleCollector() {
-        val (selectedPeriod, editedPeriod) = bindDistinctSchedules()
-        val selectedContent = compose.runOnIdle { model.observeTableEditorContent(1) }
-        val editedContent = compose.runOnIdle { model.observeTableEditorContent(2) }
-        await { selectedContent.value != null && editedContent.value != null }
-
-        assertEquals(selectedPeriod, selectedContent.value!!.effectivePeriodTable)
-        assertEquals(editedPeriod, editedContent.value!!.effectivePeriodTable)
-        val changedPeriod = editedPeriod.copy(name = "Updated while editor is hidden")
-        runBlocking {
-            db.periodTableDao().update(changedPeriod)
-            db.courseDao().insert(course(2, "Added while editor is hidden"))
-        }
-        await {
-            editedContent.value?.effectivePeriodTable == changedPeriod &&
-                editedContent.value?.courseCount == 1
-        }
-
-        val returnedContent = compose.runOnIdle { model.observeTableEditorContent(2) }
-        assertSame(editedContent, returnedContent)
-        assertEquals(changedPeriod, returnedContent.value!!.effectivePeriodTable)
-        assertEquals(2L, returnedContent.value!!.tableId)
-        assertEquals(selectedPeriod, selectedContent.value!!.effectivePeriodTable)
-        assertEquals(2, selectedContent.value!!.courseCount)
-        assertEquals(1L, model.state.value.selectedTableId)
-    }
 
     @Test fun deletingATableStopsItsCachedObserverAndRestoringItsIdCreatesAFreshOne() {
-        val (selectedPeriod, _) = bindDistinctSchedules()
-        val selectedContent = compose.runOnIdle { model.observeTableEditorContent(1) }
-        val editedContent = compose.runOnIdle { model.observeTableEditorContent(2) }
+        val (selectedPeriod, editedPeriod) = bindDistinctSchedules()
+        val selectedContent = model.observeTableEditorContent(1)
+        val editedContent = model.observeTableEditorContent(2)
         await { selectedContent.value != null && editedContent.value != null }
+        // 没有界面在收集时, 另一张课表的快照也要跟着数据库更新
+        val renamed = editedPeriod.copy(name = "Updated while hidden")
+        runBlocking {
+            db.courseDao().insert(course(2, "Added while editor is hidden"))
+            db.periodTableDao().update(renamed)
+        }
+        await { editedContent.value?.let { it.courseCount == 1 && it.effectivePeriodTable == renamed } == true }
+        assertEquals(2, selectedContent.value!!.courseCount)
+        assertEquals(selectedPeriod, selectedContent.value!!.effectivePeriodTable)
         val originalTable = runBlocking { db.timeTableDao().getById(2)!! }
 
         runBlocking { db.timeTableDao().deleteById(2) }
@@ -209,7 +184,7 @@ class EditTableTargetIsolationTest {
             db.courseDao().insert(course(1, "Added to surviving table"))
         }
         await { model.state.value.tables.any { it.id == 2L } }
-        val restoredContent = compose.runOnIdle { model.observeTableEditorContent(2) }
+        val restoredContent = model.observeTableEditorContent(2)
         await {
             restoredContent.value?.courseCount == 1 &&
                 selectedContent.value?.courseCount == 3 &&
@@ -220,7 +195,7 @@ class EditTableTargetIsolationTest {
         assertEquals(stoppedSnapshot, editedContent.value)
         assertEquals(2L, restoredContent.value!!.tableId)
         assertEquals(20L, restoredContent.value!!.effectivePeriodTable!!.id)
-        assertSame(selectedContent, compose.runOnIdle { model.observeTableEditorContent(1) })
+        assertSame(selectedContent, model.observeTableEditorContent(1))
         assertEquals(1L, model.state.value.selectedTableId)
     }
 

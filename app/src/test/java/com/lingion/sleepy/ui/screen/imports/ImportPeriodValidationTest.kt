@@ -6,7 +6,8 @@ import androidx.test.core.app.ApplicationProvider
 import com.lingion.sleepy.R
 import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.util.TimeTableUtils
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -22,29 +23,23 @@ class ImportPeriodValidationTest {
     )
     private fun row(node: Int, start: String, end: String) = TimeTableUtils.TimeSlotRow(node, start, end)
 
-    @Test fun overlappingRowsCannotBeConfirmedEvenWhenEachRowHasValidClocks() {
-        val rows = listOf(row(1, "21:35", "22:20"), row(2, "21:45", "22:30"))
-        assertEquals(
-            TimeTableUtils.validatePeriodRows(rows).errorMessage(context),
+    @Test fun `missing blank overlapping and out of range periods block saving`() {
+        for ((message, rows) in listOf(
+            "重叠" to listOf(row(1, "21:35", "22:20"), row(2, "21:45", "22:30")),
+            "超出一天" to listOf(row(1, "24:00", "25:00")),
+        )) assertEquals(
+            message, requireNotNull(TimeTableUtils.validatePeriodRows(rows).errorMessage(context)),
             importPeriodValidationError(context, listOf(course()), rows),
         )
+        val first = row(1, "08:30", "09:15")
+        for ((message, rows) in listOf("缺少课程用到的第二节" to listOf(first), "第二节没有填写" to listOf(first, row(2, "", "")))) {
+            assertEquals(message, context.getString(R.string.slot_time_required, 2L), importPeriodValidationError(context, listOf(course(1, 2)), rows))
+        }
+        // 课程没用到第二节时,空白的行仍要填。
+        assertEquals(context.getString(R.string.slot_time_required, 2L), importPeriodValidationError(context, listOf(course()), listOf(first, row(2, "", ""))))
     }
 
-    @Test fun outOfRangeClockCannotBeConfirmed() {
-        val rows = listOf(row(1, "24:00", "25:00"))
-        assertEquals(
-            TimeTableUtils.validatePeriodRows(rows).errorMessage(context),
-            importPeriodValidationError(context, listOf(course()), rows),
-        )
-    }
-
-    @Test fun deletingARequiredPeriodStillReportsItBeforeSaving() {
-        val rows = listOf(row(1, "08:30", "09:15"))
-        assertEquals(context.getString(R.string.slot_time_required, 2L),
-            importPeriodValidationError(context, listOf(course(1, 2)), rows))
-    }
-
-    @Test fun validTouchingPeriodsAndActualTimeCourseCanBeConfirmed() {
+    @Test fun `touching periods and courses with their own time can be saved`() {
         val rows = listOf(row(1, "08:30", "09:15"), row(2, "09:15", "10:00"))
         val actual = course(13).copy(ownTime = true, startTime = "18:00", endTime = "19:00")
         assertNull(importPeriodValidationError(context, listOf(course(1, 2), actual), rows))

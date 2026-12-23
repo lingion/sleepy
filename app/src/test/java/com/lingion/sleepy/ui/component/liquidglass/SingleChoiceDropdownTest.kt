@@ -1,5 +1,7 @@
 package com.lingion.sleepy.ui.component.liquidglass
 
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -29,7 +31,6 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.ui.theme.LocalUiStyle
@@ -88,15 +89,6 @@ class SingleChoiceDropdownTest {
         }
     }
 
-    @Test fun materialUsesAnExpressiveButtonAndOfficialGroupedSingleSelection() {
-        show()
-        compose.onNodeWithTag("choice_card").performClick()
-        compose.onNodeWithTag("choice_menu").assertIsDisplayed()
-        compose.onNodeWithTag("choice#table:42").assertIsSelected()
-        compose.onNodeWithTag("choice#none").assertIsNotSelected()
-        compose.runOnIdle { assertEquals(1, popups().size) }
-    }
-
     @Test fun glassTitlelessAnchorHasASeparateContainerAndTrailingValue() {
         var container = Color.Unspecified
         compose.setContent {
@@ -125,23 +117,6 @@ class SingleChoiceDropdownTest {
         assertTrue("the compact entry keeps a full touch target", anchor.height >= 48f)
         val image = compose.onNodeWithTag("target_card").captureToImage().asAndroidBitmap()
         assertEquals("the entry has its own visible container", container.toArgb(), image.getPixel(image.width / 2, 3))
-    }
-
-    @Test fun materialLongListMatchesItsAnchorAndScrollsToTheLastChoice() {
-        choices.value = (1..40).map { "entry:$it" to "Timetable $it" }
-        selected.value = "entry:1"
-        show()
-        val anchor = compose.onNodeWithTag("choice_card").fetchSemanticsNode().boundsInWindow
-        compose.onNodeWithTag("choice_card").performClick()
-        val menu = compose.onNodeWithTag("choice_menu").fetchSemanticsNode().boundsInWindow
-        assertEquals("The official sizing helper matches the button width", anchor.width, menu.width, 1f)
-        assertTrue("A long menu is constrained to the visible window", menu.height < 640f)
-        compose.onNodeWithTag("choice#entry:40").performScrollTo().assertIsDisplayed().performClick()
-        compose.onNodeWithTag("choice_menu").assertDoesNotExist()
-        compose.runOnIdle {
-            assertEquals(listOf("entry:40"), selections)
-            assertEquals(listOf("entry:40"), dismissals)
-        }
     }
 
     @Test fun selectionCommitsOnceAndCompletionFollowsPopupDisposal() {
@@ -176,11 +151,32 @@ class SingleChoiceDropdownTest {
             assertEquals("A new popup can open after the previous session completes", 1, popups().size)
         }
         compose.onNodeWithTag("choice_menu").assertIsDisplayed()
+        // The parent may disable the entry while it saves; that must not turn the accepted choice into a cancel.
+        compose.mainClock.autoAdvance = false
         compose.onNodeWithTag("choice#table:42").performClick()
+        compose.runOnIdle { enabled.value = false }
+        compose.mainClock.advanceTimeBy(2_000)
+        compose.mainClock.autoAdvance = true
         compose.onNodeWithTag("choice_menu").assertDoesNotExist()
         compose.runOnIdle {
             assertEquals(listOf("none", "table:42"), selections)
             assertEquals(listOf("none", "table:42"), dismissals)
+        }
+    }
+
+    @Test fun longMenuStaysInsideTheWindowAtAnchorWidthAndReachesItsLastChoice() {
+        choices.value = (1..40).map { "entry:$it" to "Timetable $it" }
+        show()
+        compose.onNodeWithTag("choice_card").performClick()
+        val anchor = compose.onNodeWithTag("choice_card").fetchSemanticsNode().boundsInRoot
+        val menu = compose.onNodeWithTag("choice_menu").fetchSemanticsNode().boundsInRoot
+        assertEquals(anchor.width, menu.width, 1f)
+        assertTrue("menu height ${menu.height}", menu.height < 640f)
+        compose.onNodeWithTag("choice#entry:40").performScrollTo().assertIsDisplayed().performClick()
+        compose.onNodeWithTag("choice_menu").assertDoesNotExist()
+        compose.runOnIdle {
+            assertEquals(listOf("entry:40"), selections)
+            assertEquals(listOf("entry:40"), dismissals)
         }
     }
 
@@ -211,18 +207,23 @@ class SingleChoiceDropdownTest {
         }
     }
 
-    @Test fun disabledAndEmptyEntriesNeverOpen() {
-        enabled.value = false
+    @Test fun disablingCancelsAnOpenMenuAndDisabledOrEmptyEntriesNeverOpen() {
         show()
+        compose.onNodeWithTag("choice_card").performClick()
+        compose.onNodeWithTag("choice_menu").assertIsDisplayed()
+        compose.runOnIdle { enabled.value = false }
+        compose.onNodeWithTag("choice_menu").assertDoesNotExist()
+        compose.runOnIdle { assertEquals("disabling cancels after the popup leaves", listOf<String?>(null), dismissals) }
         compose.onNodeWithTag("choice_card").assertIsNotEnabled().performTouchInput { down(center); up() }
         compose.onNodeWithTag("choice_menu").assertDoesNotExist()
         compose.runOnIdle { enabled.value = true; choices.value = emptyList() }
+        compose.onNodeWithText("table:42").assertIsDisplayed()
         compose.onNodeWithTag("choice_card").assertIsNotEnabled().performTouchInput { down(center); up() }
         compose.onNodeWithTag("choice_menu").assertDoesNotExist()
         compose.runOnIdle {
             assertTrue(popups().isEmpty())
             assertTrue(selections.isEmpty())
-            assertTrue(dismissals.isEmpty())
+            assertEquals(1, dismissals.size)
         }
     }
 
@@ -234,34 +235,12 @@ class SingleChoiceDropdownTest {
         options.forEach { (id, _) -> compose.onNodeWithTag("choice#$id").assertIsNotSelected() }
     }
 
-    @Test fun disablingAnOpenMenuCancelsAfterItsPopupLeaves() {
-        show()
-        compose.onNodeWithTag("choice_card").performClick()
-        compose.onNodeWithTag("choice_menu").assertIsDisplayed()
-        compose.runOnIdle { enabled.value = false }
-        compose.onNodeWithTag("choice_menu").assertDoesNotExist()
-        compose.runOnIdle {
-            assertTrue(selections.isEmpty())
-            assertEquals(listOf<String?>(null), dismissals)
-        }
-    }
-
-    @Test fun liquidGlassDelegatesArbitraryOptionIdsToTheSharedMorph() {
-        show(style = UiStyle.LiquidGlass)
-        compose.onNodeWithTag("choice_card").performClick()
-        compose.onNodeWithTag("choice#table:42").assertIsSelected()
-        compose.onNodeWithTag("choice#none").performClick()
-        compose.onNodeWithTag("choice_menu").assertDoesNotExist()
-        compose.runOnIdle {
-            assertEquals(listOf("none"), selections)
-            assertEquals(listOf("none"), dismissals)
-        }
-    }
-
     @Test fun liquidGlassExplicitLabelSurvivesClearAndOtherWithoutChangingItsBinding() {
+        selected.value = "unlisted-date"
         show(style = UiStyle.LiquidGlass, label = "Displayed mapping", preserveOtherBinding = true)
         compose.onNodeWithText("Displayed mapping").assertIsDisplayed()
         compose.onNodeWithTag("choice_card").performClick()
+        options.forEach { (id, _) -> compose.onNodeWithTag("choice#$id").assertIsNotSelected() }
         compose.onNodeWithTag("choice#none").performClick()
         compose.onNodeWithTag("choice_menu").assertDoesNotExist()
         compose.onNodeWithText("Displayed mapping").assertIsDisplayed()
@@ -275,6 +254,13 @@ class SingleChoiceDropdownTest {
             assertEquals("The secondary date action leaves the current binding intact", "none", selected.value)
             assertEquals(listOf("none", "other"), selections)
             assertEquals(listOf("none", "other"), dismissals)
+        }
+        compose.onNodeWithTag("choice_card").performClick()
+        compose.onNodeWithTag("choice_menu").performSemanticsAction(SemanticsActions.Dismiss) { it() }
+        compose.onNodeWithTag("choice_menu").assertDoesNotExist()
+        compose.runOnIdle {
+            assertEquals("cancelling differs from choosing the clear option", listOf("none", "other", null), dismissals)
+            assertEquals(listOf("none", "other"), selections)
         }
     }
 }

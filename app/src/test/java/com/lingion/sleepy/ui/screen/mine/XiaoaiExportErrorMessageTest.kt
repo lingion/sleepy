@@ -26,7 +26,7 @@ class XiaoaiExportErrorMessageTest {
     }
 
     @Test
-    fun missingTimeMessage_identifiesCourseAndPeriodInEverySupportedLanguage() {
+    fun missingTimeMessageNamesCourseAndPeriodInEveryLanguageAndOtherErrorsFallBack() {
         val error = XiaoaiPresetData.MissingPeriodTimeException("模拟电子技术实验", 13)
         for (language in listOf("zh-CN", "zh-TW", "en", "es", "ja")) {
             val ctx = context(language)
@@ -34,6 +34,8 @@ class XiaoaiExportErrorMessageTest {
             assertTrue(message, message.contains("模拟电子技术实验"))
             assertTrue(message, message.contains("13"))
             assertFalse(message, message.contains("%"))
+            assertEquals("$language: 其他错误用通用提示", ctx.getString(R.string.export_xiaoai_invalid),
+                xiaoaiExportErrorMessage(ctx, IllegalArgumentException()))
             assertFalse(message, message == ctx.getString(R.string.export_xiaoai_invalid))
         }
         assertEquals(
@@ -42,14 +44,4 @@ class XiaoaiExportErrorMessageTest {
         )
     }
 
-    @Test
-    fun otherValidationFailures_keepLocalizedFallbackMessage() {
-        for (language in listOf("zh-CN", "zh-TW", "en", "es", "ja")) {
-            val ctx = context(language)
-            assertEquals(
-                ctx.getString(R.string.export_xiaoai_invalid),
-                xiaoaiExportErrorMessage(ctx, IllegalArgumentException()),
-            )
-        }
-    }
 }

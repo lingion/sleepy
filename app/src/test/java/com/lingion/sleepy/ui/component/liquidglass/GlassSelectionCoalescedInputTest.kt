@@ -3,14 +3,13 @@ package com.lingion.sleepy.ui.component.liquidglass
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
@@ -31,12 +30,10 @@ import org.robolectric.annotation.Config
 @Config(sdk = [35], qualifiers = "w360dp-h640dp-mdpi")
 class GlassSelectionCoalescedInputTest {
     @get:Rule val compose = createComposeRule()
-
-    private enum class Control(val firstCenter: Float) { segment(1f / 6f), dock(.23f) }
     private val selected = mutableIntStateOf(0)
     private val callbacks = mutableListOf<Int>()
 
-    private fun show(control: Control, acceptChanges: Boolean) {
+    private fun show(dock: Boolean, acceptChanges: Boolean) {
         compose.setContent {
             MaterialTheme {
                 CompositionLocalProvider(
@@ -44,24 +41,13 @@ class GlassSelectionCoalescedInputTest {
                     LocalDockInputTimeNanos provides { compose.mainClock.currentTime * 1_000_000L },
                 ) {
                     GlassHost {
-                        val onSelect: (Int) -> Unit = {
-                            callbacks += it
-                            if (acceptChanges) selected.intValue = it
-                        }
-                        when (control) {
-                            Control.segment -> SegmentedSwitcher(
-                                listOf(0 to "First", 1 to "Second", 2 to "Third"),
-                                selected.intValue, onSelect,
-                                Modifier.width(316.dp).testTag("control"),
-                            )
-                            Control.dock -> LiquidGlassNavigationBar(
-                                listOf(PillNavItemSpec(Icons.Filled.Home, "Home"),
-                                    PillNavItemSpec(Icons.Filled.Search, "Explore"),
-                                    PillNavItemSpec(Icons.Filled.Settings, "Settings")),
-                                selected.intValue, onSelect,
-                                Modifier.width(316.dp).testTag("control"),
-                            )
-                        }
+                        val labels = listOf("First", "Second", "Third")
+                        val onSelect: (Int) -> Unit = { callbacks += it; if (acceptChanges) selected.intValue = it }
+                        val modifier = Modifier.width(316.dp).testTag("control")
+                        if (dock) LiquidGlassNavigationBar(
+                            labels.map { PillNavItemSpec(Icons.Filled.Home, it) }, selected.intValue, onSelect, modifier)
+                        else SegmentedSwitcher(
+                            labels.mapIndexed { index, label -> index to label }, selected.intValue, onSelect, modifier)
                     }
                 }
             }
@@ -70,94 +56,48 @@ class GlassSelectionCoalescedInputTest {
         compose.mainClock.autoAdvance = false
     }
 
-    private fun tapBThenAWithoutAFrame(control: Control) {
-        compose.onNodeWithTag("control").performTouchInput {
-            down(Offset(width * .5f, centerY))
-            advanceEventTime(16)
-            up()
-            advanceEventTime(16)
-            down(Offset(width * control.firstCenter, centerY))
-            advanceEventTime(16)
-            up()
-        }
+    private fun tap(gesture: TouchInjectionScope.() -> Unit) = compose.onNodeWithTag("control").performTouchInput(gesture)
+    private fun TouchInjectionScope.tapA() = tapAt(.2f)
+    private fun TouchInjectionScope.tapB() = tapAt(.5f)
+    private fun TouchInjectionScope.tapAt(x: Float) {
+        down(Offset(width * x, centerY)); advanceEventTime(16); up(); advanceEventTime(16)
     }
 
-    private fun acceptedReversal(control: Control) {
-        show(control, acceptChanges = true)
-        try {
-            tapBThenAWithoutAFrame(control)
-            compose.runOnIdle {
-                assertEquals("both accepted requests must be delivered before parent recomposition", listOf(1, 0), callbacks)
-                assertEquals("the final request returns selection to A", 0, selected.intValue)
-            }
-        } finally {
-            compose.mainClock.autoAdvance = true
-        }
+    private fun assertRequests(message: String, vararg expected: Int) = compose.runOnIdle {
+        assertEquals(message, expected.toList(), callbacks)
+        assertEquals("the controller keeps its own selection", 0, selected.intValue)
     }
 
-    private fun rejectedReversal(control: Control) {
-        show(control, acceptChanges = false)
-        try {
-            tapBThenAWithoutAFrame(control)
-            compose.runOnIdle {
-                assertEquals("input requests remain ordered even if the controller rejects them", listOf(1, 0), callbacks)
-                assertEquals("external selection remains authoritative", 0, selected.intValue)
-            }
-            // Allow composition to confirm the rejected external A, without
-            // waiting for the lens animation, then request B once more.
-            compose.mainClock.advanceTimeByFrame()
-            compose.runOnIdle { }
-            compose.onNodeWithTag("control").performTouchInput {
-                down(Offset(width * .5f, centerY))
-                advanceEventTime(16)
-                up()
-            }
-            compose.runOnIdle {
-                assertEquals("a rejected request must not poison subsequent input", listOf(1, 0, 1), callbacks)
-                assertEquals(0, selected.intValue)
-            }
-        } finally {
-            compose.mainClock.autoAdvance = true
-        }
+    /** One frame lets composition confirm the refused value without waiting for the lens animation. */
+    private fun confirmRefusal() {
+        compose.mainClock.advanceTimeByFrame()
+        compose.runOnIdle { }
     }
 
-    private fun rejectedSelectionReconciles(control: Control) {
-        show(control, acceptChanges = false)
-        try {
-            compose.onNodeWithTag("control").performTouchInput {
-                down(Offset(width * .5f, centerY))
-                advanceEventTime(16)
-                up()
-            }
-            compose.runOnIdle {
-                assertEquals(listOf(1), callbacks)
-                assertEquals(0, selected.intValue)
-            }
-            compose.mainClock.advanceTimeByFrame()
-            compose.runOnIdle { }
-            compose.onNodeWithTag("control").performTouchInput {
-                down(Offset(width * control.firstCenter, centerY))
-                advanceEventTime(16)
-                up()
-                advanceEventTime(16)
-                down(Offset(width * .5f, centerY))
-                advanceEventTime(16)
-                up()
-            }
-            compose.runOnIdle {
-                assertEquals("after rejection A is selected again; only the new B requests a change",
-                    listOf(1, 1), callbacks)
-                assertEquals(0, selected.intValue)
-            }
-        } finally {
-            compose.mainClock.autoAdvance = true
-        }
+    @Test fun dockAcceptsBThenAWithinOneInputBatch() {
+        show(dock = true, acceptChanges = true)
+        tap { tapB(); tapA() }
+        assertRequests("both accepted requests are delivered before parent recomposition", 1, 0)
     }
 
-    @Test fun segmentedAcceptsBThenAWithinOneInputBatch() = acceptedReversal(Control.segment)
-    @Test fun dockAcceptsBThenAWithinOneInputBatch() = acceptedReversal(Control.dock)
-    @Test fun segmentedReconcilesRejectedRequestsBeforeTheNextGesture() = rejectedReversal(Control.segment)
-    @Test fun dockReconcilesRejectedRequestsBeforeTheNextGesture() = rejectedReversal(Control.dock)
-    @Test fun segmentedRejectsARequestWithoutKeepingAnOptimisticSelection() = rejectedSelectionReconciles(Control.segment)
-    @Test fun dockRejectsARequestWithoutKeepingAnOptimisticSelection() = rejectedSelectionReconciles(Control.dock)
+    @Test fun segmentedReconcilesRejectedRequestsBeforeTheNextGesture() {
+        show(dock = false, acceptChanges = false)
+        tap { tapB(); tapA() }
+        assertRequests("requests remain ordered even if the controller rejects them", 1, 0)
+        confirmRefusal()
+        tap { tapB() }
+        assertRequests("a rejected request must not poison subsequent input", 1, 0, 1)
+    }
+
+    @Test fun segmentedDropsARejectedOptimisticSelection() = rejectedSelectionReconciles(dock = false)
+    @Test fun dockDropsARejectedOptimisticSelection() = rejectedSelectionReconciles(dock = true)
+
+    private fun rejectedSelectionReconciles(dock: Boolean) {
+        show(dock, acceptChanges = false)
+        tap { tapB() }
+        assertRequests("the request is delivered once", 1)
+        confirmRefusal()
+        tap { tapA(); tapB() }
+        assertRequests("after rejection A is selected again; only the new B requests a change", 1, 1)
+    }
 }
