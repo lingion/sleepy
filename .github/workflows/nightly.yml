@@ -1,5 +1,4 @@
-# 白嫖 GitHub 的定时 runner: main 每天体检一次。
-# 现有 CI 只在 PR 上跑, dependabot 合入或 runner 镜像变更导致的漂移靠这个兜底。见 docs/ci-automation.md
+# 每晚在 main 执行根项目的完整构建，手动运行可选分支。
 name: Nightly Main Check
 
 on:
@@ -8,14 +7,14 @@ on:
   workflow_dispatch: {}
 
 concurrency:
-  group: nightly
-  cancel-in-progress: true
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
-  unit-test:
+  gradle-build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -24,15 +23,48 @@ jobs:
           distribution: temurin
           java-version-file: .tool-versions
       - uses: gradle/actions/setup-gradle@v6
+        id: gradle
       - uses: actions/cache@v6
         with:
           path: ~/.m2/repository/org/robolectric
           key: robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
           restore-keys: robolectric-${{ runner.os }}-
-      - name: Unit tests
+
+      # 与 CI 的 release-notes-consumers 使用同一版网站，避免镜像解析测试因缺少 HTML 而跳过。
+      - uses: actions/checkout@v7
+        with:
+          repository: lingion/sleepy-site
+          ref: 5e79170d01aa419efc5662f39125a1772a0cab26
+          path: .release-notes-site
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Prepare release mirror fixture
+        shell: bash
         run: |
-          set -o pipefail
-          ./gradlew :app:testDebugUnitTest :liquid-glass-runtime:testAndroidHostTest --stacktrace 2>&1 | tail -400
+          npm ci --prefix .release-notes-site --ignore-scripts
+          notes=$(find docs -maxdepth 1 -name 'release-notes-v*.md' | sort -V | tail -1)
+          node scripts/prepare_release_notes_site.mjs "$notes" .release-notes-site
+          test -s .release-notes-site/candidate-mirror.html
+
+      # 样本准备失败仍执行构建，保留失败状态。限制并发以免多个变体同时耗尽 Kotlin 堆。
+      - name: Full Gradle build
+        if: ${{ !cancelled() && steps.gradle.outcome == 'success' }}
+        env:
+          SLEEPY_RELEASE_MIRROR_FIXTURE: ${{ github.workspace }}/.release-notes-site/candidate-mirror.html
+        run: >-
+          ./gradlew build --init-script scripts/console-lifecycle.init.gradle
+          --continue --max-workers=1 --no-build-cache --rerun-tasks --stacktrace --console=plain
+      - name: Upload Gradle reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: nightly-gradle-reports
+          path: |
+            **/build/reports/
+            **/build/test-results/**/*.xml
+          retention-days: 7
 
   catalog-check:
     runs-on: ubuntu-latest
@@ -42,15 +74,3 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 scripts/generate_school_catalog.py --check
-
-  release-assemble:
-    # 确认 main 随时可出 release 产物 (含 R8 全链路)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version-file: .tool-versions
-      - uses: gradle/actions/setup-gradle@v6
-      - run: ./gradlew :app:assembleRelease --stacktrace
