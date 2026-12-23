@@ -241,13 +241,11 @@ def sign_bundle(source, destination, run, keystore, certificate, *, inspector=ci
     for abi in abis:
         directory = source / abi
         metadata = json.loads((directory / "build-info.json").read_text())
-        identity_fields = IDENTITY_FIELDS
-        if manual_pr:
-            identity_fields = tuple(field for field in IDENTITY_FIELDS if field not in ("pr_head_sha", "merge_sha"))
-        if any(metadata.get(field) != info.get(field) for field in identity_fields) or metadata["abi"] != abi:
+        if any(metadata.get(field) != info.get(field) for field in IDENTITY_FIELDS) or metadata["abi"] != abi:
             raise ValueError("ABI build identity differs from bundle")
         if manual_pr and (
-                metadata.get("pr_number") != str(manual_pr["number"])
+                # 构建计划把编号写成 JSON 整数，与上方摘要校验一致地按文本比较。
+                str(metadata.get("pr_number")) != str(manual_pr["number"])
                 or metadata.get("pr_head_sha") != manual_pr["head_sha"]
                 or metadata.get("merge_sha") != manual_pr["merge_sha"]):
             raise ValueError("ABI manual PR identity differs from bundle")

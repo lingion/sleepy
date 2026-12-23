@@ -84,7 +84,7 @@ def make_plan(event, context):
     }
     manual_pr = re.fullmatch(r"refs/pull/([1-9][0-9]*)/merge", requested)
     if kind == "workflow_dispatch" and manual_pr:
-        plan.update(pr_number=int(manual_pr.group(1)), pr_merge_ref=requested)
+        plan.update(pr_number=int(manual_pr.group(1)), pr_merge_ref=requested, base_repository=repo)
     if kind in ("pull_request", "pull_request_target"):
         # pull_request 在目标仓库运行；不能使用 fork 的 origin/main。
         plan.update(pr_head_sha=source_ref, base_repository=repo,
@@ -185,6 +185,12 @@ def prepare_source(source, plan):
             "-m", "Merge PR head into latest main for debug APK", revision)
         revision = git("rev-parse", "HEAD")
         prepared.update(main_sha=main_sha, merge_sha=revision)
+    elif plan.get("pr_merge_ref"):
+        # 手动构建直接检出 GitHub 的合并提交；身份取自实际提交，由签名端与 PR API 核对。
+        parents = git("rev-list", "--parents", "--max-count=1", revision).split()[1:]
+        if len(parents) != 2:
+            raise ValueError("Manual PR merge ref must resolve to a two-parent merge commit")
+        prepared.update(main_sha=parents[0], pr_head_sha=parents[1], merge_sha=revision)
     prepared["source_sha"] = revision
     return prepared
 
@@ -286,7 +292,7 @@ def render_summary(info, uploads, status):
     if info.get("pr_head_sha"):
         lines += [f"PR head SHA: {markdown(info['pr_head_sha'])}",
                   f"Main repository: {markdown(info.get('base_repository', 'unavailable'))}",
-                  f"Main SHA (fetched at build time): {markdown(info.get('main_sha', 'unavailable'))}",
+                  f"Main SHA (merged into this build): {markdown(info.get('main_sha', 'unavailable'))}",
                   f"Merge SHA: {markdown(info.get('merge_sha', 'unavailable'))}", ""]
     if info.get("delivery") == "signing-input":
         if info.get("official_signing"):
