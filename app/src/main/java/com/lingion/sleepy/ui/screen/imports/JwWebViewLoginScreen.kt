@@ -144,6 +144,7 @@ fun JwWebViewLoginScreen(
     onWebViewDisposed: ((WebView) -> Unit)? = null,
     initialSgAdapterId: String = "",
     onSgAdapterSelected: (String) -> Unit = {},
+    diagnosticOnly: Boolean = false,
     viewModel: JwImportViewModel = viewModel()
 ) {
     val colors = MaterialTheme.colorScheme
@@ -847,6 +848,7 @@ fun JwWebViewLoginScreen(
                     navigationHint = captureNavigationHint,
                     enabled = webViewRef != null,
                     onCapture = onCapturePage,
+                    diagnosticOnly = diagnosticOnly,
                 )
             }
         },
@@ -931,6 +933,7 @@ fun JwWebViewLoginScreen(
                     onToggleUa = { cancelCapture(); desktopUa = !desktopUa; uaSwitchReload++ },
                     onRefresh = { cancelCapture(); webViewRef?.reload() },
                     onCapture = { captureActionRef.get()?.invoke() },
+                    diagnosticOnly = diagnosticOnly,
                     modifier = Modifier.matchParentSize(),
                 )
             }
@@ -1086,12 +1089,21 @@ private fun JwWebView(
 }
 
 @Composable
-private fun CaptureBar(enabled: Boolean, navigationHint: String? = null, onCapture: () -> Unit) {
+private fun CaptureBar(
+    enabled: Boolean,
+    navigationHint: String? = null,
+    diagnosticOnly: Boolean = false,
+    onCapture: () -> Unit,
+) {
     if (LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null) {
-        JwImportGlassCaptureBar(enabled, navigationHint, onCapture, Modifier.navigationBarsPadding())
+        JwImportGlassCaptureBar(
+            enabled, navigationHint, onCapture, Modifier.navigationBarsPadding(),
+            diagnosticOnly = diagnosticOnly,
+        )
         return
     }
     val colors = MaterialTheme.colorScheme
+    val captureLabel = stringResource(if (diagnosticOnly) R.string.jw_diag_capture else R.string.jw_import_page)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1102,7 +1114,7 @@ private fun CaptureBar(enabled: Boolean, navigationHint: String? = null, onCaptu
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = stringResource(R.string.jw_after_login),
+                text = stringResource(if (diagnosticOnly) R.string.jw_diag_capture_hint else R.string.jw_after_login),
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant
             )
@@ -1115,7 +1127,7 @@ private fun CaptureBar(enabled: Boolean, navigationHint: String? = null, onCaptu
         Button(
             onClick = onCapture,
             enabled = enabled,
-            modifier = Modifier.dbgTag("jw_capture", text = stringResource(R.string.jw_import_page), role = "button"),
+            modifier = Modifier.dbgTag("jw_capture", text = captureLabel, role = "button"),
             shape = glassButtonShape(SleepyTheme.shapes.extraLarge),
         ) {
             Icon(
@@ -1123,7 +1135,7 @@ private fun CaptureBar(enabled: Boolean, navigationHint: String? = null, onCaptu
                 contentDescription = null,
                 modifier = Modifier.padding(end = 6.dp)
             )
-            Text(stringResource(R.string.jw_import_page))
+            Text(captureLabel)
         }
     }
 }

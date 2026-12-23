@@ -211,6 +211,10 @@ class JwImportActivity : ComponentActivity() {
                 // 正在解析的抓取，以及仍要读取网页的排查包导出；离开网页时一并取消。
                 val captureJob = remember { mutableStateOf<Job?>(null) }
                 val liveDumpJob = remember { mutableStateOf<Job?>(null) }
+                // 仅排错的学校与 selectedSchool 分开保存：草稿快照读的是后者，排错不能改动它。
+                var diagnosticSchool by remember { mutableStateOf<JwSchoolInfo?>(null) }
+                var diagnosticCapture by remember { mutableStateOf<JwDiagnosticCapture?>(null) }
+                var catalogNoticeForDiagnostics by remember { mutableStateOf(false) }
                 // 排查包导出原子进度 (2026-09-21 用户: 每一步在哪+百分之多少, 禁黑箱等待)
                 var dumpProgress by remember { mutableStateOf<DiagDumpProgress?>(null) }
                 // #27: 红条此前只置不清,报错后必须退出页面才消失。阶段一切换即清零。
@@ -1106,29 +1110,49 @@ class JwImportActivity : ComponentActivity() {
                             SchoolSelectScreen(
                                 onSchoolSelected = { school ->
                                     if (!school.canImport || school.isUnverified) {
+                                        catalogNoticeForDiagnostics = false
                                         catalogNotice = school
                                         return@SchoolSelectScreen
                                     }
+                                    diagnosticSchool = null
                                     selectedSchool = school
                                     selectedSgAdapterId = ""
                                     importSourceJson = ""
                                     exitDraftState = exitDraftState.copy(activeImport = incomingDraftId != null)
                                     stage = Stage.WebViewLogin
                                 },
-                                onBack = { requestExit() }
+                                onBack = { requestExit() },
+                                onDiagnoseSchool = { school ->
+                                    if (!school.canImport || school.isUnverified) {
+                                        catalogNoticeForDiagnostics = true
+                                        catalogNotice = school
+                                    } else {
+                                        diagnosticSchool = school
+                                        stage = Stage.WebViewLogin
+                                    }
+                                },
                             )
                         }
                     }
 
                     stage is Stage.WebViewLogin -> {
-                        val school = selectedSchool
+                        val diagnosing = diagnosticSchool
+                        val school = diagnosing ?: selectedSchool
                         if (school == null || !school.canImport) {
                             stage = Stage.SelectSchool
-                        } else saveableStateHolder.SaveableStateProvider("WebViewLogin") {
+                        } else saveableStateHolder.SaveableStateProvider(
+                            if (diagnosing != null) "WebViewDiagnose" else "WebViewLogin"
+                        ) {
                             JwWebViewLoginScreen(
                                 school = school,
-                                initialSgAdapterId = selectedSgAdapterId,
-                                onSgAdapterSelected = { selectedSgAdapterId = it; checkpointDraft() },
+                                diagnosticOnly = diagnosing != null,
+                                initialSgAdapterId = if (diagnosing != null) "" else selectedSgAdapterId,
+                                onSgAdapterSelected = {
+                                    if (diagnosing == null) {
+                                        selectedSgAdapterId = it
+                                        checkpointDraft()
+                                    }
+                                },
                                 onHtmlCaptured = { html, sch, periods, termStartDate ->
                                     // T6 双层判定：sch.type 已知直接用；空 → HTML/URL 组合兜底
                                     val rawType = sch.type
@@ -1209,6 +1233,17 @@ class JwImportActivity : ComponentActivity() {
                                             // Validate source metadata before replacing a completed capture.
                                             val capturedImportSourceJson = com.lingion.sleepy.data.jw.JwSgSourceMetadata
                                                 .capture(htmlForParse, effectiveType)
+                                            if (diagnosing != null) {
+                                                // 仅排错：到此为止，不写待导入状态、草稿或最近学校。
+                                                diagnosticCapture = JwDiagnosticCapture(
+                                                    school = sch,
+                                                    courses = courses,
+                                                    periodCount = com.lingion.sleepy.data.jw.JwSourcePeriods
+                                                        .resolve(htmlForParse, effectiveType, sch.name, periods).size,
+                                                )
+                                                statusMsg = null
+                                                return@launch
+                                            }
                                             // 不直接落库，进配置确认页
                                             parsedCourses = courses
                                             parsedDatedCourseOrigin = if (isDatedCapture) {
@@ -1293,6 +1328,12 @@ class JwImportActivity : ComponentActivity() {
                                     captureJob.value?.cancel()
                                     captureJob.value = null
                                     statusMsg = null
+                                    if (diagnosing != null) {
+                                        diagnosticSchool = null
+                                        diagnosticCapture = null
+                                        lastCaptureResult = null
+                                        lastDiagnosticSnapshot = null
+                                    }
                                     stage = Stage.SelectSchool
                                 },
                                 onWebViewReady = { wv ->
@@ -1312,6 +1353,16 @@ class JwImportActivity : ComponentActivity() {
                         } // end SaveableStateProvider("WebViewLogin") (school != null)
                     }
                 }
+                }
+
+                diagnosticCapture?.let { capture ->
+                    JwDiagnosticResultDialog(
+                        capture = capture,
+                        exporting = dumpProgress != null,
+                        status = statusMsg,
+                        onExport = { exportDiagnosticDump(capture.school) },
+                        onClose = { diagnosticCapture = null },
+                    )
                 }
 
                 shsmuStartReply?.let { reply ->
@@ -1360,7 +1411,10 @@ class JwImportActivity : ComponentActivity() {
                         confirmButton = {
                             TextButton(onClick = {
                                 catalogNotice = null
-                                if (mayTry) {
+                                if (mayTry && catalogNoticeForDiagnostics) {
+                                    diagnosticSchool = school
+                                    stage = Stage.WebViewLogin
+                                } else if (mayTry) {
                                     if (selectedSchool?.name != school.name) {
                                         selectedSgAdapterId = ""
                                         importSourceJson = ""
@@ -1503,7 +1557,7 @@ class JwImportActivity : ComponentActivity() {
                 // 错误提示统一 AlertDialog 双按钮 (2026-09-18 用户: 全 app 报错必须是弹窗,
                 // 确定 + 导出排查全量包 — 学生把包发给开发者, 免来回截图问诊)
                 errorMsg?.let { msg ->
-                    val dumpSchool = parsedSchool ?: selectedSchool
+                    val dumpSchool = diagnosticSchool ?: parsedSchool ?: selectedSchool
                     val actions: @Composable () -> Unit = {
                         // 导出(第三位 secondary) / 确定(confirm 位 primary)
                         // #27: 确定只关弹窗, 不退出页面 — 用户改完环境可当场重试

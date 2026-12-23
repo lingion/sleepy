@@ -820,6 +820,13 @@
     <string name="jw_diag_export_saved">Saved to Download/Sleepy/教务日志/%1$s</string>
     <string name="jw_diag_export_failed">Failed to generate package: %1$s</string>
     <string name="jw_diag_export_chooser">Share Diagnostic Package</string>
+    <string name="jw_diag_school_action">Test capture for %1$s (nothing is saved)</string>
+    <string name="jw_diag_capture">Test Capture</string>
+    <string name="jw_diag_capture_hint">Diagnostics only, no timetable is saved</string>
+    <string name="jw_diag_result_title">Test Capture Result</string>
+    <string name="jw_diag_result_summary">Course records captured: %1$d. Period times provided by the school: %2$d. Nothing is saved as a timetable. Compare this with the school website and export the package if something is wrong.</string>
+    <string name="jw_diag_result_course">%1$s\n%2$s, periods %3$d-%4$d, weeks %5$s\nTeacher: %6$s\nRoom: %7$s</string>
+    <string name="jw_diag_result_missing">Not provided</string>
     <string name="jw_diag_progress_step">Step %1$d / %2$d</string>
     <string name="jw_diag_progress_percent">%1$d%%</string>
     <string name="jw_diag_stage_dom_inventory">Capturing tappable DOM elements…</string>

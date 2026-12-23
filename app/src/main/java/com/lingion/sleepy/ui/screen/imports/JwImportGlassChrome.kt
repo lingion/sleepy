@@ -332,6 +332,7 @@ internal fun JwImportGlassOverlay(
     onRefresh: () -> Unit,
     onCapture: () -> Unit,
     modifier: Modifier = Modifier,
+    diagnosticOnly: Boolean = false,
 ) {
     val dragHost = remember { JwGlassDragHostState() }
     val density = LocalDensity.current
@@ -377,6 +378,7 @@ internal fun JwImportGlassOverlay(
             navigationHint = navigationHint,
             onCapture = onCapture,
             dragHost = dragHost,
+            diagnosticOnly = diagnosticOnly,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
@@ -776,15 +778,17 @@ internal fun JwImportGlassCaptureBar(
     onCapture: () -> Unit,
     modifier: Modifier = Modifier,
     dragHost: JwGlassDragHostState = remember { JwGlassDragHostState() },
+    diagnosticOnly: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
+    val captureLabel = stringResource(if (diagnosticOnly) R.string.jw_diag_capture else R.string.jw_import_page)
     val hintContent: @Composable () -> Unit = {
         Column(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
-                text = stringResource(R.string.jw_after_login),
+                text = stringResource(if (diagnosticOnly) R.string.jw_diag_capture_hint else R.string.jw_after_login),
                 style = MaterialTheme.typography.bodySmall.copy(
                     shadow = floatingTextShadow(colors.onSurfaceVariant),
                 ),
@@ -839,10 +843,10 @@ internal fun JwImportGlassCaptureBar(
                 enabled = enabled,
                 modifier = Modifier
                     .jwDraggableGlassControl(JwGlassControlId.Capture, dragHost)
-                    .dbgTag("jw_capture", text = stringResource(R.string.jw_import_page), role = "button"),
+                    .dbgTag("jw_capture", text = captureLabel, role = "button"),
             ) {
                 Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(20.dp))
-                Text(stringResource(R.string.jw_import_page), modifier = Modifier.padding(start = 6.dp))
+                Text(captureLabel, modifier = Modifier.padding(start = 6.dp))
             }
         } else {
             GlassButton(
@@ -850,11 +854,11 @@ internal fun JwImportGlassCaptureBar(
                 enabled = enabled,
                 modifier = Modifier
                     .jwDraggableGlassControl(JwGlassControlId.Capture, dragHost)
-                    .dbgTag("jw_capture", text = stringResource(R.string.jw_import_page), role = "button"),
+                    .dbgTag("jw_capture", text = captureLabel, role = "button"),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
             ) {
                 Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(20.dp))
-                Text(stringResource(R.string.jw_import_page), modifier = Modifier.padding(start = 6.dp))
+                Text(captureLabel, modifier = Modifier.padding(start = 6.dp))
             }
         }
     }

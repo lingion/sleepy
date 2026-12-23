@@ -812,6 +812,13 @@
     <string name="jw_diag_export_saved">排查包已存到 Download/Sleepy/教务日志/%1$s</string>
     <string name="jw_diag_export_failed">排查包產生失敗：%1$s</string>
     <string name="jw_diag_export_chooser">分享排查包</string>
+    <string name="jw_diag_school_action">排錯測試：%1$s（不儲存課表）</string>
+    <string name="jw_diag_capture">抓取測試</string>
+    <string name="jw_diag_capture_hint">僅排錯，不儲存課表</string>
+    <string name="jw_diag_result_title">抓取測試結果</string>
+    <string name="jw_diag_result_summary">抓到 %1$d 筆課程記錄，教務提供了 %2$d 個節次的時間。結果不會儲存為課表。請對照教務網頁，有誤就匯出排查包。</string>
+    <string name="jw_diag_result_course">%1$s\n%2$s 第 %3$d-%4$d 節，第 %5$s 週\n教師：%6$s\n教室：%7$s</string>
+    <string name="jw_diag_result_missing">未提供</string>
     <string name="jw_diag_progress_step">步驟 %1$d / %2$d</string>
     <string name="jw_diag_progress_percent">%1$d%%</string>
     <string name="jw_diag_stage_dom_inventory">擷取頁面 DOM 可點元素…</string>

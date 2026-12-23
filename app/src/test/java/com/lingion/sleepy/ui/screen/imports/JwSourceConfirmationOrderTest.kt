@@ -5,6 +5,9 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.os.Looper
+import android.view.View
+import android.view.ViewGroup
+import android.webkit.WebView
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.room.Room
@@ -22,10 +25,13 @@ import com.lingion.sleepy.data.jw.JwSchoolInfo
 import com.lingion.sleepy.data.repository.ImportDraftRepository
 import com.lingion.sleepy.data.repository.ScheduleRepository
 import com.lingion.sleepy.data.undo.UndoManager
+import com.lingion.sleepy.util.AppPrefs
 import com.lingion.sleepy.util.TimeTableUtils
 import com.lingion.sleepy.widget.notification.ReminderRescheduler
 import java.lang.reflect.Field
 import kotlinx.coroutines.runBlocking
+import org.json.JSONArray
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -254,6 +260,87 @@ class JwSourceConfirmationOrderTest {
             .assertTextContains(context.getString(R.string.jw_diag_export_failed, "无抓取记录"))
         compose.onNodeWithTag("jw_config_confirm").assertIsEnabled()
         assertNoImportedRows()
+    }
+
+    @Test fun schoolRowDiagnosticsCapturesWithoutSavingAnything() {
+        val recentBefore = AppPrefs.getRecentJwSchoolKeys(context)
+        startHeuDiagnosticCapture(
+            """[{"KCM":"复变函数","SKJS":"教师甲","SKXQ":2,"KSJC":3,"JSJC":4,"SKZC":"111110111111","JASMC":"A101"},
+                {"KCM":"大学物理","SKJS":"","SKXQ":5,"KSJC":1,"JSJC":2,"SKZC":"111100000000","JASMC":"B202"}]"""
+        )
+        awaitState {
+            // 桩网页不会执行脚本，排查快照的每次页面读取都要由测试回应。
+            shadowOf(currentWebView()).lastEvaluatedJavascriptCallback?.onReceiveValue("null")
+            compose.onAllNodesWithTag("jw_diag_result").fetchSemanticsNodes().isNotEmpty()
+        }
+
+        compose.onNodeWithTag("jw_diag_result").assertTextContains("教师甲", substring = true)
+        compose.onNodeWithTag("jw_diag_result").assertTextContains("大学物理", substring = true)
+        compose.onNodeWithTag("jw_diag_result_export").assertIsEnabled()
+        compose.onNodeWithTag("jw_config_confirm").assertDoesNotExist()
+        compose.onNodeWithTag("jw_diag_result_close").performClick()
+        compose.onNodeWithTag("jw_diag_result").assertDoesNotExist()
+        // 关掉结果后仍停在教务页面，可以换一页再抓。
+        compose.onNodeWithTag("jw_capture").assertExists()
+        assertNoImportedRows()
+        assertTrue(runBlocking { database.importDraftDao().getAll().isEmpty() })
+        assertEquals(recentBefore, AppPrefs.getRecentJwSchoolKeys(context))
+    }
+
+    @Test fun leavingDiagnosticsDiscardsTheUnfinishedCapture() {
+        startHeuDiagnosticCapture("[]")
+        awaitState { shadowOf(currentWebView()).lastEvaluatedJavascriptCallback != null }
+        val pendingRead = shadowOf(currentWebView()).lastEvaluatedJavascriptCallback
+        activity!!.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        awaitState { compose.onAllNodesWithTag("school_diagnose").fetchSemanticsNodes().isNotEmpty() }
+
+        // 空课表本应弹出错误；用户已经离开，迟到的结果不能再出现在学校列表上。
+        pendingRead.onReceiveValue("null")
+        repeat(20) {
+            Thread.sleep(50)
+            shadowOf(Looper.getMainLooper()).idle()
+            compose.waitForIdle()
+        }
+        compose.onNodeWithText(context.getString(R.string.jw_error_dialog_title)).assertDoesNotExist()
+        assertNoImportedRows()
+    }
+
+    /** 从学校列表点哈工程的排错按钮，抓取后由教务接口返回 [rows]。 */
+    private fun startHeuDiagnosticCapture(rows: String) {
+        activity = ActivityScenario.launch(Intent(context, JwImportActivity::class.java))
+        awaitState { compose.onAllNodesWithTag("school_index_bar").fetchSemanticsNodes().isNotEmpty() }
+        if (compose.onAllNodes(hasTestTag("school_search") and hasSetTextAction()).fetchSemanticsNodes().isEmpty()) {
+            compose.onAllNodesWithTag("school_search").onFirst().performClick()
+        }
+        compose.onNode(hasTestTag("school_search") and hasSetTextAction()).performTextInput("哈尔滨工程大学")
+        awaitState { compose.onAllNodesWithTag("school_diagnose").fetchSemanticsNodes().size == 1 }
+        compose.onNodeWithTag("school_diagnose").performClick()
+        awaitState { compose.onAllNodes(hasTestTag("jw_capture") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+
+        compose.onNodeWithTag("jw_capture").performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        val web = currentWebView()
+        val captureId = Regex("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+            .find(shadowOf(web).lastEvaluatedJavascript)!!.value
+        val payload = JSONObject()
+            .put("ok", true).put("captureId", captureId).put("xnxq", "2026-2027-1")
+            .put("data", """{"code":"0","datas":{"xskcb":{"totalSize":2,"rows":$rows}}}""")
+            .put("periods", JSONArray("""[{"node":1,"start":"08:00","end":"08:45"},{"node":2,"start":"08:50","end":"09:35"}]"""))
+        val bridge = shadowOf(web).getJavascriptInterface("__sleepyBridge")
+        bridge.javaClass.getMethod("onWiseduResult", String::class.java).apply { isAccessible = true }
+            .invoke(bridge, payload.toString())
+    }
+
+    private fun currentWebView(): WebView {
+        lateinit var web: WebView
+        activity!!.onActivity { web = requireNotNull(findWebView(it.window.decorView)) }
+        return web
+    }
+
+    private fun findWebView(view: View): WebView? = when (view) {
+        is WebView -> view
+        is ViewGroup -> (0 until view.childCount).firstNotNullOfOrNull { findWebView(view.getChildAt(it)) }
+        else -> null
     }
 
     private fun openConfirmationDraft(): String {

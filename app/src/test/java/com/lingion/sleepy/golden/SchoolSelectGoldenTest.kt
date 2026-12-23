@@ -47,12 +47,20 @@ class SchoolSelectGoldenTest {
     @Test
     fun classicPickerMatchesGoldenAndGlassPickerKeepsBackplateAndSearch() {
         val glass = mutableStateOf(false)
+        val imported = mutableListOf<String>()
+        val diagnosed = mutableListOf<String>()
         compose.setContent {
             SleepyThemeProvider(darkTheme = false, themeKey = "default") {
                 if (glass.value) {
                     CompositionLocalProvider(LocalUiStyle provides UiStyle.LiquidGlass) {
                         GlassHost(Modifier.fillMaxSize()) {
-                            SleepyGlasmioPageHost { SchoolSelectScreen(onSchoolSelected = {}, onBack = {}) }
+                            SleepyGlasmioPageHost {
+                                SchoolSelectScreen(
+                                    onSchoolSelected = { imported += it.name },
+                                    onBack = {},
+                                    onDiagnoseSchool = { diagnosed += it.name },
+                                )
+                            }
                         }
                     }
                 } else {
@@ -82,9 +90,24 @@ class SchoolSelectGoldenTest {
             assertTrue("定位按钮应靠背板右侧", locate.boundsInRoot.center.x >= backplate.center.x)
             assertTrue("定位按钮必须与标题处于同一首行", locate.boundsInRoot.center.y <= title.center.y + title.height)
         }
-        compose.onNodeWithTag("school_search").performTextInput("北京")
-        compose.waitForIdle()
-        assertTrue(compose.onAllNodesWithTag("school_item").fetchSemanticsNodes().isNotEmpty())
+        compose.onNodeWithTag("school_search").performTextInput("哈尔滨工程大学")
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("school_diagnose", useUnmergedTree = true).fetchSemanticsNodes().size == 1
+        }
+        val diagnose = compose.onNodeWithTag("school_diagnose", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val arrow = compose.onAllNodesWithTag("settings-disclosure", useUnmergedTree = true).fetchSemanticsNodes()
+            .single { diagnose.top <= it.boundsInRoot.center.y && it.boundsInRoot.center.y <= diagnose.bottom }.boundsInRoot
+        assertTrue("排错按钮必须在向右箭头的左边", diagnose.right <= arrow.left)
+        compose.onNodeWithTag("school_diagnose").performClick()
+        compose.runOnIdle {
+            assertEquals("点排错按钮只进入排错", listOf("哈尔滨工程大学"), diagnosed)
+            assertEquals("点排错按钮不能触发导入", emptyList<String>(), imported)
+        }
+        compose.onNodeWithTag("school_item").performClick()
+        compose.runOnIdle {
+            assertEquals("点整行仍是导入", listOf("哈尔滨工程大学"), imported)
+            assertEquals(1, diagnosed.size)
+        }
     }
 
     private fun awaitSchools() {
