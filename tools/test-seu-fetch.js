@@ -27,26 +27,33 @@ seu = seu.replace(
 assert(seu.includes(rawBlock[1]), 'SEU term selection must be applied');
 assert.notEqual(seu, base.replace(quoted[0], quoted[1]), 'SEU term selector must modify script');
 
-async function execute(script, {pathname='/', hostname='ehall.seu.edu.cn', schedule={datas:{xskcb:{rows:[]}}}, status=200, selected=null, frameSelected=null, termRows=[{DM:'2026-2027-1'}]}={}) {
-  const calls = [];
+async function execute(script, {pathname='/', hostname='ehall.seu.edu.cn', schedule={datas:{xskcb:{rows:[]}}}, status=200, selected=null, frameSelected=null, termRows=[{DM:'2026-2027-1'}], periodRows=null, periodHangs=false, pageText='', slowMs=0}={}) {
+  const calls = [], delays = [];
+  let now = 0;
   let bridge;
   const nodes = { '#dqxnxq2': selected };
   const document = {
     querySelector: key => nodes[key] || null,
     querySelectorAll: key => key === 'iframe' && frameSelected ? [{contentDocument:{querySelector: k => k === '#dqxnxq2' ? frameSelected : null}}] : [],
-    body:{innerText:''},
+    body:{innerText:pageText},
   };
   const fetch = async (url, options={}) => {
     calls.push({url, options});
+    if (url.includes('xskcb/xskcb.do')) now += slowMs;
     if (url.includes('xskcb/xskcb.do')) return {ok:status >= 200 && status < 300, status, text: async()=>typeof schedule === 'string' ? schedule : JSON.stringify(schedule)};
+    if (url.includes('jshkcb/jc.do')) {
+      if (periodHangs) return new Promise(() => {});
+      if (!periodRows) return {ok:false, status:403, json:async()=>{throw new Error('not json')}};
+      return {ok:true, status:200, json:async()=>({datas:{jc:{rows:periodRows}}})};
+    }
     if (url.includes('dqxnxq.do')) return {ok:true, status:200, json:async()=>({datas:{dqxnxq:{rows:termRows}}})};
     return {ok:true,status:200};
   };
-  const context = {location:{pathname,hostname}, document, fetch, window:{__sleepyBridge:{onWiseduResult: value => {bridge=JSON.parse(value)}}}};
+  const context = {Date:{now:()=>now}, setTimeout: (callback, delay) => { delays.push(delay); setImmediate(callback); }, location:{pathname,hostname}, document, fetch, window:{__sleepyBridge:{onWiseduResult: value => {bridge=JSON.parse(value)}}}};
   vm.runInNewContext(script, context, {timeout:1000});
   for (let i=0; i<15 && !bridge; i++) await new Promise(resolve=>setImmediate(resolve));
   assert(bridge, 'bridge callback required');
-  return {bridge,calls};
+  return {bridge,calls,delays};
 }
 
 (async()=>{
@@ -70,11 +77,36 @@ async function execute(script, {pathname='/', hostname='ehall.seu.edu.cn', sched
   assert.equal(r.bridge.ok,false,'HTTP 403 must fail');
   r=await execute(seu,{selected:{value:'2027-2028-1'},termRows:[{DM:'2026-2027-1'},{DM:'2027-2028-1'}]});
   assert.equal(r.bridge.ok,true,'selected school term succeeds');
-  assert.equal(r.calls.at(-1).options.body,'XNXQDM=2027-2028-1');
+  assert.equal(r.calls.find(c=>c.url.includes('xskcb/xskcb.do')).options.body,'XNXQDM=2027-2028-1');
   r=await execute(seu,{frameSelected:{value:'2027-2028-1'},termRows:[{DM:'2026-2027-1'},{DM:'2027-2028-1'}]});
   assert.equal(r.bridge.ok,true,'same-origin iframe term succeeds');
-  assert.equal(r.calls.at(-1).options.body,'XNXQDM=2027-2028-1');
+  assert.equal(r.calls.find(c=>c.url.includes('xskcb/xskcb.do')).options.body,'XNXQDM=2027-2028-1');
   r=await execute(base,{pathname:'/',hostname:'other.edu.cn'});
   assert.equal(r.bridge.ok,false,'shared WISEDU rejects unrelated root portal');
-  console.log('SEU and WISEDU fetch executable contract: 12 cases passed');
+
+  // 节次时间：页面没有显示时，课表照常导入，节次来自教务的节次接口。
+  const wdkb={pathname:'/jwapp/sys/wdkb/*default/index.do',hostname:'example.edu.cn'};
+  const ten=['08:00-08:45','08:50-09:35','09:55-10:40','10:45-11:30','11:35-12:20','13:30-14:15','14:20-15:05','15:25-16:10','16:15-17:00','17:05-17:50']
+    .map((v,i)=>({DM:String(i+1),KSSJ:v.split('-')[0],JSSJ:v.split('-')[1]}));
+  r=await execute(base,{...wdkb,periodRows:[...ten].reverse()});
+  assert.deepEqual(r.bridge.periods.map(p=>p.node),[1,2,3,4,5,6,7,8,9,10],'all ten periods in order');
+  assert.deepEqual(r.bridge.periods[9],{node:10,start:'17:05',end:'17:50'});
+  r=await execute(base,{...wdkb,periodRows:ten,pageText:'1 08:00~08:45'});
+  assert.equal(r.bridge.periods.length,10,'a partly displayed page does not hide the other periods');
+  r=await execute(base,{...wdkb,periodRows:ten.slice(0,2),pageText:'1 08:10~08:55\n2 09:00~09:45'});
+  assert.equal(r.bridge.periods[0].start,'08:10','times shown on the page win when it is as complete');
+  r=await execute(base,{...wdkb,periodRows:[{DM:'1',KSSJ:'8:00:00',JSSJ:'8:45:00'},{DM:'2',KSSJ:'',JSSJ:null},{DM:'x',KSSJ:'09:00',JSSJ:'09:45'}]});
+  assert.deepEqual(r.bridge.periods,[{node:1,start:'08:00',end:'08:45'}],'times are normalized and unusable rows dropped');
+  r=await execute(base,{...wdkb,periodRows:[...ten,{DM:'1',KSSJ:'08:30',JSSJ:'09:15'}]});
+  assert.deepEqual(r.bridge.periods,[],'two different bell schedules are never guessed between');
+  r=await execute(base,{...wdkb,pageText:'1 08:00~08:45'});
+  assert.equal(r.bridge.ok,true,'a refused period endpoint does not fail the timetable');
+  assert.deepEqual(r.bridge.periods,[{node:1,start:'08:00',end:'08:45'}]);
+  r=await execute(base,{...wdkb,periodHangs:true});
+  assert.equal(r.bridge.ok,true,'a hanging period endpoint does not fail the timetable');
+  assert.deepEqual(r.delays,[4000],'the period endpoint normally gets four seconds');
+  r=await execute(base,{...wdkb,periodHangs:true,slowMs:16500});
+  assert.equal(r.bridge.ok,true);
+  assert(r.delays[0] <= 1000,'a slow portal leaves the period endpoint only the time before the capture deadline');
+  console.log('SEU and WISEDU fetch executable contract: 20 cases passed');
 })().catch(error=>{console.error(error);process.exitCode=1});
