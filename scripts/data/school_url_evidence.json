@@ -8402,13 +8402,13 @@
     {
       "catalogId": "N_南宁师范大学",
       "name": "南宁师范大学",
-      "url": "http://jw.nnnu.edu.cn/jsxsd/",
+      "url": "https://sso.nnnu.edu.cn/login?service=http://jw.nnnu.edu.cn/sso.jsp",
       "source": "baseline",
-      "checkedAt": "2026-10-15",
+      "checkedAt": "2026-12-23",
       "http": 200,
-      "finalUrl": "http://jw.nnnu.edu.cn/jsxsd/",
-      "status": "verified",
-      "confidence": "high",
+      "finalUrl": "https://sso.nnnu.edu.cn/login?service=http://jw.nnnu.edu.cn/sso.jsp",
+      "status": "unknown",
+      "confidence": "low",
       "sources": [
         {
           "url": "https://www.nnnu.edu.cn/",
@@ -8463,9 +8463,11 @@
           ]
         }
       ],
-      "defects": [],
+      "defects": [
+        "Generic CAS 统一身份认证平台 portal page contains no literal 南宁师范大学 identity text, so the archived official-link + redirect-chain proof that verified the previous jsxsd/ endpoint does not carry over to this SSO endpoint without a fresh identity-matching capture."
+      ],
       "proposedCorrection": null,
-      "title": "登录",
+      "title": "统一身份认证平台",
       "probeError": null,
       "availability": "public-page",
       "authenticatedImportTested": false,
@@ -8494,18 +8496,30 @@
           },
           "reason": "Literal exact official href/published address or newly captured directed HTTP chain proves configured endpoint.",
           "archive": "/Users/lingion_k/research/school-expansion-20261014/url-verification/ownership-remaining-delta.json"
+        },
+        {
+          "checkedAt": "2026-12-23",
+          "previousStatus": "verified",
+          "previousConfidence": "high",
+          "previousUrl": "http://jw.nnnu.edu.cn/jsxsd/",
+          "previousDefects": [],
+          "reason": "User-reported protocol change: the school now gates its jiaowu entry behind sso.nnnu.edu.cn CAS login (service=http://jw.nnnu.edu.cn/sso.jsp). Direct probe (bypassing the local proxy) confirms http://jw.nnnu.edu.cn/sso.jsp still returns HTTP 200 with a client-side redirect to this exact CAS URL, and the official nnnu.edu.cn homepage evidence already on file (2026-10-14, above) independently links to that same sso.jsp bounce path. Operational url updated to match the user-supplied CAS URL; automated identity-text proof does not carry over because the CAS portal page is generic and names no school, so ownership is marked unresolved pending a future archived identity-matching pass."
         }
       ],
       "researchTrace": {
-        "checkedAt": "2026-10-15",
+        "checkedAt": "2026-12-23",
         "attemptedPaths": [
-          "Review cached official source pages",
-          "Capture original exact href or published text",
-          "Validate exact endpoint or continuous HTTP redirect"
+          "User-supplied CAS login URL (sso.nnnu.edu.cn/login?service=...) probed directly, bypassing the local HTTP(S) proxy (--noproxy) for an authoritative result",
+          "Previous operational URL (jw.nnnu.edu.cn/jsxsd/) re-probed directly: still returns HTTP 200 with a standalone 正方教务系统 login form, not forcibly redirected",
+          "Bare jw.nnnu.edu.cn/sso.jsp re-probed directly: returns HTTP 200 with a client-side window.location.href redirect to the exact user-supplied CAS URL",
+          "CAS login page content reviewed for literal school-identity text: title is the generic 统一身份认证平台 portal, no 南宁师范大学 text found anywhere in the body"
         ],
-        "reasonCode": "exact_official_endpoint_proven",
-        "result": "Exact public configured endpoint ownership proven",
-        "archive": "/Users/lingion_k/research/school-expansion-20261014/url-verification/ownership-remaining-delta.json"
+        "result": "Operational endpoint liveness and the exact client-side redirect chain to the user-supplied URL both confirmed directly; no archived identity-proof pass run this round, and the generic CAS page content alone would not pass one",
+        "reasonCode": "user_reported_protocol_change_live_probed",
+        "currentHttp": 200,
+        "currentFinalUrl": "https://sso.nnnu.edu.cn/login?service=http://jw.nnnu.edu.cn/sso.jsp",
+        "currentTitle": "统一身份认证平台",
+        "probeError": null
       }
     },
     {
