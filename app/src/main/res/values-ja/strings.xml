@@ -804,6 +804,13 @@
     <string name="jw_diag_export_saved">Download/Sleepy/教务日志/%1$s に保存しました</string>
     <string name="jw_diag_export_failed">パッケージの生成に失敗: %1$s</string>
     <string name="jw_diag_export_chooser">診断パッケージを共有</string>
+    <string name="jw_diag_school_action">%1$sの取得テスト（保存しません）</string>
+    <string name="jw_diag_capture">取得テスト</string>
+    <string name="jw_diag_capture_hint">診断のみ。時間割は保存されません</string>
+    <string name="jw_diag_result_title">取得テストの結果</string>
+    <string name="jw_diag_result_summary">取得した授業記録：%1$d 件。学校が提供した時限の時刻：%2$d 件。時間割としては保存されません。学校のページと見比べ、誤りがあれば診断パッケージをエクスポートしてください。</string>
+    <string name="jw_diag_result_course">%1$s\n%2$s %3$d-%4$d 限、第 %5$s 週\n教員：%6$s\n教室：%7$s</string>
+    <string name="jw_diag_result_missing">未提供</string>
     <string name="jw_diag_progress_step">ステップ %1$d / %2$d</string>
     <string name="jw_diag_progress_percent">%1$d%%</string>
     <string name="jw_diag_stage_dom_inventory">DOM 操作要素を取得中…</string>

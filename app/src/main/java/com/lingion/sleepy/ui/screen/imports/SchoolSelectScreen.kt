@@ -5,6 +5,10 @@ import com.lingion.sleepy.ui.component.accordionContentSize
 
 import com.lingion.sleepy.ui.theme.noRippleGlassClickable
 import android.Manifest
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.clickable
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -181,6 +185,7 @@ private fun groupByLetter(schools: List<JwSchoolInfo>): List<SchoolSection> {
 fun SchoolSelectScreen(
     onSchoolSelected: (JwSchoolInfo) -> Unit,
     onBack: () -> Unit,
+    onDiagnoseSchool: (JwSchoolInfo) -> Unit = {},
     viewModel: JwImportViewModel = viewModel()
 ) {
     val schools by viewModel.schools.collectAsState()
@@ -427,12 +432,13 @@ fun SchoolSelectScreen(
                         url = query.trim(),
                         protocolType = urlProtocol,
                         matchedSchool = school.takeIf { it in schools },
-                        onClick = { onSchoolSelected(school) }
+                        onClick = { onSchoolSelected(school) },
+                        onDiagnose = { onDiagnoseSchool(school) },
                     )
                 } else {
                     LazyColumn(modifier = Modifier.heightIn(max = 240.dp)) {
                         items(urlSelections, key = { it.stableKey }) { school ->
-                            SchoolRow(school = school, onClick = { onSchoolSelected(school) })
+                            SchoolRow(school, onClick = { onSchoolSelected(school) }, onDiagnose = { onDiagnoseSchool(school) })
                         }
                     }
                 }
@@ -458,7 +464,8 @@ fun SchoolSelectScreen(
                             item(key = "recent_schools") {
                                 RecentSchoolsCard(
                                     schools = recentSchools,
-                                    onSchoolSelected = onSchoolSelected
+                                    onSchoolSelected = onSchoolSelected,
+                                    onDiagnoseSchool = onDiagnoseSchool,
                                 )
                             }
                         }
@@ -470,7 +477,8 @@ fun SchoolSelectScreen(
                                     isLoadingSchools = schools.isEmpty(),
                                     onLocate = retryLocation,
                                     onPermissionSettings = openPermissionSettings,
-                                    onSchoolSelected = onSchoolSelected
+                                    onSchoolSelected = onSchoolSelected,
+                                    onDiagnoseSchool = onDiagnoseSchool,
                                 )
                             }
                         }
@@ -502,6 +510,7 @@ fun SchoolSelectScreen(
                                         first = schoolIndex == 0,
                                         last = schoolIndex == section.schools.lastIndex,
                                         onClick = { onSchoolSelected(school) },
+                                        onDiagnose = { onDiagnoseSchool(school) },
                                     )
                                 }
                             }
@@ -516,7 +525,8 @@ fun SchoolSelectScreen(
                                 ) { school ->
                                     SchoolRow(
                                         school = school,
-                                        onClick = { onSchoolSelected(school) }
+                                        onClick = { onSchoolSelected(school) },
+                                        onDiagnose = { onDiagnoseSchool(school) },
                                     )
                                     HorizontalDivider(color = colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
                                 }
@@ -555,7 +565,8 @@ fun SchoolSelectScreen(
 @Composable
 private fun RecentSchoolsCard(
     schools: List<JwSchoolInfo>,
-    onSchoolSelected: (JwSchoolInfo) -> Unit
+    onSchoolSelected: (JwSchoolInfo) -> Unit,
+    onDiagnoseSchool: (JwSchoolInfo) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     if (SettingsLayout.isGlasmioSettings) {
@@ -582,6 +593,8 @@ private fun RecentSchoolsCard(
                         subtitle = schoolSubtitle(school),
                         leading = { Icon(Icons.Rounded.School, null, tint = colors.primary, modifier = Modifier.size(24.dp)) },
                         onClick = { onSchoolSelected(school) },
+                        trailing = diagnoseTrailing(school) { onDiagnoseSchool(school) },
+                        showDisclosure = true,
                         showTopSeparator = index > 0,
                         modifier = Modifier.dbgTag("school_item", text = school.name, role = "button"),
                     )
@@ -598,7 +611,7 @@ private fun RecentSchoolsCard(
             Text(text = stringResource(R.string.recent_import_schools_hint), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             Spacer(modifier = Modifier.height(4.dp))
             schools.forEach { school ->
-                SchoolRow(school = school, onClick = { onSchoolSelected(school) })
+                SchoolRow(school, onClick = { onSchoolSelected(school) }, onDiagnose = { onDiagnoseSchool(school) })
                 HorizontalDivider(color = colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
             }
         }
@@ -614,7 +627,8 @@ internal fun PossibleSchoolsCard(
     isLoadingSchools: Boolean,
     onLocate: () -> Unit,
     onPermissionSettings: () -> Unit,
-    onSchoolSelected: (JwSchoolInfo) -> Unit
+    onSchoolSelected: (JwSchoolInfo) -> Unit,
+    onDiagnoseSchool: (JwSchoolInfo) -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
     val city = (state as? SchoolLocationState.Ready)?.city
@@ -688,6 +702,7 @@ internal fun PossibleSchoolsCard(
                         onPermissionSettings = onPermissionSettings,
                         onToggleExpanded = { expanded = !expanded },
                         onSchoolSelected = onSchoolSelected,
+                        onDiagnoseSchool = onDiagnoseSchool,
                     )
                 }
             }
@@ -737,7 +752,7 @@ internal fun PossibleSchoolsCard(
                         modifier = Modifier.padding(top = 8.dp))
                     LazyColumn(state = schoolsState, modifier = Modifier.accordionContentSize().heightIn(max = 360.dp)) {
                         items(if (expanded) schools else schools.take(5), key = { it.stableKey }) { school ->
-                            SchoolRow(school = school, onClick = { onSchoolSelected(school) })
+                            SchoolRow(school, onClick = { onSchoolSelected(school) }, onDiagnose = { onDiagnoseSchool(school) })
                             HorizontalDivider(color = colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
                         }
                     }
@@ -797,6 +812,7 @@ private fun ColumnScope.PossibleSchoolsContent(
     onPermissionSettings: () -> Unit,
     onToggleExpanded: () -> Unit,
     onSchoolSelected: (JwSchoolInfo) -> Unit,
+    onDiagnoseSchool: (JwSchoolInfo) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     if (state is SchoolLocationState.Ready) {
@@ -829,6 +845,8 @@ private fun ColumnScope.PossibleSchoolsContent(
                         subtitle = schoolSubtitle(school),
                         leading = { Icon(Icons.Rounded.School, null, tint = colors.primary, modifier = Modifier.size(24.dp)) },
                         onClick = { onSchoolSelected(school) },
+                        trailing = diagnoseTrailing(school) { onDiagnoseSchool(school) },
+                        showDisclosure = true,
                         showTopSeparator = true,
                         modifier = Modifier.dbgTag(
                             "school_possible_school",
@@ -867,6 +885,7 @@ private fun SettingsVirtualizedSchoolRow(
     first: Boolean,
     last: Boolean,
     onClick: () -> Unit,
+    onDiagnose: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val radius = LocalGlassDimensions.current.regularCornerRadius
@@ -891,6 +910,8 @@ private fun SettingsVirtualizedSchoolRow(
             subtitle = schoolSubtitle(school),
             leading = { Icon(Icons.Rounded.School, null, tint = colors.primary, modifier = Modifier.size(24.dp)) },
             onClick = onClick,
+            trailing = diagnoseTrailing(school, onDiagnose),
+            showDisclosure = true,
             enabled = school.canImport,
             showTopSeparator = !first,
             modifier = Modifier.dbgTag("school_item", text = school.name, role = "button"),
@@ -957,37 +978,6 @@ private fun CustomUrlEntryRow(onClick: () -> Unit) {
                 color = colors.onSurfaceVariant,
                 maxLines = 1
             )
-        }
-    }
-}
-
-@Composable
-private fun SchoolLetterSection(
-    section: SchoolSection,
-    onSchoolSelected: (JwSchoolInfo) -> Unit,
-) {
-    val colors = MaterialTheme.colorScheme
-    Column {
-        SettingsSectionTitle(section.letter)
-        SettingsGroupedList {
-            section.schools.forEachIndexed { index, school ->
-                SettingsListRow(
-                    title = school.name,
-                    subtitle = schoolSubtitle(school),
-                    leading = {
-                        Icon(
-                            imageVector = Icons.Rounded.School,
-                            contentDescription = null,
-                            tint = colors.primary,
-                            modifier = Modifier.size(24.dp),
-                        )
-                    },
-                    onClick = { onSchoolSelected(school) },
-                    enabled = school.canImport,
-                    showTopSeparator = index > 0,
-                    modifier = Modifier.dbgTag("school_item", text = school.name, role = "button"),
-                )
-            }
         }
     }
 }
@@ -1091,8 +1081,33 @@ private fun AlphabetIndexBar(
     }
 }
 
+/** 只抓取并导出排查包、不保存课表的入口。44dp 恰好放进行高 68dp 的内容区，不会撑高列表行。 */
 @Composable
-private fun SchoolRow(school: JwSchoolInfo, onClick: () -> Unit) {
+private fun DiagnoseSchoolButton(schoolName: String, onClick: () -> Unit) {
+    val label = stringResource(R.string.jw_diag_school_action, schoolName)
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .dbgTag("school_diagnose", text = label, role = "button"),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.BugReport,
+            contentDescription = label,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(22.dp),
+        )
+    }
+}
+
+/** 没有可用教务入口的学校无法抓取，因此不提供排错按钮。 */
+private fun diagnoseTrailing(school: JwSchoolInfo, onDiagnose: () -> Unit): (@Composable () -> Unit)? =
+    if (school.canImport) ({ DiagnoseSchoolButton(school.name, onDiagnose) }) else null
+
+@Composable
+private fun SchoolRow(school: JwSchoolInfo, onClick: () -> Unit, onDiagnose: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     // Every entry can show its availability; the Activity gates actual navigation.
     val isClickable = school.canImport
@@ -1109,6 +1124,8 @@ private fun SchoolRow(school: JwSchoolInfo, onClick: () -> Unit) {
                 )
             },
             onClick = onClick,
+            trailing = diagnoseTrailing(school, onDiagnose),
+            showDisclosure = true,
             enabled = isClickable,
             modifier = Modifier.dbgTag("school_item", text = school.name, role = "button"),
         )
@@ -1119,7 +1136,7 @@ private fun SchoolRow(school: JwSchoolInfo, onClick: () -> Unit) {
             .fillMaxWidth()
             .noRippleGlassClickable(onClick)
             .dbgTag("school_item", text = school.name, role = "button")
-            .padding(vertical = 14.dp, horizontal = 4.dp),
+            .padding(vertical = if (isClickable) 12.dp else 14.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (LocalUiStyle.current == UiStyle.LiquidGlass) {
@@ -1171,6 +1188,7 @@ private fun SchoolRow(school: JwSchoolInfo, onClick: () -> Unit) {
                 )
             }
         }
+        diagnoseTrailing(school, onDiagnose)?.invoke()
     }
 }
 
@@ -1226,7 +1244,13 @@ private fun SchoolStatusBadge(school: JwSchoolInfo) {
 }
 
 @Composable
-private fun UrlDirectRow(url: String, protocolType: String?, matchedSchool: JwSchoolInfo?, onClick: () -> Unit) {
+private fun UrlDirectRow(
+    url: String,
+    protocolType: String?,
+    matchedSchool: JwSchoolInfo?,
+    onClick: () -> Unit,
+    onDiagnose: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     if (SettingsLayout.isGlasmioSettings) {
         val detail = buildList {
@@ -1246,6 +1270,8 @@ private fun UrlDirectRow(url: String, protocolType: String?, matchedSchool: JwSc
                 Icon(Icons.Outlined.Link, null, tint = colors.primary, modifier = Modifier.size(24.dp))
             },
             onClick = onClick,
+            trailing = { DiagnoseSchoolButton(matchedSchool?.name ?: url, onDiagnose) },
+            showDisclosure = true,
             modifier = Modifier.dbgTag("school_url_direct", text = url, role = "button"),
         )
         return
@@ -1305,6 +1331,7 @@ private fun UrlDirectRow(url: String, protocolType: String?, matchedSchool: JwSc
                 )
             }
         }
+        DiagnoseSchoolButton(matchedSchool?.name ?: url, onDiagnose)
     }
 }
 

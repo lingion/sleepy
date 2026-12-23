@@ -804,6 +804,13 @@
     <string name="jw_diag_export_saved">Guardado en Download/Sleepy/教务日志/%1$s</string>
     <string name="jw_diag_export_failed">Error al generar el paquete: %1$s</string>
     <string name="jw_diag_export_chooser">Compartir paquete de diagnóstico</string>
+    <string name="jw_diag_school_action">Prueba de captura de %1$s (no se guarda nada)</string>
+    <string name="jw_diag_capture">Probar captura</string>
+    <string name="jw_diag_capture_hint">Solo diagnóstico, no se guarda ningún horario</string>
+    <string name="jw_diag_result_title">Resultado de la prueba</string>
+    <string name="jw_diag_result_summary">Registros de cursos capturados: %1$d. Horas de clase proporcionadas por la escuela: %2$d. No se guarda ningún horario. Compáralo con la web de la escuela y exporta el paquete si hay algún error.</string>
+    <string name="jw_diag_result_course">%1$s\n%2$s, clases %3$d-%4$d, semanas %5$s\nProfesor: %6$s\nAula: %7$s</string>
+    <string name="jw_diag_result_missing">No proporcionado</string>
     <string name="jw_diag_progress_step">Paso %1$d / %2$d</string>
     <string name="jw_diag_progress_percent">%1$d%%</string>
     <string name="jw_diag_stage_dom_inventory">Capturando elementos DOM…</string>

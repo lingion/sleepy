@@ -32,4 +32,33 @@ class JwWiseduParserTest {
     @Test fun `空响应、非 JSON 与缺少课表模块返回空`() {
         for (source in listOf("", "not json", """{"code":"0","datas":{}}""")) assertEquals(source, emptyList<JwCourse>(), JwWiseduParser(source).generateCourseList())
     }
+
+    /** 哈尔滨工程大学 2026 年 12 月真实响应的形态（姓名虚构）：xskcb.do 把代课的第 12 周也记在原教师名下，网页课表接口逐周给出实际教师。 */
+    @Test fun `某一周换了教师时按网页课表逐周的教师拆分`() {
+        assertEquals("""
+            测试课程|教师甲|逸01大|2/3-4/1-5 2/3-4/7-11
+            测试课程|教师乙|逸01大|2/3-4/12-12
+        """.trimIndent(), jwGroupedRows(coursesWithCells((1..12).filter { it != 6 }.flatMap { week ->
+            (3..4).map { node -> cell(week, node, if (week == 12) "教师乙" else "教师甲") }
+        })))
+    }
+
+    /** 逐周教师只用来换教师：对不上的教学班、缺失的周次、同一次课前后两节教师不同，都保留课表接口的教师，不丢课也不拆节。 */
+    @Test fun `逐周教师不完整或无法对应时保留原教师`() {
+        val original = "测试课程|教师甲|逸01大|2/3-4/1-5 2/3-4/7-12"
+        for ((case, cells) in mapOf(
+            "没有逐周教师" to emptyList(),
+            "别的教学班" to listOf(cell(12, 3, "教师乙", "B2"), cell(12, 4, "教师乙", "B2")),
+            "教师为空" to listOf(cell(12, 3, ""), cell(12, 4, "")),
+            "只有其中一节" to listOf(cell(12, 3, "教师乙")),
+            "两节教师不同" to listOf(cell(12, 3, "教师乙"), cell(12, 4, "教师丙")),
+        )) assertEquals(case, original, jwGroupedRows(coursesWithCells(cells)))
+    }
+
+    private fun cell(week: Int, node: Int, teacher: String, clazz: String = "A1") =
+        """{"JXBID":"$clazz","ZC":$week,"XQ":2,"JC":$node,"JSM":"$teacher"}"""
+
+    private fun coursesWithCells(cells: List<String>) = JwWiseduParser(
+        """{"code":"0","datas":{"xskcb":{"rows":[{"KCM":"测试课程","SKJS":"教师甲","SKZC":"111110111111","SKXQ":"2","KSJC":"3","JSJC":"4","JASMC":"逸01大","JXBID":"A1"}]},"timetables":[${cells.joinToString(",")}]}}"""
+    ).generateCourseList()
 }

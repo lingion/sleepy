@@ -143,8 +143,10 @@ jobs:
           python3 -I tooling/scripts/debug_sign.py cleanup
           --destination "$RUNNER_TEMP/official-apks"
       - name: Comment official APK downloads on PR
+        # 与 comment_pr 的来源校验一致：非 main 工作流只交付签名包，不评论 PR。
         if: >-
           success() &&
+          github.workflow_ref == 'lingion/sleepy/.github/workflows/debug-apk.yml@refs/heads/main' &&
           (inputs.caller_event_name == 'pull_request_target' ||
            (inputs.caller_event_name == 'workflow_dispatch' &&
             startsWith(inputs.requested_ref, 'refs/pull/') &&

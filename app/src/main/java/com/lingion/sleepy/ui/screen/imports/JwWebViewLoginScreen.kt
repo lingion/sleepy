@@ -144,6 +144,7 @@ fun JwWebViewLoginScreen(
     onWebViewDisposed: ((WebView) -> Unit)? = null,
     initialSgAdapterId: String = "",
     onSgAdapterSelected: (String) -> Unit = {},
+    diagnosticOnly: Boolean = false,
     viewModel: JwImportViewModel = viewModel()
 ) {
     val colors = MaterialTheme.colorScheme
@@ -847,6 +848,7 @@ fun JwWebViewLoginScreen(
                     navigationHint = captureNavigationHint,
                     enabled = webViewRef != null,
                     onCapture = onCapturePage,
+                    diagnosticOnly = diagnosticOnly,
                 )
             }
         },
@@ -931,6 +933,7 @@ fun JwWebViewLoginScreen(
                     onToggleUa = { cancelCapture(); desktopUa = !desktopUa; uaSwitchReload++ },
                     onRefresh = { cancelCapture(); webViewRef?.reload() },
                     onCapture = { captureActionRef.get()?.invoke() },
+                    diagnosticOnly = diagnosticOnly,
                     modifier = Modifier.matchParentSize(),
                 )
             }
@@ -1086,12 +1089,21 @@ private fun JwWebView(
 }
 
 @Composable
-private fun CaptureBar(enabled: Boolean, navigationHint: String? = null, onCapture: () -> Unit) {
+private fun CaptureBar(
+    enabled: Boolean,
+    navigationHint: String? = null,
+    diagnosticOnly: Boolean = false,
+    onCapture: () -> Unit,
+) {
     if (LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null) {
-        JwImportGlassCaptureBar(enabled, navigationHint, onCapture, Modifier.navigationBarsPadding())
+        JwImportGlassCaptureBar(
+            enabled, navigationHint, onCapture, Modifier.navigationBarsPadding(),
+            diagnosticOnly = diagnosticOnly,
+        )
         return
     }
     val colors = MaterialTheme.colorScheme
+    val captureLabel = stringResource(if (diagnosticOnly) R.string.jw_diag_capture else R.string.jw_import_page)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1102,7 +1114,7 @@ private fun CaptureBar(enabled: Boolean, navigationHint: String? = null, onCaptu
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = stringResource(R.string.jw_after_login),
+                text = stringResource(if (diagnosticOnly) R.string.jw_diag_capture_hint else R.string.jw_after_login),
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant
             )
@@ -1115,7 +1127,7 @@ private fun CaptureBar(enabled: Boolean, navigationHint: String? = null, onCaptu
         Button(
             onClick = onCapture,
             enabled = enabled,
-            modifier = Modifier.dbgTag("jw_capture", text = stringResource(R.string.jw_import_page), role = "button"),
+            modifier = Modifier.dbgTag("jw_capture", text = captureLabel, role = "button"),
             shape = glassButtonShape(SleepyTheme.shapes.extraLarge),
         ) {
             Icon(
@@ -1123,7 +1135,7 @@ private fun CaptureBar(enabled: Boolean, navigationHint: String? = null, onCaptu
                 contentDescription = null,
                 modifier = Modifier.padding(end = 6.dp)
             )
-            Text(stringResource(R.string.jw_import_page))
+            Text(captureLabel)
         }
     }
 }
@@ -1135,13 +1147,15 @@ private fun CaptureBar(enabled: Boolean, navigationHint: String? = null, onCaptu
  *  1) GET 我的课表(wdkb)微应用入口，初始化 app 会话
  *  2) POST dqxnxq.do 拿当前学年学期 DM
  *  3) POST xskcb.do 拿课表（XNXQDM=当前学期）
- *  4) 抓页面 DOM 中节次时间（"08:00~08:45" 格式），前提是"是否显示节次时间"已勾选
- *  5) 通过 __sleepyBridge.onWiseduResult({ok, data, periods}) 回调
+ *  4) POST jc.do 拿节次时间；页面 DOM 显示了同样完整的节次时间时以页面为准
+ *  5) POST getMyTimetables.do 拿逐周教师，作为 datas.timetables 并入课表响应；拿不到时响应原样传回
+ *  6) 通过 __sleepyBridge.onWiseduResult({ok, data, periods}) 回调
  *
  * 路径指纹判定（/jwapp/ 在路径中即可，不锁定单一 hostname — T5/T11 拆雷）。
  */
 private const val WISEDU_FETCH_JS = """
 (function(){
+  var startedAt = Date.now();
   try {
     var pathOk = location.pathname.indexOf('/jwapp/') >= 0;
     if (!pathOk) {
@@ -1250,6 +1264,58 @@ private const val WISEDU_FETCH_JS = """
       });
     })
     .then(function(o){
+      // 节次时间和逐周教师另有接口。它们只是补充信息：拒绝、格式不对或迟迟不回时按没有处理，不能拖垮课表导入。
+      // 整次抓取限时 20 秒；前面的请求已经很慢时缩短等待，先把拿到的课表交回去。
+      function optionalRows(url, body, limit, pick) {
+        var request = fetch(url, {
+          method:'POST',
+          headers:{'Content-Type':'application/x-www-form-urlencoded','X-Requested-With':'XMLHttpRequest'},
+          body:body,
+          credentials:'include'
+        }).then(function(r){ return r.ok ? r.json() : null; })
+          .then(function(d){ var rows = pick(d.datas); return Array.isArray(rows) ? rows : []; })
+          .catch(function(){ return []; });
+        var wait = Math.max(0, Math.min(limit, 17000 - (Date.now() - startedAt)));
+        var timeout = new Promise(function(resolve){ setTimeout(function(){ resolve([]); }, wait); });
+        return Promise.race([request, timeout]);
+      }
+      return Promise.all([
+        optionalRows('/jwapp/sys/wdkb/modules/jshkcb/jc.do', '', 4000, function(datas){ return datas.jc.rows; }),
+        // 网页课表就用这个接口显示。某一周临时换教师时，xskcb.do 仍写原教师，只有这里按周按节给出实际教师。
+        optionalRows('/jwapp/sys/kcbcx/api/query/getMyTimetables.do', 'XNXQDM='+encodeURIComponent(o.xnxq), 8000,
+          function(datas){ return datas.timetables; })
+      ]).then(function(extra){
+        var rows = extra[0], cells = extra[1];
+        if (cells.length) {
+          var payload = JSON.parse(o.txt);
+          payload.datas.timetables = cells.map(function(cell){
+            cell = cell || {};
+            return {JXBID:cell.JXBID, ZC:cell.ZC, XQ:cell.XQ, JC:cell.JC, JSM:cell.JSM};
+          });
+          o.txt = JSON.stringify(payload);
+        }
+        o.periods = [];
+        function clock(v){
+          var m = String(v == null ? '' : v).trim().match(/^([01]?[0-9]|2[0-3]):([0-5][0-9])(:[0-5][0-9])?$/);
+          return m ? (m[1].length === 1 ? '0' : '') + m[1] + ':' + m[2] : '';
+        }
+        var byNode = {};
+        for (var i = 0; i < rows.length; i++) {
+          var row = rows[i] || {};
+          var node = /^[0-9]{1,2}$/.test(String(row.DM)) ? parseInt(row.DM, 10) : 0;
+          var start = clock(row.KSSJ), end = clock(row.JSSJ);
+          if (node < 1 || !start || !end || start >= end) continue;
+          var known = byNode[node];
+          // 同一节给出两种时间，说明混有多套作息，无从判断哪套适用，宁可留给用户填写。
+          if (known && (known.start !== start || known.end !== end)) return o;
+          byNode[node] = {node:node, start:start, end:end};
+        }
+        o.periods = Object.keys(byNode).map(function(k){ return byNode[k]; })
+          .sort(function(a,b){ return a.node - b.node; });
+        return o;
+      });
+    })
+    .then(function(o){
       // 抓节次时间：从页面 DOM 找"是否显示节次时间"开启后的节次文本
       // 格式：节次列每个 cell 含 "1:08:00~08:45" 或 "1\\n08:00~08:45"
       var periods = [];
@@ -1259,7 +1325,7 @@ private const val WISEDU_FETCH_JS = """
         for (var i = 0; i < nodes.length; i++) {
           var txt = (nodes[i].innerText || nodes[i].textContent || '').trim();
           // 匹配 "1:08:00~08:45" 或 "1 08:00~08:45"
-          var m = txt.match(/^([0-9]{1,2})[:\\s]+([0-2]?[0-9]:[0-5][0-9])[~～-]([0-2]?[0-9]:[0-5][0-9])$/);
+          var m = txt.match(/^([0-9]{1,2})[:\s]+([0-2]?[0-9]:[0-5][0-9])[~～-]([0-2]?[0-9]:[0-5][0-9])$/);
           if (m && !seen[m[1]]) {
             seen[m[1]] = true;
             periods.push({node:parseInt(m[1],10), start:m[2], end:m[3]});
@@ -1282,6 +1348,8 @@ private const val WISEDU_FETCH_JS = """
         // 按 node 排序
         periods.sort(function(a,b){ return a.node - b.node; });
       } catch(e) { periods = []; }
+      // 页面上看得见的时间优先；页面没显示或只显示了一部分时，改用节次接口的完整结果。
+      if (o.periods.length > periods.length) periods = o.periods;
       window.__sleepyBridge.onWiseduResult(JSON.stringify({
         ok:true,
         data:o.txt,

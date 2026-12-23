@@ -28,6 +28,9 @@ import kotlinx.serialization.json.jsonPrimitive
  *   JSJC  结束节次    → endNode
  *   SKZC  周次 bitmap → startWeek/endWeek/type（SKZC 第 i 位(0-indexed)='1' 表示第 (i+1) 周上课）
  *
+ * 某一周换了教师时 xskcb.do 仍写原教师，实际教师在网页课表的 getMyTimetables.do 里逐周逐节给出；
+ * 抓取脚本把它放进 datas.timetables（JXBID 教学班、ZC 周次、XQ 星期、JC 节次、JSM 教师），这里按周替换教师。
+ *
  * 一门课多时段 = 多行（按行展开）；不连续周次 = 拆成多个连续段，每段一个 JwCourse。
  * 整体等差 step=2 的周次（如 11,13,15,17）压缩成单周/双周（type=1/2）。
  *
@@ -53,6 +56,7 @@ open class JwWiseduParser(source: String) : JwParser(source) {
             ?.get("rows") as? JsonArray
             ?: return emptyList()
 
+        val weeklyTeachers = weeklyTeachers(root)
         val result = mutableListOf<JwCourse>()
         for (el in rows) {
             val o = el as? JsonObject ?: continue
@@ -69,21 +73,51 @@ open class JwWiseduParser(source: String) : JwParser(source) {
             if (day !in 1..7 || startNode !in 1..EXPLICIT_SCHEDULE_RESOURCE_BOUND || endNode !in startNode..EXPLICIT_SCHEDULE_RESOURCE_BOUND) continue
             val skzc = str("SKZC")
 
-            for ((sw, ew, type) in weekRuns(skzc)) {
-                result += JwCourse(
-                    name = name,
-                    room = room,
-                    teacher = teacher,
-                    day = day,
-                    startNode = startNode,
-                    endNode = endNode,
-                    startWeek = sw,
-                    endWeek = ew,
-                    type = type
-                )
+            // 逐周教师用教务原始节次编号，与 KSJC、JSJC 相同，不经过 mapSection。
+            val clazz = str("JXBID")
+            val nodes = int("KSJC")!!..(int("JSJC") ?: int("KSJC")!!)
+            val weeksByTeacher = skzc.indices.filter { skzc[it] == '1' }.groupBy { week ->
+                nodes.map { weeklyTeachers[TeacherCell(clazz, week + 1, day, it)] }.distinct().singleOrNull() ?: teacher
+            }
+            for ((weekTeacher, weeks) in weeksByTeacher) {
+                val bitmap = String(CharArray(skzc.length) { if (it in weeks) '1' else '0' })
+                for ((sw, ew, type) in weekRuns(bitmap)) {
+                    result += JwCourse(
+                        name = name,
+                        room = room,
+                        teacher = weekTeacher,
+                        day = day,
+                        startNode = startNode,
+                        endNode = endNode,
+                        startWeek = sw,
+                        endWeek = ew,
+                        type = type
+                    )
+                }
             }
         }
         return result
+    }
+
+    private data class TeacherCell(val clazz: String, val week: Int, val day: Int, val node: Int)
+
+    /** 每个教学班每周每节的教师；同一格出现两个不同教师时无从判断，不收录。 */
+    private fun weeklyTeachers(root: JsonObject): Map<TeacherCell, String> {
+        val cells = (root["datas"] as? JsonObject)?.get("timetables") as? JsonArray ?: return emptyMap()
+        return cells.mapNotNull { el ->
+            val o = el as? JsonObject ?: return@mapNotNull null
+            fun str(k: String): String = (o[k] as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
+            val clazz = str("JXBID").ifEmpty { return@mapNotNull null }
+            val teacher = str("JSM").ifEmpty { return@mapNotNull null }
+            TeacherCell(
+                clazz,
+                str("ZC").toIntOrNull() ?: return@mapNotNull null,
+                str("XQ").toIntOrNull() ?: return@mapNotNull null,
+                str("JC").toIntOrNull() ?: return@mapNotNull null,
+            ) to teacher
+        }.groupBy({ it.first }, { it.second })
+            .mapNotNull { (cell, teachers) -> teachers.distinct().singleOrNull()?.let { cell to it } }
+            .toMap()
     }
 
     /**

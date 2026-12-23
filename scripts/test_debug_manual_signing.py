@@ -1,9 +1,12 @@
 """Manual branch builds must reach the trusted signer in the same run."""
 import json
 from pathlib import Path
+import subprocess
+import tempfile
 import unittest
 from unittest.mock import patch
 
+import debug_ci
 import debug_sign
 from test_debug_ci import CONTEXT, event
 
@@ -77,6 +80,141 @@ class ManualSigningTest(unittest.TestCase):
         signer = (ROOT / ".github/workflows/debug-sign.yml").read_text()
         self.assertIn("ref: refs/heads/main", signer)
         self.assertNotIn("ref: ${{ github.workflow_sha }}", signer)
+
+
+class ManualMergeRefPipelineTest(unittest.TestCase):
+    """真实 merge 提交依次经过 plan、prepare、package、sign；不手写构建信息。"""
+    BUILD_CERT, OFFICIAL_CERT = "e" * 64, "f" * 64
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.source = self.root / "source"
+        self.source.mkdir()
+        self.git("init", "-q", "-b", "main")
+        self.commit("base")
+        self.git("checkout", "-q", "-b", "feature")
+        self.head = self.commit("feature")
+        self.git("checkout", "-q", "main")
+        self.main = self.commit("main")
+        # GitHub 的 refs/pull/N/merge：第一父提交是目标分支，第二父提交是 PR head。
+        self.git("merge", "-q", "--no-ff", "--no-edit", "feature")
+        self.merge = self.git("rev-parse", "HEAD")
+        self.payload = event()
+        self.payload["inputs"] = {"ref": "refs/pull/552/merge", "abi": "all"}
+
+    def git(self, *args):
+        return subprocess.check_output([
+            "git", "-C", str(self.source), "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+            "-c", "commit.gpgsign=false", *args], text=True).strip()
+
+    def commit(self, name):
+        (self.source / name).write_text(name)
+        self.git("add", name)
+        self.git("commit", "-q", "-m", name)
+        return self.git("rev-parse", "HEAD")
+
+    def inspect(self, path):
+        abi = path.parent.name if path.parent.name in debug_ci.ABIS else path.stem
+        official = self.root / "official" in path.parents
+        return {"application_id": "com.lingion.sleepy.debug", "version_code": 1, "version_name": "test",
+                "debuggable": True, "native_abis": [] if abi == "universal" else [abi],
+                "certificate_sha256": self.OFFICIAL_CERT if official else self.BUILD_CERT}
+
+    def build(self):
+        plan = debug_ci.prepare_source(self.source, debug_ci.make_plan(self.payload, CONTEXT))
+        apks = self.root / "apks"
+        apks.mkdir()
+        elements = []
+        for abi in debug_ci.ABIS:
+            (apks / f"{abi}.apk").write_bytes(abi.encode())
+            elements.append({"outputFile": f"{abi}.apk", "filters": [] if abi == "universal" else [
+                {"filterType": "ABI", "value": abi}]})
+        (apks / "output-metadata.json").write_text(json.dumps({
+            "variantName": "debug", "applicationId": "com.lingion.sleepy.debug", "elements": elements}))
+        bundle = self.root / "bundle"
+        debug_ci.package_apks(apks, bundle, plan, plan["source_sha"], "ephemeral", self.inspect,
+                              expected_certificate=self.BUILD_CERT)
+        first = json.loads((bundle / debug_ci.ABIS[0] / "build-info.json").read_text())
+        (bundle / "summary-info.json").write_text(json.dumps({**first, "abi": plan["abi"]}))
+        return bundle
+
+    def sign(self, bundle, **manual_pr):
+        run = dict(id=100, run_number=20, run_attempt=1, event="workflow_dispatch",
+                   head_sha=CONTEXT["sha"], head_branch="main", status="in_progress", conclusion=None,
+                   path=".github/workflows/debug-apk.yml", repository={"full_name": "lingion/sleepy"},
+                   expected_plan=debug_ci.make_plan(self.payload, CONTEXT),
+                   manual_pr={"number": 552, "head_sha": self.head, "merge_sha": self.merge, **manual_pr})
+        return debug_sign.sign_bundle(
+            bundle, self.root / "official", run, self.root / "key", self.OFFICIAL_CERT,
+            inspector=self.inspect,
+            signer=lambda source, target, keystore: target.write_bytes(source.read_bytes() + b" signed"))
+
+    def assert_rejected(self, bundle, message, **manual_pr):
+        with self.assertRaisesRegex(ValueError, message):
+            self.sign(bundle, **manual_pr)
+        self.assertFalse((self.root / "official").exists())
+
+    def test_merge_ref_build_is_signed_with_the_identity_of_the_real_merge_commit(self):
+        self.assertEqual(set(self.sign(self.build())), set(debug_ci.ABIS))
+        for path in ("summary-info.json", *(f"{abi}/build-info.json" for abi in debug_ci.ABIS)):
+            info = json.loads((self.root / "official" / path).read_text())
+            with self.subTest(path=path):
+                self.assertEqual(info["pr_number"], "552")
+                self.assertEqual(info["pr_head_sha"], self.head)
+                self.assertEqual(info["main_sha"], self.main)
+                self.assertEqual(info["merge_sha"], self.merge)
+                self.assertEqual(info["source_sha"], self.merge)
+                self.assertEqual(info["base_repository"], "lingion/sleepy")
+
+    def test_api_identity_must_match_the_built_merge_commit(self):
+        bundle = self.build()
+        for changes, message in (
+                ({"number": 553}, "Manual PR build identity"),
+                ({"merge_sha": "9" * 40}, "Manual PR build identity"),
+                ({"head_sha": "9" * 40}, "ABI manual PR identity")):
+            with self.subTest(changes=changes):
+                self.assert_rejected(bundle, message, **changes)
+
+    def test_one_abi_with_missing_or_different_pr_identity_blocks_every_signature(self):
+        bundle = self.build()
+        path = bundle / "x86_64/build-info.json"
+        original = json.loads(path.read_text())
+        for field, values in (("pr_number", (None, 553, "553")), ("pr_head_sha", (None, "9" * 40)),
+                              ("merge_sha", (None, "9" * 40))):
+            for value in values:
+                path.write_text(json.dumps({**original, field: value}))
+                with self.subTest(field=field, value=value):
+                    self.assert_rejected(bundle, "ABI .*identity differs from bundle")
+
+    def test_summary_alone_or_whole_bundle_cannot_claim_another_pr_identity(self):
+        bundle = self.build()
+        summary = bundle / "summary-info.json"
+        everywhere = [summary, *(bundle / abi / "build-info.json" for abi in debug_ci.ABIS)]
+        for paths, message in (([summary], "ABI build identity"), (everywhere, "ABI manual PR identity")):
+            for field in ("pr_head_sha", "merge_sha"):
+                originals = {path: path.read_text() for path in paths}
+                for path, text in originals.items():
+                    path.write_text(json.dumps({**json.loads(text), field: "9" * 40}))
+                with self.subTest(files=len(paths), field=field):
+                    self.assert_rejected(bundle, message)
+                for path, text in originals.items():
+                    path.write_text(text)
+
+    def test_merge_ref_that_is_not_a_two_parent_merge_is_not_built(self):
+        self.git("checkout", "-q", "--detach", self.head)
+        with self.assertRaisesRegex(ValueError, "two-parent merge"):
+            debug_ci.prepare_source(self.source, debug_ci.make_plan(self.payload, CONTEXT))
+
+    def test_other_manual_refs_never_claim_a_pr_identity(self):
+        for ref in (self.merge, "main", "refs/pull/552/head"):
+            self.payload["inputs"]["ref"] = ref
+            plan = debug_ci.prepare_source(self.source, debug_ci.make_plan(self.payload, CONTEXT))
+            with self.subTest(ref=ref):
+                self.assertEqual(plan["source_sha"], self.merge)
+                for field in ("pr_number", "pr_head_sha", "main_sha", "merge_sha", "base_repository"):
+                    self.assertNotIn(field, plan)
 
 
 if __name__ == "__main__":
