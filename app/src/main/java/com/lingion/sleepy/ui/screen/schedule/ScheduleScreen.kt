@@ -343,7 +343,15 @@ fun ScheduleScreen(
                     occupiedHeight = if (compactGlass) 32.dp else null,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = if (compactGlass) 4.dp else 8.dp)
+                        // 顶栏(TopBar)自身已带 6.dp 的上下留白, 若这里的 top 再给满 8.dp,
+                        // 与顶栏的留白叠加会让「Tab 到上方小组件」的间距(14.dp)比
+                        // 「Tab 到下方表格」的间距(8.dp)明显更大。Material 下 top 收到
+                        // 2.dp, 使两侧总间距同为 8.dp; 液态玻璃本就对称, 不改。
+                        .padding(horizontal = 16.dp)
+                        .padding(
+                            top = if (compactGlass) 4.dp else 2.dp,
+                            bottom = if (compactGlass) 4.dp else 8.dp,
+                        )
                 )
             }
 
