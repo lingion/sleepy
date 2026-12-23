@@ -67,15 +67,10 @@ class SleepyShareLinkCodecTest {
         assertTrue(decoded.startsWith("#sleepy-v1\n"))
         assertTrue(decoded.contains("操作系统"))
         assertTrue(decoded.contains("计科楼101"))
-    }
-
-    @Test
-    fun producesFreshCiphertextEachTimeDueToRandomIv() {
-        val t1 = SleepyShareLinkCodec.encodeToken(goldenBody)
-        val t2 = SleepyShareLinkCodec.encodeToken(goldenBody)
-        assertNotEquals(t1, t2)
-        assertEquals(goldenBody, SleepyShareLinkCodec.decodeToken(t1))
-        assertEquals(goldenBody, SleepyShareLinkCodec.decodeToken(t2))
+        // 随机初始向量:同一正文每次密文不同,但都能还原。
+        val again = SleepyShareLinkCodec.encodeToken(decoded)
+        assertNotEquals(token, again)
+        assertEquals(decoded, SleepyShareLinkCodec.decodeToken(again))
     }
 
     @Test

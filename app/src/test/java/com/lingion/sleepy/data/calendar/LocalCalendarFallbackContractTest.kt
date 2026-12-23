@@ -44,91 +44,60 @@ class LocalCalendarFallbackContractTest {
         }
     }
 
-    @Test fun repeatedAndConcurrentCallsCreateExactlyOneCalendar() = runBlocking {
+    @Test
+    fun repeatedAndConcurrentCallsCreateExactlyOneCalendar() = runBlocking {
         val policy = LocalCalendarFallback()
         val store = Store()
         val results = (1..20).map { async(Dispatchers.Default) { policy.writable(store) } }.awaitAll()
         assertEquals(List(20) { listOf(info) }, results)
-        assertEquals(listOf(info), policy.writable(store))
         assertEquals(1, store.inserts)
     }
 
-    @Test fun deniedPermissionDoesNotAccessProvider() = runBlocking {
-        val store = Store().apply { permission = false }
-        val policy = LocalCalendarFallback()
-        assertTrue(policy.writable(store).isEmpty())
-        assertEquals(0, store.queries)
-        assertEquals(0, store.inserts)
+    @Test
+    fun calendarIsNeverInsertedWhenTheProviderStateIsUnknownOrUnusable() = runBlocking {
+        val hidden = LocalCalendarRow(info, true, false, true, false)
+        val cases = mapOf(
+            "没有权限" to Store().apply { permission = false },
+            "可写日历查询失败" to Store().apply { queryFailure = true },
+            "自有日历查询失败" to Store().apply { ownedFailure = true },
+            "修复失败" to Store().apply { rows = listOf(hidden); enableResult = false },
+            "自有日历已删除" to Store().apply { rows = listOf(LocalCalendarRow(info, true, true, true, true)) },
+            "自有日历不可写" to Store().apply { rows = listOf(LocalCalendarRow(info, false, false, true, true)) },
+        )
+        for ((name, store) in cases) {
+            assertEquals(name, emptyList<SystemCalendarInfo>(), LocalCalendarFallback().writable(store))
+            assertEquals(name, 0, store.inserts)
+        }
+        assertEquals("没有权限时连查询都不做", 0, cases.getValue("没有权限").queries)
+        val failedInsert = Store().apply { insertFailure = true }
+        assertEquals(emptyList<SystemCalendarInfo>(), LocalCalendarFallback().writable(failedInsert))
+        assertEquals(1, failedInsert.inserts)
     }
 
-    @Test fun failedQueriesNeverAuthorizeInsert() = runBlocking {
-        for (writable in listOf(true, false)) {
-            val store = Store().apply { queryFailure = writable; ownedFailure = !writable }
-            val policy = LocalCalendarFallback()
-            assertTrue(policy.writable(store).isEmpty())
-            assertEquals(0, store.inserts)
+    @Test
+    fun hiddenOwnedCalendarIsRepairedInPlace() = runBlocking {
+        val cases = mapOf(
+            "不可见" to Store().apply { rows = listOf(LocalCalendarRow(info, true, false, false, true)) },
+            "未同步实例" to Store().apply { rows = listOf(LocalCalendarRow(info, true, false, true, false)) },
+            "已出现在可写列表" to Store().apply { calendars = listOf(LocalCalendarRow(info, true, false, true, false, owned = true)) },
+        )
+        for ((name, store) in cases) {
+            assertEquals(name, listOf(info), LocalCalendarFallback().writable(store))
+            assertEquals(name, listOf(1, 0), listOf(store.enables, store.inserts))
         }
     }
 
-    @Test fun successfulEmptyQueryCreatesFallbackButExternalCalendarDoesNot() = runBlocking {
-        val policy = LocalCalendarFallback()
-        val empty = Store()
-        assertEquals(listOf(info), policy.writable(empty))
-        assertEquals(1, empty.inserts)
-        val external = Store().apply { calendars = listOf(LocalCalendarRow(info.copy(id = 99), true, false, true, true)) }
-        assertEquals(external.calendars.map { it.info }, policy.writable(external))
-        assertEquals(0, external.inserts)
-        assertEquals(1, external.queries)
-    }
-
-    @Test fun hiddenOrInstancesDisabledOwnedCalendarIsRepairedWithoutDuplicate() = runBlocking {
-        for (visible in listOf(true, false)) {
-            val store = Store().apply { rows = listOf(LocalCalendarRow(info, true, false, visible, false)) }
-            assertEquals(listOf(info), LocalCalendarFallback().writable(store))
-            assertEquals(1, store.enables)
-            assertEquals(0, store.inserts)
-        }
-    }
-
-    @Test fun failedRepairAndUnusableExistingRowsDoNotDuplicate() = runBlocking {
-        val repair = Store().apply {
-            rows = listOf(LocalCalendarRow(info, true, false, true, false)); enableResult = false
-        }
-        assertTrue(LocalCalendarFallback().writable(repair).isEmpty())
-        assertEquals(0, repair.inserts)
-        for (deleted in listOf(true, false)) {
-            val store = Store().apply { rows = listOf(LocalCalendarRow(info, deleted, deleted, true, true)) }
-            assertTrue(LocalCalendarFallback().writable(store).isEmpty())
-            assertEquals(0, store.inserts)
-        }
-    }
-
-    @Test fun insertionFailureReturnsEmptyWithoutInventedCalendar() = runBlocking {
-        val store = Store().apply { insertFailure = true }
-        assertTrue(LocalCalendarFallback().writable(store).isEmpty())
-        assertEquals(1, store.inserts)
-    }
-
-    @Test fun ownedRepairFailurePreservesThirdPartyWritableCalendars() = runBlocking {
+    @Test
+    fun thirdPartyCalendarIsReturnedUntouchedEvenWhenOwnedRepairFails() = runBlocking {
         val external = info.copy(id = 99, accountName = "external")
-        val store = Store().apply {
-            calendars = listOf(
-                LocalCalendarRow(info, true, false, true, false, owned = true),
-                LocalCalendarRow(external, true, false, true, false)
-            )
-            enableResult = false
+        val owned = LocalCalendarRow(info, true, false, true, false, owned = true)
+        for ((calendars, enables) in listOf(emptyList<LocalCalendarRow>() to 0, listOf(owned) to 1)) {
+            val store = Store().apply {
+                this.calendars = calendars + LocalCalendarRow(external, true, false, true, false)
+                enableResult = false
+            }
+            assertEquals(listOf(external), LocalCalendarFallback().writable(store))
+            assertEquals(listOf(enables, 0), listOf(store.enables, store.inserts))
         }
-        assertEquals(listOf(external), LocalCalendarFallback().writable(store))
-        assertEquals(1, store.enables)
-        assertEquals(0, store.inserts)
-    }
-
-    @Test fun visibleOwnedCalendarWithDisabledInstancesIsRepaired() = runBlocking {
-        val store = Store().apply {
-            calendars = listOf(LocalCalendarRow(info, true, false, true, false, owned = true))
-        }
-        assertEquals(listOf(info), LocalCalendarFallback().writable(store))
-        assertEquals(1, store.enables)
-        assertEquals(0, store.inserts)
     }
 }

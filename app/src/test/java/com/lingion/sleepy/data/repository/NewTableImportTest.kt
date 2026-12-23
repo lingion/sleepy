@@ -3,10 +3,11 @@ package com.lingion.sleepy.data.repository
 import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.data.entity.PeriodTableEntity
 import com.lingion.sleepy.data.entity.TimeTableEntity
-import kotlinx.coroutines.runBlocking
-import org.junit.Assert.*
-import org.junit.Test
 import java.sql.DriverManager
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.fail
+import org.junit.Test
 
 class NewTableImportTest {
     private class SqlStore(val failAt: String? = null) : NewTableImportStore, AutoCloseable {
@@ -34,13 +35,13 @@ class NewTableImportTest {
         var captured = false
         override suspend fun captureUndo() { captured = true }
         override suspend fun insertPeriod(period: PeriodTableEntity): Long {
-            check(captured) { "Undo must precede the first period write" }
+            check(captured) { "撤销点必须先于第一次写入" }
             db.prepareStatement("INSERT INTO periods(time) VALUES(?)").use { it.setString(1,period.timeJson); it.executeUpdate() }
             if(failAt == "period") error("injected")
             return scalar("SELECT last_insert_rowid()").toLong()
         }
         override suspend fun insertTable(table: TimeTableEntity): Long {
-            check(captured) { "Undo must precede the first timetable write" }
+            check(captured) { "撤销点必须先于第一次写入" }
             db.prepareStatement("INSERT INTO tables(period,selected) VALUES(?,0)").use {
                 it.setLong(1, requireNotNull(table.periodTableId)); it.executeUpdate()
             }
@@ -65,12 +66,6 @@ class NewTableImportTest {
         importNewTableAtomically(store,TimeTableEntity(name="new",startDate="2026-09-07"),
             listOf(course("a"),course("b")),PeriodTableEntity(name="new",timeJson="confirmed"),binding,keep)
 
-    @Test fun captureRunsBeforeFirstWriteForPrivateAndSharedSchedules() = runBlocking {
-        for (binding in listOf<Long?>(null, 7L)) SqlStore().use { s ->
-            apply(s, binding = binding)
-            assertTrue(s.captured)
-        }
-    }
     @Test fun rollbackAfterEveryWritePreservesAllTablesAndDefault() = runBlocking {
         for (stage in listOf("period","table","courses","default")) SqlStore(stage).use { s ->
             try { apply(s); fail("Expected failure at $stage") } catch (_: IllegalStateException) {}

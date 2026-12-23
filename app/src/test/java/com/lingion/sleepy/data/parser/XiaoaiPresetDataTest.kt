@@ -4,12 +4,14 @@ import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.data.entity.PeriodTableEntity
 import com.lingion.sleepy.data.entity.TimeTableEntity
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import org.junit.Assert.*
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -65,181 +67,101 @@ class XiaoaiPresetDataTest {
         return Json.parseToJsonElement(outer["importData"]!!.jsonPrimitive.content).jsonObject
     }
 
-    @Test
-    fun weeks_isIntArray_notCommaString() {
-        val infos = XiaoaiPresetData.buildCourseInfos(listOf(course()), DEFAULT_TIME_JSON)
-        val c = infos[0].jsonObject
-        val weeks = c["weeks"]!!
-        assertTrue("weeks 必须是数组(官方 d() 验证器 Array.isArray), got: $weeks", weeks is JsonArray)
-        val values = weeks.jsonArray.map { it.jsonPrimitive.content.toInt() }
-        assertEquals((1..16).toList(), values)
-    }
+    private fun JsonObject.text(key: String) = getValue(key).jsonPrimitive.content
+
+    private fun JsonObject.ints(key: String) = getValue(key).jsonArray.map { it.jsonPrimitive.content.toInt() }
+
+    private fun JsonObject.firstCourse() = getValue("parserRes").jsonObject.getValue("courseInfos").jsonArray[0].jsonObject
 
     @Test
-    fun sections_isIntArray_andExpandsStep() {
-        val infos = XiaoaiPresetData.buildCourseInfos(listOf(course(startNode = 3, step = 3)), DEFAULT_TIME_JSON)
-        val sections = infos[0].jsonObject["sections"]!!
-        assertTrue("sections 必须是数组", sections is JsonArray)
-        assertEquals(listOf(3, 4, 5), sections.jsonArray.map { it.jsonPrimitive.content.toInt() })
-    }
-
-    @Test
-    fun oddWeeks_type1_expandsToOddNumbersOnly() {
-        val odd = XiaoaiPresetData.expandWeeks(course(type = 1))
-        assertEquals(listOf(1, 3, 5, 7, 9, 11, 13, 15), odd)
-    }
-
-    @Test
-    fun evenWeeks_type2_expandsToEvenNumbersOnly() {
-        val even = XiaoaiPresetData.expandWeeks(course(type = 2))
-        assertEquals(listOf(2, 4, 6, 8, 10, 12, 14, 16), even)
-    }
-
-    @Test
-    fun presetData_shape_isV2_parserRes_timerRes() {
-        val importData = parseImportData(
-            XiaoaiPresetData.build(table(), listOf(course()), nowMillis = 1_700_000_000_000)
+    fun presetMatchesTheReceiverContract() {
+        val data = parseImportData(
+            XiaoaiPresetData.build(table(), listOf(course(startNode = 3, step = 3)), nowMillis = 1_700_000_000_000),
         )
-        assertEquals(true, importData["isV2"]!!.jsonPrimitive.content.toBoolean())
-        assertEquals("0", importData["errorCode"]!!.jsonPrimitive.content)
-        assertEquals("TestUni", importData["schoolName"]!!.jsonPrimitive.content)
-        assertTrue(importData["parserRes"] is JsonObject)
-        assertTrue(importData["timerRes"] is JsonObject)
-        assertEquals("1700000000000", importData["t"]!!.jsonPrimitive.content)
-    }
-
-    @Test
-    fun timerRes_totalWeekAndStartSemester13Digits() {
-        val importData = parseImportData(XiaoaiPresetData.build(table(), listOf(course())))
-        val timer = importData["timerRes"]!!.jsonObject
-        assertEquals("18", timer["totalWeek"]!!.jsonPrimitive.content)
-        val startSemester = timer["startSemester"]!!.jsonPrimitive.content
-        assertEquals("startSemester 必须是 13 位毫秒时间戳", 13, startSemester.length)
-        // 2026-09-07 00:00 UTC+8 = 1788710400000
-        assertEquals("1788710400000", startSemester)
-    }
-
-    @Test
-    fun timerRes_sectionSum_equalsForenoonAfternoonNight() {
-        val importData = parseImportData(XiaoaiPresetData.build(table(), listOf(course())))
-        val timer = importData["timerRes"]!!.jsonObject
-        val forenoon = timer["forenoon"]!!.jsonPrimitive.content.toInt()
-        val afternoon = timer["afternoon"]!!.jsonPrimitive.content.toInt()
-        val night = timer["night"]!!.jsonPrimitive.content.toInt()
-        val sections = timer["sections"]!!.jsonArray
         assertEquals(
-            "官方 P 验证器: forenoon+afternoon+night 必须 === sections.length",
-            sections.size, forenoon + afternoon + night
+            listOf("true", "0", "TestUni", "1700000000000"),
+            listOf("isV2", "errorCode", "schoolName", "t").map { data.text(it) },
         )
-        // DEFAULT_TIME_JSON: <13:00 上午 5 节(1-5), <18:00 下午 3 节(6-8), 晚间 2 节(9-10)
-        assertEquals(5, forenoon)
-        assertEquals(3, afternoon)
-        assertEquals(2, night)
+        // 周次与节次必须是整数数组,字符串会被官方验证器拒收。
+        assertEquals((1..16).toList(), data.firstCourse().ints("weeks"))
+        assertEquals(listOf(3, 4, 5), data.firstCourse().ints("sections"))
+        val timer = data.getValue("timerRes").jsonObject
+        assertEquals(
+            "2026-09-07 00:00 UTC+8;上午 5 节、下午 3 节、晚间 2 节",
+            listOf("18", "1788710400000", "5", "3", "2"),
+            listOf("totalWeek", "startSemester", "forenoon", "afternoon", "night").map { timer.text(it) },
+        )
+        val sections = timer.getValue("sections").jsonArray
+        assertEquals("三段之和等于节数", 10, sections.size)
+        assertEquals(
+            listOf("1", "08:00", "08:45"),
+            listOf("section", "startTime", "endTime").map { sections[0].jsonObject.text(it) },
+        )
     }
 
     @Test
-    fun timerRes_sections_areSectionStartTimeEndTime() {
-        val importData = parseImportData(XiaoaiPresetData.build(table(), listOf(course())))
-        val sections = importData["timerRes"]!!.jsonObject["sections"]!!.jsonArray
-        val first = sections[0].jsonObject
-        assertEquals("1", first["section"]!!.jsonPrimitive.content)
-        assertEquals("08:00", first["startTime"]!!.jsonPrimitive.content)
-        assertEquals("08:45", first["endTime"]!!.jsonPrimitive.content)
+    fun weeksAndOwnTimesAreExpandedForTheReceiver() {
+        assertEquals(listOf(1, 3, 5, 7, 9, 11, 13, 15), XiaoaiPresetData.expandWeeks(course(type = 1)))
+        assertEquals(listOf(2, 4, 6, 8, 10, 12, 14, 16), XiaoaiPresetData.expandWeeks(course(type = 2)))
+        // 自定义时间以真实钟点吸附节次,不看过期的 startNode;历史键形同样有效。
+        val legacy = DEFAULT_TIME_JSON.replace("node", "nodeStart").replace("start", "startTime").replace("end", "endTime")
+        fun sections(times: String, start: String, end: String) = parseImportData(
+            XiaoaiPresetData.build(
+                table().copy(timeJson = times), listOf(course().copy(ownTime = true, startTime = start, endTime = end)),
+            ),
+        ).firstCourse().ints("sections")
+        assertEquals(listOf(10), sections(DEFAULT_TIME_JSON, "20:50", "22:00"))
+        assertEquals(listOf(9, 10), sections(legacy, "18:30", "20:10"))
+        assertEquals(0, XiaoaiPresetData.buildCourseInfos(emptyList(), DEFAULT_TIME_JSON).size)
     }
 
     @Test
-    fun deepLink_schemeAndParams() {
+    fun timerRowsAcceptStoredKeyShapesAndSplitSessionsAtThirteenAndEighteen() {
+        assertEquals(
+            listOf(Triple(1, "08:00", "08:45"), Triple(2, "08:50", "09:35")),
+            XiaoaiPresetData.parseTimerSections(
+                """[{"nodeStart":1,"startTime":"08:00","endTime":"08:45"},{"nodeStart":2,"startTime":"08:50","endTime":"09:35"}]""",
+            ),
+        )
+        assertEquals(
+            listOf(Triple(1, "08:00", "08:45")), XiaoaiPresetData.parseTimerSections("""[{"start":"08:00","end":"08:45"}]"""),
+        )
+        assertArrayEquals(
+            intArrayOf(1, 1, 1),
+            XiaoaiPresetData.inferSessionCounts(
+                listOf(Triple(1, "12:59", "13:00"), Triple(2, "13:00", "13:45"), Triple(3, "18:00", "18:45")),
+            ),
+        )
+    }
+
+    @Test
+    fun deepLinkCarriesTheWholePreset() {
         val presetData = XiaoaiPresetData.build(table(), listOf(course()))
         val link = XiaoaiPresetData.deepLink(presetData)
-        assertTrue("scheme 必须是 voiceassist://aiweb", link.startsWith("voiceassist://aiweb/?"))
-        assertTrue("flag 必须是 268468224", link.contains("flag=268468224"))
-        assertTrue("url 参数必须是 encode 过的 H5 地址", link.contains("url=https%3A%2F%2Fi.ai.mi.com"))
-        assertTrue("presetData 参数必须存在", link.contains("presetData=%7B%22importData%22"))
-        // presetData 参数可解码回原文
-        val enc = Regex("presetData=([^&]+)").find(link)!!.groupValues[1]
-        assertEquals(presetData, java.net.URLDecoder.decode(enc, "UTF-8"))
+        assertTrue(link, link.startsWith("voiceassist://aiweb/?"))
+        assertTrue(link, "flag=268468224" in link && "url=https%3A%2F%2Fi.ai.mi.com" in link)
+        val encoded = Regex("presetData=([^&]+)").find(link)!!.groupValues[1]
+        assertEquals(presetData, java.net.URLDecoder.decode(encoded, "UTF-8"))
     }
 
+    /** 接收端会静默丢周、重编号或把学期挪到今天,所以这些输入必须在导出前拒绝。 */
     @Test
-    fun ownTimeCourse_isNormalizedIntoSections() {
-        // timeToNode: 起点吸附到 start<=20:50 的最后一节 = 第10节(19:25), 无更晚节 → 单节 [10]
-        val ownTime = course(name = "晚课", startNode = 9, step = 2).copy(
-            ownTime = true, startTime = "20:50", endTime = "22:00"
-        )
-        val infos = XiaoaiPresetData.buildCourseInfos(listOf(ownTime), DEFAULT_TIME_JSON)
-        val sections = infos[0].jsonObject["sections"]!!.jsonArray.map { it.jsonPrimitive.content.toInt() }
-        assertEquals(listOf(10), sections)
-    }
-
-    @Test
-    fun emptyCourses_produceEmptyArray() {
-        val infos = XiaoaiPresetData.buildCourseInfos(emptyList(), DEFAULT_TIME_JSON)
-        assertEquals(0, infos.size)
-    }
-
-    @Test
-    fun timerSections_acceptsLegacyNodeStartKeyShape() {
-        // 真实 DB 并存的历史键形 {nodeStart,startTime,endTime} — 模拟器实测抓到
-        val legacy = """
-            [{"nodeStart":1,"startTime":"08:00","endTime":"08:45"},
-             {"nodeStart":2,"startTime":"08:50","endTime":"09:35"}]
-        """.trimIndent()
-        val sections = XiaoaiPresetData.parseTimerSections(legacy)
-        assertEquals(2, sections.size)
-        assertEquals(Triple(1, "08:00", "08:45"), sections[0])
-        assertEquals(Triple(2, "08:50", "09:35"), sections[1])
-    }
-
-    @Test
-    fun legacyOwnTime_usesActualClockInsteadOfStaleNode() {
-        val legacy = DEFAULT_TIME_JSON.replace("node", "nodeStart")
-            .replace("start", "startTime").replace("end", "endTime")
-        val custom = course(startNode = 1).copy(ownTime = true, startTime = "18:30", endTime = "20:10")
-        val data = parseImportData(XiaoaiPresetData.build(table().copy(timeJson = legacy), listOf(custom)))
-        assertEquals(listOf(9, 10), data["parserRes"]!!.jsonObject["courseInfos"]!!.jsonArray[0]
-            .jsonObject["sections"]!!.jsonArray.map { it.jsonPrimitive.content.toInt() })
-    }
-
-    @Test
-    fun timerSections_acceptsImplicitSequentialNodes() {
-        val sections = XiaoaiPresetData.parseTimerSections("""[{"start":"08:00","end":"08:45"}]""")
-        assertEquals(listOf(Triple(1, "08:00", "08:45")), sections)
-    }
-
-    @Test
-    fun unsupportedWeeks_areRejectedInsteadOfSilentlyDropped() {
-        assertThrows(IllegalArgumentException::class.java) {
-            XiaoaiPresetData.build(table().copy(maxWeek = 31), listOf(course()))
-        }
-        assertThrows(IllegalArgumentException::class.java) {
-            XiaoaiPresetData.build(table(), listOf(course(endWeek = 31)))
-        }
-        assertThrows(IllegalArgumentException::class.java) {
-            XiaoaiPresetData.build(table(), listOf(course(startWeek = 2, endWeek = 2, type = 1)))
-        }
-    }
-
-    @Test
-    fun invalidPeriods_areRejectedBeforeReceiverRenumbersOrIgnoresThem() {
-        val invalid = listOf(
-            """[{"node":1,"start":"08:00","end":"08:45"},{"node":1,"start":"09:00","end":"09:45"}]""",
-            """[{"node":2,"start":"08:00","end":"08:45"}]""",
-            """[{"node":1,"start":"08:00","end":"09:45"},{"node":2,"start":"09:00","end":"10:00"}]""",
-            """[{"node":1,"start":"13:00","end":"13:45"}]""",
-            """[{"node":1,"start":"08:00","end":"28:45"}]""",
-            """[{"node":1,"start":"08:00","end":"08:45"},{}]""",
-        )
-        invalid.forEach { times ->
-            assertThrows(times, IllegalArgumentException::class.java) {
-                XiaoaiPresetData.build(table().copy(timeJson = times), listOf(course(step = 1)))
-            }
-        }
-    }
-
-    @Test
-    fun invalidDate_isRejectedInsteadOfChangingSemesterToToday() {
-        assertThrows(IllegalArgumentException::class.java) {
-            XiaoaiPresetData.build(table().copy(startDate = "bad-date"), listOf(course()))
+    fun inputsTheReceiverWouldSilentlyAlterAreRejected() {
+        val rejected = mapOf(
+            "31 周课表" to (table().copy(maxWeek = 31) to course()),
+            "课程到第 31 周" to (table() to course(endWeek = 31)),
+            "没有任何上课周" to (table() to course(startWeek = 2, endWeek = 2, type = 1)),
+            "开学日期无效" to (table().copy(startDate = "bad-date") to course()),
+        ) + mapOf(
+            "节次重复" to """[{"node":1,"start":"08:00","end":"08:45"},{"node":1,"start":"09:00","end":"09:45"}]""",
+            "不从第 1 节开始" to """[{"node":2,"start":"08:00","end":"08:45"}]""",
+            "时间重叠" to """[{"node":1,"start":"08:00","end":"09:45"},{"node":2,"start":"09:00","end":"10:00"}]""",
+            "上午没有节次" to """[{"node":1,"start":"13:00","end":"13:45"}]""",
+            "钟点无效" to """[{"node":1,"start":"08:00","end":"28:45"}]""",
+            "空行" to """[{"node":1,"start":"08:00","end":"08:45"},{}]""",
+        ).mapValues { (_, times) -> table().copy(timeJson = times) to course(step = 1) }
+        rejected.forEach { (name, input) ->
+            assertThrows(name, IllegalArgumentException::class.java) { XiaoaiPresetData.build(input.first, listOf(input.second)) }
         }
     }
 
@@ -268,80 +190,31 @@ class XiaoaiPresetDataTest {
         startWeek = 13, endWeek = 16,
     )
 
+    private val completeTimes = reportedTimes.dropLast(1) + """,{"node":13,"start":"21:00","end":"21:45"}]"""
+
+    private fun bound(times: String) = PeriodTableEntity(name = "Bound", nodesPerDay = 13, timeJson = times)
+
+    /** 绑定的作息表优先于课表自带作息,缺哪一节就报哪一节。 */
     @Test
-    fun missingThirteenthPeriod_reportsAffectedCourseAndMissingPeriod() {
-        val error = assertThrows(IllegalArgumentException::class.java) {
-            XiaoaiPresetData.build(reportedTable(), listOf(reportedCourse()))
-        }
-        assertTrue(error.message.orEmpty(), error.message.orEmpty().contains("模拟电子技术实验"))
-        assertTrue(error.message.orEmpty(), error.message.orEmpty().contains("13"))
+    fun missingPeriodTimeNamesTheCourseAndPeriod() {
+        fun missing(ownTimes: String, course: CourseEntity, bound: PeriodTableEntity? = null) =
+            assertThrows(XiaoaiPresetData.MissingPeriodTimeException::class.java) {
+                XiaoaiPresetData.build(reportedTable().copy(timeJson = ownTimes), listOf(course), bound)
+            }.let { it.courseName to it.period }
+        assertEquals("模拟电子技术实验" to 13, missing(reportedTimes, reportedCourse()))
+        assertEquals("模拟电子技术实验" to 13, missing(completeTimes, reportedCourse(), bound(reportedTimes)))
+        assertEquals("模拟电子技术实验" to 14, missing(reportedTimes, reportedCourse().copy(startNode = 14, step = 2)))
     }
 
     @Test
-    fun completeThirteenPeriodSchedule_exportsAllFourLabPeriods() {
-        // Synthetic clock time tests export coverage; it is not the user's actual period 13.
-        val completeTimes = reportedTimes.dropLast(1) +
-            """,{"node":13,"start":"21:00","end":"21:45"}]"""
-        val data = parseImportData(XiaoaiPresetData.build(
-            reportedTable().copy(timeJson = completeTimes), listOf(reportedCourse()),
-        ))
-        val sections = data["parserRes"]!!.jsonObject["courseInfos"]!!.jsonArray[0]
-            .jsonObject["sections"]!!.jsonArray.map { it.jsonPrimitive.content.toInt() }
-        assertEquals(listOf(10, 11, 12, 13), sections)
-        assertEquals(13, data["timerRes"]!!.jsonObject["sections"]!!.jsonArray.size)
-    }
-
-    @Test
-    fun missingTimeInBoundPeriodTable_isReportedEvenWhenOwnTimesCoverCourse() {
-        val bound = PeriodTableEntity(name = "Bound", nodesPerDay = 12, timeJson = reportedTimes)
-        val ownTimes = reportedTimes.dropLast(1) +
-            """,{"node":13,"start":"21:00","end":"21:45"}]"""
-        val error = assertThrows(IllegalArgumentException::class.java) {
-            XiaoaiPresetData.build(
-                reportedTable().copy(timeJson = ownTimes), listOf(reportedCourse()), bound,
-            )
-        }
-        assertTrue(error.message.orEmpty(), error.message.orEmpty().contains("模拟电子技术实验"))
-        assertTrue(error.message.orEmpty(), error.message.orEmpty().contains("13"))
-    }
-
-    @Test
-    fun courseStartingAfterLastClockRow_reportsItsFirstMissingPeriod() {
-        val error = assertThrows(XiaoaiPresetData.MissingPeriodTimeException::class.java) {
-            XiaoaiPresetData.build(
-                reportedTable(), listOf(reportedCourse().copy(startNode = 14, step = 2)),
-            )
-        }
-        assertEquals("模拟电子技术实验", error.courseName)
-        assertEquals(14, error.period)
-    }
-
-    @Test
-    fun completeBoundPeriodTable_exportsWithoutUsingIncompleteOwnTimes() {
-        val completeTimes = reportedTimes.dropLast(1) +
-            """,{"node":13,"start":"21:00","end":"21:45"}]"""
-        val bound = PeriodTableEntity(name = "Bound", nodesPerDay = 13, timeJson = completeTimes)
-        val data = parseImportData(XiaoaiPresetData.build(
-            reportedTable(), listOf(reportedCourse()), bound,
-        ))
-        assertEquals(13, data["timerRes"]!!.jsonObject["sections"]!!.jsonArray.size)
-    }
-
-    @Test
-    fun unusedDeclaredThirteenthPeriod_doesNotRequireClockTimeForExport() {
-        val data = parseImportData(XiaoaiPresetData.build(
-            reportedTable(), listOf(reportedCourse().copy(step = 3)),
-        ))
-        assertEquals(12, data["timerRes"]!!.jsonObject["sections"]!!.jsonArray.size)
-        val sections = data["parserRes"]!!.jsonObject["courseInfos"]!!.jsonArray[0]
-            .jsonObject["sections"]!!.jsonArray.map { it.jsonPrimitive.content.toInt() }
-        assertEquals(listOf(10, 11, 12), sections)
-    }
-
-    @Test
-    fun sessionCounts_matchReceiverBoundaryAtThirteenAndEighteen() {
-        assertArrayEquals(intArrayOf(1, 1, 1), XiaoaiPresetData.inferSessionCounts(listOf(
-            Triple(1, "12:59", "13:00"), Triple(2, "13:00", "13:45"), Triple(3, "18:00", "18:45")
-        )))
+    fun completeOrUnusedThirteenthPeriodExports() {
+        fun exported(ownTimes: String, course: CourseEntity, bound: PeriodTableEntity? = null) =
+            parseImportData(XiaoaiPresetData.build(reportedTable().copy(timeJson = ownTimes), listOf(course), bound)).let {
+                it.firstCourse().ints("sections") to it.getValue("timerRes").jsonObject.getValue("sections").jsonArray.size
+            }
+        val complete = listOf(10, 11, 12, 13) to 13
+        assertEquals(complete, exported(completeTimes, reportedCourse()))
+        assertEquals(complete, exported(reportedTimes, reportedCourse(), bound(completeTimes)))
+        assertEquals("没有课用到第 13 节时不要求钟点", listOf(10, 11, 12) to 12, exported(reportedTimes, reportedCourse().copy(step = 3)))
     }
 }

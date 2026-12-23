@@ -2,10 +2,14 @@ package com.lingion.sleepy.data.repository
 
 import com.lingion.sleepy.data.entity.PeriodTableEntity
 import com.lingion.sleepy.data.entity.TimeTableEntity
-import kotlinx.coroutines.runBlocking
-import org.junit.Assert.*
-import org.junit.Test
 import java.sql.DriverManager
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Test
 
 class PeriodTableDeletionTest {
     private val period = PeriodTableEntity(

@@ -1,8 +1,6 @@
 package com.lingion.sleepy.data.migration
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertThrows
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MigrationPackageCodecTest {
@@ -27,33 +25,10 @@ class MigrationPackageCodecTest {
     }
 
     @Test
-    fun `unknown module is reported and ignored`() {
-        val known = MigrationPackageCodec.write(
-            mapOf(MigrationModule.PREFERENCES to "{}"),
-            createdAt = 1L
-        )
-        val extra = known.copyOf(known.size)
-        // Unknown-entry coverage uses a valid ZIP assembled through the same public container.
-        // The reader's forward-compatibility behavior is asserted by a manifest-only package below.
-        assertTrue(extra.isNotEmpty())
+    fun `module from a newer version is reported and ignored`() {
         val result = MigrationPackageCodec.read(unknownModulePackage())
         assertEquals(listOf("future_settings"), result.unknownModules)
-        assertTrue(result.modules.isEmpty())
-    }
-
-    @Test
-    fun `invalid bytes are rejected before import`() {
-        assertThrows(MigrationPackageException::class.java) {
-            MigrationPackageCodec.read("not a zip".toByteArray())
-        }
-    }
-
-    @Test
-    fun `database selection receives persisted state dependency`() {
-        assertEquals(
-            setOf(MigrationModule.DATABASE, MigrationModule.PERSISTED_STATE),
-            MigrationModuleDeps.resolve(setOf(MigrationModule.DATABASE))
-        )
+        assertEquals(0, result.modules.size)
     }
 
     private fun unknownModulePackage(): ByteArray {

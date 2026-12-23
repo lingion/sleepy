@@ -1,18 +1,20 @@
 package com.lingion.sleepy.data.repository
 
-import androidx.room.Room
-import androidx.test.core.app.ApplicationProvider
 import com.lingion.sleepy.SleepyApp
-import com.lingion.sleepy.data.AppDatabase
 import com.lingion.sleepy.data.diff.diffImportedCourses
 import com.lingion.sleepy.data.entity.CourseEntity
+import com.lingion.sleepy.data.entity.PeriodTableEntity
 import com.lingion.sleepy.data.entity.TimeTableEntity
 import com.lingion.sleepy.data.undo.UndoManager
 import com.lingion.sleepy.util.TimeTableUtils
-import com.lingion.sleepy.widget.notification.ReminderRescheduler
 import kotlinx.coroutines.runBlocking
-import org.junit.*
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -20,27 +22,20 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = SleepyApp::class)
 class CourseUpdateRepositoryTest {
-    private lateinit var db: AppDatabase
-    private lateinit var repo: ScheduleRepository
+    @get:Rule val room = RepositoryRule()
+    private val repo get() = room.repo
     private val table = TimeTableEntity(id = 1, name = "Local", startDate = "2026-09-07", createdAt = 0)
     private val other = table.copy(id = 2, name = "Selected", isDefault = true)
     private val old = CourseEntity(id = 42, tableId = 1, groupId = "math", courseName = "Math",
         day = 1, startNode = 1, step = 2, startWeek = 1, endWeek = 16, color = "#FF00FF00", alias = "My math")
 
-    @Before fun setup() = runBlocking {
-        val app = ApplicationProvider.getApplicationContext<SleepyApp>()
-        SleepyApp::class.java.getDeclaredField("instance").apply { isAccessible = true }.set(null, app)
-        db = Room.inMemoryDatabaseBuilder(app, AppDatabase::class.java).allowMainThreadQueries().build()
-        repo = ScheduleRepository(db)
-        SleepyApp::class.java.getDeclaredField("repository\$delegate").apply { isAccessible = true }.set(app, lazyOf(repo))
-        ReminderRescheduler.resetForTest()
-        db.timeTableDao().insert(table)
-        db.timeTableDao().insert(other)
-        db.courseDao().insert(old)
+    @Before
+    fun setup() = runBlocking {
+        room.db.timeTableDao().insert(table)
+        room.db.timeTableDao().insert(other)
+        room.db.courseDao().insert(old)
         UndoManager.clear()
     }
-
-    @After fun cleanup() { ReminderRescheduler.resetForTest(); db.close(); UndoManager.clear() }
 
     @Test fun updateKeepsGroupsSettingsSelectionAndUndoRedo() = runBlocking {
         val fresh = old.copy(id = 0, groupId = "", alias = "", room = "New room")
@@ -62,7 +57,7 @@ class CourseUpdateRepositoryTest {
 
     @Test fun foreignCourseIdCannotBeMovedIntoTheUpdatedTable() = runBlocking {
         val foreign = old.copy(id = 99, tableId = 2)
-        db.courseDao().insert(foreign)
+        room.db.courseDao().insert(foreign)
         try {
             repo.updateImportedCourses(1, listOf(foreign))
             fail("Foreign IDs must be rejected before any write")
@@ -82,8 +77,8 @@ class CourseUpdateRepositoryTest {
             jwSchoolSourceJson = "verified school source",
             jwSchoolSourceVerified = true,
         )
-        db.timeTableDao().insert(jwTable)
-        db.courseDao().insert(old.copy(id = 0, tableId = jwTable.id))
+        room.db.timeTableDao().insert(jwTable)
+        room.db.courseDao().insert(old.copy(id = 0, tableId = jwTable.id))
 
         repo.appendImportedCourses(
             tableId = jwTable.id,
@@ -101,5 +96,27 @@ class CourseUpdateRepositoryTest {
         assertFalse(backup.jwSchoolSourceVerified)
         assertTrue(repo.getTable(jwTable.id)!!.jwSchoolSourceVerified)
         assertEquals("verified school source", repo.getTable(jwTable.id)!!.jwSchoolSourceJson)
+    }
+
+    @Test
+    fun addedLateClassExtendsEffectiveSlotsAndUndoRestoresThem() = runBlocking {
+        val original = TimeTableUtils.buildTimeJsonFromRows(
+            listOf(TimeTableUtils.TimeSlotRow(1, "08:00", "08:45"), TimeTableUtils.TimeSlotRow(2, "09:00", "09:45")),
+        )
+        val period = PeriodTableEntity(id = 7, name = "Shared", timeJson = original, nodesPerDay = 2)
+        room.db.periodTableDao().insert(period)
+        val bound = table.copy(id = 4, periodTableId = 7, timeJson = original, nodesPerDay = 2)
+        room.db.timeTableDao().insert(bound)
+        repo.updateImportedCourses(4, listOf(old.copy(id = 0, tableId = 4, groupId = "", startNode = 3, step = 1)))
+
+        val effective = repo.getTable(4)!!.hydratedWith(repo.effectivePeriodTable(4))
+        assertEquals(3, effective.nodesPerDay)
+        val rows = TimeTableUtils.parseTimeSlotRows(effective.timeJson)
+        assertEquals("08:00", rows.single { it.node == 1 }.start)
+        assertTrue(rows.single { it.node == 3 }.let { it.start.isNotBlank() && it.end.isNotBlank() })
+        assertTrue(repo.restoreLastSnapshot())
+        assertEquals(period, repo.effectivePeriodTable(4))
+        assertEquals(bound, repo.getTable(4))
+        assertTrue(repo.getCourses(4).isEmpty())
     }
 }

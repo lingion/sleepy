@@ -1,75 +1,53 @@
 package com.lingion.sleepy.data
 
+import com.lingion.sleepy.data.entity.CourseEntity
+import com.lingion.sleepy.data.entity.PeriodTableEntity
 import com.lingion.sleepy.data.entity.TimeTableEntity
+import com.lingion.sleepy.util.TimeTableUtils
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** C2 issue#40: 绑定不覆盖用户作息, 解绑恢复首次绑定前快照。 */
+/** issue #40:绑定独立作息表不覆盖用户原有作息,解绑能恢复。 */
 class TimeTableBindingSnapshotTest {
-
-    private fun table(
-        periodTableId: Long? = null,
-        timeJson: String = """[{"node":1,"start":"08:20","end":"09:05"}]""",
-        nodesPerDay: Int = 1,
-        smartConfigJson: String = "manual",
-        preBindSnapshotJson: String = ""
-    ) = TimeTableEntity(
-        id = 7,
-        name = "正式课表",
-        startDate = "2026-02-23",
-        maxWeek = 16,
-        nodesPerDay = nodesPerDay,
-        timeJson = timeJson,
-        smartConfigJson = smartConfigJson,
-        periodTableId = periodTableId,
-        preBindSnapshotJson = preBindSnapshotJson
+    private val ownTimes = """[{"node":1,"start":"08:00","end":"08:45"},{"node":2,"start":"08:55","end":"09:40"}]"""
+    private val sharedTimes = """[{"node":1,"start":"08:30","end":"09:15"},{"node":2,"start":"09:25","end":"10:10"},{"node":3,"start":"10:20","end":"11:05"}]"""
+    private val original = TimeTableEntity(
+        id = 7, name = "正式课表", startDate = "2026-02-23", maxWeek = 16, nodesPerDay = 2,
+        timeJson = ownTimes, smartConfigJson = "manual", isDefault = true,
     )
+    private val shared = PeriodTableEntity(id = 42, name = "春季作息", nodesPerDay = 3, timeJson = sharedTimes)
 
     @Test
-    fun first_bind_keeps_compat_columns_and_records_snapshot() {
-        val original = table()
+    fun unbindRestoresTheTimesFromBeforeTheFirstBind() {
         val bound = TimeTableEntity.snapshotForBind(original, targetId = 42)
-
-        assertEquals(42L, bound.periodTableId)
-        assertEquals(original.timeJson, bound.timeJson)
-        assertEquals(original.nodesPerDay, bound.nodesPerDay)
-        assertEquals(original.smartConfigJson, bound.smartConfigJson)
-        assertTrue("snapshot must carry original timeJson", bound.preBindSnapshotJson.contains("08:20"))
-        assertTrue("snapshot must carry original nodesPerDay", bound.preBindSnapshotJson.contains("\"n\":1"))
+        assertEquals("绑定只记下快照,不改兼容列", original.copy(periodTableId = 42, preBindSnapshotJson = bound.preBindSnapshotJson), bound)
+        val rebound = bound.copy(periodTableId = 99, timeJson = sharedTimes, nodesPerDay = 3, smartConfigJson = "changed")
+        assertEquals(original, TimeTableEntity.restoredForUnbind(rebound))
+        // 快照缺失时保留现有兼容列,只解除绑定。
+        val withoutSnapshot = original.copy(periodTableId = 99, timeJson = "[]")
+        assertEquals(withoutSnapshot.copy(periodTableId = null), TimeTableEntity.restoredForUnbind(withoutSnapshot))
     }
 
     @Test
-    fun rebind_does_not_refresh_first_snapshot() {
-        val first = TimeTableEntity.snapshotForBind(table(), targetId = 42)
-        val rebound = first.copy(periodTableId = 99)
-
-        assertEquals(first.preBindSnapshotJson, rebound.preBindSnapshotJson)
-        assertEquals(first.timeJson, rebound.timeJson)
+    fun boundTableReadsSharedTimesWithoutLosingItsOwnFields() {
+        val bound = original.copy(periodTableId = 42)
+        val hydrated = bound.hydratedWith(shared)
+        assertEquals(listOf(sharedTimes, 3), listOf(hydrated.timeJson, hydrated.nodesPerDay))
+        assertEquals(bound, hydrated.copy(timeJson = ownTimes, nodesPerDay = 2, smartConfigJson = "manual"))
+        assertEquals("未绑定或绑定已失效时原样返回", bound, bound.hydratedWith(null))
     }
 
+    /** 换作息只改变节次对应的钟点:节次编号不改写,自定义时间课程不受影响。 */
     @Test
-    fun unbind_restores_manual_columns_and_clears_snapshot() {
-        val original = table()
-        val bound = TimeTableEntity.snapshotForBind(original, targetId = 42).copy(
-            timeJson = """[{"node":1,"start":"08:10","end":"08:50"}]""",
-            smartConfigJson = "tampered"
+    fun changingPeriodTimesNeverRewritesCourses() {
+        val regular = CourseEntity(
+            groupId = "g", tableId = 7, courseName = "高数", day = 1, startNode = 1, step = 2, startWeek = 1, endWeek = 16, color = "#FF6750A4",
         )
-        val unbound = TimeTableEntity.restoredForUnbind(bound)
-
-        assertEquals(null, unbound.periodTableId)
-        assertEquals(original.timeJson, unbound.timeJson)
-        assertEquals(original.nodesPerDay, unbound.nodesPerDay)
-        assertEquals(original.smartConfigJson, unbound.smartConfigJson)
-        assertEquals("", unbound.preBindSnapshotJson)
-    }
-
-    @Test
-    fun unbind_without_snapshot_falls_back_to_current_compat_columns() {
-        val corrupted = table(periodTableId = 99, timeJson = "[]", preBindSnapshotJson = "")
-        val unbound = TimeTableEntity.restoredForUnbind(corrupted)
-
-        assertEquals(null, unbound.periodTableId)
-        assertEquals("[]", unbound.timeJson)
+        val custom = regular.copy(courseName = "自定义课", ownTime = true, startTime = "07:00", endTime = "08:30")
+        val changes = TimeTableUtils.previewPeriodTableChange(ownTimes, sharedTimes, listOf(custom, regular)).changedCourses
+        assertEquals(listOf(Triple("高数", 1, 2)), changes.map { Triple(it.courseName, it.startNode, it.step) })
+        for (times in listOf(ownTimes, sharedTimes)) {
+            assertEquals("07:00" to "08:30", TimeTableUtils.effectiveCourseTime(true, "07:00", "08:30", 1, 2, times))
+        }
     }
 }

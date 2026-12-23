@@ -11,8 +11,10 @@ import com.lingion.sleepy.data.entity.TimeTableEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
+import com.lingion.sleepy.data.repository.resolveReminderTableScope
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Test
 
 /** 模拟 Room autoGenerate 语义: id==0 走自增, id!=0 保留显式 id (REPLACE)。 */
@@ -150,150 +152,105 @@ internal class FakeImportDraftDao : ImportDraftDao {
     override suspend fun deleteAll() = rows.clear()
 }
 
+/** 备份与恢复数据库:字段不丢、关系不断、合并不覆盖本机数据。 */
 class MigrationDatabaseCodecTest {
-
-    private fun sampleCourse(tableId: Long, name: String = "高数") = CourseEntity(
-        id = 101, groupId = "g1", tableId = tableId, courseName = name, teacher = "张三",
-        room = "11#301", note = "", alias = "math", day = 1, startNode = 1, step = 2,
-        startWeek = 1, endWeek = 16, type = 1, color = "#FF6750A4", colorMode = 2,
-        ownTime = false, isIrregularNode = true, isIrregularTime = false,
-        startTime = "08:00", endTime = "09:40", credit = 3.5f, level = 1,
-    )
-
-    private fun sampleSnapshot() = MigrationDatabaseCodec.DatabaseSnapshot(
-        periodTables = listOf(
-            MigrationDatabaseCodec.PeriodTableRow(id = 9, name = "默认作息", timeJson = "[{}]", createdAt = 1, updatedAt = 2),
-        ),
-        timeTables = listOf(
-            MigrationDatabaseCodec.TimeTableRow(
-                id = 5, name = "大三上", startDate = "2026-09-01", timeJson = "[]",
-                color = "#FF6750A4", createdAt = 3, periodTableId = 9,
-            ),
-        ),
-        courses = listOf(
-            MigrationDatabaseCodec.CourseRow(
-                id = 101, groupId = "g1", tableId = 5, courseName = "高数", day = 1,
-                startNode = 1, step = 2, startWeek = 1, endWeek = 16, color = "#FF6750A4",
-            ),
-        ),
-        importDrafts = listOf(
-            MigrationDatabaseCodec.ImportDraftRow(id = "draft-1", payloadJson = "{}", createdAt = 4, updatedAt = 5),
-        ),
-    )
-
-    @Test
-    fun `entity to row and back preserves every field`() {
-        val entity = sampleCourse(tableId = 5)
-        val roundtrip = MigrationDatabaseCodec.run { entity.toRow().toEntity() }
-        assertEquals(entity, roundtrip)
-    }
-
-    @Test
-    fun `json roundtrip preserves snapshot`() {
-        val snapshot = sampleSnapshot()
-        val text = MigrationDatabaseCodec.encode(snapshot)
-        val decoded = MigrationDatabaseCodec.decode(text)
-        assertEquals(snapshot, decoded)
-        // 显式校验关键关系字段
-        assertEquals(9L, decoded.timeTables.single().periodTableId)
-        assertEquals(5L, decoded.courses.single().tableId)
-        assertEquals("draft-1", decoded.importDrafts.single().id)
-    }
-
-    @Test
-    fun `collect reads all four tables`() = runBlocking {
-        val courseDao = FakeCourseDao()
-        val timeTableDao = FakeTimeTableDao()
-        val periodTableDao = FakePeriodTableDao()
-        val importDraftDao = FakeImportDraftDao()
-        periodTableDao.insert(PeriodTableEntity(name = "作息", timeJson = "[]", createdAt = 1, updatedAt = 1))
-        timeTableDao.insert(TimeTableEntity(name = "表", startDate = "2026-09-01", timeJson = "[]", createdAt = 1))
-        courseDao.insert(sampleCourse(tableId = 1).copy(id = 0))
-        importDraftDao.insert(ImportDraftEntity(id = "d", payloadJson = "{}", createdAt = 1, updatedAt = 1))
-
-        val snapshot = MigrationDatabaseCodec.collect(courseDao, timeTableDao, periodTableDao, importDraftDao)
-        assertEquals(1, snapshot.periodTables.size)
-        assertEquals(1, snapshot.timeTables.size)
-        assertEquals(1, snapshot.courses.size)
-        assertEquals(1, snapshot.importDrafts.size)
-    }
-
-    @Test
-    fun `overwrite restores original ids and relations`() = runBlocking {
-        val snapshot = sampleSnapshot()
-        val courseDao = FakeCourseDao()
-        val timeTableDao = FakeTimeTableDao()
-        val periodTableDao = FakePeriodTableDao()
-        val importDraftDao = FakeImportDraftDao()
-        // 本机已有脏数据, 应被清空
-        courseDao.insert(sampleCourse(tableId = 99).copy(id = 500))
-        timeTableDao.insert(TimeTableEntity(name = "旧表", startDate = "", timeJson = "[]", createdAt = 1).copy(id = 500))
-
-        MigrationDatabaseCodec.applyOverwrite(snapshot, courseDao, timeTableDao, periodTableDao, importDraftDao)
-
-        assertEquals(9L, periodTableDao.rows.keys.single())
-        assertEquals(5L, timeTableDao.rows.keys.single())
-        assertEquals(9L, timeTableDao.rows.getValue(5L).periodTableId)
-        assertEquals(101L, courseDao.rows.keys.single())
-        assertEquals(5L, courseDao.rows.getValue(101L).tableId)
-        assertEquals("draft-1", importDraftDao.rows.keys.single())
-    }
-
-    @Test
-    fun `merge remaps ids so package rows never collide with local rows`() = runBlocking {
-        val snapshot = sampleSnapshot()
-        val courseDao = FakeCourseDao()
-        val timeTableDao = FakeTimeTableDao()
-        val periodTableDao = FakePeriodTableDao()
-        val importDraftDao = FakeImportDraftDao()
-        // 本机已有 id=9 的作息 / id=5 的表 / id=101 的课, 与包内完全同 id
-        periodTableDao.insert(PeriodTableEntity(name = "本地作息", timeJson = "[]", createdAt = 1, updatedAt = 1).copy(id = 9))
-        timeTableDao.insert(TimeTableEntity(name = "本地表", startDate = "", timeJson = "[]", createdAt = 1).copy(id = 5))
-        courseDao.insert(sampleCourse(tableId = 5, name = "本地课").copy(id = 101))
-
-        MigrationDatabaseCodec.applyMerge(snapshot, courseDao, timeTableDao, periodTableDao, importDraftDao)
-
-        // 本机数据原样保留
-        assertEquals("本地作息", periodTableDao.rows.getValue(9L).name)
-        assertEquals("本地表", timeTableDao.rows.getValue(5L).name)
-        assertEquals("本地课", courseDao.rows.getValue(101L).courseName)
-        // 包内行全部落在新 id 上, FK 重映射到新 period/table id
-        val newPeriodId = periodTableDao.rows.keys.single { it != 9L }
-        val newTableId = timeTableDao.rows.keys.single { it != 5L }
-        val newCourseId = courseDao.rows.keys.single { it != 101L }
-        assertEquals(newPeriodId, timeTableDao.rows.getValue(newTableId).periodTableId)
-        assertEquals(newTableId, courseDao.rows.getValue(newCourseId).tableId)
-        assertEquals("高数", courseDao.rows.getValue(newCourseId).courseName)
-    }
-
-    @Test
-    fun `merge skips orphan course whose table is not in package`() = runBlocking {
-        val snapshot = sampleSnapshot().copy(
-            courses = listOf(sampleSnapshot().courses.single().copy(tableId = 404)),
-            timeTables = emptyList(),
-            periodTables = emptyList(),
-        )
-        val courseDao = FakeCourseDao()
-        val timeTableDao = FakeTimeTableDao()
-        val periodTableDao = FakePeriodTableDao()
-        val importDraftDao = FakeImportDraftDao()
-
-        MigrationDatabaseCodec.applyMerge(snapshot, courseDao, timeTableDao, periodTableDao, importDraftDao)
-
-        assertEquals(0, courseDao.rows.size)
-        assertNull(timeTableDao.getDefault())
-    }
-
-    @Test
-    fun `merge keeps local automatic selection and does not import enabled overrides`() = runBlocking {
+    private class Daos {
+        val courses = FakeCourseDao()
         val tables = FakeTimeTableDao()
-        val localId = tables.insert(TimeTableEntity(name = "Local", startDate = "", isDefault = true))
-        val snapshot = sampleSnapshot().let { it.copy(timeTables = it.timeTables.map { row ->
-            row.copy(reminderEnabled = true, reminderOverride = true, isDefault = true)
-        }) }
-        MigrationDatabaseCodec.applyMerge(snapshot, FakeCourseDao(), tables, FakePeriodTableDao(), FakeImportDraftDao())
-        val resolved = com.lingion.sleepy.data.repository.resolveReminderTableScope(tables.getAll(), localId)
-        assertEquals(listOf(localId), resolved.filter { it.reminderEnabled }.map { it.id })
-        assertEquals(listOf(localId), tables.getAll().filter { it.isDefault }.map { it.id })
+        val periods = FakePeriodTableDao()
+        val drafts = FakeImportDraftDao()
+
+        suspend fun collect() = MigrationDatabaseCodec.collect(courses, tables, periods, drafts)
+        suspend fun overwrite(snapshot: MigrationDatabaseCodec.DatabaseSnapshot) =
+            MigrationDatabaseCodec.applyOverwrite(snapshot, courses, tables, periods, drafts)
+        suspend fun merge(snapshot: MigrationDatabaseCodec.DatabaseSnapshot) =
+            MigrationDatabaseCodec.applyMerge(snapshot, courses, tables, periods, drafts)
+    }
+
+    private val period = PeriodTableEntity(
+        id = 9, name = "默认作息", nodesPerDay = 11, timeJson = "[{}]", smartConfigJson = "{\"s\":1}", comboScheduleJson = "{\"c\":1}",
+        createdAt = 1, updatedAt = 2,
+    )
+    private val table = TimeTableEntity(
+        id = 5, name = "大三上", startDate = "2026-09-01", maxWeek = 19, nodesPerDay = 13, timeJson = "[]", color = "#FF112233",
+        isDefault = true, smartConfigJson = "{\"s\":2}", createdAt = 3, periodTableId = 9, preBindSnapshotJson = "{\"n\":1}",
+        reminderEnabled = false, reminderOverride = false, importSourceJson = "{\"i\":1}", jwSchoolSourceJson = "{\"sourceType\":\"jw\"}",
+    )
+    private val course = CourseEntity(
+        id = 101, groupId = "g1", tableId = 5, courseName = "高数", teacher = "张三", room = "11#301", note = "备注", alias = "math",
+        day = 1, startNode = 1, step = 2, startWeek = 3, endWeek = 15, type = 3, color = "#FF6750A4", colorMode = 2,
+        ownTime = true, isIrregularNode = true, isIrregularTime = true, startTime = "08:00", endTime = "09:40", credit = 3.5f, level = 1,
+        fixedDate = "2026-09-07", selectedWeeks = "3,15",
+    )
+    private val draft = ImportDraftEntity(
+        id = "draft-1", sourceType = "jw", sourceUrl = "https://jw.example.edu.cn/", payloadJson = "{}", createdAt = 4, updatedAt = 5,
+    )
+
+    private fun source() = runBlocking {
+        Daos().apply {
+            periods.insert(period)
+            tables.insert(table.copy(jwSchoolSourceVerified = true))
+            courses.insert(course)
+            drafts.insert(draft)
+        }
+    }
+
+    @Test
+    fun overwriteRestoresEveryFieldAndRemovesLocalRows() = runBlocking {
+        val encoded = MigrationDatabaseCodec.encode(source().collect())
+        val target = Daos().apply {
+            courses.insert(course.copy(id = 500))
+            tables.insert(table.copy(id = 500))
+        }
+        target.overwrite(MigrationDatabaseCodec.decode(encoded))
+        assertEquals(listOf(period), target.periods.getAll())
+        assertEquals("教务来源随备份走,但已验证标记不走", listOf(table), target.tables.getAll())
+        assertEquals(listOf(course), target.courses.getAll())
+        assertEquals(listOf(draft), target.drafts.getAll())
+
+        // 备份文件里伪造的已验证标记同样无效。
+        val forged = encoded.replaceFirst("\"reminderEnabled\":false", "\"jwSchoolSourceVerified\":true,\"reminderEnabled\":false")
+        assertNotEquals(encoded, forged)
+        target.overwrite(MigrationDatabaseCodec.decode(forged))
+        assertFalse(target.tables.getAll().single().jwSchoolSourceVerified)
+    }
+
+    @Test
+    fun packageFromAnOlderVersionFillsMissingFieldsWithDefaults() {
+        val old = MigrationDatabaseCodec.decode(
+            """{"courses":[{"id":1,"groupId":"g","tableId":5,"courseName":"课","day":1,"startNode":1,"step":2,"startWeek":1,"endWeek":16,"color":"#FF6750A4","removedField":1}],
+            "timeTables":[{"id":5,"name":"表","startDate":"","maxWeek":20,"nodesPerDay":12,"timeJson":"[]","color":"#FF6750A4","createdAt":3}]}""",
+        )
+        assertEquals(
+            listOf(CourseEntity(id = 1, groupId = "g", tableId = 5, courseName = "课", day = 1, startNode = 1, step = 2, startWeek = 1, endWeek = 16, color = "#FF6750A4")),
+            with(MigrationDatabaseCodec) { old.courses.map { it.toEntity() } },
+        )
+        assertEquals(
+            listOf(TimeTableEntity(id = 5, name = "表", startDate = "", timeJson = "[]", createdAt = 3)),
+            with(MigrationDatabaseCodec) { old.timeTables.map { it.toEntity() } },
+        )
+        assertEquals(0, old.periodTables.size + old.importDrafts.size)
+    }
+
+    @Test
+    fun mergeAddsPackageRowsUnderNewIdsWithoutTouchingLocalRows() = runBlocking {
+        val snapshot = source().collect().let { it.copy(courses = it.courses + it.courses.single().copy(id = 102, tableId = 404)) }
+        val local = Daos().apply {
+            periods.insert(period.copy(name = "本地作息"))
+            tables.insert(table.copy(name = "本地表", reminderEnabled = true, reminderOverride = null))
+            courses.insert(course.copy(courseName = "本地课"))
+        }
+        local.merge(
+            snapshot.copy(timeTables = snapshot.timeTables.map { it.copy(reminderEnabled = true, reminderOverride = true) }),
+        )
+        assertEquals(listOf("本地作息", "本地表", "本地课"), listOf(local.periods.rows[9]!!.name, local.tables.rows[5]!!.name, local.courses.rows[101]!!.courseName))
+        val addedPeriod = local.periods.rows.keys.single { it != 9L }
+        val addedTable = local.tables.rows.values.single { it.id != 5L }
+        val addedCourse = local.courses.rows.values.single { it.id != 101L }
+        assertEquals(addedPeriod, addedTable.periodTableId)
+        assertEquals("找不到课表的孤儿课程被跳过", listOf(addedTable.id, "高数"), listOf(addedCourse.tableId, addedCourse.courseName))
+        // 默认课表与提醒范围仍由本机决定。
+        assertEquals(listOf(5L), local.tables.getAll().filter { it.isDefault }.map { it.id })
+        assertEquals(listOf(5L), resolveReminderTableScope(local.tables.getAll(), 5L).filter { it.reminderEnabled }.map { it.id })
     }
 }
