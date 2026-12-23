@@ -21,7 +21,6 @@ import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -30,15 +29,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 
-/**
- * Task 2 data-ops 单元测试 — 六个 data 端点的 handler 纯逻辑面（不依赖真 HTTP / 真 Room）。
- *
- * 锁三件事（SPEC §6 + 控制器裁决）：
- *  1. 参数校验全部返回 err envelope，禁抛异常穿透到 500
- *  2. catalog 覆盖层 set/get/持久化重载；release 解锁态 set = 403
- *  3. prefs 导出 map 形状（String/Int/Boolean/Long 四类，未知类型当 String；console_ 前缀排除）
- * Room 真库集成在 androidTest（DataOpsConsoleAndroidTest）。
- */
+/** 六个数据端点的处理逻辑：参数校验一律返回错误应答且不落库，成功路径写入正确内容。 */
 class DataOpsHandlerUnitTest {
 
     @get:Rule
@@ -61,444 +52,246 @@ class DataOpsHandlerUnitTest {
         CatalogOverrideStore.resetForTest()
     }
 
-    // ---- helpers ----
-
-    private fun school(
-        name: String,
-        url: String = "https://$name.example.edu",
-        type: String? = "qz",
-        status: String = JwSchoolInfo.STATUS_SUPPORTED,
-    ) = JwSchoolInfo(sortKey = "#", name = name, url = url, type = type, status = status)
-
-    private fun courseDeps(
-        file: String? = null,
-        clipboard: String? = null,
-        today: String = "2026-09-01",
-    ) = CourseDeps(
-        readFile = { if (file != null && it == file) File(fileContent(file)).readText() else null },
-        readClipboard = { clipboard },
-        today = { today },
+    private fun school(name: String) = JwSchoolInfo(
+        sortKey = "#", name = name, url = "https://$name.example.edu", type = "qz", status = JwSchoolInfo.STATUS_SUPPORTED,
     )
 
-    private fun fileContent(f: String) = f
+    private fun catalogDeps(debug: Boolean) =
+        CatalogDeps(base = { listOf(school("A"), school("B"), school("D")) }, debugBuild = { debug }, releaseUnlocked = { !debug })
 
-    private fun writeTemp(name: String, text: String): File =
-        File(tmp.root, name).apply { writeText(text) }
+    private fun courseDeps(clipboard: String? = null) = CourseDeps(
+        readFile = { path -> File(path).takeIf { it.exists() }?.readText() },
+        readClipboard = { clipboard },
+        today = { "2026-09-01" },
+    )
 
-    // ---- catalog: get/set/持久化重载/403 ----
-
-    @Test
-    fun catalog_get_reflects_override_after_set() = runBlocking {
-        CatalogOverrideStore.initForTest(File(tmp.root, "overrides.json"))
-        val deps = CatalogDeps(
-            base = { listOf(school("A")) },
-            debugBuild = { true },
-            releaseUnlocked = { false },
-        )
-        handleCatalog(deps, """{"op":"get","name":"A"}""").let { body ->
-            val o = JSONObject(body)
-            assertTrue(o.getBoolean("ok"))
-            assertEquals("https://A.example.edu", o.getJSONObject("data").getString("url"))
-        }
-        val setBody = handleCatalog(deps, """{"op":"set","name":"A","url":"https://new.example"}""")
-        assertTrue(JSONObject(setBody).getBoolean("ok"))
-
-        handleCatalog(deps, """{"op":"get","name":"A"}""").let { body ->
-            val data = JSONObject(body).getJSONObject("data")
-            assertEquals("https://new.example", data.getString("url"))
-            assertTrue("覆盖行必须标记 overridden", data.getBoolean("overridden"))
-        }
-    }
-
-    @Test
-    fun catalog_set_persists_file_and_reloads_into_memory() {
-        val f = File(tmp.root, "overrides.json")
-        CatalogOverrideStore.initForTest(f)
-        val ok = CatalogOverrideStore.put(
-            name = "B",
-            status = JwSchoolInfo.STATUS_PENDING,
-            type = null,
-            url = null,
-            persist = true,
-        )
-        assertTrue(ok)
-        assertTrue("debug 允许写盘后文件必须存在", f.exists())
-        // 模拟进程重启：清内存后从文件重载
-        CatalogOverrideStore.clearMemoryForTest()
-        assertNull(CatalogOverrideStore.get("B"))
-        CatalogOverrideStore.reload()
-        val row = CatalogOverrideStore.get("B")
-        assertNotNull("重载后必须找回覆盖", row)
-        assertEquals(JwSchoolInfo.STATUS_PENDING, row!!.status)
-    }
-
-    @Test
-    fun catalog_set_release_unlocked_returns_403_and_touches_nothing() = runBlocking {
-        val f = File(tmp.root, "overrides.json")
-        CatalogOverrideStore.initForTest(f)
-        val deps = CatalogDeps(
-            base = { listOf(school("A")) },
-            debugBuild = { false },
-            releaseUnlocked = { true },
-        )
-        val body = handleCatalog(deps, """{"op":"set","name":"A","url":"https://evil.example"}""")
+    private fun ok(body: String): JSONObject {
         val o = JSONObject(body)
-        assertFalse("release 解锁态 set 必须拒绝", o.getBoolean("ok"))
-        assertEquals("403 红线", 403, o.getInt("code"))
-        assertNull("被拒的 set 绝不能落内存", CatalogOverrideStore.get("A"))
-        assertFalse("被拒的 set 绝不能落盘", f.exists())
+        assertTrue(body, o.getBoolean("ok"))
+        return o.optJSONObject("data") ?: JSONObject()
     }
 
+    /** 逐条确认请求被拒，失败信息带上请求体。 */
+    private fun assertCode(code: Int, vararg bodies: String, call: suspend (String) -> String) = bodies.forEach {
+        val o = JSONObject(runBlocking { call(it) })
+        assertFalse(it, o.getBoolean("ok"))
+        assertEquals(it, code, o.getInt("code"))
+    }
+
+    // ---- 学校目录 ----
+
     @Test
-    fun catalog_set_debug_build_persists() = runBlocking {
+    fun catalog_override_is_visible_persisted_and_survives_restart() = runBlocking {
         val f = File(tmp.root, "overrides.json")
         CatalogOverrideStore.initForTest(f)
-        val deps = CatalogDeps(
-            base = { listOf(school("A")) },
-            debugBuild = { true },
-            releaseUnlocked = { false },
-        )
-        val body = handleCatalog(deps, """{"op":"set","name":"A","status":"pending"}""")
-        val data = JSONObject(body).getJSONObject("data")
-        assertTrue(data.getBoolean("persisted"))
-        assertTrue(f.exists())
-    }
+        val deps = catalogDeps(debug = true)
+        assertEquals("https://A.example.edu", ok(handleCatalog(deps, """{"op":"get","name":"A"}""")).getString("url"))
+        val set = ok(handleCatalog(deps, """{"op":"set","name":"A","status":"pending","url":"https://new.example"}"""))
+        assertTrue(set.getBoolean("persisted"))
+        assertEquals("A", set.getString("name"))
+        val row = ok(handleCatalog(deps, """{"op":"get","name":"A"}"""))
+        assertEquals("https://new.example", row.getString("url"))
+        assertTrue(row.getBoolean("overridden"))
+        ok(handleCatalog(deps, """{"op":"set","name":"B","type":"zf"}"""))
+        ok(handleCatalog(deps, """{"op":"set","name":"D","status":"pending"}"""))
+        CatalogOverrideStore.put("C", status = null, type = null, url = "https://memory-only.example", persist = false)
+        assertEquals("https://memory-only.example", CatalogOverrideStore.get("C")?.url)
 
-    @Test
-    fun catalog_get_unknown_name_returns_404_envelope() = runBlocking {
-        CatalogOverrideStore.initForTest(File(tmp.root, "overrides.json"))
-        val deps = CatalogDeps(base = { listOf(school("A")) }, debugBuild = { true }, releaseUnlocked = { false })
-        val o = JSONObject(handleCatalog(deps, """{"op":"get","name":"Nope"}"""))
-        assertFalse(o.getBoolean("ok"))
-        assertEquals(404, o.getInt("code"))
-    }
-
-    @Test
-    fun catalog_missing_op_or_name_returns_400() = runBlocking {
-        CatalogOverrideStore.initForTest(File(tmp.root, "overrides.json"))
-        val deps = CatalogDeps(base = { listOf(school("A")) }, debugBuild = { true }, releaseUnlocked = { false })
-        assertEquals(400, JSONObject(handleCatalog(deps, """{"name":"A"}""")).getInt("code"))
-        assertEquals(400, JSONObject(handleCatalog(deps, """{"op":"get"}""")).getInt("code"))
-        assertEquals(400, JSONObject(handleCatalog(deps, """{"op":"frobnicate","name":"A"}""")).getInt("code"))
-        assertEquals(400, JSONObject(handleCatalog(deps, """not-json""")).getInt("code"))
-        assertEquals("set 不给任何可改字段 = 无意义", 400,
-            JSONObject(handleCatalog(deps, """{"op":"set","name":"A"}""")).getInt("code"))
-    }
-
-    @Test
-    fun catalog_apply_to_overlays_base_rows() {
-        CatalogOverrideStore.initForTest(File(tmp.root, "overrides.json"))
-        CatalogOverrideStore.put("A", status = JwSchoolInfo.STATUS_PENDING, type = null, url = "https://x.example", persist = false)
-        val applied = CatalogOverrideStore.applyTo(listOf(school("A"), school("C")))
-        val a = applied.first { it.name == "A" }
-        assertEquals(JwSchoolInfo.STATUS_PENDING, a.status)
-        assertEquals("https://x.example", a.url)
+        CatalogOverrideStore.clearMemoryForTest()
+        assertNull(CatalogOverrideStore.get("A"))
+        CatalogOverrideStore.reload()
+        val (a, b, c, d) = CatalogOverrideStore.applyTo(listOf(school("A"), school("B"), school("C"), school("D")))
+        assertEquals(JwSchoolInfo.STATUS_PENDING to "https://new.example", a.status to a.url)
         assertEquals("未覆盖字段保持原值", "qz", a.type)
-        val c = applied.first { it.name == "C" }
-        assertEquals("未覆盖行原样透传", JwSchoolInfo.STATUS_SUPPORTED, c.status)
-    }
-
-    // ---- prefs: 导出形状 / 部分更新 / console_ 排除 ----
-
-    @Test
-    fun prefs_export_keeps_four_types_and_stringifies_unknown() {
-        val prefs = FakePrefs(
-            linkedMapOf(
-                "dark_mode" to false,
-                "theme_key" to "ocean",
-                "before_class_minutes" to 10,
-                "calendar_import_target_id" to 1234567890123L,
-                "grid_scale" to 1.15f,
-                "console_internal" to "secret",
-            )
+        assertEquals(school("B").copy(type = "zf"), b)
+        assertEquals("只改状态也要落盘", school("D").copy(status = JwSchoolInfo.STATUS_PENDING), d)
+        assertEquals("未落盘的覆盖重启后消失，行原样透传", school("C"), c)
+        assertEquals(
+            "只改网址也接受", "https://only-url.example",
+            ok(handleCatalog(deps, """{"op":"set","name":"D","url":"https://only-url.example"}""")).getString("url"),
         )
-        val data = JSONObject(handlePrefsGet(prefs)).getJSONObject("data")
-        assertFalse(data.getJSONObject("values").getBoolean("dark_mode"))
-        assertEquals("ocean", data.getJSONObject("values").getString("theme_key"))
-        assertEquals(10, data.getJSONObject("values").getInt("before_class_minutes"))
-        assertEquals(1234567890123L, data.getJSONObject("values").getLong("calendar_import_target_id"))
-        assertEquals("Float 属未知四类 → 按 String", "1.15", data.getJSONObject("values").getString("grid_scale"))
-        assertFalse("console_ 前缀键必须排除", data.getJSONObject("values").has("console_internal"))
     }
 
     @Test
-    fun prefs_put_partial_update_applies_only_given_keys() {
+    fun catalog_rejects_writes_in_release_and_malformed_requests() {
+        val f = File(tmp.root, "overrides.json")
+        CatalogOverrideStore.initForTest(f)
+        assertCode(403, """{"op":"set","name":"A","url":"https://evil.example"}""") { handleCatalog(catalogDeps(debug = false), it) }
+        val debug = catalogDeps(debug = true)
+        assertCode(404, """{"op":"get","name":"Nope"}""") { handleCatalog(debug, it) }
+        assertCode(400, """{"name":"A"}""", """{"op":"get"}""", """{"op":"frobnicate","name":"A"}""", "not-json",
+            """{"op":"set","name":"A"}""") { handleCatalog(debug, it) }
+        assertNull("被拒的写入不能落内存", CatalogOverrideStore.get("A"))
+        assertFalse("被拒的写入不能落盘", f.exists())
+    }
+
+    // ---- 偏好 ----
+
+    @Test
+    fun prefs_export_keeps_types_and_hides_console_keys() {
+        val values = ok(handlePrefsGet(FakePrefs(linkedMapOf(
+            "dark_mode" to false, "theme_key" to "ocean", "minutes" to 10,
+            "target_id" to 1234567890123L, "grid_scale" to 1.15f, "console_internal" to "secret",
+        )))).getJSONObject("values")
+        assertFalse(values.getBoolean("dark_mode"))
+        assertEquals("ocean", values.getString("theme_key"))
+        assertEquals(10, values.getInt("minutes"))
+        assertEquals(1234567890123L, values.getLong("target_id"))
+        assertEquals("四类之外按字符串导出", "1.15", values.getString("grid_scale"))
+        assertFalse(values.has("console_internal"))
+    }
+
+    @Test
+    fun prefs_put_updates_only_given_keys_and_rejects_batches_atomically() {
         val prefs = FakePrefs(linkedMapOf("a" to "1", "b" to 2))
-        val o = JSONObject(handlePrefsPut(prefs, """{"a":"9","reminder_master":true,"n":7,"big":9000000000000}"""))
-        assertTrue(o.getBoolean("ok"))
-        assertEquals(4, o.getJSONObject("data").getInt("applied"))
-        assertEquals("9", prefs.map["a"])
-        assertEquals("原键不受影响", 2, prefs.map["b"])
-        assertEquals(true, prefs.map["reminder_master"])
-        assertEquals(7, prefs.map["n"])
-        assertEquals(9000000000000L, prefs.map["big"])
+        assertEquals(4, ok(handlePrefsPut(prefs, """{"a":"9","on":true,"n":7,"big":9000000000000}""")).getInt("applied"))
+        val expected = mapOf("a" to "9", "b" to 2, "on" to true, "n" to 7, "big" to 9000000000000L)
+        assertEquals(expected, prefs.map)
+        assertCode(400, """{"ok_key":"y","console_token":"x"}""", "", "[]", "{}") { handlePrefsPut(prefs, it) }
+        assertEquals("被拒的批次一个键都不能写", expected, prefs.map)
     }
 
-    @Test
-    fun prefs_put_rejects_console_prefix_and_bad_payloads() {
-        val prefs = FakePrefs(linkedMapOf())
-        val blocked = JSONObject(handlePrefsPut(prefs, """{"console_token":"x","ok_key":"y"}"""))
-        assertFalse(blocked.getBoolean("ok"))
-        assertEquals(400, blocked.getInt("code"))
-        assertFalse("被 400 拒的批次不能写进任何键", prefs.map.containsKey("ok_key"))
-        assertEquals(400, JSONObject(handlePrefsPut(prefs, "")).getInt("code"))
-        assertEquals(400, JSONObject(handlePrefsPut(prefs, """[]""")).getInt("code"))
-        assertEquals(400, JSONObject(handlePrefsPut(prefs, """{}""")).getInt("code"))
-    }
-
-    // ---- table: op 参数校验缺字段返回 err 不抛异常 ----
+    // ---- 课表 ----
 
     @Test
-    fun table_create_requires_name_and_startDate() = runBlocking {
+    fun table_create_update_set_default_and_delete() = runBlocking {
         val store = FakeDataStore()
-        assertEquals(400, JSONObject(handleTableOp(store, """{"op":"create"}""")).getInt("code"))
-        assertEquals(400, JSONObject(handleTableOp(store, """{"op":"create","name":"X"}""")).getInt("code"))
-        val o = JSONObject(handleTableOp(store, """{"op":"create","name":"X","startDate":"2026-09-01"}"""))
-        assertTrue(o.getBoolean("ok"))
-        val id = o.getJSONObject("data").getLong("id")
+        val id = ok(handleTableOp(store, """{"op":"create","name":"X","startDate":"2026-09-01"}""")).getLong("id")
         assertEquals("X", store.tables.getValue(id).name)
-    }
-
-    @Test
-    fun table_unknown_op_and_bad_json_return_400() = runBlocking {
-        val store = FakeDataStore()
-        assertEquals(400, JSONObject(handleTableOp(store, """{"op":"frobnicate"}""")).getInt("code"))
-        assertEquals(400, JSONObject(handleTableOp(store, """{}""")).getInt("code"))
-        assertEquals(400, JSONObject(handleTableOp(store, """garbage""")).getInt("code"))
-    }
-
-    @Test
-    fun table_update_delete_setdefault_validate_id_exists() = runBlocking {
-        val store = FakeDataStore()
-        val id = store.insertTable(TimeTableEntity(name = "T", startDate = "2026-09-01"))
-        // 缺 id / id 不存在 → 400
-        assertEquals(400, JSONObject(handleTableOp(store, """{"op":"update","name":"N"}""")).getInt("code"))
-        assertEquals(400, JSONObject(handleTableOp(store, """{"op":"delete","id":999}""")).getInt("code"))
-        assertEquals(400, JSONObject(handleTableOp(store, """{"op":"setDefault","id":999}""")).getInt("code"))
-        // update 合并字段
-        val upd = JSONObject(handleTableOp(store, """{"op":"update","id":$id,"name":"Renamed","maxWeek":22}"""))
-        assertTrue(upd.getBoolean("ok"))
-        assertEquals("Renamed", store.tables.getValue(id).name)
-        assertEquals(22, store.tables.getValue(id).maxWeek)
-        assertEquals("未提供字段保持", "2026-09-01", store.tables.getValue(id).startDate)
-        // setDefault 切换默认
+        ok(handleTableOp(store, """{"op":"update","id":$id,"name":"Renamed","maxWeek":22}"""))
+        val t = store.tables.getValue(id)
+        assertEquals(Triple("Renamed", 22, "2026-09-01"), Triple(t.name, t.maxWeek, t.startDate))
         val second = store.insertTable(TimeTableEntity(name = "T2", startDate = "2026-09-01"))
-        val sd = JSONObject(handleTableOp(store, """{"op":"setDefault","id":$second}"""))
-        assertEquals(second, sd.getJSONObject("data").getLong("defaultTableId"))
+        assertEquals(second, ok(handleTableOp(store, """{"op":"setDefault","id":$second}""")).getLong("defaultTableId"))
         assertEquals(second, store.defaultId)
-        // delete 成功
-        val del = JSONObject(handleTableOp(store, """{"op":"delete","id":$second}"""))
-        assertTrue(del.getBoolean("ok"))
-        assertFalse(store.tables.containsKey(second))
+        ok(handleTableOp(store, """{"op":"delete","id":$second}"""))
+        assertEquals(setOf(id), store.tables.keys)
     }
 
     @Test
-    fun table_create_rejects_bad_numbers() = runBlocking {
+    fun table_rejects_invalid_requests() {
         val store = FakeDataStore()
-        assertEquals(400, JSONObject(handleTableOp(store,
-            """{"op":"create","name":"X","startDate":"2026-09-01","maxWeek":0}""")).getInt("code"))
-        assertEquals(400, JSONObject(handleTableOp(store,
-            """{"op":"create","name":"X","startDate":"2026-09-01","nodesPerDay":-1}""")).getInt("code"))
+        assertCode(400,
+            "garbage", "{}", """{"op":"frobnicate"}""",
+            """{"op":"create"}""", """{"op":"create","name":"X"}""",
+            """{"op":"create","name":"X","startDate":"2026-09-01","maxWeek":0}""",
+            """{"op":"create","name":"X","startDate":"2026-09-01","nodesPerDay":-1}""",
+            """{"op":"update","name":"N"}""", """{"op":"delete","id":999}""", """{"op":"setDefault","id":999}""",
+        ) { handleTableOp(store, it) }
+        assertTrue(store.tables.isEmpty())
     }
 
-    // ---- course: 两种 body ----
+    @Test
+    fun tables_lists_courses_period_and_the_effective_default_reminder() = runBlocking {
+        val store = FakeDataStore()
+        store.insertTable(TimeTableEntity(name = "First", startDate = "2026-09-07"))
+        val period = store.insertPeriodTable(PeriodTableEntity(name = "作息A", nodesPerDay = 11))
+        val selected = store.insertTable(TimeTableEntity(name = "Selected", startDate = "2026-09-07", periodTableId = period))
+        store.setDefault(selected)
+        store.insertCourses(listOf(CourseEntity(groupId = "g1", tableId = selected, courseName = "高数",
+            day = 1, startNode = 1, step = 2, startWeek = 1, endWeek = 16, color = "#FF000000")))
+        val data = ok(handleTables(store))
+        assertEquals(selected, data.getLong("defaultTableId"))
+        val (first, second) = data.getJSONArray("tables").let { it.getJSONObject(0) to it.getJSONObject(1) }
+        assertFalse(first.getBoolean("reminderEnabled"))
+        assertTrue(second.getBoolean("reminderEnabled"))
+        assertEquals("Selected", second.getString("name"))
+        assertEquals("作息A", second.getJSONObject("periodTable").getString("name"))
+        val course = second.getJSONArray("courses").getJSONObject(0)
+        assertEquals("高数" to 2, course.getString("courseName") to course.getInt("step"))
+    }
+
+    // ---- 课程 ----
 
     @Test
-    fun course_entity_path_inserts_into_existing_table() = runBlocking {
+    fun course_entities_are_inserted_with_defaults() = runBlocking {
         val store = FakeDataStore()
         val id = store.insertTable(TimeTableEntity(name = "T", startDate = "2026-09-01"))
-        val body = """
-            {"tableId":$id,"courses":[
-              {"courseName":"高等数学","teacher":"张三","room":"A101","day":1,
-               "startNode":1,"step":2,"startWeek":1,"endWeek":16,"type":0,"color":"#FF6750A4"},
-              {"courseName":"大学英语","day":2,"startNode":3,"step":1,"startWeek":1,"endWeek":10}
-            ]}
-        """.trimIndent()
-        val o = JSONObject(handleCourse(store, courseDeps(), body))
-        assertTrue(o.getBoolean("ok"))
-        assertEquals(2, o.getJSONObject("data").getInt("inserted"))
-        val inserted = store.getCourses(id)
-        assertEquals(2, inserted.size)
-        assertEquals("高等数学", inserted[0].courseName)
-        assertEquals(id, inserted[0].tableId)
-        assertEquals("缺 color 用默认", "#FF6750A4", inserted[1].color)
-        assertTrue("缺 groupId 自动生成", inserted[0].groupId.isNotBlank())
+        val body = """{"tableId":$id,"courses":[
+            {"courseName":"高等数学","teacher":"张三","room":"A101","day":1,"startNode":1,"step":2,"startWeek":1,"endWeek":16,"type":0,"color":"#FF112233"},
+            {"courseName":"大学英语","day":2,"startNode":3,"step":1,"startWeek":1,"endWeek":10}]}"""
+        assertEquals(2, ok(handleCourse(store, courseDeps(), body)).getInt("inserted"))
+        val (math, english) = store.getCourses(id)
+        assertEquals("高等数学" to "#FF112233", math.courseName to math.color)
+        assertEquals("缺颜色用默认", "#FF6750A4", english.color)
+        assertTrue("缺分组自动生成", math.groupId.isNotBlank())
     }
 
     @Test
-    fun course_entity_path_validates_fields_and_table() = runBlocking {
+    fun course_text_from_every_source_creates_a_new_table() = runBlocking {
+        val math = "高等数学\t张三\tA101\t1\t1-2\t1-16\t0"
+        val english = "大学英语\t李四\tB202\t2\t3-4\t1-16\t0"
+        val file = File(tmp.root, "sched.txt").apply { writeText(math) }
+        val b64 = java.util.Base64.getEncoder().encodeToString(math.toByteArray())
+        listOf(
+            JSONObject().put("text", "$math\n$english") to listOf("高等数学", "大学英语"),
+            JSONObject().put("b64", b64) to listOf("高等数学"),
+            JSONObject().put("path", file.absolutePath) to listOf("高等数学"),
+            JSONObject().put("path", "clipboard") to listOf("大学英语"),
+        ).forEach { (body, names) ->
+            val store = FakeDataStore()
+            val data = ok(handleCourse(store, courseDeps(clipboard = english), body.toString()))
+            val tableId = data.getLong("tableId")
+            assertEquals("$body", names.size, data.getInt("inserted"))
+            assertEquals("$body", names, store.getCourses(tableId).map { it.courseName })
+            assertTrue(store.tables.getValue(tableId).name.isNotBlank())
+        }
+    }
+
+    @Test
+    fun course_rejects_invalid_requests_without_writing() = runBlocking {
         val store = FakeDataStore()
         val id = store.insertTable(TimeTableEntity(name = "T", startDate = "2026-09-01"))
-        // 表不存在
-        assertEquals(400, JSONObject(handleCourse(store, courseDeps(), """{"tableId":999,"courses":[]}""")).getInt("code"))
-        // courses 缺失/空
-        assertEquals(400, JSONObject(handleCourse(store, courseDeps(), """{"tableId":$id}""")).getInt("code"))
-        assertEquals(400, JSONObject(handleCourse(store, courseDeps(), """{"tableId":$id,"courses":[]}""")).getInt("code"))
-        // day 越界
-        val badDay = """{"tableId":$id,"courses":[{"courseName":"X","day":8,"startNode":1,"step":1,"startWeek":1,"endWeek":2}]}"""
-        val o = JSONObject(handleCourse(store, courseDeps(), badDay))
-        assertFalse(o.getBoolean("ok"))
-        assertEquals(400, o.getInt("code"))
-        assertTrue("错误信息必须指出坏字段", o.getString("error").contains("day"))
-        // endWeek < startWeek
-        assertEquals(400, JSONObject(handleCourse(store, courseDeps(),
-            """{"tableId":$id,"courses":[{"courseName":"X","day":1,"startNode":1,"step":1,"startWeek":5,"endWeek":2}]}""")).getInt("code"))
-        // 非法 JSON
-        assertEquals(400, JSONObject(handleCourse(store, courseDeps(), """{{""")).getInt("code"))
-        assertTrue("校验失败不得写入", store.courses.isEmpty())
+        fun one(day: Int, weeks: IntRange) = """{"tableId":$id,"courses":[{"courseName":"X","day":$day,""" +
+            """"startNode":1,"step":1,"startWeek":${weeks.first},"endWeek":${weeks.last}}]}"""
+        assertCode(400,
+            "{{", "{}", """{"tableId":999,"courses":[]}""", """{"tableId":$id}""", """{"tableId":$id,"courses":[]}""",
+            one(day = 8, weeks = 1..2), one(day = 1, weeks = 5..2),
+            """{"b64":"!!!not base64!!!"}""", """{"path":"/nope/missing.txt"}""", """{"text":"   "}""",
+        ) { handleCourse(store, courseDeps(), it) }
+        assertCode(400, """{"path":"clipboard"}""") {
+            handleCourse(store, CourseDeps(readFile = { null }, readClipboard = null), it)
+        }
+        val badDay = JSONObject(handleCourse(store, courseDeps(), one(day = 8, weeks = 1..2)))
+        assertTrue("错误信息必须指出坏字段", badDay.getString("error").contains("day"))
+        assertTrue(store.courses.isEmpty())
+        assertEquals(setOf(id), store.tables.keys)
     }
 
+    // ---- 作息 ----
+
     @Test
-    fun course_text_path_creates_table_like_debug_receiver() = runBlocking {
+    fun time_setting_create_update_delete_and_rejections() = runBlocking {
         val store = FakeDataStore()
-        val text = "高等数学\t张三\tA101\t1\t1-2\t1-16\t0\n大学英语\t李四\tB202\t2\t3-4\t1-16\t0"
-        val o = JSONObject(handleCourse(store, courseDeps(today = "2026-09-01"),
-            JSONObject().put("text", text).toString()))
-        assertTrue(o.getBoolean("ok"))
-        val data = o.getJSONObject("data")
-        val tableId = data.getLong("tableId")
-        assertEquals(2, data.getInt("inserted"))
-        val t = store.tables.getValue(tableId)
-        assertTrue("新表名取解析结果或回退", t.name.isNotBlank())
-        assertEquals(2, store.getCourses(tableId).size)
-        assertEquals("注入课程全部挂在新表下", true, store.getCourses(tableId).all { it.tableId == tableId })
+        val id = ok(handleTimeSetting(store, """{"op":"create","name":"春季作息","nodesPerDay":10}""")).getLong("id")
+        val time = """[{"node":1,"start":"08:20","end":"09:05"}]"""
+        ok(handleTimeSetting(store, """{"op":"update","id":$id,"timeJson":${JSONObject.quote(time)}}"""))
+        val saved = store.periods.getValue(id)
+        assertEquals(Triple("春季作息", 10, time), Triple(saved.name, saved.nodesPerDay, saved.timeJson))
+        assertCode(400, "junk", """{"op":"nope"}""", """{"op":"create"}""",
+            """{"op":"update","id":999,"nodesPerDay":8}""", """{"op":"delete","id":999}""") { handleTimeSetting(store, it) }
+        assertEquals(mapOf(id to saved), store.periods)
+        ok(handleTimeSetting(store, """{"op":"delete","id":$id}"""))
+        assertTrue(store.periods.isEmpty())
     }
 
     @Test
-    fun course_b64_path_and_missing_source() = runBlocking {
-        val store = FakeDataStore()
-        val text = "高等数学\t张三\tA101\t1\t1-2\t1-16\t0"
-        val b64 = java.util.Base64.getEncoder().encodeToString(text.toByteArray())
-        val o = JSONObject(handleCourse(store, courseDeps(), """{"b64":"$b64"}"""))
-        assertTrue(o.getBoolean("ok"))
-        assertEquals(1, o.getJSONObject("data").getInt("inserted"))
-        // 无来源
-        assertEquals(400, JSONObject(handleCourse(store, courseDeps(), """{}""")).getInt("code"))
-        // b64 非法
-        assertEquals(400, JSONObject(handleCourse(store, courseDeps(), """{"b64":"!!!not base64!!!"}""")).getInt("code"))
-        // path 读不到
-        assertEquals(400, JSONObject(handleCourse(store, courseDeps(), """{"path":"/nope/missing.txt"}""")).getInt("code"))
-        // 解析失败（空内容）
-        assertEquals(400, JSONObject(handleCourse(store, courseDeps(), """{"text":"   "}""")).getInt("code"))
-    }
-
-    @Test
-    fun course_path_reads_file_and_clipboard() = runBlocking {
-        val store = FakeDataStore()
-        val f = writeTemp("sched.txt", "高等数学\t张三\tA101\t1\t1-2\t1-16\t0")
-        val o = JSONObject(handleCourse(store, courseDeps(file = f.absolutePath),
-            JSONObject().put("path", f.absolutePath).toString()))
-        assertTrue(o.getBoolean("ok"))
-        assertEquals(1, o.getJSONObject("data").getInt("inserted"))
-
-        val clip = JSONObject(handleCourse(store, courseDeps(clipboard = "大学英语\t李四\tB202\t2\t3-4\t1-16\t0"),
-            """{"path":"clipboard"}"""))
-        assertTrue(clip.getBoolean("ok"))
-        assertEquals(1, clip.getJSONObject("data").getInt("inserted"))
-
-        val noClipDeps = CourseDeps(readFile = { null }, readClipboard = null)
-        val noClip = JSONObject(handleCourse(FakeDataStore(), noClipDeps, """{"path":"clipboard"}"""))
-        assertFalse("无剪贴板能力时明确报错不裸抛", noClip.getBoolean("ok"))
-        assertEquals(400, noClip.getInt("code"))
-    }
-
-    // ---- timesetting ----
-
-    @Test
-    fun timesetting_create_requires_name() = runBlocking {
-        val store = FakeDataStore()
-        assertEquals(400, JSONObject(handleTimeSetting(store, """{"op":"create"}""")).getInt("code"))
-        assertEquals(400, JSONObject(handleTimeSetting(store, """{"op":"nope"}""")).getInt("code"))
-        assertEquals(400, JSONObject(handleTimeSetting(store, """junk""")).getInt("code"))
-        val o = JSONObject(handleTimeSetting(store, """{"op":"create","name":"春季作息","nodesPerDay":10}"""))
-        assertTrue(o.getBoolean("ok"))
-        val id = o.getJSONObject("data").getLong("id")
-        assertEquals("春季作息", store.periods.getValue(id).name)
-        assertEquals(10, store.periods.getValue(id).nodesPerDay)
-    }
-
-    @Test
-    fun timesetting_update_and_delete_validate_existence() = runBlocking {
-        val store = FakeDataStore()
-        val id = store.insertPeriodTable(PeriodTableEntity(name = "P", nodesPerDay = 12))
-        // 不存在 → 400
-        assertEquals(400, JSONObject(handleTimeSetting(store,
-            """{"op":"update","id":999,"nodesPerDay":8}""")).getInt("code"))
-        assertEquals(400, JSONObject(handleTimeSetting(store,
-            """{"op":"delete","id":999}""")).getInt("code"))
-        // update 合并 timeJson
-        val newTime = """[{"node":1,"start":"08:20","end":"09:05"}]"""
-        val upd = JSONObject(handleTimeSetting(store,
-            """{"op":"update","id":$id,"timeJson":${JSONObject.quote(newTime)}}"""))
-        assertTrue(upd.getBoolean("ok"))
-        assertEquals(newTime, store.periods.getValue(id).timeJson)
-        // delete
-        val del = JSONObject(handleTimeSetting(store, """{"op":"delete","id":$id}"""))
-        assertTrue(del.getBoolean("ok"))
-        assertFalse(store.periods.containsKey(id))
-    }
-
-    // ---- /v1/data/tables 聚合形状 ----
-
-    @Test
-    fun tables_endpoint_aggregates_tables_courses_and_period() = runBlocking {
-        val store = FakeDataStore()
-        val periodId = store.insertPeriodTable(PeriodTableEntity(name = "作息A", nodesPerDay = 11))
-        val tableId = store.insertTable(
-            TimeTableEntity(name = "T", startDate = "2026-09-01", periodTableId = periodId)
-        )
-        store.insertCourses(listOf(
-            CourseEntity(groupId = "g1", tableId = tableId, courseName = "高数",
-                day = 1, startNode = 1, step = 2, startWeek = 1, endWeek = 16, color = "#FF000000")
-        ))
-        val o = JSONObject(handleTables(store))
-        assertTrue(o.getBoolean("ok"))
-        val data = o.getJSONObject("data")
-        assertEquals(tableId, data.getLong("defaultTableId"))
-        val t0 = data.getJSONArray("tables").getJSONObject(0)
-        assertEquals("T", t0.getString("name"))
-        assertEquals("高数", t0.getJSONArray("courses").getJSONObject(0).getString("courseName"))
-        assertEquals("作息A", t0.getJSONObject("periodTable").getString("name"))
-        assertEquals("课行必须全字段回显", 2, t0.getJSONArray("courses").getJSONObject(0).getInt("step"))
-    }
-
-    // ---- registration surface ----
-
-    @Test
-    fun register_all_mounts_six_data_endpoints_on_router() {
+    fun every_data_endpoint_is_mounted_and_requires_a_token() {
         DataOpsHandlers.registerAll(
             store = { FakeDataStore() },
             prefs = { FakePrefs(linkedMapOf()) },
-            catalog = { CatalogDeps(base = { emptyList() }, debugBuild = { true }, releaseUnlocked = { false }) },
+            catalog = { catalogDeps(debug = true) },
             course = { courseDeps() },
         )
-        val paths = CommandRouter.registeredPaths()
-        assertTrue(paths.containsAll(listOf(
-            "/v1/data/tables", "/v1/data/table", "/v1/data/course",
-            "/v1/data/timesetting", "/v1/data/prefs", "/v1/data/catalog",
-        )))
-        assertTrue("data 端点全部要 token（Task1 闸不放松）",
-            CommandRouter.requiresTokenFor("/v1/data/tables", "GET") &&
-                CommandRouter.requiresTokenFor("/v1/data/table", "POST") &&
-                CommandRouter.requiresTokenFor("/v1/data/catalog", "POST") &&
-                CommandRouter.requiresTokenFor("/v1/data/prefs", "POST"))
-        // prefs 同路径双方法
-        assertTrue(CommandRouter.hasRoute("/v1/data/prefs", "GET"))
-        assertTrue(CommandRouter.hasRoute("/v1/data/prefs", "POST"))
+        listOf("tables" to "GET", "table" to "POST", "course" to "POST", "timesetting" to "POST",
+            "prefs" to "GET", "prefs" to "POST", "catalog" to "POST").forEach { (name, method) ->
+            assertTrue("$method $name", CommandRouter.hasRoute("/v1/data/$name", method))
+            assertTrue("$method $name", CommandRouter.requiresTokenFor("/v1/data/$name", method))
+        }
+        assertTrue(ok(runBlocking { CommandRouter.dispatch("/v1/data/tables", "GET", ConsoleRequest()) }).has("tables"))
     }
 
-    @Test
-    fun dispatch_through_router_reaches_handler() = runBlocking {
-        val store = FakeDataStore()
-        store.insertTable(TimeTableEntity(name = "只此一张", startDate = "2026-09-01"))
-        CommandRouter.register("/v1/data/tables", "GET", requiresToken = true) { handleTables(store) }
-        val o = JSONObject(CommandRouter.dispatch("/v1/data/tables", "GET", ConsoleRequest()))
-        assertTrue(o.getBoolean("ok"))
-        assertEquals("只此一张",
-            o.getJSONObject("data").getJSONArray("tables").getJSONObject(0).getString("name"))
-    }
-
-    // ---- fakes ----
+    // ---- 假实现 ----
 
     private class FakePrefs(initial: LinkedHashMap<String, Any?>) : PrefsStore {
         val map: LinkedHashMap<String, Any?> = initial
@@ -506,17 +299,6 @@ class DataOpsHandlerUnitTest {
         override fun put(key: String, value: Any?) {
             map[key] = value
         }
-    }
-
-    @Test
-    fun tables_endpoint_reports_effective_default_reminder_selection() = runBlocking {
-        val store = FakeDataStore()
-        store.insertTable(TimeTableEntity(name = "First", startDate = "2026-09-07"))
-        val selected = store.insertTable(TimeTableEntity(name = "Selected", startDate = "2026-09-07"))
-        store.setDefault(selected)
-        val rows = JSONObject(handleTables(store)).getJSONObject("data").getJSONArray("tables")
-        assertFalse(rows.getJSONObject(0).getBoolean("reminderEnabled"))
-        assertTrue(rows.getJSONObject(1).getBoolean("reminderEnabled"))
     }
 
     private class FakeDataStore : ConsoleDataStore {

@@ -20,74 +20,24 @@ class ClockHandlerTest {
     private val real = 1_765_000_000_000L // 任意固定"真实 now"
 
     @Test
-    fun offsetWithDeltaMs_shiftsAndReports() {
-        AppClock.reset()
-        val (data, err) = ClockHandler.applyCommand(
-            """{"mode":"offset","deltaMs":3600000}""",
-            nowMillis = AppClock.millis(), realNowMillis = real
-        )
-        assertNull(err)
-        assertNotNull(data)
-        assertEquals(3_600_000L, AppClock.offsetMs)
-        val o = JSONObject(data!!)
-        assertEquals(3_600_000L, o.getLong("offsetMs"))
-        assertEquals(
-            o.getLong("realNowEpochMs") + o.getLong("offsetMs"),
-            o.getLong("virtualNowEpochMs")
-        )
-    }
-
-    @Test
-    fun offsetWithDayOffset_movesWholeDays() {
-        AppClock.reset()
-        val (data, err) = ClockHandler.applyCommand(
-            """{"mode":"offset","dayOffset":-3}""",
-            nowMillis = AppClock.millis(), realNowMillis = real
-        )
-        assertNull(err)
-        assertEquals(-3L * 86_400_000L, AppClock.offsetMs)
-        assertEquals(-3L * 86_400_000L, JSONObject(data!!).getLong("offsetMs"))
-    }
-
-    @Test
-    fun absoluteWithEpochMs_pinsOffsetToTarget() {
-        AppClock.reset()
-        val target = real + 5L * 86_400_000L
-        val (data, err) = ClockHandler.applyCommand(
-            """{"mode":"absolute","epochMs":$target}""",
-            nowMillis = AppClock.millis(), realNowMillis = real
-        )
-        assertNull(err)
-        // offset = target - System.currentTimeMillis(); 断言回包自洽
-        val o = JSONObject(data!!)
-        assertEquals(o.getLong("virtualNowEpochMs"), o.getLong("realNowEpochMs") + o.getLong("offsetMs"))
-    }
-
-    @Test
-    fun absoluteWithDayOffset_pinsRealNowPlusDays() {
-        AppClock.reset()
-        val (data, err) = ClockHandler.applyCommand(
-            """{"mode":"absolute","dayOffset":14}""",
-            nowMillis = AppClock.millis(), realNowMillis = real
-        )
-        assertNull(err)
-        val o = JSONObject(data!!)
-        assertEquals(o.getLong("virtualNowEpochMs"), o.getLong("realNowEpochMs") + o.getLong("offsetMs"))
-        // 注入的 realNowMillis 是固定历史时刻, 生产偏移用 System.currentTimeMillis()
-        // — 断言虚拟化目标 = realNow + 14 天 与回包 virtualNow 一致(容差=执行间隔)。
-        assertEquals((real + 14L * 86_400_000L).toDouble(), o.getLong("virtualNowEpochMs").toDouble(), 5_000.0)
-    }
-
-    @Test
-    fun reset_zeroesOffset() {
-        AppClock.offsetBy(999_999L)
-        val (data, err) = ClockHandler.applyCommand(
-            """{"mode":"reset"}""",
-            nowMillis = AppClock.millis(), realNowMillis = real
-        )
-        assertNull(err)
-        assertEquals(0L, AppClock.offsetMs)
-        assertEquals(0L, JSONObject(data!!).getLong("offsetMs"))
+    fun eachMode_movesTheVirtualClockAndReportsIt() {
+        val day = 86_400_000L
+        fun run(body: String): JSONObject {
+            val (data, err) = ClockHandler.applyCommand(body, nowMillis = AppClock.millis(), realNowMillis = real)
+            assertNull(body, err)
+            return JSONObject(data!!).also {
+                assertEquals(body, AppClock.offsetMs, it.getLong("offsetMs"))
+                assertEquals(body, it.getLong("realNowEpochMs") + it.getLong("offsetMs"), it.getLong("virtualNowEpochMs"))
+            }
+        }
+        listOf("\"deltaMs\":3600000" to 3_600_000L, "\"dayOffset\":-3" to -3 * day).forEach { (arg, want) ->
+            AppClock.reset()
+            assertEquals(arg, want, run("""{"mode":"offset",$arg}""").getLong("offsetMs"))
+        }
+        listOf("\"epochMs\":${real + 5 * day}" to real + 5 * day, "\"dayOffset\":14" to real + 14 * day).forEach { (arg, want) ->
+            assertEquals(arg, want.toDouble(), run("""{"mode":"absolute",$arg}""").getLong("virtualNowEpochMs").toDouble(), 5_000.0)
+        }
+        assertEquals(0L, run("""{"mode":"reset"}""").getLong("offsetMs"))
     }
 
     @Test

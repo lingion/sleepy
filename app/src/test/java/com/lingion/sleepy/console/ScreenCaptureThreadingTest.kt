@@ -14,7 +14,6 @@ import android.view.PixelCopy
 import android.view.View
 import android.view.Window
 import com.lingion.sleepy.console.ui.ScreenCapture
-import java.io.File
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.*
@@ -64,34 +63,22 @@ class ScreenCaptureThreadingTest {
     }
 
     @Test
-    fun workerCaptureReadsWindowAndDrawsOnlyOnMainThread() {
-        verifyCapture(320, 240, 320, 240)
-    }
-
-    @Test
     @Config(qualifiers = "w2000dp-h1000dp-land-mdpi")
-    fun workerCaptureRetainsTheScreenshotSizeLimit() {
+    fun workerCaptureDrawsOnTheMainThreadWithinTheSizeLimit() {
         verifyCapture(2000, 1000, 1568, 784)
+        verifyCapture(1000, 800, 1000, 800)
     }
 
     @Test
-    fun mainThreadCaptureReturnsWithoutWaitingOrReadingTheWindow() {
+    fun captureReturnsNullOnTheMainThreadOrWithoutLayout() {
         val controller = Robolectric.buildActivity(ThreadCheckedActivity::class.java).setup()
         try {
             val activity = controller.get()
             activity.checkThread = true
-            assertNull(ScreenCapture.capture(activity))
+            assertNull("主线程调用不得等待自己", ScreenCapture.capture(activity))
             assertEquals(0, activity.windowReads)
-        } finally {
-            controller.pause().stop().destroy()
-        }
-    }
 
-    @Test
-    fun workerCaptureReturnsNullForAnUnlaidOutWindow() {
-        val controller = Robolectric.buildActivity(ThreadCheckedActivity::class.java).setup()
-        try {
-            val activity = controller.get()
+            activity.checkThread = false
             activity.window.decorView.layout(0, 0, 0, 0)
             activity.checkThread = true
             assertNull(captureOnWorker(activity))
@@ -127,8 +114,6 @@ class ScreenCaptureThreadingTest {
             val bytes = captureOnWorker(activity)
             assertFalse("Window access must stay on the main thread", activity.windowReadOffMain)
             assertNotNull(bytes)
-            val reportDirectory = File("build/reports/screen-capture").apply { mkdirs() }
-            File(reportDirectory, "$width-$height.png").writeBytes(bytes!!)
             assertTrue("PixelCopy failure must fall back to drawing the view", drawThreads.isNotEmpty())
             assertTrue(drawThreads.all { it == Looper.getMainLooper() })
             val bitmap = BitmapFactory.decodeByteArray(bytes!!, 0, bytes.size)

@@ -1,6 +1,9 @@
 package com.lingion.sleepy.console
 
 import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.lingion.sleepy.console.handlers.EnableFlow
@@ -22,17 +25,19 @@ class DebugUnlockDialogTest {
     @get:Rule val compose = createComposeRule()
     @After fun reset() { ConsoleBootstrap.stop(); DebugGate.reset(); TokenStore.reset(); CommandRouter.reset() }
 
-    @Test fun wrongKeyThenCorrectKeyUsesReleaseValidation() {
+    @Test fun wrongKeyIsRejectedThenCorrectKeyUnlocksAndShowsTheBanner() {
         DebugGate.reset()
         TokenStore.reset(passphrase = "test-only-key")
         DebugGate.armUnlock()
-        var unlocked = false
+        var unlocked by mutableStateOf(false)
         compose.setContent {
             SleepyThemeProvider(darkTheme = false, themeKey = "default") {
-                DebugUnlockDialog(onDismiss = {}, onUnlocked = { unlocked = true },
+                DebugModeBanner()
+                if (!unlocked) DebugUnlockDialog(onDismiss = {}, onUnlocked = { unlocked = true },
                     prepare = { true }, unlock = { EnableFlow.attempt(it) })
             }
         }
+        compose.onNodeWithTag("debug_banner").assertDoesNotExist()
         compose.onNodeWithTag("debug_unlock_key").performTextInput("wrong")
         compose.onNodeWithTag("debug_unlock_confirm").performClick()
         compose.waitUntil { compose.onAllNodesWithTag("debug_unlock_error").fetchSemanticsNodes().isNotEmpty() }
@@ -43,13 +48,6 @@ class DebugUnlockDialogTest {
         compose.waitUntil { unlocked }
         assertTrue(DebugGate.isReleaseUnlocked)
         assertNotNull(TokenStore.issue())
-    }
-
-    @Test fun releaseBannerReactsToActivationAndInvalidationWithoutNavigation() {
-        DebugGate.reset()
-        compose.setContent { DebugModeBanner() }
-        compose.onNodeWithTag("debug_banner").assertDoesNotExist()
-        compose.runOnIdle { DebugGate.activate(debugBuild = false, releaseUnlocked = true) }
         compose.onNodeWithTag("debug_banner").assertIsDisplayed()
         compose.runOnIdle { DebugGate.invalidate() }
         compose.onNodeWithTag("debug_banner").assertDoesNotExist()
