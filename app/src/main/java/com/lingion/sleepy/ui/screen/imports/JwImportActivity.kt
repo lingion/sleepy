@@ -85,6 +85,7 @@ import com.lingion.sleepy.util.QqJoin
 import com.lingion.sleepy.util.TimeTableUtils
 import com.lingion.sleepy.util.usableComboScheduleJson
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -207,6 +208,13 @@ class JwImportActivity : ComponentActivity() {
                 var lastCaptureResult by remember { mutableStateOf<FrameCaptureResult?>(null) }
                 var lastDiagnosticSnapshot by remember { mutableStateOf<JwDiagnosticSnapshot?>(null) }
                 var webViewForDump by remember { mutableStateOf<WebView?>(null) }
+                // 正在解析的抓取，以及仍要读取网页的排查包导出；离开网页时一并取消。
+                val captureJob = remember { mutableStateOf<Job?>(null) }
+                val liveDumpJob = remember { mutableStateOf<Job?>(null) }
+                // 仅排错的学校与 selectedSchool 分开保存：草稿快照读的是后者，排错不能改动它。
+                var diagnosticSchool by remember { mutableStateOf<JwSchoolInfo?>(null) }
+                var diagnosticCapture by remember { mutableStateOf<JwDiagnosticCapture?>(null) }
+                var catalogNoticeForDiagnostics by remember { mutableStateOf(false) }
                 // 排查包导出原子进度 (2026-09-21 用户: 每一步在哪+百分之多少, 禁黑箱等待)
                 var dumpProgress by remember { mutableStateOf<DiagDumpProgress?>(null) }
                 // #27: 红条此前只置不清,报错后必须退出页面才消失。阶段一切换即清零。
@@ -421,14 +429,14 @@ class JwImportActivity : ComponentActivity() {
                     entering(DumpStage.DomInventory)
                     val wv = webViewForDump
                     val ctx = this
-                    scope.launch {
+                    liveDumpJob.value = scope.launch {
                         // 现场抓取辅助 — 页面还在, 弹窗不关页: DOM 清单 + Storage + Links
                         // 三段 JS 顺序跑 (同 main thread 串行, evaluateJavascript 回调顺序有保)
                         suspend fun evalJs(js: String): String? = wv?.let { webView ->
                             withContext(Dispatchers.Main) {
                                 suspendCancellableCoroutine { cont ->
                                     webView.evaluateJavascript(js) { raw ->
-                                        cont.resumeWith(
+                                        if (cont.isActive) cont.resumeWith(
                                             Result.success(
                                                 if (raw.isNullOrEmpty() || raw == "null") null
                                                 else runCatching {
@@ -520,6 +528,8 @@ class JwImportActivity : ComponentActivity() {
                             }
                         }
                         leaveStage()
+                        // 网页内容已经读完，之后离开网页不影响打包。
+                        liveDumpJob.value = null
                         entering(DumpStage.ZipAssembly)
                         val dumpResult = withContext(Dispatchers.IO) {
                             if (school == null) {
@@ -949,10 +959,18 @@ class JwImportActivity : ComponentActivity() {
                                         onSelectPeriodTable = { configBindPeriodTableId = it },
                                         dbgTagPrefix = "jw_confirm_slot"
                                     )
+                                    // 新建课表走本页而不是导入预览；课程解析有误时，这里是导入前唯一能导出排查包的地方。
+                                    JwConfirmDiagnostics(
+                                        exporting = dumpProgress != null,
+                                        enabled = !isApplying,
+                                        status = statusMsg,
+                                        onExport = { exportDiagnosticDump(school) },
+                                    )
                                 }
                             },
                             confirmButton = {
-                                TextButton(enabled = !isApplying,
+                                // 导入成功会关闭本页，正在打包的排查包就无法分享了。
+                                TextButton(enabled = !isApplying && dumpProgress == null,
                                     modifier = Modifier.dbgTag("jw_config_confirm", text = getString(R.string.import_confirm), role = "button"),
                                     onClick = {
                                     if (isApplying) return@TextButton
@@ -1092,29 +1110,49 @@ class JwImportActivity : ComponentActivity() {
                             SchoolSelectScreen(
                                 onSchoolSelected = { school ->
                                     if (!school.canImport || school.isUnverified) {
+                                        catalogNoticeForDiagnostics = false
                                         catalogNotice = school
                                         return@SchoolSelectScreen
                                     }
+                                    diagnosticSchool = null
                                     selectedSchool = school
                                     selectedSgAdapterId = ""
                                     importSourceJson = ""
                                     exitDraftState = exitDraftState.copy(activeImport = incomingDraftId != null)
                                     stage = Stage.WebViewLogin
                                 },
-                                onBack = { requestExit() }
+                                onBack = { requestExit() },
+                                onDiagnoseSchool = { school ->
+                                    if (!school.canImport || school.isUnverified) {
+                                        catalogNoticeForDiagnostics = true
+                                        catalogNotice = school
+                                    } else {
+                                        diagnosticSchool = school
+                                        stage = Stage.WebViewLogin
+                                    }
+                                },
                             )
                         }
                     }
 
                     stage is Stage.WebViewLogin -> {
-                        val school = selectedSchool
+                        val diagnosing = diagnosticSchool
+                        val school = diagnosing ?: selectedSchool
                         if (school == null || !school.canImport) {
                             stage = Stage.SelectSchool
-                        } else saveableStateHolder.SaveableStateProvider("WebViewLogin") {
+                        } else saveableStateHolder.SaveableStateProvider(
+                            if (diagnosing != null) "WebViewDiagnose" else "WebViewLogin"
+                        ) {
                             JwWebViewLoginScreen(
                                 school = school,
-                                initialSgAdapterId = selectedSgAdapterId,
-                                onSgAdapterSelected = { selectedSgAdapterId = it; checkpointDraft() },
+                                diagnosticOnly = diagnosing != null,
+                                initialSgAdapterId = if (diagnosing != null) "" else selectedSgAdapterId,
+                                onSgAdapterSelected = {
+                                    if (diagnosing == null) {
+                                        selectedSgAdapterId = it
+                                        checkpointDraft()
+                                    }
+                                },
                                 onHtmlCaptured = { html, sch, periods, termStartDate ->
                                     // T6 双层判定：sch.type 已知直接用；空 → HTML/URL 组合兜底
                                     val rawType = sch.type
@@ -1122,7 +1160,8 @@ class JwImportActivity : ComponentActivity() {
                                         ?: jwViewModel.detectProtocol(html, sch.url.ifBlank { null })
                                     Log.d("JwImport", "onHtmlCaptured htmlLen=${html.length} rawType=$rawType effectiveType=$effectiveType periods=${periods.size} termStartDate=$termStartDate")
                                     statusMsg = getString(R.string.import_parsing)
-                                    scope.launch {
+                                    captureJob.value?.cancel()
+                                    captureJob.value = scope.launch {
                                         try {
                                             val captureResult = FrameCaptureResult(
                                                 selectedFramePath = listOf("(top)"),
@@ -1194,6 +1233,17 @@ class JwImportActivity : ComponentActivity() {
                                             // Validate source metadata before replacing a completed capture.
                                             val capturedImportSourceJson = com.lingion.sleepy.data.jw.JwSgSourceMetadata
                                                 .capture(htmlForParse, effectiveType)
+                                            if (diagnosing != null) {
+                                                // 仅排错：到此为止，不写待导入状态、草稿或最近学校。
+                                                diagnosticCapture = JwDiagnosticCapture(
+                                                    school = sch,
+                                                    courses = courses,
+                                                    periodCount = com.lingion.sleepy.data.jw.JwSourcePeriods
+                                                        .resolve(htmlForParse, effectiveType, sch.name, periods).size,
+                                                )
+                                                statusMsg = null
+                                                return@launch
+                                            }
                                             // 不直接落库，进配置确认页
                                             parsedCourses = courses
                                             parsedDatedCourseOrigin = if (isDatedCapture) {
@@ -1246,6 +1296,8 @@ class JwImportActivity : ComponentActivity() {
                                             stage = if (targetTableId > 0L) Stage.Preview else Stage.ConfigureConfirm
                                             configBindPeriodTableId = -1L
                                             statusMsg = null
+                                        } catch (e: CancellationException) {
+                                            throw e
                                         } catch (e: Exception) {
                                             Log.e("JwImport", "parseHtml failed", e)
                                             errorMsg = getString(R.string.jw_parse_failed, e.message ?: "") + getString(R.string.jw_parse_failed_hint)
@@ -1271,18 +1323,46 @@ class JwImportActivity : ComponentActivity() {
                                     lastDiagnosticSnapshot = null
                                     statusMsg = null
                                 },
-                                onBack = { stage = Stage.SelectSchool },
+                                onBack = {
+                                    // 离开后才解析完的结果不再属于当前页面。
+                                    captureJob.value?.cancel()
+                                    captureJob.value = null
+                                    statusMsg = null
+                                    if (diagnosing != null) {
+                                        diagnosticSchool = null
+                                        diagnosticCapture = null
+                                        lastCaptureResult = null
+                                        lastDiagnosticSnapshot = null
+                                    }
+                                    stage = Stage.SelectSchool
+                                },
                                 onWebViewReady = { wv ->
                                     webViewForDump = wv
                                     lastDiagnosticSnapshot = null
                                 },
                                 onWebViewDisposed = { wv ->
                                     if (webViewForDump === wv) webViewForDump = null
+                                    // 网页销毁后不会再有脚本回调，不取消的话导出进度会一直占着。
+                                    liveDumpJob.value?.let { job ->
+                                        job.cancel()
+                                        liveDumpJob.value = null
+                                        dumpProgress = null
+                                    }
                                 },
                             )
                         } // end SaveableStateProvider("WebViewLogin") (school != null)
                     }
                 }
+                }
+
+                diagnosticCapture?.let { capture ->
+                    JwDiagnosticResultDialog(
+                        capture = capture,
+                        exporting = dumpProgress != null,
+                        status = statusMsg,
+                        onExport = { exportDiagnosticDump(capture.school) },
+                        onClose = { diagnosticCapture = null },
+                    )
                 }
 
                 shsmuStartReply?.let { reply ->
@@ -1331,7 +1411,10 @@ class JwImportActivity : ComponentActivity() {
                         confirmButton = {
                             TextButton(onClick = {
                                 catalogNotice = null
-                                if (mayTry) {
+                                if (mayTry && catalogNoticeForDiagnostics) {
+                                    diagnosticSchool = school
+                                    stage = Stage.WebViewLogin
+                                } else if (mayTry) {
                                     if (selectedSchool?.name != school.name) {
                                         selectedSgAdapterId = ""
                                         importSourceJson = ""
@@ -1474,7 +1557,7 @@ class JwImportActivity : ComponentActivity() {
                 // 错误提示统一 AlertDialog 双按钮 (2026-09-18 用户: 全 app 报错必须是弹窗,
                 // 确定 + 导出排查全量包 — 学生把包发给开发者, 免来回截图问诊)
                 errorMsg?.let { msg ->
-                    val dumpSchool = parsedSchool ?: selectedSchool
+                    val dumpSchool = diagnosticSchool ?: parsedSchool ?: selectedSchool
                     val actions: @Composable () -> Unit = {
                         // 导出(第三位 secondary) / 确定(confirm 位 primary)
                         // #27: 确定只关弹窗, 不退出页面 — 用户改完环境可当场重试
