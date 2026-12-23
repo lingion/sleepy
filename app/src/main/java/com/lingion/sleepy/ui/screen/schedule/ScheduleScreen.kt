@@ -343,7 +343,21 @@ fun ScheduleScreen(
                     occupiedHeight = if (compactGlass) 32.dp else null,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = if (compactGlass) 4.dp else 8.dp)
+                        // 顶栏(TopBar)自身带 6.dp 的上下留白, 在「不显示切换 Tab」
+                        // (AppPrefs.isShowViewSwitcher = false)这个真实可达的状态下,
+                        // 顶栏直接挨着下方的课表 Pager, 需要保留这 6.dp 作为间距 ——
+                        // 因此不能像之前那版一样把顶栏自身的底部留白去掉, 那样会在
+                        // 隐藏 Tab 时把间距从 6.dp 压成 0.dp, 产生新的贴边问题。
+                        // 正确做法是只在 Tab 显示时, 在 Tab 自己的顶部 padding 上
+                        // 抵消顶栏那 6.dp 的重复叠加: Material 下顶栏 6dp + Tab 顶部
+                        // 2dp = 8dp, 与 Tab 底部的 8dp 对齐; 液态玻璃顶栏 6dp + Tab
+                        // 顶部 4dp = 10dp, 比底部 4dp 仍多出 6dp —— 但这是本来就存在、
+                        // 用户反馈里没提的旧有差值, 这版只收紧用户点名的 Material 场景。
+                        .padding(horizontal = 16.dp)
+                        .padding(
+                            top = if (compactGlass) 4.dp else 2.dp,
+                            bottom = if (compactGlass) 4.dp else 8.dp,
+                        )
                 )
             }
 
