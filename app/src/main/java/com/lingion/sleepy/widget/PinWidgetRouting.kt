@@ -15,7 +15,7 @@ package com.lingion.sleepy.widget
  *
  * 返回 Kotlin Class 而非 android ComponentName：本仓库 JVM 单测对 android.jar
  * 走 returnDefaultValues mock（WidgetInfoXmlContractTest 同理），ComponentName
- * 的 getter 会返回 null — 纯 Kotlin 类型让解析逻辑完全 JVM 可测（PinWidgetRoutingTest）。
+ * 的 getter 会返回 null — 纯 Kotlin 类型让解析逻辑完全 JVM 可测（WidgetRegistryTest）。
  */
 object PinWidgetRouting {
 

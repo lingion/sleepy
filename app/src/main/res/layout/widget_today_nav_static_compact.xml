@@ -3,7 +3,7 @@
      「+N」胶囊与翻页钮是并列控件 — 胶囊恒画不被按钮挤掉, 挤就挤一点。
      窄档放不下宽档 (40×24 钮 + 6dp 间距) 时改用本布局: 钮 32×24、零间距、
      内边距 6dp → 导航态 12+36+4+96=148dp 仍容胶囊。子视图限 RemoteViews
-     白名单 (禁 View/Space, WidgetLayoutWhitelistTest 锁死)。 -->
+     白名单 (禁 View/Space, WidgetInfoXmlContractTest 锁死)。 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_scroll_root"
     android:layout_width="match_parent"

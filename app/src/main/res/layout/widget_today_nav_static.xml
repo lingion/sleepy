@@ -5,7 +5,7 @@
      不再抢宽度 (旧 NavTier 降级档位整体退场)。
      条背景 = 卡面同色 (configureTodayBar 运行时 setInt), 内容预算恒扣条高,
      行永不画到条下。全部子视图限 RemoteViews 白名单 (禁 View/Space,
-     WidgetLayoutWhitelistTest 锁死 — 9ffebc36 载入翻车血证)。 -->
+     WidgetInfoXmlContractTest 锁死 — 9ffebc36 载入翻车血证)。 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_scroll_root"
     android:layout_width="match_parent"

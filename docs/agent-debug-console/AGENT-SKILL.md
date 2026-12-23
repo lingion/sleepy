@@ -70,8 +70,8 @@ prefs 不动。
 1. hello 回能力清单且含全部 21 条路由 — 自动
 2. trigger add_soonest_course(delayMin=2) → 虚拟+2 分钟课入库 — 自动（DB 态；真机通知到达见下方人工）
 3. clock 设未来周三 → ui/tree 的指纹与今天课程跟随 → reset 复原 — 自动（JVM 时钟面+树注册面）
-4. ui/action 语义 tap `settings_theme` 系 selector → UI 状态变化 — 自动（UiOpsConsoleAndroidTest 链）
-5. jw-mock 注入 fixture HTML → 拦截点回放构造正确 — 自动（JwMockConsoleAndroidTest）
+4. ui/action 语义 tap `settings_theme` 系 selector → UI 状态变化 — 自动（UiSelectorUnitTest）
+5. jw-mock 注入 fixture HTML → 拦截点回放构造正确 — 自动（JwMockHandlerUnitTest）
 6. 文档一致性 — 自动（ConsoleDocContractTest）
 7. 全量测试 0 失败 + lint 0 警告 — 命令面
 

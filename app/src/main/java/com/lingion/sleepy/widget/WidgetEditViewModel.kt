@@ -38,7 +38,7 @@ data class WidgetEditUiState(
 
 /**
  * Per-widget edit ViewModel. All non-trivial logic is delegated to
- * [WidgetEditCore] (pure-JVM, unit-tested in [WidgetEditCoreTest]).
+ * [WidgetEditCore] (pure-JVM, unit-tested in WidgetInstanceStateTest).
  *
  * Context is resolved lazily via [SleepyApp.get] so the VM can be
  * instantiated from a Compose `remember { WidgetEditViewModel(id) }`

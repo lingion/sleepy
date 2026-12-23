@@ -73,7 +73,7 @@ object FixedWindowCore {
     }
 
     /**
-     * 选窗。不变量 (FixedWindowCoreTest 逐条锁死):
+     * 选窗。不变量 (FixedWindowTest 逐条锁死):
      * 1 rows 空 → 空结果(空态分支归调用方);
      * 2 ALL_DONE: 今天 + 分钟全可解析 + max(end) < now → 状态行, 无课程行;
      * 3 锚点行必在可视段(超高也保留, 渲染侧底裁);

@@ -58,7 +58,7 @@ object CourseColorWriteGlue {
      * 全表重算（spec §2.3 时机 1/2/3/6 — 模式切换/主题变化/种子变化/手动重排）:
      * 以 anchor 对全部非空白、去重 groupId 重新编排 hue 并 REPLACE 落库。
      *
-     * 语义钉死（测试锁 CourseColorRecalcTest）:
+     * 语义钉死（测试锁 CourseColorHarmonyTest）:
      *   - anchor=null(CLASSIC 或解析失败) → 零写 — 表不动, 渲染走 stableHue;
      *   - 换 anchor 重排**所有**组（「换主题重排课表整体颜色」= 用户批准的目标行为 §2.5）,
      *     与 persistNewGroupHues 的「钉死既有组」相反 — 那是导入路, 这是重算路;

@@ -210,7 +210,7 @@ class JwImportViewModel(application: Application) : AndroidViewModel(application
             JwParserRegistry.parserFor(protocolType, html)
 
         /**
-         * T8 保留：纯 JVM 单测静态入口（与 JwParserTest 等回归套件兼容）
+         * T8 保留：纯 JVM 单测静态入口（与 JwParserRegistryTest 等回归套件兼容）
          */
         @JvmStatic
         fun tryAllParsersForTest(html: String): List<JwCourse> =

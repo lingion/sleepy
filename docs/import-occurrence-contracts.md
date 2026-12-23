@@ -8,12 +8,12 @@ The regression tests expand each result into individual teaching weeks and perio
 
 | Route | Contract | Regression tests |
 | --- | --- | --- |
-| Kingosoft | Keep compact grid positions, teaching arrangement fields, parenthesized course names and independent teachers and rooms. | `JwKingoGridOccurrenceTest`, `JwKingoCompactOccurrenceTest`, `JwKingoTdRoutingTest` |
-| Classic EAMS | Decode JavaScript strings, retain all day and period coordinates, and preserve sparse week bitmaps. | `JwClassicEamsOccurrenceTest`, `JwClassicEamsInputIntegrityTest`, `JwNbccOccurrenceParityTest`, `JwProtocolOccurrenceParityTest` |
-| QZ | Treat titled fields as authoritative, preserve explicit sparse periods and reject contradictory coordinates. | `JwQzOccurrenceParityTest`, `JwQzSchoolRowMappingTest` |
-| URP | Recognize both short and long headers, follow physical rowspans, decode explicit Chinese period labels and reject unknown weeks. | `JwLegacyUrpXjuOccurrenceTest`, `JwNewUrpOccurrenceTest` |
-| XJU postgraduate | Read each bracketed arrangement independently, retain its parity and reject invalid spans without generating a default semester. | `JwLegacyUrpXjuOccurrenceTest`, `XjuPostgraduateAdmissionTest` |
-| UCAS | Match detail pages by course identity; fail an incomplete detail capture instead of importing placeholder weeks. | `JwUcasOccurrenceTest`, `UcasDetailFetchIntegrityTest` |
+| Kingosoft | Keep compact grid positions, teaching arrangement fields, parenthesized course names and independent teachers and rooms. | `JwKingoParserTest` |
+| Classic EAMS | Decode JavaScript strings, retain all day and period coordinates, and preserve sparse week bitmaps. | `JwClassicEamsParserTest`, `JwNbccOccurrenceParityTest` |
+| QZ | Treat titled fields as authoritative, preserve explicit sparse periods and reject contradictory coordinates. | `JwQzParserTest`, `JwQzSchoolParserTest` |
+| URP | Recognize both short and long headers, follow physical rowspans, decode explicit Chinese period labels and reject unknown weeks. | `JwUrpParserTest`, `JwNewUrpParserTest` |
+| XJU postgraduate | Read each bracketed arrangement independently, retain its parity and reject invalid spans without generating a default semester. | `JwXjuParserTest`, `JwXjuGworkImportTest` |
+| UCAS | Match detail pages by course identity; fail an incomplete detail capture instead of importing placeholder weeks. | `JwUcasParserTest` |
 
 The NBCC and Nankai regression fixtures exercise their documented EAMS layouts. Their expected occurrences are independent of the parser implementation. These offline tests do not establish that an authenticated import was performed during this change.
 
