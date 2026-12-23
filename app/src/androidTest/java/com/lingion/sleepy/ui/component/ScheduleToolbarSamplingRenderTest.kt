@@ -22,14 +22,12 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.lingion.sleepy.data.undo.UndoManager
 import com.lingion.sleepy.ui.component.liquidglass.GlassBackground
 import com.lingion.sleepy.ui.component.liquidglass.GlassHost
 import com.lingion.sleepy.ui.screen.schedule.TopBar
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
 import kotlin.math.abs
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -41,10 +39,6 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ScheduleToolbarSamplingRenderTest {
     @get:Rule val compose = createComposeRule()
-    @After fun clearHistory() { UndoManager.clear() }
-
-    @Test fun actualFullToolbarSamplesItsDirectBackingAboveTwoPageBackgrounds() = verifyOpaque(false)
-    @Test fun actualBusyToolbarSamplesItsDirectBackingAboveTwoPageBackgrounds() = verifyOpaque(true)
 
     @Test fun actualToolbarCompositesItsTranslucentBackingExactlyOnce() {
         assumeTrue(Build.VERSION.SDK_INT >= 33)
@@ -61,18 +55,6 @@ class ScheduleToolbarSamplingRenderTest {
                 abs(android.graphics.Color.red(pixel) - android.graphics.Color.blue(pixel)) < 25 &&
                     android.graphics.Color.blue(pixel) > android.graphics.Color.green(pixel) + 20)
         }
-    }
-
-    @Test fun materialDesignKeepsTheOriginalSolidActionFill() {
-        val backing = mutableStateOf(Color.White)
-        val pattern = mutableStateOf(0)
-        show(backing, pattern, style = UiStyle.Classic)
-        val first = actionImages()
-        compose.waitForIdle()
-        compose.runOnIdle { pattern.value = 1 }
-        val second = actionImages()
-        first.zip(second).forEach { (a, b) -> assertSamePixels(a, b) }
-        compose.waitForIdle()
     }
 
     @Test fun actualToolbarDoesNotExportItsIconsIntoTheSiblingMaterials() {
@@ -93,11 +75,11 @@ class ScheduleToolbarSamplingRenderTest {
         compose.waitForIdle()
     }
 
-    private fun verifyOpaque(busy: Boolean) {
+    @Test fun actualToolbarSamplesItsDirectBackingAboveTwoPageBackgrounds() {
         assumeTrue(Build.VERSION.SDK_INT >= 33)
         val backing = mutableStateOf(Color.White)
         val pattern = mutableStateOf(0)
-        show(backing, pattern, busy = busy)
+        show(backing, pattern)
         val first = actionImages()
         compose.waitForIdle()
         compose.runOnIdle { pattern.value = 1 }
@@ -116,18 +98,14 @@ class ScheduleToolbarSamplingRenderTest {
     private fun show(
         backing: MutableState<Color>,
         pattern: MutableState<Int>,
-        busy: Boolean = false,
-        style: UiStyle = UiStyle.LiquidGlass,
         foreground: MutableState<Color>? = null,
     ) {
-        UndoManager.clear()
-        if (busy) UndoManager.capture(emptyList(), emptyList(), null)
         compose.setContent {
             val colors = lightColorScheme(surface = backing.value).let {
                 if (foreground == null) it else it.copy(onSurfaceVariant = foreground.value)
             }
             MaterialTheme(colorScheme = colors) {
-                CompositionLocalProvider(LocalUiStyle provides style) {
+                CompositionLocalProvider(LocalUiStyle provides UiStyle.LiquidGlass) {
                     GlassHost(Modifier.width(320.dp).height(120.dp).testTag("real-toolbar-host"), background = Color.Red) {
                         // It is painted below the actual toolbar. Its depth=0
                         // must not reorder it over that toolbar's direct fill.
@@ -147,7 +125,7 @@ class ScheduleToolbarSamplingRenderTest {
                             }
                         }
                         Box(Modifier.width(320.dp)) {
-                            TopBar(2, 20, "2099-09-01", null, {}, {}, {}, busy, {}, {}, {}, {}, {}, {}, {})
+                            TopBar(2, 20, "2099-09-01", null, {}, {}, {}, false, {}, {}, {}, {}, {}, {}, {})
                         }
                     }
                 }

@@ -1,13 +1,6 @@
 package com.lingion.sleepy.ui.component.liquidglass
 
-import android.app.Activity
-import android.content.ContextWrapper
 import android.graphics.Bitmap
-import android.os.Handler
-import android.os.Looper
-import android.view.PixelCopy
-import android.view.View
-import android.view.Window
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
@@ -19,9 +12,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -29,7 +20,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -37,16 +27,14 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
-import androidx.test.platform.app.InstrumentationRegistry
 import com.kyant.backdrop.backdrops.rememberCanvasBackdrop
+import com.lingion.sleepy.ui.component.ObserveCaptureWindow
+import com.lingion.sleepy.ui.component.OpticalCaptureWindow
 import com.lingion.sleepy.ui.component.PillNavItemSpec
 import com.lingion.sleepy.ui.theme.LocalDarkTheme
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -56,27 +44,13 @@ import org.junit.runner.RunWith
 @SdkSuppress(minSdkVersion = 33)
 class DockBackingRenderTest {
     @get:Rule val compose = createComposeRule()
-    private lateinit var contentView: View
-    private lateinit var window: Window
-
-    @Composable
-    private fun rememberWindow() {
-        val view = LocalView.current
-        SideEffect {
-            contentView = view
-            var context = view.context
-            while (context !is Activity && context is ContextWrapper) context = context.baseContext
-            window = (context as Activity).window
-        }
-    }
+    private lateinit var surface: OpticalCaptureWindow
 
     @Test
     fun heldLensIncludesChangesToItsActualBackingMaterial() {
-        val arguments = InstrumentationRegistry.getArguments()
-        assumeTrue("Enable with glassDockBackingCheck=true", arguments.getString("glassDockBackingCheck") == "true")
         val backing = mutableStateOf(Color(0xFFB82020))
         compose.setContent {
-            rememberWindow()
+            ObserveCaptureWindow { surface = it }
             val scene = rememberCanvasBackdrop { checkerboard() }
             val colors = darkColorScheme(
                 surface = Color(0xFF101010),
@@ -100,7 +74,6 @@ class DockBackingRenderTest {
             }
         }
         compose.waitForIdle()
-        assertTrue("Real accelerated Window required", contentView.isHardwareAccelerated)
         compose.onNodeWithTag("dock").performTouchInput { down(Offset(width * .20f, height * .5f)) }
         compose.mainClock.advanceTimeBy(1600)
         compose.waitForIdle()
@@ -152,26 +125,13 @@ class DockBackingRenderTest {
 
     private fun lensBounds(): Rect {
         val bounds = compose.onNodeWithTag("dock-lens").fetchSemanticsNode().config[DockLensBoundsInRootPx]
-        val location = IntArray(2)
-        compose.runOnUiThread { contentView.getLocationInWindow(location) }
-        return bounds.translate(Offset(location[0].toFloat(), location[1].toFloat()))
+        val origin = surface.origin()
+        return bounds.translate(Offset(origin[0].toFloat(), origin[1].toFloat()))
     }
 
     private fun capture(): Bitmap {
         compose.waitForIdle()
-        val committed = CountDownLatch(1)
-        compose.runOnUiThread {
-            contentView.rootView.viewTreeObserver.registerFrameCommitCallback { committed.countDown() }
-            contentView.rootView.postInvalidateOnAnimation()
-        }
-        assertTrue("HWUI frame must commit", committed.await(5, TimeUnit.SECONDS))
-        val bitmap = Bitmap.createBitmap(contentView.rootView.width, contentView.rootView.height, Bitmap.Config.ARGB_8888)
-        val copied = CountDownLatch(1)
-        var status = PixelCopy.ERROR_UNKNOWN
-        PixelCopy.request(window, bitmap, { status = it; copied.countDown() }, Handler(Looper.getMainLooper()))
-        assertTrue("PixelCopy must finish", copied.await(5, TimeUnit.SECONDS))
-        assertEquals(PixelCopy.SUCCESS, status)
-        return bitmap
+        return surface.capture()
     }
 
     private fun patchMean(bitmap: Bitmap, rect: Rect): DoubleArray {
@@ -189,5 +149,4 @@ class DockBackingRenderTest {
         assertTrue("Probe must have real pixels", count > 0)
         return mean.map { it / count }.toDoubleArray()
     }
-
 }

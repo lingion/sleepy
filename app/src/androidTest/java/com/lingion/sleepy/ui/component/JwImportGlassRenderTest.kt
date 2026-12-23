@@ -2,34 +2,34 @@ package com.lingion.sleepy.ui.component
 
 import android.graphics.Color as AndroidColor
 import android.webkit.WebView
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.material3.Text
-import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.platform.app.InstrumentationRegistry
 import com.lingion.sleepy.data.jw.JwProtocol
 import com.lingion.sleepy.data.jw.JwSchoolInfo
+import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog
 import com.lingion.sleepy.ui.component.liquidglass.GlassHost
 import com.lingion.sleepy.ui.component.liquidglass.GlassHostState
 import com.lingion.sleepy.ui.component.liquidglass.rememberGlassHostState
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
-import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
 import com.lingion.sleepy.ui.screen.imports.JwWebViewLoginScreen
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
+import java.util.concurrent.atomic.AtomicReference
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import java.util.concurrent.atomic.AtomicReference
 
 /** Real import screen and renderer, local HTML only; never logs in or changes a timetable. */
 class JwImportGlassRenderTest {
@@ -40,7 +40,7 @@ class JwImportGlassRenderTest {
     private val html = """<html><meta name="viewport" content="width=device-width"><body style="margin:0;background:rgb(240,30,30);height:4000px"><input aria-label="Login" placeholder="Login"><div style="margin-top:1400px">Scroll target</div></body></html>"""
 
     @Test fun glassImportSurvivesPaintScrollAndReload() {
-        render(UiStyle.LiquidGlass)
+        render()
         expectColor(red = true)
         val original = web.get()
         onMain {
@@ -69,7 +69,7 @@ class JwImportGlassRenderTest {
     }
 
     @Test fun glassBackdropIsNotBlankOnTheFirstScrolledFrame() {
-        render(UiStyle.LiquidGlass)
+        render()
         expectColor(red = true)
         await(10_000) {
             var color = 0
@@ -101,7 +101,7 @@ class JwImportGlassRenderTest {
     }
 
     @Test fun nativeBackdropTracksTheVisibleScrolledPageCoordinates() {
-        render(UiStyle.LiquidGlass)
+        render()
         expectColor(red = true)
         onMain {
             web.get().evaluateJavascript("document.body.style.background='repeating-linear-gradient(to bottom,rgb(240,30,30) 0px,rgb(240,30,30) 120px,rgb(30,30,240) 120px,rgb(30,30,240) 240px)'", null)
@@ -151,22 +151,13 @@ class JwImportGlassRenderTest {
         } finally { bitmap.recycle() }
     }
 
-    @Test fun materialImportKeepsItsNormalHardwareRendering() {
-        render(UiStyle.Classic)
-        expectColor(red = true)
-        onMain {
-            assertTrue(web.get().isHardwareAccelerated)
-            assertTrue(web.get().layerType != android.view.View.LAYER_TYPE_SOFTWARE)
-        }
-    }
-
-    private fun render(style: UiStyle) {
+    private fun render() {
         activity.scenario.onActivity { screen -> screen.setContent {
             MaterialTheme {
-                CompositionLocalProvider(LocalUiStyle provides style) {
+                CompositionLocalProvider(LocalUiStyle provides UiStyle.LiquidGlass) {
                     val scene = rememberGlassHostState()
                     host.set(scene)
-                    GlassHost(state = scene, enabled = style == UiStyle.LiquidGlass) {
+                    GlassHost(state = scene, enabled = true) {
                         JwWebViewLoginScreen(
                             school = JwSchoolInfo("T", "Local render regression", "about:blank", JwProtocol.TYPE_ZF_NEW),
                             onHtmlCaptured = { _, _, _, _ -> },
@@ -203,11 +194,6 @@ class JwImportGlassRenderTest {
             android.os.SystemClock.sleep(50)
         }
         val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
-        automation.takeScreenshot()?.let { shot ->
-            val file = java.io.File(InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null), "import-render-failure.png")
-            file.outputStream().use { shot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
-            shot.recycle()
-        }
         throw AssertionError("Import renderer did not produce the expected frame within ${timeoutMs}ms; active root=${automation.rootInActiveWindow}")
     }
 

@@ -1,17 +1,10 @@
 package com.lingion.sleepy.ui.component.liquidglass
 
-import android.app.Activity
-import android.content.ContextWrapper
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
 import android.graphics.Paint
 import android.graphics.RuntimeShader
 import android.graphics.Shader
-import android.os.Handler
-import android.os.Looper
-import android.view.PixelCopy
-import android.view.View
-import android.view.Window
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -19,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -31,25 +23,22 @@ import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
+import com.lingion.sleepy.ui.component.ObserveCaptureWindow
+import com.lingion.sleepy.ui.component.OpticalCaptureWindow
+import com.lingion.sleepy.ui.component.captureNode
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.max
-import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -59,8 +48,7 @@ import org.junit.runner.RunWith
 @SdkSuppress(minSdkVersion = 33)
 class LiquidGlassExactContourRenderTest {
     @get:Rule val compose = createComposeRule()
-    private lateinit var contentView: View
-    private lateinit var window: Window
+    private lateinit var surface: OpticalCaptureWindow
 
     private data class Source(val operations: List<LiquidGlassSuperellipse.PathOp>, val path: Path,
         val exact: LiquidGlassExactContour?) {
@@ -85,8 +73,6 @@ class LiquidGlassExactContourRenderTest {
 
     @Test fun exactGpuGeometryMatchesIndependentRawCpuCubicsAndCoverage() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val arguments = InstrumentationRegistry.getArguments()
-        assumeTrue("Enable explicitly with glassExactCheck=true", arguments.getString("glassExactCheck") == "true")
         val production = LiquidGlassShader.shaderSource(instrumentation.targetContext)
         val finalReturn = "return half4(min(glass, float3(coverage)), coverage);"
         check(production.indexOf(finalReturn) >= 0 && production.indexOf(finalReturn) == production.lastIndexOf(finalReturn))
@@ -119,11 +105,11 @@ class LiquidGlassExactContourRenderTest {
         compose.setContent { Pane(selected.value, diagnostic, phase.value) }
         fixtures.forEach { fixture ->
             compose.runOnIdle { selected.value = fixture; phase.value = 0 }
-            val helperAndNormal = capture()
+            val helperAndNormal = compose.captureNode(surface, "exact-pane")
             compose.runOnIdle { phase.value = 1 }
-            val dispatch = capture()
+            val dispatch = compose.captureNode(surface, "exact-pane")
             compose.runOnIdle { phase.value = 2 }
-            val mask = capture()
+            val mask = compose.captureNode(surface, "exact-pane")
             try {
                 assertEquals(fixture.width, helperAndNormal.width)
                 assertEquals(fixture.height, helperAndNormal.height)
@@ -162,13 +148,7 @@ class LiquidGlassExactContourRenderTest {
     }
 
     @Composable private fun Pane(fixture: Fixture, source: String, phase: Int) {
-        val view = LocalView.current
-        SideEffect {
-            contentView = view
-            var context = view.context
-            while (context !is Activity && context is ContextWrapper) context = context.baseContext
-            window = (context as Activity).window
-        }
+        ObserveCaptureWindow { surface = it }
         val white = remember { Bitmap.createBitmap(intArrayOf(android.graphics.Color.WHITE), 1, 1, Bitmap.Config.ARGB_8888) }
         DisposableEffect(white) { onDispose { white.recycle() } }
         val shader = remember(source, white) { RuntimeShader(source).apply {
@@ -283,31 +263,4 @@ class LiquidGlassExactContourRenderTest {
         fixture.extraPixels.forEach { (x, y) -> if (x in 0 until fixture.width && y in 0 until fixture.height) points += x to y }
         return points
     }
-
-    private fun capture(): Bitmap {
-        compose.waitForIdle()
-        val committed = CountDownLatch(1)
-        compose.runOnUiThread {
-            assertTrue(contentView.isHardwareAccelerated)
-            contentView.rootView.viewTreeObserver.registerFrameCommitCallback { committed.countDown() }
-            contentView.rootView.postInvalidateOnAnimation()
-        }
-        assertTrue("HWUI frame must commit", committed.await(5, TimeUnit.SECONDS))
-        val root = contentView.rootView
-        val full = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
-        val copied = CountDownLatch(1)
-        var result = PixelCopy.ERROR_UNKNOWN
-        PixelCopy.request(window, full, { result = it; copied.countDown() }, Handler(Looper.getMainLooper()))
-        assertTrue(copied.await(5, TimeUnit.SECONDS))
-        assertEquals(PixelCopy.SUCCESS, result)
-        val origin = IntArray(2)
-        compose.runOnUiThread { contentView.getLocationInWindow(origin) }
-        val bounds = compose.onNodeWithTag("exact-pane").fetchSemanticsNode().boundsInRoot
-        assertEquals(bounds.left.roundToInt().toFloat(), bounds.left, .01f)
-        assertEquals(bounds.top.roundToInt().toFloat(), bounds.top, .01f)
-        return try { Bitmap.createBitmap(full, origin[0] + bounds.left.roundToInt(), origin[1] + bounds.top.roundToInt(),
-            bounds.width.roundToInt(), bounds.height.roundToInt()) } finally { full.recycle() }
-    }
-
-
 }

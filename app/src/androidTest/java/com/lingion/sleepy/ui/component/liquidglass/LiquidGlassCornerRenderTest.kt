@@ -1,17 +1,10 @@
 package com.lingion.sleepy.ui.component.liquidglass
 
-import android.app.Activity
-import android.content.ContextWrapper
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
 import android.graphics.Paint
 import android.graphics.RuntimeShader
 import android.graphics.Shader
-import android.os.Handler
-import android.os.Looper
-import android.view.PixelCopy
-import android.view.View
-import android.view.Window
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -23,7 +16,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -33,30 +25,28 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
+import com.lingion.sleepy.ui.component.ObserveCaptureWindow
+import com.lingion.sleepy.ui.component.OpticalCaptureWindow
+import com.lingion.sleepy.ui.component.captureNode
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Opt-in GPU geometry diagnostic, not a native iOS appearance or alpha comparison.
+ * GPU geometry check, not a native iOS appearance or alpha comparison.
  * Only the production shader's final return is replaced: its actual edge branch
  * executes in HWUI and emits opaque grayscale, with four dp represented by 255.
  * Native Canvas Paint executes the geometry directly; this does not validate
@@ -66,8 +56,7 @@ import org.junit.runner.RunWith
 @SdkSuppress(minSdkVersion = 33)
 class LiquidGlassCornerRenderTest {
     @get:Rule val compose = createComposeRule()
-    private lateinit var contentView: View
-    private lateinit var window: Window
+    private lateinit var surface: OpticalCaptureWindow
 
     private data class Sample(val name: String, val widthDp: Float, val heightDp: Float) {
         var geometry: Geometry? = null
@@ -78,8 +67,6 @@ class LiquidGlassCornerRenderTest {
     @Test
     fun circularCpuCornersAndShaderEdgesAgreeAtEveryShoulder() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val arguments = InstrumentationRegistry.getArguments()
-        assumeTrue("Enable explicitly with glassCornerCheck=true", arguments.getString("glassCornerCheck") == "true")
         val source = LiquidGlassShader.shaderSource(instrumentation.targetContext)
         val finalReturn = "return half4(min(glass, float3(coverage)), coverage);"
         check(source.indexOf(finalReturn) >= 0 && source.indexOf(finalReturn) == source.lastIndexOf(finalReturn)) {
@@ -90,7 +77,7 @@ class LiquidGlassCornerRenderTest {
         val samples = listOf(Sample("toggle-rest", 37f, 24f),
             Sample("toggle-held", 58f, 115f / 3f), Sample("dock-held", 94f, 54f))
         compose.setContent {
-            RememberWindow()
+            ObserveCaptureWindow { surface = it }
             Column(Modifier.background(Color.Black).padding(16.dp)) {
                 samples.forEach { sample ->
                     DiagnosticPane(sample, diagnostic)
@@ -99,11 +86,10 @@ class LiquidGlassCornerRenderTest {
             }
         }
         compose.waitForIdle()
-        assertTrue("The diagnostic requires a real hardware-accelerated window", contentView.isHardwareAccelerated)
 
         val failures = mutableListOf<String>()
         samples.forEach { sample ->
-            val bitmap = capture(sample.name)
+            val bitmap = compose.captureNode(surface, sample.name)
             try {
                 val geometry = compose.runOnIdle { checkNotNull(sample.geometry) }
                 val failure = compare(geometry, bitmap)
@@ -114,17 +100,6 @@ class LiquidGlassCornerRenderTest {
         }
         assertTrue("CPU circular arc and production GPU edge diverged: ${failures.joinToString()}",
             failures.isEmpty())
-    }
-
-    @Composable
-    private fun RememberWindow() {
-        val view = LocalView.current
-        SideEffect {
-            contentView = view
-            var context = view.context
-            while (context !is Activity && context is ContextWrapper) context = context.baseContext
-            window = (context as Activity).window
-        }
     }
 
     @Composable
@@ -209,33 +184,5 @@ class LiquidGlassCornerRenderTest {
             if (errors.any { it > .05 }) add("per-corner maximum error exceeds .05 dp")
         }.joinToString("; ")
         return failure
-    }
-
-    private fun capture(tag: String): Bitmap {
-        compose.waitForIdle()
-        val committed = CountDownLatch(1)
-        compose.runOnUiThread {
-            contentView.rootView.viewTreeObserver.registerFrameCommitCallback { committed.countDown() }
-            contentView.rootView.postInvalidateOnAnimation()
-        }
-        assertTrue("HWUI frame must commit", committed.await(5, TimeUnit.SECONDS))
-        val root = contentView.rootView
-        val full = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
-        val copied = CountDownLatch(1)
-        var result = PixelCopy.ERROR_UNKNOWN
-        PixelCopy.request(window, full, { result = it; copied.countDown() }, Handler(Looper.getMainLooper()))
-        assertTrue("GPU frame copy must finish", copied.await(5, TimeUnit.SECONDS))
-        assertEquals(PixelCopy.SUCCESS, result)
-        val origin = IntArray(2)
-        compose.runOnUiThread { contentView.getLocationInWindow(origin) }
-        val bounds = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
-        assertEquals("The diagnostic must start on an actual window pixel", bounds.left.roundToInt().toFloat(), bounds.left, .01f)
-        assertEquals("The diagnostic must start on an actual window pixel", bounds.top.roundToInt().toFloat(), bounds.top, .01f)
-        return try {
-            Bitmap.createBitmap(full, origin[0] + bounds.left.roundToInt(), origin[1] + bounds.top.roundToInt(),
-                bounds.width.roundToInt(), bounds.height.roundToInt())
-        } finally {
-            full.recycle()
-        }
     }
 }

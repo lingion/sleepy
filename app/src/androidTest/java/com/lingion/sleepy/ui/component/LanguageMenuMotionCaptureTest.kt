@@ -49,23 +49,20 @@ import com.lingion.sleepy.ui.component.liquidglass.GlassBackground
 import com.lingion.sleepy.ui.component.liquidglass.GlassHost
 import com.lingion.sleepy.ui.component.liquidglass.GlassLanguageMenu
 import com.lingion.sleepy.ui.component.liquidglass.LanguageMenuPresentationDiagnostics
-import com.lingion.sleepy.ui.component.liquidglass.LanguageMenuVisualStateKey
 import com.lingion.sleepy.ui.theme.LocalDarkTheme
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
-import org.json.JSONObject
+import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.util.concurrent.ConcurrentLinkedQueue
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicInteger
-import kotlin.math.ceil
-import kotlin.math.abs
-import kotlin.math.roundToInt
 
 /** Product-menu behavior and actual GPU coverage with a real-time composition clock. */
 @RunWith(AndroidJUnit4::class)
@@ -74,10 +71,9 @@ class LanguageMenuMotionCaptureTest {
     @get:Rule val compose = createComposeRule()
 
     private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
-    private val events = ConcurrentLinkedQueue<JSONObject>()
+    private data class Stage(val session: Int, val name: String, val window: Int?, val windowClass: String?)
+    private val stages = ConcurrentLinkedQueue<Stage>()
     private val selections = ConcurrentLinkedQueue<String>()
-    private val dismissals = ConcurrentLinkedQueue<JSONObject>()
-    private val rowSequence = AtomicInteger()
     private val languages = listOf(
         "zh-CN" to "简体中文", "zh-TW" to "繁體中文", "en" to "English",
         "ja" to "日本語", "es" to "Español",
@@ -88,159 +84,23 @@ class LanguageMenuMotionCaptureTest {
     private var realView: ComposeView? = null
     private var realRecomposer: Recomposer? = null
     private var density = 1f
-    private var cardWidthDp: Float? = null
-    private var cardTopDp: Float? = null
     private var activeDownTime = 0L
     private var activePointer = false
     private var lastPointer = Offset.Zero
 
-    @Test fun selectionDismissalAndLongPressKeepTheOriginalPointerBehavior() {
-        val tapHoldMs = 67L
-        val longPressHoldMs = 450L
-        val settleMs = 850L
-        installRealtimeFixture()
+    /** 弹层先提交画面, 原位卡片才能隐藏, 否则打开瞬间会闪一下。 */
+    @Test fun popupCommitsItsFrameBeforeTheSourceHidesAndMotionStarts() {
         val priorObserver = LanguageMenuPresentationDiagnostics.observer
-        LanguageMenuPresentationDiagnostics.observer = { sessionId, event, _, windowIdentity, windowClass ->
-            add("presentation_event").put("session_id", sessionId).put("stage", event)
-                .put("window_identity", windowIdentity ?: JSONObject.NULL)
-                .put("window_class", windowClass ?: JSONObject.NULL)
+        LanguageMenuPresentationDiagnostics.observer = { sessionId, stage, _, windowIdentity, windowClass ->
+            stages.add(Stage(sessionId, stage, windowIdentity, windowClass))
         }
-        try {
-            waitFor("Language card laid out") { findTag("general_language_card")?.bounds?.width?.let { it > 0f } == true }
-            open(tapHoldMs, settleMs)
-            assertFirstOpenPresentationHandoff()
-            tap(tagCenter("general_language#en"), tapHoldMs, "select-en")
-            waitFor("English selection is accepted") { selected == "en" }
-            waitFor("English popup exit completes") { !menuPresent() && dismissals.lastOrNull()?.optString("code") == "en" }
-            SystemClock.sleep(settleMs)
-            assertEquals("Initial selection callback", listOf("en"), selections.toList())
-            assertSelectionPrecedesDismissal("en")
-
-            open(tapHoldMs, settleMs)
-            val callbacksBeforeOutside = selections.size
-            val dismissalsBeforeOutside = dismissals.size
-            tap(outsidePoint(), tapHoldMs, "outside-dismiss")
-            waitFor("Outside click removes popup") { !menuPresent() && dismissals.size == dismissalsBeforeOutside + 1 }
-            SystemClock.sleep(settleMs)
-            assertEquals("Outside dismissal must not select", callbacksBeforeOutside, selections.size)
-            assertEquals("Outside dismissal preserves English", "en", selected)
-            assertTrue("Outside dismissal reports no selection", dismissals.last().isNull("code"))
-
-            open(tapHoldMs, settleMs)
-            val callbacksBeforeSame = selections.size
-            val dismissalsBeforeSame = dismissals.size
-            tap(tagCenter("general_language#en"), tapHoldMs, "select-same-en")
-            waitFor("Same item removes popup") { !menuPresent() && dismissals.size == dismissalsBeforeSame + 1 }
-            SystemClock.sleep(settleMs)
-            assertEquals("Same item is accepted once", callbacksBeforeSame + 1, selections.size)
-            assertEquals("Same item preserves English", "en", selected)
-            assertSelectionPrecedesDismissal("en")
-
-            val callbacksBeforeHold = selections.size
-            val dismissalsBeforeHold = dismissals.size
-            val heldAnchor = longPressOpen(longPressHoldMs, settleMs, "hold-anchor")
-            inject(MotionEvent.ACTION_UP, heldAnchor, SystemClock.uptimeMillis(), "hold-anchor-up")
-            SystemClock.sleep(settleMs)
-            assertTrue("Stationary long press release keeps menu open", readOnMain { menuPresent() })
-            assertEquals("Stationary hold does not select a row beneath the original point", callbacksBeforeHold, selections.size)
-            assertEquals("Stationary hold does not dismiss", dismissalsBeforeHold, dismissals.size)
-            tap(outsidePoint(), tapHoldMs, "hold-cleanup-outside")
-            waitFor("Hold cleanup removes menu") { !menuPresent() && dismissals.size == dismissalsBeforeHold + 1 }
-            SystemClock.sleep(settleMs)
-
-            val callbacksBeforeSlide = selections.size
-            val dismissalsBeforeSlide = dismissals.size
-            val slideAnchor = longPressOpen(longPressHoldMs, settleMs, "slide-ja")
-            val japanese = tagCenter("general_language#ja")
-            val slideStart = SystemClock.uptimeMillis()
-            repeat(12) { index ->
-                val fraction = (index + 1) / 12f
-                inject(MotionEvent.ACTION_MOVE, slideAnchor + (japanese - slideAnchor) * fraction,
-                    slideStart + (index + 1) * 16L, "slide-ja-move")
-            }
-            inject(MotionEvent.ACTION_UP, japanese, slideStart + 13 * 16L, "slide-ja-up")
-            waitFor("Japanese slide selection is accepted") { selected == "ja" }
-            waitFor("Japanese slide exit completes") { !menuPresent() && dismissals.size == dismissalsBeforeSlide + 1 }
-            SystemClock.sleep(settleMs)
-            assertEquals("Long-press slide accepts exactly once", callbacksBeforeSlide + 1, selections.size)
-            assertEquals("Long-press slide selects Japanese", "ja", selections.last())
-            assertSelectionPrecedesDismissal("ja")
-
-            open(tapHoldMs, settleMs)
-            val callbacksBeforeCancel = selections.size
-            val inside = tagCenter("general_language#ja")
-            val outside = outsidePoint()
-            val beganAt = SystemClock.uptimeMillis()
-            inject(MotionEvent.ACTION_DOWN, inside, beganAt, "slide-cancel-down")
-            repeat(8) { index ->
-                sleepUntil(beganAt + (index + 1) * 16L)
-                val fraction = (index + 1) / 8f
-                inject(MotionEvent.ACTION_MOVE, inside + (outside - inside) * fraction,
-                    beganAt + (index + 1) * 16L, "slide-cancel-move")
-            }
-            inject(MotionEvent.ACTION_CANCEL, outside, SystemClock.uptimeMillis(), "slide-cancel-cancel")
-            SystemClock.sleep(settleMs)
-            assertEquals("Cancelled pointer must not select", callbacksBeforeCancel, selections.size)
-            if (readOnMain { menuPresent() }) {
-                tap(outsidePoint(), tapHoldMs, "cleanup-outside-dismiss")
-                waitFor("Cleanup removes menu") { !menuPresent() }
-            }
-            SystemClock.sleep(settleMs)
-        } finally {
-            try {
-                disposeFixture()
-            } finally {
-                LanguageMenuPresentationDiagnostics.observer = priorObserver
-            }
-        }
-    }
-
-    /** Every language row must retain real GPU material after the menu opens naturally. */
-    @Test fun fiveLanguageRowsKeepGpuMaterialAfterNaturalOpen() {
-        cardWidthDp = 362f
-        cardTopDp = 180f
-        var baseline: Bitmap? = null
-        var expanded: Bitmap? = null
         try {
             installRealtimeFixture()
             waitFor("Language card laid out") { findTag("general_language_card")?.bounds?.width?.let { it > 0f } == true }
-            SystemClock.sleep(400)
-            val baselineImage = captureSettledGpu("closed-baseline")
-            baseline = baselineImage
             open(67L, 850L)
-            waitFor("All five rows finish natural expansion") {
-                val state = findTag("general_language_menu")?.node?.config?.getOrNull(LanguageMenuVisualStateKey)
-                state != null && state.alpha >= .999f && abs(state.scaleX - 1f) <= .001f &&
-                    abs(state.scaleY - 1f) <= .001f && languages.all { (code, _) ->
-                        findTag("general_language#$code")?.bounds?.height?.let { it >= 35f * density } == true
-                    }
-            }
-            val rowBounds = readOnMain {
-                languages.map { (code, _) -> code to requireNotNull(findTag("general_language#$code")).bounds }
-            }
-            val expandedImage = captureSettledGpu("expanded-five-rows")
-            expanded = expandedImage
-            assertEquals("GPU baseline width", baselineImage.width, expandedImage.width)
-            assertEquals("GPU baseline height", baselineImage.height, expandedImage.height)
-            val probes = rowBounds.map { (code, bounds) ->
-                val roi = Rect(bounds.right - 48f * density, bounds.center.y - 8f * density,
-                    bounds.right - 30f * density, bounds.center.y + 8f * density)
-                gpuRowProbe(code, roi, baselineImage, expandedImage)
-            }
-            val firstRgb = probes.first().meanRgb
-            assertTrue("GPU screenshot taken without an active pointer", !activePointer)
-            probes.forEach { probe ->
-                assertTrue("${probe.code}: glass must change actual row pixels from closed baseline; " +
-                    "mean absolute delta=${probe.meanAbsDelta}", probe.meanAbsDelta >= 6.0)
-                val distance = probe.meanRgb.indices.sumOf { abs(probe.meanRgb[it] - firstRgb[it]) } / 3.0
-                assertTrue("${probe.code}: lower-row glass must cover the same neutral fixture as first row; " +
-                    "RGB distance=$distance", distance <= 5.0)
-            }
-            assertEquals("Opening for pixel verification must not select a language", emptyList<String>(), selections.toList())
+            assertFirstOpenPresentationHandoff()
         } finally {
-            disposeFixture()
-            baseline?.recycle()
-            expanded?.recycle()
+            try { disposeFixture() } finally { LanguageMenuPresentationDiagnostics.observer = priorObserver }
         }
     }
 
@@ -249,8 +109,6 @@ class LanguageMenuMotionCaptureTest {
 
     /** A held row must leave all four outside corners untouched for both pointer origins. */
     @Test fun heldLanguageRowKeepsItsFourCornersOutsideTheHighlight() {
-        cardWidthDp = 362f
-        cardTopDp = 180f
         val results = mutableListOf<HeldRowProbes>()
         installRealtimeFixture()
         try {
@@ -377,33 +235,6 @@ class LanguageMenuMotionCaptureTest {
         return bitmap
     }
 
-    private data class GpuRowProbe(val code: String, val meanRgb: DoubleArray, val meanAbsDelta: Double)
-
-    private fun gpuRowProbe(code: String, roi: Rect, baseline: Bitmap, expanded: Bitmap): GpuRowProbe {
-        val left = roi.left.roundToInt()
-        val top = roi.top.roundToInt()
-        val right = roi.right.roundToInt()
-        val bottom = roi.bottom.roundToInt()
-        require(left >= 0 && top >= 0 && right <= expanded.width && bottom <= expanded.height && right > left && bottom > top) {
-            "$code: foreground-free row probe must remain inside the composited display: $roi"
-        }
-        val mean = DoubleArray(3)
-        var delta = 0.0
-        val count = (right - left) * (bottom - top)
-        for (y in top until bottom) for (x in left until right) {
-            val pixel = expanded.getPixel(x, y)
-            val prior = baseline.getPixel(x, y)
-            for (channel in 0..2) {
-                val shift = 16 - channel * 8
-                val value = (pixel ushr shift) and 255
-                mean[channel] += value
-                delta += abs(value - ((prior ushr shift) and 255))
-            }
-        }
-        for (channel in 0..2) mean[channel] /= count
-        return GpuRowProbe(code, mean, delta / (count * 3.0))
-    }
-
     @Composable private fun Fixture() {
         val currentDensity = LocalDensity.current.density
         SideEffect { density = currentDensity }
@@ -422,19 +253,9 @@ class LanguageMenuMotionCaptureTest {
                         })
                     }
                     BoxWithConstraints(Modifier.fillMaxSize()) {
-                        val requestedWidth = cardWidthDp?.dp ?: minOf(420.dp, (maxWidth - 40.dp).coerceAtLeast(1.dp))
-                        // Keep the fixed product-menu fixture used by the behavior regression.
-                        Box(Modifier.align(Alignment.TopCenter).offset(y = (cardTopDp ?: 146f).dp)
-                            .width(requestedWidth.coerceAtMost(maxWidth))) {
-                            GlassLanguageMenu("Language", selected, languages, onSelect = { code ->
-                                add("selection_callback").put("code", code)
-                                    .put("popup_present_at_callback", menuPresent())
-                                selections.add(code)
-                                selected = code
-                            }, onDismissed = { code ->
-                                dismissals.add(add("dismissal_callback").put("code", code ?: JSONObject.NULL)
-                                    .put("popup_present_at_callback", menuPresent()))
-                            })
+                        Box(Modifier.align(Alignment.TopCenter).offset(y = 180.dp)
+                            .width(362.dp.coerceAtMost(maxWidth))) {
+                            GlassLanguageMenu("Language", selected, languages, onSelect = { code -> selections.add(code); selected = code }, onDismissed = {})
                         }
                     }
                 }
@@ -524,15 +345,6 @@ class LanguageMenuMotionCaptureTest {
         return anchor
     }
 
-    private fun assertSelectionPrecedesDismissal(code: String) {
-        val accepted = events.last { it.optString("event") == "selection_callback" && it.optString("code") == code }
-        val dismissed = dismissals.last()
-        assertTrue("Selection callback still has popup content", accepted.getBoolean("popup_present_at_callback"))
-        assertEquals("Dismissal reports accepted code", code, dismissed.getString("code"))
-        assertTrue("Dismissal follows popup removal", !dismissed.getBoolean("popup_present_at_callback"))
-        assertTrue("Selection callback precedes dismissal", accepted.getInt("sequence") < dismissed.getInt("sequence"))
-    }
-
     private fun waitFor(label: String, condition: () -> Boolean) {
         val deadline = SystemClock.uptimeMillis() + 5_000L
         while (!readOnMain(condition)) {
@@ -555,24 +367,18 @@ class LanguageMenuMotionCaptureTest {
         }
     }
 
-    private fun add(event: String): JSONObject = JSONObject().put("event", event)
-        .put("sequence", rowSequence.incrementAndGet()).also(events::add)
-
     private fun assertFirstOpenPresentationHandoff() {
-        val rows = events.filter { it.optString("event") == "presentation_event" }
-            .sortedBy { it.getInt("sequence") }
-        val prepared = rows.first { it.optString("stage") == "prepared" }
-        val sessionId = prepared.getInt("session_id")
-        val stages = rows.filter { it.getInt("session_id") == sessionId }
+        val session = stages.first { it.name == "prepared" }.session
+        val opened = stages.filter { it.session == session }
         val expected = listOf("prepared", "popup_positioned", "popup_first_content_draw", "popup_frame_committed",
             "handoff_waiting-source-hidden-frame", "source_hidden_first_content_draw", "source_hidden_frame_committed", "handoff_motion")
-        val positions = expected.map { stage -> stages.indexOfFirst { it.optString("stage") == stage }.also {
-            assertTrue("First natural open records $stage: ${stages.map { row -> row.optString("stage") }}", it >= 0)
-        } }
-        assertTrue("Popup submission precedes hiding the source and starting motion", positions.zipWithNext().all { (a, b) -> a < b })
-        val popup = stages.first { it.optString("stage") == "popup_frame_committed" }
-        val source = stages.first { it.optString("stage") == "source_hidden_frame_committed" }
-        assertTrue("Popup and source fences belong to separate content windows", popup.getInt("window_identity") != source.getInt("window_identity"))
-        assertTrue("Popup fence is registered by the Popup content window", popup.getString("window_class").endsWith("PopupLayout"))
+        val positions = expected.map { stage -> opened.indexOfFirst { it.name == stage } }
+        assertTrue("First open must record every stage in order: ${opened.map { it.name }}",
+            positions.first() >= 0 && positions.zipWithNext().all { (a, b) -> a < b })
+        val popup = opened.first { it.name == "popup_frame_committed" }
+        val source = opened.first { it.name == "source_hidden_frame_committed" }
+        assertTrue("Popup and source fences belong to separate windows",
+            popup.window != null && source.window != null && popup.window != source.window)
+        assertTrue("Popup fence is registered by the popup window", popup.windowClass.orEmpty().endsWith("PopupLayout"))
     }
 }

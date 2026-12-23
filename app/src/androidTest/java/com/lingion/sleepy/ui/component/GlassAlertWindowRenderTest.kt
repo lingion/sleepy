@@ -1,7 +1,6 @@
 package com.lingion.sleepy.ui.component
 
 import android.graphics.Bitmap
-import android.os.Build
 import android.view.View
 import android.view.WindowManager
 import androidx.compose.foundation.background
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -21,10 +19,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog
 import com.lingion.sleepy.ui.component.liquidglass.GlassBackground
 import com.lingion.sleepy.ui.component.liquidglass.GlassHost
@@ -36,27 +31,19 @@ import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import kotlin.math.roundToInt
 
-/** Opt in with -e glassAlertWindowCheck true; default platform theme, without synthetic caps. */
+/** 平台给对话框窗口设了宽度上限, 按住放大的面板不能因此被裁边。 */
 @RunWith(AndroidJUnit4::class)
 class GlassAlertWindowRenderTest {
     @get:Rule val compose = createComposeRule()
 
     @Test fun fixedPlatformWindowCannotConsumeThePanesDrawingRoom() {
-        val arguments = InstrumentationRegistry.getArguments()
-        assumeTrue("Pass glassAlertWindowCheck=true for the real Window regression",
-            arguments.getString("glassAlertWindowCheck") == "true")
-        var referenceView: View? = null
         var productView: View? = null
         var material: GlassMaterialScope? = null
         var activations = 0
-        val reference = mutableStateOf(true)
-        assumeTrue("This reference fixture is recorded on API 36", Build.VERSION.SDK_INT == 36)
         compose.setContent {
             MaterialTheme {
                 CompositionLocalProvider(LocalUiStyle provides UiStyle.LiquidGlass, LocalDarkTheme provides false) {
@@ -64,37 +51,19 @@ class GlassAlertWindowRenderTest {
                         GlassBackground(0f, Modifier.fillMaxSize()) {
                             Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(0xFFE1E4EB)))
                         }
-                        if (reference.value) {
-                            Dialog(onDismissRequest = {}) {
-                                referenceView = LocalView.current
-                                Box(Modifier.width(340.dp).height(100.dp))
-                            }
-                        } else {
-                            GlassAlertDialog(onDismissRequest = {}, title = {
-                                productView = LocalView.current
-                                material = LocalGlassMaterialBackdrop.current as? GlassMaterialScope
-                                Text("Window regression")
-                            }, text = { Text("The pane keeps its width and drawing room.") },
-                                dismissButton = { GlassTextButton({}, Modifier.testTag("window-cancel")) { Text("Cancel") } },
-                                confirmButton = { GlassTextButton({ activations++ }, Modifier.testTag("window-confirm")) { Text("Confirm") } })
-                        }
+                        GlassAlertDialog(onDismissRequest = {}, title = {
+                            productView = LocalView.current
+                            material = LocalGlassMaterialBackdrop.current as? GlassMaterialScope
+                            Text("Window regression")
+                        }, text = { Text("The pane keeps its width and drawing room.") },
+                            dismissButton = { GlassTextButton({}, Modifier.testTag("window-cancel")) { Text("Cancel") } },
+                            confirmButton = { GlassTextButton({ activations++ }, Modifier.testTag("window-confirm")) { Text("Confirm") } })
                     }
                 }
             }
         }
         compose.waitForIdle()
         val density = compose.density.density
-        val referenceSurface = compose.runOnIdle { OpticalCaptureWindow.from(checkNotNull(referenceView)) }
-        referenceSurface.awaitHwuiCommit()
-        val actualReference = compose.runOnIdle { referenceSurface.root.width }
-        val expectedReference = (320f * density).roundToInt()
-        assumeTrue("Default platform theme does not establish the required 320dp cap: expected $expectedReference px, actual $actualReference px",
-            actualReference == expectedReference)
-        compose.runOnIdle {
-            assertEquals(WindowManager.LayoutParams.WRAP_CONTENT, checkNotNull(referenceSurface.window).attributes.width)
-            reference.value = false
-        }
-        compose.waitForIdle()
         compose.mainClock.autoAdvance = false
         val product = compose.runOnIdle { OpticalCaptureWindow.from(checkNotNull(productView)) }
         fun pane(): Rect = compose.runOnIdle {
@@ -107,7 +76,7 @@ class GlassAlertWindowRenderTest {
             compose.runOnIdle {
                 val window = checkNotNull(product.window)
                 assertEquals("$phase keeps the product optical Window unconstrained", WindowManager.LayoutParams.MATCH_PARENT, window.attributes.width)
-                assertTrue("$phase Window includes room beyond its 320dp pane", product.root.width > expectedReference)
+                assertTrue("$phase Window includes room beyond its 320dp pane", product.root.width > 320f * density)
                 assertEquals("$phase painted pane width", expectedDp, actual.width / density, 1f / density)
                 assertTrue("$phase left halo", actual.left >= .5f)
                 assertTrue("$phase top halo", actual.top >= .5f)

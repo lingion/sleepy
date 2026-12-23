@@ -9,10 +9,36 @@ import android.os.Looper
 import android.view.PixelCopy
 import android.view.View
 import android.view.Window
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import kotlin.math.roundToInt
+
+/** 记住当前内容所在的真实窗口, 供像素回读。 */
+@Composable
+internal fun ObserveCaptureWindow(onReady: (OpticalCaptureWindow) -> Unit) {
+    val view = LocalView.current
+    SideEffect { onReady(OpticalCaptureWindow.from(view)) }
+}
+
+/** 从已提交的硬件画面里裁出一个节点。 */
+internal fun ComposeTestRule.captureNode(surface: OpticalCaptureWindow, tag: String): Bitmap {
+    waitForIdle()
+    val full = surface.capture()
+    val origin = surface.origin()
+    val bounds: Rect = onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+    val crop = Bitmap.createBitmap(full, origin[0] + bounds.left.roundToInt(), origin[1] + bounds.top.roundToInt(),
+        bounds.width.roundToInt(), bounds.height.roundToInt())
+    if (crop !== full) full.recycle()
+    return crop
+}
 
 internal data class OpticalCaptureWindow(val view: View, val root: View, val window: Window?) {
     companion object {
@@ -26,7 +52,6 @@ internal data class OpticalCaptureWindow(val view: View, val root: View, val win
             while (context !is Activity && context is ContextWrapper) context = context.baseContext
             return OpticalCaptureWindow(view, view.rootView, (context as Activity).window)
         }
-
     }
 
     fun origin(): IntArray = IntArray(2).also { result ->
@@ -43,6 +68,7 @@ internal data class OpticalCaptureWindow(val view: View, val root: View, val win
     }
 
     fun capture(): Bitmap {
+        check(root.isHardwareAccelerated) { "Optical capture requires a hardware window" }
         awaitHwuiCommit()
         val bitmap = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
         val copied = CountDownLatch(1)
