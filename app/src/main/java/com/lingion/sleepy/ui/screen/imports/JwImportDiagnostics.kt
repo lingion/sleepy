@@ -264,9 +264,9 @@ internal suspend fun JwImportSession.captureSuccessfulDiagnosticSnapshot(
  * Activity 实例走 [mapImpl] 带 Context 拉 strings.xml；
  * 纯 JVM 单测走 [mapForTest]，context=null 时用静态拼接（VPN/hint 类提示不依赖资源）。
  */
-@androidx.annotation.VisibleForTesting
 internal object DiagMapper {
 
+    @androidx.annotation.VisibleForTesting
     @JvmStatic
     fun mapForTest(diag: JwParseDiagnostics.Result, school: com.lingion.sleepy.data.jw.JwSchoolInfo): String =
         mapImpl(diag, school, context = null)
