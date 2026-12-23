@@ -2,6 +2,7 @@
 import copy
 import json
 from pathlib import Path
+import re
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -172,6 +173,45 @@ class PrCommentTest(unittest.TestCase):
         self.assertIn("inputs.caller_event_name == 'pull_request_target'", step)
         self.assertIn("inputs.caller_event_name == 'workflow_dispatch'", step)
         self.assertNotIn("github.event_name == 'workflow_dispatch'", step)
+
+    def comment_step_runs(self, event_name, workflow_ref, requested_ref):
+        """按 GitHub 表达式语义求值评论步骤的真实 if 条件，前序步骤视为全部成功。"""
+        signer = (ROOT / ".github/workflows/debug-sign.yml").read_text()
+        step = signer.split("- name: Comment official APK downloads on PR\n", 1)[1]
+        condition = " ".join(re.search(r"if: >-\n(.*?)\n        env:", step, re.DOTALL).group(1).split())
+        for name, value in (("inputs.caller_event_name", event_name), ("inputs.requested_ref", requested_ref),
+                            ("github.workflow_ref", workflow_ref)):
+            condition = condition.replace(name, repr(value.lower()))
+        condition = condition.replace("&&", " and ").replace("||", " or ")
+        return eval(condition, {"__builtins__": {}}, {
+            "success": lambda: True, "startsWith": str.startswith, "endsWith": str.endswith})
+
+    def test_comment_step_runs_only_when_comment_pr_accepts_the_workflow(self):
+        main = self.context["workflow_ref"]
+        branch = main.replace("refs/heads/main", "refs/heads/fix/build-network")
+        merge_ref = "refs/pull/423/merge"
+        self.info.update(pr_number=423, requested_ref=merge_ref, merge_sha="b" * 40)
+        self.write_info()
+        self.current_pr.update(number=423, merge_commit_sha="b" * 40,
+                               base={"ref": "main", "repo": {"full_name": "lingion/sleepy"}})
+        for event_name, workflow_ref, expected in (
+                ("pull_request_target", main, True),
+                ("pull_request_target", branch, False),
+                ("workflow_dispatch", main, True),
+                ("workflow_dispatch", branch, False),
+                ("workflow_dispatch", main + "-next", False),
+                ("push", main, False)):
+            with self.subTest(event_name=event_name, workflow_ref=workflow_ref):
+                self.assertEqual(self.comment_step_runs(event_name, workflow_ref, merge_ref), expected)
+                self.context.update(event_name=event_name, workflow_ref=workflow_ref)
+                if expected:
+                    self.assertTrue(self.publish()[0])
+                else:
+                    with self.assertRaises(ValueError):
+                        self.publish()
+        for requested_ref in ("", "refs/heads/feature/test", "refs/heads/feature/merge", "refs/pull/423/head"):
+            with self.subTest(requested_ref=requested_ref):
+                self.assertFalse(self.comment_step_runs("workflow_dispatch", main, requested_ref))
 
 
 if __name__ == "__main__":
