@@ -1148,7 +1148,8 @@ private fun CaptureBar(
  *  2) POST dqxnxq.do 拿当前学年学期 DM
  *  3) POST xskcb.do 拿课表（XNXQDM=当前学期）
  *  4) POST jc.do 拿节次时间；页面 DOM 显示了同样完整的节次时间时以页面为准
- *  5) 通过 __sleepyBridge.onWiseduResult({ok, data, periods}) 回调
+ *  5) POST getMyTimetables.do 拿逐周教师，作为 datas.timetables 并入课表响应；拿不到时响应原样传回
+ *  6) 通过 __sleepyBridge.onWiseduResult({ok, data, periods}) 回调
  *
  * 路径指纹判定（/jwapp/ 在路径中即可，不锁定单一 hostname — T5/T11 拆雷）。
  */
@@ -1263,21 +1264,37 @@ private const val WISEDU_FETCH_JS = """
       });
     })
     .then(function(o){
-      // 节次时间另有接口。它只是补充信息：拒绝、格式不对或迟迟不回时按没有处理，不能拖垮课表导入。
-      var request = fetch('/jwapp/sys/wdkb/modules/jshkcb/jc.do', {
-        method:'POST',
-        headers:{'Content-Type':'application/x-www-form-urlencoded','X-Requested-With':'XMLHttpRequest'},
-        body:'',
-        credentials:'include'
-      }).then(function(r){ return r.ok ? r.json() : null; })
-        .then(function(d){ return (d && d.datas && d.datas.jc && d.datas.jc.rows) || []; })
-        .catch(function(){ return []; });
+      // 节次时间和逐周教师另有接口。它们只是补充信息：拒绝、格式不对或迟迟不回时按没有处理，不能拖垮课表导入。
       // 整次抓取限时 20 秒；前面的请求已经很慢时缩短等待，先把拿到的课表交回去。
-      var wait = Math.max(0, Math.min(4000, 17000 - (Date.now() - startedAt)));
-      var timeout = new Promise(function(resolve){ setTimeout(function(){ resolve([]); }, wait); });
-      return Promise.race([request, timeout]).then(function(rows){
+      function optionalRows(url, body, limit, pick) {
+        var request = fetch(url, {
+          method:'POST',
+          headers:{'Content-Type':'application/x-www-form-urlencoded','X-Requested-With':'XMLHttpRequest'},
+          body:body,
+          credentials:'include'
+        }).then(function(r){ return r.ok ? r.json() : null; })
+          .then(function(d){ var rows = pick(d.datas); return Array.isArray(rows) ? rows : []; })
+          .catch(function(){ return []; });
+        var wait = Math.max(0, Math.min(limit, 17000 - (Date.now() - startedAt)));
+        var timeout = new Promise(function(resolve){ setTimeout(function(){ resolve([]); }, wait); });
+        return Promise.race([request, timeout]);
+      }
+      return Promise.all([
+        optionalRows('/jwapp/sys/wdkb/modules/jshkcb/jc.do', '', 4000, function(datas){ return datas.jc.rows; }),
+        // 网页课表就用这个接口显示。某一周临时换教师时，xskcb.do 仍写原教师，只有这里按周按节给出实际教师。
+        optionalRows('/jwapp/sys/kcbcx/api/query/getMyTimetables.do', 'XNXQDM='+encodeURIComponent(o.xnxq), 8000,
+          function(datas){ return datas.timetables; })
+      ]).then(function(extra){
+        var rows = extra[0], cells = extra[1];
+        if (cells.length) {
+          var payload = JSON.parse(o.txt);
+          payload.datas.timetables = cells.map(function(cell){
+            cell = cell || {};
+            return {JXBID:cell.JXBID, ZC:cell.ZC, XQ:cell.XQ, JC:cell.JC, JSM:cell.JSM};
+          });
+          o.txt = JSON.stringify(payload);
+        }
         o.periods = [];
-        if (!Array.isArray(rows)) return o;
         function clock(v){
           var m = String(v == null ? '' : v).trim().match(/^([01]?[0-9]|2[0-3]):([0-5][0-9])(:[0-5][0-9])?$/);
           return m ? (m[1].length === 1 ? '0' : '') + m[1] + ':' + m[2] : '';

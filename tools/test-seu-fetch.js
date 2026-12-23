@@ -27,7 +27,7 @@ seu = seu.replace(
 assert(seu.includes(rawBlock[1]), 'SEU term selection must be applied');
 assert.notEqual(seu, base.replace(quoted[0], quoted[1]), 'SEU term selector must modify script');
 
-async function execute(script, {pathname='/', hostname='ehall.seu.edu.cn', schedule={datas:{xskcb:{rows:[]}}}, status=200, selected=null, frameSelected=null, termRows=[{DM:'2026-2027-1'}], periodRows=null, periodHangs=false, pageText='', slowMs=0}={}) {
+async function execute(script, {pathname='/', hostname='ehall.seu.edu.cn', schedule={datas:{xskcb:{rows:[]}}}, status=200, selected=null, frameSelected=null, termRows=[{DM:'2026-2027-1'}], periodRows=null, periodHangs=false, cells=null, cellsHang=false, pageText='', slowMs=0}={}) {
   const calls = [], delays = [];
   let now = 0;
   let bridge;
@@ -45,6 +45,11 @@ async function execute(script, {pathname='/', hostname='ehall.seu.edu.cn', sched
       if (periodHangs) return new Promise(() => {});
       if (!periodRows) return {ok:false, status:403, json:async()=>{throw new Error('not json')}};
       return {ok:true, status:200, json:async()=>({datas:{jc:{rows:periodRows}}})};
+    }
+    if (url.includes('getMyTimetables.do')) {
+      if (cellsHang) return new Promise(() => {});
+      if (!cells) return {ok:false, status:404, json:async()=>{throw new Error('not json')}};
+      return {ok:true, status:200, json:async()=>({code:'0',datas:{timetables:cells}})};
     }
     if (url.includes('dqxnxq.do')) return {ok:true, status:200, json:async()=>({datas:{dqxnxq:{rows:termRows}}})};
     return {ok:true,status:200};
@@ -104,9 +109,21 @@ async function execute(script, {pathname='/', hostname='ehall.seu.edu.cn', sched
   assert.deepEqual(r.bridge.periods,[{node:1,start:'08:00',end:'08:45'}]);
   r=await execute(base,{...wdkb,periodHangs:true});
   assert.equal(r.bridge.ok,true,'a hanging period endpoint does not fail the timetable');
-  assert.deepEqual(r.delays,[4000],'the period endpoint normally gets four seconds');
-  r=await execute(base,{...wdkb,periodHangs:true,slowMs:16500});
+  assert(r.delays.includes(4000),'the period endpoint normally gets four seconds');
+  r=await execute(base,{...wdkb,periodHangs:true,cellsHang:true,slowMs:16500});
   assert.equal(r.bridge.ok,true);
-  assert(r.delays[0] <= 1000,'a slow portal leaves the period endpoint only the time before the capture deadline');
-  console.log('SEU and WISEDU fetch executable contract: 20 cases passed');
+  assert(r.delays.length > 0 && r.delays.every(d=>d <= 1000),'a slow portal leaves the extra endpoints only the time before the capture deadline');
+
+  // 每周教师：网页课表自己的接口逐周逐节给出教师，随课表一起交给解析器。
+  const schedule={datas:{xskcb:{rows:[{KCM:'test'}]}}};
+  r=await execute(base,{...wdkb,schedule,cells:[{JXBID:'A1',ZC:12,XQ:2,JC:3,JSM:'教师乙',BJMC:'不需要的班级'}]});
+  assert.equal(r.calls.find(c=>c.url.includes('getMyTimetables.do')).options.body,'XNXQDM=2026-2027-1','teachers come from the same term');
+  assert.deepEqual(JSON.parse(r.bridge.data).datas.timetables,[{JXBID:'A1',ZC:12,XQ:2,JC:3,JSM:'教师乙'}]);
+  assert.equal(JSON.parse(r.bridge.data).datas.xskcb.rows.length,1,'the timetable rows are kept');
+  for (const options of [{}, {cellsHang:true}, {cells:{}}, {cells:[]}]) {
+    r=await execute(base,{...wdkb,schedule,...options});
+    assert.equal(r.bridge.ok,true,'a missing weekly teacher list does not fail the timetable');
+    assert.equal(r.bridge.data,JSON.stringify(schedule),'the timetable response is passed on unchanged');
+  }
+  console.log('SEU and WISEDU fetch executable contract: 25 cases passed');
 })().catch(error=>{console.error(error);process.exitCode=1});
