@@ -10,6 +10,7 @@ import com.lingion.sleepy.data.jw.JwProtocol
 import com.lingion.sleepy.data.jw.JwSchoolInfo
 import java.util.Locale
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -41,21 +42,34 @@ class JwImportActivityDiagnosticsTest {
 
     @Test
     fun everyFailureIsExplainedWithAdviceForTheSchool() {
-        // fr 没有翻译,用来覆盖默认资源;null 是无 Context 时的内置兜底文案。
-        for (language in listOf("zh-CN", "zh-TW", "en", "es", "ja", "fr", null)) {
+        // 语言 to (校园网提示片段, 强智提示片段)。fr 没有翻译,用来覆盖默认资源;null 是无 Context 时的内置兜底文案。
+        val hints = listOf(
+            "zh-CN" to ("连接校园网或 VPN" to "强智无法加载"),
+            "zh-TW" to ("連線校園網或 VPN" to "強智教務長時間無法載入"),
+            "en" to ("campus network or VPN" to "QiangZhi does not load"),
+            "es" to ("red del campus o una VPN" to "QiangZhi no carga"),
+            "ja" to ("学内ネットワークまたはVPN" to "強智が読み込めない"),
+            "fr" to ("连接校园网或 VPN" to "强智教务长时间无法加载"),
+            null to ("连接校园网或 VPN" to "强智教务长时间无法加载"),
+        )
+        val untranslated = localizedContext("fr")
+        for ((language, hint) in hints) {
+            val (campusHint, qzHint) = hint
             val context = language?.let(::localizedContext)
             assertEquals("$language", Category.entries.size, Category.entries.map { message(it, plain, context) }.toSet().size)
             for (category in Category.entries) {
                 val base = message(category, plain, context)
                 val label = "$language $category: $base"
-                assertTrue(label, "某校" in base && "%" !in base && "强智" !in base && "校园网" !in base)
+                assertTrue(label, "某校" in base && "%" !in base && campusHint !in base && qzHint !in base)
+                // 有译文的语言不能回落到默认的简体文案。
+                if (language in listOf("zh-TW", "en", "es", "ja")) assertNotEquals(label, message(category, plain, untranslated), base)
                 // 页面特征只在原因不明时出现,且只出现一次。
                 val expected = if (category == Category.UNKNOWN_EMPTY) 1 else 0
                 for (feature in features) assertEquals("$label [$feature]", expected, base.split(feature).size - 1)
                 val linyiMessage = message(category, linyi, context)
-                assertTrue(label, linyiMessage.startsWith(base) && "校园网或 VPN" in linyiMessage)
+                assertTrue("$label -> $linyiMessage", linyiMessage.startsWith(base) && campusHint in linyiMessage)
                 val qzMessage = message(category, qz, context)
-                assertTrue(label, qzMessage.startsWith(base) && "强智教务长时间无法加载" in qzMessage)
+                assertTrue("$label -> $qzMessage", qzMessage.startsWith(base) && qzHint in qzMessage)
             }
         }
         assertTrue("会话已过期" in message(Category.SESSION_EXPIRED, plain))

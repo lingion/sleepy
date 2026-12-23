@@ -797,6 +797,15 @@
     <string name="notif_tomorrow_text_no_course">好好休息，享受一天！</string>
     <string name="notif_room_unknown">未知教室</string>
     <string name="jw_error_dialog_title">匯入遇到問題</string>
+    <string name="jw_diag_session_expired">%1$s 的登入已逾期或尚未登入。請重新登入後停留在「個人課表」頁再點擷取</string>
+    <string name="jw_diag_no_container">%1$s 的頁面未找到課表容器。可能原因：①擷取時機過早，課表尚未載入；②頁面為圖片課表或跨域 iframe；③教務系統已升級，請回報開發者</string>
+    <string name="jw_diag_header_no_node">%1$s 的課表缺少逐節列標題。可能原因：①圖片課表（請用檔案／手動匯入）；②節次標題被合併（如「第一節-第二節」），請回報開發者</string>
+    <string name="jw_diag_image_cells">%1$s 的課表儲存格為圖片，無法辨識。請改用 HTML/CSV 檔案匯入或手動新增課程</string>
+    <string name="jw_diag_empty_semester">%1$s 的頁面顯示本學期暫無課程。請確認已選對學期，或等下學期開學後再匯入</string>
+    <string name="jw_diag_wrong_protocol">%1$s 的學校標註協定與實際頁面不一致。可能原因：①學校已更換教務系統；②擷取協定選擇有誤。請回報開發者</string>
+    <string name="jw_diag_unknown_empty">%1$s 解析結果為空，未找到明確原因。請重試或回報開發者。診斷特徵：%2$s</string>
+    <string name="jw_diag_campus_vpn_hint">該校教務系統僅校內可存取。若在校外，請先連線校園網或 VPN 後再試</string>
+    <string name="jw_diag_qz_vpn_hint">若強智教務長時間無法載入，多為登入被踢出或校外網路限制，請重新登入或更換網路</string>
     <string name="jw_diag_export_btn">匯出排查全量包</string>
     <string name="jw_diag_success_expand">匯入成功但解析有問題？</string>
     <string name="jw_diag_exporting">正在產生排查包…</string>
