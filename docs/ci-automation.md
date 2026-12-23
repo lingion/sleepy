@@ -110,7 +110,11 @@ gh workflow run "iOS Build" -f ref=master -f config=Release
 Dependabot 每周检查 Gradle 和 GitHub Actions 依赖，每月检查 collector 的 Go 依赖，按生态分组提交 PR。实际采用的版本以合入 `main` 的配置为准。
 
 ### 2.2 Nightly main 体检 (`.github/workflows/nightly.yml`)
-Nightly Main Check 每天北京时间 02:30 检查 `main`，也可以在 Actions 中手动选择分支。学校目录校验独立运行。Gradle 先从仓库根目录运行所有模块接入 `build` 的编译、打包、单测和 lint 任务，再单独执行全部 Release 单测。
+Nightly Main Check 每天北京时间 02:30 检查 `main`。在 Actions 中手动选择分支运行时，始终执行全量检查。
+
+定时运行先查询同一分支的 Nightly 历史。只有最近一次全量检查的 Gradle 构建和学校目录校验都成功、提交 SHA 未变且距该次启动不足 7 天时，才跳过这两个任务。仅执行了前置检查的记录不会重置 7 天计时。首次运行、提交变化、上次失败或取消、已满 7 天、查询历史失败时都会全量运行。运行摘要会显示判断原因。
+
+全量检查时，学校目录校验独立运行。Gradle 先从仓库根目录运行所有模块接入 `build` 的编译、打包、单测和 lint 任务，再单独执行全部 Release 单测。
 
 ```bash
 ./gradlew build --continue --max-workers=1 --no-build-cache --rerun-tasks --stacktrace --console=plain

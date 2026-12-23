@@ -122,6 +122,8 @@ jobs:
           python3 -m unittest discover -s scripts -p test_jdk_config.py
       - name: Debug APK workflow contracts
         run: python3 -m unittest discover -s scripts -p 'test_debug_*.py'
+      - name: Nightly build decisions
+        run: python3 -m unittest discover -s scripts -p test_nightly_check.py
       - name: Attribution inventory and bundled notices
         run: python3 scripts/test_attributions.py
       - name: Verify source coverage and reproducible school catalog

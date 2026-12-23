@@ -1,4 +1,4 @@
-# 每晚在 main 执行根项目的完整构建，手动运行可选分支。
+# 每晚检查 main 是否需要全量构建，手动运行总是构建所选分支。
 name: Nightly Main Check
 
 on:
@@ -14,7 +14,28 @@ permissions:
   contents: read
 
 jobs:
+  check-changes:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      should_run: ${{ steps.plan.outputs.should_run }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/nightly_check.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Check last successful full build
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/nightly_check.py
+
   gradle-build:
+    needs: check-changes
+    if: ${{ !cancelled() && needs.check-changes.outputs.should_run != 'false' }}
     runs-on: ubuntu-latest
     env:
       SLEEPY_RELEASE_MIRROR_FIXTURE: ${{ github.workspace }}/.release-notes-site/candidate-mirror.html
@@ -73,6 +94,8 @@ jobs:
           retention-days: 7
 
   catalog-check:
+    needs: check-changes
+    if: ${{ !cancelled() && needs.check-changes.outputs.should_run != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
