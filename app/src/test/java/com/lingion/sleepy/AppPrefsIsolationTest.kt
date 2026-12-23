@@ -29,11 +29,6 @@ class AppPrefsIsolationTest {
     }
 
     @Test
-    fun conflictLayerPreferenceKeepsItsPersistedKey() {
-        assertEquals("conflict_default_top", AppPrefs.KEY_CONFLICT_DEFAULT_TOP)
-    }
-
-    @Test
     fun gridOptionsDefaultOffAndUseTheirOwnPersistedValues() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val prefs = context.getSharedPreferences("sleepy_prefs", Context.MODE_PRIVATE)
@@ -55,5 +50,33 @@ class AppPrefsIsolationTest {
         assertTrue(prefs.getBoolean("grid_long_break_spacing", false))
         assertTrue(AppPrefs.isGridLongBreakSpacing(context))
         assertFalse(AppPrefs.isGridShowSeparators(context))
+    }
+
+    /** 键名改了,老用户的设置就丢了;默认值改了,老用户的提醒行为就变了。 */
+    @Test
+    fun existingUsersKeepTheirStoredSettingsAndDefaults() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("sleepy_prefs", Context.MODE_PRIVATE)
+        assertTrue(AppPrefs.isTodayReminderEnabled(context))
+        assertFalse(AppPrefs.isTomorrowReminderEnabled(context))
+        assertEquals("22:00", AppPrefs.getTomorrowReminderTime(context))
+        assertEquals(AppPrefs.COURSE_COLOR_MODE_CLASSIC, AppPrefs.getCourseColorMode(context))
+        assertEquals(-1f, AppPrefs.getCourseColorSeedHue(context), 0f)
+
+        prefs.edit().putBoolean("today_reminder", false).putBoolean("tomorrow_reminder", true)
+            .putString("tomorrow_reminder_time", "21:30").putInt("course_color_mode", 2).putFloat("course_color_seed_hue", 120f)
+            .putBoolean("nav_dock", true).putString("start_view", "today").putInt("undo_depth", 9)
+            .putBoolean("period_header_hide_time", true).apply()
+        assertTrue(AppPrefs.isNavDock(context))
+        assertEquals("today", AppPrefs.getStartView(context))
+        assertEquals(9, AppPrefs.getUndoDepth(context))
+        assertTrue(AppPrefs.isPeriodHeaderHideTime(context))
+        assertFalse(AppPrefs.isTodayReminderEnabled(context))
+        assertTrue(AppPrefs.isTomorrowReminderEnabled(context))
+        assertEquals("21:30", AppPrefs.getTomorrowReminderTime(context))
+        assertEquals(AppPrefs.COURSE_COLOR_MODE_CUSTOM, AppPrefs.getCourseColorMode(context))
+        assertEquals(120f, AppPrefs.getCourseColorSeedHue(context), 0f)
+        AppPrefs.setConflictDefaultTop(context, mapOf("1:1:2" to 5L))
+        assertEquals("""{"1:1:2":5}""", prefs.getString("conflict_default_top", null))
     }
 }

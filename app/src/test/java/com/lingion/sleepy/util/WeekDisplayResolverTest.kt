@@ -1,196 +1,73 @@
 package com.lingion.sleepy.util
 
 import com.lingion.sleepy.data.entity.CourseEntity
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import com.lingion.sleepy.util.NearestBusyDayTrigger.AFTER_CLASSES
+import com.lingion.sleepy.util.NearestBusyDayTrigger.EMPTY_DAY
 import java.time.LocalDate
 import java.time.LocalDateTime
+import org.junit.Assert.assertEquals
+import org.junit.Test
 
-/** WeekDisplayResolver 的"最近有课日"行为契约。 */
+/** 今天的课上完或今天没课时，跳到最近有课的一天。2026-09-14 是第 1 周周一。 */
 class WeekDisplayResolverTest {
-
-    private val startDate = "2026-09-14" // Monday, week 1
-    private val timeJson = TimeTableUtils.DEFAULT_TIME_JSON
-
-    private fun course(
-        id: Long,
-        day: Int,
-        startWeek: Int = 1,
-        endWeek: Int = 3,
-        startTime: String = "08:00",
-        endTime: String = "09:00"
-    ) = CourseEntity(
-        id = id,
-        groupId = "g$id",
-        tableId = 1,
-        courseName = "课程$id",
-        day = day,
-        startNode = 1,
-        step = 1,
-        startWeek = startWeek,
-        endWeek = endWeek,
-        type = 0,
-        color = "",
-        ownTime = true,
-        isIrregularTime = true,
-        startTime = startTime,
-        endTime = endTime
+    private fun course(day: Int, end: String = "09:00", firstWeek: Int = 1, lastWeek: Int = 3) = CourseEntity(
+        id = day.toLong(), groupId = "g$day", tableId = 1, courseName = "课$day", day = day,
+        startNode = 1, step = 1, startWeek = firstWeek, endWeek = lastWeek, color = "",
+        ownTime = true, startTime = "8:00", endTime = end,
     )
 
     private fun resolve(
-        dateTime: String,
-        courses: List<CourseEntity> = emptyList(),
+        now: String,
+        vararg courses: CourseEntity,
         maxWeek: Int = 3,
-        enabled: Boolean = true
+        enabled: Boolean = true,
+        trigger: NearestBusyDayTrigger = AFTER_CLASSES,
+        transfers: List<HolidayTransferEntry> = emptyList(),
     ) = WeekDisplayResolver.resolve(
-        startDate = startDate,
-        maxWeek = maxWeek,
-        now = LocalDateTime.parse(dateTime),
-        courses = courses,
-        timeJson = timeJson,
-        enabled = enabled
+        "2026-09-14", maxWeek, LocalDateTime.parse("2026-$now"), courses.toList(),
+        TimeTableUtils.DEFAULT_TIME_JSON, enabled, transfers, trigger,
+    )
+
+    private fun check(name: String, context: WeekDisplayContext, date: String, week: Int, jumped: Boolean) = assertEquals(
+        name,
+        Triple(LocalDate.parse("2026-$date"), week, if (jumped) WeekDisplayStatus.NEAREST_BUSY_DAY else WeekDisplayStatus.NORMAL),
+        Triple(context.targetDate, context.targetWeek, context.status),
     )
 
     @Test
-    fun `disabled keeps today even when nothing left today`() {
-        val result = resolve("2026-09-19T23:00", enabled = false)
-
-        assertEquals(1, result.actualWeek)
-        assertEquals(LocalDate.of(2026, 9, 19), result.targetDate)
-        assertEquals(WeekDisplayStatus.NORMAL, result.status)
-        assertFalse(result.enabled)
+    fun target_followsRemainingClassesAndTrigger() {
+        val monday = course(1)
+        val wednesday = course(3)
+        check("还没下课", resolve("09-14T08:59", monday, wednesday), "09-14", 1, false)
+        check("刚好下课", resolve("09-14T09:00", monday, wednesday), "09-16", 1, true)
+        val regular = course(1).copy(ownTime = false, startTime = "", endTime = "")
+        check("常规课按作息表下课", resolve("09-14T12:00", regular, wednesday), "09-16", 1, true)
+        check("下课但只在空日触发", resolve("09-14T20:00", monday, wednesday, trigger = EMPTY_DAY), "09-14", 1, false)
+        check("空日触发", resolve("09-15T07:00", monday, wednesday, trigger = EMPTY_DAY), "09-16", 1, true)
+        check("一位数小时按数值比较", resolve("09-14T13:00", course(1, end = "9:50"), wednesday), "09-16", 1, true)
+        check("结束时间无法解析时当作还没下课", resolve("09-14T23:00", course(1, end = "bad"), wednesday), "09-14", 1, false)
+        check("跨周", resolve("09-19T10:00", course(1, firstWeek = 2)), "09-21", 2, true)
+        check("本周不上的课不算今天有课", resolve("09-15T07:00", course(2, firstWeek = 2)), "09-22", 2, true)
+        check("之后再也没课", resolve("09-20T23:00", monday, maxWeek = 1), "09-20", 1, false)
+        check("学期未开始", resolve("09-01T07:00", monday), "09-01", 1, false)
+        check("开关关闭", resolve("09-14T20:00", monday, wednesday, enabled = false), "09-14", 1, false)
     }
 
+    /** 补班日落在学期结束之后，仍按真实周次显示，也仍能被找到。 */
     @Test
-    fun `today with class remains today`() {
-        val result = resolve(
-            "2026-09-14T07:30",
-            courses = listOf(course(1, day = 1, startTime = "08:00", endTime = "09:00"))
-        )
-
-        assertEquals(LocalDate.of(2026, 9, 14), result.targetDate)
-        assertEquals(1, result.targetWeek)
-        assertEquals(WeekDisplayStatus.NORMAL, result.status)
-        assertTrue(result.todayHasRemaining)
+    fun makeupAfterSemester_keepsItsRealWeek() {
+        val moves = listOf(HolidayTransferEntry(LocalDate.of(2026, 9, 18), LocalDate.of(2026, 9, 27), "s"))
+        check("当天是补班日", resolve("09-27T07:00", course(5), maxWeek = 1, enabled = false, transfers = moves), "09-27", 2, false)
+        check("没有补班则停在最后一周", resolve("09-27T07:00", course(5), maxWeek = 1, enabled = false), "09-27", 1, false)
+        check("学期内最后一天跳到补班日", resolve("09-20T07:00", course(5), maxWeek = 1, transfers = moves), "09-27", 2, true)
     }
 
+    /** 标签只出现在自动跳到的那一天，手动翻到同周其他天必须消失。 */
     @Test
-    fun `today after last class still today if later day has class this week`() {
-        // 周一 09:00 上完，周二还有课 → 跳到周二
-        val result = resolve(
-            "2026-09-14T09:01",
-            courses = listOf(
-                course(1, day = 1, startTime = "08:00", endTime = "09:00"),
-                course(2, day = 2, startTime = "10:00", endTime = "11:00")
-            )
-        )
-
-        assertEquals(LocalDate.of(2026, 9, 15), result.targetDate)
-        assertEquals(WeekDisplayStatus.NEAREST_BUSY_DAY, result.status)
-    }
-
-    @Test
-    fun `saturday with later sunday class jumps to sunday`() {
-        val result = resolve(
-            "2026-09-19T23:00",
-            courses = listOf(course(2, day = 7, startTime = "08:00", endTime = "09:00"))
-        )
-
-        assertEquals(LocalDate.of(2026, 9, 20), result.targetDate)
-        assertEquals(WeekDisplayStatus.NEAREST_BUSY_DAY, result.status)
-    }
-
-    @Test
-    fun `saturday weekend empty jumps to next week monday`() {
-        // 周六周日均无课，最近有课日 = 下周一（第 2 周）
-        val result = resolve(
-            "2026-09-19T10:01",
-            courses = listOf(course(4, day = 1, startWeek = 2, startTime = "08:00", endTime = "10:00"))
-        )
-
-        assertEquals(LocalDate.of(2026, 9, 21), result.targetDate)
-        assertEquals(2, result.targetWeek)
-        assertEquals(WeekDisplayStatus.NEAREST_BUSY_DAY, result.status)
-    }
-
-    @Test
-    fun `three day gap in the middle of week jumps to first class day`() {
-        // 周一上完，后面周三才有课 → 跳周三
-        val result = resolve(
-            "2026-09-14T10:00",
-            courses = listOf(
-                course(1, day = 1, startTime = "08:00", endTime = "09:30"),
-                course(2, day = 3, startTime = "14:00", endTime = "15:30")
-            )
-        )
-
-        assertEquals(LocalDate.of(2026, 9, 16), result.targetDate)
-        assertEquals(WeekDisplayStatus.NEAREST_BUSY_DAY, result.status)
-    }
-
-    @Test
-    fun `no class left until next semester stays today`() {
-        val result = resolve(
-            "2026-09-20T23:00",
-            courses = emptyList(),
-            maxWeek = 1
-        )
-
-        assertEquals(LocalDate.of(2026, 9, 20), result.targetDate)
-        assertEquals(1, result.targetWeek)
-        assertEquals(WeekDisplayStatus.NORMAL, result.status)
-    }
-
-    @Test
-    fun `course outside current week is ignored for today has remaining`() {
-        // 当前第 1 周，今天周二无第 1 周课（只有第 2 周的课），找最近日应在第 2 周
-        val result = resolve(
-            "2026-09-15T23:00",
-            courses = listOf(course(7, day = 2, startWeek = 2, endWeek = 3))
-        )
-
-        assertEquals(LocalDate.of(2026, 9, 22), result.targetDate)
-        assertEquals(2, result.targetWeek)
-        assertEquals(WeekDisplayStatus.NEAREST_BUSY_DAY, result.status)
-    }
-
-    @Test
-    fun `invalid end time keeps today as remaining`() {
-        val result = resolve(
-            "2026-09-14T23:00",
-            courses = listOf(course(6, day = 1, startTime = "not-a-time", endTime = "also-invalid"))
-        )
-
-        assertEquals(LocalDate.of(2026, 9, 14), result.targetDate)
-        assertTrue(result.todayHasRemaining)
-    }
-
-    @Test
-    fun `statusForSelectedDate mirrors NEAREST_BUSY_DAY only on target date`() {
-        // 周六无课，最近有课日在下周一（第 2 周）；展示其他日期一律 NORMAL，
-        // 只有展示日恰好等于自动跳到的目标日（周一）才显示 NEAREST_BUSY_DAY
-        val ctx = resolve(
-            "2026-09-19T23:00",
-            courses = listOf(course(2, day = 1, startWeek = 2, startTime = "14:00", endTime = "15:30"))
-        )
-
-        assertEquals(2, ctx.targetWeek)
-        assertEquals(LocalDate.of(2026, 9, 21), ctx.targetDate)
-        assertEquals(WeekDisplayStatus.NEAREST_BUSY_DAY,
-            WeekDisplayResolver.statusForSelectedDate(ctx, ctx.targetDate))
-        // 同周翻到周二/周三 → 标签必须消失（原按周比较的回归点）
-        assertEquals(WeekDisplayStatus.NORMAL,
-            WeekDisplayResolver.statusForSelectedDate(ctx, ctx.targetDate.plusDays(1)))
-        assertEquals(WeekDisplayStatus.NORMAL,
-            WeekDisplayResolver.statusForSelectedDate(ctx, ctx.targetDate.plusDays(2)))
-        // 其他周 / 今天 / 实际周
-        assertEquals(WeekDisplayStatus.NORMAL,
-            WeekDisplayResolver.statusForSelectedDate(ctx, ctx.targetDate.plusWeeks(1)))
-        assertEquals(WeekDisplayStatus.NORMAL,
-            WeekDisplayResolver.statusForSelectedDate(ctx, LocalDate.of(2026, 9, 19)))
-        assertEquals(WeekDisplayStatus.NORMAL,
-            WeekDisplayResolver.statusForSelectedDate(ctx, LocalDate.of(2026, 9, 14)))
+    fun label_showsOnlyOnTheTargetDate() {
+        val context = resolve("09-19T23:00", course(1, firstWeek = 2))
+        assertEquals(WeekDisplayStatus.NEAREST_BUSY_DAY, WeekDisplayResolver.statusForSelectedDate(context, context.targetDate))
+        assertEquals(WeekDisplayStatus.NORMAL, WeekDisplayResolver.statusForSelectedDate(context, context.targetDate.plusDays(1)))
+        assertEquals(WeekDisplayStatus.NORMAL, WeekDisplayResolver.statusForSelectedDate(context, context.today))
     }
 }

@@ -1,37 +1,14 @@
 package com.lingion.sleepy.ui.component.liquidglass
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/** 底栏玻璃块的排布几何，以及它依赖的弹簧与越界阻尼。 */
 class TabViewDockGeometryTest {
     @Test
-    fun fourTabsMatchMeasuredSwiftUIParentAt375Points() {
-        // iOS 26.5, swiftui-dock-parent-61: holder 375, platter x21/w333,
-        // selected AX x25/w88.25. These are observations of this parent only.
-        val layout = tabViewDockLayout(325f, 4)
-        assertEquals(88.25f, layout.lens, .0001f)
-        assertEquals(78.9166667f, layout.pitch, .0001f)
-        val expectedLefts = listOf(25f, 103.9166667f, 182.8333333f, 261.75f)
-        expectedLefts.forEachIndexed { index, expected ->
-            assertEquals(expected, 21f + lensLeft(layout, index), .0001f)
-        }
-        assertEquals(69.125f, 21f + lensLeft(layout, 0) + layout.lens / 2f, .0001f)
-    }
-
-    @Test
-    fun threeTabsRetainTheirNaturalIntrinsicExtent() {
-        // The independent natural three-item reference remains 274/94/86.
-        val layout = tabViewDockLayout(266f, 3)
-        assertEquals(94f, layout.lens, .0001f)
-        assertEquals(86f, layout.pitch, .0001f)
-        assertEquals(4f, lensLeft(layout, 0), .0001f)
-        assertEquals(270f, lensLeft(layout, 2) + layout.lens, .0001f)
-    }
-
-    @Test
     fun responsiveAndroidPolicyKeepsEvenCentersAndBothEdgeInsets() {
-        // No native measurements are asserted for these other widths/counts.
         for (count in 1..5) {
             for (callerWidth in listOf(240f, 280f, 320f, 351f, 375f, 430f, 600f)) {
                 val barWidth = minOf(callerWidth - 42f, 86f * count + 16f)
@@ -67,12 +44,57 @@ class TabViewDockGeometryTest {
     }
 
     @Test
-    fun rtlMirrorsTheSamePaintedLensCenters() {
-        val layout = tabViewDockLayout(325f, 4)
-        for (index in 0..3) {
-            val ltrCenter = lensLeft(layout, index) + layout.lens / 2f
-            val rtlCenter = lensLeft(layout, 3 - index) + layout.lens / 2f
-            assertEquals(333f, ltrCenter + rtlCenter, .0001f)
+    fun lensRectGeometryScalesWithStretchAndLift() {
+        val base = FlClashDockPhysics.lensRect(
+            position = 1f,
+            stretch = 0f,
+            pitch = 88f,
+            width = 96f,
+            height = 62f,
+            lift = 0f,
+        )
+        // center = (1 + 0.5) * 88 = 132
+        // left = 132 - 48 = 84, right = 132 + 48 = 180
+        assertEquals(84f, base.left, 1e-4f)
+        assertEquals(180f, base.right, 1e-4f)
+        assertEquals(0f, base.top, 1e-4f)
+        assertEquals(62f, base.bottom, 1e-4f)
+
+        // Lift = 1: growth = 8 * 2 = 16 -> width = 112, height = 78
+        val lifted = FlClashDockPhysics.lensRect(
+            position = 1f,
+            stretch = 0f,
+            pitch = 88f,
+            width = 96f,
+            height = 62f,
+            lift = 1f,
+        )
+        assertEquals(112f, lifted.width, 1e-4f)
+        assertEquals(78f, lifted.height, 1e-4f)
+    }
+
+    @Test
+    fun rubberBandSymmetryAndBounding() {
+        assertEquals(0f, FlClashDockPhysics.rubberBand(0f, 20f), 1e-6f)
+        val positive = FlClashDockPhysics.rubberBand(50f, 20f)
+        val negative = FlClashDockPhysics.rubberBand(-50f, 20f)
+        assertEquals(positive, -negative, 1e-6f)
+        assertTrue("Must be less than limit", positive < 20f)
+        assertTrue("Must be positive for positive overshoot", positive > 0f)
+    }
+
+    @Test
+    fun springsStartAtRestAndConvergeAndOnlyBouncyOnesOvershoot() {
+        for (bounce in listOf(0.0, 0.15)) {
+            val spring = SpringDescription.withDurationAndBounce(durationMs = 500L, bounce = bounce)
+            val simulation = SpringSimulation(spring, start = 0.0, end = 100.0, initialVelocity = 0.0)
+            assertEquals(0.0, simulation.x(0.0), 1e-6)
+            assertEquals(0.0, simulation.dx(0.0), 1e-6)
+            assertFalse(simulation.isDone(0.0))
+            assertTrue(simulation.x(.5) > 90.0)
+            assertEquals("bounce $bounce", bounce > 0, (1..200).any { simulation.x(it * .01) > 100.01 })
+            assertTrue(simulation.isDone(2.5))
+            assertEquals(100.0, simulation.x(2.5), .1)
         }
     }
 

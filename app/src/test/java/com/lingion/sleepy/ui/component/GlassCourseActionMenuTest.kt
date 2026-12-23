@@ -52,13 +52,17 @@ class GlassCourseActionMenuTest {
         }
     }
 
-    private fun showGrid(pauseBeforeLift: Boolean = false) {
+    private fun lift(day: Int) = compose.runOnIdle {
+        state.lift(course.copy(day = day), day, 1, 1, 2, 80.dp, 0.dp, 60.dp, 80.dp, false)
+    }
+
+    private fun showGrid(pauseBeforeLift: Boolean = false, days: List<Int> = listOf(1)) {
         compose.setContent {
             SleepyThemeProvider(darkTheme = false, themeKey = "default") {
                 CompositionLocalProvider(LocalUiStyle provides UiStyle.LiquidGlass) {
                     GlassHost {
                         Box(Modifier.size(360.dp, 640.dp)) {
-                            CardsGridView(courses = listOf(course),
+                            CardsGridView(courses = days.map { course.copy(id = it.toLong(), day = it) },
                                 timeSlots = TimeTableUtils.timeSlotsFor(TimeTableUtils.DEFAULT_TIME_JSON),
                                 currentWeek = 1, floatState = state,
                                 onCourseClick = {},
@@ -73,25 +77,8 @@ class GlassCourseActionMenuTest {
         // loaded. A real lift happens after that load, as it does here.
         compose.waitForIdle()
         if (pauseBeforeLift) compose.mainClock.autoAdvance = false
-        compose.runOnIdle { state.lift(course, 1, 1, 1, 2, 80.dp, 0.dp, 60.dp, 80.dp, false) }
+        lift(days.first())
         if (!pauseBeforeLift) compose.onNodeWithTag("float-edit").assertIsDisplayed()
-    }
-
-    @Test fun openingDrawsTheDeleteLabelBeyondTheCourseColumnDuringFadeIn() {
-        showGrid(pauseBeforeLift = true)
-        advanceGridFrames(128)
-        val popup = compose.onNodeWithTag("float-popup")
-        val bounds = popup.fetchSemanticsNode().boundsInRoot
-        val card = compose.onNodeWithTag("float-card").fetchSemanticsNode().boundsInRoot
-        val pixels = popup.captureToImage().toPixelMap()
-        val beyondCard = (card.right - bounds.left).toInt() + 1
-        assertTrue("Delete text should already be painted outside the card width",
-            (beyondCard until pixels.width).any { x ->
-                (0 until pixels.height).any { y ->
-                    val color = pixels[x, y]
-                    color.red - color.green > .25f && color.red - color.blue > .25f
-                }
-            })
     }
 
     @Test fun editingRetainsTheExitButDisablesBothActionsUntilItFinishes() {
@@ -116,10 +103,21 @@ class GlassCourseActionMenuTest {
         compose.runOnIdle { assertTrue(!state.active) }
     }
 
-    @Test fun aQuickReturnFromMovingRetainsTheMenuAndRestoresItsActionBounds() {
-        showGrid()
+    @Test fun openingIsUnclippedAndAQuickReturnFromMovingRetainsTheMenuAndRestoresItsActionBounds() {
+        showGrid(pauseBeforeLift = true)
+        // 淡入途中, 「删除」文字就应画到卡片宽度以外, 不能被课程列裁掉。
+        advanceGridFrames(128)
+        val popup = compose.onNodeWithTag("float-popup")
+        val left = popup.fetchSemanticsNode().boundsInRoot.left
+        val cardRight = compose.onNodeWithTag("float-card").fetchSemanticsNode().boundsInRoot.right
+        val pixels = popup.captureToImage().toPixelMap()
+        assertTrue(((cardRight - left).toInt() + 1 until pixels.width).any { x ->
+            (0 until pixels.height).any { y ->
+                pixels[x, y].let { it.red - it.green > .25f && it.red - it.blue > .25f }
+            }
+        })
+        advanceGridFrames(1_500)
         val originalId = compose.onNodeWithTag("float-popup").fetchSemanticsNode().id
-        compose.mainClock.autoAdvance = false
         compose.runOnIdle { state.dragging = true }
         advanceGridFrames(100)
         compose.runOnIdle {
@@ -140,5 +138,32 @@ class GlassCourseActionMenuTest {
         }
         compose.onNodeWithTag("float-edit").performClick()
         compose.runOnIdle { assertEquals(1, edits) }
+    }
+
+    @Test fun lastColumnStacksCenteredActionsAroundTheCardWhileOthersUseOneRow() {
+        fun bounds(tag: String) = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+        showGrid(days = listOf(7, 3))
+        var card = bounds("float-card")
+        var edit = bounds("float-edit")
+        var delete = bounds("float-delete")
+        assertEquals(card.center.x, edit.center.x, 2f)
+        assertEquals(card.center.x, delete.center.x, 2f)
+        assertTrue(edit.bottom <= card.top + 1f)
+        assertTrue(delete.top >= card.bottom - 1f)
+        val screenRight = with(compose.density) { 360.dp.toPx() }
+        assertTrue(edit.right <= screenRight && delete.right <= screenRight)
+        compose.onNodeWithTag("float-delete").performClick()
+        compose.runOnIdle { assertEquals(1, deletes); state.dismiss() }
+        lift(7)
+        compose.onNodeWithTag("float-edit").performClick()
+        compose.runOnIdle { assertEquals(1, edits); state.dismiss() }
+
+        lift(3)
+        card = bounds("float-card")
+        edit = bounds("float-edit")
+        delete = bounds("float-delete")
+        assertTrue(delete.top < edit.bottom && edit.top < delete.bottom)
+        assertTrue(delete.center.x > edit.center.x)
+        assertTrue(delete.bottom <= card.top + 1f)
     }
 }

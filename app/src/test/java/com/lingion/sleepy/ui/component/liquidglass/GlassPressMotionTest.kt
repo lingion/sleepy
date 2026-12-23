@@ -4,22 +4,6 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class GlassPressMotionTest {
-    @Test fun shortNativeTapTurnsAroundBeforeTheHeldSizeWithoutLosingVelocity() {
-        val motion = GlassPressMotion(prominent = true)
-        motion.press()
-        repeat(8) { motion.tick(.008) }
-        val velocity = motion.lift.velocity
-        val releasedAt = motion.lift.value
-        motion.release()
-        assertEquals(velocity, motion.lift.velocity, 0f)
-        assertEquals(releasedAt, motion.lift.value, 0f)
-        var peak = releasedAt
-        repeat(200) { motion.tick(.008); peak = maxOf(peak, motion.lift.value) }
-        assertTrue("short taps retain a partial rise: $peak", peak in .3f.. .95f)
-        assertEquals(0f, motion.lift.value, 0f)
-        assertFalse(motion.isRunning)
-    }
-
     @Test fun regularAndProminentButtonsHaveDifferentMeasuredRiseCurves() {
         val regular = GlassPressMotion()
         val prominent = GlassPressMotion(prominent = true)

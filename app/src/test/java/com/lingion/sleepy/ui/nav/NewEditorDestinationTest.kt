@@ -2,6 +2,7 @@ package com.lingion.sleepy.ui.nav
 
 import android.app.Application
 import android.content.Context
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
@@ -200,5 +201,33 @@ class NewEditorDestinationTest {
             assertEquals(1, insertCalls)
             assertEquals(listOf(null, 73L, 73L), restoredIds)
         }
+    }
+
+    @Test
+    fun outgoingPageKeepsItsVisibleListUntilItBecomesActiveAgain() {
+        val active = mutableStateOf(true)
+        val liveRows = mutableStateOf(listOf("old"))
+        compose.setContent {
+            CompositionLocalProvider(LocalNavigationEntryActive provides active.value) {
+                val visibleRows = rememberNavigationEntrySnapshot(liveRows.value)
+                BasicText(visibleRows.joinToString(","), Modifier.testTag("rows"))
+            }
+        }
+        compose.onNodeWithTag("rows").assertTextEquals("old")
+
+        // Navigation and Room may update in the same frame. The outgoing page must
+        // retain the last value it actually displayed, not the newly inserted row.
+        compose.runOnIdle {
+            active.value = false
+            liveRows.value = listOf("old", "new")
+        }
+        compose.onNodeWithTag("rows").assertTextEquals("old")
+        compose.runOnIdle { liveRows.value = listOf("old", "new", "latest") }
+        compose.onNodeWithTag("rows").assertTextEquals("old")
+
+        compose.runOnIdle { active.value = true }
+        compose.onNodeWithTag("rows").assertTextEquals("old,new,latest")
+        compose.runOnIdle { liveRows.value = listOf("latest") }
+        compose.onNodeWithTag("rows").assertTextEquals("latest")
     }
 }

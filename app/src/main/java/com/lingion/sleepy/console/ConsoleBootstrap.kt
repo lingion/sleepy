@@ -211,7 +211,7 @@ object ConsoleBootstrap {
             )
         }
         addHandler("/v1/enable", "POST", requiresToken = false) { req ->
-            // Task 7 完整流程：EnableFlow 五分支状态机（JVM 锁于 ReleaseGateUnitTest）。
+            // Task 7 完整流程：EnableFlow 五分支状态机（JVM 锁于 LocalConsoleUnlockTest）。
             // debug 构建短路 ALREADY_ACTIVE — 口令不参与任何 debug 侧分支(红线 4)。
             val passphrase = try {
                 JSONObject(req.body).getString("passphrase")

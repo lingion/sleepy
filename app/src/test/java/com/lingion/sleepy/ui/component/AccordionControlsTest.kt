@@ -98,28 +98,9 @@ class AccordionControlsTest {
     }
 
     @Test
-    fun independentDeleteActionDoesNotAlsoToggleItsHeader() {
-        var expanded by mutableStateOf(true)
+    fun focusSkipsTheInternalArrowAndTheDeleteActionDoesNotToggleTheHeader() {
+        var toggles = 0
         var removals = 0
-        compose.setContent {
-            Fixture {
-                AccordionHeader(
-                    expanded = expanded,
-                    onToggle = { expanded = !expanded },
-                    actions = {
-                        GlassIconButton({ removals++ }, Modifier.testTag("delete")) { Text("X") }
-                    },
-                ) { Text("Section") }
-            }
-        }
-        compose.onAllNodes(hasClickAction()).assertCountEquals(2)
-        compose.onNodeWithTag("delete").performClick()
-        assertEquals(1, removals)
-        assertTrue(expanded)
-    }
-
-    @Test
-    fun bothStylesSkipTheInternalArrowButKeepStandaloneButtonsInFocusOrder() {
         var style by mutableStateOf(UiStyle.Classic)
         val headerFocus = FocusRequester()
         lateinit var focus: FocusManager
@@ -131,10 +112,10 @@ class AccordionControlsTest {
                 Column {
                     AccordionHeader(
                         expanded = false,
-                        onToggle = {},
+                        onToggle = { toggles++ },
                         modifier = Modifier.focusRequester(headerFocus).testTag("header"),
                         actions = {
-                            GlassIconButton({}, Modifier.testTag("delete")) { Text("X") }
+                            GlassIconButton({ removals++ }, Modifier.testTag("delete")) { Text("X") }
                         },
                     ) { Text("Section") }
                     AccordionIconButton(false, {}, Modifier.testTag("standalone"))
@@ -152,25 +133,26 @@ class AccordionControlsTest {
             compose.runOnIdle { assertTrue(focus.moveFocus(FocusDirection.Next)) }
             compose.onNodeWithTag("standalone").assertIsFocused()
         }
+        compose.onNodeWithTag("delete").performClick()
+        assertEquals(1, removals)
+        assertEquals(0, toggles)
     }
 
-    @Test fun materialCardBodyTapLeavesTheSectionOpen() = cardBodyTapLeavesTheSectionOpen(UiStyle.Classic)
-
-    @Test fun glassCardBodyTapLeavesTheSectionOpen() = cardBodyTapLeavesTheSectionOpen(UiStyle.LiquidGlass)
-
-    private fun cardBodyTapLeavesTheSectionOpen(style: UiStyle) {
+    @Test fun onlyTheHeaderCollapsesTheCard() {
+        var style by mutableStateOf(UiStyle.Classic)
         var expanded by mutableStateOf(true)
         compose.setContent {
             Fixture(style) {
-                SettingsCard("Section", expanded, { expanded = !expanded }) {
-                    Text("Body", Modifier.testTag("body"))
-                }
+                SettingsCard("Section", expanded, { expanded = !expanded }) { Text("Body", Modifier.testTag("body")) }
             }
         }
-        compose.onNodeWithTag("body").performTouchInput { click() }
-        assertTrue("Only the header is a collapse target", expanded)
-        compose.onNodeWithText("Section").performClick()
-        compose.onNodeWithTag("body").assertDoesNotExist()
+        for (current in listOf(UiStyle.Classic, UiStyle.LiquidGlass)) {
+            compose.runOnIdle { style = current; expanded = true }
+            compose.onNodeWithTag("body").performTouchInput { click() }
+            assertTrue("$current", expanded)
+            compose.onNodeWithText("Section").performClick()
+            compose.onNodeWithTag("body").assertDoesNotExist()
+        }
     }
 
     @Test

@@ -1,244 +1,174 @@
 package com.lingion.sleepy.ui.component.liquidglass
 
+import androidx.compose.ui.geometry.Offset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/** 底栏玻璃块的时序：输入按实际收到的时刻生效，被打断时位置与速度保持连续。 */
 class GlassDockMotionTest {
+    private fun frame(ms: Long, previousMs: Long?) = ActiveFrame(ms * 1_000_000L, previousMs?.times(1_000_000L))
+    private fun motion() = GlassDockMotion(0f).also { it.distancePerPosition = 69f }
     private fun springs(motion: GlassDockMotion) = listOf(
-        motion.position, motion.lift, motion.swell, motion.pull,
-        motion.jelly, motion.glow, motion.glowSpread,
+        motion.position, motion.lift, motion.swell, motion.pull, motion.jelly, motion.glow, motion.glowSpread,
     )
 
-    private fun press(motion: GlassDockMotion, target: Float = 2f) {
-        motion.distancePerPosition = 86f
-        motion.position.springTo(target, FlClashSprings.TravelSpring)
-        motion.lift.springTo(1f, FlClashSprings.LiftSpring)
-        motion.swell.springTo(1f, FlClashSprings.PressSpring)
-        motion.pull.springTo(12f, FlClashSprings.TrackSpring)
-        motion.glow.springTo(1f, FlClashSprings.GlowInSpring)
-        motion.glowSpread.jumpTo(0f)
-        motion.dropping = false
+    @Test fun staleFramePreservesOldTargetAndMomentumUntilTheFirstEligiblePressOrigin() {
+        val motion = motion()
+        val oldPosition = SpringState(0f)
+        motion.position.springTo(1f, FlClashSprings.TravelSpring)
+        oldPosition.springTo(1f, FlClashSprings.TravelSpring)
+        motion.advanceFrame(frame(100, null), 1f)
+        val epoch = motion.press(3f, 110_000_000L, sampleUptimeMillis = 80, glowAt = Offset(12f, 24f))
+
+        motion.advanceFrame(frame(108, 100), 1f)
+        oldPosition.tickDelta(.008)
+        assertNull(motion.appliedPressEpoch)
+        assertEquals(1f, motion.position.target, 0f)
+        assertEquals(oldPosition.value, motion.position.value, 1e-6f)
+        assertEquals(oldPosition.velocity, motion.position.velocity, 1e-6f)
+        assertEquals(0f, motion.lift.value, 0f)
+        assertEquals(Offset.Zero, motion.glowAt)
+
+        motion.advanceFrame(frame(116, 108), 1f)
+        oldPosition.tickDelta(.008)
+        assertEquals(epoch, motion.appliedPressEpoch)
+        assertEquals(3f, motion.position.target, 0f)
+        assertEquals(oldPosition.value, motion.position.value, 1e-6f)
+        assertEquals(oldPosition.velocity, motion.position.velocity, 1e-6f)
+        assertTrue(motion.position.velocity > 0f)
+        assertEquals(0f, motion.lift.value, 0f)
+        assertEquals(0f, motion.jelly.value, 0f)
+        assertEquals(0f, motion.stretchY, 0f)
+        assertEquals(Offset(12f, 24f), motion.glowAt)
+
+        oldPosition.springTo(3f, FlClashSprings.TravelSpring)
+        oldPosition.tickDelta(.008)
+        motion.advanceFrame(frame(124, 116), 1f)
+        assertEquals(oldPosition.value, motion.position.value, 1e-6f)
+        assertEquals(oldPosition.velocity, motion.position.velocity, 1e-6f)
+        assertTrue(motion.lift.value > 0f)
+        assertTrue(motion.jelly.value > 0f)
     }
 
-    private fun release(motion: GlassDockMotion, target: Float = 1f) {
-        motion.position.springTo(target, FlClashSprings.TravelSpring)
-        motion.pull.springTo(0f, FlClashSprings.PressSpring)
-        motion.glow.springTo(0f, FlClashSprings.GlowOutSpring)
-        motion.glowSpread.springTo(1f, FlClashSprings.GlowOutSpring)
-        motion.swell.springTo(0f, FlClashSprings.PressSpring)
-        motion.dropping = true
+    @Test fun upThenDownBetweenFramesActivatesANewEpochWithoutDiscardingOldVelocity() {
+        val motion = motion()
+        val first = motion.press(3f, 100_000_000L, 90)
+        motion.advanceFrame(frame(108, null), 1f)
+        motion.advanceFrame(frame(116, 108), 1f)
+        motion.advanceFrame(frame(124, 116), 1f)
+        val expected = SpringState(0f)
+        expected.springTo(3f, FlClashSprings.TravelSpring)
+        expected.tickDelta(.024)
+        motion.release(first, 3f, 130_000_000L, 120)
+        val next = motion.press(0f, 131_000_000L, 121)
+
+        motion.advanceFrame(frame(132, 124), 1f)
+
+        assertTrue(next > first)
+        assertEquals(next, motion.appliedPressEpoch)
+        assertEquals(0f, motion.position.target, 0f)
+        assertEquals(expected.value, motion.position.value, 1e-6f)
+        assertEquals(expected.velocity, motion.position.velocity, 1e-6f)
+        assertTrue(motion.position.velocity > 0f)
+        expected.springTo(0f, FlClashSprings.TravelSpring)
+        expected.tickDelta(.008)
+        motion.advanceFrame(frame(140, 132), 1f)
+        assertEquals(expected.value, motion.position.value, 1e-6f)
+        assertEquals(expected.velocity, motion.position.velocity, 1e-6f)
     }
 
-    private fun assertStopped(motion: GlassDockMotion, dragging: Boolean = false) {
+    @Test fun cancelOrSemanticSelectionBeforeTheFirstFrameSupersedesThePointer() {
+        val cancelled = motion()
+        val cancelledEpoch = cancelled.press(3f, 100_000_000L, 90)
+        cancelled.cancel(0f, 101_000_000L, 91)
+        cancelled.release(cancelledEpoch, 3f, 102_000_000L, 92)
+        val selected = motion()
+        val selectedEpoch = selected.press(3f, 100_000_000L, 90)
+        selected.select(1f, 105_000_000L)
+        selected.drag(selectedEpoch, 2f, 10f, 106_000_000L, 96)
+        selected.release(selectedEpoch, 2f, 107_000_000L, 97)
+        for ((motion, target) in listOf(cancelled to 0f, selected to 1f)) {
+            motion.advanceFrame(frame(108, null), 1f)
+            assertNull(motion.appliedPressEpoch)
+            assertEquals(target, motion.requestedPosition, 0f)
+            assertEquals(target, motion.position.target, 0f)
+            assertEquals(0f, motion.lift.target, 0f)
+            assertFalse(motion.dropping)
+        }
+    }
+
+    @Test fun durationScaleIsAppliedOnceToEveryTimedMotionAxis() {
+        val normal = motion()
+        val slowed = motion()
+        val normalEpoch = normal.press(3f, 100_000_000L, 90)
+        val slowedEpoch = slowed.press(3f, 200_000_000L, 180)
+        normal.advanceFrame(frame(108, null), 1f)
+        slowed.advanceFrame(frame(216, null), 2f)
+        normal.drag(normalEpoch, 1.5f, 4f, 111_000_000L, 101)
+        slowed.drag(slowedEpoch, 1.5f, 4f, 222_000_000L, 202)
+        normal.advanceFrame(frame(116, 108), 1f)
+        slowed.advanceFrame(frame(232, 216), 2f)
+        springs(normal).zip(springs(slowed)).forEach { (a, b) ->
+            assertEquals(a.value, b.value, 1e-6f)
+            assertEquals(a.velocity, b.velocity, 1e-6f)
+        }
+        assertEquals(normal.stretchY, slowed.stretchY, 1e-6f)
+    }
+
+    @Test fun disabledAnimationTracksEachHeldDragTransactionWithoutAnIdleLoop() {
+        val motion = motion()
+        val epoch = motion.press(0f, 100_000_000L, 90)
+        motion.drag(epoch, 1.5f, 6f, 101_000_000L, 91)
+        motion.advanceFrame(frame(108, null), 0f)
+        assertEquals(1.5f, motion.position.value, 0f)
+        assertEquals(6f, motion.pull.value, 0f)
+        assertEquals(1f, motion.lift.value, 0f)
+        assertFalse(motion.needsFrame(0f))
+        motion.drag(epoch, 2f, -4f, 200_000_000L, 190)
+        motion.advanceFrame(frame(208, null), 0f)
+        assertEquals(2f, motion.position.value, 0f)
+        assertEquals(-4f, motion.pull.value, 0f)
+        assertFalse(motion.needsFrame(0f))
+        motion.release(epoch, 2f, 300_000_000L, 290)
+        motion.advanceFrame(frame(308, null), 0f)
+        assertEquals(2f, motion.position.value, 0f)
+        assertEquals(0f, motion.pull.value, 0f)
+        assertEquals(0f, motion.lift.value, 0f)
+        assertFalse(motion.needsFrame(0f))
+    }
+
+    @Test fun disablingAnimationMidDragSettlesEverySpringOnItsHeldTarget() {
+        val motion = motion()
+        val epoch = motion.press(2f, 100_000_000L, 90)
+        motion.advanceFrame(frame(108, null), 1f)
+        motion.drag(epoch, 2f, 12f, 110_000_000L, 100)
+        for (ms in 116L..140L step 8) motion.advanceFrame(frame(ms, ms - 8), 1f)
+        assertTrue(motion.position.velocity > 0f && motion.jelly.isRunning)
+        motion.advanceFrame(frame(148, 140), 0f)
         springs(motion).forEach {
             assertEquals(it.target, it.value, 0f)
             assertEquals(0f, it.velocity, 0f)
-            assertFalse(it.isRunning)
         }
-        assertFalse(motion.dropping)
-        assertFalse(motion.isRunning)
-        assertFalse(motion.needsFrame(dragging, scaleFactor = 0f))
-    }
-
-    @Test fun disablingAnimationMidDragSettlesAllSevenSpringsWithoutAnIdleFrameLoop() {
-        val motion = GlassDockMotion(0f)
-        press(motion)
-        repeat(4) { motion.advance(.016, 1f, held = true, dragging = true) }
-        assertTrue(motion.position.velocity > 0f)
-        assertTrue(motion.jelly.isRunning)
-        motion.glowSpread.springTo(.4f, FlClashSprings.GlowOutSpring)
-
-        motion.advance(.016, 0f, held = true, dragging = true)
-
-        assertEquals(2f, motion.position.value, 0f)
-        assertEquals(1f, motion.lift.value, 0f)
-        assertEquals(1f, motion.swell.value, 0f)
-        assertEquals(12f, motion.pull.value, 0f)
+        assertEquals(listOf(2f, 1f, 12f), listOf(motion.position.value, motion.lift.value, motion.pull.value))
         assertEquals(0f, motion.jelly.value, 0f)
-        assertEquals(1f, motion.glow.value, 0f)
-        assertEquals(.4f, motion.glowSpread.value, 0f)
-        assertStopped(motion, dragging = true)
+        assertFalse(motion.needsFrame(0f))
     }
 
-    @Test fun disabledAnimationFollowsNewHeldTargetsAndReturnsToRestOnRelease() {
-        val motion = GlassDockMotion(0f)
-        press(motion)
-        motion.advance(.016, 0f, held = true, dragging = true)
-        motion.position.springTo(.7f, FlClashSprings.FollowSpring)
-        motion.pull.springTo(-8f, FlClashSprings.TrackSpring)
-        assertTrue(motion.needsFrame(dragging = true, scaleFactor = 0f))
-
-        motion.advance(.016, 0f, held = true, dragging = true)
-        assertEquals(.7f, motion.position.value, 0f)
-        assertEquals(-8f, motion.pull.value, 0f)
-        assertEquals(1f, motion.lift.value, 0f)
-        assertStopped(motion, dragging = true)
-
-        release(motion)
-        motion.advance(.016, 0f, held = false, dragging = false)
-        assertEquals(1f, motion.position.value, 0f)
-        assertEquals(0f, motion.lift.value, 0f)
-        assertEquals(0f, motion.swell.value, 0f)
-        assertEquals(0f, motion.pull.value, 0f)
-        assertEquals(0f, motion.glow.value, 0f)
-        assertEquals(1f, motion.glowSpread.value, 0f)
-        assertStopped(motion)
-    }
-
-    @Test fun disablingAnimationDuringAQuickReleasedRiseClearsThePendingDrop() {
-        val motion = GlassDockMotion(0f)
-        press(motion)
-        motion.advance(.016, 1f, held = true, dragging = false)
-        release(motion)
-        assertEquals(1f, motion.lift.target, 0f)
+    @Test fun releaseLowersTheLensOnlyNearItsDestination() {
+        val motion = motion()
+        val epoch = motion.press(0f, 100_000_000L, 90)
+        for (ms in 108L..900L step 8) motion.advanceFrame(frame(ms, (ms - 8).takeIf { ms > 108L }), 1f)
+        motion.release(epoch, 2f, 901_000_000L, 891)
+        motion.advanceFrame(frame(908, 900), 1f)
+        motion.advanceFrame(frame(916, 908), 1f)
         assertTrue(motion.dropping)
-
-        motion.advance(.016, 0f, held = false, dragging = false)
-
+        assertEquals("still far away", 1f, motion.lift.target, 0f)
+        for (ms in 924L..4_000L step 8) motion.advanceFrame(frame(ms, ms - 8), 1f)
+        assertEquals(2f, motion.position.value, 0f)
         assertEquals(0f, motion.lift.value, 0f)
-        assertStopped(motion)
-    }
-
-    @Test fun positiveAnimationScalePreservesTheSameSpringTrajectoryAtEquivalentTimes() {
-        val normal = GlassDockMotion(0f)
-        val slowed = GlassDockMotion(0f)
-        press(normal)
-        press(slowed)
-        repeat(30) {
-            normal.advance(.016, 1f, held = true, dragging = true)
-            slowed.advance(.032, 2f, held = true, dragging = true)
-            assertEquivalent(normal, slowed)
-        }
-        release(normal)
-        release(slowed)
-        repeat(100) {
-            normal.advance(.016, 1f, held = false, dragging = false)
-            slowed.advance(.032, 2f, held = false, dragging = false)
-            assertEquivalent(normal, slowed)
-        }
-    }
-
-    @Test fun normalMotionRetainsTheNearDestinationReleaseGate() {
-        val motion = GlassDockMotion(0f)
-        motion.lift.jumpTo(1f)
-        release(motion, target = 2f)
-        motion.advance(.016, 1f, held = false, dragging = false)
-
-        assertTrue(motion.dropping)
-        assertEquals(1f, motion.lift.target, 0f)
-        var lowered = false
-        repeat(200) {
-            motion.advance(.016, 1f, held = false, dragging = false)
-            lowered = lowered || motion.lift.target == 0f
-        }
-        assertTrue(lowered)
         assertFalse(motion.isRunning)
-        assertEquals(0f, motion.lift.value, 0f)
-    }
-
-    @Test fun warmDirectPressEstablishesTheSameOriginForEveryMotionAxis() {
-        val motion = GlassDockMotion(0f)
-        motion.glow.springTo(1f, FlClashSprings.GlowInSpring)
-        motion.advance(.009, 1f, held = false, dragging = false)
-        assertTrue(motion.glow.velocity > 0f)
-        press(motion)
-        val values = springs(motion).map { it.value to it.velocity }
-        val vertical = motion.stretchY
-
-        motion.advance(.0123, 1f, held = true, dragging = false)
-
-        assertValuesRetained(values, vertical, motion)
-        assertTrue(motion.position.isRunning)
-        assertTrue(motion.lift.isRunning)
-        assertTrue(motion.jelly.isRunning)
-        motion.advance(.0071, 1f, held = true, dragging = false)
-        assertTrue(motion.position.value > 0f)
-        assertTrue(motion.lift.value > 0f)
-        assertTrue(motion.jelly.value > 0f)
-        val position = motion.position.value
-        motion.advance(.0071, 1f, held = true, dragging = false)
-        assertTrue(motion.position.value > position)
-    }
-
-    @Test fun coldZeroOriginDoesNotDiscardTheFollowingFrame() {
-        val cold = GlassDockMotion(0f)
-        val warm = GlassDockMotion(0f)
-        press(cold)
-        press(warm)
-
-        cold.advance(0.0, 1f, held = true, dragging = false)
-        warm.advance(.013, 1f, held = true, dragging = false)
-        assertEquivalent(cold, warm)
-        cold.advance(.009, 1f, held = true, dragging = false)
-        warm.advance(.009, 1f, held = true, dragging = false)
-
-        assertEquivalent(cold, warm)
-        assertTrue(cold.position.value > 0f)
-        assertTrue(cold.lift.value > 0f)
-        assertTrue(cold.jelly.value > 0f)
-    }
-
-    @Test fun interruptingDirectPressRetainsMovingStateAndVelocityAtItsOrigin() {
-        val motion = GlassDockMotion(0f)
-        press(motion)
-        motion.advance(0.0, 1f, held = true, dragging = false)
-        repeat(6) { motion.advance(.012, 1f, held = true, dragging = false) }
-        release(motion, target = 2f)
-        motion.advance(.011, 1f, held = false, dragging = false)
-        press(motion, target = 0f)
-        assertTrue(motion.position.velocity > 0f)
-        assertTrue(motion.lift.velocity > 0f)
-        assertTrue(motion.jelly.velocity != 0f)
-        assertTrue(motion.stretchY != 0f)
-        val values = springs(motion).map { it.value to it.velocity }
-        val vertical = motion.stretchY
-
-        motion.advance(.014, 1f, held = true, dragging = false)
-
-        assertValuesRetained(values, vertical, motion)
-        motion.advance(.008, 1f, held = true, dragging = false)
-        assertTrue(motion.position.value != values.first().first)
-        assertTrue(motion.jelly.value != values[4].first)
-    }
-
-    @Test fun dragRetargetsConsumeTheirFrameTimeWithoutRestartingTheOrigin() {
-        val motion = GlassDockMotion(0f)
-        val expectedPosition = SpringState(0f)
-        press(motion)
-        expectedPosition.springTo(2f, FlClashSprings.TravelSpring)
-        motion.advance(.009, 1f, held = true, dragging = true)
-        expectedPosition.tickDelta(.009)
-        assertTrue(motion.position.value > 0f)
-
-        repeat(8) { index ->
-            val target = 1.8f - index * .1f
-            val dt = .006 + index * .0007
-            motion.position.springTo(target, NativeDockPosition.FollowSpring)
-            expectedPosition.springTo(target, NativeDockPosition.FollowSpring)
-            motion.advance(dt, 1f, held = true, dragging = true)
-            expectedPosition.tickDelta(dt)
-            assertEquals(expectedPosition.value, motion.position.value, 1e-6f)
-            assertEquals(expectedPosition.velocity, motion.position.velocity, 1e-6f)
-        }
-    }
-
-    private fun assertValuesRetained(values: List<Pair<Float, Float>>, vertical: Float, motion: GlassDockMotion) {
-        values.zip(springs(motion)).forEach { (before, spring) ->
-            assertEquals(before.first, spring.value, 1e-6f)
-            assertEquals(before.second, spring.velocity, 1e-6f)
-        }
-        assertEquals(vertical, motion.stretchY, 1e-6f)
-    }
-
-    private fun assertEquivalent(expected: GlassDockMotion, actual: GlassDockMotion) {
-        springs(expected).zip(springs(actual)).forEach { (first, second) ->
-            assertEquals(first.value, second.value, 1e-6f)
-            assertEquals(first.velocity, second.velocity, 1e-6f)
-            assertEquals(first.isRunning, second.isRunning)
-        }
-        assertEquals(expected.stretchY, actual.stretchY, 1e-6f)
-        assertEquals(expected.dropping, actual.dropping)
     }
 }

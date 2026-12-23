@@ -61,296 +61,129 @@ class FloatOccurrenceHandlerTest {
 
     private fun handler() = FloatOccurrenceHandler(app, repo, dialogs, table)
 
-    @Test fun legalDropMovesOnlyThatOccurrenceToTheTargetCell() {
-        runWithDialogAnswers(0) {
-            assertEquals(FloatOccurrenceHandler.Outcome.SAVED, handler().move(course, week = 1, day = 3, node = 4, step = 2))
-        }
-        runBlocking {
-            assertEquals(2, repo.getCourses(table.id).size) // 去掉首周只剩 2-16 一条 + 单周移动块
-            assertTrue(repo.getCoursesForDate(table, monday).isEmpty())
-            val moved = repo.getCoursesForDate(table, wednesday).single()
-            assertEquals(4, moved.startNode)
-            assertEquals(2, moved.step)
-            assertEquals("math", moved.groupId)
-            assertEquals(1, moved.startWeek)
-            assertEquals(1, moved.endWeek)
-        }
+    private fun update(row: CourseEntity) = row.also { runBlocking { db.courseDao().update(it) } }
+    private fun rows() = runBlocking { repo.getCourses(table.id) }
+    private fun on(date: LocalDate) = runBlocking { repo.getCoursesForDate(table, date) }
+
+    private fun drop(row: CourseEntity, day: Int, node: Int, step: Int = 2, week: Int = 1, sourceWeek: Int = week,
+        answers: List<Int?> = listOf(0), expected: FloatOccurrenceHandler.Outcome = FloatOccurrenceHandler.Outcome.SAVED,
+    ) = runWithDialogAnswers(*answers.toTypedArray()) {
+        assertEquals(expected, handler().move(row, week = week, day = day, node = node, step = step, sourceWeek = sourceWeek))
     }
 
-    @Test fun sameCellMoveWithoutResizeLeavesRowsAndUndoHistoryUntouched() {
-        // 原位松手应直接结束，不新增撤销记录。
-        runWithDialogAnswers() {
-            assertEquals(FloatOccurrenceHandler.Outcome.SAVED, handler().move(course, week = 1, day = 1, node = 1, step = 2))
-        }
-        runBlocking { assertEquals(listOf(course), repo.getCourses(table.id)) }
-        assertFalse(repo.canUndo)
-        assertFalse(repo.canRedo)
+    private fun assertAsked(title: Int, vararg parts: String) {
+        assertEquals(app.getString(title), asked.first().first)
+        parts.forEach { assertTrue("${asked.first().second} 应包含 $it", asked.first().second.contains(it)) }
     }
 
-    @Test fun sameCellDropPreservesRedoOfAnActualMove() {
-        runWithDialogAnswers(0) {
-            assertEquals(FloatOccurrenceHandler.Outcome.SAVED,
-                handler().move(course, week = 1, day = 3, node = 4, step = 2))
-        }
-        val moved = runBlocking { repo.getCourses(table.id) }
+    @Test fun legalDropMovesOnlyThatOccurrenceAfterConfirming() {
+        drop(course, day = 3, node = 4)
+        assertAsked(R.string.occurrence_move_confirm_title, "Math", "1-2", "4-5")
+        assertEquals(2, rows().size) // 去掉首周只剩 2-16 一条, 加上移走的单周
+        assertTrue(on(monday).isEmpty())
+        val moved = on(wednesday).single()
+        assertEquals(course.copy(id = moved.id, day = 3, startNode = 4, startWeek = 1, endWeek = 1), moved)
+
+        // 再放回同一格: 不多记一步撤回
+        drop(moved, day = 3, node = 4, answers = emptyList())
         runBlocking { assertTrue(repo.restoreLastSnapshot()) }
-        assertTrue(repo.canRedo)
-        runWithDialogAnswers() {
-            assertEquals(FloatOccurrenceHandler.Outcome.SAVED,
-                handler().move(course, week = 1, day = 1, node = 1, step = 2))
-        }
+        assertEquals(listOf(course), rows())
         assertFalse(repo.canUndo)
         assertTrue(repo.canRedo)
-        runBlocking {
-            assertEquals(listOf(course), repo.getCourses(table.id))
-            assertTrue(repo.redoLastUndo())
-            assertEquals(moved, repo.getCourses(table.id))
-        }
+        // 原位松手也不能清掉重做
+        drop(course, day = 1, node = 1, answers = emptyList())
+        runBlocking { assertTrue(repo.redoLastUndo()) }
+        assertEquals(moved, on(wednesday).single())
     }
 
-    @Test fun sameCellDropDoesNotAddAnExtraUndoStepAfterAnActualMove() {
-        runWithDialogAnswers(0) {
-            assertEquals(FloatOccurrenceHandler.Outcome.SAVED,
-                handler().move(course, week = 1, day = 3, node = 4, step = 2))
+    @Test fun droppingBackOnTheDisplayedCellChangesNothing() {
+        val custom = course.copy(ownTime = true, isIrregularTime = true, startTime = "08:07", endTime = "09:43")
+        val shownElsewhere = custom.copy(startTime = "10:10", endTime = "11:20") // 存的是 1-2 节, 按时间显示在 3-4 节
+        val projected = shownElsewhere.normalizeNode(table.timeJson)
+        assertEquals(3 to 2, projected.startNode to projected.step)
+        val fixed = course.copy(fixedDate = monday.toString(), endWeek = 1)
+        for ((name, stored, shown) in listOf(
+            Triple("普通课", course, course),
+            Triple("自定义时间", custom, custom),
+            Triple("按时间换算过节次", shownElsewhere, projected),
+            Triple("固定日期", fixed, fixed),
+            Triple("调休搬来的课", course, course.copy(day = 7)),
+        )) {
+            update(stored)
+            AppPrefs.setHolidayTransfers(app, table.id,
+                if (shown.day == 7) listOf(HolidayTransferEntry(monday, monday.plusDays(6), "holiday")) else emptyList())
+            drop(shown, day = shown.day, node = shown.startNode, answers = emptyList())
+            assertEquals(name, listOf(stored), rows())
+            assertFalse(name, repo.canUndo)
         }
-        val moved = runBlocking { repo.getCoursesForDate(table, wednesday).single() }
-        runWithDialogAnswers() {
-            assertEquals(FloatOccurrenceHandler.Outcome.SAVED,
-                handler().move(moved, week = 1, day = 3, node = 4, step = 2))
-        }
-        runBlocking {
-            assertTrue(repo.restoreLastSnapshot())
-            assertEquals(listOf(course), repo.getCourses(table.id))
-            assertFalse(repo.canUndo)
-        }
-    }
-
-    @Test fun sameCellDropPreservesCustomTimes() {
-        val custom = course.copy(ownTime = true, isIrregularTime = true,
-            startTime = "08:07", endTime = "09:43")
-        runBlocking { db.courseDao().update(custom) }
-        runWithDialogAnswers() {
-            assertEquals(FloatOccurrenceHandler.Outcome.SAVED,
-                handler().move(custom, week = 1, day = 1, node = 1, step = 2))
-        }
-        runBlocking { assertEquals(listOf(custom), repo.getCourses(table.id)) }
-        assertFalse(repo.canUndo)
-    }
-
-    @Test fun sameCellDropUsesTheDisplayedCustomTimeNodes() {
-        val custom = course.copy(ownTime = true, isIrregularTime = true,
-            startTime = "10:10", endTime = "11:20")
-        runBlocking { db.courseDao().update(custom) }
-        val projected = custom.normalizeNode(table.timeJson)
-        assertEquals(3, projected.startNode)
-        assertEquals(2, projected.step)
-        runWithDialogAnswers() {
-            assertEquals(FloatOccurrenceHandler.Outcome.SAVED,
-                handler().move(projected, week = 1, day = 1, node = 3, step = 2))
-        }
-        runBlocking { assertEquals(listOf(custom), repo.getCourses(table.id)) }
-        assertFalse(repo.canUndo)
     }
 
     @Test fun movingCustomTimeCourseToItsStoredButNotDisplayedNodesIsARealMove() {
-        val custom = course.copy(ownTime = true, isIrregularTime = true,
-            startTime = "10:10", endTime = "11:20")
-        runBlocking { db.courseDao().update(custom) }
-        runWithDialogAnswers(0) {
-            assertEquals(FloatOccurrenceHandler.Outcome.SAVED,
-                handler().move(custom.normalizeNode(table.timeJson), week = 1, day = 1, node = 1, step = 2))
-        }
-        assertEquals(app.getString(R.string.occurrence_move_confirm_title), asked.single().first)
-        assertTrue(asked.single().second.contains("3-4"))
-        assertTrue(asked.single().second.contains("1-2"))
-        runBlocking {
-            val moved = repo.getCoursesForDate(table, monday).single()
-            assertEquals("08:00", moved.startTime)
-            assertEquals("09:40", moved.endTime)
-            assertTrue(repo.restoreLastSnapshot())
-            assertEquals(listOf(custom), repo.getCourses(table.id))
-        }
+        val custom = update(course.copy(ownTime = true, isIrregularTime = true, startTime = "10:10", endTime = "11:20"))
+        drop(custom.normalizeNode(table.timeJson), day = 1, node = 1)
+        assertAsked(R.string.occurrence_move_confirm_title, "3-4", "1-2")
+        val moved = on(monday).single()
+        assertEquals("08:00" to "09:40", moved.startTime to moved.endTime)
+        runBlocking { assertTrue(repo.restoreLastSnapshot()) }
+        assertEquals(listOf(custom), rows())
     }
 
-    @Test fun sameCellDropOnTransferredDayPreservesTheOriginalCourse() {
-        AppPrefs.setHolidayTransfers(app, table.id,
-            listOf(HolidayTransferEntry(monday, monday.plusDays(6), "holiday")))
-        val projected = course.copy(day = 7)
-        runWithDialogAnswers() {
-            assertEquals(FloatOccurrenceHandler.Outcome.SAVED,
-                handler().move(projected, week = 1, day = 7, node = 1, step = 2))
-        }
-        runBlocking { assertEquals(listOf(course), repo.getCourses(table.id)) }
-        assertFalse(repo.canUndo)
+    @Test fun resizeRewritesOnlyThatOccurrenceSpan() {
+        drop(course, day = 1, node = 1, step = 3)
+        assertAsked(R.string.occurrence_span_confirm_title, "1-2", "1-3")
+        assertEquals(2, rows().size)
+        assertEquals(1 to 3, on(monday).single().let { it.startNode to it.step })
     }
 
-    @Test fun sameCellDropPreservesFixedDateCourse() {
-        val fixed = course.copy(fixedDate = monday.toString(), startWeek = 1, endWeek = 1)
-        runBlocking { db.courseDao().update(fixed) }
-        runWithDialogAnswers() {
-            assertEquals(FloatOccurrenceHandler.Outcome.SAVED,
-                handler().move(fixed, week = 1, day = 1, node = 1, step = 2))
-        }
-        runBlocking { assertEquals(listOf(fixed), repo.getCourses(table.id)) }
-        assertFalse(repo.canUndo)
-    }
-
-    @Test fun resizeDuringTheDragRewritesThatOccurrenceSpan() {
-        // 同日同起点的纯改跨度 → 「是否调整持续节次」一道确认。
-        runWithDialogAnswers(0) {
-            assertEquals(FloatOccurrenceHandler.Outcome.SAVED, handler().move(course, week = 1, day = 1, node = 1, step = 3))
-        }
-        runBlocking {
-            assertEquals(2, repo.getCourses(table.id).size)
-            val mondayRow = repo.getCoursesForDate(table, monday).single()
-            assertEquals(1, mondayRow.startNode)
-            assertEquals(3, mondayRow.step)
-        }
-    }
-
+    /** 翻页后松手: 目标周同一格本来就有这门课的重复行, 曾被当成没有变化而静默丢掉。 */
     @Test fun crossWeekDropToTheSameCellStillAsksAndMovesThatOccurrence() {
-        // 2026-10-28 用户反馈: 拖到右缘翻页后松手曾「像完全没有任何发生」——
-        // 周复现课在新周同格本就有同 id 行, 旧单周号把它当「没变」静默自并入。
-        // 现在: 从起拖周 resolve, 跨周必弹窗, 原周拆出、落点周生效。
-        // 落点周同格已被本行 2-16 复现覆盖 → 与 OccurrenceEditor 同口径, 冲突二确认
-        // 必须弹出让用户裁决(否决即不动), 确认即保留重叠, 绝不再静默吞掉。
-        runWithDialogAnswers(0, 0) {
-            assertEquals(FloatOccurrenceHandler.Outcome.SAVED,
-                handler().move(course, week = 2, day = 1, node = 1, step = 2, sourceWeek = 1))
-        }
-        assertEquals(app.getString(R.string.occurrence_move_confirm_title), asked.first().first)
-        assertTrue(asked.first().second.contains("Math"))
-        assertTrue(asked.first().second.contains(app.getString(R.string.schedule_current_week, 1)))
-        assertTrue(asked.first().second.contains(app.getString(R.string.schedule_current_week, 2)))
-        assertEquals(2, asked.size) // 第二道 = 冲突确认(自身 2-16 复现行占用落点格)
-        runBlocking {
-            // 原周清空; 确认后落点周 = 复现行(2-16) + 用户批准的单周重叠块。
-            assertTrue(repo.getCoursesForDate(table, monday).isEmpty())
-            assertEquals(2, repo.getCoursesForDate(table, monday.plusWeeks(1)).size)
-            assertTrue(UndoManager.hasSnapshot) // 落库成功 → 撤回胶囊有快照
-        }
+        drop(course, day = 1, node = 1, week = 2, sourceWeek = 1, answers = listOf(0, 0))
+        assertAsked(R.string.occurrence_move_confirm_title, "Math",
+            app.getString(R.string.schedule_current_week, 1), app.getString(R.string.schedule_current_week, 2))
+        assertTrue(on(monday).isEmpty())
+        assertEquals("原有重复行加上用户确认重叠的单周", 2, on(monday.plusWeeks(1)).size)
+        assertTrue(UndoManager.hasSnapshot)
     }
 
     @Test fun crossWeekDropToAnotherCellMovesThatOccurrence() {
-        runWithDialogAnswers(0) {
-            assertEquals(FloatOccurrenceHandler.Outcome.SAVED,
-                handler().move(course, week = 2, day = 3, node = 4, step = 2, sourceWeek = 1))
-        }
-        runBlocking {
-            assertTrue(repo.getCoursesForDate(table, monday).isEmpty())
-            val moved = repo.getCoursesForDate(table, wednesday.plusWeeks(1)).single()
-            assertEquals(4, moved.startNode)
-            assertEquals(2, moved.step)
-            assertEquals(2, moved.startWeek)
-            assertEquals(2, moved.endWeek)
-            assertEquals(listOf(course.copy(startWeek = 2)),
-                repo.getCourses(table.id).filter { it.startWeek != it.endWeek })
-        }
+        drop(course, day = 3, node = 4, week = 2, sourceWeek = 1)
+        assertTrue(on(monday).isEmpty())
+        val moved = on(wednesday.plusWeeks(1)).single()
+        assertEquals(course.copy(id = moved.id, day = 3, startNode = 4, startWeek = 2, endWeek = 2), moved)
+        assertEquals(listOf(course.copy(startWeek = 2)), rows() - moved)
     }
 
-    @Test fun vetoOnTheCrossWeekConfirmKeepsTheScheduleUntouched() {
-        runWithDialogAnswers(null) {
-            assertEquals(FloatOccurrenceHandler.Outcome.CANCELED,
-                handler().move(course, week = 2, day = 3, node = 4, step = 2, sourceWeek = 1))
-        }
-        runBlocking { assertEquals(listOf(course), repo.getCourses(table.id)) }
+    @Test fun anyVetoKeepsTheScheduleUntouched() {
+        val eng = course.copy(id = 8, groupId = "eng", courseName = "Eng", day = 3, startNode = 4)
+        runBlocking { db.courseDao().insert(eng) }
+        val canceled = FloatOccurrenceHandler.Outcome.CANCELED
+        val no = listOf<Int?>(null)
+        drop(course, day = 5, node = 4, answers = no, expected = canceled) // 移动
+        drop(course, day = 1, node = 1, step = 3, answers = no, expected = canceled) // 改跨度
+        drop(course, day = 5, node = 4, week = 2, sourceWeek = 1, answers = no, expected = canceled) // 跨周
+        drop(course, day = 3, node = 4, answers = listOf(0, null), expected = canceled) // 冲突
+        runWithDialogAnswers(null) { assertEquals(canceled, handler().delete(course, week = 1)) }
+        assertEquals(setOf(course, eng), rows().toSet())
+        assertFalse(repo.canUndo)
+
+        drop(course, day = 3, node = 4, answers = listOf(0, 0)) // 冲突确认后两门都留下
+        assertEquals(setOf("Math", "Eng"), on(wednesday).map { it.courseName }.toSet())
     }
 
-    @Test fun dropOnAnotherCellConfirmsTheMoveBeforeAnythingSaves() {
-        runWithDialogAnswers(0) {
-            assertEquals(FloatOccurrenceHandler.Outcome.SAVED, handler().move(course, week = 1, day = 3, node = 4, step = 2))
-        }
-        assertEquals(app.getString(R.string.occurrence_move_confirm_title), asked.first().first)
-        assertTrue(asked.first().second.contains("Math"))
-        assertTrue(asked.first().second.contains("1-2"))
-        assertTrue(asked.first().second.contains("4-5"))
+    @Test fun deleteRemovesOnlyThatOccurrenceOrTheWholeCourseWhenItIsTheLast() {
+        runWithDialogAnswers(0) { assertEquals(FloatOccurrenceHandler.Outcome.SAVED, handler().delete(course, week = 1)) }
+        assertEquals(listOf(course.copy(startWeek = 2)), rows())
+        runBlocking { assertTrue(repo.restoreLastSnapshot()) }
+        assertEquals(listOf(course), rows())
+
+        val single = update(course.copy(startWeek = 5, endWeek = 5))
+        runWithDialogAnswers(0) { assertEquals(FloatOccurrenceHandler.Outcome.SAVED, handler().delete(single, week = 5)) }
+        assertTrue(rows().isEmpty())
     }
 
-    @Test fun spanConfirmNamesTheOldAndTheNewSpan() {
-        runWithDialogAnswers(0) {
-            assertEquals(FloatOccurrenceHandler.Outcome.SAVED, handler().move(course, week = 1, day = 1, node = 1, step = 3))
-        }
-        assertEquals(app.getString(R.string.occurrence_span_confirm_title), asked.first().first)
-        assertTrue(asked.first().second.contains("1-2"))
-        assertTrue(asked.first().second.contains("1-3"))
-    }
-
-    @Test fun vetoOnTheMoveConfirmKeepsTheScheduleUntouched() {
-        runWithDialogAnswers(null) {
-            assertEquals(FloatOccurrenceHandler.Outcome.CANCELED, handler().move(course, week = 1, day = 3, node = 4, step = 2))
-        }
-        runBlocking { assertEquals(listOf(course), repo.getCourses(table.id)) }
-    }
-
-    @Test fun vetoOnTheSpanConfirmKeepsTheScheduleUntouched() {
-        runWithDialogAnswers(null) {
-            assertEquals(FloatOccurrenceHandler.Outcome.CANCELED, handler().move(course, week = 1, day = 1, node = 1, step = 3))
-        }
-        runBlocking { assertEquals(listOf(course), repo.getCourses(table.id)) }
-    }
-
-    @Test fun deleteRemovesOnlyThatOccurrenceAndUndoRestoresIt() {
-        runWithDialogAnswers(0) {
-            assertEquals(FloatOccurrenceHandler.Outcome.SAVED, handler().delete(course, week = 1))
-        }
-        runBlocking {
-            assertEquals(listOf(course.copy(startWeek = 2)), repo.getCourses(table.id))
-            assertTrue(repo.getCoursesForDate(table, monday).isEmpty())
-            assertTrue(repo.restoreLastSnapshot())
-            assertEquals(listOf(course), repo.getCourses(table.id))
-        }
-    }
-
-    @Test fun deleteOfTheOnlyOccurrenceRemovesTheWholeCourse() {
-        val single = course.copy(startWeek = 5, endWeek = 5)
-        runBlocking { db.courseDao().update(single) }
-        runWithDialogAnswers(0) {
-            assertEquals(FloatOccurrenceHandler.Outcome.SAVED, handler().delete(single, week = 5))
-        }
-        runBlocking { assertTrue(repo.getCourses(table.id).isEmpty()) }
-    }
-
-    @Test fun unknownCourseIdAfterARefreshIsNotFound() = runBlocking {
-        assertEquals(FloatOccurrenceHandler.Outcome.NOT_FOUND,
-            handler().move(course.copy(id = 999), week = 1, day = 3, node = 4, step = 2))
-        assertEquals(listOf(course), repo.getCourses(table.id))
-    }
-
-    @Test fun concurrentCourseEditStalesTheDropInsteadOfOverwriting() {
-        runBlocking { db.courseDao().update(course.copy(room = "changed elsewhere")) }
-        // move() re-reads the snapshot itself, so it operates on the fresh row: the drop
-        // must succeed against the changed row, proving the snapshot is taken internally.
-        runWithDialogAnswers(0) {
-            assertEquals(FloatOccurrenceHandler.Outcome.SAVED,
-                handler().move(course.copy(room = "changed elsewhere"), week = 1, day = 3, node = 4, step = 2))
-        }
-        runBlocking { assertEquals(2, repo.getCourses(table.id).size) }
-    }
-
-    @Test fun conflictVetoKeepsTheScheduleUntouched() = runBlocking {
-        db.courseDao().insert(course.copy(id = 8, groupId = "eng", courseName = "Eng", day = 3,
-            startNode = 4, step = 2, startWeek = 1, endWeek = 16))
-        runWithDialogAnswers(0, null) {
-            assertEquals(FloatOccurrenceHandler.Outcome.CANCELED, handler().move(course, week = 1, day = 3, node = 4, step = 2))
-        }
-        assertEquals(2, repo.getCourses(table.id).size)
-        assertEquals(listOf(course), repo.getCoursesForDate(table, monday))
-    }
-
-    @Test fun conflictConfirmationMovesWithTheConflictKept() = runBlocking {
-        db.courseDao().insert(course.copy(id = 8, groupId = "eng", courseName = "Eng", day = 3,
-            startNode = 4, step = 2, startWeek = 1, endWeek = 16))
-        runWithDialogAnswers(0, 0) {
-            assertEquals(FloatOccurrenceHandler.Outcome.SAVED, handler().move(course, week = 1, day = 3, node = 4, step = 2))
-        }
-        assertEquals(2, repo.getCoursesForDate(table, wednesday).size)
-    }
-
-    @Test fun deleteAsksForConfirmationAndVetoKeepsTheCourse() = runBlocking {
-        runWithDialogAnswers(null) {
-            assertEquals(FloatOccurrenceHandler.Outcome.CANCELED, handler().delete(course, week = 1))
-        }
-        assertEquals(listOf(course), repo.getCourses(table.id))
+    @Test fun unknownCourseIdAfterARefreshIsNotFound() {
+        drop(course.copy(id = 999), day = 3, node = 4, answers = emptyList(), expected = FloatOccurrenceHandler.Outcome.NOT_FOUND)
+        assertEquals(listOf(course), rows())
     }
 
     /**

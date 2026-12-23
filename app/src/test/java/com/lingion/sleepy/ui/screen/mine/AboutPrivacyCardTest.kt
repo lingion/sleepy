@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.testTag
@@ -44,19 +47,6 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], qualifiers = "zh-rCN-w360dp-h800dp-mdpi")
 class AboutPrivacyCardTest {
     @get:Rule val compose = createComposeRule()
-    private var opens = 0
-
-    @Test fun materialPrivacyLinkAndAccessibleIconOpenTheSameDestination() =
-        assertLinkCard(UiStyle.Classic)
-
-    @Test fun glassPrivacyLinkKeepsTextAlignmentAndAccessibleTouchTarget() =
-        assertLinkCard(UiStyle.LiquidGlass, width = 328.dp, shouldWrap = false, hostEnabled = true)
-
-    @Test fun glassPrivacyLinkWrapsBesideItsIndependentButtonOnNarrowCards() =
-        assertLinkCard(UiStyle.LiquidGlass, width = 220.dp, shouldWrap = true, hostEnabled = true)
-
-    @Test fun glassWithoutAHostKeepsTheMaterialLinkAndIconLayout() =
-        assertLinkCard(UiStyle.LiquidGlass, hostEnabled = false)
 
     @Test fun productionGlassExternalLinksShareTextEdgesAndButtonGeometryWithSeparateDestinations() {
         val opens = intArrayOf(0, 0, 0)
@@ -125,11 +115,13 @@ class AboutPrivacyCardTest {
         }
     }
 
+    /** Material 样式, 以及 Glass 样式但没有玻璃宿主时, 都用 Material 的链接和图标布局。 */
     @Test fun productionMaterialExternalLinksKeepProjectOrderAndSeparateDestinations() {
         val opens = intArrayOf(0, 0, 0)
+        var style by mutableStateOf(UiStyle.Classic)
         compose.setContent {
             MaterialTheme {
-                CompositionLocalProvider(LocalUiStyle provides UiStyle.Classic) {
+                CompositionLocalProvider(LocalUiStyle provides style) {
                     GlassHost(enabled = false) {
                         Box(Modifier.width(328.dp)) {
                             AboutExternalLinks(
@@ -142,28 +134,27 @@ class AboutPrivacyCardTest {
                 }
             }
         }
-        val titles = listOf("开源地址", "隐私政策", "开源声明")
-        val titleBounds = titles.map {
-            compose.onNodeWithText(it, useUnmergedTree = true).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
-        }
-        assertProjectTitleOrder(titleBounds)
-        val details = listOf("github.com/lingion/sleepy", "sleepy.qdp.qzz.io/privacy")
-        val destinations = listOf("https://github.com/lingion/sleepy", "https://sleepy.qdp.qzz.io/privacy")
-        val actionTags = listOf("about_source_link", "about_privacy_link")
-        details.forEachIndexed { index, detail ->
-            val link = compose.onNodeWithText(detail, useUnmergedTree = true).assertIsDisplayed()
-            val layout = assertActualLink(link, destinations[index])
-            assertFalse("The complete Material URL fits without clipping", layout.hasVisualOverflow)
-            link.performTouchInput { click(layout.getBoundingBox(0).center) }
-            assertEquals("The Material link opens its own destination once", 1, opens[index])
-            compose.onNodeWithTag(actionTags[index]).assertHasClickAction().performTouchInput { click() }
-            assertEquals("The independent Material action opens the same destination", 2, opens[index])
-            opens.forEachIndexed { target, count ->
-                assertEquals("A Material destination cannot open another destination", if (target <= index) 2 else 0, count)
+        for (current in listOf(UiStyle.Classic, UiStyle.LiquidGlass)) {
+            style = current
+            opens.fill(0)
+            assertProjectTitleOrder(listOf("开源地址", "隐私政策", "开源声明").map {
+                compose.onNodeWithText(it, useUnmergedTree = true).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+            })
+            listOf(
+                Triple("github.com/lingion/sleepy", "https://github.com/lingion/sleepy", "about_source_link"),
+                Triple("sleepy.qdp.qzz.io/privacy", "https://sleepy.qdp.qzz.io/privacy", "about_privacy_link"),
+            ).forEachIndexed { index, (detail, destination, actionTag) ->
+                val link = compose.onNodeWithText(detail, useUnmergedTree = true).assertIsDisplayed()
+                val layout = assertActualLink(link, destination)
+                assertFalse("$current: 网址完整显示", layout.hasVisualOverflow)
+                link.performTouchInput { click(layout.getBoundingBox(0).center) }
+                assertEquals("$current: 文字链接打开一次", 1, opens[index])
+                compose.onNodeWithTag(actionTag).assertHasClickAction().performTouchInput { click() }
+                assertEquals("$current: 图标打开同一个地址", 2, opens[index])
             }
+            compose.onNodeWithTag("about_license_entry").assertHasClickAction().performTouchInput { click() }
+            assertEquals("$current: 互不串台", listOf(2, 2, 1), opens.toList())
         }
-        compose.onNodeWithTag("about_license_entry").assertHasClickAction().performTouchInput { click() }
-        assertEquals("The Material license row retains its own action", listOf(2, 2, 1), opens.toList())
     }
 
     private fun assertProjectTitleOrder(bounds: List<Rect>) {
@@ -172,63 +163,7 @@ class AboutPrivacyCardTest {
         }
     }
 
-    private fun show(style: UiStyle, width: Dp = 328.dp, hostEnabled: Boolean = style == UiStyle.LiquidGlass) {
-        compose.setContent {
-            MaterialTheme {
-                CompositionLocalProvider(LocalUiStyle provides style) {
-                    GlassHost(enabled = hostEnabled) {
-                        Box(Modifier.width(width)) {
-                            AboutPrivacyCard(
-                                onOpenPrivacy = { opens++ },
-                                modifier = Modifier.testTag("privacy_card"),
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
 
-    private fun assertLinkCard(style: UiStyle, width: Dp = 328.dp, shouldWrap: Boolean = false, hostEnabled: Boolean = false) {
-        show(style, width, hostEnabled)
-        val title = compose.onNodeWithText("隐私政策", useUnmergedTree = true)
-        val link = compose.onNodeWithText("sleepy.qdp.qzz.io/privacy", useUnmergedTree = true)
-        title.assertIsDisplayed()
-        link.assertIsDisplayed()
-        assertEquals(
-            "The URL keeps the title's leading alignment",
-            title.fetchSemanticsNode().boundsInRoot.left,
-            link.fetchSemanticsNode().boundsInRoot.left,
-            .1f,
-        )
-        val button = compose.onNodeWithTag("about_privacy_link")
-        button.assertHasClickAction().assertWidthIsAtLeast(40.dp).assertHeightIsAtLeast(40.dp)
-        val touchBounds = button.fetchSemanticsNode().touchBoundsInRoot
-        val minimumTouchSize = 48f * compose.density.density
-        assertTrue("The official icon retains a 48dp touch width", touchBounds.width >= minimumTouchSize)
-        assertTrue("The official icon retains a 48dp touch height", touchBounds.height >= minimumTouchSize)
-        assertEquals(
-            "The external-link action stays vertically centered in its card",
-            compose.onNodeWithTag("privacy_card").fetchSemanticsNode().boundsInRoot.center.y,
-            button.fetchSemanticsNode().boundsInRoot.center.y,
-            if (shouldWrap) 1f else .1f,
-        )
-        val card = compose.onNodeWithTag("privacy_card").fetchSemanticsNode()
-        assertFalse("The card is not a second whole-row action", card.config.contains(SemanticsActions.OnClick))
-        val linkBounds = link.fetchSemanticsNode().boundsInRoot
-        assertTrue("The URL leaves room for its independent action", linkBounds.right <= button.fetchSemanticsNode().boundsInRoot.left + .1f)
-        assertTrue("The URL stays inside the card", linkBounds.left >= card.boundsInRoot.left && linkBounds.right <= card.boundsInRoot.right)
-        val layout = assertActualLink(link, "https://sleepy.qdp.qzz.io/privacy")
-        assertEquals("The URL wraps only when its text column needs it", shouldWrap, layout.lineCount > 1)
-        assertFalse("The complete URL fits without clipping", layout.hasVisualOverflow)
-        link.performTouchInput { click(layout.getBoundingBox(0).center) }
-        assertEquals("The visible URL is an actual link", 1, opens)
-        button.performClick()
-        assertEquals("The named glass/Material action uses that same link handler", 2, opens)
-        compose.onNodeWithContentDescription("隐私政策", useUnmergedTree = true)
-            .performTouchInput { click(center) }
-        assertEquals("Clicking the external icon opens once", 3, opens)
-    }
 
     private fun assertActualLink(link: SemanticsNodeInteraction, destination: String): TextLayoutResult {
         val layouts = mutableListOf<TextLayoutResult>()

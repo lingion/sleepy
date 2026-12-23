@@ -53,105 +53,65 @@ class WidgetAppearancePreviewTest {
         return tableId
     }
 
-    @Test fun todayPreviewUsesRealCoursesFromToday() = runBlocking {
+    @Test fun previewShowsRealCoursesOfTheCurrentDays() = runBlocking {
         tableWithCourse(today.dayOfWeek.value)
-        val preview = WidgetAppearancePreview.loadToday(app, 81)
-        assertEquals(today, preview.date)
-        assertEquals(listOf("Real course"), preview.courses.map { it.courseName })
+        val single = WidgetAppearancePreview.loadToday(app, 81)
+        assertEquals(today, single.date)
+        assertEquals(listOf("Real course"), single.courses.map { it.courseName })
+        val double = WidgetAppearancePreview.loadTwoDay(app, 81)
+        assertEquals(today, double.days.first().date)
+        assertEquals(listOf("Real course"), double.days.flatMap { it.courses }.map { it.courseName })
     }
 
-    @Test fun todayPreviewUsesNearestBusyDayWhenTodayIsEmpty() = runBlocking {
+    @Test fun previewFallsForwardToTheNearestBusyDays() = runBlocking {
         tableWithCourse(today.plusDays(2).dayOfWeek.value)
-        val preview = WidgetAppearancePreview.loadToday(app, 81)
-        assertEquals(today.plusDays(2), preview.date)
-        assertEquals(listOf("Real course"), preview.courses.map { it.courseName })
+        val single = WidgetAppearancePreview.loadToday(app, 81)
+        assertEquals(today.plusDays(2), single.date)
+        assertEquals(listOf("Real course"), single.courses.map { it.courseName })
+        val double = WidgetAppearancePreview.loadTwoDay(app, 81)
+        assertEquals(listOf(today.plusDays(2), today.plusDays(9)), double.days.map { it.date })
+        assertEquals(2, double.days.flatMap { it.courses }.size)
     }
 
-    @Test fun emptySchedulePreviewShowsLocalizedSamplesWithoutWritingThem() = runBlocking {
-        val preview = WidgetAppearancePreview.loadToday(app, 81)
-        assertEquals(today, preview.date)
-        assertEquals(listOf(
-            app.getString(R.string.widget_preview_sample_math),
-            app.getString(R.string.widget_preview_sample_english)
-        ), preview.courses.map { it.courseName })
-        assertTrue(preview.courses.all { it.id < 0 })
+    @Test fun emptySchedulePreviewShowsSamplesWithoutWritingThem() = runBlocking {
+        val samples = listOf(R.string.widget_preview_sample_math, R.string.widget_preview_sample_english).map(app::getString)
+        val single = WidgetAppearancePreview.loadToday(app, 81)
+        assertEquals(today, single.date)
+        assertEquals(samples, single.courses.map { it.courseName })
+        val double = WidgetAppearancePreview.loadTwoDay(app, 81)
+        assertEquals(listOf(today, today.plusDays(1)), double.days.map { it.date })
+        assertEquals(2, double.days.first().courses.size)
+        assertTrue((single.courses + double.days.first().courses).all { it.id < 0 })
         assertTrue(repo.getAllCourses().isEmpty())
     }
 
-    @Test fun twoDayPreviewUsesRealTodayAndTomorrow() = runBlocking {
-        tableWithCourse(today.dayOfWeek.value)
-        val preview = WidgetAppearancePreview.loadTwoDay(app, 81)
-        assertEquals(today, preview.days.first().date)
-        assertEquals(listOf("Real course"), preview.days.flatMap { it.courses }.map { it.courseName })
-    }
-
-    @Test fun twoDayPreviewUsesNearestBusyDaysWhenTodayAndTomorrowAreEmpty() = runBlocking {
-        tableWithCourse(today.plusDays(2).dayOfWeek.value)
-        val preview = WidgetAppearancePreview.loadTwoDay(app, 81)
-        assertEquals(today.plusDays(2), preview.days.first().date)
-        assertEquals(listOf(today.plusDays(2), today.plusDays(9)), preview.days.map { it.date })
-        assertEquals(2, preview.days.flatMap { it.courses }.size)
-    }
-
-    @Test fun refreshRoundTripPersistsExplicitNearestDayThenClearsBackToToday() = runBlocking {
-        tableWithCourse(today.plusDays(2).dayOfWeek.value)
-        TodayDateNavStore.select(app, 81, today, today)
-        assertTrue(TodayDateNavStore.hasNavigation(app, 81, today))
-        assertEquals(today, TodayDateNavStore.target(app, 81, today))
-        assertEquals(today, TodayWidgetReceiver.loadDataSync(app, 81).date)
-
-        TodayWidgetReceiver.toggleNearestBusyDay(app, 81)
-        assertTrue(TodayDateNavStore.hasNavigation(app, 81, today))
-        assertEquals(today.plusDays(2), TodayDateNavStore.target(app, 81, today))
-        assertEquals(today.plusDays(2), TodayWidgetReceiver.loadDataSync(app, 81).date)
-
-        TodayWidgetReceiver.toggleNearestBusyDay(app, 81)
-        assertTrue(TodayDateNavStore.hasNavigation(app, 81, today))
-        assertEquals(today, TodayDateNavStore.target(app, 81, today))
-        assertEquals(today, TodayWidgetReceiver.loadDataSync(app, 81).date)
-
-        TodayWidgetReceiver.toggleNearestBusyDay(app, 81)
-        assertTrue(TodayDateNavStore.hasNavigation(app, 81, today))
-        assertEquals(today.plusDays(2), TodayWidgetReceiver.loadDataSync(app, 81).date)
-    }
-
-    @Test fun nearestDayToggleRespectsGlobalAndTodaySwitches() = runBlocking {
-        tableWithCourse(today.plusDays(2).dayOfWeek.value)
-        AppPrefs.setNearestBusyDay(app, false)
-        assertNull(TodayWidgetReceiver.loadDataSync(app, 81).nearestBusyTargetDate)
-        TodayWidgetReceiver.toggleNearestBusyDay(app, 81)
+    /** 自动落在最近有课日时，按钮在“今天”与“最近有课日”间往返；明确选择次日零点失效。 */
+    @Test fun nearestDayToggleRoundTripsAndExpiresAtMidnight() = runBlocking {
+        val busy = today.plusDays(2)
+        tableWithCourse(busy.dayOfWeek.value)
+        fun shown() = TodayWidgetReceiver.loadDataSync(app, 81).date
         assertFalse(TodayDateNavStore.hasNavigation(app, 81, today))
-
-        AppPrefs.setNearestBusyDay(app, true)
-        AppPrefs.setNearestBusyDayWidgetToday(app, false)
-        assertNull(TodayWidgetReceiver.loadDataSync(app, 81).nearestBusyTargetDate)
-        TodayWidgetReceiver.toggleNearestBusyDay(app, 81)
-        assertFalse(TodayDateNavStore.hasNavigation(app, 81, today))
-    }
-
-    @Test fun explicitTodayExpiresAtMidnightAndRestoresAutomaticNearestDay() = runBlocking {
-        tableWithCourse(today.plusDays(2).dayOfWeek.value)
-        TodayDateNavStore.select(app, 81, today, today)
-        assertEquals(today, TodayWidgetReceiver.loadDataSync(app, 81).date)
+        assertEquals(busy, shown())
+        for (expected in listOf(today, busy, today)) {
+            TodayWidgetReceiver.toggleNearestBusyDay(app, 81)
+            assertTrue(TodayDateNavStore.hasNavigation(app, 81, today))
+            assertEquals(expected, TodayDateNavStore.target(app, 81, today))
+            assertEquals(expected, shown())
+        }
 
         AppClock.setAbsolute(today.plusDays(1).atStartOfDay(AppClock.zone).toInstant().toEpochMilli())
         assertFalse(TodayDateNavStore.hasNavigation(app, 81, today.plusDays(1)))
-        assertEquals(today.plusDays(2), TodayWidgetReceiver.loadDataSync(app, 81).date)
+        assertEquals(busy, shown())
     }
 
-    @Test fun automaticNearestDayReturnsToExplicitTodayWithoutBouncingBack() = runBlocking {
+    @Test fun nearestDayToggleDoesNothingWhenEitherSwitchIsOff() = runBlocking {
         tableWithCourse(today.plusDays(2).dayOfWeek.value)
-        assertEquals(today.plusDays(2), TodayWidgetReceiver.loadDataSync(app, 81).date)
-        TodayWidgetReceiver.toggleNearestBusyDay(app, 81)
-        assertTrue(TodayDateNavStore.hasNavigation(app, 81, today))
-        assertEquals(today, TodayWidgetReceiver.loadDataSync(app, 81).date)
-    }
-
-    @Test fun emptyTwoDayPreviewShowsSamplesWithoutWritingThem() = runBlocking {
-        val preview = WidgetAppearancePreview.loadTwoDay(app, 81)
-        assertEquals(listOf(today, today.plusDays(1)), preview.days.map { it.date })
-        assertEquals(2, preview.days.first().courses.size)
-        assertTrue(preview.days.first().courses.all { it.id < 0 })
-        assertTrue(repo.getAllCourses().isEmpty())
+        for ((global, widget) in listOf(false to true, true to false)) {
+            AppPrefs.setNearestBusyDay(app, global)
+            AppPrefs.setNearestBusyDayWidgetToday(app, widget)
+            assertNull(TodayWidgetReceiver.loadDataSync(app, 81).nearestBusyTargetDate)
+            TodayWidgetReceiver.toggleNearestBusyDay(app, 81)
+            assertFalse("global=$global widget=$widget", TodayDateNavStore.hasNavigation(app, 81, today))
+        }
     }
 }

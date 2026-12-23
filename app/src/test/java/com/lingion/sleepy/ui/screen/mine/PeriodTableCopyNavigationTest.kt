@@ -77,13 +77,13 @@ class PeriodTableCopyNavigationTest {
             ))
         }
         AppPrefs.setCurrentTableId(app, 1L)
-        compose.runOnIdle { model = ScheduleViewModel() }
+        model = ScheduleViewModel()
         await { model.state.value.currentTable?.id == 1L }
     }
 
     @After fun cleanup() {
         val modelJob = model.viewModelScope.coroutineContext[Job]!!
-        compose.runOnIdle { modelJob.cancel() }
+        modelJob.cancel()
         await { modelJob.isCompleted }
         runBlocking { modelJob.cancelAndJoin() }
         ReminderRescheduler.resetForTest()
@@ -195,11 +195,8 @@ class PeriodTableCopyNavigationTest {
     }
 
     private fun newPeriodCreation(): EditorCreation {
-        lateinit var creation: EditorCreation
-        compose.runOnIdle {
-            creation = model.newPeriodEditorCreation("copy-draft", restoredId = null)
-            creation.start()
-        }
+        val creation = model.newPeriodEditorCreation("copy-draft", restoredId = null)
+        creation.start()
         await { creation.state.value is EditorCreationState.Ready }
         return creation
     }

@@ -1,34 +1,33 @@
 package com.lingion.sleepy.console
 
+import com.lingion.sleepy.console.handlers.EnableFlow
+import com.lingion.sleepy.console.handlers.UnlockTapCounter
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.util.concurrent.Callable
+import java.util.concurrent.CyclicBarrier
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
-/**
- * Task 1 bridge 单元测试 — TokenStore / Envelope / AuditLog / DebugGate / CommandRouter。
- *
- * 锁的是纯逻辑面（SPEC §6：鉴权拒绝路径必有红绿用例）。NanoHTTPD 真 socket 行为
- * 属设备侧验证（Task 8 instrumented + agent 实测），unit JVM 层只锁分发/鉴权/审计逻辑。
- */
+/** 调试控制台的安全边界：解锁口令、令牌、鉴权白名单、路由与审计。 */
 class BridgeUnitTest {
-
     private var fakeNow = 1_000_000L
-
     private val now: () -> Long = { fakeNow }
 
     @Before
     fun setUp() {
-        fakeNow = 1_000_000L
         DebugGate.reset(forTestNow = now)
         TokenStore.reset(passphrase = "right-pass", forTestNow = now)
         CommandRouter.reset()
+        UnlockTapCounter.reset()
     }
 
     @After
@@ -37,326 +36,212 @@ class BridgeUnitTest {
         DebugGate.reset(forTestNow = sys)
         TokenStore.reset(passphrase = "", forTestNow = sys)
         CommandRouter.reset()
+        UnlockTapCounter.reset()
     }
 
-    // ---- TokenStore: 口令签发 ----
+    private fun call(path: String, method: String = "POST", body: String = "") =
+        JSONObject(runBlocking { CommandRouter.dispatch(path, method, ConsoleRequest(body = body)) })
+
+    // ---- 解锁 ----
 
     @Test
-    fun unlock_with_correct_passphrase_while_armed_issues_token() {
+    fun seven_taps_within_the_window_arm_the_unlock() {
+        repeat(6) { assertFalse(UnlockTapCounter.registerTap(nowMs = fakeNow + it * 100L)) }
+        assertTrue(UnlockTapCounter.registerTap(nowMs = fakeNow + 600L))
+
+        UnlockTapCounter.reset()
+        repeat(3) { UnlockTapCounter.registerTap(nowMs = fakeNow) }
+        val later = fakeNow + 61_000L
+        repeat(6) { assertFalse("窗口过期后重新计数", UnlockTapCounter.registerTap(nowMs = later)) }
+        assertTrue(UnlockTapCounter.registerTap(nowMs = later))
+    }
+
+    @Test
+    fun passphrase_is_only_accepted_while_armed_for_up_to_60s() {
+        assertEquals(UnlockResult.NOT_ARMED, TokenStore.attemptUnlock("right-pass"))
         DebugGate.armUnlock()
-        val r = TokenStore.attemptUnlock("right-pass")
-        assertEquals(UnlockResult.OK, r)
-        val token = TokenStore.issue()
-        assertNotNull(token)
-        assertTrue("签发的 token 必须当场可验", TokenStore.verify(token))
-    }
+        assertTrue(DebugGate.isUnlockArmed)
+        DebugGate.clearArm()
+        assertFalse("关闭弹窗立即撤销等待态", DebugGate.isUnlockArmed)
 
-    @Test
-    fun unlock_with_wrong_passphrase_returns_WRONG_PASSPHRASE_and_issues_nothing() {
         DebugGate.armUnlock()
-        val r = TokenStore.attemptUnlock("wrong-pass")
-        assertEquals(UnlockResult.WRONG_PASSPHRASE, r)
-        assertNull(TokenStore.issue())
-    }
-
-    @Test
-    fun unlock_returns_NOT_ARMED_when_armedAt_null() {
-        val r = TokenStore.attemptUnlock("right-pass")
-        assertEquals(UnlockResult.NOT_ARMED, r)
-        assertNull(TokenStore.issue())
-    }
-
-    @Test
-    fun unlock_returns_NOT_ARMED_when_arm_expired_past_60s() {
-        DebugGate.armUnlock()
-        fakeNow += 61_000L
-        val r = TokenStore.attemptUnlock("right-pass")
-        assertEquals(UnlockResult.NOT_ARMED, r)
+        fakeNow += 60_001L
         assertFalse(DebugGate.isUnlockArmed)
+        assertEquals(UnlockResult.NOT_ARMED, TokenStore.attemptUnlock("right-pass"))
         assertNull(TokenStore.issue())
-    }
 
-    @Test
-    fun unlock_still_accepted_at_exactly_60s_boundary() {
         DebugGate.armUnlock()
         fakeNow += 60_000L
-        assertTrue("60s 整点仍在等待解锁窗口内(过期判定用 >)", DebugGate.isUnlockArmed)
+        assertEquals(UnlockResult.WRONG_PASSPHRASE, TokenStore.attemptUnlock("wrong"))
+        assertNull(TokenStore.issue())
+        assertEquals("整 60 秒仍在窗口内", UnlockResult.OK, TokenStore.attemptUnlock("right-pass"))
+        assertTrue(DebugGate.isReleaseUnlocked)
+        assertTrue(TokenStore.verify(TokenStore.issue()))
+    }
+
+    @Test
+    fun repeated_wrong_passphrases_back_off_and_the_window_doubles() {
+        DebugGate.armUnlock()
+        repeat(3) { assertEquals(UnlockResult.WRONG_PASSPHRASE, TokenStore.attemptUnlock("bad")) }
+        fakeNow += 7_999L
+        assertEquals("退避期内口令正确也拒绝", UnlockResult.BACKOFF, TokenStore.attemptUnlock("right-pass"))
+        fakeNow += 1L
+        assertEquals(UnlockResult.WRONG_PASSPHRASE, TokenStore.attemptUnlock("bad"))
+        fakeNow += 15_999L
+        assertEquals(UnlockResult.BACKOFF, TokenStore.attemptUnlock("right-pass"))
+        assertNull(TokenStore.issue())
+        fakeNow += 1L
         assertEquals(UnlockResult.OK, TokenStore.attemptUnlock("right-pass"))
     }
 
-    // ---- TokenStore: 错 3 次指数退避 ----
+    // ---- 令牌 ----
 
     @Test
-    fun three_wrong_attempts_then_even_correct_passphrase_is_BACKOFF() {
-        DebugGate.armUnlock()
-        repeat(3) { assertEquals(UnlockResult.WRONG_PASSPHRASE, TokenStore.attemptUnlock("bad")) }
-        val r = TokenStore.attemptUnlock("right-pass")
-        assertEquals("退避窗口内口令对也拒发", UnlockResult.BACKOFF, r)
+    fun token_dies_on_expiry_replacement_and_revocation() {
+        TokenStore.grantNewToken()
+        val first = TokenStore.issue()!!
+        assertEquals(64, first.length)
+        assertTrue(TokenStore.verify(first))
+        val tampered = (if (first.first() == 'a') "b" else "a") + first.drop(1)
+        listOf(null, "", tampered).forEach { assertFalse("$it", TokenStore.verify(it)) }
+
+        TokenStore.grantNewToken()
+        val second = TokenStore.issue()!!
+        assertNotEquals(first, second)
+        assertFalse("换发后旧令牌立即失效", TokenStore.verify(first))
+
+        TokenStore.revoke()
+        assertFalse(TokenStore.verify(second))
+
+        TokenStore.grantNewToken()
+        val third = TokenStore.issue()!!
+        fakeNow += 24L * 3_600_000L + 1L
+        assertFalse("24 小时硬过期", TokenStore.verify(third))
         assertNull(TokenStore.issue())
     }
 
     @Test
-    fun backoff_window_is_8s_after_three_fails() {
+    fun invalidating_the_gate_clears_activation_unlock_and_arming() {
+        DebugGate.activate(debugBuild = false, releaseUnlocked = true)
         DebugGate.armUnlock()
-        repeat(3) { TokenStore.attemptUnlock("bad") }
-        fakeNow += 7_999L
-        assertEquals("窗口未到仍拒", UnlockResult.BACKOFF, TokenStore.attemptUnlock("right-pass"))
-        fakeNow += 1L // 距第 3 次失败整 8s
-        assertEquals("窗口已过恢复校验", UnlockResult.OK, TokenStore.attemptUnlock("right-pass"))
-    }
-
-    @Test
-    fun backoff_window_doubles_after_fourth_fail() {
-        DebugGate.armUnlock()
-        repeat(3) { TokenStore.attemptUnlock("bad") }
-        fakeNow += 9_000L // 8s 窗口已过 → 第 4 次尝试放行校验，错 → failCount=4，窗口 16s
-        assertEquals(UnlockResult.WRONG_PASSPHRASE, TokenStore.attemptUnlock("bad"))
-        fakeNow += 15_000L
-        assertEquals(UnlockResult.BACKOFF, TokenStore.attemptUnlock("right-pass"))
-        fakeNow += 1_000L
-        assertEquals(UnlockResult.OK, TokenStore.attemptUnlock("right-pass"))
-    }
-
-    // ---- TokenStore: token 24h 过期 ----
-
-    @Test
-    fun verify_rejects_expired_token_after_24h() {
-        DebugGate.armUnlock()
-        assertEquals(UnlockResult.OK, TokenStore.attemptUnlock("right-pass"))
-        val token = TokenStore.issue()!!
-        assertTrue(TokenStore.verify(token))
-        fakeNow += 24L * 3_600_000L + 1L
-        assertFalse("token 必须 24h 硬过期", TokenStore.verify(token))
-        assertNull("过期后 issue() 不再暴露 token", TokenStore.issue())
-    }
-
-    @Test
-    fun verify_rejects_null_wrong_and_tampered_tokens() {
-        DebugGate.armUnlock()
-        TokenStore.attemptUnlock("right-pass")
-        val token = TokenStore.issue()!!
-        assertFalse(TokenStore.verify(null))
-        assertFalse(TokenStore.verify(""))
-        val tampered = if (token.first() == 'a') "b" + token.drop(1) else "a" + token.drop(1)
-        assertFalse(TokenStore.verify(tampered))
-    }
-
-    // ---- Envelope: 统一响应形状 ----
-
-    @Test
-    fun err_401_envelope_has_exact_shape() {
-        val o = JSONObject(Envelope.err(401, "missing token"))
-        assertFalse(o.getBoolean("ok"))
-        assertEquals("missing token", o.getString("error"))
-        assertEquals(401, o.getInt("code"))
-    }
-
-    @Test
-    fun ok_envelope_wraps_json_data_verbatim() {
-        val body = Envelope.ok("""{"paths":["/v1/hello"],"active":true}""")
-        val o = JSONObject(body)
-        assertTrue(o.getBoolean("ok"))
-        val data = o.getJSONObject("data")
-        assertEquals("/v1/hello", data.getJSONArray("paths").getString(0))
-        assertTrue(data.getBoolean("active"))
-    }
-
-    @Test
-    fun ok_envelope_without_data_emits_empty_object() {
-        val o = JSONObject(Envelope.ok(null))
-        assertTrue(o.getBoolean("ok"))
-        assertEquals("{}", o.getJSONObject("data").toString())
-    }
-
-    // ---- AuditLog: 只记端点与 token 后 4 位，绝不记 body ----
-
-    @Test
-    fun audit_record_contains_no_request_body_and_only_token_suffix() {
-        val audit = AuditLog(capacity = 200)
-        audit.record(
-            method = "POST",
-            path = "/v1/data/course",
-            token = "ABCDEFGH9999",
-            responseCode = 200,
-            nowMs = 1_700_000_000_000L,
-        )
-        val o = audit.entries().single()
-        assertEquals("POST", o.getString("method"))
-        assertEquals("/v1/data/course", o.getString("path"))
-        assertEquals("9999", o.getString("tokenSuffix"))
-        assertTrue("成功响应 ok=true", o.getBoolean("ok"))
-        val json = o.toString()
-        assertFalse("全 token 禁入审计", json.contains("ABCDEFGH"))
-        assertFalse("请求体禁入审计", json.contains("body"))
-    }
-
-    @Test
-    fun audit_record_with_null_token_and_error_code() {
-        val audit = AuditLog(capacity = 4)
-        audit.record("POST", "/v1/enable", null, 401, 1L)
-        val o = audit.entries().single()
-        assertFalse("无 token 时不得出现 tokenSuffix", o.has("tokenSuffix"))
-        assertFalse(o.has("token"))
-        assertFalse(o.has("body"))
-        assertFalse(o.getBoolean("ok"))
-        assertEquals(401, o.getInt("code"))
-    }
-
-    @Test
-    fun audit_ring_buffer_drops_oldest_beyond_capacity() {
-        val audit = AuditLog(capacity = 200)
-        repeat(250) { i -> audit.record("GET", "/p/$i", null, 200, i.toLong()) }
-        val es = audit.entries()
-        assertEquals(200, es.size)
-        assertEquals("/p/50", es.first().getString("path"))
-        assertEquals("/p/249", es.last().getString("path"))
-    }
-
-    // ---- DebugGate: 进程态 + 失效倒计时 ----
-
-    @Test
-    fun gate_activate_deactivate_flips_isActive() {
-        assertFalse(DebugGate.isActive)
+        assertTrue(DebugGate.isActive && DebugGate.isReleaseUnlocked)
+        DebugGate.invalidate()
+        assertFalse(DebugGate.isActive || DebugGate.isReleaseUnlocked)
+        assertNull(DebugGate.unlockArmedAt)
         DebugGate.activate(debugBuild = true, releaseUnlocked = false)
-        assertTrue(DebugGate.isActive)
-        assertTrue(DebugGate.debugBuild)
-        assertFalse(DebugGate.isReleaseUnlocked)
         DebugGate.deactivate()
         assertFalse(DebugGate.isActive)
     }
 
-    @Test
-    fun gate_arm_expiry_countdown_at_60s_plus_one() {
-        DebugGate.armUnlock()
-        assertTrue(DebugGate.isUnlockArmed)
-        assertNotNull(DebugGate.unlockArmedAt)
-        fakeNow += 60_001L
-        assertFalse(DebugGate.isUnlockArmed)
-    }
+    // ---- 鉴权与路由 ----
 
     @Test
-    fun gate_invalidate_clears_everything_immediately() {
-        DebugGate.activate(debugBuild = false, releaseUnlocked = true)
-        DebugGate.armUnlock()
-        DebugGate.invalidate()
-        assertFalse(DebugGate.isActive)
-        assertFalse(DebugGate.isReleaseUnlocked)
-        assertNull(DebugGate.unlockArmedAt)
-    }
-
-    // ---- CommandRouter: 注册分发扩展点（后续 7 个任务全靠它挂端点）----
-
-    @Test
-    fun router_dispatches_registered_route_to_handler() = runBlocking {
-        CommandRouter.register("/v1/test", "POST", requiresToken = false) { req ->
-            Envelope.ok("\"echo=${req.body}\"")
+    fun only_hello_and_enable_skip_authentication() {
+        for (active in listOf(true, false)) for (valid in listOf(true, false)) {
+            for (open in listOf("/v1/hello", "/v1/enable")) assertFalse(open, AuthGate.shouldReject(open, active, valid))
+            for (path in listOf("/v1/data/tables", "/v1/log", "/", "")) {
+                assertEquals("$path active=$active valid=$valid", !(active && valid), AuthGate.shouldReject(path, active, valid))
+            }
         }
-        val body = CommandRouter.dispatch("/v1/test", "POST", ConsoleRequest(body = "ping"))
-        val o = JSONObject(body)
-        assertTrue(o.getBoolean("ok"))
-        assertEquals("echo=ping", o.getString("data"))
     }
 
     @Test
-    fun router_path_and_method_must_both_match_or_404() = runBlocking {
-        CommandRouter.register("/v1/only", "GET", requiresToken = true) { Envelope.ok(null) }
-        assertEquals(404, JSONObject(CommandRouter.dispatch("/v1/only", "POST", ConsoleRequest(body = ""))).getInt("code"))
-        assertEquals(404, JSONObject(CommandRouter.dispatch("/v1/nope", "GET", ConsoleRequest(body = ""))).getInt("code"))
-        assertTrue(CommandRouter.requiresTokenFor("/v1/only", "GET"))
+    fun router_matches_path_and_method_and_contains_handler_crashes() {
+        CommandRouter.register("/v1/echo", "POST", requiresToken = false) { Envelope.ok("\"echo=${it.body}\"") }
+        CommandRouter.register("/v1/boom", "GET", requiresToken = true) { error("x") }
+        assertEquals("echo=ping", call("/v1/echo", body = "ping").getString("data"))
+        assertEquals(404, call("/v1/echo", "GET").getInt("code"))
+        assertEquals(404, call("/v1/nope").getInt("code"))
+        assertEquals(500, call("/v1/boom", "GET").getInt("code"))
+        assertTrue(CommandRouter.requiresTokenFor("/v1/boom", "GET"))
+        assertFalse(CommandRouter.requiresTokenFor("/v1/echo", "POST"))
     }
 
     @Test
-    fun router_handler_crash_maps_to_500_not_throw() = runBlocking {
-        CommandRouter.register("/v1/boom", "POST", requiresToken = false) { throw IllegalStateException("x") }
-        val o = JSONObject(CommandRouter.dispatch("/v1/boom", "POST", ConsoleRequest(body = "")))
-        assertFalse(o.getBoolean("ok"))
-        assertEquals(500, o.getInt("code"))
+    fun routes_registered_while_dispatching_are_never_lost() {
+        val barrier = CyclicBarrier(2)
+        val pool = Executors.newFixedThreadPool(2)
+        try {
+            val writer = pool.submit {
+                barrier.await()
+                repeat(200) { i -> CommandRouter.register("/v1/c$i", "GET", requiresToken = false) { Envelope.ok(null) } }
+            }
+            val reader = pool.submit(Callable {
+                barrier.await()
+                repeat(200) { i -> call("/v1/c$i", "GET") }
+            })
+            writer.get(10, TimeUnit.SECONDS)
+            reader.get(10, TimeUnit.SECONDS)
+        } finally {
+            pool.shutdownNow()
+        }
+        repeat(200) { i -> assertTrue("/v1/c$i", call("/v1/c$i", "GET").getBoolean("ok")) }
     }
 
-    @Test
-    fun router_lists_registered_paths_for_hello_capabilities() {
-        CommandRouter.register("/v1/a", "GET", requiresToken = true) { Envelope.ok(null) }
-        CommandRouter.register("/v1/b", "POST", requiresToken = true) { Envelope.ok(null) }
-        val paths = CommandRouter.registeredPaths()
-        assertTrue(paths.contains("/v1/a") && paths.contains("/v1/b"))
-    }
-
-    // ---- 默认 handler（bootstr 注册通道, hello/enable 免 token）----
+    // ---- 默认端点 ----
 
     @Test
-    fun default_hello_reports_capabilities_and_gate_state() = runBlocking {
+    fun enable_endpoint_returns_a_token_only_after_an_armed_unlock() {
         ConsoleBootstrap.registerDefaultHandlers()
-        val o = JSONObject(CommandRouter.dispatch("/v1/hello", "POST", ConsoleRequest(body = "")))
-        assertTrue(o.getBoolean("ok"))
-        val data = o.getJSONObject("data")
-        val paths = data.getJSONArray("paths")
-        val listed = (0 until paths.length()).map { paths.getString(it) }
-        assertTrue("能力清单必须含已注册端点", listed.containsAll(listOf("/v1/hello", "/v1/enable")))
-        assertFalse(data.getBoolean("debugBuild")) // 单测 JVM 里 gate 未 activate
-        assertFalse(data.getBoolean("unlocked"))
-        assertFalse(data.getBoolean("active"))
-    }
-
-    @Test
-    fun default_enable_returns_unlock_result_and_token_only_on_ok() = runBlocking {
-        ConsoleBootstrap.registerDefaultHandlers()
-        // 未 armed → NOT_ARMED，data 不含 token
-        val o1 = JSONObject(CommandRouter.dispatch(
-            "/v1/enable", "POST", ConsoleRequest(body = """{"passphrase":"right-pass"}"""),
-        ))
-        assertEquals("NOT_ARMED", o1.getJSONObject("data").getString("result"))
-        assertFalse(o1.getJSONObject("data").has("token"))
-        // armed + 口令对 → OK，data 带 token（供后续请求头使用, 禁入日志）
+        val body = """{"passphrase":"right-pass"}"""
+        assertEquals(400, call("/v1/enable", body = "not-json").getInt("code"))
+        val refused = call("/v1/enable", body = body).getJSONObject("data")
+        assertEquals("NOT_ARMED", refused.getString("result"))
+        assertFalse(refused.has("token"))
         DebugGate.armUnlock()
-        val o2 = JSONObject(CommandRouter.dispatch(
-            "/v1/enable", "POST", ConsoleRequest(body = """{"passphrase":"right-pass"}"""),
-        ))
-        assertEquals("OK", o2.getJSONObject("data").getString("result"))
-        val token = o2.getJSONObject("data").getString("token")
-        assertTrue(TokenStore.verify(token))
+        val granted = call("/v1/enable", body = body).getJSONObject("data")
+        assertEquals("OK", granted.getString("result"))
+        assertTrue(TokenStore.verify(granted.getString("token")))
+
+        DebugGate.activate(debugBuild = true, releaseUnlocked = false)
+        assertEquals("调试包无需口令", EnableFlow.Result.ALREADY_ACTIVE, EnableFlow.attempt("whatever"))
     }
 
     @Test
-    fun default_enable_bad_json_yet_still_reports_NOT_ARMED_or_WRONG() = runBlocking {
+    fun hello_lists_capabilities_and_echoes_the_token_only_in_debug_builds() {
         ConsoleBootstrap.registerDefaultHandlers()
-        val o = JSONObject(CommandRouter.dispatch("/v1/enable", "POST", ConsoleRequest(body = "not-json")))
-        assertFalse(o.getBoolean("ok"))
-        assertEquals(400, o.getInt("code"))
-    }
+        val idle = call("/v1/hello").getJSONObject("data")
+        val paths = idle.getJSONArray("paths").let { a -> (0 until a.length()).map { a.getString(it) } }
+        assertTrue(paths.containsAll(listOf("/v1/hello", "/v1/enable")))
+        listOf("debugBuild", "unlocked", "active").forEach { assertFalse(it, idle.getBoolean(it)) }
 
-    @Test
-    fun grant_new_token_signs_usable_token_and_overrides_previous() {
-        TokenStore.grantNewToken()
-        val first = TokenStore.issue()
-        assertNotNull(first)
-        assertEquals(64, first!!.length)
-        assertTrue(TokenStore.verify(first))
-
-        TokenStore.grantNewToken()
-        val second = TokenStore.issue()
-        assertNotNull(second)
-        assertTrue(first != second)
-        assertFalse("旧 token 即刻失效", TokenStore.verify(first))
-        assertTrue(TokenStore.verify(second))
-    }
-
-    @Test
-    fun hello_token_echo_is_gated_by_debug_build() = runBlocking {
-        ConsoleBootstrap.registerDefaultHandlers()
-
-        // 1. debug 构建：回显活 token
         DebugGate.activate(debugBuild = true, releaseUnlocked = false)
         TokenStore.grantNewToken()
-        val d1 = JSONObject(CommandRouter.dispatch("/v1/hello", "POST", ConsoleRequest())).getJSONObject("data")
-        val tok = d1.getString("token")
-        assertEquals(64, tok.length)
-        assertTrue(TokenStore.verify(tok))
+        assertTrue(TokenStore.verify(call("/v1/hello").getJSONObject("data").getString("token")))
 
-        // 2. release 解锁态：恒 null，禁止向三方回显
         DebugGate.reset(forTestNow = now)
         DebugGate.armUnlock()
         assertEquals(UnlockResult.OK, TokenStore.attemptUnlock("right-pass"))
-        val d2 = JSONObject(CommandRouter.dispatch("/v1/hello", "POST", ConsoleRequest())).getJSONObject("data")
-        assertTrue("release 解锁态 hello 禁止回显 token", d2.isNull("token"))
+        assertTrue("正式包解锁后也不得回显令牌", call("/v1/hello").getJSONObject("data").isNull("token"))
+    }
+
+    // ---- 应答与审计 ----
+
+    @Test
+    fun envelopes_have_the_wire_shape_clients_parse() {
+        val err = JSONObject(Envelope.err(401, "missing token"))
+        assertFalse(err.getBoolean("ok"))
+        assertEquals("missing token" to 401, err.getString("error") to err.getInt("code"))
+        val ok = JSONObject(Envelope.ok("""{"paths":["/v1/hello"]}"""))
+        assertTrue(ok.getBoolean("ok"))
+        assertEquals("/v1/hello", ok.getJSONObject("data").getJSONArray("paths").getString(0))
+        assertEquals("{}", JSONObject(Envelope.ok(null)).getJSONObject("data").toString())
+    }
+
+    @Test
+    fun audit_keeps_the_latest_entries_without_leaking_tokens() {
+        val audit = AuditLog(capacity = 2)
+        audit.record("GET", "/dropped", null, 200, 0L)
+        audit.record("post", "/v1/data/course", "ABCDEFGH9999", 200, 1L)
+        audit.record("POST", "/v1/enable", null, 401, 2L)
+        val (withToken, anonymous) = audit.entries().also { assertEquals(2, it.size) }
+        assertEquals("/v1/data/course", withToken.getString("path"))
+        assertEquals("POST", withToken.getString("method"))
+        assertEquals("9999", withToken.getString("tokenSuffix"))
+        assertTrue(withToken.getBoolean("ok"))
+        assertFalse("完整令牌不得入审计", withToken.toString().contains("ABCDEFGH"))
+        assertFalse(anonymous.has("tokenSuffix"))
+        assertFalse(anonymous.getBoolean("ok"))
+        assertEquals(401, anonymous.getInt("code"))
     }
 }

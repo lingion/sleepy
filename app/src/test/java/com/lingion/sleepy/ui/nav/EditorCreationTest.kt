@@ -18,36 +18,7 @@ import org.junit.Test
 
 class EditorCreationTest {
     @Test
-    fun repeatedStartsInsertOnceWhileBlockedAndAfterReady() = runBlocking {
-        withTimeout(5_000) {
-            val started = CompletableDeferred<Unit>()
-            val inserted = CompletableDeferred<Long>()
-            var createCalls = 0
-            val creation = EditorCreation(
-                scope = this,
-                create = {
-                    createCalls++
-                    started.complete(Unit)
-                    inserted.await()
-                },
-                discard = { error("A visible editor must not be discarded") },
-            )
-
-            repeat(3) { creation.start() }
-            started.await()
-            assertEquals(1, createCalls)
-            assertSame(EditorCreationState.Initializing, creation.state.value)
-
-            inserted.complete(42L)
-            assertEquals(EditorCreationState.Ready(42L), creation.state.first { it is EditorCreationState.Ready })
-            creation.start()
-            yield()
-            assertEquals(1, createCalls)
-        }
-    }
-
-    @Test
-    fun earlyBackWaitsForInsertAndDeletionBeforeRevealingParent() = runBlocking {
+    fun repeatedStartAndBackInsertDeleteAndCloseOnceInOrder() = runBlocking {
         withTimeout(5_000) {
             val started = CompletableDeferred<Unit>()
             val inserted = CompletableDeferred<Long>()
@@ -70,12 +41,15 @@ class EditorCreationTest {
                 },
             )
 
-            creation.start()
-            started.await()
-            creation.discardAndClose {
+            val onClosed = {
                 events += "parent revealed"
                 closed.complete(Unit)
+                Unit
             }
+            repeat(3) { creation.start() }
+            started.await()
+            assertSame(EditorCreationState.Initializing, creation.state.value)
+            repeat(3) { creation.discardAndClose(onClosed) }
             yield()
             assertFalse(closed.isCompleted)
             assertFalse(discardStarted.isCompleted)
@@ -85,47 +59,12 @@ class EditorCreationTest {
             assertFalse(closed.isCompleted)
             discarded.complete(Unit)
             closed.await()
+            creation.discardAndClose(onClosed)
+            yield()
             assertEquals(
                 listOf("insert started", "insert finished", "delete started", "delete finished", "parent revealed"),
                 events,
             )
-        }
-    }
-
-    @Test
-    fun repeatedBackClosesAndDiscardsOnce() = runBlocking {
-        withTimeout(5_000) {
-            val started = CompletableDeferred<Unit>()
-            val inserted = CompletableDeferred<Long>()
-            val closed = CompletableDeferred<Unit>()
-            var discardCalls = 0
-            var closeCalls = 0
-            val creation = EditorCreation(
-                scope = this,
-                create = {
-                    started.complete(Unit)
-                    inserted.await()
-                },
-                discard = { id ->
-                    assertEquals(42L, id)
-                    discardCalls++
-                },
-            )
-            val onClosed = {
-                closeCalls++
-                closed.complete(Unit)
-                Unit
-            }
-
-            creation.start()
-            started.await()
-            repeat(3) { creation.discardAndClose(onClosed) }
-            inserted.complete(42L)
-            closed.await()
-            creation.discardAndClose(onClosed)
-            yield()
-            assertEquals(1, discardCalls)
-            assertEquals(1, closeCalls)
         }
     }
 
@@ -157,33 +96,6 @@ class EditorCreationTest {
     }
 
     @Test
-    fun restoredRecordIsReusedAndCanBeDiscardedWithoutInsertingAgain() = runBlocking {
-        withTimeout(5_000) {
-            val closed = CompletableDeferred<Unit>()
-            val discarded = mutableListOf<Long>()
-            var createCalls = 0
-            val creation = EditorCreation(
-                scope = this,
-                restoredId = 73L,
-                create = {
-                    createCalls++
-                    99L
-                },
-                discard = { discarded += it },
-            )
-
-            assertEquals(EditorCreationState.Ready(73L), creation.state.value)
-            repeat(3) { creation.start() }
-            yield()
-            assertEquals(0, createCalls)
-            creation.discardAndClose { closed.complete(Unit) }
-            closed.await()
-            assertEquals(listOf(73L), discarded)
-            assertEquals(0, createCalls)
-        }
-    }
-
-    @Test
     fun backBeforeFirstFramePreventsADeferredStartFromInserting() = runBlocking {
         withTimeout(5_000) {
             val closed = CompletableDeferred<Unit>()
@@ -206,56 +118,6 @@ class EditorCreationTest {
             assertTrue(closed.isCompleted)
             assertEquals(0, createCalls)
             assertEquals(0, discardCalls)
-        }
-    }
-
-    @Test
-    fun acceptedSavePreventsBackFromDiscardingTheRecordOrClosingAgain() = runBlocking {
-        withTimeout(5_000) {
-            var discardCalls = 0
-            var closeCalls = 0
-            val creation = EditorCreation(
-                scope = this,
-                restoredId = 42L,
-                create = { error("A restored record must not be inserted again") },
-                discard = { discardCalls++ },
-            )
-
-            assertTrue(creation.tryBeginSave())
-            repeat(3) { creation.discardAndClose { closeCalls++ } }
-            assertFalse(creation.tryBeginSave())
-            yield()
-            assertEquals(0, discardCalls)
-            assertEquals(0, closeCalls)
-            assertEquals(EditorCreationState.Ready(42L), creation.state.value)
-        }
-    }
-
-    @Test
-    fun backAcceptedBeforeSavePreventsSavingDuringAndAfterDeletion() = runBlocking {
-        withTimeout(5_000) {
-            val discardStarted = CompletableDeferred<Unit>()
-            val deletionAllowed = CompletableDeferred<Unit>()
-            val closed = CompletableDeferred<Unit>()
-            val creation = EditorCreation(
-                scope = this,
-                restoredId = 42L,
-                create = { error("A restored record must not be inserted again") },
-                discard = { id ->
-                    assertEquals(42L, id)
-                    discardStarted.complete(Unit)
-                    deletionAllowed.await()
-                },
-            )
-
-            creation.discardAndClose { closed.complete(Unit) }
-            assertFalse(creation.tryBeginSave())
-            discardStarted.await()
-            assertFalse(creation.tryBeginSave())
-            assertFalse(closed.isCompleted)
-            deletionAllowed.complete(Unit)
-            closed.await()
-            assertFalse(creation.tryBeginSave())
         }
     }
 
@@ -358,22 +220,56 @@ class EditorCreationTest {
     }
 
     @Test
-    fun policyCompletionMarksSavedOnceWithoutASeparateTrackedJob() = runBlocking {
+    fun acceptedSaveBlocksBackAndCompletesOnce() = runBlocking {
         withTimeout(5_000) {
             val creation = EditorCreation(
                 scope = this,
                 restoredId = 42L,
-                create = { error("Policy save must reuse its record") },
-                discard = { error("A saved record must not be discarded") },
+                create = { error("A restored record must not be inserted again") },
+                discard = { error("A record being saved must not be discarded") },
             )
+            val rejectClose = { error("A save must not close through back") }
 
             assertTrue(creation.tryBeginSave())
-            creation.completeSave()
-            creation.completeSave()
+            repeat(3) { creation.discardAndClose(rejectClose) }
+            assertFalse(creation.tryBeginSave())
+            yield()
+            assertEquals(EditorCreationState.Ready(42L), creation.state.value)
+            repeat(2) { creation.completeSave() }
             assertEquals(EditorCreationState.Saved(42L), creation.state.value)
             assertFalse(creation.tryBeginSave())
-            creation.discardAndClose { error("A completed save must not close twice") }
+            creation.discardAndClose(rejectClose)
             yield()
+        }
+    }
+
+    @Test
+    fun acceptedBackOnARestoredRecordBlocksSavingDuringAndAfterDeletion() = runBlocking {
+        withTimeout(5_000) {
+            val discardStarted = CompletableDeferred<Long>()
+            val deletionAllowed = CompletableDeferred<Unit>()
+            val closed = CompletableDeferred<Unit>()
+            val creation = EditorCreation(
+                scope = this,
+                restoredId = 73L,
+                create = { error("A restored record must not be inserted again") },
+                discard = { id ->
+                    discardStarted.complete(id)
+                    deletionAllowed.await()
+                },
+            )
+
+            assertEquals(EditorCreationState.Ready(73L), creation.state.value)
+            repeat(3) { creation.start() }
+            yield()
+            creation.discardAndClose { closed.complete(Unit) }
+            assertFalse(creation.tryBeginSave())
+            assertEquals(73L, discardStarted.await())
+            assertFalse(creation.tryBeginSave())
+            assertFalse(closed.isCompleted)
+            deletionAllowed.complete(Unit)
+            closed.await()
+            assertFalse(creation.tryBeginSave())
         }
     }
 }

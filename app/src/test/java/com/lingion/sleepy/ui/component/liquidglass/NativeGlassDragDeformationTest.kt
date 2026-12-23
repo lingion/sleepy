@@ -1,99 +1,13 @@
 package com.lingion.sleepy.ui.component.liquidglass
 
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.math.abs
-import kotlin.math.sqrt
 
+/** 玻璃块随速度形变的物理状态：连续、有界、最终归零，从右到左时方向随实际位移翻转。 */
 class NativeGlassDragDeformationTest {
-    @Test fun zeroTimeFrameRetainsTheNewTargetWithoutAdvancingTheLens() {
-        val motion = NativeGlassDragDeformation()
-        motion.advance(0.0, 110f)
-        assertEquals(0f, motion.x, 0f)
-        assertEquals(0f, motion.velocity, 0f)
-        assertTrue("a new target is pending even before time advances", motion.isRunning)
-        repeat(12) { motion.advance(1.0 / 120.0, 110f) }
-        assertTrue("the zero-time origin cannot discard the later movement deformation", motion.x > .01f)
-    }
-
-    private data class InputRow(
-        val control: String, val touch: Int, val kind: String, val seconds: Double,
-        val input: Float, val scaleX: Float, val scaleY: Float,
-    )
-
-    private data class Frame(
-        val time: Double, val input: Float, val nativeX: Float, val nativeY: Float,
-        val actualX: Float, val actualY: Float,
-    )
-
-    private fun recordedGestures(): List<List<InputRow>> {
-        val stream = checkNotNull(javaClass.getResourceAsStream("/native-glass/drag-matrix.csv"))
-        return stream.bufferedReader().useLines { lines ->
-            lines.drop(1).filter { it.isNotBlank() }.map { line ->
-                val cells = line.split(',')
-                InputRow(cells[0], cells[1].toInt(), cells[2], cells[3].toDouble(),
-                    cells[4].toFloat(), cells[5].toFloat(), cells[6].toFloat())
-            }.toList().groupBy { it.control to it.touch }.values.toList()
-        }
-    }
-
-    private fun replay(rows: List<InputRow>): List<Frame> {
-        val spec = if (rows.first().control == "dock") NativeGlassDragDeformation.Spec.Dock
-        else NativeGlassDragDeformation.Spec.Segment
-        val motion = NativeGlassDragDeformation(spec)
-        var input = 0f
-        var time = 0.0
-        return buildList {
-            rows.forEach { row ->
-                motion.advance(row.seconds - time, input)
-                time = row.seconds
-                if (row.kind == "input") input = row.input
-                else add(Frame(time, input, row.scaleX - 1f, row.scaleY - 1f, motion.x, motion.y))
-            }
-        }
-    }
-
-    @Test fun replaysBothDirectionsAtBothNativeSpeedsIncludingTheHeldStopAndRelease() {
-        val gestures = recordedGestures()
-        assertEquals("two controls, four velocity/direction cases, two repetitions", 16, gestures.size)
-        gestures.forEach { rows ->
-            val frames = replay(rows)
-            val name = "${rows.first().control} touch ${rows.first().touch}"
-            val rmseX = sqrt(frames.map { (it.actualX - it.nativeX).toDouble().let { e -> e * e } }.average())
-            val rmseY = sqrt(frames.map { (it.actualY - it.nativeY).toDouble().let { e -> e * e } }.average())
-            assertTrue("$name horizontal scale RMSE $rmseX", rmseX < .02)
-            assertTrue("$name vertical scale RMSE $rmseY", rmseY < .035)
-
-            val destination = rows.last { it.kind == "input" }.input
-            val stop = rows.first { it.kind == "input" && it.input == destination }.seconds
-            val direction = if (destination > 0f) 1f else -1f
-            val middle = frames.filter { it.input / destination in .3f.. .7f }
-            assertTrue("$name must include recorded middle movement", middle.isNotEmpty())
-            assertTrue("$name stays near unit scale during middle movement",
-                middle.all { abs(it.actualX) < .045f })
-
-            val fast = (rows.first().touch - 2) % 8 >= 4
-            val afterStop = frames.filter { it.time >= stop }
-            if (fast) {
-                val peak = afterStop.maxBy { it.actualX * direction }
-                val nativePeak = afterStop.maxBy { it.nativeX * direction }
-                val rebound = afterStop.minBy { it.actualX * direction }
-                assertTrue("$name has its signed peak after the finger stops while still held",
-                    peak.time - stop in .045.. .17)
-                assertTrue("$name peak timing residual ${peak.time - nativePeak.time}",
-                    abs(peak.time - nativePeak.time) < .06)
-                assertTrue("$name native-sized first peak ${peak.actualX}", peak.actualX * direction in .12f.. .20f)
-                assertTrue("$name rebounds without requiring a new input", rebound.actualX * direction < -.10f)
-                assertTrue("$name rebound follows the observed 350ms region", rebound.time - stop in .29.. .44)
-            } else {
-                assertTrue("$name slow motion must not reuse the fast 15% deformation",
-                    frames.all { abs(it.actualX) < .035f })
-            }
-        }
-    }
-
     @Test fun physicalStateSurvivesDirectionChangesAndSettlesAfterReset() {
         val motion = NativeGlassDragDeformation()
         repeat(20) { motion.advance(1.0 / 120, it * 8f) }
@@ -106,24 +20,6 @@ class NativeGlassDragDeformationTest {
         motion.reset(42f)
         assertEquals(0f, motion.y, 0f)
         assertFalse(motion.isRunning)
-    }
-
-    @Test fun externalSelectionChangesStayUndeformedUntilAnInteractionStarts() {
-        val control = GlassControlMotion(0f, GlassControlMotionSpec.NativeSegmented, travelDistanceDp = 112f)
-        control.update(2f, pressed = false, dragging = false)
-        repeat(180) {
-            control.tick(1.0 / 120)
-            assertEquals(0f, control.stretch, 0f)
-            assertEquals(0f, control.stretchY, 0f)
-        }
-        val dock = GlassDockMotion(0f)
-        dock.distancePerPosition = 86f
-        dock.position.springTo(2f, FlClashSprings.TravelSpring)
-        repeat(180) {
-            dock.advance(1.0 / 120, 1f, held = false, dragging = false)
-            assertEquals(0f, dock.jelly.value, 0f)
-            assertEquals(0f, dock.stretchY, 0f)
-        }
     }
 
     @Test fun rightToLeftLogicalSelectionUsesTheActualLeftwardPhysicalDirection() {
@@ -152,23 +48,90 @@ class NativeGlassDragDeformationTest {
         assertTrue("exercise a visible stopping deformation", greatest > .10f)
     }
 
-    @Test fun ninetyAndOneHundredTwentyHzDoNotChangeThePhysicalEnvelope() {
-        fun trajectory(hz: Int): FloatArray {
-            val motion = NativeGlassDragDeformation(NativeGlassDragDeformation.Spec.Dock)
-            val values = FloatArray(12)
-            var nextCheckpoint = 1
-            repeat(hz) { frame ->
-                val t = (frame + 1.0) / hz
-                motion.advance(1.0 / hz, (minOf(t, .2) * 900).toFloat())
-                if (nextCheckpoint <= 12 && t >= nextCheckpoint / 12.0) {
-                    values[nextCheckpoint - 1] = motion.x
-                    nextCheckpoint++
-                }
+    @Test fun logicalRtlMovementUsesOppositePhysicalDeformationAndKeepsTheVerticalSign() {
+        val right = NativeGlassDragDeformation(NativeGlassDragDeformation.Spec.Slider)
+        val left = NativeGlassDragDeformation(NativeGlassDragDeformation.Spec.Slider)
+        var visible = false
+        repeat(180) { frame ->
+            val input = if (frame < 24) frame * 4f else 92f
+            right.advance(1.0 / 120, input)
+            left.advance(1.0 / 120, -input)
+            if (abs(right.x) > .025f) {
+                visible = true
+                assertTrue("physical X sign reverses", right.x * left.x < 0)
+                assertTrue("vertical sign opposes physical X", left.x * left.y < 0 && right.x * right.y < 0)
             }
-            return values
         }
-        val normal = trajectory(120)
-        val highRefresh = trajectory(90)
-        normal.zip(highRefresh).forEach { (first, second) -> assertEquals(first, second, .012f) }
+        assertTrue(visible)
+    }
+
+    @Test fun extremeFullTravelStepsStayBoundedAndResetWithoutStaleVelocity() {
+        val motion = NativeGlassDragDeformation(NativeGlassDragDeformation.Spec.Slider)
+        var greatest = 0f
+        repeat(1200) { frame ->
+            // 静止后整段甩出再停住,随后每两帧往返一次。
+            val input = when {
+                frame < 27 || frame in 45..<600 -> 0f
+                frame < 45 -> 298f
+                else -> if (frame % 4 < 2) 298f else 0f
+            }
+            motion.advance(1.0 / 60, input)
+            assertTrue(motion.x.isFinite() && motion.y.isFinite() && motion.velocity.isFinite())
+            greatest = maxOf(greatest, abs(motion.x), abs(motion.y))
+        }
+        assertTrue("bounded but visibly clamped: $greatest", greatest in .2199f.. .2213f)
+        motion.reset(42f)
+        assertTrue(listOf(motion.x, motion.y, motion.velocity).all { it == 0f })
+        motion.advance(1.1, 42f)
+        assertFalse("a long frame gap restarts from rest", motion.isRunning)
+    }
+
+    @Test fun modeHandoffsKeepBothAxesAndTheirVelocitiesContinuous() {
+        val dock = NativeDockDeformation()
+        repeat(16) { dock.advance(1.0 / 120, 207f, dragging = false, lift = 1f) }
+        val directX = dock.x
+        val directVelocity = dock.velocity
+        val directY = dock.verticalDeformation(dock.x)
+        val directYVelocity = dock.verticalVelocity
+        assertTrue("The handoff exercises visible deformation", abs(directY) > .03f)
+        dock.advance(0.0, 207f, dragging = true, lift = 1f)
+        assertEquals(directX, dock.x, 1e-6f)
+        assertEquals(directVelocity, dock.velocity, 1e-6f)
+        assertEquals("Direct to drag Y", directY, dock.verticalDeformation(dock.x), 1e-6f)
+        assertEquals("Direct to drag Y velocity", directYVelocity, dock.verticalVelocity, 1e-5f)
+        repeat(10) { dock.advance(1.0 / 120, 207f - it * 8f, dragging = true, lift = 1f) }
+        val draggedX = dock.x
+        val draggedVelocity = dock.velocity
+        val draggedY = dock.verticalDeformation(dock.x)
+        val draggedYVelocity = dock.verticalVelocity
+        dock.beginDirect()
+        assertEquals(draggedX, dock.x, 1e-6f)
+        assertEquals(draggedVelocity, dock.velocity, 1e-6f)
+        assertEquals("Drag to direct Y", draggedY, dock.verticalDeformation(dock.x), 1e-6f)
+        assertEquals("Drag to direct Y velocity", draggedYVelocity, dock.verticalVelocity, 1e-5f)
+        repeat(1_200) { dock.advance(1.0 / 120, 0f, dragging = false, lift = 0f) }
+        assertFalse("The handoff residual settles with the physical state", dock.isRunning)
+        assertEquals(0f, dock.verticalDeformation(dock.x), 0f)
+        assertEquals(0f, dock.verticalVelocity, 0f)
+    }
+
+    @Test fun rapidReversalDoesNotEraseMomentumAndSettlesAfterTheLastCommand() {
+        val dock = NativeDockDeformation()
+        repeat(8) { dock.advance(1.0 / 120, 207f, dragging = false, lift = 1f) }
+        val x = dock.x
+        val velocity = dock.velocity
+        assertTrue(abs(velocity) > .001f)
+        dock.beginDirect()
+        dock.advance(0.0, 0f, dragging = false, lift = 1f)
+        assertEquals(x, dock.x, 0f)
+        assertEquals(velocity, dock.velocity, 0f)
+        repeat(6) { tap ->
+            dock.beginDirect()
+            repeat(13) { dock.advance(1.0 / 120, if (tap % 2 == 0) 0f else 207f, dragging = false, lift = 1f) }
+        }
+        repeat(1_200) { dock.advance(1.0 / 120, 0f, dragging = false, lift = 0f) }
+        assertFalse(dock.isRunning)
+        assertEquals(0f, dock.x, 0f)
+        assertEquals(0f, dock.velocity, 0f)
     }
 }

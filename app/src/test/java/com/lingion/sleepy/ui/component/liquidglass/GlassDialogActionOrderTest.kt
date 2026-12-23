@@ -20,8 +20,8 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
@@ -44,33 +44,6 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], qualifiers = "w600dp-h800dp-mdpi")
 class GlassDialogActionOrderTest {
     @get:Rule val compose = createComposeRule()
-
-    @Test fun threeNativeActionsStackInDismissThirdConfirmOrderAndKeepTheirCallbacks() {
-        val calls = mutableListOf<String>()
-        compose.setContent {
-            MaterialTheme {
-                CompositionLocalProvider(LocalUiStyle provides UiStyle.LiquidGlass) {
-                    GlassHost {
-                        Box(Modifier.width(480.dp)) {
-                            DialogActionButtons(
-                                confirmText = "Confirm", onConfirm = { calls += "confirm" },
-                                dismissText = "Cancel", onDismiss = { calls += "cancel" },
-                                thirdText = "Copy", onThird = { calls += "copy" },
-                            )
-                        }
-                    }
-                }
-            }
-        }
-        val cancel = compose.onNodeWithText("Cancel").fetchSemanticsNode().boundsInRoot
-        val copy = compose.onNodeWithText("Copy").fetchSemanticsNode().boundsInRoot
-        val confirm = compose.onNodeWithText("Confirm").fetchSemanticsNode().boundsInRoot
-        assertTrue("three native cells retain Cancel, Copy, Confirm order", cancel.bottom <= copy.top && copy.bottom <= confirm.top)
-        compose.onNodeWithText("Cancel").performClick()
-        compose.onNodeWithText("Copy").performClick()
-        compose.onNodeWithText("Confirm").performClick()
-        assertEquals(listOf("cancel", "copy", "confirm"), calls)
-    }
 
     @Test fun narrowLongLabelsStackInTheSameOrderAndDisabledConfirmStaysDisabled() {
         compose.setContent {
@@ -116,19 +89,23 @@ class GlassDialogActionOrderTest {
         assertEquals(17f, textLayout("Confirm").layoutInput.style.fontSize.value, 0f)
     }
 
-    @Test fun destructiveConfirmAndThirdUseNativeRedTextInsteadOfMaterialBlockColors() {
-        var expected = Color.Unspecified
+    @Test fun threeActionsRunTheirOwnCallbackAndDestructiveOnesUseTheErrorColor() {
+        val calls = mutableListOf<String>()
+        var error = Color.Unspecified
         compose.setContent {
             Fixture {
-                expected = MaterialTheme.colorScheme.error
+                error = MaterialTheme.colorScheme.error
                 DialogActionButtons(
-                    "Delete", {}, dismissText = "Cancel", thirdText = "Discard",
-                    destructive = true, thirdDestructive = true, modifier = Modifier.width(320.dp),
+                    "Delete", { calls += "confirm" }, dismissText = "Cancel", onDismiss = { calls += "cancel" },
+                    thirdText = "Wipe", onThird = { calls += "third" }, destructive = true, thirdDestructive = true,
+                    modifier = Modifier.width(320.dp),
                 )
             }
         }
-        assertEquals(expected, textLayout("Delete").layoutInput.style.color)
-        assertEquals(expected, textLayout("Discard").layoutInput.style.color)
+        listOf("Delete", "Wipe").forEach { assertEquals(it, error, textLayout(it).layoutInput.style.color) }
+        assertTrue("Cancel is not destructive", textLayout("Cancel").layoutInput.style.color != error)
+        listOf("Cancel", "Wipe", "Delete").forEach { compose.onNodeWithText(it).performClick() }
+        compose.runOnIdle { assertEquals(listOf("cancel", "third", "confirm"), calls) }
     }
 
     @Test fun inlineActionGroupIsLocalAndAllDisabledActionsRejectRealPresses() {

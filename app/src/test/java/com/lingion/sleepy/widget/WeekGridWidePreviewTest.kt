@@ -3,7 +3,6 @@ package com.lingion.sleepy.widget
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
-import android.graphics.Bitmap
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.lingion.sleepy.SleepyApp
@@ -21,7 +20,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.io.File
 import java.time.LocalDateTime
 
 @RunWith(RobolectricTestRunner::class)
@@ -67,7 +65,6 @@ class WeekGridWidePreviewTest {
                 assertEquals((160 * app.resources.displayMetrics.density).toInt(), frame.bitmap.height)
                 val direct = WeekGridWideRenderer.renderBitmap(app, frame.data, WeekGridWideSettings(frame.mode), now, frame.bitmap.width, frame.bitmap.height)
                 assertTrue("preview and provider must use the same dispatcher", direct.sameAs(frame.bitmap))
-                if (id == 51) export(frame.bitmap, "three-form-${frame.mode.name.lowercase()}.png")
             }
             if (id == 52) assertEquals(listOf(now.toLocalDate(), now.toLocalDate().plusDays(1), now.toLocalDate().plusDays(2)), result.frames.single().data.days.map { it.date })
         }
@@ -78,33 +75,31 @@ class WeekGridWidePreviewTest {
         val live = TodayWidgetAppearance(opacity = 35, backgroundColorHex = "#223344")
         val result = WeekGridWidePreviewLoader.load(app, 51, WeekGridWideSettings(), now, liveAppearance = live)
         assertEquals(live, result.frames.single().data.appearance)
-        val alpha = 89
-        val expected = listOf(0x22, 0x33, 0x44).map { (it * alpha + 127) / 255 }
         val bitmap = result.frames.single().bitmap
         val found = (0 until bitmap.height).any { y -> (0 until bitmap.width).any { x ->
             val pixel = bitmap.getPixel(x, y)
-            android.graphics.Color.alpha(pixel) == alpha && listOf(
-                android.graphics.Color.red(pixel), android.graphics.Color.green(pixel), android.graphics.Color.blue(pixel)
-            ).zip(expected).all { (actual, target) -> kotlin.math.abs(actual - target) <= 1 } ||
-                listOf(android.graphics.Color.red(pixel), android.graphics.Color.green(pixel), android.graphics.Color.blue(pixel))
-                    .zip(listOf(0x22, 0x33, 0x44)).all { (actual, target) -> kotlin.math.abs(actual - target) <= 3 }
+            android.graphics.Color.alpha(pixel) == 89 && kotlin.math.abs(android.graphics.Color.red(pixel) - 0x22) <= 3 &&
+                kotlin.math.abs(android.graphics.Color.green(pixel) - 0x33) <= 3 && kotlin.math.abs(android.graphics.Color.blue(pixel) - 0x44) <= 3
         } }
         assertTrue("fixed preview must use the live background and opacity", found)
     }
 
     @Test fun followingDefaultIsResolvedAgainAndEmptyNeverInjectsSampleCourses() = runBlocking {
-        val a = table("Default A", isDefault = true)
+        table("Default A", isDefault = true)
         val b = table("Default B")
         assertEquals(setOf("Default A"), WeekGridWidePreviewLoader.load(app, 51, WeekGridWideSettings(), now).frames.flatMap { it.data.days }.flatMap { it.courses }.map { it.courseName }.toSet())
         repo.setDefault(b)
         assertEquals(setOf("Default B"), WeekGridWidePreviewLoader.load(app, 51, WeekGridWideSettings(), now).frames.flatMap { it.data.days }.flatMap { it.courses }.map { it.courseName }.toSet())
+        for ((date, status) in listOf(
+            LocalDateTime.of(2026, 9, 20, 7, 0) to com.lingion.sleepy.util.DateUtils.SemesterStatus.BEFORE_START,
+            LocalDateTime.of(2027, 9, 20, 7, 0) to com.lingion.sleepy.util.DateUtils.SemesterStatus.AFTER_END,
+        )) assertEquals(status, WeekGridWidePreviewLoader.load(app, 51, WeekGridWideSettings(), date).frames.single().data.semesterStatus)
         val empty = table("Empty", empty = true)
         WidgetBindingStore.put(app, 51, empty)
         val result = WeekGridWidePreviewLoader.load(app, 51, WeekGridWideSettings(), now)
         assertEquals(WideGridPreviewStatus.EMPTY, result.status)
         assertEquals(1, result.frames.size)
         assertTrue(result.frames.all { it.data.hasTable && it.data.days.all { day -> day.courses.isEmpty() } })
-        assertTrue(a != b)
     }
 
     @Test fun missingTableHasOneHonestEmptyImageButUnknownReceiverHasNone() = runBlocking {
@@ -123,7 +118,6 @@ class WeekGridWidePreviewTest {
         val right = WeekGridWidePreviewLoader.load(app, 52, WeekGridWideSettings(labelSide = WeekGridWideLabelSide.RIGHT), now)
         assertEquals(left.frames.last().data.days.map { it.date }, right.frames.last().data.days.map { it.date })
         assertFalse(left.frames.last().bitmap.sameAs(right.frames.last().bitmap))
-        export(right.frames.last().bitmap, "three-form-horizontal-right.png")
         val published = java.util.concurrent.atomic.AtomicInteger()
         val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default)
         val first = kotlinx.coroutines.CompletableDeferred<Unit>()
@@ -143,17 +137,6 @@ class WeekGridWidePreviewTest {
         assertEquals("closed preview collection must not publish after leaving", before, published.get())
     }
 
-    @Test fun fixedPreviewRetainsActualSemesterStateBeforeAndAfterTerm() = runBlocking {
-        table("Semester", isDefault = true)
-        for ((date, expected) in listOf(
-            LocalDateTime.of(2026, 9, 20, 7, 0) to com.lingion.sleepy.util.DateUtils.SemesterStatus.BEFORE_START,
-            LocalDateTime.of(2027, 9, 20, 7, 0) to com.lingion.sleepy.util.DateUtils.SemesterStatus.AFTER_END,
-        )) {
-            val result = WeekGridWidePreviewLoader.load(app, 51, WeekGridWideSettings(), date)
-            assertEquals(expected, result.frames.first().data.semesterStatus)
-        }
-    }
-
     @Test fun productionSchedulerOnlyArmsPeriodBoundaryForVertical() = runBlocking {
         table("Schedule", isDefault = true)
         com.lingion.sleepy.util.AppClock.setAbsolute(now.atZone(com.lingion.sleepy.util.AppClock.zone).toInstant().toEpochMilli())
@@ -170,11 +153,5 @@ class WeekGridWidePreviewTest {
             WidgetBoundaryScheduler.armNext(app)
             assertTrue("horizontal components do not contribute rolling period boundaries", boundaries().isEmpty())
         } finally { com.lingion.sleepy.util.AppClock.reset() }
-    }
-
-    private fun export(bitmap: Bitmap, name: String) {
-        val file = File("build/reports/week-grid-wide/$name")
-        file.parentFile?.mkdirs()
-        file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 }

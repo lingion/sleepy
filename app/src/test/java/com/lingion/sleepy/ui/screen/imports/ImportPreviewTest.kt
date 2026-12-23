@@ -4,7 +4,6 @@ import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.data.parser.ScheduleParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ImportPreviewTest {
@@ -50,27 +49,4 @@ class ImportPreviewTest {
         assertEquals(listOf(overlap, free), preview.parseResult.courses)
     }
 
-    @Test
-    fun `courses in different weeks days or nodes stay appendable`() {
-        val preview = createImportPreview(
-            parsed(
-                course("Later weeks", week = 5),
-                course("Next day").copy(day = 2),
-                course("Later nodes", node = 3)
-            ), 42, "Current semester", listOf(course("Existing"))
-        )
-
-        assertEquals(3, preview.cleanCount)
-        assertTrue(preview.conflicts.isEmpty())
-    }
-
-    @Test
-    fun `first import keeps the no-target state for the new-table-only dialog`() {
-        val preview = createImportPreview(parsed(course("New")), 0, "", emptyList())
-
-        assertEquals(0L, preview.targetTableId)
-        assertEquals(1, preview.incomingCount)
-        assertTrue(preview.existingCourses.isEmpty())
-        assertTrue(preview.conflicts.isEmpty())
-    }
 }

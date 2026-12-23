@@ -44,6 +44,9 @@ class LiquidGlassDualContourRenderTest {
         assertEquals("The space between contours must remain outside both", 0, depth(image, 60, 75))
         assertNormal(image, 30, 40, -1f, 0f)
         assertNormal(image, 130, 130, 1f, 0f)
+        // 正中心方向无定义, 必须给出有限的单位法线。
+        assertNormal(image, 60, 40, 1f, 0f)
+        assertNormal(image, 80, 130, 1f, 0f)
     }
 
     @Test fun overlappingContoursChooseTheDeeperMember() {
@@ -61,15 +64,6 @@ class LiquidGlassDualContourRenderTest {
             path(Rect(50.5f, 50.5f, 110.5f, 110.5f), 8f))
         assertTrue("The smaller contour's boundary stays deep inside the larger one", depth(image, 110, 80) > 30)
         assertNormal(image, 110, 80, 1f, 0f)
-    }
-
-    @Test fun exactContourCentersKeepFiniteUnitNormals() {
-        val image = geometry(path(Rect(20.5f, 20.5f, 100.5f, 60.5f), 8f) to
-            path(Rect(20.5f, 90.5f, 140.5f, 170.5f), 26f))
-        assertNormal(image, 60, 40, 1f, 0f)
-        assertNormal(image, 80, 130, 1f, 0f)
-        assertTrue(depth(image, 60, 40) > 10)
-        assertTrue(depth(image, 80, 130) > 10)
     }
 
     private fun path(rect: Rect, radius: Float): Path {

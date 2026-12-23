@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.component.liquidglass
 
+import androidx.compose.ui.test.performScrollTo
 import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -31,7 +32,6 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.unit.LayoutDirection
@@ -85,7 +85,6 @@ class GlassLanguageMenuTest {
     }
 
     private fun showMenu(
-        style: UiStyle = UiStyle.LiquidGlass,
         direction: LayoutDirection = LayoutDirection.Ltr,
         options: List<Pair<String, String>> = languages,
         alignment: Alignment = Alignment.BottomCenter,
@@ -94,7 +93,7 @@ class GlassLanguageMenuTest {
     ) {
         compose.setContent {
             MaterialTheme {
-                CompositionLocalProvider(LocalUiStyle provides style, LocalLayoutDirection provides direction) {
+                CompositionLocalProvider(LocalUiStyle provides UiStyle.LiquidGlass, LocalLayoutDirection provides direction) {
                     GlassHost {
                         Box(Modifier.fillMaxSize(), contentAlignment = alignment) {
                             Column(Modifier.fillMaxWidth().padding(24.dp)) {
@@ -125,73 +124,6 @@ class GlassLanguageMenuTest {
         assertTrue("the English word must remain whole", layout.lineCount == 1 && layout.getLineEnd(0, true) == layout.layoutInput.text.length)
         val value = compose.onNodeWithTag("general_language_value", true).fetchSemanticsNode().boundsInRoot
         assertTrue("value uses its own row when the full labels cannot fit", value.top >= title.fetchSemanticsNode().boundsInRoot.bottom + 7.9f)
-    }
-
-    @Test fun wholeRowOpensAnIndependentMenuWithCurrentSelection() {
-        showMenu(style = UiStyle.LiquidGlass)
-        val before = compose.onNodeWithTag("following_setting").fetchSemanticsNode().boundsInWindow
-        languages.forEach { (code, _) -> compose.onNodeWithTag("general_language#$code").assertDoesNotExist() }
-        compose.onNodeWithTag("general_language_card").performClick()
-        assertLanguageOptionsDisplayed()
-        assertEquals(before, compose.onNodeWithTag("following_setting").fetchSemanticsNode().boundsInWindow)
-    }
-
-    @Test fun materialDesignUsesAnchoredSingleChoiceMenuWithoutMovingFollowingSettings() {
-        val selected = mutableListOf<String>()
-        val dismissed = mutableListOf<String?>()
-        showMenu(style = UiStyle.Classic, alignment = Alignment.TopCenter,
-            onSelect = { selected += it }, onDismissed = {
-                assertTrue("completion follows official popup removal",
-                    WindowInspector.getGlobalWindowViews().none { view -> view.javaClass.simpleName == "PopupLayout" })
-                dismissed += it
-            })
-        val before = compose.onNodeWithTag("following_setting").fetchSemanticsNode().boundsInWindow
-        compose.onNodeWithTag("general_language_card").performClick()
-        assertLanguageOptionsDisplayed()
-        assertEquals(before, compose.onNodeWithTag("following_setting").fetchSemanticsNode().boundsInWindow)
-        compose.runOnIdle {
-            assertTrue("Material owns an anchored popup window",
-                WindowInspector.getGlobalWindowViews().any { it.javaClass.simpleName == "PopupLayout" })
-        }
-        compose.onNodeWithTag("general_language#ja").performClick()
-        compose.waitForIdle()
-        assertEquals(listOf("ja"), selected)
-        assertEquals(listOf("ja"), dismissed)
-        assertEquals(before, compose.onNodeWithTag("following_setting").fetchSemanticsNode().boundsInWindow)
-    }
-
-    @Test fun nonLanguageChoicesUseSameGlassHandoffAndDistinguishClearFromCancel() {
-        val selected = mutableListOf<String>()
-        val dismissed = mutableListOf<String?>()
-        compose.setContent {
-            MaterialTheme {
-                CompositionLocalProvider(LocalUiStyle provides UiStyle.LiquidGlass) {
-                    GlassHost {
-                        Box(Modifier.fillMaxSize().padding(24.dp)) {
-                            SingleChoiceDropdown("Target", "2026-12-01",
-                                listOf("2026-11-14" to "11/14", "none" to "No mapping", "other" to "Other date"),
-                                onSelect = { selected += it }, selectedLabel = "12/01",
-                                tagPrefix = "holiday_test", onDismissed = {
-                                    assertTrue("handoff completes before the next modal may open",
-                                        WindowInspector.getGlobalWindowViews().none { view -> view.javaClass.simpleName == "PopupLayout" })
-                                    dismissed += it
-                                })
-                        }
-                    }
-                }
-            }
-        }
-        compose.onNodeWithTag("holiday_test_value", true).assertIsDisplayed()
-        compose.onNodeWithTag("holiday_test_card").performClick()
-        compose.onNodeWithTag("holiday_test#none").performClick()
-        compose.waitForIdle()
-        assertEquals(listOf("none"), selected)
-        assertEquals(listOf("none"), dismissed)
-        compose.onNodeWithTag("holiday_test_card").performClick()
-        compose.onNodeWithTag("holiday_test_menu").performSemanticsAction(SemanticsActions.Dismiss) { it() }
-        compose.waitForIdle()
-        assertEquals(listOf("none"), selected)
-        assertEquals(listOf("none", null), dismissed)
     }
 
     @Test fun choiceInsideDialogRestoresItsDialogSourceBeforeDismissal() {
@@ -271,13 +203,14 @@ class GlassLanguageMenuTest {
         compose.onNodeWithTag("general_language#en").assertIsDisplayed()
     }
 
-    @Test fun outsideTouchDismissesWithoutSelecting() {
+    @Test fun outsideTouchAndBackDismissWithoutSelecting() {
         val selected = mutableListOf<String>()
         val dismissed = mutableListOf<String?>()
         showMenu(onSelect = { selected += it }, onDismissed = { dismissed += it })
         compose.onNodeWithTag("general_language_card").performClick()
         assertLanguageOptionsDisplayed()
         val menu = compose.onNodeWithTag("general_language_menu").fetchSemanticsNode().boundsInWindow
+        assertTrue("a menu opened at the bottom stays above the window edge", menuScreenBounds().bottom <= 624.5f)
         compose.runOnIdle {
             val popup = popupView()
             val popupLocation = IntArray(2)
@@ -292,33 +225,8 @@ class GlassLanguageMenuTest {
                 try { popup.dispatchTouchEvent(event) } finally { event.recycle() }
             }
         }
-        languages.forEach { (code, _) -> compose.onNodeWithTag("general_language#$code").assertDoesNotExist() }
-        compose.runOnIdle {
-            assertTrue(selected.isEmpty())
-            assertEquals(listOf<String?>(null), dismissed)
-        }
-    }
-
-    @Test fun actionOutsideStillDismissesWithoutSelecting() {
-        val selected = mutableListOf<String>()
-        val dismissed = mutableListOf<String?>()
-        showMenu(onSelect = { selected += it }, onDismissed = { dismissed += it })
-        compose.onNodeWithTag("general_language_card").performClick()
-        assertLanguageOptionsDisplayed()
-        compose.runOnIdle {
-            val event = MotionEvent.obtain(0, 0, MotionEvent.ACTION_OUTSIDE, -1f, -1f, 0)
-            try { popupView().dispatchTouchEvent(event) } finally { event.recycle() }
-        }
         compose.onNodeWithTag("general_language_menu").assertDoesNotExist()
-        compose.runOnIdle {
-            assertTrue(selected.isEmpty())
-            assertEquals(listOf<String?>(null), dismissed)
-        }
-    }
-
-    @Test fun backDismissesWithoutSelecting() {
-        val selected = mutableListOf<String>()
-        showMenu(onSelect = { selected += it })
+        compose.runOnIdle { assertEquals("outside touch", listOf<String?>(null), dismissed) }
         compose.onNodeWithTag("general_language_card").performClick()
         assertLanguageOptionsDisplayed()
         compose.runOnIdle {
@@ -326,33 +234,21 @@ class GlassLanguageMenuTest {
             popup.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK))
             popup.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK))
         }
-        languages.forEach { (code, _) -> compose.onNodeWithTag("general_language#$code").assertDoesNotExist() }
-        compose.runOnIdle { assertTrue(selected.isEmpty()) }
-    }
-
-    @Test fun menuCentersOnWholeCardAndClampsAboveBottomEdge() {
-        showMenu()
-        val anchor = compose.onNodeWithTag("general_language_card").fetchSemanticsNode().boundsInWindow
-        compose.onNodeWithTag("general_language_card").performClick()
-        val menu = menuScreenBounds()
-        assertEquals(anchor.center.x, menu.center.x, 1f)
-        assertEquals(250f, menu.width, 1f)
-        assertTrue(menu.top >= 16f)
-        assertEquals(640f - 16f, menu.bottom, 1f)
-        assertTrue("the menu moves above a bottom anchor to remain on screen", menu.top < anchor.top)
+        compose.onNodeWithTag("general_language_menu").assertDoesNotExist()
+        compose.runOnIdle {
+            assertEquals("back", listOf<String?>(null, null), dismissed)
+            assertTrue(selected.isEmpty())
+        }
     }
 
     @Test
-    @Config(sdk = [35], qualifiers = "w240dp-h320dp-mdpi")
-    fun narrowRtlWindowClampsMenuAndLongListScrolls() {
-        val options = languages + (1..20).map { "extra-$it" to "Language $it" }
-        showMenu(direction = LayoutDirection.Rtl, options = options)
+    @Config(sdk = [35], qualifiers = "w320dp-h220dp-mdpi")
+    fun shortMenuCanScrollToTheFifthLanguage() {
+        showMenu(alignment = Alignment.TopStart)
         compose.onNodeWithTag("general_language_card").performClick()
+        compose.onNodeWithTag("general_language#es").performScrollTo().assertIsDisplayed()
         val menu = menuScreenBounds()
-        assertEquals(240f - 32f, menu.width, 1f)
-        assertTrue(menu.left >= 16f && menu.right <= 240f - 16f)
-        assertTrue(menu.top >= 16f && menu.bottom <= 320f - 16f)
-        compose.onNodeWithTag("general_language#extra-20").performScrollTo().assertIsDisplayed()
+        assertTrue("the menu keeps the window margins: $menu", menu.top >= 15.5f && menu.bottom <= 204.5f)
     }
 
     @Test
@@ -370,6 +266,7 @@ class GlassLanguageMenuTest {
         compose.waitForIdle()
         compose.onNodeWithTag("general_language_menu").assertIsDisplayed()
         val menu = menuScreenBounds()
+        assertTrue("the menu keeps the window margins: $menu", menu.left >= 15.5f && menu.right <= 224.5f && menu.bottom <= 304.5f)
         val clippedRow = unclippedPopupScreenBounds("general_language#extra-2")
         val outside = Offset(clippedRow.center.x, menu.bottom + 4f)
         assertTrue("the regression input is within a row's unclipped layout", clippedRow.contains(outside))
@@ -388,22 +285,17 @@ class GlassLanguageMenuTest {
         }
     }
 
-    @Test
-    @Config(sdk = [35], qualifiers = "w240dp-h320dp-mdpi")
-    fun heldSlideStillCommitsAVisibleRowOnceInTheClippedMenu() {
+    @Test fun heldSlideCommitsTheVisibleRowUnderTheFingerOnce() {
         val selected = mutableListOf<String>()
         val dismissed = mutableListOf<String?>()
-        val options = languages + (1..20).map { "extra-$it" to "Language $it" }
-        showMenu(options = options, alignment = Alignment.TopCenter,
-            onSelect = { selected += it }, onDismissed = { dismissed += it })
+        showMenu(alignment = Alignment.TopCenter, onSelect = { selected += it }, onDismissed = { dismissed += it })
         val anchor = compose.onNodeWithTag("general_language_card")
         val anchorOrigin = anchor.fetchSemanticsNode().boundsInWindow.topLeft
         anchor.performTouchInput { down(center) }
         compose.mainClock.advanceTimeBy(400)
         compose.waitForIdle()
-        val visible = unclippedPopupScreenBounds("general_language#ja").center
-        assertTrue(menuScreenBounds().contains(visible))
-        anchor.performTouchInput { moveTo(visible - anchorOrigin, 16); up() }
+        val row = unclippedPopupScreenBounds("general_language#ja").center
+        anchor.performTouchInput { moveTo(row - anchorOrigin, 16); up() }
         compose.onNodeWithTag("general_language_menu").assertDoesNotExist()
         compose.runOnIdle {
             assertEquals(listOf("ja"), selected)

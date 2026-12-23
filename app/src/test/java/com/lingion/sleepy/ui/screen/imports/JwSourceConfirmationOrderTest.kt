@@ -24,14 +24,17 @@ import com.lingion.sleepy.data.repository.ScheduleRepository
 import com.lingion.sleepy.data.undo.UndoManager
 import com.lingion.sleepy.util.TimeTableUtils
 import com.lingion.sleepy.widget.notification.ReminderRescheduler
-import java.io.File
 import java.lang.reflect.Field
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.junit.Assert.*
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
@@ -39,7 +42,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.annotation.LooperMode
 
-/** The first method is a source contract; the other methods exercise the real Activity and Room. */
+/** 导入最后一步的确认页:真实页面加真实数据库,核对恢复草稿、改周数与保存。 */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @LooperMode(LooperMode.Mode.PAUSED)
@@ -101,76 +104,18 @@ class JwSourceConfirmationOrderTest {
         }
     }
 
-    // Original source placement contract, retained without changing its assertions.
-    @Test fun `source suggestions follow the editable calendar and precede period editing`() {
-        val root = System.getProperty("sleepy.test.root") ?: error("sleepy.test.root is required")
-        val source = File(root, "app/src/main/java/com/lingion/sleepy/ui/screen/imports/JwImportActivity.kt").readText()
-        val confirm = source.substringAfter("stage is Stage.ConfigureConfirm && parsedCourses.isNotEmpty() ->")
-            .substringBefore("stage is Stage.WebViewLogin")
-        val positions = listOf("\"jw_date_field\"", "\"jw_weeks_field\"", "\"jw_name_field\"",
-            "JwSourceSuggestions(importSourceJson)", "TimeSlotEditor(").map(confirm::indexOf)
-        assertTrue("Date, total weeks, name, source suggestions and periods must all be visible", positions.all { it >= 0 })
-        assertTrue("Confirmation fields must keep their review order", positions.zipWithNext().all { (a, b) -> a < b })
-    }
-
-    /** Scenario P15-UI-1: restored values and actual layout order, without reading production source. */
-    @Test fun restoredDraftShowsConfirmationFieldsInReviewOrder() {
-        openConfirmationDraft()
-        val date = compose.onNodeWithTag("jw_date_field")
-        val weeks = compose.onNodeWithTag("jw_weeks_field")
-        val name = compose.onNodeWithTag("jw_name_field")
-        val sourceEntry = compose.onNodeWithText(context.getString(R.string.jw_source_entry, "研究生"))
-        val suggestions = compose.onNodeWithText(context.getString(R.string.jw_source_suggestions))
-        val classMinutes = compose.onNodeWithText(context.getString(R.string.jw_source_class_minutes, "50"))
-        val breakMinutes = compose.onNodeWithText(context.getString(R.string.jw_source_break_minutes, "0"))
-        val firstWeekday = compose.onNodeWithText(context.getString(
-            R.string.jw_source_first_weekday, context.resources.getStringArray(R.array.day_names)[6]
-        ))
-        val periods = compose.onNodeWithTag("jw_confirm_slot_mode#0")
-
-        listOf(date, weeks, name, sourceEntry, suggestions, classMinutes, breakMinutes, firstWeekday, periods)
-            .forEach { it.performScrollTo().assertIsDisplayed() }
-        date.assertTextContains("2026-09-07")
-        weeks.assertTextContains("24")
-        name.assertTextContains(initialTableName)
-
-        // Establish one scroll offset before reading every coordinate. Offscreen nodes
-        // are still measured by this non-lazy Column; use their actual unclipped bounds.
-        date.performScrollTo().assertIsDisplayed()
-        compose.waitForIdle()
-        val positions = listOf(
-            "date" to date.getUnclippedBoundsInRoot().top.value,
-            "weeks" to weeks.getUnclippedBoundsInRoot().top.value,
-            "name" to name.getUnclippedBoundsInRoot().top.value,
-            "source entry" to sourceEntry.getUnclippedBoundsInRoot().top.value,
-            "source suggestions" to suggestions.getUnclippedBoundsInRoot().top.value,
-            "class duration" to classMinutes.getUnclippedBoundsInRoot().top.value,
-            "break duration" to breakMinutes.getUnclippedBoundsInRoot().top.value,
-            "first weekday" to firstWeekday.getUnclippedBoundsInRoot().top.value,
-            "period editor" to periods.getUnclippedBoundsInRoot().top.value,
-        )
-        println("P15 actual confirmation positions in dp at one scroll offset: $positions")
-        assertTrue(
-            "Actual controls must follow date, weeks, name, source suggestions, periods: $positions",
-            positions.zipWithNext().all { (before, after) -> before.second < after.second }
-        )
-        assertNoImportedRows()
-    }
-
-    /** Scenario P15-UI-2: a fresh confirmation must reject fewer weeks than the last course week. */
-    @Test fun rejectsSemesterWeeksBeforeTheLastCourseWeek() {
-        assertRejectedWeeks("15")
-    }
-
-    /** Scenario P15-UI-3: a fresh confirmation must reject values past the 366-week upper bound. */
-    @Test fun rejectsSemesterWeeksPast366() {
-        assertRejectedWeeks("367")
-    }
-
-    /** Scenario P15-UI-4: checkpoint an edited value, then save through real DAOs. */
     @Test fun editedSemesterWeeksCheckpointAndPersistWithoutChangingSourceClocks() {
         val draftId = openConfirmationDraft()
         compose.onNodeWithTag("jw_weeks_field").assertTextContains("24")
+        compose.onNodeWithTag("jw_date_field").assertTextContains("2026-09-07")
+        compose.onNodeWithTag("jw_name_field").assertTextContains(initialTableName)
+        // 来源给出的节次建议只展示,不改动已有节次。
+        for (text in listOf(
+            context.getString(R.string.jw_source_entry, "研究生"),
+            context.getString(R.string.jw_source_class_minutes, "50"),
+            context.getString(R.string.jw_source_break_minutes, "0"),
+            context.getString(R.string.jw_source_first_weekday, context.resources.getStringArray(R.array.day_names)[6]),
+        )) compose.onNodeWithText(text).performScrollTo().assertIsDisplayed()
         replaceWeeks("26")
         // Wait for the real checkpoint before another edit, so writes cannot overtake each other.
         awaitState { runBlocking { drafts.get(draftId)?.termWeekCount == 26 } }
@@ -231,9 +176,15 @@ class JwSourceConfirmationOrderTest {
         assertNull(runBlocking { database.importDraftDao().getById(draftId) })
     }
 
-    /** P15-UI-5: an invalid checkpoint stays readable and the real Activity restores the typed text. */
     @Test fun invalidSemesterWeekCheckpointRemainsReadableAndKeepsTheTypedValue() {
         val draftId = openConfirmationDraft()
+        val weekError = context.getString(R.string.jw_invalid_semester_weeks, 16)
+        // 最后一门课在第十六周,学期不能更短。
+        replaceWeeks("15")
+        awaitState { runBlocking { drafts.get(draftId)?.termWeekCount == 15 } }
+        compose.onNodeWithTag("jw_config_confirm").assertIsEnabled().performClick()
+        compose.onNodeWithText(weekError).performScrollTo().assertIsDisplayed()
+        assertNoImportedRows()
         val beforePayload = requireNotNull(runBlocking {
             database.importDraftDao().getById(draftId)
         }).payloadJson
@@ -246,7 +197,6 @@ class JwSourceConfirmationOrderTest {
             }
         }
         compose.onNodeWithTag("jw_config_confirm").assertIsEnabled().performClick()
-        val weekError = context.getString(R.string.jw_invalid_semester_weeks, 16)
         compose.onNodeWithText(weekError).performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("jw_weeks_field").assertTextContains("367")
         assertNoImportedRows()
@@ -327,17 +277,6 @@ class JwSourceConfirmationOrderTest {
     private fun replaceWeeks(value: String) {
         compose.onNodeWithTag("jw_weeks_field").performScrollTo().performTextReplacement(value)
         compose.onNodeWithTag("jw_weeks_field").assertTextContains(value)
-    }
-
-    private fun assertRejectedWeeks(value: String) {
-        openConfirmationDraft()
-        compose.onNodeWithTag("jw_weeks_field").assertTextContains("24")
-        replaceWeeks(value)
-        compose.onNodeWithTag("jw_config_confirm").assertIsEnabled().performClick()
-        compose.onNodeWithText(context.getString(R.string.jw_invalid_semester_weeks, 16))
-            .performScrollTo().assertIsDisplayed()
-        assertNoImportedRows()
-        activity!!.onActivity { assertFalse("A rejected import must keep the Activity open", it.isFinishing) }
     }
 
     private fun assertNoImportedRows() {

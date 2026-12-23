@@ -17,18 +17,6 @@ class OccurrenceSaveDialogsTest {
     private val target = LocalDate.parse("2026-10-11")
     private val transfers = listOf(HolidayTransferEntry(source, target, "holiday"))
 
-    @Test fun targetDefaultsToReverseLookup() = runBlocking {
-        val dialogs = OccurrenceSaveDialogs { id, _ -> id.toString() }
-        val job = async(start = CoroutineStart.UNDISPATCHED) { dialogs.destinations(listOf(course), table, transfers) }
-        assertFalse(job.isCompleted)
-        assertEquals(2, dialogs.question!!.choices.size)
-        assertEquals(R.string.occurrence_follow_transfer.toString(), dialogs.question!!.choices.first())
-        dialogs.answer(0)
-        val row = job.await()!!.single()
-        assertNull(row.fixedDate)
-        assertEquals(1, row.day)
-    }
-
     @Test fun directChoiceNeedsSecondConfirmationAndIsActuallyCovered() = runBlocking {
         val dialogs = OccurrenceSaveDialogs { id, _ -> id.toString() }
         val job = async(start = CoroutineStart.UNDISPATCHED) { dialogs.destinations(listOf(course), table, transfers) }
@@ -50,24 +38,20 @@ class OccurrenceSaveDialogsTest {
         ))
     }
 
-    @Test fun cancellingSecondWarningAbortsTheWholeSave() = runBlocking {
-        val dialogs = OccurrenceSaveDialogs { id, _ -> id.toString() }
-        val job = async(start = CoroutineStart.UNDISPATCHED) {
-            dialogs.destinations(listOf(course.copy(day = 2), course), table, transfers)
+    @Test fun cancellingEitherWarningAbortsTheWholeSave() = runBlocking {
+        val cases = listOf(
+            course.copy(day = 1) to listOf(null), // 排在被调走的那天: 只问一次
+            course to listOf(null), // 排在补课那天: 先问要不要跟随调休
+            course to listOf(1, null), // 仍要直接排: 再确认一次
+        )
+        for ((draft, answers) in cases) {
+            val dialogs = OccurrenceSaveDialogs { id, _ -> id.toString() }
+            val job = async(start = CoroutineStart.UNDISPATCHED) {
+                dialogs.destinations(listOf(course.copy(day = 2), draft), table, transfers)
+            }
+            answers.forEach { assertNotNull("$answers", dialogs.question); dialogs.answer(it); yield() }
+            assertNull("$answers", job.await())
         }
-        dialogs.answer(1)
-        yield()
-        assertEquals(R.string.occurrence_overwritten_title.toString(), dialogs.question!!.title)
-        dialogs.answer(null)
-        assertNull(job.await())
-    }
-
-    @Test fun sourceWarningCanBeCancelledWithoutProducingASave() = runBlocking {
-        val dialogs = OccurrenceSaveDialogs { id, _ -> id.toString() }
-        val job = async(start = CoroutineStart.UNDISPATCHED) { dialogs.destinations(listOf(course.copy(day = 1)), table, transfers) }
-        assertNotNull(dialogs.question)
-        dialogs.answer(null)
-        assertNull(job.await())
     }
 
     @Test fun repeatedDraftOnlySplitsTheAffectedWeek() = runBlocking {
@@ -92,6 +76,8 @@ class OccurrenceSaveDialogsTest {
         val mapping = listOf(HolidayTransferEntry(crossWeekSource, target, "holiday"))
         val dialogs = OccurrenceSaveDialogs { id, _ -> id.toString() }
         val job = async(start = CoroutineStart.UNDISPATCHED) { dialogs.destinations(listOf(course), table, mapping) }
+        assertEquals(2, dialogs.question!!.choices.size)
+        assertEquals(R.string.occurrence_follow_transfer.toString(), dialogs.question!!.choices.first())
         dialogs.answer(0)
         val saved = job.await()!!.single().copy(id = 2)
         assertEquals(4, saved.startWeek)

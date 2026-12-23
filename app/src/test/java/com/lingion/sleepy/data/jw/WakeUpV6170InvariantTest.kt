@@ -2,437 +2,136 @@ package com.lingion.sleepy.data.jw
 
 import com.lingion.sleepy.data.parser.ScheduleParser
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.int
-import kotlinx.serialization.json.intOrNull
-import kotlinx.serialization.json.long
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.long
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * WakeUp 分享口令协议 v6.1.70 Kotlin 移植的金标向量回归 — 教务跨仓验证 SOP 跨语言 invariant 铁律。
- *
- * vectors.json 由直接执行拾光 GLOBAL_TOOLS/wake_up.js（node vm 沙箱, 确定性桩:
- * crypto.getRandomValues 固定字节、Date.now=1730000000000）生成, 每个断言锁定
- * Kotlin 输出与 vendor JS 逐字节相等。出处: shiguang_warehouse
- * `schools/resources/GLOBAL_TOOLS/wake_up.js`（致谢见 LicenseScreen）。
+ * WakeUp 分享口令协议 v6.1.70 的 Kotlin 移植与拾光 `schools/resources/GLOBAL_TOOLS/wake_up.js` 逐字节一致。
+ * vectors.json 由直接执行该 JS 生成（固定随机字节，Date.now 固定为 1730000000000）；致谢见 LicenseScreen。
  */
 class WakeUpV6170InvariantTest {
+    private val vectors = Json.parseToJsonElement(checkNotNull(javaClass.getResource("/jw/wakeup/vectors.json")).readText()).jsonObject
+    private val JsonElement.text get() = jsonPrimitive.content
+    private fun arr(key: String) = vectors.getValue(key).jsonArray
+    private fun obj(key: String) = vectors.getValue(key).jsonObject
+    private fun JsonObject.text(key: String) = getValue(key).text
+    private val token = vectors.text("token10")
+    private val shareData = vectors.text("shareData")
+    private val device get() = WakeUpShareProtocol.createDevice()
+    private fun parts() = WakeUpShareProtocol.parseRawScheduleData(shareData)
 
-    private val json = Json { ignoreUnknownKeys = true }
-
-    private val vectors: JsonObject = json.parseToJsonElement(
-        requireNotNull(
-            javaClass.classLoader?.getResourceAsStream("jw/wakeup/vectors.json")
-                ?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
-        ) { "缺少金标向量 jw/wakeup/vectors.json" }
-    ).jsonObject
-
-    private fun arr(key: String): JsonArray = vectors[key]!!.jsonArray
-    private fun obj(key: String): JsonObject = vectors[key]!!.jsonObject
-
-    // ---- 常量冻结 ----
-
-    @Test
-    fun `constants match vendor WAKEUP_V6170 verbatim`() {
-        val expected = obj("constants")
-        val actual = WakeUpShareProtocol.V6170
-        assertEquals(expected["host"]!!.jsonPrimitive.content, actual.host)
-        assertEquals(expected["antispamPath"]!!.jsonPrimitive.content, actual.antispamPath)
-        assertEquals(expected["sharePath"]!!.jsonPrimitive.content, actual.sharePath)
-        assertEquals(expected["packageName"]!!.jsonPrimitive.content, actual.packageName)
-        assertEquals(expected["versionName"]!!.jsonPrimitive.content, actual.versionName)
-        assertEquals(expected["versionCode"]!!.jsonPrimitive.int, actual.versionCode)
-        assertEquals(expected["channel"]!!.jsonPrimitive.content, actual.channel)
-        assertEquals(expected["publicToken"]!!.jsonPrimitive.content, actual.publicToken)
-        assertEquals(expected["signatureMd5"]!!.jsonPrimitive.content, actual.signatureMd5)
-        assertEquals(expected["magic"]!!.jsonPrimitive.content, actual.magic)
-        assertEquals(expected["signAKey"]!!.jsonPrimitive.content, actual.signAKey)
-        assertEquals(expected["keySalt"]!!.jsonPrimitive.content, actual.keySalt)
-    }
-
-    // ---- MD5 ----
-
-    @Test
-    fun `md5Hex matches vendor golden pairs`() {
-        for (pair in arr("md5Hex")) {
-            val (input, expected) = pair.jsonArray
-            assertEquals(expected.jsonPrimitive.content, WakeUpV6170Crypto.md5Hex(input.jsonPrimitive.content))
-        }
-    }
-
-    @Test
-    fun `md5Upper matches vendor golden pair`() {
-        for (pair in arr("md5Upper")) {
-            val (input, expected) = pair.jsonArray
-            assertEquals(expected.jsonPrimitive.content, WakeUpV6170Crypto.md5Upper(input.jsonPrimitive.content))
-        }
-    }
-
-    @Test
-    fun `cuid and adid derive from androidId exactly as vendor`() {
-        val ids = obj("deviceWithIds")
-        assertEquals(ids["cuid"]!!.jsonPrimitive.content, WakeUpShareProtocol.cuidFromAndroidId("0000000000000000"))
-        assertEquals(ids["adid"]!!.jsonPrimitive.content, WakeUpShareProtocol.adidFromAndroidId("0000000000000000"))
-        val device = WakeUpShareProtocol.createDevice()
-        assertEquals(ids["cuid"]!!.jsonPrimitive.content, device.cuid)
-        assertEquals(ids["adid"]!!.jsonPrimitive.content, device.adid)
-    }
-
-    // ---- nativeHex 编解码 ----
-
-    @Test
-    fun `nativeHex encode matches vendor and roundtrips`() {
-        val bytes = ByteArray(33) { ((it * 53 + 7) and 0xFF).toByte() }
-        assertEquals(obj("nativeHex")["hex"]!!.jsonPrimitive.content, WakeUpV6170Crypto.nativeHexEncode(bytes))
-        val decoded = WakeUpV6170Crypto.nativeHexDecode(obj("nativeHex")["hex"]!!.jsonPrimitive.content)
-        assertEquals(obj("nativeHex")["roundtrip"]!!.jsonPrimitive.content, decoded.toHexLowerString())
-        assertTrue(decoded.contentEquals(bytes))
-    }
-
-    @Test
-    fun `nativeHexDecode drops ragged tail group like vendor slice`() {
-        // vendor: text.slice(0, Math.floor(len/4)*4) — 残组静默丢弃
-        val full = WakeUpV6170Crypto.nativeHexEncode(ByteArray(2) { (it + 1).toByte() })
-        assertEquals(
-            WakeUpV6170Crypto.nativeHexDecode(full).toHexLowerString(),
-            WakeUpV6170Crypto.nativeHexDecode(full + "0").toHexLowerString(),
-        )
-    }
-
-    // ---- 私有 DES ----
-
-    @Test
-    fun `des encrypt and decrypt match vendor golden cases`() {
-        for (case in arr("des")) {
-            val o = case.jsonObject
-            val plain = o["plain"]!!.jsonPrimitive.content
-            val key = o["key"]!!.jsonPrimitive.content
-            val cipher = WakeUpV6170Crypto.desEncrypt(plain, key)
-            assertEquals(o["cipherHex"]!!.jsonPrimitive.content, cipher.toHexLowerString())
-            assertEquals(plain, WakeUpV6170Crypto.bytesToUtf8(WakeUpV6170Crypto.desDecrypt(cipher, key)))
-        }
-    }
-
-    @Test
-    fun `signA matches vendor for fixed rand10`() {
-        val fixture = obj("signA")
-        val (signA, echoed) = WakeUpShareProtocol.makeSignA(
-            WakeUpShareProtocol.createDevice().cuid, fixture["rand10"]!!.jsonPrimitive.content,
-        )
-        assertEquals(fixture["signA"]!!.jsonPrimitive.content, signA)
-        assertEquals(fixture["rand10"]!!.jsonPrimitive.content, echoed)
-    }
-
-    @Test
-    fun `tokenFromSignB recovers vendor token and rejects rand10 mismatch`() {
-        val fixture = obj("signB")
-        val rand10 = vectors["fixRand10"]!!.jsonPrimitive.content
-        assertEquals(fixture["token"]!!.jsonPrimitive.content, WakeUpShareProtocol.tokenFromSignB(fixture["cipherNativeHex"]!!.jsonPrimitive.content, rand10))
-        // 前 10 字符校验失败必须抛(与 vendor throw 同)
-        assertNotEquals(rand10, "WRONGRAND1")
-        runCatching { WakeUpShareProtocol.tokenFromSignB(fixture["cipherNativeHex"]!!.jsonPrimitive.content, "ABCDEFGHIX") }
-            .onSuccess { throw AssertionError("rand10 不符却未抛错: $it") }
-    }
-
-    // ---- RC4 与签名链 ----
-
-    @Test
-    fun `rc4 cases match vendor`() {
-        for (case in arr("rc4Cases")) {
-            val (data, key, expectedB64) = case.jsonArray
-            assertEquals(
-                expectedB64.jsonPrimitive.content,
-                WakeUpV6170Crypto.bytesToBase64(
-                    WakeUpV6170Crypto.rc4(data.jsonPrimitive.content, key.jsonPrimitive.content)
-                ),
-            )
-        }
-    }
-
-    @Test
-    fun `getRc4Key matches vendor transform chain`() {
-        val fixture = obj("rc4Key")
-        assertEquals(
-            fixture["key"]!!.jsonPrimitive.content,
-            WakeUpShareProtocol.getRc4Key(fixture["token"]!!.jsonPrimitive.content),
-        )
-    }
-
-    @Test
-    fun `getSign matches vendor`() {
-        val b64 = WakeUpV6170Crypto.bytesToBase64("a=1b=2".toByteArray(Charsets.UTF_8))
-        assertEquals(
-            vectors["sign"]!!.jsonPrimitive.content,
-            WakeUpShareProtocol.getSign(b64, vectors["token10"]!!.jsonPrimitive.content),
-        )
-    }
-
-    @Test
-    fun `buildShareRequest body matches vendor byte for byte`() {
-        val fixture = obj("buildShareRequest")
-        val device = WakeUpShareProtocol.createDevice()
-        val request = WakeUpShareProtocol.buildShareRequest(
-            code = fixture["code"]!!.jsonPrimitive.content,
-            token = vectors["token10"]!!.jsonPrimitive.content,
-            device = device,
-            commonParams = WakeUpShareProtocol.makeCommonParams(device),
-            nowMs = vectors["nowMs"]!!.jsonPrimitive.long,
-        )
-        assertEquals(fixture["rc4Key"]!!.jsonPrimitive.content, request.rc4Key)
-        assertEquals(fixture["body"]!!.jsonPrimitive.content, request.body)
-    }
-
-    @Test
-    fun `commonParams order and values match vendor list`() {
-        val expected = arr("commonParams").map {
-            val pair = it.jsonArray
-            pair[0].jsonPrimitive.content to pair[1].jsonPrimitive.content
-        }
-        assertEquals(expected, WakeUpShareProtocol.makeCommonParams(WakeUpShareProtocol.createDevice()))
-    }
-
-    @Test
-    fun `antispamBody follows vendor concatenation shape`() {
-        val body = WakeUpShareProtocol.antispamBody(
-            "SIGN A±", listOf("k1" to "v 1", "k2" to "k"),
-        )
-        assertEquals("data=SIGN+A%C2%B1&k1=v+1&k2=k&", body)
-    }
-
-    // ---- form 编码 ----
-
-    @Test
-    fun `androidQuote matches vendor golden pairs`() {
-        for (pair in arr("formEncode")) {
-            val (input, expected) = pair.jsonArray
-            assertEquals(expected.jsonPrimitive.content, WakeUpV6170Crypto.androidQuote(input.jsonPrimitive.content))
-        }
-    }
-
-    // ---- 口令提取与校验 ----
-
-    @Test
-    fun `extractKey and validateKey match vendor table`() {
-        for (row in arr("extractKey")) {
-            val (input, extracted, verdict) = row.jsonArray
-            val text = input.jsonPrimitive.content
-            assertEquals("extractKeyFromText: $text", extracted.jsonPrimitive.content, WakeUpShareProtocol.extractKeyFromText(text))
-            val error = WakeUpShareProtocol.validateKey(text)
-            if (verdict is JsonPrimitive && verdict.boolean()) {
-                assertNull("validateKey should pass: $text", error)
-            } else {
-                assertEquals("validateKey message: $text", verdict.jsonPrimitive.content, error)
-            }
-        }
-    }
-
-    @Test
-    fun `validateKey rejects empty input with vendor message`() {
-        assertEquals("输入不能为空！", WakeUpShareProtocol.validateKey(null))
-        assertEquals("输入不能为空！", WakeUpShareProtocol.validateKey("   "))
-        assertEquals("", WakeUpShareProtocol.extractKeyFromText(null))
-    }
-
-    /**
-     * 跨语言 invariant 铁律: Kotlin Regex.pattern 与 vendor wake_up.js 的 regex literal
-     * (去掉 /u /g 标志后的源码字面量)逐字符相等 — 期望串逐字抄自
-     * shiguang_warehouse GLOBAL_TOOLS/wake_up.js L48/L62/L65/L68。
-     */
-    @Test
-    fun `key regexes are character-identical to vendor literals`() {
-        // wake_up.js:48  /^[A-Za-z0-9_-]{8,200}$/
+    @Test fun `协议常量与口令正则和 JS 逐字符相同`() {
+        val c = WakeUpShareProtocol.V6170
+        val actual = mapOf("host" to c.host, "antispamPath" to c.antispamPath, "sharePath" to c.sharePath, "packageName" to c.packageName,
+            "versionName" to c.versionName, "versionCode" to c.versionCode.toString(), "channel" to c.channel, "publicToken" to c.publicToken,
+            "signatureMd5" to c.signatureMd5, "magic" to c.magic, "signAKey" to c.signAKey, "keySalt" to c.keySalt)
+        assertEquals(actual.mapValues { (key, _) -> obj("constants").text(key) }, actual)
+        // wake_up.js 第 48、62、65、68 行的正则字面量；引号三成员为直角引号、弯引号、ASCII 双引号。
+        fun pattern(name: String) = (WakeUpShareProtocol.javaClass.getDeclaredField(name).apply { isAccessible = true }.get(WakeUpShareProtocol) as Regex).pattern
         assertEquals("^[A-Za-z0-9_-]{8,200}$", WakeUpShareProtocol.KEY_PATTERN.pattern)
-        // wake_up.js:62  /分享口令(?:为)?\s*[「“"]?\s*([A-Za-z0-9_-]{1,200})\s*[」”"]?/u
-        // 字符类三成员 = U+300C + U+201C + ASCII 双引号(关侧 U+300D + U+201D + ASCII), 逐字节抄自 vendor
-        assertEquals(
-            "分享口令(?:为)?\\s*[「“\"]?\\s*([A-Za-z0-9_-]{1,200})\\s*[」”\"]?",
-            field("LABELLED_PATTERN"),
-        )
-        // wake_up.js:65  /[「“"]\s*([A-Za-z0-9_-]{8,200})\s*[」”"]/u
-        assertEquals("[「“\"]\\s*([A-Za-z0-9_-]{8,200})\\s*[」”\"]", field("QUOTED_PATTERN"))
-        // wake_up.js:68  /[A-Za-z0-9_-]{8,200}/g
-        assertEquals("[A-Za-z0-9_-]{8,200}", field("BARE_PATTERN"))
+        assertEquals("分享口令(?:为)?\\s*[「“\"]?\\s*([A-Za-z0-9_-]{1,200})\\s*[」”\"]?", pattern("LABELLED_PATTERN"))
+        assertEquals("[「“\"]\\s*([A-Za-z0-9_-]{8,200})\\s*[」”\"]", pattern("QUOTED_PATTERN"))
+        assertEquals("[A-Za-z0-9_-]{8,200}", pattern("BARE_PATTERN"))
     }
 
-    private fun field(name: String): String =
-        WakeUpShareProtocol.javaClass.getDeclaredField(name)
-            .apply { isAccessible = true }
-            .let { (it.get(WakeUpShareProtocol) as Regex).pattern }
-
-    // ---- extractSignB 容错取串 ----
-
-    @Test
-    fun `extractSignB matches vendor fallback chain`() {
-        val inputs = listOf(
-            json.parseToJsonElement("""{"data":{"data":"STR"}}"""),
-            json.parseToJsonElement("""{"data":"STR2"}"""),
-            json.parseToJsonElement("""{"result":{"data":"STR3"}}"""),
-            JsonNull,
-            json.parseToJsonElement("""{"data":5}"""),
-        )
-        val expected = arr("extractSignB").map { it.jsonPrimitive.content }
-        assertEquals(expected, inputs.map { WakeUpShareProtocol.extractSignB(it) })
+    @Test fun `摘要、编码与加密原语和 JS 黄金向量一致`() {
+        for ((key, function) in listOf<Pair<String, (String) -> String>>("md5Hex" to WakeUpV6170Crypto::md5Hex, "md5Upper" to WakeUpV6170Crypto::md5Upper, "formEncode" to WakeUpV6170Crypto::androidQuote))
+            for (pair in arr(key)) assertEquals("$key $pair", pair.jsonArray[1].text, function(pair.jsonArray[0].text))
+        for (case in arr("rc4Cases")) {
+            val (data, key, expected) = case.jsonArray.map { it.text }
+            assertEquals("rc4 $case", expected, WakeUpV6170Crypto.bytesToBase64(WakeUpV6170Crypto.rc4(data, key)))
+        }
+        for (case in arr("des").map { it.jsonObject }) {
+            val cipher = WakeUpV6170Crypto.desEncrypt(case.text("plain"), case.text("key"))
+            assertEquals("des $case", case.text("cipherHex"), cipher.toHexLowerString())
+            assertEquals("des 解密 $case", case.text("plain"), WakeUpV6170Crypto.bytesToUtf8(WakeUpV6170Crypto.desDecrypt(cipher, case.text("key"))))
+        }
+        val hex = obj("nativeHex").text("hex")
+        assertEquals(hex, WakeUpV6170Crypto.nativeHexEncode(ByteArray(33) { (it * 53 + 7).toByte() }))
+        for (text in listOf(hex, hex + "0")) assertEquals("末尾不足四位的残组丢弃", obj("nativeHex").text("roundtrip"), WakeUpV6170Crypto.nativeHexDecode(text).toHexLowerString())
     }
 
-    // ---- shareData 五段解析 ----
-
-    private fun shareParts(): WakeUpShareProtocol.ShareParts =
-        WakeUpShareProtocol.parseRawScheduleData(vectors["shareData"]!!.jsonPrimitive.content)
-
-    @Test
-    fun `parseRawScheduleData rejects short input with vendor message`() {
-        val error = runCatching { WakeUpShareProtocol.parseRawScheduleData("{\"a\":1}\n{}") }
-            .exceptionOrNull()
-        assertTrue(error is IllegalArgumentException)
-        assertEquals("数据格式不完整，预期至少包含 5 个部分。", error!!.message)
+    @Test fun `设备标识、签名与请求体和 JS 逐字节一致`() {
+        val ids = obj("deviceWithIds")
+        assertEquals(ids.text("cuid") to ids.text("adid"), device.cuid to device.adid)
+        assertEquals(obj("signA").text("signA") to obj("signA").text("rand10"), WakeUpShareProtocol.makeSignA(device.cuid, obj("signA").text("rand10")))
+        val signB = obj("signB")
+        assertEquals(signB.text("token"), WakeUpShareProtocol.tokenFromSignB(signB.text("cipherNativeHex"), vectors.text("fixRand10")))
+        assertThrows("随机串不符必须拒绝", Exception::class.java) { WakeUpShareProtocol.tokenFromSignB(signB.text("cipherNativeHex"), "ABCDEFGHIX") }
+        assertEquals(obj("rc4Key").text("key"), WakeUpShareProtocol.getRc4Key(obj("rc4Key").text("token")))
+        assertEquals(vectors.text("sign"), WakeUpShareProtocol.getSign(WakeUpV6170Crypto.bytesToBase64("a=1b=2".toByteArray()), token))
+        val common = WakeUpShareProtocol.makeCommonParams(device)
+        assertEquals("公共参数的顺序与取值", arr("commonParams").map { it.jsonArray[0].text to it.jsonArray[1].text }, common)
+        val expected = obj("buildShareRequest")
+        val request = WakeUpShareProtocol.buildShareRequest(expected.text("code"), token, device, common, vectors.getValue("nowMs").jsonPrimitive.long)
+        assertEquals(expected.text("rc4Key") to expected.text("body"), request.rc4Key to request.body)
+        assertEquals("data=SIGN+A%C2%B1&k1=v+1&k2=k&", WakeUpShareProtocol.antispamBody("SIGN A±", listOf("k1" to "v 1", "k2" to "k")))
     }
 
-    @Test
-    fun `timeSlots double-filter matches vendor`() {
-        val parts = shareParts()
-        val nodes = WakeUpShareProtocol.normalizeNodes(parts.uiConfig)
+    @Test fun `口令提取与校验和 JS 判定一致，普通课表文本不当作口令`() {
+        for (row in arr("extractKey")) {
+            val (text, key, verdict) = row.jsonArray.map { it.text }
+            assertEquals("提取 $text", key, WakeUpShareProtocol.extractKeyFromText(text))
+            assertEquals("校验 $text", verdict.takeIf { it != "true" }, WakeUpShareProtocol.validateKey(text))
+        }
+        for (blank in listOf(null, "   ")) assertEquals("输入不能为空！", WakeUpShareProtocol.validateKey(blank))
+        assertEquals("", WakeUpShareProtocol.extractKeyFromText(null))
+        for (text in listOf("ZX9kQ3r7Lp", "【来自WakeUp课程表】分享口令为「Zx9kQ3r7LpTt」 快去查看吧")) assertTrue(text, WakeUpShareClient.looksLikeShareCode(text))
+        for (text in listOf("""{"courses":[],"tableInfo":{}}""", "BEGIN:VCALENDAR\nBEGIN:VEVENT\nEND:VEVENT\nEND:VCALENDAR", "<table><tr><td>高数</td></tr></table>", "", "短"))
+            assertFalse(text, WakeUpShareClient.looksLikeShareCode(text))
+    }
+
+    @Test fun `响应解包接受两种嵌套，缺数据、解密失败与段数不足给出原文提示`() {
+        assertEquals(arr("extractSignB").map { it.text }, listOf("""{"data":{"data":"STR"}}""", """{"data":"STR2"}""", """{"result":{"data":"STR3"}}""", "null", """{"data":5}""")
+            .map { WakeUpShareProtocol.extractSignB(Json.parseToJsonElement(it)) })
+        val rc4Key = WakeUpShareProtocol.getRc4Key(token)
+        fun decode(source: String) = WakeUpShareProtocol.decodeSharePayload(Json.parseToJsonElement(source), rc4Key)
+        val encrypted = WakeUpV6170Crypto.bytesToBase64(WakeUpV6170Crypto.rc4(buildJsonObject { put("shareData", JsonPrimitive(shareData)) }.toString(), rc4Key))
+        for (source in listOf("""{"code":0,"data":"$encrypted"}""", """{"code":0,"data":{"data":"$encrypted"}}""")) assertEquals(shareData, decode(source))
+        for ((message, action) in listOf<Pair<String, () -> Unit>>(
+            "WakeUP 课表响应未包含加密数据。" to { decode("""{"code":1}""") }, "WakeUP 课表响应解密失败。" to { decode("""{"data":"not-base64!!"}""") },
+            "数据格式不完整，预期至少包含 5 个部分。" to { WakeUpShareProtocol.parseRawScheduleData("{\"a\":1}\n{}") },
+        )) assertEquals(message, assertThrows(message, Exception::class.java) { action() }.message)
+    }
+
+    @Test fun `五段数据的课程、作息、节次与日期换算和 JS 一致`() {
+        val golden = obj("shareDataPartsParsed")
+        val nodes = WakeUpShareProtocol.normalizeNodes(parts().uiConfig)
         assertEquals(setOf(1, 2, 3, 4, 5), nodes)
-        val slots = WakeUpShareProtocol.convertTimeSlots(parts.timeSlotsRaw, nodes)
-        val expected = obj("shareDataPartsParsed")["timeSlots"]!!.jsonArray
-        assertEquals(expected.size, slots.size)
-        for ((i, triple) in slots.withIndex()) {
-            val o = expected[i].jsonObject
-            assertEquals(o["number"]!!.jsonPrimitive.int, triple.first)
-            assertEquals(o["startTime"]!!.jsonPrimitive.content, triple.second)
-            assertEquals(o["endTime"]!!.jsonPrimitive.content, triple.third)
-        }
-    }
-
-    @Test
-    fun `normalizeNodes expands scalar and defaults empty`() {
-        assertEquals(setOf(1, 2, 3), WakeUpShareProtocol.normalizeNodes(
-            buildJsonObject { put("nodes", JsonPrimitive(3)) }))
-        assertEquals(emptySet<Int>(), WakeUpShareProtocol.normalizeNodes(
-            buildJsonObject { put("nodes", JsonPrimitive(0)) }))
-        assertEquals(emptySet<Int>(), WakeUpShareProtocol.normalizeNodes(buildJsonObject {}))
-    }
-
-    @Test
-    fun `convertToCourseJsonModel matches vendor golden courses`() {
-        val expected = obj("shareDataPartsParsed")["courses"]!!.jsonArray
-        val actual = WakeUpShareProtocol.convertToCourseJsonModel(shareParts())
-        assertEquals(expected.map { json.encodeToString(JsonObject.serializer(), it.jsonObject) },
-            actual.map { json.encodeToString(JsonObject.serializer(), it) })
-    }
-
-    @Test
-    fun `date conversion samples match vendor JS Date subset`() {
+        assertEquals(golden.getValue("timeSlots").jsonArray.map { it.jsonObject }.map { Triple(it.text("number").toInt(), it.text("startTime"), it.text("endTime")) },
+            WakeUpShareProtocol.convertTimeSlots(parts().timeSlotsRaw, nodes))
+        for ((config, expected) in listOf("""{"nodes":3}""" to setOf(1, 2, 3), """{"nodes":0}""" to emptySet(), "{}" to emptySet()))
+            assertEquals(config, expected, WakeUpShareProtocol.normalizeNodes(Json.parseToJsonElement(config).jsonObject))
+        assertEquals(golden.getValue("courses").jsonArray.map { it.toString() }, WakeUpShareProtocol.convertToCourseJsonModel(parts()).map { it.toString() })
         for (row in arr("dateConvertSamples")) {
-            val (input, expected) = row.jsonArray
-            val actual = WakeUpShareProtocol.convertToSemesterStartDate(
-                if (input is JsonNull) null else input.jsonPrimitive.content)
-            if (expected is JsonNull) {
-                assertNull("expected null for '${input}'", actual)
-            } else {
-                assertEquals(expected.jsonPrimitive.content, actual)
-            }
+            val (input, expected) = row.jsonArray.map { if (it is JsonNull) null else it.text }
+            assertEquals("日期 $input", expected, WakeUpShareProtocol.convertToSemesterStartDate(input))
         }
-    }
-
-    @Test
-    fun `courseConfig shape fields survive the port`() {
-        val parts = shareParts()
         val shape = obj("courseConfigShape")
-        assertEquals(shape["semesterStartDate"]!!.jsonPrimitive.content,
-            WakeUpShareProtocol.convertToSemesterStartDate(parts.uiConfig["startDate"]!!.jsonPrimitive.content))
-        assertEquals(shape["semesterTotalWeeks"]!!.jsonPrimitive.int, parts.uiConfig["maxWeek"]!!.jsonPrimitive.int)
-        assertEquals(shape["defaultClassDuration"]!!.jsonPrimitive.int, parts.baseConfig["courseLen"]!!.jsonPrimitive.int)
-        assertEquals(shape["defaultBreakDuration"]!!.jsonPrimitive.int, parts.baseConfig["theBreakLen"]!!.jsonPrimitive.int)
+        assertEquals(listOf("semesterTotalWeeks", "defaultClassDuration", "defaultBreakDuration").map { shape.getValue(it).jsonPrimitive.int },
+            parts().run { listOf(uiConfig.getValue("maxWeek"), baseConfig.getValue("courseLen"), baseConfig.getValue("theBreakLen")).map { it.jsonPrimitive.int } })
     }
 
-    // ---- RC4 解密双层解包 ----
-
-    @Test
-    fun `decodeSharePayload unwraps both data shapes like vendor`() {
-        val rc4Key = WakeUpShareProtocol.getRc4Key(vectors["token10"]!!.jsonPrimitive.content)
-        val inner = buildJsonObject { put("shareData", JsonPrimitive(vectors["shareData"]!!.jsonPrimitive.content)) }
-        val encrypted = WakeUpV6170Crypto.bytesToBase64(
-            WakeUpV6170Crypto.rc4(inner.toString(), rc4Key)
-        )
-        val flat = json.parseToJsonElement("""{"code":0,"data":"$encrypted"}""")
-        assertEquals(vectors["shareData"]!!.jsonPrimitive.content, WakeUpShareProtocol.decodeSharePayload(flat, rc4Key))
-        val nested = json.parseToJsonElement("""{"code":0,"data":{"data":"$encrypted"}}""")
-        assertEquals(vectors["shareData"]!!.jsonPrimitive.content, WakeUpShareProtocol.decodeSharePayload(nested, rc4Key))
+    @Test fun `离线全链交给课表解析器后字段完整，开学日无效时省略`() {
+        val result = ScheduleParser.parse(WakeUpShareClient.buildScheduleJson(parts()), 42L).getOrThrow()
+        assertEquals(listOf("WakeUP 分享课表", "2025-09-01", 5, 3), result.run { listOf(tableName, startDate, nodesPerDay, courses.size) })
+        assertEquals(listOf("高等数学", "张老师", "A101", 1, 1, 2, 1, 8, 42L), result.courses[0].run { listOf(courseName, teacher, room, day, startNode, step, startWeek, endWeek, tableId) })
+        assertEquals(listOf("大学英语", 2, 2), result.courses[1].run { listOf(courseName, startWeek, type) })
+        for (clock in listOf("08:00", "14:55")) assertTrue(clock, clock in result.timeJson)
+        val badDate = WakeUpShareProtocol.parseRawScheduleData(shareData.replace("\"startDate\":\"2025/9/1\"", "\"startDate\":\"2025/13/45\""))
+        assertFalse("startDate" in Json.parseToJsonElement(WakeUpShareClient.buildScheduleJson(badDate)).jsonObject)
     }
-
-    @Test
-    fun `decodeSharePayload throws vendor messages`() {
-        val rc4Key = WakeUpShareProtocol.getRc4Key(vectors["token10"]!!.jsonPrimitive.content)
-        assertEquals("WakeUP 课表响应未包含加密数据。",
-            runCatching { WakeUpShareProtocol.decodeSharePayload(json.parseToJsonElement("""{"code":1}"""), rc4Key) }
-                .exceptionOrNull()!!.message)
-        assertEquals("WakeUP 课表响应解密失败。",
-            runCatching { WakeUpShareProtocol.decodeSharePayload(json.parseToJsonElement("""{"data":"not-base64!!"}"""), rc4Key) }
-                .exceptionOrNull()!!.message)
-    }
-
-    // ---- 在线判别窄窗 + 端到端离线链路 ----
-
-    @Test
-    fun `looksLikeShareCode opens only on share-code shapes`() {
-        assertTrue(WakeUpShareClient.looksLikeShareCode("ZX9kQ3r7Lp"))
-        assertTrue(WakeUpShareClient.looksLikeShareCode("【来自WakeUp课程表】分享口令为「Zx9kQ3r7LpTt」 快去查看吧"))
-        // 离线四通路不可能命中: JSON / ICS / HTML / 裸短文本
-        assertTrue(!WakeUpShareClient.looksLikeShareCode("""{"courses":[],"tableInfo":{}}"""))
-        assertTrue(!WakeUpShareClient.looksLikeShareCode("BEGIN:VCALENDAR\nBEGIN:VEVENT\nEND:VEVENT\nEND:VCALENDAR"))
-        assertTrue(!WakeUpShareClient.looksLikeShareCode("<table><tr><td>高数</td></tr></table>"))
-        assertTrue(!WakeUpShareClient.looksLikeShareCode(""))
-        assertTrue(!WakeUpShareClient.looksLikeShareCode("短"))
-    }
-
-    @Test
-    fun `end to end offline chain feeds ScheduleParser with three courses`() {
-        val scheduleJson = WakeUpShareClient.buildScheduleJson(shareParts())
-        val result = ScheduleParser.parse(scheduleJson, 42L).getOrThrow()
-        assertEquals("WakeUP 分享课表", result.tableName)
-        assertEquals("2025-09-01", result.startDate)
-        assertEquals(3, result.courses.size)
-        val first = result.courses[0]
-        assertEquals("高等数学", first.courseName)
-        assertEquals("张老师", first.teacher)
-        assertEquals("A101", first.room)
-        assertEquals(1, first.day)
-        assertEquals(1, first.startNode)
-        assertEquals(2, first.step)
-        assertEquals(1, first.startWeek)
-        assertEquals(8, first.endWeek)
-        assertEquals(42L, first.tableId)
-        // 双过滤后节次 1/2/5 收割, 声明 nodesPerDay=5
-        assertEquals(5, result.nodesPerDay)
-        assertTrue(result.timeJson.contains("08:00"))
-        assertTrue(result.timeJson.contains("14:55"))
-        // 双周课与类型透传
-        val english = result.courses[1]
-        assertEquals("大学英语", english.courseName)
-        assertEquals(2, english.startWeek)
-        assertEquals(2, english.type)
-    }
-
-    @Test
-    fun `buildScheduleJson omits startDate when semester date unusable`() {
-        val parts = WakeUpShareProtocol.parseRawScheduleData(
-            vectors["shareData"]!!.jsonPrimitive.content
-                .replace("\"startDate\":\"2025/9/1\"", "\"startDate\":\"2025/13/45\"")
-        )
-        val root = Json.parseToJsonElement(WakeUpShareClient.buildScheduleJson(parts)).jsonObject
-        assertTrue(!root.containsKey("startDate"))
-    }
-
-    private fun JsonPrimitive.boolean(): Boolean = content == "true"
 }

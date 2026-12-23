@@ -48,7 +48,6 @@ B 级已落地：
 这份矩阵不是把每个品牌都宣称为“已通过真机认证”。它把可由 APK 自助完成的共同契约与必须由厂商平台完成的准入分开：
 
 - 代码注册表：`GlobalWidgetCompatibility.kt`，每个主要生态都有稳定 ID、接入等级和边界说明。
-- JVM 契约：`GlobalWidgetCompatibilityTest` 锁唯一 ID、标准 AppWidget 路径、平台绑定说明和主要生态覆盖。
 - Provider 契约：`WidgetInfoXmlContractTest` 锁 13 个 provider 的 manifest、尺寸、预览、resize、重配置与多语言资源。
 - 官方共同依据：Android [AppWidget 概览](https://developer.android.com/develop/ui/views/appwidgets/overview)、[预览规范](https://developer.android.com/develop/ui/views/appwidgets/previews)、[AppWidgetProvider API](https://developer.android.com/reference/android/appwidget/AppWidgetProvider) 与 AOSP [Widgets and shortcuts](https://source.android.com/docs/core/display/widgets-shortcuts)。
 - 仍需设备级验证：不同厂商 launcher 的具体裁剪、刷新策略、后台限制、折叠屏尺寸和私有负一屏入口；JVM 契约不能冒充真机认证。
@@ -57,17 +56,17 @@ B 级已落地：
 
 | 约束 | 来源 | 测试 |
 |---|---|---|
-| 全部 13 个 receiver 不声明 `android:configure` | 荣耀 #31 实测 configure 回滚 | `WidgetInfoXmlContractTest::no info xml declares android configure - add-to-home must be transparent` |
-| 全部 13 个 provider `widgetFeatures=reconfigurable` | 标准 launcher 长按编辑 | `WidgetInfoXmlContractTest::every info xml declares widgetFeatures reconfigurable` |
-| 全部 provider description 指向本地化完整描述 | AOSP picker / OEM picker | `WidgetInfoXmlContractTest::every provider uses its localized widget description resource` + `all shipped locales define every widget description string` |
-| 全部 receiver 声明 miuiWidget 曝光刷新 | 小米 tech-spec §2 | `WidgetInfoXmlContractTest::every widget receiver declares Xiaomi widget metadata and refresh action` |
+| 全部 13 个 receiver 不声明 `android:configure` | 荣耀 #31 实测 configure 回滚 | `WidgetInfoXmlContractTest` |
+| 全部 13 个 provider `widgetFeatures=reconfigurable` | 标准 launcher 长按编辑 | `WidgetInfoXmlContractTest` |
+| 全部 provider description 指向本地化完整描述 | AOSP picker / OEM picker | `WidgetInfoXmlContractTest` |
+| 全部 receiver 声明 miuiWidget 曝光刷新 | 小米 tech-spec §2 | `WidgetInfoXmlContractTest`（当前要求不声明） |
 | 全部 receiver 接收 `miui.appwidget.action.APPWIDGET_UPDATE` | 小米 tech-spec §2 | 同上 |
-| 初始布局根 `@android:id/background` | 小米 tech-spec §1 | `WidgetInfoXmlContractTest::bitmap widget container has Xiaomi compatible root background` |
-| `application` 级 `miuiWidgetVersion>0` | 小米 tech-spec | `WidgetInfoXmlContractTest::application declares a positive Xiaomi widget version` |
-| vivo 三件套 | vivo 原子组件 SDK | `WidgetInfoXmlContractTest::every widget receiver declares vivo atomic component metadata` |
-| 同步 RemoteViews + `goAsync` | OPPO ColorOS Glance 冻结 / 全厂商 | `WidgetUpdaterWiringTest` |
-| 同步 Receiver 入口派生 `ALL_WIDGET_VARIANTS` | 全厂商刷新广播 | `WidgetUpdaterWiringTest` |
-| Pin 路由覆盖全部变体 | 全厂商 | `PinWidgetRoutingTest` |
-| 无数据引导页 `widget_create_schedule` | 小米 qa-faq §9 | `WidgetBitmapLifecycleTest` |
-| RemoteViews 路径只依赖受支持 view/bitmap | AOSP RemoteViews 上限 | `WidgetBitmapLifecycleTest` |
-| 多语言覆盖 5 个 locale | 全球 launcher | `WidgetInfoXmlContractTest::all shipped locales define every widget description string` |
+| 初始布局根 `@android:id/background` | 小米 tech-spec §1 | `WidgetInfoXmlContractTest` |
+| `application` 级 `miuiWidgetVersion>0` | 小米 tech-spec | `WidgetInfoXmlContractTest`（当前要求不声明） |
+| vivo 三件套 | vivo 原子组件 SDK | `WidgetInfoXmlContractTest`（当前要求不声明） |
+| 同步 RemoteViews + `goAsync` | OPPO ColorOS Glance 冻结 / 全厂商 | `WidgetRegistryTest` |
+| 同步 Receiver 入口派生 `ALL_WIDGET_VARIANTS` | 全厂商刷新广播 | `WidgetRegistryTest` |
+| Pin 路由覆盖全部变体 | 全厂商 | `WidgetRegistryTest` |
+| 无数据引导页 `widget_create_schedule` | 小米 qa-faq §9 | `WidgetAppearanceRenderAndUiTest` |
+| RemoteViews 路径只依赖受支持 view/bitmap | AOSP RemoteViews 上限 | `WidgetAppearanceRenderAndUiTest` |
+| 多语言覆盖 5 个 locale | 全球 launcher | `WidgetInfoXmlContractTest` |

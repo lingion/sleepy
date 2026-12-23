@@ -2,6 +2,7 @@ package com.lingion.sleepy.golden
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
@@ -12,13 +13,13 @@ import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.ui.component.CardsGridView
 import com.lingion.sleepy.ui.theme.SleepyThemeProvider
 import com.lingion.sleepy.util.TimeTableUtils
+import java.time.LocalDate
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.time.LocalDate
 
 /**
  * Compose-path pixel golden for the in-app week timetable (cards grid),
@@ -40,18 +41,10 @@ class CardsGridViewGoldenTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun cardsGridLight() {
-        assertComposeGolden(name = "cards_grid_light.png", dark = false)
-    }
-
-    @Test
-    fun cardsGridDark() {
-        assertComposeGolden(name = "cards_grid_dark.png", dark = true)
-    }
-
-    private fun assertComposeGolden(name: String, dark: Boolean) {
+    fun cardsGridMatchesDarkAndLightGoldens() {
+        val dark = mutableStateOf(true)
         composeRule.setContent {
-            SleepyThemeProvider(darkTheme = dark, themeKey = "default") {
+            SleepyThemeProvider(darkTheme = dark.value, themeKey = "default") {
                 Box(modifier = Modifier.size(360.dp, 640.dp)) {
                     CardsGridView(
                         courses = fixtureCourses(),
@@ -65,10 +58,13 @@ class CardsGridViewGoldenTest {
                 }
             }
         }
-        composeRule.waitForIdle()
-        val bitmap = composeRule.onRoot().captureToImage().asAndroidBitmap()
-        GoldenCompare.assertGolden(bitmap, name)
-        bitmap.recycle()
+        for ((isDark, name) in listOf(true to "cards_grid_dark.png", false to "cards_grid_light.png")) {
+            composeRule.runOnIdle { dark.value = isDark }
+            composeRule.waitForIdle()
+            val bitmap = composeRule.onRoot().captureToImage().asAndroidBitmap()
+            GoldenCompare.assertGolden(bitmap, name)
+            bitmap.recycle()
+        }
     }
 
     private fun fixtureCourses(): List<CourseEntity> = listOf(

@@ -3,185 +3,71 @@ package com.lingion.sleepy.data.jw
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
+/** 中国科学技术大学：fixture 全字段；其余字段口径与 pyustc 50174b8 核对过，未使用学生会话。 */
 class JwUstcParserTest {
-
-    private fun loadJson(): String =
-        File("src/test/resources/jw/fixtures/ustc/courses.sample.json").readText(Charsets.UTF_8)
-
-    @Test
-    fun `parses USTC courses - total count is correct`() {
-        val parser = JwUstcParser(loadJson())
-        val courses = parser.generateCourseList()
-        // 4 activities: 1-16 全周 1 + 2-15单 1 + 2,4,6,8,10,12,14,16 离散 8 + 1-16双 1 = 11
-        assertEquals(11, courses.size)
+    @Test fun `sample keeps every field and discrete week`() {
+        val source = jwClasspathText("jw/fixtures/ustc/courses.sample.json")
+        assertImportRoutes("ustc", source, listOf(
+        JwCourse("高等数学A", "教二楼301", "王教授", 1, 1, 2, 1, 16, 0, "08:00", "09:40", credit = 4.0f, note = "0102"),
+        JwCourse("大学物理B", "教一楼202", "李老师", 3, 5, 6, 3, 15, 1, "13:30", "15:10", credit = 3.0f, note = "0506"),
+    ) + (2..16 step 2).map { JwCourse("数据结构实验", "计算机楼401", "张老师", 5, 7, 8, it, it, 0, "15:20", "16:50", credit = 1.5f, note = "0708") } + listOf(
+        JwCourse("英语口语", "在线", "Smith", 2, 9, 10, 2, 16, 2, "18:00", "19:40", credit = 2.0f, note = "0910"),
+    ))
+        val parser = JwUstcParser(source)
+        assertTrue(parser.confidence() >= 80)
+        assertTrue(parser.matchedFeatures().any { "studentTableVm" in it })
+        assertEquals(0, JwUstcParser("""{"other":{}}""").confidence())
     }
 
-    @Test
-    fun `parses USTC courses - 高等数学A maps to correct fields`() {
-        val courses = JwUstcParser(loadJson()).generateCourseList()
-        val math = courses.first { it.name == "高等数学A" }
-        assertEquals("王教授", math.teacher)
-        // room: 教二楼301 (customPlace=null, 取 room)
-        assertEquals("教二楼301", math.room)
-        assertEquals(1, math.day)
-        // Explicit startUnit/endUnit supply section 1-2.
-        assertEquals(1, math.startNode)
-        assertEquals(2, math.endNode)
-        assertEquals(1, math.startWeek)
-        assertEquals(16, math.endWeek)
-        assertEquals(0, math.type)  // weeksStr "1-16" 无单双 → type 0
+    @Test fun `explicit units win over lesson code and nested teachers join`() {
+        assertEquals(rows(1 to 5, 9 to 13), parse(source("")))
+        assertEquals("张老师 王老师", parse(source(""","teachers":["张老师","王老师"]""")).first().teacher)
+        for (credits in listOf("-1", "\"NaN\"")) assertEquals(credits, 0f, parse(source("").replace("\"credits\":2.5", "\"credits\":$credits")).first().credit)
     }
 
-    @Test
-    fun `parses USTC courses - 大学物理B weekday 3 nodes 5-6 单周`() {
-        val courses = JwUstcParser(loadJson()).generateCourseList()
-        val phys = courses.first { it.name == "大学物理B" }
-        assertEquals(3, phys.day)
-        assertEquals(5, phys.startNode)
-        assertEquals(6, phys.endNode)
-        // 2-15单: 单周=奇数, 2 偶 → 校正为 3, 终点 15
-        assertEquals(3, phys.startWeek)
-        assertEquals(15, phys.endWeek)
-        assertEquals(1, phys.type)  // weeksStr 含 "单" → type 1
+    /** 没有节次时只保留真实时刻，课程编号不参与推断；时刻也没有就不导入。 */
+    @Test fun `lesson code alone never supplies period numbers`() {
+        val clockOnly = source("").replace("\"startUnit\":3,\"endUnit\":4,", "")
+        assertEquals(rows(1 to 5, 9 to 13).map { it.copy(startNode = 1, endNode = 1) }, parse(clockOnly))
+        assertEquals(parse(clockOnly).map { it.copy(note = it.note.replace("0708", "9999")) }, parse(clockOnly.replace("0708", "9999")))
+        assertEquals(emptyList<JwCourse>(), parse(clockOnly.replace("\"startDate\":\"09:45\",\"endDate\":\"11:20\",", "")))
     }
 
-    @Test
-    fun `parses USTC courses - 离散周 2,4,6,8,10,12,14,16 expands to eight entries`() {
-        val courses = JwUstcParser(loadJson()).generateCourseList()
-        val lab = courses.filter { it.name == "数据结构实验" }
-        assertEquals(8, lab.size)
-        assertEquals(5, lab.first().day)
-        assertEquals(7, lab.first().startNode)
-        assertEquals(8, lab.first().endNode)
-        val weeks = lab.map { it.startWeek }.sorted()
-        assertEquals(listOf(2, 4, 6, 8, 10, 12, 14, 16), weeks)
+    @Test fun `each week segment keeps its parity and any malformed unit or week rejects the row`() {
+        fun weeks(text: String) = parse(source("").replace("1-5,9-13(单)周", text))
+        assertEquals(listOf(Triple(2, 4, 2), Triple(7, 11, 1), Triple(14, 14, 0)),
+            weeks("1-4(双)周,7-11(单)周,14周").map { Triple(it.startWeek, it.endWeek, it.type) })
+        for (bad in listOf("8-2周", "3-invalid", "0-4周", "1-3周,garbage", "")) assertEquals(bad, emptyList<JwCourse>(), weeks(bad))
+        for ((start, end) in listOf("0" to "4", "5" to "4", "3" to "\"invalid\"", "3" to "367")) assertEquals("$start-$end", emptyList<JwCourse>(),
+            parse(source("").replace("\"startUnit\":3,\"endUnit\":4", "\"startUnit\":$start,\"endUnit\":$end")))
+        assertEquals("第三十节以后", rows(1 to 5, 9 to 13).map { it.copy(startNode = 31, endNode = 32) },
+            parse(source("").replace("\"startUnit\":3,\"endUnit\":4", "\"startUnit\":31,\"endUnit\":32")))
     }
 
-    @Test
-    fun `parses USTC courses - 双周课 type 2`() {
-        val courses = JwUstcParser(loadJson()).generateCourseList()
-        val eng = courses.first { it.name == "英语口语" }
-        assertEquals(2, eng.day)
-        assertEquals(9, eng.startNode)
-        assertEquals(10, eng.endNode)
-        // 1-16双: 双周=偶数, 1 奇 → 校正为 2, 终点 16
-        assertEquals(2, eng.startWeek)
-        assertEquals(16, eng.endWeek)
-        assertEquals(2, eng.type)  // weeksStr 含 "双" → type 2
+    @Test fun `actual USTC clock survives draft and entity conversion`() {
+        val courses = JwUstcParser(source("")).generateCourseList()
+        val draft = JwImportDraftSnapshot(JwSchoolInfo("Z","中国科学技术大学",type=JwProtocol.TYPE_USTC), courses, emptyList())
+        val restored = JwImportDraftCodec.fromJson(JwImportDraftCodec.toJson(draft))!!
+        assertEquals(courses, restored.courses)
+        val entity = JwImportViewModel(android.app.Application()).toCourseEntities(restored.courses, 1L, "#FF6750A4").first()
+        assertEquals("09:45", entity.startTime)
+        assertEquals("11:20", entity.endTime)
+        assertTrue(entity.ownTime)
+        assertTrue(entity.isIrregularTime)
     }
 
-    @Test
-    fun `parses USTC courses - room falls back to customPlace when room null`() {
-        // 英语口语 room=null, customPlace="在线" → 兜底为 customPlace
-        val courses = JwUstcParser(loadJson()).generateCourseList()
-        val eng = courses.first { it.name == "英语口语" }
-        assertEquals("在线", eng.room)
+    private fun parse(source: String) = JwUstcParser(source).generateCourseList()
+
+    private fun rows(vararg weeks: Pair<Int, Int>) = weeks.mapIndexed { i, (from, to) ->
+        JwCourse("拓扑学", "线上教室", "王老师 李老师", 3, 3, 4, from, to, i, "09:45", "11:20", 2.5f, "0708研讨课")
     }
 
-    @Test
-    fun `parses USTC courses - teachers array joins with space`() {
-        val json = """
-        {
-          "studentTableVm": {
-            "activities": [
-              {
-                "courseName": "组合数学",
-                "campus": null,
-                "customPlace": null,
-                "room": "A101",
-                "teachers": ["张老师", "王老师"],
-                "weeksStr": "1-8",
-                "weekday": 4,
-                "lessonCode": "0304",
-                "startUnit": 3, "endUnit": 4
-              }
-            ]
-          }
-        }
-        """.trimIndent()
-        val courses = JwUstcParser(json).generateCourseList()
-        assertEquals(1, courses.size)
-        // 多教师以空格连接 (与 wakeup/SEU 风格一致)
-        assertEquals("张老师 王老师", courses[0].teacher)
-    }
-
-    @Test
-    fun `parses USTC courses - clock-only course retains source times with malformed course code`() {
-        // lessonCode is an identifier. Actual source times survive without guessed campus periods.
-        val json = """
-        {
-          "studentTableVm": {
-            "activities": [
-              {
-                "courseName": "机器学习",
-                "campus": "高新园区",
-                "customPlace": null,
-                "room": "电三楼201",
-                "teachers": ["周老师"],
-                "weeksStr": "1-16",
-                "weekday": 2,
-                "startDate": "08:00",
-                "endDate": "09:40",
-                "lessonCode": "X-77"
-              }
-            ]
-          }
-        }
-        """.trimIndent()
-        val courses = JwUstcParser(json).generateCourseList()
-        assertEquals(1, courses.size)
-        assertEquals(1, courses[0].startNode)
-        assertEquals("08:00", courses[0].startTime)
-        assertEquals("09:40", courses[0].endTime)
-    }
-
-    @Test
-    fun `parses USTC courses - clock-only course retains source times without course code`() {
-        val json = """
-        {
-          "studentTableVm": {
-            "activities": [
-              {
-                "courseName": "学术道德",
-                "campus": null,
-                "customPlace": "线上",
-                "room": null,
-                "teachers": ["吴老师"],
-                "weeksStr": "6-9",
-                "weekday": 5,
-                "startDate": "19:00",
-                "endDate": "20:50"
-              }
-            ]
-          }
-        }
-        """.trimIndent()
-        val courses = JwUstcParser(json).generateCourseList()
-        assertEquals(1, courses.size)
-        assertEquals("19:00", courses[0].startTime)
-        assertEquals("20:50", courses[0].endTime)
-    }
-
-    @Test
-    fun `parses USTC courses - confidence is high when studentTableVm anchor present`() {
-        val parser = JwUstcParser(loadJson())
-        assertTrue("confidence must be >= 80, was ${parser.confidence()}",
-            parser.confidence() >= 80)
-    }
-
-    @Test
-    fun `parses USTC courses - confidence is zero when studentTableVm missing`() {
-        val parser = JwUstcParser("""{"other":{}}""")
-        assertEquals(0, parser.confidence())
-    }
-
-    @Test
-    fun `parses USTC courses - matchedFeatures lists studentTableVm anchor`() {
-        val parser = JwUstcParser(loadJson())
-        val features = parser.matchedFeatures()
-        assertTrue("must contain studentTableVm anchor, was $features",
-            features.any { it.contains("studentTableVm", ignoreCase = true) })
-    }
+    private fun source(fields: String) = """{"studentTableVm":{"activities":[{
+        "courseName":"拓扑学","weekday":3,"weeksStr":"1-5,9-13(单)周",
+        "lessonCode":"0708","startUnit":3,"endUnit":4,
+        "startDate":"09:45","endDate":"11:20","room":null,"customPlace":"线上教室",
+        "teacherDeepVms":[{"person":{"nameZh":"王老师"}},{"person":{"nameZh":"李老师"}}],
+        "credits":2.5,"lessonRemark":"研讨课"$fields
+    }]}}"""
 }

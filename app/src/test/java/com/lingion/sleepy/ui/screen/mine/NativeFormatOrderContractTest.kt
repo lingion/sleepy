@@ -1,6 +1,9 @@
 package com.lingion.sleepy.ui.screen.mine
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -77,14 +80,15 @@ class NativeFormatOrderContractTest {
         assertEquals(listOf(period.name) + titles(R.string.period_table_share_native_title, R.string.period_table_share_json_title), actionTitles())
     }
 
-    @Test fun scheduleShareShowsLinkAndNativeFileBeforeCompatibleFormats() {
-        show { ShareScheduleSheet(table, emptyList(), onDismiss = {}) }
+    @Test fun shareSheetsListNativeFormatsBeforeCompatibleOnes() {
+        var sharingPeriod by mutableStateOf(false)
+        show {
+            if (sharingPeriod) PeriodTableShareSheet(period, onDismiss = {}) else ShareScheduleSheet(table, emptyList(), onDismiss = {})
+        }
         assertEquals(titles(R.string.export_web_link_title, R.string.export_native_title, R.string.export_share_title,
             R.string.export_json_title, R.string.export_ics_title), actionTitles())
-    }
-
-    @Test fun periodShareShowsNativeFileThenJson() {
-        show { PeriodTableShareSheet(period, onDismiss = {}) }
+        sharingPeriod = true
         assertEquals(titles(R.string.period_table_share_native_title, R.string.period_table_share_json_title), actionTitles())
     }
+
 }

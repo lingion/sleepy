@@ -2,7 +2,6 @@ package com.lingion.sleepy.ui.screen.imports
 
 import com.lingion.sleepy.data.entity.CourseEntity
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -34,45 +33,25 @@ class CourseSelectionContractTest {
         color = "#FF6750A4",
     )
 
+    /** 勾选时的分组键与保存时的过滤键必须一致,否则勾掉的课程仍会被导入。 */
     @Test
-    fun `group key prefers groupId when authoritative`() {
-        val a = course(groupId = "g1", name = "高等数学")
-        val b = course(groupId = "g1", name = "高等数学", day = 3)
-        assertEquals(importCourseGroupKey(a), importCourseGroupKey(b))
-    }
-
-    @Test
-    fun `blank groupId falls back to trimmed name plus teacher as one key`() {
-        val a = course(name = " 高等数学 ", teacher = " 张三 ")
-        val b = course(name = "高等数学", teacher = "张三")
-        assertEquals(importCourseGroupKey(a), importCourseGroupKey(b))
-        val otherTeacher = course(name = "高等数学", teacher = "李四")
-        assertTrue(importCourseGroupKey(a) != importCourseGroupKey(otherTeacher))
-    }
-
-    @Test
-    fun `grouping aggregates every arrangement of one course group`() {
-        val courses = listOf(
-            course(groupId = "g1", name = "英语", room = "A101"),
-            course(groupId = "g1", name = "英语", room = "A102", day = 2),
-            course(groupId = "g2", name = "体育"),
+    fun `arrangements of one course share a selection key and are shown once`() {
+        assertEquals(
+            listOf("g1", "name:高等数学|张三", "name:高等数学|张三", "name:高等数学|李四"),
+            listOf(
+                course(groupId = "g1", name = "高等数学"), course(name = " 高等数学 ", teacher = " 张三 "),
+                course(name = "高等数学", teacher = "张三"), course(name = "高等数学", teacher = "李四"),
+            ).map(::importCourseGroupKey),
         )
-        val groups = groupCoursesForImportSelection(courses)
-        assertEquals(2, groups.size)
-        val english = groups.first { it.id == "g1" }
-        assertEquals(2, english.rows.size)
-        assertEquals(listOf("A101", "A102"), english.rooms)
-    }
-
-    @Test
-    fun `filter by selected keys keeps whole groups only`() {
         val courses = listOf(
-            course(groupId = "g1", name = "英语"),
-            course(groupId = "g1", name = "英语", day = 3),
+            course(groupId = "g1", name = "英语", room = "A102"),
             course(groupId = "g2", name = "体育"),
+            course(groupId = "g1", name = "英语", room = " A101 ", day = 2),
         )
-        val selected = setOf("g1")
-        val filtered = courses.filter { importCourseGroupKey(it) in selected }
-        assertEquals(listOf("英语", "英语"), filtered.map { it.courseName })
+        val groups = groupCoursesForImportSelection(courses).associateBy { it.id }
+        assertEquals(setOf("g1", "g2"), groups.keys)
+        assertEquals(listOf(courses[0], courses[2]), groups.getValue("g1").rows)
+        assertEquals(listOf("A101", "A102"), groups.getValue("g1").rooms)
+        assertEquals(emptyList<String>(), groups.getValue("g2").rooms)
     }
 }

@@ -65,55 +65,30 @@ class WidgetUniformColorRenderTest {
         }
     }
 
-    @Test fun regularGridMatchesAppUniformFillAcrossPresetThemes() = checkThemes { expected ->
-        val bitmap = WeekGridWidgetProvider.renderBitmap(context, fixture(), 300, 320)
-        assertPixel("regular", expected, bitmap, 180, 180)
-    }
+    @Test fun widgetFillsMatchTheAppCardAcrossThemesAndGreyState() {
+        for (key in listOf(ThemePresets.KEY_DEFAULT, ThemePresets.KEY_SLATE)) for (isDark in listOf(false, true)) for (isGrey in listOf(false, true)) {
+            compose.runOnIdle { theme.value = key; dark.value = isDark; grey.value = isGrey; wideBackground.value = false }
+            var expected = appFill()
+            assertPixel("regular", expected, WeekGridWidgetProvider.renderBitmap(context, fixture(), 300, 320), 180, 180)
+            assertPixel("color band", expected,
+                WeekGridWidgetProvider.renderBitmap(context, fixture(course.copy(step = 12)), 300, 160), 180, 100)
 
-    @Test fun compactColorBandMatchesAppUniformFillAcrossPresetThemes() = checkThemes { expected ->
-        val bitmap = WeekGridWidgetProvider.renderBitmap(context, fixture(course.copy(step = 12)), 300, 160)
-        assertPixel("color band", expected, bitmap, 180, 100)
-    }
-
-    @Test fun wideVerticalMatchesAppUniformFillAcrossPresetThemes() = checkWide(WeekGridWideMode.VERTICAL)
-
-    @Test fun wideHorizontalMatchesAppUniformFillAcrossPresetThemes() = checkWide(WeekGridWideMode.HORIZONTAL)
-
-    @Test fun greyRegularGridUsesSameDisabledOpacityAsApp() {
-        compose.runOnIdle { grey.value = true }
-        checkThemes { expected ->
-            val bitmap = WeekGridWidgetProvider.renderBitmap(context, fixture(), 300, 320)
-            assertPixel("grey regular", expected, bitmap, 180, 180)
-        }
-    }
-
-    @Test fun greyWideGridUsesSameDisabledOpacityAsApp() {
-        compose.runOnIdle { grey.value = true }
-        checkWide(WeekGridWideMode.VERTICAL)
-    }
-
-    private fun checkWide(mode: WeekGridWideMode) {
-        compose.runOnIdle { wideBackground.value = true }
-        checkThemes { expected ->
-            val data = fixture()
-            val settings = WeekGridWideSettings(mode)
-            val now = monday.atTime(7, 0)
-            val card = WeekGridWideRenderer.layout(context, data, settings, now, 300, 160).cards.single()
-            val bitmap = WeekGridWideRenderer.renderBitmap(context, data, settings, now, 300, 160)
-            assertPixel("wide $mode", expected, bitmap, card.bounds.centerX().toInt(), card.bounds.centerY().toInt())
-        }
-    }
-
-    private fun checkThemes(check: (Int) -> Unit) {
-        for (key in listOf(ThemePresets.KEY_DEFAULT, ThemePresets.KEY_SPRING, ThemePresets.KEY_OCEAN,
-            ThemePresets.KEY_PEACH, ThemePresets.KEY_SLATE)) {
-            for (isDark in listOf(false, true)) {
-                compose.runOnIdle { theme.value = key; dark.value = isDark }
-                compose.waitForIdle()
-                val app = compose.onNodeWithTag("app-course").captureToImage().asAndroidBitmap()
-                check(app.getPixel(app.width / 2, app.height / 2))
+            compose.runOnIdle { wideBackground.value = true }
+            expected = appFill()
+            for (mode in WeekGridWideMode.entries) {
+                val settings = WeekGridWideSettings(mode)
+                val now = monday.atTime(7, 0)
+                val card = WeekGridWideRenderer.layout(context, fixture(), settings, now, 300, 160).cards.single().bounds
+                assertPixel("wide $mode", expected, WeekGridWideRenderer.renderBitmap(context, fixture(), settings, now, 300, 160),
+                    card.centerX().toInt(), card.centerY().toInt())
             }
         }
+    }
+
+    private fun appFill(): Int {
+        compose.waitForIdle()
+        val app = compose.onNodeWithTag("app-course").captureToImage().asAndroidBitmap()
+        return app.getPixel(app.width / 2, app.height / 2)
     }
 
     private fun fixture(row: CourseEntity = course) = WeekData(

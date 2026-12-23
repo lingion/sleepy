@@ -1,384 +1,195 @@
 package com.lingion.sleepy.data.jw
 
+import java.io.IOException
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/** 国科大：个人课表网格只给节次，周次必须来自课程详情页；另支持 courseTimeList 位图 JSON。 */
 class JwUcasParserTest {
-    private fun htmlFixture() = javaClass.classLoader!!.getResourceAsStream("jw/fixtures/ucas/person-schedule.sample.html")!!
-        .bufferedReader().use { it.readText() }
+    private val sampleGrid = jwClasspathText("jw/fixtures/ucas/person-schedule.sample.html")
+    private fun url(id: Any) = JwUcasParser.DETAIL_HOST + "/course/coursetime/$id"
+    private fun parse(source: String) = JwUcasParser(source).generateCourseList()
 
-    private fun jsonFixture() = javaClass.classLoader!!.getResourceAsStream("jw/fixtures/ucas/course-time-list.sample.json")!!
-        .bufferedReader().use { it.readText() }
+    private fun block(nodes: String, room: String, weeks: String, day: String = "一") =
+        "<tr><th>上课时间</th><td>星期$day： 第${nodes}节。</td></tr>" +
+            "<tr><th>上课地点</th><td>$room</td></tr><tr><th>上课周次</th><td>$weeks</td></tr>"
 
-    // ---- HTML 路径 (fallback) ----
+    private fun detail(name: String, blocks: String) = "<div class=\"mc-body\"><p>课程名称：$name</p><table>$blocks</table></div>"
 
-    @Test fun `UCAS grid without explicit weeks does not create provisional courses`() {
-        val courses = JwUcasParser(htmlFixture()).generateCourseList()
-        assertEquals(emptyList<JwCourse>(), courses)
+    private fun grid(vararg rows: Pair<Int, List<Pair<Int, String>>>): String =
+        "<title>个人课表</title><table><thead><tr><th>节次/星期</th></tr></thead><tbody>" + rows.joinToString("") { (node, lessons) ->
+            "<tr><th>$node</th><td>" + lessons.joinToString("") { (id, name) ->
+                "<a href=\"https://xkcts.ucas.ac.cn:8443/course/coursetime/$id\">$name</a>"
+            } + "</td></tr>"
+        } + "</tbody></table>"
+
+    private fun occurrences(rows: List<JwCourse>) = rows.flatMap { r ->
+        (r.startWeek..r.endWeek).filter { r.type == 0 || it % 2 == r.type % 2 }.flatMap { week ->
+            (r.startNode..r.endNode).map { node -> "${r.name}|${r.teacher}|${r.room}|${r.day}|$node|$week" }
+        }
+    }.sorted()
+
+    /** issue 18：0908 采集包的网格加十一份真实详情页，单独与合并解析都要逐次上课一致。 */
+    @Test fun `all eleven captured UCAS detail pages match complete independent occurrences`() {
+        data class Expected(val id: String, val name: String, val room: String, val nodes: IntRange, val days: List<Pair<Int, List<Int>>>)
+        val expected = listOf(
+            Expected("313613", "Web安全技术", "教一楼009", 3..4, listOf(2 to (listOf(2,3,4,5)+(7..12)), 4 to (listOf(2,3,4)+(6..11)), 7 to listOf(3))),
+            Expected("313853", "操作系统高级教程", "教一楼107", 7..8, listOf(1 to (2..18).toList(), 3 to (listOf(2,3,4,5)+(7..18)), 6 to listOf(6))),
+            Expected("314215", "计算机体系结构", "教一楼107", 10..12, listOf(1 to (2..20).toList())),
+            Expected("315574", "学术道德与学术写作规范-分论", "教一楼002", 10..11, listOf(5 to listOf(2,3,6,7,8))),
+            Expected("315601", "婚姻与继承法", "教一楼417", 10..12, listOf(3 to (listOf(2,3,4,5)+(7..12)))),
+            Expected("315625", "学术道德与学术写作规范-通论", "教一楼208", 5..6, listOf(2 to (13..17).toList())),
+            Expected("315663", "羽毛球", "运动场东区体育馆-篮球", 1..2, listOf(5 to (2..16).toList())),
+            Expected("315751", "新时代中国特色社会主义理论与实践", "教一楼002", 1..4, listOf(1 to (2..10).toList())),
+            Expected("315821", "自然辩证法概论", "教一楼002", 10..13, listOf(4 to (2..11).toList())),
+            Expected("316019", "机器学习", "教一楼207", 5..7, listOf(5 to (2..20).toList())),
+            Expected("319037", "生成式模型与科学智能应用", "教二楼204", 7..8, listOf(2 to (listOf(2,3,4,5)+(7..12)), 4 to (listOf(2,3,4)+(6..11)), 7 to listOf(3))),
+        )
+        val allExpected = mutableListOf<String>()
+        val detailPages = mutableListOf<Pair<String, String>>()
+        for (e in expected) {
+            val html = javaClass.getResource("/jw/fixtures/ucas/real-detail-0908/coursetime_${e.id}.html")!!.readText()
+            val rows = e.days.flatMap { (day, weeks) -> weeks.flatMap { week -> e.nodes.map { node -> "${e.name}||${e.room}|$day|$node|$week" } } }.sorted()
+            assertEquals(e.id, rows, occurrences(JwUcasParser(html).generateCourseList()))
+            allExpected += rows
+            detailPages += "https://xkcts.ucas.ac.cn:8443/course/coursetime/${e.id}" to html
+        }
+        val grid = javaClass.getResource("/jw/fixtures/ucas/person-schedule.real-0908.html")!!.readText()
+        assertEquals(allExpected.sorted(), occurrences(JwUcasParser(UcasDetailFetch.combine(grid, detailPages)).generateCourseList()))
     }
 
-    @Test fun `UCAS HTML parser identifies captured page shape`() {
-        val parser = JwUcasParser(htmlFixture())
-        assertTrue(parser.confidence() >= 90)
-        assertTrue(parser.matchedFeatures().contains("href:/course/coursetime/"))
+    @Test fun `grids are recognized but never invent weeks and list each detail link once`() {
+        for ((name, links) in listOf("sample" to 4, "real-0906" to 12, "real-0908" to 11)) {
+            val html = jwClasspathText("jw/fixtures/ucas/person-schedule.$name.html")
+            val parser = JwUcasParser(html)
+            assertTrue(name, parser.confidence() >= 90)
+            assertTrue(name, parser.matchedFeatures().contains("href:/course/coursetime/"))
+            assertEquals(name, emptyList<JwCourse>(), parser.generateCourseList())
+            assertEquals(name, links, JwUcasParser.extractDetailUrls(html).size)
+        }
+        assertEquals(listOf(url(315751)), JwUcasParser.extractDetailUrls("<a href='/course/coursetime/315751'>x</a><a href=\"/course/coursetime/315751\">y</a>"))
     }
 
-    // ---- JSON 路径 (ldiex 协议契约) ----
+    /** 网格决定课程存在与否：详情多出的周四安排不造课，详情里没有对应格子的课也不挂上去。 */
+    @Test fun `detail pages supply exact weeks and rooms only for lessons present in the grid`() {
+        fun withDetail(id: Int, name: String) = parse(UcasDetailFetch.combine(sampleGrid, listOf(url(id) to jwClasspathText("jw/fixtures/ucas/$name.sample.html"))))
+        val security = JwCourse("网络攻防基础", "实验楼207", "", 2, 10, 11, 2, 5)
+        assertEquals(listOf(security, security.copy(startWeek = 7, endWeek = 12), security.copy(day = 7, startWeek = 3, endWeek = 3)), withDetail(313611, "coursetime-multi"))
+        assertEquals(listOf(JwCourse("新时代中国特色社会主义理论与实践", "教一楼107", "", 1, 1, 2, 2, 10)), withDetail(315751, "coursetime-continuous"))
+        for (page in listOf("<html><body>无标签内容</body></html>", detail("不存在的课", block("1、2", "教室A", "1、2、3")))) {
+            assertEquals(page, emptyList<JwCourse>(), parse(UcasDetailFetch.combine(sampleGrid, listOf(url(999999) to page))))
+        }
+    }
 
-    @Test fun `parses UCAS JSON courseTimeList with bitmap weeks and nodes`() {
-        val parser = JwUcasParser(jsonFixture())
+    @Test fun `UCAS standalone native detail panels preserve names sparse nodes and repeated blocks`() {
+        val source = detail("甲&amp;乙", block("1、3、4", "A", "1、3") + block("1、3、4", "B", "8、10")) +
+            detail("丙", block("2", "C", "6", "日"))
+        val expected = (listOf(1, 3).flatMap { w -> listOf(1, 3, 4).map { n -> "甲&乙||A|1|$n|$w" } } +
+            listOf(8, 10).flatMap { w -> listOf(1, 3, 4).map { n -> "甲&乙||B|1|$n|$w" } } + "丙||C|7|2|6").sorted()
+        assertEquals(expected, occurrences(JwUcasParser(source).generateCourseList()))
+        assertEquals(expected, occurrences(JwImportViewModel.parseHtmlStatic(source, "ucas").first))
+    }
+
+    @Test fun `UCAS detail identity includes link id and all matching arrangements`() {
+        val source = UcasDetailFetch.combine(grid(1 to listOf(1 to "同名", 2 to "同名"), 2 to listOf(1 to "同名")), listOf(
+            "https://xkcts.ucas.ac.cn:8443/course/coursetime/1" to detail("同名", block("1", "A", "1") + block("1", "B", "3")),
+            "https://xkcts.ucas.ac.cn:8443/course/coursetime/2" to detail("同名", block("1", "C", "5")),
+        ))
+        assertEquals(listOf("同名||A|1|1|1", "同名||B|1|1|3", "同名||C|1|1|5"),
+            occurrences(JwUcasParser(source).generateCourseList()))
+    }
+
+    @Test fun `standalone and combined details share the node and week boundary`() {
+        fun both(node: Int, nodes: String, weeks: String) = detail("专题", block(nodes, "A101", weeks)).let { page ->
+            listOf(parse(page), parse(UcasDetailFetch.combine(grid(node to listOf(1 to "专题")), listOf(url(1) to page))))
+        }
+        fun course(node: Int) = listOf(JwCourse("专题", "A101", "", 1, node, node, 1, 3, 1))
+        assertEquals(listOf(course(35) + course(37), course(35)), both(35, "35、37", "1、3"))
+        assertEquals("网格缺第 36 节时不按详情范围补节", course(35) + course(37), parse(UcasDetailFetch.combine(
+            grid(35 to listOf(1 to "专题"), 37 to listOf(1 to "专题")), listOf(url(1) to detail("专题", block("35-37", "A101", "1、3"))))))
+        assertEquals(listOf(course(366), course(366)), both(366, "366", "1、3"))
+        for ((nodes, weeks) in listOf("0", "-1、2", "367", "35-34", "2147483648", "35、待定").map { it to "1" } +
+            listOf("-1、2", "2、待定", "1-367").map { "35" to it }) {
+            assertEquals("$nodes / $weeks", listOf(emptyList<JwCourse>(), emptyList()), both(35, nodes, weeks))
+        }
+    }
+
+    @Test fun `courseTimeList fixture keeps parity and skips zero bitmaps`() {
+        val parser = JwUcasParser(jwClasspathText("jw/fixtures/ucas/course-time-list.sample.json"))
         assertEquals(95, parser.confidence())
-        assertTrue(parser.matchedFeatures().contains("json:courseTimeList"))
-        assertTrue(parser.matchedFeatures().contains("json:selectedCourse"))
-
+        assertTrue(parser.matchedFeatures().containsAll(listOf("json:courseTimeList", "json:selectedCourse")))
         val courses = parser.generateCourseList()
-        // 第 4 条 (courseWeek=0/courseTime=0) 应被跳过
-        assertEquals(3, courses.size)
-
-        // 全周 1-16: 新时代中国特色社会主义理论与实践, 周一 第 1-2 节, type=0
-        val theory = courses.single { it.name == "新时代中国特色社会主义理论与实践" }
-        assertEquals(1, theory.day)
-        assertEquals(1, theory.startNode)
-        assertEquals(2, theory.endNode)
-        assertEquals(1, theory.startWeek)
-        assertEquals(16, theory.endWeek)
-        assertEquals(JwUcasParser.TYPE_DEFAULT, theory.type)
-        assertEquals("教学楼A101", theory.room)
-
-        // 单周: 计算机体系结构, 周三 第 10-11 节, type=1
-        val architecture = courses.single { it.name == "计算机体系结构" }
-        assertEquals(3, architecture.day)
-        assertEquals(10, architecture.startNode)
-        assertEquals(11, architecture.endNode)
-        assertEquals(1, architecture.startWeek)
-        assertEquals(15, architecture.endWeek)
-        assertEquals(JwUcasParser.TYPE_ODD, architecture.type)
-
-        // 双周: 羽毛球, 周五 第 5 节, type=2
-        val badminton = courses.single { it.name == "羽毛球" }
-        assertEquals(5, badminton.day)
-        assertEquals(5, badminton.startNode)
-        assertEquals(5, badminton.endNode)
-        assertEquals(2, badminton.startWeek)
-        assertEquals(16, badminton.endWeek)
-        assertEquals(JwUcasParser.TYPE_EVEN, badminton.type)
+        assertEquals(listOf(
+            JwCourse("新时代中国特色社会主义理论与实践", "教学楼A101", "", 1, 1, 2, 1, 16),
+            JwCourse("计算机体系结构", "教学楼B205", "", 3, 10, 11, 1, 15, 1),
+            JwCourse("羽毛球", "体育馆", "", 5, 5, 5, 2, 16, 2),
+        ), courses)
     }
 
-    @Test fun `UCAS JSON parser skips courseTimeList entries with invalid bitmap`() {
-        // courseWeek=0 + courseTime=0 应被跳过, 不抛异常
-        val courses = JwUcasParser(jsonFixture()).generateCourseList()
-        assertTrue(courses.none { it.name == "无效条目" })
-    }
-
-    @Test fun `UCAS parser decodes dayBits to day per ldiex dictionary`() {
-        // 直接用单课 courseInfo 形态 (顶层 courseTimeList) 验证字典全覆盖
-        // 8 个 dayBits 都覆盖
-        val samples = linkedMapOf(
-            "周一" to "10",
-            "周二" to "100",
-            "周三" to "110",
-            "周四" to "1000",
-            "周五" to "1010",
-            "周六" to "1100",
-            "周日" to "1110",
-        )
-        samples.forEach { (label, dayBits) ->
-            val timeInt = Integer.parseInt(dayBits + "000000000001", 2)
-            val json = """{"courseTimeList":[{"courseName":"x","coursePlace":"","courseWeek":1,"courseTime":$timeInt}]}"""
-            val courses = JwUcasParser(json).generateCourseList()
-            assertEquals(label, 1, courses.size)
-            assertEquals(label, samples.keys.indexOf(label) + 1, courses.single().day)
+    /** ldiex 协议：courseTime 高位是星期字典，不是连续编号。 */
+    @Test fun `weekday bits follow the captured dictionary`() {
+        for ((index, bits) in listOf("10", "100", "110", "1000", "1010", "1100", "1110").withIndex()) {
+            assertEquals(bits, listOf(JwCourse("x", "", "", index + 1, 1, 1, 1, 1)), parse(
+                """{"courseTimeList":[{"courseName":"x","coursePlace":"","courseWeek":1,"courseTime":${(bits + "000000000001").toInt(2)}}]}"""))
         }
     }
 
-    @Test fun `UCAS parser returns empty list when source has neither JSON nor HTML anchor`() {
-        val courses = JwUcasParser("nothing relevant").generateCourseList()
-        assertEquals(0, courses.size)
+    @Test fun `UCAS JSON preserves every sparse node and week combination`() {
+        val source = """{"selectedCourse":{},"courseTimeList":[{"courseName":"甲","coursePlace":"A","courseWeek":5,"courseTime":8205}]}"""
+        val expected = listOf(1, 3).flatMap { w -> listOf(1, 3, 4).map { n -> "甲||A|1|$n|$w" } }.sorted()
+        assertEquals(expected, occurrences(JwUcasParser(source).generateCourseList()))
+        assertEquals(expected, occurrences(JwParserRegistry.selectBest(source, "ucas").first))
+    }
+
+    @Test fun `UCAS bitmaps require integers and standalone JSON arrays keep every item`() {
+        val valid = """{"courseName":"甲","coursePlace":"A","courseWeek":1,"courseTime":8193}"""
+        assertEquals(listOf("甲||A|1|1|1"), occurrences(JwUcasParser("[$valid]").generateCourseList()))
+        for (bad in listOf(valid.replace("8193", "8193.5"), valid.replace("8193", "4294975489"))) {
+            assertEquals(bad, emptyList<JwCourse>(), JwUcasParser("{\"courseTimeList\":[$bad]}").generateCourseList())
+        }
+    }
+
+    @Test fun `unrelated text and malformed list yield nothing`() {
         assertEquals(0, JwUcasParser("nothing relevant").confidence())
-    }
-
-    @Test fun `UCAS parser handles malformed JSON gracefully and falls back`() {
-        // JSON 不合法但包含 selectedCourse 字符串 -> confidence 仍判 JSON 路径; 但解析时抛异常 → 回退 HTML
-        // 现实里 source 通常只含 JSON 或只含 HTML, 不会两者拼接
-        val malformedJson = """{"selectedCourse":{"list":[]},"courseTimeList":"not-an-array"}"""
-        val courses = JwUcasParser(malformedJson).generateCourseList()
-        // extractCourseTimeList在非数组时返回 null → 走 HTML 路径, HTML 也没命中 → 空
-        assertNotNull(courses)
-        assertEquals(0, courses.size)
-    }
-
-    // ---- HTML 详情路径 (v1.2 采集包, exact-week) ----
-
-    private fun readDetailFixture(name: String): String =
-        javaClass.classLoader!!.getResourceAsStream("jw/fixtures/ucas/$name")!!
-            .bufferedReader().use { it.readText() }
-
-    private fun detailSection(url: String, html: String): String =
-        JwUcasParser.DETAIL_MARKER_OPEN + url + "-->\n" + html + "\n" + JwUcasParser.DETAIL_MARKER_CLOSE + "\n"
-
-    private val GRID = htmlFixture()
-
-    @Test fun `combined grid and detail sections give exact weeks for holey lists`() {
-        val combined = GRID + detailSection(
-            "https://xkcts.ucas.ac.cn:8443/course/coursetime/313611",
-            readDetailFixture("coursetime-multi.sample.html")
-        )
-        val courses = JwUcasParser(combined).generateCourseList()
-
-        // 周二 10-11: {2,3,4,5,7..12} 缺第 6 周 → 拆 [2-5] + [7-12] 两条 (每周)
-        val tue = courses.filter { it.name == "网络攻防基础" && it.day == 2 }
-        assertEquals(2, tue.size)
-        assertEquals(10, tue[0].startNode)
-        assertEquals(11, tue[0].endNode)
-        assertEquals(2, tue[0].startWeek)
-        assertEquals(5, tue[0].endWeek)
-        assertEquals(JwUcasParser.TYPE_DEFAULT, tue[0].type)
-        assertEquals(7, tue[1].startWeek)
-        assertEquals(12, tue[1].endWeek)
-        assertEquals(JwUcasParser.TYPE_DEFAULT, tue[1].type)
-        assertEquals("实验楼207", tue[0].room)
-        assertEquals("实验楼207", tue[1].room)
-
-        // 周日 10-11: 单周次 {3} → 一条 3-3
-        val sun = courses.single { it.name == "网络攻防基础" && it.day == 7 }
-        assertEquals(10, sun.startNode)
-        assertEquals(11, sun.endNode)
-        assertEquals(3, sun.startWeek)
-        assertEquals(3, sun.endWeek)
-        assertEquals("实验楼207", sun.room)
-
-        // 详情页里的周四块在网格没有对应格子 → 不造课 (网格权威)
-        assertTrue(courses.none { it.name == "网络攻防基础" && it.day == 4 })
-        // 无详情的课不能虚构整学期周次。
-        assertTrue(courses.none { it.name == "羽毛球" })
-    }
-
-    @Test fun `continuous weeks stay single course and room is enriched`() {
-        val combined = GRID + detailSection(
-            "https://xkcts.ucas.ac.cn:8443/course/coursetime/315751",
-            readDetailFixture("coursetime-continuous.sample.html")
-        )
-        val courses = JwUcasParser(combined).generateCourseList()
-        val theory = courses.single { it.name == "新时代中国特色社会主义理论与实践" && it.day == 1 }
-        assertEquals(1, theory.day)
-        assertEquals(1, theory.startNode)
-        assertEquals(2, theory.endNode)
-        assertEquals(2, theory.startWeek)
-        assertEquals(10, theory.endWeek)
-        assertEquals(JwUcasParser.TYPE_DEFAULT, theory.type)
-        assertEquals("教一楼107", theory.room)
-
-        // 同名但节点不重叠的格子 (计算机体系结构 周六第 2 节 vs 详情块周一 1-2) 不误挂
-        assertTrue(courses.none { it.name == "计算机体系结构" && it.day == 6 })
-    }
-
-    @Test fun `parity week runs collapse to a single odd or even course`() {
-        val grid = """<html><body><table><thead><tr><th>节次/星期</th>""" +
-            """<th>星期一</th><th>星期二</th><th>星期三</th><th>星期四</th><th>星期五</th><th>星期六</th><th>星期日</th></tr></thead><tbody>""" +
-            """<tr><th>1</th><td><a href='https://xkcts.ucas.ac.cn:8443/course/coursetime/1'>甲</a></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>""" +
-            """</tbody></table></body></html>"""
-
-        fun detail(weeks: String) = detailSection(
-            "https://xw.ucas.ac.cn:8443/course/coursetime/1",
-            "<html><body><table><tbody>" +
-                "<tr><th>课程名称</th><td>甲</td></tr>" +
-                "<tr><th>上课时间</th><td>星期一： 第1、2节。</td></tr>" +
-                "<tr><th>上课地点</th><td>教室A</td></tr>" +
-                "<tr><th>上课周次</th><td>$weeks</td></tr>" +
-                "</tbody></table></body></html>"
-        )
-
-        // 双周 {2,4,6,8} → 一条 type=2 (2-8)
-        val even = JwUcasParser(grid + detail("2、4、6、8")).generateCourseList()
-        val evenCourse = even.single()
-        assertEquals(2, evenCourse.startWeek)
-        assertEquals(8, evenCourse.endWeek)
-        assertEquals(JwUcasParser.TYPE_EVEN, evenCourse.type)
-
-        // 单周 {13,15} → 一条 type=1 (13-15)
-        val odd = JwUcasParser(grid + detail("13、15")).generateCourseList()
-        val oddCourse = odd.single()
-        assertEquals(13, oddCourse.startWeek)
-        assertEquals(15, oddCourse.endWeek)
-        assertEquals(JwUcasParser.TYPE_ODD, oddCourse.type)
-    }
-
-    @Test fun `malformed detail section does not create placeholder courses`() {
-        val combined = GRID + detailSection("https://xkcts.ucas.ac.cn:8443/course/coursetime/999999", "<html><body>无标签内容</body></html>")
-        val courses = JwUcasParser(combined).generateCourseList()
-        assertEquals(emptyList<JwCourse>(), courses)
-    }
-
-    @Test fun `detail section for unknown course is ignored`() {
-        val detail = "<html><body><table><tbody>" +
-            "<tr><th>课程名称</th><td>不存在的课</td></tr>" +
-            "<tr><th>上课时间</th><td>星期一： 第1、2节。</td></tr>" +
-            "<tr><th>上课地点</th><td>教室A</td></tr>" +
-            "<tr><th>上课周次</th><td>1、2、3</td></tr>" +
-            "</tbody></table></body></html>"
-        val combined = GRID + detailSection("https://xkcts.ucas.ac.cn:8443/course/coursetime/1", detail)
-        val courses = JwUcasParser(combined).generateCourseList()
-        assertEquals(emptyList<JwCourse>(), courses)
-    }
-
-    @Test fun `extractDetailUrls dedupes and absolutizes relative forms`() {
-        val urls = JwUcasParser.extractDetailUrls(GRID)
-        assertTrue(urls.isNotEmpty())
-        assertTrue(urls.all { it.startsWith("https://xkcts.ucas.ac.cn:8443/course/coursetime/") })
-        assertEquals(urls.size, urls.toSet().size)
-
-        val relative = JwUcasParser.extractDetailUrls("<a href='/course/coursetime/315751'>x</a><a href=\"/course/coursetime/315751\">y</a>")
-        assertEquals(listOf("https://xkcts.ucas.ac.cn:8443/course/coursetime/315751"), relative)
-    }
-
-    @Test fun `splitWeekRuns covers parity gaps and mixed steps`() {
-        fun triples(weeks: List<Int>) = JwUcasParser.splitWeekRuns(weeks)
-            .map { Triple(it.startWeek, it.endWeek, it.type) }
-
-        // 缺口断开: {2,3,4,5,7..12} → [2-5] + [7-12]
-        assertEquals(
-            listOf(Triple(2, 5, 0), Triple(7, 12, 0)),
-            triples(listOf(2, 3, 4, 5, 7, 8, 9, 10, 11, 12))
-        )
-        // 步长 2 同奇偶 → 单条单/双周
-        assertEquals(
-            listOf(Triple(2, 8, 2)),
-            triples(listOf(2, 4, 6, 8))
-        )
-        assertEquals(
-            listOf(Triple(1, 5, 1)),
-            triples(listOf(1, 3, 5))
-        )
-        // 单元素 → 每周
-        assertEquals(
-            listOf(Triple(3, 3, 0)),
-            triples(listOf(3))
-        )
-        // 步长 2 段被缺口打断: {2,4} + {8} → [2-4 双周] + [8 每周]
-        assertEquals(
-            listOf(Triple(2, 4, 2), Triple(8, 8, 0)),
-            triples(listOf(2, 4, 8))
-        )
-        // 步长切换断开: {2,3} 每周 + {5,6} 每周
-        assertEquals(
-            listOf(Triple(2, 3, 0), Triple(5, 6, 0)),
-            triples(listOf(2, 3, 5, 6))
-        )
-        // 连续 1-16 → 单条每周
-        assertEquals(
-            listOf(Triple(1, 16, 0)),
-            triples((1..16).toList())
-        )
-    }
-
-    @Test fun `parseNumberList handles enum comma ascii comma and ranges`() {
-        assertEquals(listOf(2, 3, 4), JwUcasParser.parseNumberList("2、3、4"))
-        assertEquals(listOf(1, 3), JwUcasParser.parseNumberList("1，3"))
-        assertEquals((1..16).toList(), JwUcasParser.parseNumberList("1-16"))
-        assertEquals((1..16).toList(), JwUcasParser.parseNumberList("1~16"))
-        assertEquals(listOf(3), JwUcasParser.parseNumberList("3"))
-        // 无数字 → 空
-        assertTrue(JwUcasParser.parseNumberList("无周次").isEmpty())
-    }
-
-    @Test fun `JSON path splits non-contiguous bitmap weeks into runs`() {
-        // courseWeek 位图: 第 2/3/4/5/7 周 → bits 1,2,3,4,6 → 2+4+8+16+64 = 94
-        val timeInt = Integer.parseInt("10" + "000000000001", 2)  // 周一 第 1 节
-        val json = """{"selectedCourse":{},"courseTimeList":[""" +
-            """{"courseName":"x","coursePlace":"R","courseWeek":94,"courseTime":$timeInt}]}"""
-        val courses = JwUcasParser(json).generateCourseList()
-        assertEquals(2, courses.size)
-        assertEquals(2 to 5, courses[0].startWeek to courses[0].endWeek)
-        assertEquals(JwUcasParser.TYPE_DEFAULT, courses[0].type)
-        assertEquals(7 to 7, courses[1].startWeek to courses[1].endWeek)
-    }
-
-    // ---- issue #18 报告人真实采集包回放 (0906 v1.1 / 0908 v1.2) ----
-
-    private fun readRealGrid(name: String): String =
-        javaClass.classLoader!!.getResourceAsStream("jw/fixtures/ucas/$name")!!
-            .bufferedReader().use { it.readText() }
-
-    private fun readRealDetail(id: String): String =
-        javaClass.classLoader!!.getResourceAsStream("jw/fixtures/ucas/real-detail-0908/coursetime_$id.html")!!
-            .bufferedReader().use { it.readText() }
-
-    /** 0908 包 11 个详情页的课程号 (与网格页 coursetime 链接一一对应) */
-    private val realDetailIds = listOf(
-        "313613", "313853", "314215", "315574", "315601",
-        "315625", "315663", "315751", "315821", "316019", "319037"
-    )
-
-    @Test fun `real 0906 grid is recognized but does not provide course weeks`() {
-        // v1.1 采集器包: 无详情页, 网格页必须能被认出 (>=90 才会被 registry 选中)
-        val html = readRealGrid("person-schedule.real-0906.html")
-        val parser = JwUcasParser(html)
-        assertTrue("confidence 应 >=90, got ${parser.confidence()}", parser.confidence() >= 90)
-        val courses = parser.generateCourseList()
-        assertEquals(emptyList<JwCourse>(), courses)
-    }
-
-    @Test fun `real 0908 grid plus 11 real detail pages gives exact weeks`() {
-        // v1.2 采集器包: 网格 + 11 真实详情页 → 组合源, exact-week
-        val grid = readRealGrid("person-schedule.real-0908.html")
-        val urls = JwUcasParser.extractDetailUrls(grid)
-        assertEquals(11, urls.size)
-        val combined = buildString {
-            append(grid)
-            for (url in urls) {
-                val id = url.substringAfterLast('/')
-                append("\n")
-                append(JwUcasParser.DETAIL_MARKER_OPEN + url + "-->\n")
-                append(readRealDetail(id))
-                append("\n")
-                append(JwUcasParser.DETAIL_MARKER_CLOSE)
-                append("\n")
-            }
+        for (source in listOf("nothing relevant", """{"selectedCourse":{"list":[]},"courseTimeList":"not-an-array"}""")) {
+            assertEquals(source, emptyList<JwCourse>(), parse(source))
         }
-        val parser = JwUcasParser(combined)
-        assertTrue("confidence 应 >=90, got ${parser.confidence()}", parser.confidence() >= 90)
-        val courses = parser.generateCourseList()
-        // 0908 网格页 11 门课; 每门课的周次必须来自详情页 (非 1..16 占位)
-        assertTrue("课程数应 >=11, got ${courses.size}", courses.size >= 11)
-        // 抽查真实边界 (取自 coursetime_313613 Web安全技术):
-        // 周二第3、4节 周次 2、3、4、5、7、8、9、10、11、12 → 第6周空缺 → splitWeekRuns 拆 [2-5, 7-12]
-        val webSec = courses.filter { it.name == "Web安全技术" }
-        assertTrue("Web安全技术 应有多段: ${webSec.size}", webSec.size >= 4)
-        val tueRuns = webSec.filter { it.day == 2 }
-            .map { it.startWeek * 100 + it.endWeek }.sorted()
-        assertEquals(listOf(205, 712), tueRuns)
-        // 周四第3、4节 周次 2、3、4、6、7、8、9、10、11 → 第5周空缺 → [2-4, 6-11]
-        val thuRuns = webSec.filter { it.day == 4 }
-            .map { it.startWeek * 100 + it.endWeek }.sorted()
-        assertEquals(listOf(204, 611), thuRuns)
-        val sun = webSec.first { it.day == 7 }
-        assertEquals(3, sun.startWeek)
-        assertEquals(3, sun.endWeek)
-        // 抽查 coursetime_314215 计算机体系结构: 周一 10,11,12 节, 2..20 周
-        val arch = courses.first { it.name == "计算机体系结构" }
-        assertEquals(1, arch.day)
-        assertEquals(2, arch.startWeek)
-        assertEquals(20, arch.endWeek)
-        // 所有课都不得是占位周次 (详情页可用的组合源里 fallback 不应触发)
-        val provisional = courses.filter { it.startWeek == 1 && it.endWeek == 16 }
-        assertTrue("不应有占位周次课: ${provisional.map { it.name }}", provisional.isEmpty())
     }
 
-    @Test fun `real 0908 grid alone requires its detail pages`() {
-        val html = readRealGrid("person-schedule.real-0908.html")
-        val parser = JwUcasParser(html)
-        val courses = parser.generateCourseList()
-        assertEquals(emptyList<JwCourse>(), courses)
+    @Test fun `week runs split at gaps and keep parity while number lists accept each separator`() {
+        for ((weeks, expected) in listOf(
+            listOf(2, 3, 4, 5, 7, 8, 9) to listOf(Triple(2, 5, 0), Triple(7, 9, 0)),
+            listOf(2, 4, 8) to listOf(Triple(2, 4, 2), Triple(8, 8, 0)),
+            listOf(1, 3, 5) to listOf(Triple(1, 5, 1)),
+            listOf(2, 3, 5, 6) to listOf(Triple(2, 3, 0), Triple(5, 6, 0)),
+        )) assertEquals("$weeks", expected, JwUcasParser.splitWeekRuns(weeks).map { Triple(it.startWeek, it.endWeek, it.type) })
+        for ((text, expected) in listOf("2、3、4" to 2..4, "1，2" to 1..2, "1-16" to 1..16, "1~16" to 1..16, "无周次" to IntRange.EMPTY)) {
+            assertEquals(text, expected.toList(), JwUcasParser.parseNumberList(text))
+        }
     }
 
-    @Test fun `real 0906 grid detail urls match expected course ids`() {
-        val html = readRealGrid("person-schedule.real-0906.html")
-        val urls = JwUcasParser.extractDetailUrls(html)
-        // 0906 网格页 12 个链接, 含 313611 (0908 包没有此课)
-        assertEquals(12, urls.size)
-        assertTrue(urls.any { it.endsWith("/coursetime/313611") })
-        assertTrue(urls.all { it.startsWith("https://xkcts.ucas.ac.cn:8443/course/coursetime/") })
+    private fun links(count: Int) = (1..count).joinToString("") { "<a href=\"${url(it)}\">甲</a>" }
+    private val page = detail("甲", block("1", "A", "1、3"))
+
+    @Test fun `details are combined only when every page succeeds`() = runBlocking {
+        assertEquals(2, JwUcasParser.detailSections(UcasDetailFetch.enrichWith(links(2)) { page }).size)
+        val login = "<html><form>登录</form></html>"
+        val empty = "<div class=\"mc-body\"><p>课程名称：甲</p></div>"
+        for ((label, second) in linkedMapOf<String, () -> String>("断网" to { throw IOException("offline") }, "登录页" to { login }, "空详情" to { empty })) {
+            val failure = runCatching { UcasDetailFetch.enrichWith(links(2)) { if (it.endsWith("/2")) second() else page } }.exceptionOrNull()
+            assertTrue("$label：$failure", failure is IOException)
+        }
+    }
+
+    @Test fun `too many details and cancellation stop without further requests`() = runBlocking {
+        var requests = 0
+        assertTrue(runCatching { UcasDetailFetch.enrichWith(links(51)) { requests++; page } }.exceptionOrNull() is IOException)
+        assertEquals("超过五十门时不能静默截断", 0, requests)
+        val cancelled = runCatching { UcasDetailFetch.enrichWith(links(2)) { requests++; throw CancellationException("cancelled") } }
+        assertTrue(cancelled.exceptionOrNull() is CancellationException)
+        assertEquals(1, requests)
     }
 }

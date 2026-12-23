@@ -22,7 +22,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
@@ -110,18 +109,18 @@ class BackdropAwareForegroundRenderTest {
             }
         }
 
-        val brightPatch = capture("local-bright-patch")
+        val brightPatch = capture()
         verifyMask(brightPatch, intArrayOf(0, 0, 255), intArrayOf(0, 0, 128), intArrayOf(0, 0, 0), 120, 80)
         brightPatch.recycle()
 
         // Same LayerBackdrop and consumer; only the ordinary source drawing changes.
         compose.runOnIdle { source = 1 }
-        val black = capture("same-source-now-black")
+        val black = capture()
         verifyMask(black, intArrayOf(255, 0, 0), intArrayOf(128, 0, 0), intArrayOf(0, 0, 0), 120, 80)
         black.recycle()
 
         compose.runOnIdle { source = 2 }
-        val transparent = capture("transparent-source-white-response-fallback")
+        val transparent = capture()
         // The classifier's opaque white fallback is independent of the visible slate backing.
         // A 50% blue mask over (32,64,96) is (16,32,175.5).
         verifyMask(transparent, intArrayOf(0, 0, 255), intArrayOf(16, 32, 176),
@@ -149,22 +148,22 @@ class BackdropAwareForegroundRenderTest {
             }
         }
 
-        val left = capture("consumer-left-black")
+        val left = capture()
         verifyMask(left, intArrayOf(255, 0, 0), intArrayOf(128, 0, 0), intArrayOf(0, 0, 0), 96, 72)
         left.recycle()
 
         compose.runOnIdle { x = 160 }
-        val moved = capture("same-consumer-moved-right-white")
+        val moved = capture()
         verifyMask(moved, intArrayOf(0, 0, 255), intArrayOf(128, 128, 255), intArrayOf(255, 255, 255), 96, 72)
         moved.recycle()
 
         compose.runOnIdle { width = 120; height = 88 }
-        val resized = capture("same-consumer-resized")
+        val resized = capture()
         verifyMask(resized, intArrayOf(0, 0, 255), intArrayOf(128, 128, 255), intArrayOf(255, 255, 255), 120, 88)
         resized.recycle()
 
         compose.runOnIdle { attached = false }
-        val detached = capture("consumer-detached", tag = "scene")
+        val detached = capture("scene")
         assertRgb(detached, 174f, 38f, intArrayOf(255, 255, 255), "detached old opaque mask")
         assertRgb(detached, 269f, 101f, intArrayOf(255, 255, 255), "detached old accent")
         detached.recycle()
@@ -172,25 +171,12 @@ class BackdropAwareForegroundRenderTest {
         compose.runOnIdle { generation++; attached = true }
         // Exactly one committed capture after reattachment; no settle loop or recapture. This
         // is not a claim that PixelCopy observes the compositor's very first presentation.
-        val reattached = capture("reattached-first-requested-committed-capture")
+        val reattached = capture()
         verifyMask(reattached, intArrayOf(0, 0, 255), intArrayOf(128, 128, 255), intArrayOf(255, 255, 255), 120, 88)
         reattached.recycle()
     }
 
-    private fun capture(name: String, tag: String = "adaptive-consumer"): Bitmap {
-        compose.waitForIdle()
-        val bitmap = surface.capture()
-        val origin = surface.origin()
-        val bounds = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
-        val x = origin[0] + bounds.left.roundToInt()
-        val y = origin[1] + bounds.top.roundToInt()
-        val width = bounds.width.roundToInt()
-        val height = bounds.height.roundToInt()
-        assertTrue("$name crop fits the actual window", x >= 0 && y >= 0 && x + width <= bitmap.width && y + height <= bitmap.height)
-        val crop = Bitmap.createBitmap(bitmap, x, y, width, height)
-        if (crop !== bitmap) bitmap.recycle()
-        return crop
-    }
+    private fun capture(tag: String = "adaptive-consumer") = compose.captureNode(surface, tag)
 
     private fun verifyMask(bitmap: Bitmap, opaque: IntArray, half: IntArray, clear: IntArray, width: Int, height: Int) {
         assertRgb(bitmap, 14f, 14f, opaque, "opaque neutral mask")
@@ -209,6 +195,4 @@ class BackdropAwareForegroundRenderTest {
         assertTrue("$label at ($xDp,$yDp): expected=${expected.toList()}, actual=${actual.toList()}",
             actual.indices.all { abs(actual[it] - expected[it]) <= 3 })
     }
-
-
 }

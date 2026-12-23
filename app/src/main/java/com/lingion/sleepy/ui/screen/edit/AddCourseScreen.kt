@@ -1181,7 +1181,7 @@ internal fun applySavedGroupColorToUncoloredRows(
     }
 }
 
-/** issue#26: internal 以便 BuildCourseEntityAliasTest 同包直测保存路径 */
+/** issue#26: internal 以便 CourseEditRulesTest 同包直测保存路径 */
 internal fun buildCourseEntity(
     tableId: Long,
     groupId: String,

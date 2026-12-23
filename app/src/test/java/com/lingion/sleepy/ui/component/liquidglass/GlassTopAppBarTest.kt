@@ -1,5 +1,7 @@
 package com.lingion.sleepy.ui.component.liquidglass
 
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -7,17 +9,16 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
@@ -39,13 +40,16 @@ class GlassTopAppBarTest {
     private var clicks = 0
     private val marker = mutableStateOf(Color.Red)
 
-    private fun show(rtl: Boolean = false, action: Boolean = false, style: UiStyle = UiStyle.LiquidGlass) {
+    // 点击涟漪按真实时间变化，会给取样颜色叠一层灰，这里只看玻璃层自身的绘制。
+    @Composable private fun Control() =
+        Box(Modifier.size(48.dp).testTag("control").glassControl().clickable(null, indication = null) { clicks++ }) {
+            Box(Modifier.fillMaxSize().background(marker.value))
+        }
+
+    private fun show(style: UiStyle, inActions: Boolean = false) {
         compose.setContent {
             MaterialTheme {
-                CompositionLocalProvider(
-                    LocalUiStyle provides style,
-                    LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
-                ) {
+                CompositionLocalProvider(LocalUiStyle provides style, LocalLayoutDirection provides if (inActions) LayoutDirection.Rtl else LayoutDirection.Ltr) {
                     GlassHost(modifier = Modifier.size(240.dp, 200.dp)) {
                         Scaffold(topBar = {
                             GlassTopAppBar(
@@ -53,16 +57,8 @@ class GlassTopAppBarTest {
                                 modifier = Modifier.testTag("bar"),
                                 expandedHeight = 64.dp,
                                 windowInsets = WindowInsets(0, 0, 0, 0),
-                                navigationIcon = {
-                                    if (!action) Box(Modifier.size(48.dp).testTag("control").glassControl().clickable { clicks++ }, contentAlignment = androidx.compose.ui.Alignment.Center) {
-                                        Box(Modifier.fillMaxSize().background(marker.value))
-                                    }
-                                },
-                                actions = {
-                                    if (action) Box(Modifier.size(48.dp).testTag("control").glassControl().clickable { clicks++ }, contentAlignment = androidx.compose.ui.Alignment.Center) {
-                                        Box(Modifier.fillMaxSize().background(marker.value))
-                                    }
-                                },
+                                navigationIcon = { if (!inActions) Control() },
+                                actions = { if (inActions) Control() },
                             )
                         }) { padding ->
                             Box(Modifier.fillMaxSize().padding(padding).background(Color.Green))
@@ -74,8 +70,13 @@ class GlassTopAppBarTest {
         compose.waitForIdle()
     }
 
-    private fun dragAndCheck(rtl: Boolean = false, action: Boolean = false) {
-        show(rtl = rtl, action = action)
+    @Test fun navigationDragPaintsOutsideToolbarAndSettlesBack() = dragPaintsOutsideToolbarAndSettlesBack(inActions = false)
+
+    @Test fun rtlActionDragPaintsOutsideToolbarAndSettlesBack() =
+        dragPaintsOutsideToolbarAndSettlesBack(inActions = true)
+
+    private fun dragPaintsOutsideToolbarAndSettlesBack(inActions: Boolean) {
+        show(UiStyle.LiquidGlass, inActions)
         compose.mainClock.autoAdvance = false
         val control = compose.onNodeWithTag("control")
         val centerX = control.fetchSemanticsNode().boundsInRoot.center.x.roundToInt()
@@ -107,12 +108,8 @@ class GlassTopAppBarTest {
         repeat(60) { compose.mainClock.advanceTimeByFrame(); compose.waitForIdle() }
     }
 
-    @Test fun navigationDragPaintsOutsideToolbarAndSettlesBack() = dragAndCheck()
-    @Test fun rtlNavigationDragPaintsOutsideToolbar() = dragAndCheck(rtl = true)
-    @Test fun actionDragPaintsOutsideToolbar() = dragAndCheck(action = true)
-
     @Test fun classicRetainsMaterialDrawingAndSingleClick() {
-        show(style = UiStyle.Classic)
+        show(UiStyle.Classic)
         val control = compose.onNodeWithTag("control")
         val centerX = control.fetchSemanticsNode().boundsInRoot.center.x.roundToInt()
         val belowBar = compose.onNodeWithTag("bar").fetchSemanticsNode().boundsInRoot.bottom.roundToInt()

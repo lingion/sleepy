@@ -3,7 +3,6 @@ package com.lingion.sleepy.console
 import android.app.Application
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import com.lingion.sleepy.BuildConfig
 import com.lingion.sleepy.console.handlers.UnlockTapCounter
 import com.lingion.sleepy.ui.screen.mine.AboutScreen
 import com.lingion.sleepy.ui.theme.SleepyThemeProvider
@@ -34,16 +33,11 @@ class AboutUnlockTest {
         UnlockTapCounter.reset()
     }
 
-    private fun screen() {
+    /** 版本号与版本信息卡都是入口；取消后重新计满七次才能再次打开。 */
+    @Test fun sevenTapsOpenThePasswordDialogFromEitherVersionEntry() {
         compose.setContent {
-            SleepyThemeProvider(darkTheme = false, themeKey = "default") {
-                AboutScreen(onBack = {})
-            }
+            SleepyThemeProvider(darkTheme = false, themeKey = "default") { AboutScreen(onBack = {}) }
         }
-    }
-
-    @Test fun seventhVersionTapShowsPasswordDialogAndCancelAllowsRetry() {
-        screen()
         repeat(6) { compose.onNodeWithTag("about_version").performClick() }
         compose.onNodeWithTag("debug_unlock_dialog").assertDoesNotExist()
         compose.onNodeWithTag("about_version").performClick()
@@ -51,13 +45,6 @@ class AboutUnlockTest {
         compose.onNodeWithTag("debug_unlock_key").assertExists()
         compose.onNodeWithTag("debug_unlock_cancel").performClick()
         compose.onNodeWithTag("debug_unlock_dialog").assertDoesNotExist()
-        repeat(7) { compose.onNodeWithTag("about_version").performClick() }
-        compose.onNodeWithTag("debug_unlock_dialog").assertIsDisplayed()
-    }
-
-    @Test fun versionInformationCardAlsoOpensPasswordDialog() {
-        screen()
-        compose.onNodeWithText("版本信息").assertDoesNotExist()
         repeat(7) { compose.onNodeWithTag("about_version_card").performClick() }
         compose.onNodeWithTag("debug_unlock_dialog").assertIsDisplayed()
     }

@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -29,11 +31,9 @@ import org.robolectric.annotation.GraphicsMode
 class HolidayLoadingLayoutTest {
     @get:Rule val compose = createComposeRule()
 
-    @Test fun materialLoadingDoesNotShiftSourceOrFollowingCards() = checkLayout(UiStyle.Classic)
 
-    @Test fun glassLoadingDoesNotShiftSourceOrFollowingCards() = checkLayout(UiStyle.LiquidGlass)
-
-    private fun checkLayout(style: UiStyle) {
+    @Test fun loadingDoesNotShiftSourceOrFollowingCards() {
+        var style by mutableStateOf(UiStyle.Classic)
         val loading = mutableStateOf(true)
         var refreshes = 0
         compose.setContent {
@@ -52,18 +52,18 @@ class HolidayLoadingLayoutTest {
             }
         }
         val tags = listOf("source", "label", "following")
-        val initialBounds = tags.map { compose.onNodeWithTag(it).fetchSemanticsNode().boundsInRoot }
-        compose.runOnIdle { loading.value = false }
-        tags.forEachIndexed { index, tag ->
-            assertEquals("$tag must stay in place when loading finishes", initialBounds[index],
-                compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot)
-        }
-        compose.onNode(hasClickAction()).performClick()
-        compose.runOnIdle { assertEquals(1, refreshes); loading.value = true }
-        compose.onNode(hasClickAction()).assertDoesNotExist()
-        tags.forEachIndexed { index, tag ->
-            assertEquals("$tag must stay in place during refresh", initialBounds[index],
-                compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot)
+        fun bounds() = tags.map { compose.onNodeWithTag(it).fetchSemanticsNode().boundsInRoot }
+        for (current in UiStyle.entries) {
+            style = current
+            loading.value = true
+            refreshes = 0
+            val initial = bounds()
+            loading.value = false
+            assertEquals("$current: 加载结束不移位", initial, bounds())
+            compose.onNode(hasClickAction()).performClick()
+            compose.runOnIdle { assertEquals(1, refreshes); loading.value = true }
+            compose.onNode(hasClickAction()).assertDoesNotExist()
+            assertEquals("$current: 刷新时不移位", initial, bounds())
         }
     }
 }

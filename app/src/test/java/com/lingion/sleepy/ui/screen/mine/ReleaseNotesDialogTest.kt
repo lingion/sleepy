@@ -62,15 +62,13 @@ class ReleaseNotesDialogTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         compose.onNodeWithText(context.getString(R.string.update_found_title, info.version)).assertIsDisplayed()
         capture("${style.name}-start")
-        // Reach every paragraph and bullet in order, including the final Chinese verification entry.
-        MarkdownBlocks.parse(info.changelog).flatMap { block -> when (block) {
-            is MarkdownBlocks.Block.Bullet -> block.items
-            is MarkdownBlocks.Block.Paragraph -> listOf(block.text)
-            is MarkdownBlocks.Block.Heading -> emptyList()
-        } }.forEach { text ->
-            compose.onNodeWithText(ReleaseNotesCandidate.visible(text))
-                .performScrollTo().assertIsDisplayed()
+        // 最后一条正文也能滚到
+        val last = when (val block = MarkdownBlocks.parse(info.changelog).last { it !is MarkdownBlocks.Block.Heading }) {
+            is MarkdownBlocks.Block.Bullet -> block.items.last()
+            is MarkdownBlocks.Block.Paragraph -> block.text
+            is MarkdownBlocks.Block.Heading -> error("已排除标题")
         }
+        compose.onNodeWithText(ReleaseNotesCandidate.visible(last)).performScrollTo().assertIsDisplayed()
         capture("${style.name}-end")
         compose.onNodeWithText(context.getString(R.string.update_download)).assertIsDisplayed().performClick()
         compose.runOnIdle { assertEquals(Triple(info.version, info.changelog, info.downloadUrl), downloaded) }

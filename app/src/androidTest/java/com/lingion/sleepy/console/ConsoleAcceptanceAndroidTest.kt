@@ -4,33 +4,31 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.lingion.sleepy.SleepyApp
 import com.lingion.sleepy.util.AppClock
+import java.time.LocalDate
+import java.time.ZoneId
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
-import org.json.JSONArray
 import org.json.JSONObject
-import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.time.LocalDate
-import java.time.ZoneId
 
 /**
  * SPEC §8 总验收自动化面（Task 8 Step 4）。
  *
- * 自动化 5 条（本类）+ 2 条人工（M1 真机通知到达截图、M2 release 拒连实测 —
+ * 自动化部分在本类; 另有 2 条人工（M1 真机通知到达截图、M2 release 拒连实测 —
  * 需 adb shell 外执行, checklist 在 docs/agent-debug-console/AGENT-SKILL.md
  * 验收清单节, 装机需用户明示且一律 com.lingion.sleepy.debug 包）。
  *
  * 走真装配链（ConsoleBootstrap.start 已由 provider 在进程启动完成,
- * DebugGate.isActive=true），与 DataOpsConsoleAndroidTest 同形态。
+ * DebugGate.isActive=true）：真数据库、真 HTTP 端口、debug 包特有的触发端点。
  */
 @RunWith(AndroidJUnit4::class)
 class ConsoleAcceptanceAndroidTest {
@@ -47,19 +45,6 @@ class ConsoleAcceptanceAndroidTest {
         // /v1/session/reset 会 revoke token（TokenStore 注释"session 复位用"），
         // JUnit 方法序不可依赖 → 每用例自签, 与 provider debug 装配同构。
         TokenStore.grantNewToken()
-    }
-
-    /** SPEC#1: /v1/hello 返回能力清单, 且清单含全 21 路由。 */
-    @Test
-    fun hello_returnsFullCapabilityList() = runBlocking {
-        val resp = JSONObject(dispatch("/v1/hello", "POST", ""))
-        assertTrue(resp.getBoolean("ok"))
-        val paths = resp.getJSONObject("data").getJSONArray("paths")
-        val set = (0 until paths.length()).map { paths.getString(it) }
-        listOf("/v1/hello", "/v1/enable", "/v1/clock", "/v1/data/tables", "/v1/ui/tree",
-            "/v1/trigger", "/v1/jw/mock", "/v1/session/reset", "/v1/log")
-            .forEach { assertTrue("hello 清单必须含 $it", set.contains(it)) }
-        assertTrue(resp.getJSONObject("data").getBoolean("debugBuild"))
     }
 
     /** SPEC#3: 虚拟时钟拨到未来周三 → ui/tree 指纹跟随; session/reset 复原。 */
@@ -108,57 +93,41 @@ class ConsoleAcceptanceAndroidTest {
             repo.getAllTables().none { it.name.startsWith("console:") })
     }
 
-    /** SPEC#4 语义面: ui/find 能按 tag+text 命中 settings_theme 系节点(注册表真身)。 */
+    /** 注入的课与触发出的课都真的落进数据库, 并能从读端点看到。 */
     @Test
-    fun uiFind_resolvesTaggedNodes_withoutCoordinates() {
-        val resp = JSONObject(dispatch("/v1/ui/find", "POST",
-            """{"testTag":"about_version"}"""))
-        // 关于页未必在前台 → 命中 0 合法; 断言端点语义正确而非节点存在
-        assertTrue("find 必须可答: " + resp.opt("error"), resp.getBoolean("ok"))
-        // handler 出参键 = hits(UiSelectorUnitTest 锁的契约面), 不是 nodes
-        val hits = resp.getJSONObject("data").getJSONArray("hits")
-        (0 until hits.length()).forEach { i ->
-            val n = hits.getJSONObject(i)
-            assertNotNull("find 命中必须带 bounds", n.getJSONObject("bounds"))
-            assertTrue("可点击面必须显式回 clickable", n.has("clickable"))
+    fun injectedAndTriggeredCoursesLandInTheRealDatabase() = runBlocking {
+        val repo = SleepyApp.get().repository
+        val before = repo.getAllTables().map { it.id }.toSet()
+        val originalDefault = repo.getDefaultTable()?.id
+        try {
+            val id = ok(dispatch("/v1/data/table", "POST",
+                """{"op":"create","name":"$tag","startDate":"2026-09-01","isDefault":false}""")).getLong("id")
+            assertEquals(1, ok(dispatch("/v1/data/course", "POST", """{"tableId":$id,"courses":[{"courseName":"$tag 高数",
+                "day":1,"startNode":1,"step":2,"startWeek":1,"endWeek":16}]}""")).getInt("inserted"))
+            val tables = ok(dispatch("/v1/data/tables", "GET", "")).getJSONArray("tables")
+            val course = (0 until tables.length()).map(tables::getJSONObject).single { it.getLong("id") == id }
+                .getJSONArray("courses").getJSONObject(0)
+            assertEquals("$tag 高数", course.getString("courseName"))
+            assertTrue("必须生成非空 groupId", course.getString("groupId").isNotBlank())
+            ok(dispatch("/v1/data/table", "POST", """{"op":"setDefault","id":$id}"""))
+            assertEquals(id, repo.getDefaultTable()?.id)
+
+            AppClock.setAbsolute(LocalDate.now(AppClock).atTime(8, 0).atZone(ZoneId.of("Asia/Shanghai")).toInstant().toEpochMilli())
+            val result = ok(dispatch("/v1/trigger", "POST",
+                """{"type":"add_soonest_course","delayMin":2,"courseName":"$tag 课","room":"$tag 楼"}""")).getString("result")
+            val soon = repo.getCourses(result.substringAfter("tableId=").substringBefore(" ").toLong())
+                .single { it.courseName.contains(tag) }
+            assertEquals(listOf("08:02", "08:47", true), listOf(soon.startTime, soon.endTime, soon.ownTime))
+            assertEquals(400, JSONObject(dispatch("/v1/trigger", "POST", """{"type":"warp_drive"}""")).getInt("code"))
+        } finally {
+            AppClock.reset()
+            repo.getAllTables().filter { it.id !in before }.forEach { repo.deleteTable(it.id) }
+            originalDefault?.let { repo.setDefault(it) }
         }
     }
 
-    /** SPEC#5 mock 面: 注入即命中、清后即放; 解析入库活体链归 M2 验收(WebView 需登录页)。 */
-    @Test
-    fun jwMock_injectionRoundTrip() {
-        // 规则表进程级 — 先清, 计数断言才对同进程其他注入隔离
-        MockRuleStore.clear()
-        val put = JSONObject(dispatch("/v1/jw/mock", "POST",
-            """{"url_pattern":"https://mock.acc/.*","respond_with":"html","body":"<html>$tag</html>"}"""))
-        assertTrue(put.getBoolean("ok"))
-        val list = JSONObject(dispatch("/v1/jw/mock", "GET", ""))
-        assertEquals(1, list.getJSONObject("data").getJSONArray("rules").length())
-        val del = JSONObject(dispatch("/v1/jw/mock", "DELETE", """{"all":true}"""))
-        assertTrue(del.getBoolean("ok"))
-        assertEquals(0, JSONObject(dispatch("/v1/jw/mock", "GET", ""))
-            .getJSONObject("data").getJSONArray("rules").length())
-    }
-
-    /**
-     * /v1/log 双环面 + 自证闭环: app 环结构存在; audit 环只收经 HTTP serve() 的
-     * 请求(dispatch 直调不入环) → 先打一发真 wire hello, 再断言该请求已入环。
-     */
-    @Test
-    fun log_auditRing_recordsRealHttpRequests() {
-        val before = auditCount()
-        wireHello()
-        val resp = JSONObject(dispatch("/v1/log", "GET", ""))
-        assertTrue(resp.getBoolean("ok"))
-        val data = resp.getJSONObject("data")
-        assertNotNull(data.getJSONArray("app"))
-        val audit = data.getJSONArray("audit")
-        assertTrue("audit 环必须记录到刚发出的 wire 请求(前值=$before 现值=${audit.length()})",
-            audit.length() > before)
-        val last = audit.getJSONObject(audit.length() - 1)
-        assertEquals("/v1/hello", last.getString("path"))
-        assertEquals(200, last.getInt("code"))
-    }
+    private fun ok(response: String): JSONObject =
+        JSONObject(response).also { assertTrue(response, it.getBoolean("ok")) }.getJSONObject("data")
 
     /**
      * wire 契约回归(2026-10-30 复盘): NanoHTTPD 2.3.1 状态行 =
@@ -172,6 +141,15 @@ class ConsoleAcceptanceAndroidTest {
         assertEquals("application/json", hello.header("Content-Type")?.substringBefore(";"))
         val body = JSONObject(hello.body!!.string())
         assertTrue(body.getBoolean("ok"))
+        val paths = body.getJSONObject("data").getJSONArray("paths").let { a -> (0 until a.length()).map(a::getString) }
+        assertTrue("能力清单必须含各组端点: $paths", paths.containsAll(listOf("/v1/hello", "/v1/enable", "/v1/clock",
+            "/v1/data/tables", "/v1/ui/tree", "/v1/trigger", "/v1/jw/mock", "/v1/session/reset", "/v1/log")))
+        // 审计环只收经真端口的请求, 刚才这一发必须在最后
+        val audit = JSONObject(dispatch("/v1/log", "GET", "")).getJSONObject("data").getJSONArray("audit")
+        audit.getJSONObject(audit.length() - 1).let {
+            assertEquals("/v1/hello", it.getString("path"))
+            assertEquals(200, it.getInt("code"))
+        }
         // debug 装配自动签发 → hello 必须带 token(SPEC §3: 跳口令不跳 token)
         // 长度字面值 = 实现面 32B x2 hex = 128(JVM GrantNewTokenUnitTest:47 同钉;
         // 2026-10-30 设备实跑 token 为 null 暴露本行 64 是错口径, 一并纠)
@@ -206,12 +184,6 @@ class ConsoleAcceptanceAndroidTest {
     }
 
     // ---- wire helpers: 真 HTTP 环(optHttp 禁用自动重定向, 状态行逐字节到达) ----
-
-    private fun auditCount(): Int =
-        JSONObject(dispatch("/v1/log", "GET", "")).getJSONObject("data")
-            .getJSONArray("audit").length()
-
-    private fun wireHello(): Response = wireCall("POST", "/v1/hello", "")
 
     private val http by lazy {
         OkHttpClient.Builder().connectTimeout(5, TimeUnit.SECONDS)

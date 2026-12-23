@@ -1,193 +1,106 @@
 package com.lingion.sleepy.data.entity
 
+import com.lingion.sleepy.util.TimeTableUtils
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
+/** 自动作息:由首节时间、课时与课间推导整天节次。 */
 class SmartPeriodConfigTest {
+    private fun SmartPeriodConfig.clocks() = derive().map { "${it.start}-${it.end}" }
 
     @Test
-    fun `derive - default 0 minute breaks (consecutive)`() {
-        // 100 节 × 1 分钟, 默认全 0 分钟
-        val cfg = SmartPeriodConfig(
-            startTime = "08:00",
-            periodMinutes = 1,
-            totalPeriods = 5,
-            breaks = emptyList(),
-            transitionAssignments = emptyList()
+    fun assignedBreaksAndDurationsShapeTheDay() {
+        // 哈工程真实作息:小课间 10 分钟,大课间 15 分钟。
+        val heu = SmartPeriodConfig(
+            startTime = "08:00", periodMinutes = 45, totalPeriods = 6,
+            breaks = listOf(BreakOption(10), BreakOption(15, isLong = true), BreakOption(65, isLong = true)),
+            transitionAssignments = listOf(0, 1, 0, 1, null),
         )
-        val rows = cfg.derive()
-        assertEquals(5, rows.size)
-        assertEquals("08:00", rows[0].start)
-        assertEquals("08:01", rows[0].end)
-        assertEquals("08:01", rows[1].start) // 连续
-        assertEquals("08:05", rows[4].end)   // 5节 × 1分钟 = 08:05
-    }
+        val expected = listOf("08:00-08:45", "08:55-09:40", "09:55-10:40", "10:50-11:35", "11:50-12:35", "12:35-13:20")
+        assertEquals(expected, heu.clocks())
+        assertEquals("未分配的课间为零", listOf(10, 15, 10, 15, 0), heu.effectiveTransitionMinutes())
+        val stored = TimeTableUtils.parseTimeSlotRows(TimeTableUtils.buildTimeJsonFromRows(heu.derive()))
+        assertEquals("推导结果写库再读回不变", expected, stored.map { "${it.start}-${it.end}" })
 
-    @Test
-    fun `derive - one small break per transition`() {
-        // 5 节 × 1 分钟, 每个 transition 用 1分钟小课间
-        val cfg = SmartPeriodConfig(
-            startTime = "08:00",
-            periodMinutes = 1,
-            totalPeriods = 5,
-            breaks = listOf(BreakOption(1, isLong = false)),
-            transitionAssignments = listOf(0, 0, 0, 0)
+        val mixed = SmartPeriodConfig(
+            startTime = "08:00", periodMinutes = 45, totalPeriods = 3,
+            durations = listOf(DurationOption(30)), periodAssignments = listOf(null, 0, null),
         )
-        val rows = cfg.derive()
-        assertEquals(5, rows.size)
-        assertEquals("08:00", rows[0].start)
-        assertEquals("08:01", rows[0].end)
-        assertEquals("08:02", rows[1].start) // +1min break
-        assertEquals("08:03", rows[1].end)
-        assertEquals("08:04", rows[2].start) // +1min break
-        assertEquals("08:09", rows[4].end)   // 5节 × 1分钟 + 4 × 1分钟 = 09
+        assertEquals(listOf("08:00-08:45", "08:45-09:15", "09:15-10:00"), mixed.clocks())
     }
 
     @Test
-    fun `derive - HEU real example 5 breaks`() {
-        // HEU: 5 个 break, 索引 0=10分钟小课间, 1=15分钟大课间, 2=65分钟大课间(午休)
-        val cfg = SmartPeriodConfig(
-            startTime = "08:00",
-            periodMinutes = 45,
-            totalPeriods = 5,
-            breaks = listOf(
-                BreakOption(10, isLong = false),  // 0
-                BreakOption(15, isLong = true),   // 1
-                BreakOption(65, isLong = true),   // 2 (午休)
-            ),
-            // transition 0: 1→2, small (10min)
-            // transition 1: 2→3, big (15min)
-            // transition 2: 3→4, small (10min)
-            // transition 3: 4→5, big (15min)
-            // transition 4 omitted (5→6 lunch, but we only have 5 periods)
-            transitionAssignments = listOf(0, 1, 0, 1, null)
+    fun olderOrInconsistentConfigsFallBackToDefaults() {
+        val old = Json.decodeFromString<SmartPeriodConfig>(
+            """{"startTime":"08:00","periodMinutes":45,"totalPeriods":2,"breaks":[],"transitionAssignments":[]}""",
         )
-        val rows = cfg.derive()
-        assertEquals(5, rows.size)
-        // 第1节 08:00 - 08:45
-        assertEquals("08:00", rows[0].start)
-        assertEquals("08:45", rows[0].end)
-        // 第2节 08:55 (08:45 + 10min) - 09:40
-        assertEquals("08:55", rows[1].start)
-        assertEquals("09:40", rows[1].end)
-        // 第3节 09:55 (09:40 + 15min) - 10:40
-        assertEquals("09:55", rows[2].start)
-        assertEquals("10:40", rows[2].end)
-        // 第4节 10:50 (10:40 + 10min) - 11:35
-        assertEquals("10:50", rows[3].start)
-        assertEquals("11:35", rows[3].end)
-        // 第5节 11:50 (11:35 + 15min) - 12:35
-        assertEquals("11:50", rows[4].start)
-        assertEquals("12:35", rows[4].end)
-    }
-
-    @Test
-    fun `effectiveAssignments - null positions default to 0 minute`() {
-        val cfg = SmartPeriodConfig(
-            startTime = "08:00",
-            periodMinutes = 45,
-            totalPeriods = 5,
-            breaks = listOf(BreakOption(10)),
-            transitionAssignments = listOf(null, 0, null, null)
+        assertEquals(listOf("08:00-08:45", "08:45-09:30"), old.clocks())
+        // 编辑页的初始配置:八点开始,连续十二节,每节 45 分钟。
+        val initial = SmartPeriodConfig().clocks()
+        assertEquals(listOf(12, "08:00-08:45", "08:45-09:30", "16:15-17:00"), listOf(initial.size, initial[0], initial[1], initial.last()))
+        assertEquals("小课间是默认类型", false, BreakOption(10).isLong)
+        assertNull("一分钟课时与零课间合法",
+            SmartPeriodConfig(periodMinutes = 1, breaks = listOf(BreakOption(0)), durations = listOf(DurationOption(1))).validationError())
+        // 指向不存在分组的下标按主课时、零课间处理,不报错也不越界。
+        val dangling = SmartPeriodConfig(
+            startTime = "08:00", periodMinutes = 45, totalPeriods = 3,
+            durations = listOf(DurationOption(30)), periodAssignments = listOf(5, -1, null, 0),
+            breaks = listOf(BreakOption(10)), transitionAssignments = listOf(5, -1),
         )
-        val assigns = cfg.effectiveAssignments()
-        assertEquals(4, assigns.size)
-        assertEquals(null, assigns[0])
-        assertEquals(0, assigns[1])
-        assertEquals(null, assigns[2])
-        assertEquals(null, assigns[3])
-    }
-
-    @Test
-    fun `effectiveAssignments - invalid index fallback to null`() {
-        // 索引越界 -> 视为 null (0 分钟)
-        val cfg = SmartPeriodConfig(
-            startTime = "08:00",
-            periodMinutes = 45,
-            totalPeriods = 5,
-            breaks = listOf(BreakOption(10)),
-            transitionAssignments = listOf(5, 0, -1, 99) // 越界
+        assertNull(dangling.validationError())
+        assertEquals(listOf(null, null, null), dangling.effectivePeriodAssignments())
+        assertEquals(listOf(null, null), dangling.effectiveAssignments())
+        assertEquals(listOf("08:00-08:45", "08:45-09:30", "09:30-10:15"), dangling.clocks())
+        assertEquals(
+            "删掉第 1 组后,它的节次回到主课时,后面的组前移",
+            listOf(0, 1, null, null), remapDurationAssignmentsAfterDeletion(listOf(0, 2, 1, null), deletedIndex = 1),
         )
-        val assigns = cfg.effectiveAssignments()
-        // 越界 -> null
-        assertEquals(null, assigns[0])
-        assertEquals(0, assigns[1])
-        assertEquals(null, assigns[2])
-        assertEquals(null, assigns[3])
     }
 
     @Test
-    fun `effectiveTransitionMinutes - mixed breaks`() {
-        val cfg = SmartPeriodConfig(
-            startTime = "08:00",
-            periodMinutes = 45,
-            totalPeriods = 5,
-            breaks = listOf(
-                BreakOption(10, false), // 0
-                BreakOption(15, true)   // 1
-            ),
-            transitionAssignments = listOf(0, 1, null, 0)
+    fun durationLabelsPreferTheUsersName() {
+        assertEquals(
+            listOf("午休", "短课时 30 分钟", "长课时 45 分钟"),
+            listOf(DurationOption(60, isLong = true, label = "午休"), DurationOption(30), DurationOption(45, isLong = true))
+                .mapIndexed { index, option -> option.displayLabel(index) },
         )
-        val mins = cfg.effectiveTransitionMinutes()
-        assertEquals(listOf(10, 15, 0, 10), mins)
     }
 
+    /** 23:59 是最后一个可表示的时刻;越界或损坏的配置给出原因且不产生节次,不能抛异常。 */
     @Test
-    fun `old JSON defaults new duration fields`() {
-        val cfg = kotlinx.serialization.json.Json.decodeFromString<SmartPeriodConfig>(
-            """{"startTime":"08:00","periodMinutes":45,"totalPeriods":2,"breaks":[],"transitionAssignments":[]}"""
+    fun invalidDaysAreRejectedWithoutGeneratingRows() {
+        val latest = SmartPeriodConfig(startTime = "23:00", periodMinutes = 59, totalPeriods = 1)
+        assertNull(latest.validationError())
+        assertEquals(listOf("23:00-23:59"), latest.clocks())
+        val evening = SmartPeriodConfig(
+            startTime = "22:00", periodMinutes = 30, totalPeriods = 2,
+            durations = listOf(DurationOption(60)), periodAssignments = listOf(null, 0),
+            breaks = listOf(BreakOption(29)), transitionAssignments = listOf(0),
         )
+        assertEquals("22:59-23:59", evening.clocks().last())
 
-        assertEquals(emptyList<DurationOption>(), cfg.durations)
-        assertEquals(emptyList<Int?>(), cfg.periodAssignments)
-        assertEquals(listOf("08:00" to "08:45", "08:45" to "09:30"), cfg.derive().map { it.start to it.end })
-    }
-
-    @Test
-    fun `derive - mixed primary and assigned durations`() {
-        val cfg = SmartPeriodConfig(
-            startTime = "08:00",
-            periodMinutes = 45,
-            totalPeriods = 3,
-            durations = listOf(DurationOption(30, isLong = false)),
-            periodAssignments = listOf(null, 0, null)
-        )
-
-        assertEquals(listOf("08:00" to "08:45", "08:45" to "09:15", "09:15" to "10:00"), cfg.derive().map { it.start to it.end })
-        assertEquals(listOf(45, 30, 45), cfg.effectivePeriodMinutes())
-    }
-
-    @Test
-    fun `invalid duration assignment falls back to primary duration`() {
-        val cfg = SmartPeriodConfig(
-            periodMinutes = 45,
-            totalPeriods = 3,
-            durations = listOf(DurationOption(30)),
-            periodAssignments = listOf(5, -1, null, 0)
-        )
-
-        assertEquals(listOf(null, null, null), cfg.effectivePeriodAssignments())
-        assertEquals(listOf(45, 45, 45), cfg.effectivePeriodMinutes())
-    }
-
-    @Test
-    fun `deleting duration group remaps later assignments`() {
-        val assignments = listOf<Int?>(0, 2, 1, null)
-
-        assertEquals(listOf<Int?>(0, 1, null, null), remapDurationAssignmentsAfterDeletion(assignments, deletedIndex = 1))
-    }
-
-    @Test
-    fun `duration option display label uses custom or length-aware default`() {
-        assertEquals("午休", DurationOption(60, isLong = true, label = "午休").displayLabel(2))
-        assertEquals("短课时 30 分钟", DurationOption(30).displayLabel(0))
-        assertEquals("长课时 45 分钟", DurationOption(45, isLong = true).displayLabel(1))
-    }
-
-    @Test
-    fun `total periods minimum 1`() {
-        val cfg = SmartPeriodConfig(totalPeriods = 1)
-        val rows = cfg.derive()
-        assertEquals(1, rows.size)
+        val invalid = listOf(
+            latest.copy(periodMinutes = 60) to SmartPeriodValidationError.ExceedsDay,
+            evening.copy(breaks = listOf(BreakOption(30))) to SmartPeriodValidationError.ExceedsDay,
+            SmartPeriodConfig(startTime = "08:00", periodMinutes = 60, totalPeriods = 18) to SmartPeriodValidationError.ExceedsDay,
+            SmartPeriodConfig(periodMinutes = Int.MAX_VALUE) to SmartPeriodValidationError.ExceedsDay,
+            SmartPeriodConfig(periodMinutes = 0) to SmartPeriodValidationError.Duration,
+            SmartPeriodConfig(breaks = listOf(BreakOption(-1))) to SmartPeriodValidationError.Duration,
+        ) + listOf(0, -1, Int.MIN_VALUE, Int.MAX_VALUE).map { SmartPeriodConfig(totalPeriods = it) to SmartPeriodValidationError.PeriodCount } +
+            listOf("bad", "24:00", "08:60", "8:00", "08:00:01").map { SmartPeriodConfig(startTime = it) to SmartPeriodValidationError.StartTime }
+        invalid.forEach { (config, error) ->
+            assertEquals("$config", error, config.validationError())
+            assertEquals("$config", emptyList<String>(), config.clocks())
+        }
+        // 设置页会在配置无效时继续读取长度:巨大的节数不得分配巨大列表,零与负数不得崩溃。
+        val huge = SmartPeriodConfig(totalPeriods = Int.MAX_VALUE)
+        assertEquals(SmartPeriodConfig.MAX_PERIODS_PER_DAY, huge.effectivePeriodMinutes().size)
+        assertEquals(SmartPeriodConfig.MAX_PERIODS_PER_DAY - 1, huge.effectiveTransitionMinutes().size)
+        for (count in listOf(0, -1, Int.MIN_VALUE)) {
+            val broken = SmartPeriodConfig(totalPeriods = count)
+            assertEquals("节数 $count", 0, broken.effectivePeriodMinutes().size + broken.effectiveTransitionMinutes().size)
+        }
     }
 }

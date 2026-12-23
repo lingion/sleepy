@@ -1,146 +1,100 @@
 package com.lingion.sleepy.data.jw
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.jsoup.Jsoup
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 /**
- * 超星学习通/ChaoXing 综合教务解析器测试。
- *
- * 数据源: 吉林工商学院采集包 (sleepy-adapt-0905-215140, 2026-09-05)。
- * queryKbForGrdb 个人课表 JSON, 22 行单节粒度行, xjc=节号, xingqi=星期,
- * zcstr 逗号周次串, kcmc/tmc/croommc 需剥离 <a> 标签。
+ * 超星综合教务。真实样本：吉林工商学院 queryKbForGrdb (2026-09-05, 22 行)、
+ * 闽江师范高等专科学校 sdpkkbList (2026-09-30, 42 行，同一节按周次换教室)。
+ * 旧式 djc/zc 行形状来自 moeshin/ai-schedule-chaoxing 4650f598：djc 是单个节号，不是节数或结束节。
  */
 class JwChaoxingParserTest {
+    private fun parse(source: String) = JwChaoxingParser(source).generateCourseList()
 
-    private fun loadFixture(): String =
-        File("src/test/resources/jw/fixtures/chaoxing/jlbtc-grdb.json")
-            .readText(Charsets.UTF_8)
-
-    private fun parse(source: String = loadFixture()): List<JwCourse> =
-        JwChaoxingParser(source).generateCourseList()
-
-    @Test
-    fun `parses 22 single-period rows into 11 merged continuous-block courses`() {
-        val courses = parse()
-        // 22 行单节 → 相邻同课合并连堂后 11 条
-        assertEquals(11, courses.size)
-    }
-
-    @Test
-    fun `monday algorithm course merges periods 1-2 with weeks 1-12`() {
-        val c = parse().first { it.name == "算法设计与分析" && it.day == 1 && it.startNode == 1 }
-        assertEquals(2, c.endNode)
-        assertEquals(1, c.startWeek)
-        assertEquals(12, c.endWeek)
-        assertEquals(0, c.type) // 1..12 连续 → 每周
-        assertEquals("王锐", c.teacher)
-        assertEquals("三教337", c.room)
-    }
-
-    @Test
-    fun `strips anchor tags from course teacher and room`() {
-        val courses = parse()
-        // 采集包班级表里 kcmc/tmc/croommc 带openKckb等onclick链接; 个人表行也可能带 —
-        // 解析后任何字段都不应含 '<' 或 "javascript:"
-        for (c in courses) {
-            assertTrue("${c.name} 含HTML", !c.name.contains('<') && !c.name.contains("javascript:"))
-            assertTrue("${c.teacher} 含HTML", !c.teacher.contains('<'))
-            assertTrue("${c.room} 含HTML", !c.room.contains('<'))
+    @Test fun `两校真实样本逐周逐节对账并合并为连堂课块`() {
+        for ((school, cards) in listOf("fzmjtc" to 41, "jlbtc" to 11)) {
+            val source = jwFixture("chaoxing/$school-grdb.json")
+            // 原始行是单节加逗号周次，期望值直接由原始行展开，不经过任何产品代码。
+            val expected = Json.parseToJsonElement(source).jsonObject["rows"]!!.jsonArray.flatMap { row ->
+                val r = row.jsonObject
+                fun text(key: String) = Jsoup.parseBodyFragment(r[key]!!.jsonPrimitive.content).text()
+                r["zcstr"]!!.jsonPrimitive.content.split(',').map { week ->
+                    JwLessonSlot(text("kcmc"), text("tmc"), text("croommc"),
+                        r["xingqi"]!!.jsonPrimitive.int, week.toInt(), r["xjc"]!!.jsonPrimitive.int)
+                }
+            }.toSet()
+            val courses = parse(source)
+            assertEquals(school, expected, jwLessonSlots(courses, school))
+            assertEquals("$school 课块数", cards, courses.size)
+            assertJwRoutes("chaoxing", source, courses, school)
+            assertEquals("$school 自动识别", courses, JwParserRegistry.selectBest(source).first)
         }
     }
 
-    @Test
-    fun `pe course with empty room keeps blank room`() {
-        val courses = parse()
-        val pe = courses.first { it.name == "体育3" }
-        assertEquals("", pe.room)
-        assertEquals("徐义山", pe.teacher)
-        assertEquals(2, pe.day)
-        assertEquals(16, pe.endWeek)
-    }
-
-    @Test
-    fun `thursday linux course spans periods 9-10`() {
-        val c = parse().first { it.name == "Linux操作系统" && it.day == 4 }
-        assertEquals(9, c.startNode)
-        assertEquals(10, c.endNode)
-        assertEquals(14, c.endWeek)
-    }
-
-    @Test
-    fun `odd-week-only course yields type 1 single week`() {
-        // 构造: 周次串全是奇数 → 单周
-        val src = """{"xnxq":"2026-2027-1","rows":[
-            {"kcmc":"测试单周课","xjc":"3","xingqi":3,"zcstr":"1,3,5,7,9","tmc":"师","croommc":"室"}
+    @Test fun `不同周次节次教室教师不会交叉相乘`() {
+        val source = """{"rows":[
+            {"kcmc":"实验","xingqi":2,"xjc":1,"zcstr":"1,3","tmc":"张","croommc":"A"},
+            {"kcmc":"实验","xingqi":2,"xjc":2,"zcstr":"3,5","tmc":"张","croommc":"A"},
+            {"kcmc":"实验","xingqi":2,"xjc":4,"zcstr":"2","tmc":"张","croommc":"B"},
+            {"kcmc":"实验","xingqi":2,"xjc":4,"zcstr":"2","tmc":"李","croommc":"C"},
+            {"kcmc":"实验","xingqi":2,"xjc":1,"zcstr":"1,3","tmc":"张","croommc":"A"}
         ]}"""
-        val c = JwChaoxingParser(src).generateCourseList().single()
-        assertEquals(1, c.type)
-        assertEquals(1, c.startWeek)
-        assertEquals(9, c.endWeek)
+        assertEquals(setOf(
+            JwLessonSlot("实验", "张", "A", 2, 1, 1), JwLessonSlot("实验", "张", "A", 2, 3, 1),
+            JwLessonSlot("实验", "张", "A", 2, 3, 2), JwLessonSlot("实验", "张", "A", 2, 5, 2),
+            JwLessonSlot("实验", "张", "B", 2, 2, 4), JwLessonSlot("实验", "李", "C", 2, 2, 4),
+        ), jwLessonSlots(parse(source)))
     }
 
-    @Test
-    fun `even-week-only course yields type 2 double week`() {
-        val src = """{"xnxq":"2026-2027-1","rows":[
-            {"kcmc":"测试双周课","xjc":"5","xingqi":5,"zcstr":"2,4,6,8,10,12","tmc":"","croommc":""}
-        ]}"""
-        val c = JwChaoxingParser(src).generateCourseList().single()
-        assertEquals(2, c.type)
-        assertEquals(2, c.startWeek)
-        assertEquals(12, c.endWeek)
+    @Test fun `旧式顶层数组的字符串数字与数组周次都按原安排保留`() {
+        val source = """[
+            {"kcmc":"<a>实验</a>","djc":"3","zc":"1-1,3-3周","xingqi":"2","tmc":"<a>张</a>","croommc":"<a>A101</a>","xqmc":"东校区"},
+            {"kcmc":"实验","djc":5,"zc":[2,4],"xingqi":2,"tmc":"李","croommc":"A101","xqmc":"西校区"},
+            {"kcmc":"实验","djc":6,"zc":"4周","xingqi":2,"tmc":"李","croommc":"A101","xqmc":"西校区"},
+            {"kcmc":"讨论","djc":7,"zc":"1-6(单),8-12(双)周","xingqi":7,"tmc":"师","croommc":"室"}
+        ]"""
+        assertEquals(setOf(
+            JwLessonSlot("实验", "张", "A101（东校区）", 2, 1, 3), JwLessonSlot("实验", "张", "A101（东校区）", 2, 3, 3),
+            JwLessonSlot("实验", "李", "A101（西校区）", 2, 2, 5), JwLessonSlot("实验", "李", "A101（西校区）", 2, 4, 5),
+            JwLessonSlot("实验", "李", "A101（西校区）", 2, 4, 6),
+        ) + listOf(1, 3, 5, 8, 10, 12).map { JwLessonSlot("讨论", "师", "室", 7, it, 7) }, jwLessonSlots(parse(source)))
     }
 
-    @Test
-    fun `gapped week list splits into segments with same type`() {
-        // 1,2,3,8,9 → 两段 [1-3] [8-9], 每周
-        val src = """{"xnxq":"2026-2027-1","rows":[
-            {"kcmc":"分段课","xjc":"1","xingqi":1,"zcstr":"1,2,3,8,9","tmc":"","croommc":""}
-        ]}"""
-        val cs = JwChaoxingParser(src).generateCourseList()
-        assertEquals(2, cs.size)
-        assertEquals(1 to 3, cs[0].startWeek to cs[0].endWeek)
-        assertEquals(8 to 9, cs[1].startWeek to cs[1].endWeek)
+    @Test fun `单行周次节次与字段的各种写法`() {
+        fun row(fields: String) = """{"rows":[{"kcmc":"课","tmc":"师","croommc":"室",$fields}]}"""
+        fun c(day: Int, node: Int, first: Int, last: Int, type: Int = 0) = JwCourse("课", "室", "师", day, node, node, first, last, type)
+        for ((label, source, expected) in listOf(
+            Triple("djc 始终是一节", """[{"kcmc":"课","tmc":"师","croommc":"室","djc":13,"zc":"2","xingqi":1,"continuingSession":2}]""", listOf(c(1, 13, 2, 2))),
+            Triple("新旧字段并存时新字段优先", row(""""xjc":"4","djc":9,"rqxl":609,"zcstr":"2,4","zc":"1-16周","xingqi":3"""), listOf(c(3, 4, 2, 4, 2))),
+            Triple("缺 xjc 与星期时用 rqxl，周次可写区间", row(""""rqxl":"403","zcstr":"1-16""""), listOf(c(4, 3, 1, 16))),
+            Triple("断开的周次拆段", row(""""xjc":1,"xingqi":1,"zcstr":"1,2,3,8,9""""), listOf(c(1, 1, 1, 3), c(1, 1, 8, 9))),
+            Triple("实体只解码一次", """{"rows":[{"kcmc":"<a>A &amp; B</a>","xingqi":7,"xjc":3,"zcstr":"1","tmc":"张&nbsp;李","croommc":"A &lt; B"}]}""",
+                listOf(JwCourse("A & B", "A < B", "张 李", 7, 3, 3, 1, 1))),
+            Triple("缺星期的行跳过，不影响后一行", """{"rows":[{"kcmc":"无星期","zcstr":"1,2"},{"kcmc":"课","tmc":"师","croommc":"室","xjc":1,"xingqi":1,"zcstr":"1,2"}]}""", listOf(c(1, 1, 1, 2))),
+        )) assertEquals(label, expected, parse(source))
     }
 
-    @Test
-    fun `missing xjc falls back to rqxl remainder`() {
-        // xjc 缺位 → rqxl=403 → 周四第3节
-        val src = """{"xnxq":"2026-2027-1","rows":[
-            {"kcmc":"节次回退课","rqxl":"403","zcstr":"1-16","tmc":"","croommc":""}
-        ]}"""
-        val c = JwChaoxingParser(src).generateCourseList().single()
-        assertEquals(4, c.day)
-        assertEquals(3, c.startNode)
-        assertEquals(3, c.endNode)
-    }
-
-    @Test
-    fun `zcstr dash range form expands like comma form`() {
-        // 部分部署 zcstr 可能是 "1-16" 区间形态
-        val src = """{"xnxq":"2026-2027-1","rows":[
-            {"kcmc":"区间周次课","xjc":"2","xingqi":2,"zcstr":"1-16","tmc":"","croommc":""}
-        ]}"""
-        val c = JwChaoxingParser(src).generateCourseList().single()
-        assertEquals(1, c.startWeek)
-        assertEquals(16, c.endWeek)
-    }
-
-    @Test
-    fun `rows without weekday are skipped without crashing`() {
-        val src = """{"xnxq":"2026-2027-1","rows":[
-            {"kcmc":"无星期课","zcstr":"1,2"},
-            {"kcmc":"正常课","xjc":"1","xingqi":1,"zcstr":"1,2","tmc":"","croommc":""}
-        ]}"""
-        val cs = JwChaoxingParser(src).generateCourseList()
-        assertEquals(1, cs.size)
-        assertEquals("正常课", cs[0].name)
-    }
-
-    @Test
-    fun `non-json garbage yields empty list not crash`() {
-        assertTrue(JwChaoxingParser("<html>404</html>").generateCourseList().isEmpty())
-        assertTrue(JwChaoxingParser("").generateCourseList().isEmpty())
+    @Test fun `显式坐标非法时整行拒绝且不由后备字段补救`() {
+        val rows = listOf(
+            // 旧式节号、周次、星期
+            """"djc":0,"zc":"1周","xingqi":1""", """"djc":367,"zc":"1周","xingqi":1""", """"djc":"3-4","zc":"1周","xingqi":1""",
+            """"djc":3,"zc":"1周","xingqi":0""", """"djc":3,"zc":"1周","xingqi":8""",
+            """"djc":3,"zc":"1,garbage","xingqi":1""", """"djc":3,"zc":"3-1周","xingqi":1""", """"djc":3,"zc":"0-3周","xingqi":1""",
+            """"djc":3,"zc":"1-367周","xingqi":1""", """"djc":3,"zc":[1,0],"xingqi":1""", """"djc":3,"zc":[1,"bad"],"xingqi":1""",
+            """"djc":3,"zc":[],"xingqi":1""", """"djc":3,"zc":null,"xingqi":1""",
+            // 新式节号与周次
+            """"xingqi":1,"xjc":0,"zcstr":"1"""", """"xingqi":1,"xjc":1,"zcstr":"0-3"""", """"xingqi":1,"xjc":1,"zcstr":"3-1"""", """"xingqi":1,"xjc":1,"zcstr":"1,garbage"""",
+            // 主字段损坏，后备字段完好
+            """"xingqi":"bad","rqxl":103,"xjc":3,"zcstr":"1"""", """"xingqi":1,"xjc":"bad","djc":3,"rqxl":103,"zcstr":"1"""",
+            """"xingqi":1,"djc":"bad","rqxl":103,"zc":"1"""", """"xingqi":1,"xjc":3,"zcstr":"bad","zc":"1"""",
+        )
+        for (row in rows) assertEquals(row, emptyList<JwCourse>(), parse("""{"rows":[{"kcmc":"坏安排",$row}]}"""))
+        for (garbage in listOf("<html>404</html>", "")) assertEquals(garbage, emptyList<JwCourse>(), parse(garbage))
     }
 }

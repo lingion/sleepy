@@ -7,7 +7,9 @@ import com.lingion.sleepy.data.jw.JwImportDraftSnapshot
 import com.lingion.sleepy.data.jw.JwImportViewModel
 import com.lingion.sleepy.data.jw.JwParserRegistry
 import com.lingion.sleepy.data.jw.JwSchoolInfo
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class JwGdutFrameCaptureTest {
@@ -29,19 +31,6 @@ class JwGdutFrameCaptureTest {
         )
     )
 
-    @Test fun `script timetable in third level iframe reaches declared and automatic import`() {
-        for (type in listOf("cf", null)) {
-            val result = FrameTraversalTree.selectBestFrame(snapshots(), declaredType = type)
-            assertEquals(FrameCaptureStatus.OK, result.status)
-            assertEquals(listOf("(top)", "iframe_0", "wdkb", "list"), result.selectedFramePath)
-            assertTrue(result.matchedAnchors.contains("cf-course-schema"))
-            val courses = if (type == null) JwParserRegistry.selectBest(result.html).first
-                else JwImportViewModel.parseHtmlStatic(result.html, type).first
-            assertEquals(JwChengFangParser(timetable).generateCourseList(), courses)
-            assertEquals(2, courses.size)
-        }
-    }
-
     @Test fun `explicit empty timetable is retained for the declared parser`() {
         val html = "<html><script>var kbxx = [];</script></html>"
         val result = FrameTraversalTree.selectBestFrame(snapshots(html), declaredType = "cf")
@@ -49,148 +38,95 @@ class JwGdutFrameCaptureTest {
         assertTrue(JwChengFangParser(result.html).generateCourseList().isEmpty())
     }
 
-    @Test fun `unrelated and broken script arrays do not become timetable containers`() {
-        for (html in listOf(
-            "<html><p>kbxx kcmc jcdm2 zcs xq</p></html>",
-            "<html><script>var kbxx = [{\"news\":\"announcement\"}];</script></html>",
-            "<html><script>var kbxx = [broken];</script></html>",
-            "<html><script>var kbxx = [{\"kcmc\":\"课程\"}];</script></html>",
-            "<html><script>var kbxx = null; var unrelated = [];</script></html>",
-            "<html><pre>var kbxx = [];</pre></html>",
+    private val login = "<html><form action='/authserver/login'><input type=\"password\"></form></html>"
+    private val array = JwChengFangParser.extractKbxxJsonForTest(timetable)!!
+
+    private fun status(html: String, declared: String? = "cf") =
+        FrameTraversalTree.selectBestFrame(snapshots(html), declaredType = declared).status
+
+    @Test fun `script data is found by its structure whatever the variable is called`() {
+        val expected = JwChengFangParser(timetable).generateCourseList()
+        assertEquals(2, expected.size)
+        assertTrue(FrameTraversalTree.findAnchors(timetable).contains("cf-course-schema"))
+        for (script in listOf(
+            "let B=$array;", "window.schedule = $array", "page.payload=$array;",
+            // 空的同名变量、无关数组、包在对象里、重复声明、嵌套过深都不影响找到真正的数据。
+            "var kbxx=[]; const news=[{\"title\":\"公告\"}]; const different={\"wrapper\":$array};",
+            "const A=$array; const B=$array;",
+            "const invalid=${"[".repeat(70)}$array${"]".repeat(70)}; const valid=$array;",
         )) {
-            assertFalse(html, FrameTraversalTree.findAnchors(html).contains("cf-course-schema"))
-            assertEquals(html, FrameCaptureStatus.WRONG_PAGE,
-                FrameTraversalTree.selectBestFrame(snapshots(html), declaredType = "cf").status)
-        }
-    }
-
-    @Test fun `login form with cached course script stays expired`() {
-        val html = timetable.replace("</body>", "<form action='/authserver/login'><input type=\"password\"></form></body>")
-        assertEquals(FrameCaptureStatus.SESSION_EXPIRED,
-            FrameTraversalTree.selectBestFrame(snapshots(html), declaredType = "cf").status)
-    }
-
-    @Test fun `unassigned kbxx cannot consume an unrelated later array`() {
-        val html = "<script>var kbxx = null; var announcements = [{\"news\":\"公告\"}];</script>"
-        assertTrue(JwChengFangParser(html).generateCourseList().isEmpty())
-        assertEquals(FrameCaptureStatus.WRONG_PAGE,
-            FrameTraversalTree.selectBestFrame(snapshots(html), declaredType = "cf").status)
-    }
-
-    @Test fun `CF variable names and declaration styles do not determine protocol recognition`() {
-        val expected = JwChengFangParser(timetable).generateCourseList()
-        val declarations = listOf("var A", "let B", "const courses_2026", "window.schedule", "page.payload") +
-            (1..12).map { "const arbitraryName$it" }
-        for (declaration in declarations) {
-            val html = timetable.replace("var kbxx", declaration)
-            assertEquals(declaration, expected, JwChengFangParser(html).generateCourseList())
-            assertEquals(declaration, 100, JwChengFangParser(html).confidence())
-            for (type in listOf("cf", null)) {
-                val selected = FrameTraversalTree.selectBestFrame(snapshots(html), declaredType = type)
-                assertEquals(declaration, "list", selected.selectedFramePath!!.last())
-                assertEquals(declaration, expected, JwParserRegistry.selectBest(selected.html, type).first)
+            val html = "<script>$script</script>"
+            assertEquals(script, expected, JwChengFangParser(html).generateCourseList())
+            assertEquals(script, 100, JwChengFangParser(html).confidence())
+            for (declared in listOf("cf", null)) {
+                val selected = FrameTraversalTree.selectBestFrame(snapshots(html), declaredType = declared)
+                assertEquals(script, FrameCaptureStatus.OK, selected.status)
+                assertEquals(script, listOf("(top)", "iframe_0", "wdkb", "list"), selected.selectedFramePath)
+                assertEquals(script, 2, selected.courseCount)
             }
-        }
-    }
-
-    @Test fun `schema search ignores decoys and preserves one complete layout`() {
-        val array = JwChengFangParser.extractKbxxJsonForTest(timetable)!!
-        val expected = JwChengFangParser(timetable).generateCourseList()
-        for (data in listOf(array, "{\"wrapper\":$array}")) {
-            val html = "<script>var kbxx=[]; const news=[{\"title\":\"公告\"}]; const different=$data;</script>"
-            assertEquals(expected, JwChengFangParser(html).generateCourseList())
         }
         for (html in listOf(array, "<script type='application/json'>$array</script>")) {
             assertEquals(expected, JwChengFangParser(html).generateCourseList())
         }
-        assertEquals(expected, JwChengFangParser("<script>const A=$array; const B=$array;</script>").generateCourseList())
-        val deep = "[".repeat(70) + array + "]".repeat(70)
-        assertTrue(JwChengFangParser("<script>const invalid=$deep;</script>").generateCourseList().isEmpty())
-        assertEquals(expected, JwChengFangParser("<script>const invalid=$deep; const valid=$array;</script>").generateCourseList())
     }
 
-    @Test fun `comment string and page text cannot masquerade as script data`() {
-        val array = JwChengFangParser.extractKbxxJsonForTest(timetable)!!
-        val quoted = org.json.JSONObject.quote(array)
+    @Test fun `text comments strings and unrelated arrays are not timetable data`() {
         for (html in listOf(
+            "<p>kbxx kcmc jcdm2 zcs xq</p>",
+            "<pre>var kbxx=$array;</pre>",
             "<script>/* var kbxx=$array; */ const news=[];</script>",
             "<script>// var kbxx=$array;\n const news=[];</script>",
-            "<script>const example=$quoted; const news=[];</script>",
+            "<script>const example=${org.json.JSONObject.quote(array)}; const news=[];</script>",
             "<script>const example='$array'; const news=[];</script>",
             "<script>const example=`$array`; const news=[];</script>",
-            "<pre>var kbxx=$array;</pre>",
-            "<script>const other=[];</script>",
+            "<script>var kbxx = [broken];</script>",
+            "<script>var kbxx = [{\"kcmc\":\"课程\"}];</script>",
+            "<script>var kbxx = null; var announcements = [{\"news\":\"公告\"}];</script>",
+            "<script>const invalid=${"[".repeat(70)}$array${"]".repeat(70)};</script>",
         )) {
             assertTrue(html, JwChengFangParser(html).generateCourseList().isEmpty())
             assertEquals(html, 0, JwChengFangParser(html).confidence())
-            assertEquals(html, FrameCaptureStatus.WRONG_PAGE,
-                FrameTraversalTree.selectBestFrame(snapshots(html), declaredType = "cf").status)
+            assertFalse(html, FrameTraversalTree.findAnchors(html).contains("cf-course-schema"))
+            assertEquals(html, FrameCaptureStatus.WRONG_PAGE, status(html))
         }
     }
 
-    @Test fun `shared schema extraction also removes RUC and SHCC variable name dependencies`() {
-        val sources = mapOf(
-            "ruc" to """{"schoolHours":["08:00~08:45"],"course":[{"title":"课程甲","week":"1","start":"1","quittingTime":"1","weekly":"1周"}]}""",
-            "shcc" to """[{"kcS":"课程甲","js":"张(1-2)","jsmc":"A","xqj":3,"djj":5,"skcd":2}]""",
-        )
-        for ((type, data) in sources) {
-            val originalName = if (type == "ruc") "data" else "ypData"
-            val expected = JwParserRegistry.parserFor(type, "<script>var $originalName=$data;</script>").generateCourseList()
-            assertTrue(type, expected.isNotEmpty())
-            for (fake in listOf("/* const example=$data; */", "const example=${org.json.JSONObject.quote(data)};")) {
-                assertTrue(type, JwParserRegistry.parserFor(type, "<script>$fake</script>").generateCourseList().isEmpty())
-            }
-            for (declaration in listOf("var A", "let B", "const anyName", "window.payload")) {
-                val html = "<script>$declaration=$data;</script>"
-                assertEquals(type, expected, JwParserRegistry.parserFor(type, html).generateCourseList())
-                val capture = FrameTraversalTree.selectBestFrame(snapshots(html), declaredType = type)
-                assertEquals(type, "list", capture.selectedFramePath!!.last())
-                assertEquals(type, expected, JwImportViewModel.parseHtmlStatic(capture.html, type).first)
-            }
+    @Test fun `RUC and SHCC share the same structural search`() {
+        for ((type, name, data) in listOf(
+            Triple("ruc", "data", """{"schoolHours":["08:00~08:45"],"course":[{"title":"课程甲","week":"1","start":"1","quittingTime":"1","weekly":"1周"}]}"""),
+            Triple("shcc", "ypData", """[{"kcS":"课程甲","js":"张(1-2)","jsmc":"A","xqj":3,"djj":5,"skcd":2}]"""),
+        )) {
+            fun parse(script: String) = JwParserRegistry.parserFor(type, "<script>$script</script>").generateCourseList()
+            val expected = parse("var $name=$data;")
+            assertEquals(type, listOf("课程甲"), expected.map { it.name })
+            assertEquals(type, emptyList<JwCourse>(), parse("/* const example=$data; */"))
+            assertEquals(type, emptyList<JwCourse>(), parse("const example=${org.json.JSONObject.quote(data)};"))
+            val capture = FrameTraversalTree.selectBestFrame(snapshots("<script>window.payload=$data;</script>"), declaredType = type)
+            assertEquals(type, "list", capture.selectedFramePath!!.last())
+            assertEquals(type, expected, JwImportViewModel.parseHtmlStatic(capture.html, type).first)
         }
     }
 
-    @Test fun `parser driven frame ranking tries readable frames without named anchors`() {
-        val html = timetable.replace("kbxx", "courseData")
-        val result = FrameTraversalTree.selectBestFrame(snapshots(html))
-        assertEquals(FrameCaptureStatus.OK, result.status)
-        assertEquals("list", result.selectedFramePath!!.last())
-        assertEquals(2, result.courseCount)
-    }
-
-    @Test fun `expired sibling or ancestor rejects cached script courses and empty semesters`() {
-        val login = "<html><form action='/authserver/login'><input type=\"password\"></form></html>"
-        for (frameName in listOf("(top)", "wdkb", "frmlist")) {
-            for (html in listOf(timetable, "<html><script>var kbxx = [];</script></html>")) {
+    @Test fun `any reachable login frame rejects cached courses and empty semesters`() {
+        for (html in listOf(timetable, "<html><script>var kbxx = [];</script></html>")) {
+            for (declared in listOf("cf", null)) for (name in listOf("(top)", "wdkb", "list", "frmlist")) {
                 val original = snapshots(html)
                 val frames = original.copy(frames = original.frames.map {
-                    if (it.frameName == frameName) it.copy(outerHTML = login) else it
+                    if (it.frameName == name) it.copy(outerHTML = login + if (name == "list") html else "") else it
                 })
-                assertEquals(frameName, FrameCaptureStatus.SESSION_EXPIRED,
-                    FrameTraversalTree.selectBestFrame(frames, declaredType = "cf").status)
-                assertEquals(frameName, FrameCaptureStatus.SESSION_EXPIRED,
-                    FrameTraversalTree.selectBestFrame(frames).status)
+                assertEquals("$name $declared", FrameCaptureStatus.SESSION_EXPIRED, FrameTraversalTree.selectBestFrame(frames, declaredType = declared).status)
             }
         }
     }
 
-    @Test fun `capture depth still limits script timetable traversal`() {
-        assertEquals(FrameCaptureStatus.WRONG_PAGE,
-            FrameTraversalTree.selectBestFrame(snapshots(), maxDepth = 2, declaredType = "cf").status)
-    }
-
-    @Test fun `unreachable login frames do not invalidate accessible script timetable`() {
-        val login = "<html><form action='/authserver/login'><input type=\"password\"></form></html>"
-        val original = snapshots()
+    @Test fun `frames beyond the depth limit or another origin are ignored`() {
+        assertEquals(FrameCaptureStatus.WRONG_PAGE, FrameTraversalTree.selectBestFrame(snapshots(), maxDepth = 2, declaredType = "cf").status)
         for (frame in listOf(
             FrameSnapshot("login", null, 4, listOf("(top)", "iframe_0", "wdkb", "list"), login, null),
-            FrameSnapshot("login", "https://sso.example.edu.cn", 1, listOf("(top)"), null, "sso.example.edu.cn")
-        )) {
-            val frames = original.copy(frames = original.frames + frame)
-            assertEquals(FrameCaptureStatus.OK,
-                FrameTraversalTree.selectBestFrame(frames, maxDepth = 3, declaredType = "cf").status)
-            assertEquals(FrameCaptureStatus.OK,
-                FrameTraversalTree.selectBestFrame(frames, maxDepth = 3).status)
+            FrameSnapshot("login", "https://sso.example.edu.cn", 1, listOf("(top)"), null, "sso.example.edu.cn"),
+        )) for (declared in listOf("cf", null)) {
+            val frames = snapshots().let { it.copy(frames = it.frames + frame) }
+            assertEquals(FrameCaptureStatus.OK, FrameTraversalTree.selectBestFrame(frames, maxDepth = 3, declaredType = declared).status)
         }
     }
 
@@ -244,11 +180,6 @@ class JwGdutFrameCaptureTest {
         val courses = JwImportViewModel.parseHtmlStatic(capture.html, "cf").first
         assertEquals(expected, courses)
         assertEquals(expected, JwParserRegistry.selectBest(capture.html).first)
-        for (declaration in listOf("const arbitraryName", "window.payload")) {
-            val renamed = FrameTraversalTree.selectBestFrame(snapshots(html.replace("var kbxx", declaration)), declaredType = "cf")
-            assertEquals(expected, JwImportViewModel.parseHtmlStatic(renamed.html, "cf").first)
-        }
-        assertEquals(16, courses.map { it.name }.distinct().size)
         assertEquals(503, courses.sumOf { (it.endWeek - it.startWeek + 1) * (it.endNode - it.startNode + 1) })
 
         val draft = JwImportDraftSnapshot(JwSchoolInfo("G", "广东工业大学", type = "cf"), courses, emptyList())

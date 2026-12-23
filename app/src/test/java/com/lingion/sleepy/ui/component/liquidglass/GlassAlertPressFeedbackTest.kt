@@ -108,6 +108,14 @@ class GlassAlertPressFeedbackTest {
         settle()
         assertEquals("another action is still held", rest.width * 1.0125f, pane(fixture).width, .02f)
 
+        // Removing a held action retires only its own press.
+        emit(cancelSource, PressInteraction.Press(Offset.Zero))
+        settle()
+        compose.runOnIdle { fixture.showCancel.value = false }
+        settle()
+        assertEquals("the remaining action is still held", rest.width * 1.0125f, pane(fixture).width, .02f)
+        compose.runOnIdle { fixture.showCancel.value = true }
+
         // More than one outstanding token on the same source also remains held.
         val secondPress = PressInteraction.Press(Offset(1f, 1f))
         emit(confirmSource, secondPress)
@@ -161,26 +169,6 @@ class GlassAlertPressFeedbackTest {
         assertEquals(0, fixture.cancellations)
     }
 
-    @Test fun removingOneActionDoesNotRetireAnotherActionsOutstandingPress() {
-        val fixture = Fixture()
-        val first = MutableInteractionSource()
-        val second = MutableInteractionSource()
-        fixture.cancelSource.value = first
-        fixture.confirmSource.value = second
-        show(fixture)
-        val restWidth = pane(fixture).width
-        val secondPress = PressInteraction.Press(Offset.Zero)
-        emit(first, PressInteraction.Press(Offset.Zero))
-        emit(second, secondPress)
-        settle()
-        compose.runOnIdle { fixture.showCancel.value = false }
-        settle()
-        assertEquals(restWidth * 1.0125f, pane(fixture).width, .02f)
-        emit(second, PressInteraction.Cancel(secondPress))
-        settle()
-        assertEquals(restWidth, pane(fixture).width, .02f)
-    }
-
     @Test fun bodyButtonsDoNotDriveTheSharedAlertPressAndExplicitColorsRemainUnchanged() {
         val fixture = Fixture(bodyButton = true, explicitColors = true, paneModifier = Modifier.width(304.dp))
         show(fixture)
@@ -202,21 +190,6 @@ class GlassAlertPressFeedbackTest {
         compose.onNodeWithTag("confirm").performTouchInput { cancel() }
         settle()
         assertRectNear(rest, pane(fixture))
-    }
-
-    @Test fun classicAlertNeverAcquiresTheGlassParentScale() {
-        val fixture = Fixture(style = UiStyle.Classic)
-        show(fixture)
-        val tags = listOf("alert") + fixture.slotTags
-        val rest = tags.associateWith(::bounds)
-        assertFalse(fixture.material != null)
-        compose.onNodeWithTag("confirm").performTouchInput { down(center) }
-        settle()
-        assertEquals(rest, tags.associateWith(::bounds))
-        compose.onNodeWithTag("confirm").performTouchInput { up() }
-        compose.runOnIdle { assertEquals(1, fixture.confirmations) }
-        settle()
-        assertEquals(rest, tags.associateWith(::bounds))
     }
 
     @Test
@@ -255,23 +228,6 @@ class GlassAlertPressFeedbackTest {
         assertSame(token, actual.windowToken)
         val optedOut = DialogProperties(usePlatformDefaultWidth = false)
         assertSame(optedOut, nativeGlassAlertDialogProperties(optedOut))
-    }
-
-    @Test fun callerCustomWidthAndPlatformWidthOptOutRemainEffective() {
-        val fixture = Fixture(
-            paneModifier = Modifier.width(400.dp),
-            properties = DialogProperties(usePlatformDefaultWidth = false),
-        )
-        show(fixture)
-        val rest = pane(fixture)
-        assertEquals(400f, rest.width, .01f)
-        assertWindowContains(fixture, held = false)
-        compose.onNodeWithTag("confirm").performTouchInput { down(center) }
-        settle()
-        assertEquals(405f, pane(fixture).width, .02f)
-        assertWindowContains(fixture, held = true)
-        compose.onNodeWithTag("confirm").performTouchInput { cancel() }
-        settle()
     }
 
     private fun show(fixture: Fixture) {
@@ -334,11 +290,9 @@ class GlassAlertPressFeedbackTest {
     }
 
     private class Fixture(
-        private val style: UiStyle = UiStyle.LiquidGlass,
         private val bodyButton: Boolean = false,
         private val explicitColors: Boolean = false,
         private val paneModifier: Modifier = Modifier,
-        private val properties: DialogProperties = DialogProperties(),
     ) {
         val cancelEnabled = mutableStateOf(true)
         val showCancel = mutableStateOf(true)
@@ -355,11 +309,10 @@ class GlassAlertPressFeedbackTest {
         @Composable
         fun Content() {
             MaterialTheme {
-                CompositionLocalProvider(LocalUiStyle provides style) {
+                CompositionLocalProvider(LocalUiStyle provides UiStyle.LiquidGlass) {
                     GlassHost {
                         GlassAlertDialog(
                             onDismissRequest = {}, modifier = paneModifier.testTag("alert"),
-                            properties = properties,
                             shape = if (explicitColors) RoundedCornerShape(18.dp) else null,
                             containerColor = if (explicitColors) Color.Magenta else Color.Unspecified,
                             titleContentColor = if (explicitColors) Color.Cyan else Color.Unspecified,

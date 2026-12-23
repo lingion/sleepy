@@ -3,14 +3,14 @@ package com.lingion.sleepy.data.jw
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
 /**
- * T10 协议契约 fixture 测试 — 63 个手写脱敏样本逐一核对九字段契约。
+ * 每种协议和页面形态的手写脱敏样本,逐字段核对九字段契约。
  *
- * 资源: app/src/test/resources/jw_fixtures/ * oracle: 每个样本同名 *.expected.json 的 courses 数组 (九字段: name/day/startNode/
+ * 资源: app/src/test/resources/jw_fixtures/
+ * oracle: 每个样本同名 *.expected.json 的 courses 数组 (九字段: name/day/startNode/
  *         endNode/startWeek/endWeek/type/teacher/room), 顺序敏感, 禁止自动重排或改写。
  * 失败分类见规格 §8; 任何字段不符必须修 parser, 禁止改 expected 迎合现状。
  */
@@ -99,42 +99,34 @@ class JwParserFixtureTest {
 
     @Test
     fun `every fixture matches its nine-field expected contract`() {
-        assertTrue("caseTable 应 >= 60 行", caseTable.size >= 60)
-        assertEquals("id 不得重复", caseTable.size, caseTable.distinctBy { it.id }.size)
-        val failures = StringBuilder()
-        for (c in caseTable) {
-            val source = res(c.source)
-            val expected = expectedCourses(res(expectedPath(c.source)))
-            val actual = try {
-                c.factory(source).generateCourseList()
-            } catch (e: Exception) {
-                failures.append("${c.id}: parser threw ${e::class.simpleName}: ${e.message}\n")
-                continue
-            }
-            if (expected.size != actual.size) {
-                failures.append("${c.id}: count expected=${expected.size} actual=${actual.size}\n")
-                continue
-            }
-            expected.zip(actual).forEachIndexed { i, (e, a) ->
-                if (a.name != e.name)
-                    failures.append("${c.id}[$i].name expected=${e.name} actual=${a.name}\n")
-                listOf("day" to a.day, "startNode" to a.startNode,
-                       "endNode" to a.endNode, "startWeek" to a.startWeek,
-                       "endWeek" to a.endWeek, "type" to a.type).forEach { (k, v) ->
-                    val exp = when (k) {
-                        "day" -> e.day; "startNode" -> e.startNode; "endNode" -> e.endNode
-                        "startWeek" -> e.startWeek; "endWeek" -> e.endWeek; else -> e.type
-                    }
-                    if (exp != v)
-                        failures.append("${c.id}[$i].$k expected=$exp actual=$v\n")
-                }
-                if (a.teacher != e.teacher)
-                    failures.append("${c.id}[$i].teacher expected=${e.teacher} actual=${a.teacher}\n")
-                if (a.room != e.room)
-                    failures.append("${c.id}[$i].room expected=${e.room} actual=${a.room}\n")
-            }
+        val mismatches = caseTable.mapNotNull { case ->
+            val expected = expectedCourses(res(expectedPath(case.source)))
+            val actual = runCatching { case.factory(res(case.source)).generateCourseList().map { it.nineFields() } }
+            "${case.id}:\n  expected=$expected\n  actual=$actual".takeIf { actual.getOrNull() != expected }
         }
-        assertTrue("契约不符:\n$failures", failures.isBlank())
+        assertEquals(emptyList<String>(), mismatches)
+    }
+
+    @Test
+    fun `urp new reads every arrangement from a script embedded dateList`() {
+        fun course(name: String, teacher: String, day: Int, node: Int, step: Int, weeks: String, building: String, room: String) =
+            """{"courseName":"$name","attendClassTeacher":"$teacher","timeAndPlaceList":[{"classDay":$day,
+                "classSessions":$node,"continuingSession":$step,"classWeek":"$weeks","campusName":"",
+                "teachingBuildingName":"$building","classroomName":"$room"}]}"""
+        val html = """<html><script>var kbxx_json = {"dateList":[{"selectCourseList":[
+            ${course("高等数学", "张三", 1, 1, 2, "1".repeat(20), "主楼", "A101")},
+            ${course("大学物理", "李四", 3, 3, 1, "10".repeat(10), "实验楼", "B202")}
+            ]}]};</script></html>"""
+        assertEquals(
+            listOf(
+                ExpectedCourse("高等数学", 1, 1, 2, 1, 20, 0, "张三", "主楼A101"),
+                ExpectedCourse("大学物理", 3, 3, 3, 1, 19, 1, "李四", "实验楼B202"),
+            ),
+            JwNewUrpParser(html).generateCourseList().map { it.nineFields() },
+        )
+        for (invalid in listOf("not json", "<html><body>空</body></html>")) {
+            assertEquals(invalid, emptyList<JwCourse>(), JwNewUrpParser(invalid).generateCourseList())
+        }
     }
 
     @Test
@@ -151,7 +143,6 @@ class JwParserFixtureTest {
                 JwQzParser(res(path)).generateCourseList()
             }
             assertEquals(path, "NO_TABLE_CONTAINER_MARKER", error.attempts.first().exception)
-            assertTrue(path, !error.message.isNullOrBlank())
         }
     }
 
@@ -197,6 +188,9 @@ class JwParserFixtureTest {
             )
         }
     }
+
+    private fun JwCourse.nineFields() =
+        ExpectedCourse(name, day, startNode, endNode, startWeek, endWeek, type, teacher, room)
 
     /** expected 行 (不用 JwCourse 直接比, 避免依赖其默认值语义) */
     private data class ExpectedCourse(

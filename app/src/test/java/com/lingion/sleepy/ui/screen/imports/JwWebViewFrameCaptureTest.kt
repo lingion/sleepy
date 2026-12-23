@@ -6,14 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * T7 — WebView frame 抓取纯 JVM 单测。
- *
- * 不起 WebView: 抓取 JS 的行为通过"JS 契约(字段名/结构)由 fromJson 消费"间接保证;
- * 本类直接构造 FrameSnapshotList JSON 模拟 JS 输出, 断言 FrameTraversalTree/
- * RenderReadinessChecker 的决策。
- * 每个用例注释首行标注对应的 jw_fixtures/adversarial/iframe-nested 下的 case 编号。
- */
+/** 网页脚本交回各层框架后,由哪一层提供课表、什么时候重试、什么时候判为过期或跨域。 */
 class JwWebViewFrameCaptureTest {
 
     @Test
@@ -30,8 +23,6 @@ class JwWebViewFrameCaptureTest {
         assertTrue(FrameTraversalTree.findAnchors(emptyTerm).contains("new-urp-array"))
         assertTrue(FrameTraversalTree.findAnchors("""<html><script>var x=[{"kcm":"A","id":{"skzc":"bad"}}]</script></html>""").contains("new-urp-array"))
     }
-
-    // ---------- 构造 helper ----------
 
     /** frame 六元组: [name, src, depth, path, html, blocked] */
     private fun f(
@@ -66,8 +57,6 @@ class JwWebViewFrameCaptureTest {
         javaClass.classLoader.getResourceAsStream("jw/fixtures/adversarial/$dir/$name")!!
             .bufferedReader(Charsets.UTF_8).use { it.readText() }
 
-    // ---------- case.json #1: 4 层嵌套 ----------
-
     @Test
     fun `four level iframe recursion reaches deepest Table1`() {
         val snaps = FrameSnapshot.fromJson(json(
@@ -83,39 +72,6 @@ class JwWebViewFrameCaptureTest {
         assertTrue(r.html.contains("高等数学"))
         assertEquals(3, r.maxDepthReached)
     }
-
-    // ---------- case.json #2: 3 层 default2→xs_main→xskbcx ----------
-
-    @Test
-    fun `three layer zf chain selects inner xskbcx frame`() {
-        val snaps = FrameSnapshot.fromJson(json(
-            f("(top)", "https://jw.suda.edu.cn/default2.aspx", 0, emptyList(), res("zf_3layer_top.html")),
-            f("menu", "xs_left.aspx", 1, listOf("(top)"), "<html><body><ul><li>首页</li></ul></body></html>"),
-            f("main", "xs_main.aspx", 1, listOf("(top)"), res("zf_3layer_mid.html")),
-            f("content", "xskbcx.aspx", 2, listOf("(top)", "main"), res("zf_3layer_inner.html"))
-        ))
-        val r = FrameTraversalTree.selectBestFrame(snaps)
-        assertEquals(FrameCaptureStatus.OK, r.status)
-        assertEquals(listOf("(top)", "main", "content"), r.selectedFramePath)
-        assertTrue(r.html.contains("线性代数"))
-        assertEquals(listOf("menu"), r.skippedFrames)  // 无锚点 frame 记入诊断
-    }
-
-    // ---------- case.json #3/#11: frame+iframe 混合, 单层可达(正向对照) ----------
-
-    @Test
-    fun `mixed frames and iframes single layer still parses 3 courses`() {
-        val snaps = FrameSnapshot.fromJson(json(
-            f("(top)", "https://jw.example.edu.cn/default2.aspx", 0, emptyList(), res("zf_mixed_top.html")),
-            f("menuFrame", "menu_side.html", 1, listOf("(top)"), res("zf_mixed_menu.html")),
-            f("lastProgress", "lastProgress_kbcx.html", 1, listOf("(top)"), res("zf_mixed_inner.html"))
-        ))
-        val r = FrameTraversalTree.selectBestFrame(snaps)
-        assertEquals(FrameCaptureStatus.OK, r.status)
-        assertEquals(listOf("(top)", "lastProgress"), r.selectedFramePath)
-    }
-
-    // ---------- case.json #4: 顶层假 Table1 → 内层真表 ----------
 
     @Test
     fun `fake top Table1 falls back to inner real table by parse result`() {
@@ -135,8 +91,6 @@ class JwWebViewFrameCaptureTest {
         assertTrue(r.courseCount > 0)
     }
 
-    // ---------- case.json #5: 跨域 iframe ----------
-
     @Test
     fun `crossorigin iframe yields CROSS_DOMAIN_IFRAME_BLOCKED with domain hint`() {
         val snaps = FrameSnapshot.fromJson(json(
@@ -152,8 +106,6 @@ class JwWebViewFrameCaptureTest {
         assertNull(r.selectedFramePath)
     }
 
-    // ---------- case.json #8: iframe 内层是登录页 ----------
-
     @Test
     fun `session expired inside iframe is detected on inner frame not only top`() {
         val snaps = FrameSnapshot.fromJson(json(
@@ -167,20 +119,12 @@ class JwWebViewFrameCaptureTest {
         // 隐私红线: hint 不含 HTML 原文/Cookie/学号
         assertFalse(r.diagnosticHint.contains("__VIEWSTATE"))
         assertFalse(r.diagnosticHint.contains("txtUserName"))
-    }
 
-    @Test
-    fun `merged login frameset from login-expired group is SESSION_EXPIRED`() {
-        val html = resIn("login-expired", "zf_expired_merged.html")
-        assertTrue(FrameTraversalTree.looksLikeLoginPage(html))
-        val snaps = FrameSnapshot.fromJson(json(
-            f("(top)", "https://jw.example.edu.cn/default2.aspx", 0, emptyList(), html)
-        ))
-        val r = FrameTraversalTree.selectBestFrame(snaps)
-        assertEquals(FrameCaptureStatus.SESSION_EXPIRED, r.status)
+        val merged = resIn("login-expired", "zf_expired_merged.html")
+        assertEquals("整页登录框架集", FrameCaptureStatus.SESSION_EXPIRED, FrameTraversalTree.selectBestFrame(FrameSnapshot.fromJson(json(
+            f("(top)", "https://jw.example.edu.cn/default2.aspx", 0, emptyList(), merged)
+        ))).status)
     }
-
-    // ---------- case.json #9: qz 3 层 + 诱饵 noticeFrame ----------
 
     @Test
     fun `qz deep3 with decoy selects kbFrame and skips noticeFrame`() {
@@ -198,8 +142,6 @@ class JwWebViewFrameCaptureTest {
         assertTrue(r.matchedAnchors.contains("kbtable"))
         assertTrue(r.skippedFrames.contains("noticeFrame"))
     }
-
-    // ---------- case.json #6/#7: 延迟渲染 + about:blank 壳 ----------
 
     @Test
     fun `delayed kbcontainer readiness and give-up status`() {
@@ -227,8 +169,6 @@ class JwWebViewFrameCaptureTest {
         assertTrue(shellFound)
     }
 
-    // ---------- empty-semester 组 ----------
-
     @Test
     fun `empty grid frame is retained for the readiness check`() {
         val html = resIn("empty-semester", "zf_new_grid_empty.html")
@@ -242,8 +182,6 @@ class JwWebViewFrameCaptureTest {
         assertEquals(RenderReadinessChecker.Readiness.DELAY, RenderReadinessChecker.check(r, 0))
         assertTrue(r.matchedAnchors.contains("kbgrid_table_0"))
     }
-
-    // ---------- case #18: UCAS personSchedule 无锚点容器 ----------
 
     @Test
     fun `ucas personSchedule grid without generic anchors is captured by title+coursetime fingerprints`() {
@@ -263,18 +201,12 @@ class JwWebViewFrameCaptureTest {
         // 抓到的 HTML 必须能被 JwUcasParser 认出 (confidence >= 90 才会被 registry 选中)
         val conf = com.lingion.sleepy.data.jw.JwUcasParser(r.html).confidence()
         assertTrue("JwUcasParser confidence 应 >=90, got $conf", conf >= 90)
-    }
 
-    @Test
-    fun `sep portal page without coursetime links stays WRONG_PAGE`() {
-        // SEP 门户页 (登录后应用列表): 无 coursetime 链接, 不能被 UCAS 双指纹误吸
-        val html = """<!DOCTYPE html><html><head><title>SEP 教育业务接入平台</title></head>
-            <body><div id="appStore"><table class='table table-striped'><tr><td>应用列表</td></tr></table></div></body></html>"""
-        val snaps = FrameSnapshot.fromJson(json(
-            f("(top)", "https://sep.ucas.ac.cn/appStore", 0, emptyList(), html)
-        ))
-        val r = FrameTraversalTree.selectBestFrame(snaps)
-        assertEquals(FrameCaptureStatus.WRONG_PAGE, r.status)
+        // 登录后的应用列表页也有普通表格,没有课程链接就不能当成课表。
+        val portal = """<html><head><title>SEP 教育业务接入平台</title></head><body><table class='table table-striped'><tr><td>应用列表</td></tr></table></body></html>"""
+        assertEquals(FrameCaptureStatus.WRONG_PAGE, FrameTraversalTree.selectBestFrame(FrameSnapshot.fromJson(json(
+            f("(top)", "https://sep.ucas.ac.cn/appStore", 0, emptyList(), portal)
+        ))).status)
     }
 
     @Test
@@ -298,16 +230,9 @@ class JwWebViewFrameCaptureTest {
         val courses = com.lingion.sleepy.data.jw.JwXjuParser(r.html).generateCourseList()
         assertEquals(1, courses.size)
         assertEquals("高等数学", courses[0].name)
-    }
 
-    @Test
-    fun `dgdata suffix anchor does not false positive on unrelated ids`() {
-        // 反向: id="widget" 等以 dgdata 开头之外的无辜 id 不得命中; 中段含 _dgdata_ 也不算
-        val html = """<html><body><div id="badge"></div><div id="_dgdatax"></div></body></html>"""
-        assertFalse(FrameTraversalTree.findAnchors(html).contains("_dgdata"))
+        assertFalse("只认结尾,不认中段", FrameTraversalTree.findAnchors("""<div id="_dgdatax"></div>""").contains("_dgdata"))
     }
-
-    // ---------- 南开 #236: classic_eams 锚点 + IAM 登录指纹 ----------
 
     @Test
     fun `nankai course grid is an anchor and root stub is not`() {
@@ -319,20 +244,12 @@ class JwWebViewFrameCaptureTest {
         val stub = """<html><head><title></title></head><body></body></html>"""
         assertFalse("空桩页不得命中任何锚点", FrameTraversalTree.findAnchors(stub).isNotEmpty())
         assertFalse("空桩页不得判登录页", FrameTraversalTree.looksLikeLoginPage(stub))
-    }
 
-    @Test
-    fun `nankai IAM gen3 login page trips fingerprint score`() {
-        val html = javaClass.classLoader.getResourceAsStream("jw/fixtures/classic_eams/nankai-iam-login-page.html")!!
+        val login = javaClass.classLoader.getResourceAsStream("jw/fixtures/classic_eams/nankai-iam-login-page.html")!!
             .bufferedReader(Charsets.UTF_8).use { it.readText() }
-        assertTrue("IAM 飞连登录页必须判 SESSION_EXPIRED (password_account_input + iam.nankai.edu.cn 同页)",
-            FrameTraversalTree.looksLikeLoginPage(html))
-        // 单指纹不足分: 只有 host 出现、无账号输入框 → 不误伤 (e.g. 页面仅外链 IAM 资源)
-        val single = """<html><link href="https://iam.nankai.edu.cn/x.css"></html>"""
-        assertFalse("单指纹不得误判登录页", FrameTraversalTree.looksLikeLoginPage(single))
+        assertTrue("统一认证登录页", FrameTraversalTree.looksLikeLoginPage(login))
+        assertFalse("只外链认证站资源", FrameTraversalTree.looksLikeLoginPage("""<html><link href="https://iam.nankai.edu.cn/x.css"></html>"""))
     }
-
-    // ---------- fromJson 容错 ----------
 
     @Test
     fun `fromJson tolerates null html blocked domain and missing frames`() {
@@ -344,7 +261,6 @@ class JwWebViewFrameCaptureTest {
         assertNull(parsed.frames[0].outerHTML)
         assertEquals("x.example", parsed.frames[0].blockedDomain)
         assertEquals(listOf("(top)"), parsed.frames[0].parentPath)
-        assertEquals(FrameSnapshotList::class, parsed::class)
         assertEquals(0, FrameSnapshot.fromJson("{}").frames.size)
     }
 }

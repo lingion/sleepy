@@ -33,41 +33,19 @@ class JwMockRuleUnitTest {
     )
 
     @Test
-    fun emptyRuleSet_neverMatches() {
-        assertNull(matchRuleIn(emptyList(), "https://jw.hrbeu.edu.cn/kbcx/xkbcx"))
+    fun firstMatchingRuleWins_andInvalidPatternsAreSkipped() {
+        val rules = listOf(
+            rule("([unclosed", body = "BAD"),
+            rule("""https://jw\.x\.edu/.*query""", body = "A", status = 302, headers = mapOf("Location" to "https://h/home")),
+            rule("query", body = "B"),
+        )
+        val hit = matchRuleIn(rules, "https://jw.x.edu/xkbcx/query?fx=1")!!
+        assertEquals("A", String(hit.body))
+        assertEquals(302, hit.status)
+        assertEquals("https://h/home", hit.headers["Location"])
+        assertEquals("B", String(matchRuleIn(rules, "https://other/query")!!.body))
+        assertNull(matchRuleIn(rules, "https://jw.x.edu/logout"))
         assertNull(matchRuleIn(emptyList(), "https://anything"))
-    }
-
-    @Test
-    fun regexHit_returnsThatRule() {
-        val r = rule("""https://jw\.example\.edu/.*xkbcx.*""")
-        val hit = matchRuleIn(listOf(r), "https://jw.example.edu/kbcx/xkbcx/query?fx=1")
-        assertNotNull(hit)
-        assertEquals("""https://jw\.example\.edu/.*xkbcx.*""", hit!!.urlPattern)
-        assertEquals(200, hit.status)
-        assertEquals("<html>mock</html>", String(hit.body))
-    }
-
-    @Test
-    fun miss_returnsNull() {
-        val r = rule("xkbcx")
-        assertNull(matchRuleIn(listOf(r), "https://jw.example.edu/logout"))
-    }
-
-    @Test
-    fun firstHitWins_registrationOrderIsPriority() {
-        val a = rule("query", body = "A")
-        val b = rule("xkbcx/query", body = "B")
-        val hit = matchRuleIn(listOf(a, b), "https://h/xkbcx/query")
-        assertEquals("A", String(hit!!.body))
-    }
-
-    @Test
-    fun invalidPattern_isSkippedNotCrash() {
-        val bad = rule("([unclosed", body = "BAD")
-        val good = rule("xkbcx", body = "GOOD")
-        val hit = matchRuleIn(listOf(bad, good), "https://h/xkbcx")
-        assertEquals("GOOD", String(hit!!.body))
     }
 
     @Test
@@ -94,18 +72,5 @@ class JwMockRuleUnitTest {
         ).forEach { bad ->
             assertNull("必须拒绝 filesDir 外路径: $bad", resolveBodyFile(filesDir, bad))
         }
-    }
-
-    @Test
-    fun headerPassthrough_keepsCaseAndMultipleEntries() {
-        val r = rule(
-            "xkbcx",
-            status = 302,
-            headers = mapOf("Location" to "https://h/home", "Set-Cookie" to "a=1; Path=/"),
-        )
-        val hit = matchRuleIn(listOf(r), "https://h/xkbcx")!!
-        assertEquals(302, hit.status)
-        assertEquals("https://h/home", hit.headers["Location"])
-        assertEquals("a=1; Path=/", hit.headers["Set-Cookie"])
     }
 }

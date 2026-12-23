@@ -1,56 +1,57 @@
 package com.lingion.sleepy.data
 
+import android.app.Application
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
 import com.lingion.sleepy.data.entity.TimeTableEntity
 import com.lingion.sleepy.data.repository.resolveReminderTableScope
-import com.lingion.sleepy.data.migration.MigrationDatabaseCodec
-import com.lingion.sleepy.data.migration.MigrationDatabaseCodec.toRow
-import com.lingion.sleepy.data.migration.MigrationDatabaseCodec.toEntity
-import org.junit.Assert.*
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.sql.DriverManager
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+/** 哪些课表会发提醒,以及手动开关只改目标课表。 */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], application = Application::class)
 class ReminderTableScopeTest {
     private val a = TimeTableEntity(id = 1, name = "A", startDate = "2026-09-07", isDefault = true)
     private val b = a.copy(id = 2, name = "B", isDefault = false)
+
     private fun enabled(tables: List<TimeTableEntity>, selected: Long?) =
         resolveReminderTableScope(tables, selected).filter { it.reminderEnabled }.map { it.id }
 
-    @Test fun automaticScopeUsesSelectedThenDefaultThenFirst() {
-        assertEquals(listOf(2L), enabled(listOf(a, b), 2))
-        assertEquals(listOf(1L), enabled(listOf(b, a), 99))
-        assertEquals(listOf(2L), enabled(listOf(b, a.copy(isDefault = false)), null))
-        assertEquals(emptyList<Long>(), enabled(emptyList(), null))
+    @Test
+    fun automaticScopeFollowsSelectionUntilTheUserChoosesTables() {
+        val cases = listOf(
+            Triple("当前课表", listOf(a, b) to 2L, listOf(2L)),
+            Triple("选中项已不存在时用默认", listOf(b, a) to 99L, listOf(1L)),
+            Triple("没有默认时用第一张", listOf(b, a.copy(isDefault = false)) to null, listOf(2L)),
+            Triple("没有课表", emptyList<TimeTableEntity>() to null, emptyList()),
+            Triple("旧版关闭保持关闭", listOf(a.copy(reminderEnabled = false), b) to 1L, emptyList()),
+            Triple("未选中课表的旧开关无影响", listOf(a, b.copy(reminderEnabled = false)) to 1L, listOf(1L)),
+            Triple("手动全关后不回到自动", listOf(a.copy(reminderOverride = false), b) to 2L, emptyList()),
+            Triple("手动选择优先于当前课表", listOf(a.copy(reminderOverride = true), b) to 2L, listOf(1L)),
+        )
+        cases.forEach { (name, input, expected) -> assertEquals(name, expected, enabled(input.first, input.second)) }
     }
 
-    @Test fun legacyDisabledTableAndAutomaticBackupRemainOff() {
-        assertEquals(emptyList<Long>(), enabled(listOf(a.copy(reminderEnabled = false), b), 1))
-        assertEquals(listOf(1L), enabled(listOf(a, b.copy(reminderEnabled = false)), 1))
-    }
-
-    @Test fun explicitEmptySelectionAndNewTablesRemainOff() {
-        assertEquals(emptyList<Long>(), enabled(listOf(a.copy(reminderOverride = false), b), 2))
-        assertEquals(listOf(1L), enabled(listOf(a.copy(reminderOverride = true), b), 2))
-    }
-
-    @Test fun backupRoundTripPreservesAutomaticAndManualStates() {
-        val tables = listOf(a, b.copy(reminderOverride = false, reminderEnabled = false), a.copy(id = 3, reminderOverride = true))
-        val snapshot = MigrationDatabaseCodec.DatabaseSnapshot(timeTables = tables.map { it.toRow() })
-        val restored = MigrationDatabaseCodec.decode(MigrationDatabaseCodec.encode(snapshot)).timeTables.map { it.toEntity() }
-        assertEquals(tables, restored)
-        assertEquals(listOf(3L), enabled(restored, 1))
-    }
-
-    @Test fun version14MigrationPreservesExistingFlagsAndAddsUnsetOverride() {
-        DriverManager.getConnection("jdbc:sqlite::memory:").use { db ->
-            db.createStatement().use { sql ->
-                sql.execute("CREATE TABLE time_tables(id INTEGER PRIMARY KEY, reminderEnabled INTEGER NOT NULL DEFAULT 1)")
-                sql.execute("INSERT INTO time_tables VALUES(1,1),(2,0)")
-                sql.execute(MIGRATION_13_14_SQL)
-                sql.executeQuery("SELECT reminderEnabled,reminderOverride FROM time_tables ORDER BY id").use { rows ->
-                    assertTrue(rows.next()); assertEquals(1, rows.getInt(1)); assertNull(rows.getObject(2))
-                    assertTrue(rows.next()); assertEquals(0, rows.getInt(1)); assertNull(rows.getObject(2))
-                }
-            }
+    @Test
+    fun toggleTouchesOnlyTheTargetTableAndNeverRecreatesOne() = runBlocking {
+        val database = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), AppDatabase::class.java)
+            .allowMainThreadQueries().build()
+        try {
+            val dao = database.timeTableDao()
+            dao.insertAll(listOf(a, b.copy(reminderEnabled = false)))
+            assertEquals(1, dao.setReminderEnabled(1, false))
+            assertEquals(0, dao.setReminderEnabled(99, true))
+            assertEquals(
+                listOf(a.copy(reminderEnabled = false, reminderOverride = false), b.copy(reminderEnabled = false)),
+                dao.getAll().sortedBy { it.id },
+            )
+        } finally {
+            database.close()
         }
     }
 }

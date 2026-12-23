@@ -1,48 +1,32 @@
 package com.lingion.sleepy.ui.screen.edit
 
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
+/** 译文漏写占位符时 lint 只给警告, 界面会静默少掉课名、节次或时间。 */
 class OccurrenceStringsTest {
-    @Test fun edgeNodeRangeFormatsTheNodeAndBothTimesInEveryLocale() {
+    @Test fun everyTranslationKeepsThePlaceholdersOfTheDefaultText() {
         val res = File(System.getProperty("sleepy.test.root"), "app/src/main/res")
-        val locales = listOf("values", "values-zh-rCN", "values-zh-rTW", "values-en", "values-ja", "values-es")
-        for (locale in locales) {
-            val xml = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File(res, "$locale/strings.xml"))
-            val nodes = xml.getElementsByTagName("string")
-            val format = (0 until nodes.length).map(nodes::item)
-                .single { it.attributes.getNamedItem("name").nodeValue == "edge_node_range" }.textContent
-            val label = String.format(java.util.Locale.ROOT, format, 13, "17:50", "18:35")
-            assertTrue("$locale: $label", listOf("13", "17:50", "18:35").all(label::contains))
-        }
-    }
-
-    @Test fun allSupportedLocalesTranslateEveryOccurrenceStringWithMatchingPlaceholders() {
-        val resources = sequenceOf(File("src/main/res"), File("app/src/main/res")).first { it.isDirectory }
-        fun strings(locale: String): Map<String, String> {
-            val file = File(resources, "$locale/occurrence_strings.xml")
+        val placeholder = Regex("""%(\d+\$)?(\.\d+)?[sdf]""")
+        fun placeholders(dir: File) = dir.listFiles { file -> file.extension == "xml" }.orEmpty().flatMap { file ->
             val nodes = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file).getElementsByTagName("string")
-            val entries = (0 until nodes.length).map { index ->
-                val node = nodes.item(index)
-                node.attributes.getNamedItem("name").nodeValue to node.textContent
+            (0 until nodes.length).map(nodes::item).map { node ->
+                node.attributes.getNamedItem("name").nodeValue to
+                    placeholder.findAll(node.textContent.replace("%%", "")).map { it.value }.sorted().toList()
             }
-            assertEquals("$locale has duplicate resource names", entries.size, entries.map { it.first }.toSet().size)
-            return entries.toMap()
+        }.toMap()
+
+        val base = placeholders(File(res, "values"))
+        val locales = res.listFiles { file -> file.name.startsWith("values-") }.orEmpty()
+            .associate { it.name to placeholders(it) }.filterValues { it.isNotEmpty() }
+        assertTrue("没有读到译文: ${locales.keys}", locales.size >= 5 && base.isNotEmpty())
+        val broken = locales.flatMap { (locale, strings) ->
+            strings.filter { (key, found) -> key in base && base[key] != found }
+                .map { (key, found) -> "$locale/$key: ${base[key]} -> $found" }
         }
-        val base = strings("values")
-        assertTrue(base.isNotEmpty())
-        val placeholder = Regex("%[1-9][0-9]*\\\$[sd]")
-        for (locale in listOf("values-zh-rCN", "values-zh-rTW", "values-en", "values-ja", "values-es")) {
-            val translated = strings(locale)
-            assertEquals("$locale has missing or extra keys", base.keys, translated.keys)
-            for ((key, value) in translated) {
-                assertTrue("$locale/$key is blank", value.isNotBlank())
-                assertEquals("$locale/$key has incompatible placeholders",
-                    placeholder.findAll(base.getValue(key)).map { it.value }.sorted().toList(),
-                    placeholder.findAll(value).map { it.value }.sorted().toList())
-            }
-        }
+        assertEquals(emptyList<String>(), broken)
     }
 }

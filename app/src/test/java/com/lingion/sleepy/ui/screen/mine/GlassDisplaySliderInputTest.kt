@@ -6,7 +6,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
@@ -37,24 +40,25 @@ class GlassDisplaySliderInputTest {
     @get:Rule val compose = createComposeRule()
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
-    @Test fun gridScaleKeepsDraggingAndPersistsItsOriginalQuantizationOnRelease() {
+    @Test fun displaySlidersKeepDraggingAndPersistTheirOwnQuantizationOnRelease() {
         AppPrefs.setGridScale(context, 1f)
-        show(DisplayStyleSection.GRID)
+        AppPrefs.setConflictStyle(context, "rail")
+        AppPrefs.setConflictRailInset(context, 8f)
+        var section by mutableStateOf(DisplayStyleSection.GRID)
+        show { section }
         dragAcrossFrames(thumbIndex = 0, minimumAdvance = .04f)
         val current = currentValue(0)
         assertEquals("Release persists the accepted value", current, AppPrefs.getGridScale(context), 0f)
         assertEquals("Persisted scale retains .05 increments", (current * 20f).toInt().toFloat(), current * 20f, .0001f)
+
+        section = DisplayStyleSection.CONFLICT
+        compose.waitForIdle()
+        dragAcrossFrames(thumbIndex = 0, minimumAdvance = 1f)
+        val inset = currentValue(0)
+        assertEquals(inset, AppPrefs.getConflictRailInset(context), 0f)
+        assertEquals("Persisted inset retains integer dp", inset.toInt().toFloat(), inset, 0f)
     }
 
-    @Test fun railInsetKeepsDraggingAndPersistsAnIntegerOnRelease() {
-        AppPrefs.setConflictStyle(context, "rail")
-        AppPrefs.setConflictRailInset(context, 8f)
-        show(DisplayStyleSection.CONFLICT)
-        dragAcrossFrames(thumbIndex = 0, minimumAdvance = 1f)
-        val current = currentValue(0)
-        assertEquals(current, AppPrefs.getConflictRailInset(context), 0f)
-        assertEquals("Persisted inset retains integer dp", current.toInt().toFloat(), current, 0f)
-    }
 
     @Test fun customCourseHueKeepsDraggingAndCommitsOneIntegerSeedOnRelease() {
         val seed = mutableFloatStateOf(120f)
@@ -89,7 +93,7 @@ class GlassDisplaySliderInputTest {
         assertEquals("The released thumb accepts the persisted seed", commits.single(), currentValue(0), 0f)
     }
 
-    private fun show(section: DisplayStyleSection) {
+    private fun show(section: () -> DisplayStyleSection) {
         compose.setContent {
             MaterialTheme {
                 CompositionLocalProvider(
@@ -98,7 +102,7 @@ class GlassDisplaySliderInputTest {
                 ) {
                     GlassHost {
                         Box(Modifier.size(320.dp, 400.dp).testTag("page").padding(16.dp)) {
-                            ScheduleDisplayContent(section = section)
+                            ScheduleDisplayContent(section = section())
                         }
                     }
                 }

@@ -1,10 +1,14 @@
 package com.lingion.sleepy.ui.component.liquidglass
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import org.junit.Assert.assertArrayEquals
@@ -19,10 +23,19 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
+/** 超椭圆轮廓从处理器端命令到着色器参数的传递，以及不支持时的回退。 */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35])
 class LiquidGlassExactContourTest {
+    /** 与引擎默认优化级别构建的比特黄金值对照；平台 atan2 实现差异允许一个最小精度单位。 */
+    @Test fun superellipseOctantMatchesTheEngineGoldenValueWithinOneUlp() {
+        val bounds = LiquidGlassSuperellipse.Rect2(0f, 0f, 200f, 100f)
+        val angle = LiquidGlassSuperellipse
+            .makeBoundsRadii(bounds.getPositive(), LiquidGlassSuperellipse.Radii.makeRadius(25f)).topRight.right.circleMaxAngle
+        assertEquals(.64088273f, angle, Math.ulp(.64088273f))
+    }
+
     @Test fun actualOutlineAndDescriptorShareOneCachedCommandList() {
         val shape = FlClashGlassShape(32f)
         val size = Size(251f, 147f)
@@ -72,6 +85,14 @@ class LiquidGlassExactContourTest {
         }
     }
 
+    @Test fun topRoundedSquareBottomSheetKeepsItsExactContourInsteadOfTheRadialProfile() {
+        val sheet = LiquidGlassContourOutline(raw(Rect(0f, 0f, 344f, 80f), top = 36f, bottom = 0f))
+        val packed = uniforms(sheet).getValue("uExact1")
+        assertEquals(4f, uniforms(sheet).getValue("uOutlined")[0], 0f)
+        assertEquals("line and cubic segments use their own format", 2f, packed[6], 0f)
+        assertTrue(packed.all { it.isFinite() })
+    }
+
     @Test fun aTinyActualClosingCorrectionIsRetainedRatherThanSmoothedAway() {
         val operations = raw(Rect(0f, 0f, 371f, 51.333332f), 8f).toMutableList()
         val last = operations[16] as LiquidGlassSuperellipse.PathOp.Cubic
@@ -83,20 +104,6 @@ class LiquidGlassExactContourTest {
         assertEquals(line.x, packed[140], 0f)
         assertEquals(line.y, packed[141], 0f)
         assertTrue(packed[132] != packed[140] || packed[133] != packed[141])
-    }
-
-    @Test fun dualContoursKeepTheirIndependentTranslatedCentersAndExplicitMode() {
-        val first = LiquidGlassContourOutline(raw(Rect(20.5f, 20.5f, 100.5f, 60.5f), 8f))
-        val second = LiquidGlassContourOutline(raw(Rect(10.5f, 90.5f, 150.5f, 170.5f), 26f))
-        val uniforms = uniforms(first, second)
-        assertEquals(5f, uniforms.getValue("uOutlined")[0], 0f)
-        assertArrayEquals(floatArrayOf(60.5f, 40.5f), uniforms.getValue("uExact1").copyOfRange(2, 4), .001f)
-        assertArrayEquals(floatArrayOf(80.5f, 130.5f), uniforms.getValue("uExact2").copyOfRange(2, 4), .001f)
-        val translatedFirst = LiquidGlassContourOutline(raw(Rect(57.5f, 39.5f, 137.5f, 79.5f), 8f))
-        val translatedSecond = LiquidGlassContourOutline(raw(Rect(47.5f, 109.5f, 187.5f, 189.5f), 26f))
-        val translated = uniforms(translatedFirst, translatedSecond)
-        assertArrayEquals(floatArrayOf(97.5f, 59.5f), translated.getValue("uExact1").copyOfRange(2, 4), .001f)
-        assertArrayEquals(floatArrayOf(117.5f, 149.5f), translated.getValue("uExact2").copyOfRange(2, 4), .001f)
     }
 
     @Test fun unsupportedCommandsAndInvalidDensityRetainTheLegacyGenericPath() {
@@ -122,15 +129,43 @@ class LiquidGlassExactContourTest {
         assertEquals(4f, uniforms(supported).getValue("uOutlined")[0], 0f)
     }
 
-    @Test fun topRoundedZeroBottomSheetContourUsesExactFormat2InsteadOfRadialProfile() {
-        val topSection = LiquidGlassContourOutline(raw(Rect(0f, 0f, 344f, 80f), top = 36f, bottom = 0f))
-        val exact = checkNotNull(topSection.exact)
-        val packed = checkNotNull(exact.pack(1f))
-        assertEquals(2f, packed[6], 0f)
-        assertTrue(packed.all { it.isFinite() })
-        val bound = uniforms(topSection)
-        assertEquals(4f, bound.getValue("uOutlined")[0], 0f)
-        assertEquals(2f, bound.getValue("uExact1")[6], 0f)
+    @Test fun dualContoursKeepIndependentCentersAndRadiiUnderTranslation() {
+        val exactFirst = LiquidGlassContourOutline(raw(Rect(20.5f, 20.5f, 100.5f, 60.5f), 8f))
+        val exactSecond = LiquidGlassContourOutline(raw(Rect(10.5f, 90.5f, 150.5f, 170.5f), 26f))
+        val first = exactFirst.path
+        val second = exactSecond.path
+        val exact = uniforms(exactFirst, dual = first to second, second = exactSecond)
+        assertEquals("two exact contours have their own mode", 5f, exact.getValue("uOutlined")[0], 0f)
+        assertArrayEquals(floatArrayOf(60.5f, 40.5f), exact.getValue("uExact1").copyOfRange(2, 4), .001f)
+        assertArrayEquals(floatArrayOf(80.5f, 130.5f), exact.getValue("uExact2").copyOfRange(2, 4), .001f)
+        val move = Offset(37f, 19f)
+        val rest = uniforms(dual = first to second)
+        val moved = uniforms(dual = Path().apply { addPath(first, move) } to Path().apply { addPath(second, move) })
+        assertEquals(3f, rest.getValue("uOutlined")[0], 0f)
+        assertArrayEquals(floatArrayOf(60.5f, 40.5f, 80.5f, 130.5f), rest.getValue("uProfileCenters"), .001f)
+        assertArrayEquals(floatArrayOf(97.5f, 59.5f, 117.5f, 149.5f), moved.getValue("uProfileCenters"), .001f)
+        for ((name, right, bottom) in listOf(Triple("uProfile", 40f, 20f), Triple("uProfile2", 70f, 40f))) {
+            val profile = rest.getValue(name)
+            assertTrue("$name stays positive in every direction", profile.all { it.isFinite() && it > 0f })
+            assertEquals(right, profile[0], .04f)
+            assertEquals(bottom, profile[16], .04f)
+            assertArrayEquals(profile, moved.getValue(name), .04f)
+        }
+    }
+
+    @Test fun onlyUniformCircularCapsulesReportCornerRadii() {
+        for (scale in listOf(1f, 2.975f)) for (size in listOf(Size(37f, 24f), Size(36f, 36f), Size(24f, 60f))) {
+            val outline = RoundedCornerShape(50).createOutline(size * scale, LayoutDirection.Ltr, Density(scale))
+            val expected = size.minDimension / 2f
+            val actual = checkNotNull(circularGlassCornerRadii(outline, scale))
+            assertEquals("$size at $scale", expected, actual.topLeft, .0001f)
+            assertEquals(LiquidGlassCornerRadii(actual.topLeft, actual.topLeft, actual.topLeft, actual.topLeft), actual)
+        }
+        val small = CornerRadius(10f, 10f)
+        val asymmetric = RoundRect(0f, 0f, 100f, 60f, CornerRadius(50f, 50f), small, small, small)
+        val elliptical = RoundRect(0f, 0f, 100f, 60f, CornerRadius(30f, 20f))
+        assertNull(circularGlassCornerRadii(Outline.Rounded(asymmetric), 1f))
+        assertNull(circularGlassCornerRadii(Outline.Rounded(elliptical), 1f))
     }
 
     private fun raw(rect: Rect, top: Float, bottom: Float = top) = LiquidGlassSuperellipse.buildPath(
@@ -138,11 +173,12 @@ class LiquidGlassExactContourTest {
         LiquidGlassSuperellipse.Radii(LiquidGlassSuperellipse.Size2(top, top), LiquidGlassSuperellipse.Size2(top, top),
             LiquidGlassSuperellipse.Size2(bottom, bottom), LiquidGlassSuperellipse.Size2(bottom, bottom)))
 
-    private fun uniforms(first: LiquidGlassContourOutline, second: LiquidGlassContourOutline? = null) = LiquidGlassShader.build(
+    private fun uniforms(
+        first: LiquidGlassContourOutline? = null, dual: Pair<Path, Path>? = null,
+        second: LiquidGlassContourOutline? = null,
+    ): Map<String, FloatArray> = LiquidGlassShader.build(
         size = Size(200f, 200f), corners = LiquidGlassCornerRadii(0f, 0f, 0f, 0f), style = LiquidGlassStyle(Color.White),
         atlasSizePx = Size(200f, 200f), sampling = LiquidGlassShader.sampling(Offset.Zero, 1f, Rect(0f, 0f, 200f, 200f)),
-        outline = first.path, dualContours = second?.let { first.path to it.path },
-        exactContours = if (second == null) first.exact?.let(::listOf) else
-            first.exact?.let { a -> second.exact?.let { b -> listOf(a, b) } },
+        outline = first?.path, dualContours = dual, exactContours = listOfNotNull(first?.exact, second?.exact).ifEmpty { null },
     )
 }

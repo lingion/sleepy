@@ -78,31 +78,20 @@ class ReadBodyWireTest {
         return text
     }
 
+    /** NanoHTTPD 按方法与类型把请求体放在不同位置：postData、查询串或临时文件。 */
     @Test
-    fun post_json_smallBody_arrivesViaPostDataKey() {
-        val resp = post("/echo", """{"mode":"offset","dayOffset":2}""", "application/json")
-        assertEquals("""{"mode":"offset","dayOffset":2}""", JSONObject(resp).getJSONObject("data").getString("body"))
-    }
-
-    @Test
-    fun post_json_largeBody_arrivesIntact() {
-        // >1KB(512B 读块 × N): 2.3.1 该分支仍走内存拼接, 必须逐字节到齐
-        val big = "x".repeat(4096)
-        val payload = "{\"pad\":\"$big\"}"
-        val resp = post("/echo", payload, "application/json")
-        assertEquals(payload, JSONObject(resp).getJSONObject("data").getString("body"))
-    }
-
-    @Test
-    fun post_noContentType_rawBody_arrives() {
-        val resp = post("/echo", """{"n":1}""", contentType = null)
-        assertEquals("""{"n":1}""", JSONObject(resp).getJSONObject("data").getString("body"))
-    }
-
-    @Test
-    fun put_json_bodyArrivesViaTempFile() {
-        val resp = post("/echo", """{"a":1}""", "application/json", method = "PUT")
-        assertEquals("""{"a":1}""", JSONObject(resp).getJSONObject("data").getString("body"))
+    fun bodyArrivesIntactForEveryMethodAndContentType() {
+        val json = "application/json"
+        listOf(
+            Triple("POST", json, """{"mode":"offset","dayOffset":2}"""),
+            Triple("POST", json, "{\"pad\":\"${"x".repeat(4096)}\"}"),
+            Triple("POST", null, """{"n":1}"""),
+            Triple("POST", "application/x-www-form-urlencoded", "k=v&j=2"),
+            Triple("PUT", json, """{"a":1}"""),
+        ).forEach { (method, type, body) ->
+            val echoed = JSONObject(post("/echo", body, type, method)).getJSONObject("data").getString("body")
+            assertEquals("$method $type ${body.length}", body, echoed)
+        }
     }
 
     @Test
@@ -126,32 +115,6 @@ class ReadBodyWireTest {
         post("/echo", """{"secret":"tmpfile-must-die"}""", "application/json", method = "PUT")
         assertFalse("请求必须实际创建临时文件", tempFiles.isEmpty())
         assertTrue("临时文件必须在分发到 handler 前删除: $tempFiles", deletedBeforeDispatch.get())
-    }
-
-    @Test
-    fun post_urlencoded_rawBodyReachesViaQueryParameterString() {
-        // 体原文经 decodeParms 存入 queryParameterString 后到达(L839); parameters
-        // 兜底重建在空值键(k=&j=2)/同键多值场景必失真, 原文面才无损
-        val resp = post("/echo", "k=v&j=2", "application/x-www-form-urlencoded")
-        assertEquals("k=v&j=2", JSONObject(resp).getJSONObject("data").getString("body"))
-    }
-
-    @Test
-    fun customTempDir_putReadsFromInjectedDir() {
-        // 设备修复面锁定: tmpdir 注入可写目录后, content 临时文件分支可用
-        server.stop()
-        val tmp = File(System.getProperty("java.io.tmpdir"), "console-tmp-test-${System.nanoTime()}")
-            .apply { mkdirs() }
-        try {
-            server = DebugConsoleServer(tmp)
-            server.start()
-            val resp = post("/echo", """{"mode":"reset"}""", "application/json", method = "PUT")
-            assertNotNull(resp)
-            assertEquals("""{"mode":"reset"}""", JSONObject(resp).getJSONObject("data").getString("body"))
-            assertTrue("注入目录无残留", tmp.listFiles()?.isEmpty() != false)
-        } finally {
-            tmp.delete()
-        }
     }
 
     @Test

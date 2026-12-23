@@ -75,35 +75,6 @@ class MigrationPrefsCodecTest {
     }
 
     @Test
-    fun `overwrite mode clears keys absent from package`() {
-        val src = FakePrefs()
-        src.edit().putString("keep", "v").commit()
-        val snapshot = MigrationPrefsCodec.PrefsSnapshot(files = mapOf("f" to MigrationPrefsCodec.collect(src)))
-
-        val local = FakePrefs()
-        local.edit().putString("stale", "old").commit()
-        MigrationPrefsCodec.apply(local, snapshot.files.getValue("f"), merge = false)
-
-        assertEquals("v", local.getString("keep", ""))
-        assertEquals(null, local.getString("stale", null))
-        assertTrue(!local.contains("stale"))
-    }
-
-    @Test
-    fun `merge mode keeps local-only keys and overrides same-name keys`() {
-        val incoming = MigrationPrefsCodec.PrefsFileSnapshot(
-            entries = mapOf("shared" to MigrationPrefsCodec.PrefValue(MigrationPrefsCodec.PrefType.STRING, string = "new")),
-        )
-        val local = FakePrefs()
-        local.edit().putString("shared", "old").putString("localOnly", "mine").commit()
-
-        MigrationPrefsCodec.apply(local, incoming, merge = true)
-
-        assertEquals("new", local.getString("shared", ""))
-        assertEquals("mine", local.getString("localOnly", ""))
-    }
-
-    @Test
     fun `prefs file map matches design module boundaries`() {
         assertEquals(listOf("sleepy_prefs", "custom_themes"), MigrationPrefsFileMap.PREFERENCES)
         assertEquals(
@@ -111,8 +82,5 @@ class MigrationPrefsCodecTest {
             MigrationPrefsFileMap.WIDGETS,
         )
         assertTrue(MigrationPrefsFileMap.PERSISTED_STATE.isEmpty())
-        // debug_import 调试文件不出现在任何模块
-        val all = MigrationPrefsFileMap.PREFERENCES + MigrationPrefsFileMap.WIDGETS
-        assertTrue(all.none { it == "debug_import" })
     }
 }

@@ -1,338 +1,96 @@
 package com.lingion.sleepy.util
 
 import com.lingion.sleepy.data.entity.CourseEntity
+import com.lingion.sleepy.util.TimetableViewportPolicy as Policy
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertSame
 import org.junit.Test
 import java.time.LocalTime
 
+/** 课表视口：空晚间隐藏、行高、长休息加权与双指缩放锚点。 */
 class TimetableViewportPolicyTest {
+    private val json = TimeTableUtils.DEFAULT_TIME_JSON
+    private val slots = TimeTableUtils.timeSlotsFor(json)
 
-    private val timeJson = TimeTableUtils.DEFAULT_TIME_JSON
-    private val slots = TimeTableUtils.timeSlotsFor(timeJson)
-
-    private fun course(
-        id: Long,
-        day: Int = 1,
-        startNode: Int = 1,
-        step: Int = 1,
-        ownTime: Boolean = false,
-        startTime: String = "",
-        endTime: String = ""
-    ) = CourseEntity(
-        id = id,
-        groupId = "group-$id",
-        tableId = 1L,
-        courseName = "Course $id",
-        day = day,
-        startNode = startNode,
-        step = step,
-        startWeek = 1,
-        endWeek = 16,
-        color = "#FF6750A4",
-        ownTime = ownTime,
-        startTime = startTime,
-        endTime = endTime
+    private fun course(node: Int, day: Int = 1) = CourseEntity(
+        groupId = "g", tableId = 1, courseName = "课", day = day, startNode = node, step = 1,
+        startWeek = 1, endWeek = 16, color = ""
     )
 
-    @Test
-    fun no_term_evening_course_hides_trailing_evening_slots() {
-        val result = TimetableViewportPolicy.selectVisibleSlots(
-            allCourses = listOf(course(id = 1, startNode = 1)),
-            timeSlots = slots,
-            visibleDays = (1..5).toSet(),
-            timeJson = timeJson,
-            autoHideEmptyEvening = true
-        )
-
-        assertEquals(8, result.slots.size)
-        assertEquals(4, result.hiddenEveningCount)
-        assertEquals(17, result.slots.last().end.hour)
+    @Test fun eveningIsHiddenOnlyWhenEveryVisibleCourseIsKnownToEndBefore() {
+        fun visible(vararg courses: CourseEntity, auto: Boolean = true, evening: LocalTime = Policy.EVENING_START, time: String? = json) =
+            Policy.selectVisibleSlots(courses.toList(), slots, (1..5).toSet(), time, auto, evening)
+                .let { it.slots.size to it.hiddenEveningCount }
+        val hidden = 8 to 4
+        val all = 12 to 0
+        assertEquals(hidden, visible(course(1)))
+        assertEquals("白天可见列之外的晚课不影响", hidden, visible(course(9, day = 6)))
+        assertEquals(all, visible(course(9)))
+        assertEquals("自定义时间延伸到晚间", all, visible(course(1).copy(ownTime = true, startTime = "17:30", endTime = "18:20")))
+        assertEquals("未知节次保守显示", all, visible(course(99)))
+        assertEquals("开关关闭", all, visible(course(1), auto = false))
+        assertEquals("没有晚于起点的节次", all, visible(course(1), evening = LocalTime.of(23, 0)))
+        assertEquals("自定义晚间起点", 10 to 2, visible(course(9), evening = LocalTime.of(20, 45)))
+        assertEquals("无作息 JSON 时按显示节次判断", hidden, visible(course(1), time = null))
+        assertEquals(all, visible(course(99), time = null))
+        assertEquals(LocalTime.of(19, 30), Policy.parseEveningStart("19:30"))
+        for (bad in listOf(null, "", "晚上")) assertEquals(Policy.EVENING_START, Policy.parseEveningStart(bad))
     }
 
-    @Test
-    fun any_term_evening_course_keeps_all_evening_slots() {
-        val result = TimetableViewportPolicy.selectVisibleSlots(
-            allCourses = listOf(course(id = 1, startNode = 9)),
-            timeSlots = slots,
-            visibleDays = (1..5).toSet(),
-            timeJson = timeJson,
-            autoHideEmptyEvening = true
-        )
-
-        assertEquals(12, result.slots.size)
-        assertEquals(0, result.hiddenEveningCount)
+    @Test fun rowHeightsStayWithinReadableLimits() {
+        assertEquals("放不下取下限", 36f, Policy.fitRowHeightDp(50f, listOf(1f, 1f, .5f), 3, 1f), 0f)
+        assertEquals("有余量取默认", 56f, Policy.fitRowHeightDp(300f, listOf(1f, 1f), 2, 1f), 0f)
+        assertEquals("权重决定行高", 40f, Policy.fitRowHeightDp(100f, listOf(1f, 1f, .5f), 3, 1f), 0f)
+        assertEquals("无权重按行数，字号倍率封顶", 72.8f, Policy.fitRowHeightDp(1000f, null, 0, 9f), 0.001f)
+        assertEquals(52f, Policy.baseRowHeightDp(false, 40f, 1f), 0f)
+        assertEquals(40f, Policy.baseRowHeightDp(true, 40f, 1f), 0f)
+        for ((scale, expected) in listOf(0.5f to 36f, 1f to 52f, 3f to 96f))
+            assertEquals("手动倍率 $scale", expected, Policy.manualRowHeightDp(52f, scale, 36f, 96f), 0f)
+        for ((span, expected) in listOf(110f to 61.6f, 300f to 96f, 10f to 36f))
+            assertEquals("手指跨度 $span", expected, Policy.rowHeightFromVerticalSpan(56f, 100f, span, 36f, 96f), 0.001f)
+        assertEquals("起始跨度为零", 56f, Policy.rowHeightFromVerticalSpan(56f, 0f, 100f, 36f, 96f), 0f)
+        assertEquals("长休息卡片只扣一次间隙", 100f, Policy.longBreakCardHeightDp(104f, 4f), 0f)
     }
 
-    @Test
-    fun custom_course_crossing_18_00_keeps_evening_slots() {
-        val result = TimetableViewportPolicy.selectVisibleSlots(
-            allCourses = listOf(
-                course(
-                    id = 1,
-                    startNode = 8,
-                    ownTime = true,
-                    startTime = "17:30",
-                    endTime = "18:20"
-                )
-            ),
-            timeSlots = slots,
-            visibleDays = (1..5).toSet(),
-            timeJson = timeJson,
-            autoHideEmptyEvening = true
-        )
-
-        assertEquals(12, result.slots.size)
+    @Test fun verticalPinchLocksOnlyWhenItClearlyDominates() {
+        fun locks(vertical: Float, horizontal: Float) = Policy.locksVerticalResize(100f, 100f + vertical, 100f, 100f + horizontal)
+        for ((vertical, horizontal, expected) in listOf(
+            Triple(40f, 2f, true), Triple(-40f, 2f, true), Triple(2f, 40f, false), Triple(7f, 0f, false), Triple(40f, 35f, false)
+        )) assertEquals("$vertical/$horizontal", expected, locks(vertical, horizontal))
     }
 
-    @Test
-    fun evening_course_on_hidden_weekend_does_not_affect_weekday_view() {
-        val result = TimetableViewportPolicy.selectVisibleSlots(
-            allCourses = listOf(course(id = 1, day = 6, startNode = 9)),
-            timeSlots = slots,
-            visibleDays = (1..5).toSet(),
-            timeJson = timeJson,
-            autoHideEmptyEvening = true
-        )
-
-        assertEquals(8, result.slots.size)
+    @Test fun longBreaksAddTheirRealDurationToTheRow() {
+        val weights = listOf(1f, 1f, 1f)
+        fun expand(minutes: Map<Int, Int>, period: Int, units: Map<Int, Int>? = null, enabled: Boolean = true) =
+            Policy.expandWeightsForLongBreaks(weights, minutes.keys, minutes, units, period, enabled)
+        assertSame(weights, expand(mapOf(1 to 45), 45, enabled = false))
+        assertSame(weights, expand(emptyMap(), 45))
+        assertEquals(listOf(1f, 2f, 1f), expand(mapOf(1 to 45), 45))
+        assertEquals("越界的休息行忽略", listOf(1f, 1.5f, 1f), expand(mapOf(1 to 20, 7 to 60), 40))
+        assertEquals("课时缺失按 45 分钟", listOf(1f, 2f, 1f), expand(mapOf(1 to 45), 0))
+        assertEquals("相邻课时优先", listOf(1f, 1.5f, 1f), expand(mapOf(1 to 20), 45, mapOf(1 to 40)))
     }
 
-    @Test
-    fun unresolvable_course_keeps_full_table_as_safe_fallback() {
-        val result = TimetableViewportPolicy.selectVisibleSlots(
-            allCourses = listOf(course(id = 1, startNode = 99)),
-            timeSlots = slots,
-            visibleDays = (1..5).toSet(),
-            timeJson = timeJson,
-            autoHideEmptyEvening = true
-        )
-
-        assertEquals(12, result.slots.size)
+    @Test fun bodyCoordinateIsTheInverseOfWeightedRowsAndMealGaps() {
+        val weights = List(12) { 1f }
+        val breaks = listOf(3, 7)
+        for (row in listOf(.5f, 3.5f, 4f, 7.5f, 9f, 11.99f)) {
+            val y = 40f * Policy.weightedRowsAbove(row, weights) + 48f * Policy.crossedMealBreaks(row, breaks)
+            assertEquals("行 $row", row, Policy.rowCoordinateFromBodyY(y, 40f, 48f, breaks, weights), 0.01f)
+        }
+        assertEquals(1.125f, Policy.weightedRowsAbove(1.5f, listOf(1f, .25f, 1f, 1f)), 0f)
+        assertEquals("超出底部停在末行", 12f, Policy.rowCoordinateFromBodyY(9999f, 40f, 48f, breaks, weights), 0f)
+        assertEquals("空课表", 0f, Policy.rowCoordinateFromBodyY(100f, 40f, 0f, emptyList(), emptyList()), 0f)
     }
 
-    @Test
-    fun disabling_auto_hide_keeps_full_table() {
-        val result = TimetableViewportPolicy.selectVisibleSlots(
-            allCourses = emptyList(),
-            timeSlots = slots,
-            visibleDays = (1..5).toSet(),
-            timeJson = timeJson,
-            autoHideEmptyEvening = false
-        )
-
-        assertEquals(12, result.slots.size)
-        assertEquals(0, result.hiddenEveningCount)
-    }
-
-    @Test
-    fun fit_height_respects_weighted_slots_and_readability_bounds() {
-        assertEquals(
-            36f,
-            TimetableViewportPolicy.fitRowHeightDp(
-                availableGridHeightDp = 50f,
-                slotWeights = listOf(1f, 1f, 0.5f),
-                slotCount = 3,
-                contentScale = 1f
-            ),
-            0.001f
-        )
-        assertEquals(
-            56f,
-            TimetableViewportPolicy.fitRowHeightDp(
-                availableGridHeightDp = 300f,
-                slotWeights = listOf(1f, 1f),
-                slotCount = 2,
-                contentScale = 1f
-            ),
-            0.001f
-        )
-    }
-
-    @Test
-    fun horizontal_span_does_not_lock_vertical_resize() {
-        assertTrue(
-            !TimetableViewportPolicy.locksVerticalResize(
-                startVerticalSpan = 100f,
-                currentVerticalSpan = 102f,
-                startHorizontalSpan = 100f,
-                currentHorizontalSpan = 140f
-            )
-        )
-    }
-
-    @Test
-    fun vertical_span_locks_and_clamps_row_height() {
-        assertTrue(
-            TimetableViewportPolicy.locksVerticalResize(
-                startVerticalSpan = 100f,
-                currentVerticalSpan = 140f,
-                startHorizontalSpan = 100f,
-                currentHorizontalSpan = 102f
-            )
-        )
-        assertEquals(
-            96f,
-            TimetableViewportPolicy.rowHeightFromVerticalSpan(
-                startRowHeightDp = 56f,
-                startVerticalSpan = 100f,
-                currentVerticalSpan = 300f,
-                minRowHeightDp = 36f,
-                maxRowHeightDp = 96f
-            ),
-            0.001f
-        )
-        assertEquals(
-            36f,
-            TimetableViewportPolicy.rowHeightFromVerticalSpan(
-                startRowHeightDp = 56f,
-                startVerticalSpan = 100f,
-                currentVerticalSpan = 10f,
-                minRowHeightDp = 36f,
-                maxRowHeightDp = 96f
-            ),
-            0.001f
-        )
-    }
-
-    @Test
-    fun parse_evening_start_falls_back_to_default_on_garbage() {
-        assertEquals(
-            TimetableViewportPolicy.EVENING_START,
-            TimetableViewportPolicy.parseEveningStart("not-a-time")
-        )
-        assertEquals(
-            TimetableViewportPolicy.EVENING_START,
-            TimetableViewportPolicy.parseEveningStart(null)
-        )
-        assertEquals(
-            LocalTime.of(19, 30),
-            TimetableViewportPolicy.parseEveningStart("19:30")
-        )
-    }
-
-    @Test
-    fun custom_evening_start_beyond_last_slot_keeps_full_table() {
-        val result = TimetableViewportPolicy.selectVisibleSlots(
-            allCourses = listOf(course(id = 1, startNode = 9)),
-            timeSlots = slots,
-            visibleDays = (1..5).toSet(),
-            timeJson = timeJson,
-            autoHideEmptyEvening = true,
-            eveningStart = LocalTime.of(23, 0)
-        )
-
-        assertEquals(12, result.slots.size)
-        assertEquals(0, result.hiddenEveningCount)
-    }
-
-    @Test
-    fun custom_time_course_reaching_default_evening_keeps_evening_slots() {
-        val result = TimetableViewportPolicy.selectVisibleSlots(
-            allCourses = listOf(
-                course(
-                    id = 1,
-                    startNode = 8,
-                    ownTime = true,
-                    startTime = "16:30",
-                    endTime = "18:10"
-                )
-            ),
-            timeSlots = slots,
-            visibleDays = (1..5).toSet(),
-            timeJson = timeJson,
-            autoHideEmptyEvening = true
-        )
-
-        assertEquals(12, result.slots.size)
-    }
-
-    @Test
-    fun base_row_height_is_fixed_when_adaptive_disabled() {
-        assertEquals(
-            52f,
-            TimetableViewportPolicy.baseRowHeightDp(adaptive = false, fitRowHeightDp = 40f, contentScale = 1f),
-            0.001f
-        )
-        assertEquals(
-            40f,
-            TimetableViewportPolicy.baseRowHeightDp(adaptive = true, fitRowHeightDp = 40f, contentScale = 1f),
-            0.001f
-        )
-    }
-
-    @Test
-    fun manual_row_height_scales_both_ways_within_bounds() {
-        assertEquals(
-            36f,
-            TimetableViewportPolicy.manualRowHeightDp(
-                baseRowHeightDp = 52f, verticalScale = 0.5f, minRowHeightDp = 36f, maxRowHeightDp = 96f
-            ),
-            0.001f
-        )
-        assertEquals(
-            96f,
-            TimetableViewportPolicy.manualRowHeightDp(
-                baseRowHeightDp = 52f, verticalScale = 3f, minRowHeightDp = 36f, maxRowHeightDp = 96f
-            ),
-            0.001f
-        )
-        assertEquals(
-            52f,
-            TimetableViewportPolicy.manualRowHeightDp(
-                baseRowHeightDp = 52f, verticalScale = 1f, minRowHeightDp = 36f, maxRowHeightDp = 96f
-            ),
-            0.001f
-        )
-    }
-
-    // ===== 长课间留白 redesign: 空隙分钟折进行权重 (替代固定 mealGapExtra 间隙) =====
-
-    @Test
-    fun long_break_weight_expansion_is_identity_when_disabled() {
-        val w = listOf(1f, 1f, 1f)
-        val out = TimetableViewportPolicy.expandWeightsForLongBreaks(
-            w, setOf(1), mapOf(1 to 40), periodMinutes = 45, enabled = false)
-        assertEquals(w.map { "%.4f".format(it) }, out.map { "%.4f".format(it) })
-    }
-
-    @Test
-    fun long_break_folds_break_minutes_into_preceding_row_weight() {
-        val out = TimetableViewportPolicy.expandWeightsForLongBreaks(
-            listOf(1f, 1f, 1f), setOf(1), mapOf(1 to 45), periodMinutes = 45, enabled = true)
-        // 45min 空隙 / 45min 主课时 = +1.0 → 行权重翻倍, 时间轴按分钟比例拉长
-        assertEquals(listOf(1f, 2f, 1f), out)
-    }
-
-    @Test
-    fun fractional_break_minutes_scale_fractionally_and_unknown_rows_are_ignored() {
-        val out = TimetableViewportPolicy.expandWeightsForLongBreaks(
-            listOf(1f, 1f), setOf(1, 7), mapOf(1 to 20, 7 to 60), periodMinutes = 40, enabled = true)
-        assertEquals(1.5f, out[1], 1e-5f)   // 20/40 = +0.5
-        assertEquals(2, out.size)           // 越界行号忽略, 不新增元素
-    }
-
-    @Test
-    fun non_positive_period_minutes_falls_back_to_45() {
-        val out = TimetableViewportPolicy.expandWeightsForLongBreaks(
-            listOf(1f), setOf(0), mapOf(0 to 45), periodMinutes = 0, enabled = true)
-        assertEquals(2f, out[0], 1e-5f)
-    }
-
-    @Test
-    fun per_break_unit_minutes_override_the_period_default() {
-        // 交叉验证 minor #3: 非 45 分钟课时制 — 分母取餐段左邻真实分钟 (40),
-        // 20min 空隙 → +0.5 行, 而不是 fallback 45 → 20/45。
-        val out = TimetableViewportPolicy.expandWeightsForLongBreaks(
-            listOf(1f, 1f), setOf(1), mapOf(1 to 20),
-            breakUnitMinutes = mapOf(1 to 40),
-            periodMinutes = 45, enabled = true)
-        assertEquals(1.5f, out[1], 1e-5f)
-        // 缺失条目回落 periodMinutes
-        val out2 = TimetableViewportPolicy.expandWeightsForLongBreaks(
-            listOf(1f, 1f), setOf(1), mapOf(1 to 45),
-            breakUnitMinutes = emptyMap(),
-            periodMinutes = 45, enabled = true)
-        assertEquals(2f, out2[1], 1e-5f)
+    @Test fun pinchKeepsTheFocusedRowUnderTheFingers() {
+        fun target(scroll: Float, center: Float, newRow: Float, gap: Float = 0f, breaks: List<Int> = emptyList()): Float {
+            val anchor = Policy.capturePinchAnchor(scroll, center, 100f, 40f, gap, breaks, List(12) { 1f })
+            return Policy.pinchTargetScrollPx(anchor, 40f, newRow)
+        }
+        assertEquals("焦点上方 10 行各长高 20", 500f, target(300f, 200f, 60f), 0.01f)
+        assertEquals("用餐间隔不随行高缩放", 80f, target(0f, 308f, 60f, 48f, listOf(3)), 0.01f)
+        assertEquals("焦点在表头", 0f, target(0f, 50f, 60f, 24f, listOf(3)), 0f)
+        assertEquals("缩小时不滚到负值", 0f, target(100f, 150f, 10f), 0f)
     }
 }

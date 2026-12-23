@@ -1,5 +1,8 @@
 package com.lingion.sleepy.ui.screen.schedule
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.*
@@ -30,11 +33,11 @@ import kotlin.math.roundToInt
 class ClassicToolbarFillTest {
     @get:Rule val compose = createComposeRule()
     @After fun clear() { UndoManager.clear() }
-    private fun verify(dark: Boolean, compact: Boolean) {
-        val colors = if (dark) darkColorScheme() else lightColorScheme()
-        if (compact) UndoManager.capture(emptyList(), emptyList(), null)
+    @Test fun toolbarButtonsKeepFilledDiscsInEveryThemeAndWidth() {
+        var dark by mutableStateOf(false)
+        var compact by mutableStateOf(false)
         compose.setContent {
-            MaterialTheme(colorScheme = colors) {
+            MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
                 CompositionLocalProvider(LocalUiStyle provides UiStyle.Classic) {
                     GlassHost {
                         Box(Modifier.width(if (compact) 360.dp else 840.dp)) {
@@ -44,15 +47,17 @@ class ClassicToolbarFillTest {
                 }
             }
         }
-        val image = compose.onRoot().captureToImage().asAndroidBitmap()
-        listOf("schedule_switch_table", "schedule_add_course", "schedule_share").forEach { tag ->
-            val bounds = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
-            val center = bounds.center
-            assertEquals("$tag needs its classic filled circular background", colors.surfaceContainerHigh.toArgb(), image.getPixel((center.x + bounds.width / 4).roundToInt(), center.y.roundToInt()))
+        for ((nextDark, nextCompact) in listOf(false to false, true to false, true to true)) {
+            if (nextCompact) UndoManager.capture(emptyList(), emptyList(), null)
+            dark = nextDark
+            compact = nextCompact
+            val expected = (if (dark) darkColorScheme() else lightColorScheme()).surfaceContainerHigh.toArgb()
+            val image = compose.onRoot().captureToImage().asAndroidBitmap()
+            listOf("schedule_switch_table", "schedule_add_course", "schedule_share").forEach { tag ->
+                val bounds = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+                assertEquals("$tag 深色=$dark 紧凑=$compact", expected,
+                    image.getPixel((bounds.center.x + bounds.width / 4).roundToInt(), bounds.center.y.roundToInt()))
+            }
         }
     }
-    @Test fun lightNormalToolbarKeepsFilledDiscs() = verify(false, false)
-    @Test fun darkNormalToolbarKeepsFilledDiscs() = verify(true, false)
-    @Test fun lightCompactToolbarKeepsFilledDiscs() = verify(false, true)
-    @Test fun darkCompactToolbarKeepsFilledDiscs() = verify(true, true)
 }

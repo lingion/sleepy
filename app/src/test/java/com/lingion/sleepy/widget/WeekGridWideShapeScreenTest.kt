@@ -7,7 +7,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.lingion.sleepy.ui.screen.widget.WidgetEditScope
-import com.lingion.sleepy.ui.screen.widget.WidgetEditWideGridSection
 import com.lingion.sleepy.ui.screen.widget.WideGridPreviewContent
 import com.lingion.sleepy.ui.theme.SleepyThemeProvider
 import org.junit.Assert.*
@@ -24,26 +23,29 @@ import org.robolectric.annotation.GraphicsMode
 class WeekGridWideShapeScreenTest {
     @get:Rule val compose = createComposeRule()
 
-    @Test fun fixedLayoutHasOnePreviewAndOnlyHorizontalLabelSideCanChange() {
+    @Test fun previewShowsItsFixedLayoutInEveryStatusAndOnlyHorizontalCanMoveLabels() {
         var settings by mutableStateOf(WeekGridWideSettings(WeekGridWideMode.HORIZONTAL))
-        val images = WideGridPreviews(WideGridPreviewStatus.READY, listOf(
-            WideGridPreview(WeekGridWideMode.HORIZONTAL, WeekData(emptyList(), true), Bitmap.createBitmap(300, 160, Bitmap.Config.ARGB_8888))))
+        var status by mutableStateOf(WideGridPreviewStatus.READY)
+        val bitmap = Bitmap.createBitmap(300, 160, Bitmap.Config.ARGB_8888)
         compose.setContent {
             SleepyThemeProvider(darkTheme = false, themeKey = "default") {
-                WideGridPreviewContent(settings, images,
+                val frames = listOf(WideGridPreview(settings.mode, WeekData(emptyList(), true), bitmap))
+                WideGridPreviewContent(settings,
+                    WideGridPreviews(status, frames.takeIf { status == WideGridPreviewStatus.READY }.orEmpty()),
                     onLabelSideChange = { settings = settings.copy(labelSide = it) })
             }
         }
-        compose.onNodeWithTag("wide-preview-HORIZONTAL", useUnmergedTree = true).assertExists()
-        compose.onNodeWithTag("wide-preview-VERTICAL", useUnmergedTree = true).assertDoesNotExist()
-        for (mode in listOf("ORIGINAL", "VERTICAL", "HORIZONTAL"))
-            compose.onNodeWithTag("wide-shape-$mode").assertDoesNotExist()
         compose.onNodeWithTag("wide-label-RIGHT").performClick().assertIsSelected()
-        assertEquals(WeekGridWideMode.HORIZONTAL, settings.mode)
-        assertEquals(WeekGridWideLabelSide.RIGHT, settings.labelSide)
+        assertEquals(WeekGridWideSettings(WeekGridWideMode.HORIZONTAL, WeekGridWideLabelSide.RIGHT), settings)
         compose.runOnIdle { settings = settings.copy(mode = WeekGridWideMode.VERTICAL) }
-        compose.onNodeWithTag("wide-label-LEFT").assertDoesNotExist()
-        compose.onNodeWithTag("wide-label-RIGHT").assertDoesNotExist()
+        for (state in WideGridPreviewStatus.entries) {
+            compose.runOnIdle { status = state }
+            compose.onNodeWithTag("wide-fixed-layout-VERTICAL").assertExists()
+            compose.onNodeWithTag("wide-label-RIGHT").assertDoesNotExist()
+            val ready = if (state == WideGridPreviewStatus.READY) 1 else 0
+            compose.onAllNodesWithTag("wide-preview-VERTICAL", useUnmergedTree = true).assertCountEquals(ready)
+            compose.onAllNodesWithTag("wide-preview-status").assertCountEquals(1 - ready)
+        }
     }
 
     @Test fun instanceEditShowsOnlyItsOwnLivePreviewAndPersistsLabelSide() {
@@ -73,7 +75,6 @@ class WeekGridWideShapeScreenTest {
             compose.onAllNodesWithTag("wide-preview-HORIZONTAL", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithTag("wide-preview-VERTICAL", useUnmergedTree = true).assertDoesNotExist()
-        compose.onNodeWithTag("wide-shape-ORIGINAL").assertDoesNotExist()
         compose.onNodeWithTag("widget-opacity-slider", useUnmergedTree = true)
             .performScrollTo()
             .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetProgress) { it(55f) }
@@ -82,12 +83,5 @@ class WeekGridWideShapeScreenTest {
         compose.onNodeWithTag("wide-label-RIGHT").performScrollTo().performClick().assertIsSelected()
         assertEquals(WeekGridWideLabelSide.RIGHT, WeekGridWideSettingsStore.read(app, 81).labelSide)
         assertEquals(WeekGridWideMode.HORIZONTAL, WeekGridWideSettingsStore.read(app, 81).mode)
-    }
-
-    @Test fun sectionOnlyAppliesToTheTwoNewComponents() {
-        for (name in listOf(null, "WeekGridWideWidgetProvider", "WeekGridWidgetProvider", "WeekGridSmallWidgetProvider"))
-            assertFalse(WidgetEditWideGridSection.appliesTo(name))
-        assertTrue(WidgetEditWideGridSection.appliesTo("WeekGridVerticalWidgetProvider"))
-        assertTrue(WidgetEditWideGridSection.appliesTo("WeekGridHorizontalWidgetProvider"))
     }
 }

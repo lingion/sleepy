@@ -245,7 +245,7 @@ internal const val MIGRATION_13_14_SQL = "ALTER TABLE time_tables ADD COLUMN rem
 
 internal const val MIGRATION_12_13_SQL = "ALTER TABLE courses ADD COLUMN fixedDate TEXT DEFAULT NULL"
 
-/** issue#26: v5→v6 逐条 SQL — 单一事实来源, CourseAliasMigrationTest 用 sqlite-jdbc 直接执行同一份 */
+/** issue#26: v5→v6 逐条 SQL — 单一事实来源, DatabaseMigrationTest 直接执行同一份 */
 
 internal val MIGRATION_5_6_STATEMENTS: List<String> = listOf(
     "ALTER TABLE courses ADD COLUMN alias TEXT NOT NULL DEFAULT ''"

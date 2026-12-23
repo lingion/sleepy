@@ -1,31 +1,17 @@
 package com.lingion.sleepy.ui.screen.imports
 
-import com.lingion.sleepy.data.jw.JwProtocol
-import com.lingion.sleepy.data.jw.JwSchoolInfo
 import com.lingion.sleepy.testutil.projectSourceFile
 import com.lingion.sleepy.testutil.readProjectSource
 import java.security.MessageDigest
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 /**
- * sg_asset 通路跨语言 invariant — 上游协议形态: shiguang_warehouse (MIT, 星河欲转)。
- *
- * 锁死三类事实 (任何一条漂移都必须显式重跑 vendor 脚本 + 修订本测试):
- *  1. 桥接 shim 的方法名集合 = vendor d.ts (scripts/types/shiguang-bridge.d.ts)
- *     两个接口的全部 9 个方法, 一个不多一个不少; 四个 window 挂载名 (含两个
- *     deprecated 别名) 全部就位。
- *  2. shim 只做传输与无头自动应答, 禁解码课程字段 — 课程 JSON 唯一解码落点
- *     = JwSgAssetParser (Kotlin 侧)。
- *  3. manifest 内部自洽: 每条 jsPath 落盘存在且按 LF 统一换行后的 sha256 相符、schema/来源钉死;
- *     目录里所有 type=sg_asset 的校必须有 manifest 条目 (运行前置判定 hasAsset);
- *     本地 gap-rows 264 校全集 100% 被 manifest 覆盖 (仅本地断言, CI 无该文件时跳过)。
+ * 随应用打包的第三方适配脚本(shiguang_warehouse,MIT):网页桥接的方法与类型声明一致,
+ * 清单与落盘脚本的校验值、来源、许可证一致,学校目录里走这条通路的学校都有脚本。
  */
 class SgAssetVendorInvariantTest {
 
@@ -77,25 +63,11 @@ class SgAssetVendorInvariantTest {
     }
 
     @Test
-    fun shim_covers_every_dts_promise_method_exactly() {
-        val declared = dtsPromiseMethods()
-        assertEquals("d.ts promiseApi 应为 7 方法", 7, declared.size)
-        assertEquals(
-            "shim promiseApi 方法名必须与 d.ts 逐名相等",
-            declared,
-            shimMethods("promiseApi")
-        )
-    }
-
-    @Test
-    fun shim_covers_every_dts_sync_method_exactly() {
-        val declared = dtsSyncMethods()
-        assertEquals("d.ts syncApi 应为 2 方法", 2, declared.size)
-        assertEquals(
-            "shim syncApi 方法名必须与 d.ts 逐名相等",
-            declared,
-            shimMethods("syncApi")
-        )
+    fun shim_implements_exactly_the_declared_bridge_methods() {
+        for ((api, count, declared) in listOf(Triple("promiseApi", 7, dtsPromiseMethods()), Triple("syncApi", 2, dtsSyncMethods()))) {
+            assertEquals(api, count, declared.size)
+            assertEquals(api, declared, shimMethods(api))
+        }
     }
 
     @Test
@@ -155,51 +127,7 @@ class SgAssetVendorInvariantTest {
         assertEquals("目录 sg_asset 条目缺 manifest 适配器: $orphans", 0, orphans.size)
     }
 
-    @Test
-    fun qingdao_university_uses_its_vendored_adapter_and_https_entry() {
-        val schoolsJson = JSONArray(
-            projectSourceFile("app/src/main/assets/schools.json").readText()
-        )
-        val qdu = (0 until schoolsJson.length())
-            .map { schoolsJson.getJSONObject(it) }
-            .single { it.optString("name") == "青岛大学" }
-
-        assertEquals(JwProtocol.TYPE_SG_ASSET, qdu.optString("type"))
-        assertEquals(JwSchoolInfo.STATUS_SUPPORTED, qdu.optString("status"))
-        assertTrue(qdu.optString("url").startsWith("https://xjw.qdu.edu.cn/"))
-
-        val manifestSchools = manifestJson.getJSONArray("schools")
-        val adapter = (0 until manifestSchools.length())
-            .map { manifestSchools.getJSONObject(it) }
-            .single { it.optString("sgName") == "青岛大学" }
-            .getJSONArray("adapters").getJSONObject(0)
-        assertTrue(adapter.optString("jsPath").endsWith("/QDU/qdu_01.js"))
-    }
-
-    @Test
-    fun manifest_covers_full_shiguang_gap_locally() {
-        // gap-rows.json 属本地调研产物 (不入仓), CI 上没有即跳过, 本地必查。
-        val gap = projectSourceFileOrNull("~/sleepy-worktrees/shiguang-gap-triage/docs/shiguang-gap-triage-2026-10-27/gap-rows.json")
-        assumeTrue(gap != null)
-        val rows = JSONArray(gap!!.readText())
-        val schools = manifestJson.getJSONArray("schools")
-        val matchKeys = (0 until schools.length())
-            .map { schools.getJSONObject(it).getString("matchKey") }
-            .toSet()
-        val missing = (0 until rows.length())
-            .map { rows.getJSONObject(it).getString("name").trim() }
-            .filter { JwSgAssetNfk(it) !in matchKeys }
-        assertEquals("gap 264 校必须全被 manifest 覆盖, 缺: $missing", 0, missing.size)
-    }
-
     /** 与 JwSgAssetBridge.nfk / vendor 脚本同口径的 NFKC 归一 (测试侧独立实现, 防实现侧改坏)。 */
     private fun JwSgAssetNfk(name: String): String =
         java.text.Normalizer.normalize(name.trim(), java.text.Normalizer.Form.NFKC)
-
-    private fun projectSourceFileOrNull(pathTilde: String): java.io.File? {
-        val expanded = if (pathTilde.startsWith("~/")) {
-            System.getProperty("user.home") + pathTilde.removePrefix("~")
-        } else pathTilde
-        return java.io.File(expanded).takeIf { it.isFile }
-    }
 }

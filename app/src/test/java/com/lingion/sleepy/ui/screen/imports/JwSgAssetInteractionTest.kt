@@ -11,7 +11,11 @@ import android.widget.TextView
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -22,11 +26,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.LooperMode
 import org.robolectric.shadows.ShadowAlertDialog
 
-/**
- * 直接操作生产 host 的真实原生弹窗，不用另一份状态模型替代实现。
- * 新文件在修复前不存在，因此不能把此前的编译失败记作功能红测。
- * 本测试尚未覆盖主线程拥有的 WebView 与 JS shim 接线，也不代表真实设备验证。
- */
+/** 适配脚本请求的原生弹窗:直接操作真实弹窗,核对回传给网页的内容。 */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
 @LooperMode(LooperMode.Mode.PAUSED)
@@ -113,7 +113,7 @@ class JwSgAssetInteractionTest {
     }
 
     @Test
-    fun selectionWithNegativeDefaultHasNoCheckedItemAndCannotConfirm() {
+    fun selectionNeedsAnExplicitOrValidDefaultItem() {
         request(1, "singleSelection", "items" to JSONArray(listOf("甲", "乙")), "defaultSelectedIndex" to -1)
         val dialog = dialog()
         assertEquals(-1, dialog.listView.checkedItemPosition)
@@ -124,17 +124,15 @@ class JwSgAssetInteractionTest {
         assertEquals(1, response().getInt(3))
         acknowledge(1, 1, true)
         assertFalse(dialog.isShowing)
-    }
 
-    @Test
-    fun validSelectionDefaultStillWaitsAndOutOfBoundsDefaultDoesNotChooseFirst() {
-        request(1, "singleSelection", "itemsJsonString" to "[\"甲\",\"乙\"]", "defaultSelectedIndex" to 1)
-        val first = dialog()
-        assertEquals(1, first.listView.checkedItemPosition)
-        assertTrue(webView.scripts.isEmpty())
-        first.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
-        acknowledge(1, 1, true)
-        request(2, "singleSelection", "items" to JSONArray(listOf("甲", "乙")), "defaultSelectedIndex" to 20)
+        // 有效的默认项会选中,但仍等用户确认;越界的默认项不能变成第一项。
+        val answered = webView.scripts.size
+        request(2, "singleSelection", "itemsJsonString" to "[\"甲\",\"乙\"]", "defaultSelectedIndex" to 1)
+        assertEquals(1, dialog().listView.checkedItemPosition)
+        assertEquals(answered, webView.scripts.size)
+        dialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        acknowledge(2, 1, true)
+        request(3, "singleSelection", "items" to JSONArray(listOf("甲", "乙")), "defaultSelectedIndex" to 20)
         assertEquals(-1, dialog().listView.checkedItemPosition)
         assertFalse(dialog().getButton(AlertDialog.BUTTON_POSITIVE).isEnabled)
     }
@@ -197,17 +195,15 @@ class JwSgAssetInteractionTest {
         next.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
         acknowledge(1, 1, true, session = "new")
         assertFalse("旧会话请求不能加入新队列", next.isShowing)
-    }
 
-    @Test
-    fun externalCleanupSendsCancellationWithoutUserCallback() {
-        request(1, "singleSelection", "items" to JSONArray(listOf("甲")))
-        val old = dialog()
+        // 页面自己收尾时不算用户取消。
+        val cancellations = userCancellations
+        request(3, "singleSelection", "items" to JSONArray(listOf("甲")), session = "new")
+        val last = dialog()
         host.cancelSession()
-        assertFalse(old.isShowing)
+        assertFalse(last.isShowing)
         assertTrue(response().isNull(3))
-        assertEquals(0, userCancellations)
-        assertEquals(listOf(true, false), waiting)
+        assertEquals(cancellations, userCancellations)
     }
 
     @Test

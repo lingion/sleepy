@@ -3,6 +3,7 @@ package com.lingion.sleepy.ui.component.liquidglass
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,13 +24,13 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import kotlin.math.abs
 
 /** GPU evidence for the sampling graph; a CPU golden cannot exercise RuntimeShader. */
 @RunWith(AndroidJUnit4::class)
@@ -174,28 +175,41 @@ class GlassMaterialSamplingRenderTest {
         assertEquals("changing excluded foreground cannot change the child's optical input", first, second)
     }
 
-    @Test fun materialDesignKeepsItsOrdinaryBackingAndCreatesNoMaterialScope() {
+    @Test fun aLiveBackgroundReachesUntintedGlassAndNeighborsKeepTheirOwnTint() {
+        assumeTrue(Build.VERSION.SDK_INT >= 33)
+        val source = mutableStateOf(Color.Red)
         compose.setContent {
             MaterialTheme {
-                CompositionLocalProvider(LocalUiStyle provides UiStyle.Classic) {
-                    GlassHost(enabled = false, modifier = Modifier.size(120.dp), background = Color.Red) {
-                        val scope = rememberGlassMaterialScope(RectangleShape)
-                        check(scope == null)
-                        Box(Modifier.size(100.dp).glassSurfaceBackground(Color.Blue, RectangleShape, materialScope = scope)) {
-                            GlassMaterialContent(scope) {
-                                Box(Modifier.offset(20.dp, 20.dp).size(60.dp).glassControl(RectangleShape).testTag("sampling-child"))
-                            }
+                CompositionLocalProvider(LocalUiStyle provides UiStyle.LiquidGlass) {
+                    GlassHost(modifier = Modifier.size(180.dp, 60.dp), background = Color.White) {
+                        GlassBackground(depth = 0f, modifier = Modifier.size(180.dp, 60.dp)) {
+                            Box(Modifier.size(180.dp, 60.dp).background(source.value))
+                        }
+                        Row {
+                            Box(Modifier.size(60.dp).glassControl(enabled = false).testTag("sampling-child"))
+                            Box(Modifier.size(60.dp).glassControl(tint = Color.Red).testTag("red-pane"))
+                            Box(Modifier.size(60.dp).glassControl(tint = Color.Blue).testTag("blue-pane"))
                         }
                     }
                 }
             }
         }
-        assertEquals(android.graphics.Color.BLUE, centerPixel())
+        val before = centerPixel()
+        assertTrue("red source must reach the optical material", android.graphics.Color.red(before) > android.graphics.Color.green(before) + 30)
+        compose.runOnIdle { source.value = Color.Green }
+        val after = centerPixel()
+        assertTrue("a source change must update an existing pane", android.graphics.Color.green(after) > android.graphics.Color.red(after) + 30)
+        compose.runOnIdle { source.value = Color.White }
+        // 相邻面板共用着色器, 后画的不能覆盖先画的参数。
+        val red = centerPixel("red-pane")
+        val blue = centerPixel("blue-pane")
+        assertTrue("red pane keeps its tint: ${red.toUInt().toString(16)}", android.graphics.Color.red(red) > android.graphics.Color.blue(red) + 80)
+        assertTrue("blue pane keeps its tint: ${blue.toUInt().toString(16)}", android.graphics.Color.blue(blue) > android.graphics.Color.red(blue) + 80)
     }
 
-    private fun centerPixel(): Int {
+    private fun centerPixel(tag: String = "sampling-child"): Int {
         compose.waitForIdle()
-        val image = compose.onNodeWithTag("sampling-child").captureToImage().asAndroidBitmap()
+        val image = compose.onNodeWithTag(tag).captureToImage().asAndroidBitmap()
         return image.getPixel(image.width / 2, image.height / 2)
     }
 

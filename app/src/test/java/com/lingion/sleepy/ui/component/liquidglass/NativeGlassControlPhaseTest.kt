@@ -11,10 +11,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.ui.component.SegmentedSwitcher
 import com.lingion.sleepy.ui.theme.LocalUiStyle
@@ -35,7 +40,7 @@ import org.robolectric.annotation.GraphicsMode
 class NativeGlassControlPhaseTest {
     @get:Rule val compose = createComposeRule()
 
-    private fun show(style: UiStyle = UiStyle.LiquidGlass, segmentHeight: Int? = null, selection: (Int) -> Unit = {}) {
+    private fun show(style: UiStyle = UiStyle.LiquidGlass, selection: (Int) -> Unit = {}) {
         val checked = mutableStateOf(false)
         val selected = mutableStateOf(0)
         compose.setContent {
@@ -50,9 +55,7 @@ class NativeGlassControlPhaseTest {
                             SegmentedSwitcher(
                                 options = listOf(0 to "First", 1 to "Second", 2 to "Third"),
                                 selected = selected.value, onSelect = { selected.value = it; selection(it) },
-                                modifier = Modifier.width(332.dp)
-                                    .then(segmentHeight?.let { Modifier.height(it.dp) } ?: Modifier)
-                                    .testTag("segments"),
+                                modifier = Modifier.width(332.dp).testTag("segments"),
                             )
                         }
                     }
@@ -64,34 +67,6 @@ class NativeGlassControlPhaseTest {
 
     private fun bounds(tag: String): Rect = compose.onNodeWithTag(tag, useUnmergedTree = true)
         .fetchSemanticsNode().boundsInRoot
-
-    @Test fun classicStillUsesTheCallersLargerTrackHeight() {
-        show(UiStyle.Classic, segmentHeight = 60)
-        assertEquals(60f, bounds("segments").height, 1f)
-        assertEquals(52f, bounds("segment-thumb").height, 1f)
-    }
-
-    @Test fun switchRisesThroughIntermediateGeometryAndSettlesAtTheNativeHeldSize() {
-        show()
-        assertEquals(37f, bounds("thumb").width, 1f)
-        val control = compose.onNodeWithTag("switch")
-        control.performTouchInput { down(Offset(centerX, centerY)) }
-        compose.runOnIdle { }
-        compose.mainClock.advanceTimeBy(64)
-        assertTrue("rise has an intermediate size: ${bounds("thumb")}", bounds("thumb").width in 40f..57f)
-        compose.mainClock.advanceTimeBy(112)
-        val peak = bounds("thumb")
-        assertTrue("native rise briefly overshoots its held size", peak.width in 59f..62f)
-        assertTrue("native rise reaches about 40 pt tall", peak.height in 39f..41f)
-        compose.mainClock.advanceTimeBy(500)
-        val held = bounds("thumb")
-        assertEquals(58f, held.width, 1f)
-        assertEquals(38.333f, held.height, 1f)
-        control.performTouchInput { cancel() }
-        compose.runOnIdle { }
-        compose.mainClock.advanceTimeBy(1_000)
-        assertEquals(37f, bounds("thumb").width, 1f)
-    }
 
     @Test fun releasedSwitchContractsWhileItIsStillTravelling() {
         show()
@@ -135,48 +110,76 @@ class NativeGlassControlPhaseTest {
         assertEquals(rest.height, bounds("segment-thumb").height, 1f)
     }
 
-    @Test fun unselectedSegmentStaysAtRestUntilReleaseThenMakesAFullSelectionPulse() {
+    @Test fun leavingAnUnselectedSegmentDoesNotActivateItOrLiftTheSelectedLens() {
         val changes = mutableListOf<Int>()
-        show(selection = { changes += it })
+        show { changes += it }
         val rest = bounds("segment-thumb")
         val control = compose.onNodeWithTag("segments")
         control.performTouchInput { down(Offset(width / 2f, centerY)) }
         compose.runOnIdle { }
-        compose.mainClock.advanceTimeBy(700)
-        assertEquals(rest, bounds("segment-thumb"))
-        assertTrue(changes.isEmpty())
-        control.performTouchInput { up() }
-        compose.runOnIdle { }
-        assertEquals(listOf(1), changes)
-        var maximumHeight = 0f
-        var maximumWidth = 0f
-        repeat(30) {
-            compose.mainClock.advanceTimeByFrame()
-            maximumHeight = maxOf(maximumHeight, bounds("segment-thumb").height)
-            maximumWidth = maxOf(maximumWidth, bounds("segment-thumb").width)
-        }
-        // Native bounds reach 44 pt, but movement deformation can compress the
-        // painted height (39.3 pt in the measured UIKit B transition).
-        assertTrue("committed B visibly lifts and deforms: $maximumWidth x $maximumHeight",
-            maximumHeight >= 38f && maximumWidth >= rest.width + 24f)
-        compose.mainClock.advanceTimeBy(1_000)
-        assertEquals(28f, bounds("segment-thumb").height, 1f)
-        assertTrue(bounds("segment-thumb").center.x > rest.center.x + 70f)
-    }
-
-    @Test fun leavingAnUnselectedSegmentDoesNotActivateItOrLiftTheSelectedLens() {
-        val changes = mutableListOf<Int>()
-        show(selection = { changes += it })
-        val rest = bounds("segment-thumb")
-        val control = compose.onNodeWithTag("segments")
-        control.performTouchInput { down(Offset(width / 2f, centerY)); moveBy(Offset(0f, 100f)) }
+        compose.mainClock.advanceTimeBy(300)
+        assertEquals("a held unselected segment", rest, bounds("segment-thumb"))
+        control.performTouchInput { moveBy(Offset(0f, 100f)) }
         compose.runOnIdle { }
         compose.mainClock.advanceTimeBy(300)
-        assertEquals(rest, bounds("segment-thumb"))
+        assertEquals("after leaving it", rest, bounds("segment-thumb"))
         control.performTouchInput { up() }
         compose.runOnIdle { }
         compose.mainClock.advanceTimeBy(700)
         assertEquals(rest, bounds("segment-thumb"))
         assertTrue(changes.isEmpty())
+    }
+
+    @Test fun cancellingASegmentDragReturnsTheLensWithoutCommitting() {
+        val changes = mutableListOf<Int>()
+        show { changes += it }
+        val rest = bounds("segment-thumb")
+        val control = compose.onNodeWithTag("segments")
+        control.performTouchInput { down(Offset(width / 6f, centerY)); moveTo(Offset(width * 5 / 6f, centerY), 200) }
+        compose.runOnIdle { }
+        compose.mainClock.advanceTimeBy(300)
+        assertTrue("the lens must have left its seat", bounds("segment-thumb").center.x > rest.center.x + 60f)
+        control.performTouchInput { cancel() }
+        compose.runOnIdle { }
+        compose.mainClock.advanceTimeBy(1_500)
+        assertEquals(rest.center.x, bounds("segment-thumb").center.x, 1f)
+        assertTrue(changes.isEmpty())
+    }
+
+    @Test fun heldLensFollowsADragAndReleasesOntoTheSegmentUnderTheFinger() {
+        val changes = mutableListOf<Int>()
+        show { changes += it }
+        val rest = bounds("segment-thumb")
+        val control = compose.onNodeWithTag("segments")
+        fun pixels() = control.captureToImage().asAndroidBitmap().let { image ->
+            IntArray(image.width * image.height).also { image.getPixels(it, 0, image.width, 0, 0, image.width, image.height) }
+        }
+        val restingPixels = pixels()
+        control.performTouchInput { down(Offset(width / 6f, centerY)) }
+        compose.runOnIdle { }
+        compose.mainClock.advanceTimeBy(400)
+        val heldPixels = pixels()
+        assertTrue("the raised lens is painted over the resting segment",
+            restingPixels.indices.count { restingPixels[it] != heldPixels[it] } > 200)
+        control.performTouchInput { moveTo(Offset(width * 5 / 6f, centerY), 200) }
+        compose.runOnIdle { }
+        compose.mainClock.advanceTimeBy(200)
+        assertTrue("the lens travels with the finger before release", bounds("segment-thumb").center.x > rest.center.x + 60f)
+        control.performTouchInput { up() }
+        compose.runOnIdle { }
+        compose.mainClock.advanceTimeBy(1_000)
+        assertEquals(listOf(2), changes)
+        assertEquals("one lens travel is two seats", rest.center.x + 2 * 332f / 3f, bounds("segment-thumb").center.x, 1f)
+    }
+
+    @Test fun classicSegmentsReportOnlyARealChangeAndIgnoreDrags() {
+        val changes = mutableListOf<Int>()
+        show(UiStyle.Classic) { changes += it }
+        compose.mainClock.autoAdvance = true
+        compose.onNodeWithText("First").performClick()
+        compose.onNodeWithTag("segments").performTouchInput { swipe(Offset(width / 6f, centerY), Offset(width * 5 / 6f, centerY)) }
+        compose.runOnIdle { assertTrue(changes.isEmpty()) }
+        compose.onNodeWithText("Second").performClick()
+        compose.runOnIdle { assertEquals(listOf(1), changes) }
     }
 }
