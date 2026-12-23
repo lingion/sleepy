@@ -16,5 +16,5 @@ Original run identifiers:
 - Segment: `-_NativeReferenceTests_testDragVelocityMatrix_-A2BF6EC8-C7A6-40BB-AF92-723690A9A08F`
 - Dock: `-_NativeReferenceTests_testDragVelocityMatrix_-4AEBDB2F-E5D0-4E11-9E63-2DE75289B029`
 
-The model is an approximation. Tests bound its residual against the recordings;
-they do not assert that its spring parameters are Apple's internal parameters.
+The model is an approximation. These recordings are kept as calibration evidence
+for the spring parameters; no unit test reads them.

@@ -15,8 +15,6 @@
 | `empty_table.html` | `empty_table.expected.json` | 边界：完整表头/组头/行头，所有课程格 `&nbsp;` → 0 课程 |
 | `login_page.html` | `login_page.expected.json` | 边界：登录页无 `Table1` → 0 课程，JwProtocolDetector 应识别为 TYPE_LOGIN |
 
-辅助：`_verify.py` —— 忠实移植 upstream ZhengFangParser type=0 路径的 Python 实现，对所有 fixture 自检。
-跑法：`python3 _verify.py`，预期全 PASS。
 
 ## 字段语义（与 JwCourse.kt 一致）
 

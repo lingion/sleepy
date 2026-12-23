@@ -46,7 +46,6 @@ class JwNnnuImportTest {
         val actual = courses.map { "${it.name}|${it.day}|${it.startNode}|${it.endNode}|${it.startWeek}|${it.endWeek}" }
         assertEquals(expected, actual.toSet())
         assertEquals(33, courses.size)
-        assertEquals(15, courses.map { it.name }.distinct().size)
         assertTrue(courses.all { it.teacher.startsWith("教师") && it.room.startsWith("教室") })
         assertTrue(courses.all { it.type == 0 })
     }

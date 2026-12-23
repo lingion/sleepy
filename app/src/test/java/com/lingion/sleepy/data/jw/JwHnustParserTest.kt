@@ -3,86 +3,53 @@ package com.lingion.sleepy.data.jw
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/**
- * JwHnustParser 单测 — T3（hnust 协议，kbtable + div display:none）
- * fixture: src/test/resources/jw/hnust-urp/hnust_*.html
- */
+/** 湖南科技大学 kbtable：每格的 div id 前段是大节号，课程按 br 分字段。 */
 class JwHnustParserTest {
+    private fun page(vararg cells: String) =
+        "<table id='kbtable'><tr><td>节次</td>${cells.joinToString("") { "<td>$it</td>" }}</tr></table>"
+    private fun block(id: String, text: String, style: String = "") = "<div id='$id' style='$style'>$text</div>"
+    private fun expect(source: String, vararg expected: JwCourse) = assertJwRoutes("hnust", source, expected.toList())
 
-    private fun html(name: String): String =
-        javaClass.classLoader.getResource("jw/hnust-urp/$name.html")!!.readText()
-
-    @Test
-    fun hnust_kbtable_hidden_div_6条() {
-        val courses = JwHnustParser(html("hnust_kbtable_hidden_div"), 0).generateCourseList()
-        assertEquals(6, courses.size)
-
-        val math = courses.first { it.name == "高等数学" }
-        assertEquals(1, math.day); assertEquals(1, math.startNode); assertEquals(2, math.endNode)
-        assertEquals(1, math.startWeek); assertEquals(16, math.endWeek)
-        assertEquals(0, math.type); assertEquals("张老师", math.teacher); assertEquals("主楼A101", math.room)
-
-        // div id="2-2" → startNode = 2*2-1 = 3；周次 "2-15周,17周" 拆 2 条
-        val eng = courses.filter { it.name == "大学英语" }.sortedBy { it.startWeek }
-        assertEquals(2, eng.size)
-        assertEquals(2, eng[0].day); assertEquals(3, eng[0].startNode); assertEquals(4, eng[0].endNode)
-        assertEquals(2, eng[0].startWeek); assertEquals(15, eng[0].endWeek)
-        assertEquals(17, eng[1].startWeek); assertEquals(17, eng[1].endWeek)
-
-        // div id="3-3" → startNode=5；id="5-5" → startNode=9
-        assertEquals(5, courses.first { it.name == "线性代数" }.startNode)
-        val cs = courses.first { it.name == "计算机基础" }
-        assertEquals(9, cs.startNode); assertEquals(10, cs.endNode); assertEquals(5, cs.day)
-        assertEquals(5, cs.startWeek); assertEquals(12, cs.endWeek)
+    @Test fun `隐藏课程样本保留全部字段与拆开的周次`() {
+        val source = jwResource("hnust-urp/hnust_kbtable_hidden_div.html")
+        assertEquals(
+            """
+            高等数学|张老师|主楼A101|1|1-2|1-16|0
+            大学英语|李老师|文科楼B202|2|3-4|2-15|0
+            大学英语|李老师|文科楼B202|2|3-4|17-17|0
+            线性代数|王老师|理科楼C303|3|5-6|3-12|0
+            大学物理|赵老师|实验楼D404|4|7-8|1-16|0
+            计算机基础|陈老师|信息楼E505|5|9-10|5-12|0
+            """.trimIndent(),
+            jwRows(JwHnustParser(source, 0).generateCourseList()),
+        )
     }
 
-    @Test
-    fun hnust_empty_kbtable_返回空() {
-        assertEquals(0, JwHnustParser(html("hnust_empty_kbtable"), 0).generateCourseList().size)
+    @Test fun `现代页面可见与隐藏副本只算一次而旧模式按显隐取其一`() {
+        val content = "课程甲<br>张<br>1-2周<br>A"
+        val lesson = JwCourse("课程甲", "A", "张", 1, 1, 2, 1, 2)
+        val visible = page(block("1-1", content))
+        val hidden = page(block("1-1", content, "display: none;"))
+        for (source in listOf(visible, hidden, page(block("1-1", content) + block("1-2", content, "display:none;"))))
+            expect(source, lesson)
+        for ((mode, source, count) in listOf(Triple(0, visible, 0), Triple(0, hidden, 1), Triple(1, visible, 1), Triple(1, hidden, 0)))
+            assertEquals("oldQzType=$mode $source", count, JwHnustParser(source, mode).generateCourseList().size)
     }
 
-    @Test
-    fun hnust_login_page_无kbtable返回空不抛() {
-        assertEquals(0, JwHnustParser(html("hnust_login_page"), 0).generateCourseList().size)
+    @Test fun `同一格内每门课的班级备注教师教室与单双周互不串用`() {
+        expect(page("", block("5-2", "课程甲<br/>一班<br/>张<br/>1-5单周,8-10双周<br/>A<br/>课程乙<br/>李<br/>7周,12周<br/>B")),
+            JwCourse("课程甲", "A", "张", 2, 9, 10, 1, 5, 1, note = "一班"),
+            JwCourse("课程甲", "A", "张", 2, 9, 10, 8, 10, 2, note = "一班"),
+            JwCourse("课程乙", "B", "李", 2, 9, 10, 7, 7),
+            JwCourse("课程乙", "B", "李", 2, 9, 10, 12, 12))
     }
 
-    @Test
-    fun hnust_style两种写法都识别() {
-        // 真实页 "display: none;"（冒号后空格）与 fixture "display:none;"（无空格）必须都能命中
-        val withSpace = """
-<html><body><table id="kbtable"><tr>
-<td>节次</td><td><div id="1-1" style="display: none;">课A<br>王老师<br>1-10周<br>教室X</div></td>
-<td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>
-</tr></table></body></html>""".trimIndent()
-        val noSpace = withSpace.replace("display: none;", "display:none;")
-        val c1 = JwHnustParser(withSpace, 0).generateCourseList()
-        val c2 = JwHnustParser(noSpace, 0).generateCourseList()
-        assertEquals("带空格写法应命中", 1, c1.size)
-        assertEquals("无空格写法应命中", 1, c2.size)
-        assertEquals("课A", c1[0].name); assertEquals(1, c1[0].startNode); assertEquals(2, c1[0].endNode)
-        assertEquals(1, c1[0].day); assertEquals(1, c1[0].startWeek); assertEquals(10, c1[0].endWeek)
-    }
-
-    @Test
-    fun hnust_oldQzType1_反向过滤() {
-        // oldQzType=1（东北石油大学模式）：style != display:none 的 div 才是课
-        val src = """
-<html><body><table id="kbtable"><tr>
-<td>节次</td><td><div id="1-1">课B<br>李老师<br>1-8周<br>教室Y</div></td>
-<td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>
-</tr></table></body></html>""".trimIndent()
-        val courses = JwHnustParser(src, 1).generateCourseList()
-        assertEquals(1, courses.size)
-        assertEquals("课B", courses[0].name)
-        // 同一页面用 oldQzType=0 应 0 产出（div 无 display:none 样式）
-        assertEquals(0, JwHnustParser(src, 0).generateCourseList().size)
-    }
-
-    @Test
-    fun hnust_默认按现代协议读取可见课程() {
-        // 当前协议不按 CSS 隐藏状态过滤；显式旧模式仍可单独选择。
-        val plain = """<html><body><table id="kbtable"><tr><td>节次</td><td><div id="1-1">课C<br>师<br>1-2周<br>房</div></td></tr></table></body></html>"""
-        assertEquals(1, JwHnustParser(plain).generateCourseList().size)
-        assertEquals(1, JwHnustParser(plain, 1).generateCourseList().size)
+    @Test fun `非法周次节次与越界列不产生课程且不影响后一门`() {
+        fun one(id: String) = block(id, "坏节<br>张<br>1周<br>A")
+        expect(page(block("1-1", "负周<br>张<br>-1-4周<br>A<br>坏周<br>李<br>1.5周<br>B<br>有效课<br>王<br>7周<br>C") +
+            one("0-1") + one("x2-1") + one("2147483647-1")), JwCourse("有效课", "C", "王", 1, 1, 2, 7, 7))
+        val outside = one("1-1")
+        expect("<table id='kbtable'><tr><td>$outside</td>${"<td></td>".repeat(7)}<td>$outside</td></tr></table>")
+        for (name in listOf("hnust_empty_kbtable", "hnust_login_page")) expect(jwResource("hnust-urp/$name.html"))
     }
 }

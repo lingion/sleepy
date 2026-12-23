@@ -20,25 +20,14 @@ class SchoolBoundaryLoadingTest {
     private val sample = SchoolBoundaryFixture.bytes("""{"areas":[{"name":"A",
         "polygons":[[[[0,0],[10,0],[10,10],[0,10],[0,0]]]]}]}""")
 
-    @Test fun `unknown truncated and trailing formats are rejected`() {
-        for (data in listOf(ByteArray(4), sample.copyOf(12), sample + byteArrayOf(1))) {
-            try {
-                OfflineSchoolCityIndex.parse(ByteArrayInputStream(data))
-                fail("Invalid boundary stream accepted")
-            } catch (_: IllegalArgumentException) { }
-            catch (_: java.io.EOFException) { }
-        }
-    }
-
-    @Test fun `invalid ring count and out of range coordinates are rejected`() {
-        val tooShort = SchoolBoundaryFixture.bytes("""{"areas":[{"name":"A",
-            "polygons":[[[[0,0],[1,1]]]]}]}""")
-        val outside = SchoolBoundaryFixture.bytes("""{"areas":[{"name":"A",
-            "polygons":[[[[181,0],[1,1],[0,0]]]]}]}""")
-        for (data in listOf(tooShort, outside)) {
-            assertThrows(IllegalArgumentException::class.java) {
-                OfflineSchoolCityIndex.parse(ByteArrayInputStream(data))
-            }
+    @Test fun `damaged boundary files are rejected`() {
+        fun ring(points: String) = SchoolBoundaryFixture.bytes("""{"areas":[{"name":"A","polygons":[[$points]]}]}""")
+        for ((case, data) in mapOf(
+            "未知格式" to ByteArray(4), "截断" to sample.copyOf(12), "多余内容" to sample + byteArrayOf(1),
+            "点数不足" to ring("[[0,0],[1,1]]"), "坐标越界" to ring("[[181,0],[1,1],[0,0]]"),
+        )) {
+            val error = assertThrows(case, Exception::class.java) { OfflineSchoolCityIndex.parse(ByteArrayInputStream(data)) }
+            assertTrue("$case: $error", error is IllegalArgumentException || error is java.io.EOFException)
         }
     }
 

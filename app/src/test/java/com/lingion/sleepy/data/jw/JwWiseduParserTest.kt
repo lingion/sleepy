@@ -1,82 +1,35 @@
 package com.lingion.sleepy.data.jw
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * JwWiseduParser 单元测试 — 用哈工程真实 xskcb.do JSON 验证。
- *
- * 数据：src/test/resources/xskcb_heu.json（2025089104 学号 2025-2026-2 学期真实课表，34 行）。
- * 不依赖 Android Context / 数据库 / 模拟器，纯 JVM 跑。
- *
- * 预期（已用 Python 对同份数据交叉验证）：
- *   - 34 行 → 展开 46 个 JwCourse（多段课程按连续周次段拆分）
- *   - 1 个单周(type=1)：形势与政策（11,13,15,17 周 → 11-17 单周）
- *   - 体育（二）：周4 第3-4节 篮球训练馆 鲍伟 2-17周(每周)
- *   - 电路与电子I：3 段（2-5, 7-9, 11-14 周）
- */
+/** 金智教务 xskcb.do 课表响应。 */
 class JwWiseduParserTest {
-
-    private fun loadRealJson(): String {
-        val stream = javaClass.classLoader?.getResourceAsStream("xskcb_heu.json")
-        assertNotNull("测试资源 xskcb_heu.json 应存在", stream)
-        return stream!!.bufferedReader().use { it.readText() }
+    /** 哈尔滨工程大学真实响应 34 行；期望值另由脚本从原始 JSON 的 SKZC 位图独立换算，并与 ZCMC 文字周次逐行核对一致。 */
+    @Test fun `真实整表逐条核对，断开的周次拆段，隔周压缩为单周`() {
+        assertEquals("""
+            体育（二）|鲍伟|篮球训练馆|4/3-4/2-17
+            概率论与数理统计|王立刚|21B2103中|3/1-2/6-18 5/6-7/6-8 5/6-7/10-15 5/6-7/17-18
+            形势与政策|肖迪|21B0120中|4/1-2/11-17单
+            电路与电子I|罗天放|21B4115中|1/3-4/2-5 1/3-4/7-9 1/3-4/11-14 3/3-4/2-10
+            中国近现代史纲要|黄丽|21B2104中|2/8-10/2-9 2/8-10/11-16
+            军事理论|刁莹|21B0117中|2/6-7/2-9 2/6-7/11-18
+            学生心理工作技能|王俊红|21B2079中|4/11-13/3-10
+            电路与电子I|戚连刚|电工电子实验室3(21B3065、3067)|2/1-2/18-18
+            电路与电子I|戚连刚|电子电路智慧实验室3（21B2067、2069）|2/1-2/15-15 2/1-2/11-11 2/1-2/8-8 2/1-2/5-5
+            创新思维训练与实践——专业工程实践Ⅲ|侯长波|21B0071|6/11-13/2-4 6/11-13/6-8 7/6-9/6-6 7/6-10/3-4
+            大学英语（二）|孙卓敏|21B3107小|1/6-7/2-5 1/6-7/7-9 1/6-7/11-18 2/8-9/17-17
+            工科数学分析（二）|王晓莺|21B2086中|2/3-5/8-9 2/3-5/11-18 5/3-5/7-8 5/3-5/10-10
+            工科数学分析（二）|夏云霏|21B2086中|2/3-5/2-7 5/3-5/2-6
+            C程序与算法设计|张诣涵|11#123大|2/1-2/2-4 4/1-2/2-4 5/6-9/2-4
+            材料工程基础|张诣涵|11#122大|1/1-2/2-4 5/1-2/2-4 6/3-5/2-4
+            大学物理Ⅵ（一）|王雷|21B2104中|1/8-9/11-14 4/8-9/9-14
+            大学物理Ⅵ（一）|李春燕|21B2104中|1/8-9/2-5 1/8-9/7-9 4/8-9/2-8
+            大学物理Ⅵ（一）|张晓峻|逸03大|7/11-13/4-4
+        """.trimIndent(), jwGroupedRows(JwWiseduParser(checkNotNull(javaClass.getResource("/xskcb_heu.json")).readText()).generateCourseList()))
     }
 
-    @Test
-    fun `parses real HEU schedule - total count`() {
-        val courses = JwWiseduParser(loadRealJson()).generateCourseList()
-        println("HEU 真实课表解析出 ${courses.size} 个 JwCourse:")
-        courses.groupBy { it.name }.forEach { (name, segs) ->
-            println("  $name × ${segs.size}: " + segs.joinToString { "周${it.day} ${it.startNode}-${it.endNode}节 ${it.startWeek}-${it.endWeek}周(t${it.type})" })
-        }
-        assertEquals("34 行展开后应为 46 个 JwCourse", 46, courses.size)
-    }
-
-    @Test
-    fun `single-week compression - 形势与政策`() {
-        val courses = JwWiseduParser(loadRealJson()).generateCourseList()
-        val type1 = courses.filter { it.type == 1 }
-        assertEquals("应恰好 1 个单周课段", 1, type1.size)
-        val xs = type1.first()
-        assertEquals("形势与政策", xs.name)
-        assertEquals(11, xs.startWeek)
-        assertEquals(17, xs.endWeek)
-        assertEquals(1, xs.type)
-    }
-
-    @Test
-    fun `field mapping - 体育（二）`() {
-        val courses = JwWiseduParser(loadRealJson()).generateCourseList()
-        val pe = courses.first { it.name == "体育（二）" }
-        assertEquals("篮球训练馆", pe.room)
-        assertEquals("鲍伟", pe.teacher)
-        assertEquals(4, pe.day)        // 周四
-        assertEquals(3, pe.startNode)
-        assertEquals(4, pe.endNode)
-        assertEquals(2, pe.startWeek)
-        assertEquals(17, pe.endWeek)
-        assertEquals(0, pe.type)       // 每周
-    }
-
-    @Test
-    fun `multi-segment split - 电路与电子I`() {
-        val courses = JwWiseduParser(loadRealJson()).generateCourseList()
-        // 电路与电子I 周一段 SKZC 含 3 个连续段 (2-5, 7-9, 11-14)
-        val circuit = courses.filter { it.name == "电路与电子I" && it.day == 1 }
-        val ranges = circuit.map { it.startWeek to it.endWeek }.toSet()
-        println("电路与电子I 周一段: $ranges")
-        assertTrue("应含 2-5 周段", ranges.contains(2 to 5))
-        assertTrue("应含 7-9 周段", ranges.contains(7 to 9))
-        assertTrue("应含 11-14 周段", ranges.contains(11 to 14))
-    }
-
-    @Test
-    fun `empty and malformed input - graceful`() {
-        assertEquals(0, JwWiseduParser("").generateCourseList().size)
-        assertEquals(0, JwWiseduParser("not json").generateCourseList().size)
-        assertEquals(0, JwWiseduParser("""{"code":"0","datas":{}}""").generateCourseList().size)
+    @Test fun `空响应、非 JSON 与缺少课表模块返回空`() {
+        for (source in listOf("", "not json", """{"code":"0","datas":{}}""")) assertEquals(source, emptyList<JwCourse>(), JwWiseduParser(source).generateCourseList())
     }
 }

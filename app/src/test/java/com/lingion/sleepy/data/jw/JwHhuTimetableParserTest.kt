@@ -2,26 +2,25 @@ package com.lingion.sleepy.data.jw
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Test
 
 class JwHhuTimetableParserTest {
     private val hhu = JwSchoolInfo("H", "河海大学", type = JwProtocol.TYPE_URP, catalogId = "H_河海大学")
 
+    private val html = checkNotNull(javaClass.getResource("/jw/hhu/hhu_semester_grid_synthetic.html")).readText()
+
     @Test
     fun hiddenFontsAreNotCourseNamesButVisibleFormattingIsRetained() {
-        val base = checkNotNull(javaClass.getResourceAsStream("/jw/hhu/hhu_semester_grid_synthetic.html"))
-            .bufferedReader().use { it.readText() }
         val widget = """<font style="color:red; DISPLAY : none ! important; margin:0"><br>示例操作</font>"""
-        val withActions = base.replace("<font title=\"班级\">忽略项</font>", "<font title=\"班级\">忽略项</font>$widget")
-        org.junit.Assert.assertNotEquals(base, withActions)
-        val expected = JwHhuTimetableParser(base).generateCourseList()
+        val withActions = html.replace("<font title=\"班级\">忽略项</font>", "<font title=\"班级\">忽略项</font>$widget")
+        assertNotEquals(html, withActions)
+        val expected = JwHhuTimetableParser(html).generateCourseList()
         assertEquals(8, expected.size)
         val withFormatting = withActions.replace("<font>例课甲</font>", "<font><b>例课甲</b></font>")
-        org.junit.Assert.assertNotEquals(withActions, withFormatting)
+        assertNotEquals(withActions, withFormatting)
         assertEquals(expected, JwHhuTimetableParser(withFormatting).generateCourseList())
     }
-
-    private val html = checkNotNull(javaClass.getResource("/jw/hhu/hhu_semester_grid_synthetic.html")).readText()
 
     @Test fun existingSchoolUsesTheModernGridThroughBothImportEntrypoints() {
         val declared = JwParserRegistry.parserFor(JwProtocol.TYPE_URP, html, hhu).generateCourseList()
@@ -104,20 +103,14 @@ class JwHhuTimetableParserTest {
         }
     }
 
-    @Test fun crossBandCourseUsesItsDisplayedPeriodRange() {
+    @Test fun crossBandCourseUsesItsDisplayedPeriodRangeOnce() {
         val page = crossBandGrid("第三大节")
         val courses = JwImportViewModel.parseHtmlStatic(page, JwProtocol.TYPE_URP, hhu).first
         val crossBand = JwCourse("跨节示例", day = 1, startNode = 6, endNode = 8, startWeek = 1, endWeek = 10)
         assertEquals(9, courses.size)
         assertEquals(crossBand, courses.single { it.name == "跨节示例" })
-    }
-
-    @Test fun sameCrossBandCourseInBothRowsIsImportedOnce() {
-        fun parse(vararg bands: String) =
-            JwImportViewModel.parseHtmlStatic(crossBandGrid(*bands), JwProtocol.TYPE_URP, hhu).first
-        val expected = parse("第三大节")
-        assertEquals(1, expected.count { it.name == "跨节示例" })
-        assertEquals(expected, parse("第三大节", "第四大节"))
+        assertEquals("两行重复出现只导入一次", courses,
+            JwImportViewModel.parseHtmlStatic(crossBandGrid("第三大节", "第四大节"), JwProtocol.TYPE_URP, hhu).first)
     }
 
     @Test fun periodsOutsideTheSchoolDayStillInvalidateTheGrid() {

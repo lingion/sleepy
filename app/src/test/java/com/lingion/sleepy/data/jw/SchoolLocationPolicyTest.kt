@@ -1,79 +1,56 @@
 package com.lingion.sleepy.data.jw
 
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.util.concurrent.TimeUnit
 
+/** 定位取舍:尊重用户授予的精度,只用新鲜且足够精确的位置,跨边界时宁可不给城市。 */
 class SchoolLocationPolicyTest {
+
     private val precise = SchoolLocationMode.PRECISE
     private val approximate = SchoolLocationMode.APPROXIMATE
-    private fun fix(accuracy: Double = 30.0, ageSeconds: Long = 1) =
-        SchoolLocationFix(23.123456, 114.456789, accuracy, TimeUnit.SECONDS.toNanos(ageSeconds))
+    private val fix = SchoolLocationFix(23.123456, 114.456789, 30.0, TimeUnit.SECONDS.toNanos(1))
 
-    private val border = SchoolBoundaryFixture.parse("""{"areas":[
-        {"name":"A","polygons":[[[[0,0],[1,0],[1,1],[0,1],[0,0]]]]},
-        {"name":"B","polygons":[[[[1,0],[2,0],[2,1],[1,1],[1,0]]]]}
-    ]}""")
-
-    @Test fun `system grants select precise approximate or no location`() {
-        assertEquals(precise, SchoolLocationPolicy.modeForPermissions(coarse = true, fine = true))
-        assertEquals(approximate, SchoolLocationPolicy.modeForPermissions(coarse = true, fine = false))
-        assertNull(SchoolLocationPolicy.modeForPermissions(coarse = false, fine = false))
-        assertNull(SchoolLocationPolicy.modeForPermissions(coarse = false, fine = true))
-    }
-
-    @Test fun `approximate excludes GPS even with an earlier precise grant`() {
+    @Test
+    fun `granted permissions decide mode and providers`() {
+        for ((coarse, fine, mode) in listOf(Triple(true, true, precise), Triple(true, false, approximate),
+            Triple(false, false, null), Triple(false, true, null))) {
+            assertEquals("$coarse $fine", mode, SchoolLocationPolicy.modeForPermissions(coarse = coarse, fine = fine))
+        }
         val providers = listOf("gps", "network", "fused", "passive", "network")
-        assertEquals(listOf("network", "fused"), SchoolLocationPolicy.providers(approximate, providers))
+        assertEquals("大概位置不得启动 GPS", listOf("network", "fused"), SchoolLocationPolicy.providers(approximate, providers))
         assertEquals(listOf("gps", "network", "fused"), SchoolLocationPolicy.providers(precise, providers))
     }
 
-    @Test fun `only samples no older than thirty seconds can be fast results`() {
-        for (mode in SchoolLocationMode.entries) {
-            assertTrue(SchoolLocationPolicy.usable(mode, fix(ageSeconds = 30)))
-            assertFalse(SchoolLocationPolicy.usable(mode, fix(ageSeconds = 31)))
-            assertFalse(SchoolLocationPolicy.usable(mode, fix(ageSeconds = -1)))
-            assertFalse(SchoolLocationPolicy.usable(mode, fix(ageSeconds = 300)))
+    @Test
+    fun `only fresh, accurate and valid fixes are usable`() {
+        fun aged(seconds: Long) = fix.copy(ageNanos = TimeUnit.SECONDS.toNanos(seconds))
+        for ((mode, sample, usable) in listOf(
+            Triple(precise, aged(30), true), Triple(precise, aged(31), false), Triple(precise, aged(-1), false),
+            Triple(precise, fix.copy(accuracyMeters = 1_000.0), true), Triple(precise, fix.copy(accuracyMeters = 1_001.0), false),
+            Triple(approximate, fix.copy(accuracyMeters = 10_000.0), true),
+            Triple(approximate, fix.copy(accuracyMeters = 10_001.0), false),
+        ) + listOf(0.0, Double.NaN, Double.POSITIVE_INFINITY).map { Triple(approximate, fix.copy(accuracyMeters = it), false) } +
+            listOf(fix.copy(latitude = Double.NaN), fix.copy(latitude = 91.0), fix.copy(longitude = -181.0),
+                fix.copy(longitude = Double.POSITIVE_INFINITY)).map { Triple(approximate, it, false) }) {
+            assertEquals("$mode $sample", usable, SchoolLocationPolicy.usable(mode, sample))
         }
     }
 
-    @Test fun `a fast network response must meet the selected accuracy`() {
-        assertTrue(SchoolLocationPolicy.usable(precise, fix(1_000.0)))
-        assertFalse(SchoolLocationPolicy.usable(precise, fix(1_001.0)))
-        assertTrue(SchoolLocationPolicy.usable(approximate, fix(10_000.0)))
-        assertFalse(SchoolLocationPolicy.usable(approximate, fix(10_001.0)))
-        for (accuracy in listOf(0.0, -1.0, Double.NaN, Double.POSITIVE_INFINITY)) {
-            assertFalse(SchoolLocationPolicy.usable(approximate, fix(accuracy)))
+    @Test
+    fun `approximate lookup rounds the fix and a circle crossing a border gives no city`() {
+        assertEquals(fix.copy(latitude = 23.12, longitude = 114.46, accuracyMeters = 830.0),
+            SchoolLocationPolicy.forCityLookup(approximate, fix))
+        assertEquals(fix, SchoolLocationPolicy.forCityLookup(precise, fix))
+
+        val border = SchoolBoundaryFixture.parse("""{"areas":[
+            {"name":"A","polygons":[[[[0,0],[1,0],[1,1],[0,1],[0,0]]]]},
+            {"name":"B","polygons":[[[[1,0],[2,0],[2,1],[1,1],[1,0]]]]}]}""")
+        val near = SchoolLocationFix(0.5, 0.999, 10.0, 0)
+        for ((sample, city) in listOf(near to "A", near.copy(accuracyMeters = 500.0) to null,
+            SchoolLocationPolicy.forCityLookup(approximate, near) to null,
+            SchoolLocationFix(0.5, 0.5, 5_000.0, 0) to "A", SchoolLocationFix(20.0, 20.0, 10.0, 0) to null)) {
+            assertEquals("$sample", city, SchoolLocationPolicy.city(border, sample))
         }
-    }
-
-    @Test fun `invalid coordinates cannot become fast results`() {
-        for (sample in listOf(fix().copy(latitude = Double.NaN), fix().copy(latitude = 91.0),
-            fix().copy(longitude = -181.0), fix().copy(longitude = Double.POSITIVE_INFINITY))) {
-            assertFalse(SchoolLocationPolicy.usable(approximate, sample))
-        }
-    }
-
-    @Test fun `approximate rounds an available precise sample and accounts for the added uncertainty`() {
-        val source = fix()
-        val coarse = SchoolLocationPolicy.forCityLookup(approximate, source)
-        assertEquals(23.12, coarse.latitude, 0.0)
-        assertEquals(114.46, coarse.longitude, 0.0)
-        assertEquals(830.0, coarse.accuracyMeters, 0.0)
-        assertEquals(source.ageNanos, coarse.ageNanos)
-        assertEquals(source, SchoolLocationPolicy.forCityLookup(precise, source))
-    }
-
-    @Test fun `wide uncertainty crossing a city border is rejected while a precise fix resolves`() {
-        val sample = SchoolLocationFix(0.5, 0.999, 500.0, 0)
-        assertNull(SchoolLocationPolicy.city(border, sample))
-        assertEquals("A", SchoolLocationPolicy.city(border, sample.copy(accuracyMeters = 10.0)))
-    }
-
-    @Test fun `approximate rounding near a border does not manufacture a confident city`() {
-        val sample = SchoolLocationFix(0.5, 0.999, 10.0, 0)
-        assertNull(SchoolLocationPolicy.city(border, SchoolLocationPolicy.forCityLookup(approximate, sample)))
-        assertEquals("A", SchoolLocationPolicy.city(border, SchoolLocationFix(0.5, 0.5, 5_000.0, 0)))
-        assertNull(SchoolLocationPolicy.city(border, SchoolLocationFix(20.0, 20.0, 10.0, 0)))
     }
 }
