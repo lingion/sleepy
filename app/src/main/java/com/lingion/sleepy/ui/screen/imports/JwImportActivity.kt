@@ -949,10 +949,18 @@ class JwImportActivity : ComponentActivity() {
                                         onSelectPeriodTable = { configBindPeriodTableId = it },
                                         dbgTagPrefix = "jw_confirm_slot"
                                     )
+                                    // 新建课表走本页而不是导入预览；课程解析有误时，这里是导入前唯一能导出排查包的地方。
+                                    JwConfirmDiagnostics(
+                                        exporting = dumpProgress != null,
+                                        enabled = !isApplying,
+                                        status = statusMsg,
+                                        onExport = { exportDiagnosticDump(school) },
+                                    )
                                 }
                             },
                             confirmButton = {
-                                TextButton(enabled = !isApplying,
+                                // 导入成功会关闭本页，正在打包的排查包就无法分享了。
+                                TextButton(enabled = !isApplying && dumpProgress == null,
                                     modifier = Modifier.dbgTag("jw_config_confirm", text = getString(R.string.import_confirm), role = "button"),
                                     onClick = {
                                     if (isApplying) return@TextButton

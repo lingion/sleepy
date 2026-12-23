@@ -244,6 +244,18 @@ class JwSourceConfirmationOrderTest {
         assertEquals(listOf(TimeTableUtils.TimeSlotRow(1, "08:00", "08:45")), rows)
     }
 
+    @Test fun confirmationPageOffersTheDiagnosticExportWithoutImporting() {
+        openConfirmationDraft()
+        compose.onNodeWithTag("jw_config_diagnostics_export").assertDoesNotExist()
+        compose.onNodeWithTag("jw_config_diagnostics_toggle").performScrollTo().performClick()
+        compose.onNodeWithTag("jw_config_diagnostics_export").performScrollTo().assertIsEnabled().performClick()
+        // 恢复的草稿没有抓取记录，原因要写在弹窗里，不能只出现在被弹窗挡住的底部提示。
+        compose.onNodeWithTag("jw_config_diagnostics_status").performScrollTo().assertIsDisplayed()
+            .assertTextContains(context.getString(R.string.jw_diag_export_failed, "无抓取记录"))
+        compose.onNodeWithTag("jw_config_confirm").assertIsEnabled()
+        assertNoImportedRows()
+    }
+
     private fun openConfirmationDraft(): String {
         val snapshot = JwImportDraftSnapshot(
             school = JwSchoolInfo(
