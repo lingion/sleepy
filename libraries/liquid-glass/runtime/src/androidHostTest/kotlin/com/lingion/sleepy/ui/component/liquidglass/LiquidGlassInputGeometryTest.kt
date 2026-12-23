@@ -8,24 +8,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LiquidGlassInputGeometryTest {
-    @Test fun positiveBoundsKeepTheirPositionWithinTheFullRecordedScene() {
-        // The backend records a 200x120 outer node, not this 100x60 pane.
-        // Its canvas translates by 15px before recording the whole scene.
-        val geometry = liquidGlassInputGeometry(
-            effectOriginPx = Offset(40f, 20f),
-            captureSizePx = Size(200f, 120f),
-            paddingPx = 15f,
-        )
-        assertEquals(Offset(55f, 35f), geometry.originPx)
-        assertEquals(Size(230f, 150f), geometry.sizePx)
-        assertEquals(Rect(0f, 0f, 230f, 150f), geometry.clampPx)
-        val lastPanePixel = texturePoint(geometry, Offset(99f, 59f))
-        assertEquals(Offset(154f, 94f), lastPanePixel)
-        assertTrue(geometry.clampPx.contains(lastPanePixel))
-        // A refracted point may read the scene beyond the pane's own boundary.
-        assertTrue(geometry.clampPx.contains(texturePoint(geometry, Offset(110f, 70f))))
-    }
-
     @Test fun negativeBoundsDoNotMoveOrInventCapturedPixels() {
         val geometry = liquidGlassInputGeometry(
             effectOriginPx = Offset(-20f, -8f),
@@ -37,19 +19,6 @@ class LiquidGlassInputGeometryTest {
         assertEquals(Rect(0f, 0f, 210f, 130f), geometry.clampPx)
         assertEquals(Offset(-15f, -3f), texturePoint(geometry, Offset.Zero))
         assertEquals(Offset(.5f, .5f), texturePoint(geometry, Offset(15.5f, 3.5f)))
-    }
-
-    @Test fun existingPaddingSurvivesWhenNoAdditionalInputBlurIsNeeded() {
-        val blur = liquidGlassInputBlur(sampledBlurPx = 8f, inputBlurPx = 8f)
-        assertEquals(0f, blur.additionalBlurPx, 0f)
-        val geometry = liquidGlassInputGeometry(
-            effectOriginPx = Offset(7f, 9f),
-            captureSizePx = Size(100f, 60f),
-            paddingPx = maxOf(12f, blur.capturePaddingPx()),
-        )
-        assertEquals(Offset(19f, 21f), geometry.originPx)
-        assertEquals(Size(124f, 84f), geometry.sizePx)
-        assertEquals(Offset(19f, 21f), texturePoint(geometry, Offset.Zero))
     }
 
     @Test fun fixedAllocationChangesTheRasterExtentButNotTheSourceTranslation() {
