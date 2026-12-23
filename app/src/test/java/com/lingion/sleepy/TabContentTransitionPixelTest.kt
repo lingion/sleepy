@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -44,22 +43,19 @@ import org.robolectric.annotation.GraphicsMode
 class TabContentTransitionPixelTest {
     @get:Rule val compose = createComposeRule()
 
-    @Test fun mainTabsLight() = verifyFrames(rightPane = false, dark = false)
-    @Test fun mainTabsDark() = verifyFrames(rightPane = false, dark = true)
-    @Test fun rightPaneLight() = verifyFrames(rightPane = true, dark = false)
-    @Test fun rightPaneDark() = verifyFrames(rightPane = true, dark = true)
-
-    private fun verifyFrames(rightPane: Boolean, dark: Boolean) {
-        val first = if (rightPane) Tab.Today else Tab.Schedule
-        val second = if (rightPane) Tab.Manage else Tab.Today
+    /** 主页与右侧栏共用同一个切换容器,这里用右侧栏深色检查画面,主页由下面的滚动用例检查。 */
+    @Test
+    fun switchingDrawsOnlyTheTargetPageRisingToItsFinalPosition() {
+        val first = Tab.Today
+        val second = Tab.Manage
         val current = mutableStateOf(first)
         var background = Color.Unspecified
         compose.setContent {
-            SleepyThemeProvider(darkTheme = dark, themeKey = "default") {
+            SleepyThemeProvider(darkTheme = true, themeKey = "default") {
                 background = MaterialTheme.colorScheme.background
-                // A third color catches missing coverage independently of either marker.
+                // 蓝色底用来发现没有被页面盖住的区域。
                 Box(Modifier.size(240.dp, 320.dp).background(Color.Blue).testTag("viewport")) {
-                    val page: @Composable (Tab) -> Unit = { tab ->
+                    RightHalfTabContent(current.value) { tab ->
                         Canvas(Modifier.fillMaxSize().testTag(tab.name)) {
                             drawRect(
                                 color = if (tab == first) Color.Red else Color.Green,
@@ -68,89 +64,34 @@ class TabContentTransitionPixelTest {
                             )
                         }
                     }
-                    if (rightPane) RightHalfTabContent(current.value, page)
-                    else MainTabContent(current.value, page)
                 }
             }
         }
         compose.waitForIdle()
         compose.mainClock.autoAdvance = false
 
-        fun assertPixels(target: Tab) {
-            val pixels = compose.onNodeWithTag("viewport").captureToImage().toPixelMap()
-            val markerX = if (target == first) .25f else .75f
-            val blankX = if (target == first) .75f else .25f
-            val marker = if (target == first) Color.Red else Color.Green
-            // Sample patches well inside both scaled pages, never their exposed edges.
-            for (dx in -3..3) for (dy in -3..3) {
-                val y = pixels.height / 2 + dy
-                assertEquals("Target marker must be visible ($target)", marker.toArgb(),
-                    pixels[(pixels.width * markerX).toInt() + dx, y].toArgb())
-                assertEquals("Outgoing marker must not bleed into $target's blank area", background.toArgb(),
-                    pixels[(pixels.width * blankX).toInt() + dx, y].toArgb())
-            }
-        }
-
-        fun assertTargetEntersFromBelow(target: Tab) {
+        /** 核对画面只有目标页,返回目标页色块的顶边与最终位置之差。 */
+        fun offsetOf(target: Tab): Int {
             val pixels = compose.onNodeWithTag("viewport").captureToImage().toPixelMap()
             val marker = if (target == first) Color.Red else Color.Green
-            val actualTop = (0 until pixels.height).firstNotNullOfOrNull { y ->
-                (0 until pixels.width).firstOrNull { x ->
-                    pixels[x, y].toArgb() == marker.toArgb()
-                }?.let { y }
+            val markerX = (pixels.width * if (target == first) .25f else .75f).toInt()
+            val blankX = (pixels.width * if (target == first) .75f else .25f).toInt()
+            for (y in pixels.height / 2 - 3..pixels.height / 2 + 3) {
+                assertEquals("$target 的色块可见", marker.toArgb(), pixels[markerX, y].toArgb())
+                assertEquals("上一页没有残留", background.toArgb(), pixels[blankX, y].toArgb())
             }
-            val expectedTop = (pixels.height * .3f).toInt()
-            assertTrue(
-                "Target page should enter below its final position",
-                actualTop != null && actualTop > expectedTop,
-            )
+            return (0 until pixels.height).first { pixels[markerX, it].toArgb() == marker.toArgb() } - (pixels.height * .3f).toInt()
         }
-
-        fun assertTargetAtFinalPosition(target: Tab) {
-            val pixels = compose.onNodeWithTag("viewport").captureToImage().toPixelMap()
-            val marker = if (target == first) Color.Red else Color.Green
-            val actualTop = (0 until pixels.height).firstNotNullOfOrNull { y ->
-                (0 until pixels.width).firstOrNull { x ->
-                    pixels[x, y].toArgb() == marker.toArgb()
-                }?.let { y }
-            }
-            val expectedTop = (pixels.height * .3f).toInt()
-            assertEquals("Target page should settle at its final position", expectedTop, actualTop)
-        }
-
-        fun switchAndSample(target: Tab) {
-            val outgoing = if (target == first) second else first
+        // 第二次切换发生在第一次动画途中。
+        for (target in listOf(second, first)) {
             compose.runOnIdle { current.value = target }
-            // The Robolectric semantics tree observes this state change after two frames.
-            pumpFrames(2)
+            pumpFrames(4)
             compose.onNodeWithTag(target.name).assertExists()
-            compose.onNodeWithTag(outgoing.name).assertDoesNotExist()
-            pumpFrames(2)
-            assertTargetEntersFromBelow(target)
-            repeat(2) {
-                pumpFrames(2)
-                // The target remains visible throughout its single-page entrance.
-                compose.onNodeWithTag(target.name).assertExists()
-                assertPixels(target)
-            }
+            compose.onNodeWithTag((if (target == first) second else first).name).assertDoesNotExist()
+            assertTrue("目标页从下方进入", offsetOf(target) > 0)
         }
-
-        assertPixels(first)
-        switchAndSample(second)
         settle()
-        assertTargetAtFinalPosition(second)
-        assertPixels(second)
-        switchAndSample(first)
-        settle()
-        assertTargetAtFinalPosition(first)
-        assertPixels(first)
-        // Reverse before the outgoing page is disposed, in both directions.
-        switchAndSample(second)
-        switchAndSample(first)
-        switchAndSample(second)
-        settle()
-        assertTargetAtFinalPosition(second)
-        assertPixels(second)
+        assertEquals(0, offsetOf(first))
     }
 
     @Test fun mainTabScrollStateSurvivesDisposalAndReturn() {

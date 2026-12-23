@@ -1,275 +1,121 @@
 package com.lingion.sleepy
 
 import androidx.compose.ui.graphics.Color
+import com.lingion.sleepy.data.entity.CourseColorMode
 import com.lingion.sleepy.data.entity.CourseEntity
+import com.lingion.sleepy.util.AppPrefs
 import com.lingion.sleepy.util.CourseColorUtil
+import com.lingion.sleepy.util.GoldenAngleColor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Pure-JVM test for CourseColorUtil decision tree (TS-1).
- *
- * 覆盖四块:
- *   1. stableHue — 纯函数:同 groupId 恒同色、值域 [0,360)
- *   2. hasCustomColor — 哨兵色 #FF6750A4 与空串判「未设置」、非哨兵判「自定义」(大小写不敏感)
- *   3. 4 态矩阵 — {自定义×无色} 四组合:自定义色在 colorless=true 下仍优先不被覆盖
- *   4. 自定义色优先 — hasCustomColor 在 colorless 判定之前短路返回
- *
- * 注:纯 JVM 环境 android.graphics.Color.parseColor 为 mockable 桩返回 0,
- * 故「自定义分支」的返回色用 !=neutral 断言(而非精确 ARGB),以证分支走向而非具体色值。
- * 使用 Color.equals() 而非 toArgb() 以兼容纯 JVM 环境。
+ * 课程取色决策:自定义色优先于无色模式,再优先于按课程组派生的颜色。
+ * 本机环境里系统的颜色解析恒返回 0,所以自定义分支只核对走向,不核对具体色值。
  */
 class CourseColorUtilTest {
+    private val neutral = Color(0xFF00FF00)
+    private val neutralInt = 0xFF112233.toInt()
 
-    private val neutral = Color(0xFF00FF00) // 哨兵灰底,与 HSL/自定义分支皆可区分
-
-    private fun course(color: String, groupId: String = "grp-A") = CourseEntity(
-        id = 1L,
-        groupId = groupId,
-        tableId = 1L,
-        courseName = "高等数学",
-        day = 1,
-        startNode = 1,
-        step = 2,
-        startWeek = 1,
-        endWeek = 16,
-        color = color
+    private fun row(id: Long = 1, color: String = "", mode: Int = CourseColorMode.GROUP, group: String = "grp-A") = CourseEntity(
+        id = id, groupId = group, tableId = 1L, courseName = "高等数学",
+        day = 1, startNode = 1, step = 2, startWeek = 1, endWeek = 16, color = color, colorMode = mode,
     )
 
-    // ============================ stableHue ============================
+    private fun light(hue: Float) = CourseColorUtil.hslToColor(hue, 0.55f, 0.82f)
 
     @Test
-    fun stableHue_same_groupId_is_deterministic() {
-        assertEquals(CourseColorUtil.stableHue("grp-A"), CourseColorUtil.stableHue("grp-A"), 0f)
-    }
-
-    @Test
-    fun stableHue_value_in_360_range() {
-        val hues = listOf("grp-A", "grp-B", "grp-C", "高等数学", "英语", "物理实验")
-        for (g in hues) {
-            val h = CourseColorUtil.stableHue(g)
-            assertTrue("hue 必须在 [0,360): $g -> $h", h >= 0f && h < 360f)
+    fun onlyNonSentinelColoursCountAsCustom() {
+        for ((hex, custom) in listOf("#FF5722" to true, "#FF6750A4" to false, "#ff6750a4" to false, "" to false, "  " to false)) {
+            assertEquals(hex, custom, CourseColorUtil.hasCustomColorHex(hex))
+            assertEquals(hex, custom, CourseColorUtil.hasCustomColor(row(color = hex)))
         }
     }
 
-    // 注:stableHue 的保证是「确定性 + 值域」,不保证不同 groupId 必异色(黄金角模 360 存在哈希碰撞)。
-
-    // ============================ hasCustomColor (哨兵色) ============================
-
+    /** 界面和小组件各有一份色相换算,六个色相扇区都必须得到同一个标准色。 */
     @Test
-    fun hasCustomColor_custom_value_is_true() {
-        assertTrue(CourseColorUtil.hasCustomColor(course("#FF5722")))
-    }
-
-    @Test
-    fun hasCustomColor_sentinel_is_false() {
-        // 哨兵色 #FF6750A4 与主题默认紫相同,标记「未设置」
-        assertEquals(false, CourseColorUtil.hasCustomColor(course("#FF6750A4")))
-    }
-
-    @Test
-    fun hasCustomColor_sentinel_case_insensitive_is_false() {
-        assertEquals(false, CourseColorUtil.hasCustomColor(course("#ff6750a4")))
-    }
-
-    @Test
-    fun hasCustomColor_blank_is_false() {
-        assertEquals(false, CourseColorUtil.hasCustomColor(course("")))
-    }
-
-    // ============================ 4 态矩阵 ============================
-
-    @Test
-    fun matrix_noCustom_with_colorless_returns_neutral() {
-        val r = CourseColorUtil.pickCourseColorCompose(
-            course = course("#FF6750A4"), // 哨兵 = 未设置
-            isDark = false,
-            neutralColor = neutral,
-            colorless = true
-        )
-        assertEquals("无自定义色且 colorless=true 应返回 neutral 灰底", neutral, r)
-    }
-
-    @Test
-    fun matrix_noCustom_without_colorless_returns_hsl() {
-        val r = CourseColorUtil.pickCourseColorCompose(
-            course = course("#FF6750A4"),
-            isDark = false,
-            neutralColor = neutral,
-            colorless = false
-        )
-        assertTrue("无自定义色且 colorless=false 应返回 HSL 色而非 neutral", r != neutral)
-    }
-
-    // ============================ 自定义色优先(四态皆不覆盖) ============================
-
-    @Test
-    fun custom_priority_not_overridden_in_any_colorless_state() {
-        // 同一自定义课程,colorless 四种开关态返回色一致(皆为自定义分支,不随 colorless 变化)
-        val custom = course("#FF5722")
-        val rFalse = CourseColorUtil.pickCourseColorCompose(custom, false, neutral, colorless = false)
-        val rTrue = CourseColorUtil.pickCourseColorCompose(custom, false, neutral, colorless = true)
-        assertEquals("colorless 开关不应改变自定义色的返回值", rFalse, rTrue)
-        assertTrue("自定义色应返回非 neutral", rFalse != neutral)
-    }
-
-    @Test
-    fun same_groupId_default_hsl_is_stable_across_calls() {
-        // 同 groupId 的默认 HSL 分支,两次调用取色一致(对齐 stableHue 确定性)
-        val a = CourseColorUtil.pickCourseColorCompose(course(""), isDark = false, neutralColor = neutral)
-        val b = CourseColorUtil.pickCourseColorCompose(course(""), isDark = false, neutralColor = neutral)
-        assertEquals("同 groupId 的 HSL 颜色应稳定", a, b)
-    }
-
-    // ============================ WeekView 第5 widget 边界钉桩 (TS-1 / CS-V2) ============================
-
-    // ============================ issue#22 同名课程多地点 3 态取色 ============================
-
-    private fun multiCourse(
-        id: Long,
-        gid: String = "g1",
-        color: String = "#FFFF0000",
-        colorMode: Int = com.lingion.sleepy.data.entity.CourseColorMode.GROUP
-    ) = CourseEntity(
-        id = id, groupId = gid, tableId = 1, courseName = "x",
-        teacher = "", room = "room$id", note = "",
-        day = 1, startNode = 1, step = 1,
-        startWeek = 1, endWeek = 16, type = 0,
-        color = color, colorMode = colorMode
-    )
-
-    @Test fun `WithGroupRows GROUP 模式回退到 stableHue(等价旧路径)`() {
-        val c = multiCourse(1, color = "#FF6750A4", colorMode = com.lingion.sleepy.data.entity.CourseColorMode.GROUP)
-        val color = CourseColorUtil.pickCourseColorComposeWithGroupRows(
-            row = c, groupRows = listOf(c), isDark = false, neutralColor = neutral
-        )
-        // 不为 neutral(走了 HSL stableHue)
-        assertNotEquals(neutral, color)
-    }
-
-    @Test fun `GoldenAngleColor AUTO 模式 idx 0_1_2 hue 按 golden angle 推进`() {
-        // 组色源=红(0°),3 个 AUTO 行依次 hue = 0, 137.508, 275.016
-        val rows = listOf(
-            multiCourse(1, color = "#FFFF0000", colorMode = com.lingion.sleepy.data.entity.CourseColorMode.GROUP),
-            multiCourse(2, color = "", colorMode = com.lingion.sleepy.data.entity.CourseColorMode.AUTO),
-            multiCourse(3, color = "", colorMode = com.lingion.sleepy.data.entity.CourseColorMode.AUTO),
-            multiCourse(4, color = "", colorMode = com.lingion.sleepy.data.entity.CourseColorMode.AUTO)
-        )
-        val h1 = com.lingion.sleepy.util.GoldenAngleColor.forRow(rows[1], rows, "#FFFF0000")
-        val h2 = com.lingion.sleepy.util.GoldenAngleColor.forRow(rows[2], rows, "#FFFF0000")
-        val h3 = com.lingion.sleepy.util.GoldenAngleColor.forRow(rows[3], rows, "#FFFF0000")
-        assertEquals(137.508f, h1, 0.5f)
-        assertEquals(275.016f, h2, 0.5f)
-        assertEquals(52.524f, h3, 0.5f)  // 412.524 % 360 = 52.524
-    }
-
-    @Test fun `GoldenAngleColor 确定性 — 相同输入产出相同 hue`() {
-        val rows = listOf(
-            multiCourse(5, color = "#FF112233", colorMode = com.lingion.sleepy.data.entity.CourseColorMode.GROUP),
-            multiCourse(10, color = "", colorMode = com.lingion.sleepy.data.entity.CourseColorMode.AUTO)
-        )
-        val r = rows[1]
-        val h1 = com.lingion.sleepy.util.GoldenAngleColor.forRow(r, rows, "#FF112233")
-        val h2 = com.lingion.sleepy.util.GoldenAngleColor.forRow(r, rows, "#FF112233")
-        assertEquals(h1, h2, 0.001f)
-    }
-
-    @Test fun `GoldenAngleColor baseHue 边界 — baseHue 350 idx 1 hue 落在 (100,150) 区间`() {
-        val rows = listOf(
-            multiCourse(1, color = "#FFFF00C8", colorMode = com.lingion.sleepy.data.entity.CourseColorMode.GROUP),  // hue≈350
-            multiCourse(2, color = "", colorMode = com.lingion.sleepy.data.entity.CourseColorMode.AUTO)
-        )
-        val r = rows[1]
-        val h = com.lingion.sleepy.util.GoldenAngleColor.forRow(r, rows, "#FFFF00C8")
-        // idx=1, baseHue≈350, hue = ((350 + 137.508) % 360 + 360) % 360 = 127.508
-        assertTrue("hue=$h 应落在 [100,150)", h > 100f && h < 150f)
-    }
-
-    @Test fun `WithGroupRows CUSTOM 模式用 row color(优先于 neutral)`() {
-        val c = multiCourse(1, color = "#FF112233", colorMode = com.lingion.sleepy.data.entity.CourseColorMode.CUSTOM)
-        val color = CourseColorUtil.pickCourseColorComposeWithGroupRows(
-            row = c, groupRows = listOf(c), isDark = false, neutralColor = neutral
-        )
-        // CUSTOM 模式: 解析 row.color 0xFF112233
-        // 注: 纯 JVM 环境 android.graphics.Color.parseColor 是 mockable, 这里
-        // 期望 color != neutral 即可 — 走到了 CUSTOM 分支
-        assertNotEquals("CUSTOM 分支应返回非 neutral 色", neutral, color)
-    }
-
-    @Test fun `WithGroupRows AUTO 模式 color 字段被忽略 — 即使填了色也按 row id 算`() {
-        val rows = listOf(
-            multiCourse(1, color = "#FFFF0000", colorMode = com.lingion.sleepy.data.entity.CourseColorMode.GROUP),
-            multiCourse(2, color = "#FF00FF00", colorMode = com.lingion.sleepy.data.entity.CourseColorMode.AUTO)
-        )
-        // AUTO 行 color 字段填了绿色,但应按组色源(红)+ golden angle 算 hue,不走 color 字段
-        val color = CourseColorUtil.pickCourseColorComposeWithGroupRows(
-            row = rows[1], groupRows = rows, isDark = false, neutralColor = neutral
-        )
-        assertNotEquals("AUTO 不应消费 row.color 字段", neutral, color)
-    }
-
-    // ============================ 改组色(issue#22 spec §6.2 恢复) ============================
-
-    @Test fun `hasCustomColorHex 口径与 hasCustomColor 一致`() {
-        // 同一输入下 hex-only 与实体版判定必须相同 — 哨兵值收敛到 SENTINEL_COLOR 单点
-        for (hex in listOf("#FF5722", "#FF6750A4", "#ff6750a4", "", "  ")) {
-            val viaEntity = CourseColorUtil.hasCustomColor(multiCourse(1, color = hex.ifBlank { "" }.trim().let { hex }))
-            assertEquals("hex=$hex 两版判定应一致", viaEntity, CourseColorUtil.hasCustomColorHex(hex))
+    fun hueConversionIsTheSameOnScreenAndInWidgets() {
+        val primaries = listOf(0xFFFF0000, 0xFFFFFF00, 0xFF00FF00, 0xFF00FFFF, 0xFF0000FF, 0xFFFF00FF)
+        primaries.forEachIndexed { index, argb ->
+            assertEquals(Color(argb), CourseColorUtil.hslToColor(index * 60f, 1f, 0.5f))
+            assertEquals(argb.toInt(), CourseColorUtil.hslToColorInt(index * 60f, 1f, 0.5f))
         }
     }
 
-    @Test fun `groupSourceColorHex 同组 GROUP 行取最小 id 行的 color`() {
-        val rows = listOf(
-            multiCourse(3, color = "#FF0000FF", colorMode = com.lingion.sleepy.data.entity.CourseColorMode.GROUP),
-            multiCourse(1, color = "#FFFF0000", colorMode = com.lingion.sleepy.data.entity.CourseColorMode.GROUP),
-            multiCourse(2, color = "#FF00FF00", colorMode = com.lingion.sleepy.data.entity.CourseColorMode.CUSTOM)
-        )
-        assertEquals("组色源=GROUP 模式中最小 id 行的 color", "#FFFF0000", CourseColorUtil.groupSourceColorHex(rows))
+    @Test
+    fun derivedColourUsesPersistedHueElseTheStableGroupHue() {
+        for (group in listOf("grp-A", "高等数学", "0")) {
+            val course = row(color = "#FF6750A4", group = group)
+            val stable = CourseColorUtil.stableHue(group)
+            assertTrue("$group -> $stable", stable >= 0f && stable < 360f)
+            for ((persisted, hue) in listOf(null to stable, 233f to 233f)) {
+                assertEquals(light(hue), CourseColorUtil.pickCourseColorCompose(course, false, neutral, false, persisted))
+                assertEquals(
+                    "深色只改饱和度与明度", CourseColorUtil.hslToColor(hue, 0.40f, 0.28f),
+                    CourseColorUtil.pickCourseColorCompose(course, true, neutral, false, persisted),
+                )
+                assertEquals(
+                    CourseColorUtil.hslToColorInt(hue, 0.40f, 0.28f),
+                    CourseColorUtil.pickCourseColorInt(course, true, neutralInt, false, persisted),
+                )
+            }
+        }
     }
 
-    @Test fun `groupSourceColorHex 全组无 GROUP 行回落最小 id 行`() {
-        val rows = listOf(
-            multiCourse(2, color = "#FF00FF00", colorMode = com.lingion.sleepy.data.entity.CourseColorMode.CUSTOM),
-            multiCourse(1, color = "#FFFF0000", colorMode = com.lingion.sleepy.data.entity.CourseColorMode.AUTO)
-        )
-        assertEquals("#FFFF0000", CourseColorUtil.groupSourceColorHex(rows))
+    @Test
+    fun customColourBeatsColourlessWhichBeatsDerived() {
+        val plain = row()
+        assertEquals(neutral, CourseColorUtil.pickCourseColorCompose(plain, false, neutral, true, 100f))
+        assertEquals(neutralInt, CourseColorUtil.pickCourseColorInt(plain, false, neutralInt, true, 100f))
+        val custom = row(color = "#FF5722")
+        val colours = listOf(false, true).map { CourseColorUtil.pickCourseColorCompose(custom, false, neutral, it, 100f) }
+        assertEquals(colours[0], colours[1])
+        assertTrue("$colours", colours[0] != neutral && colours[0] != light(100f))
     }
 
-    @Test fun `GROUP 行写入组色后渲染走 hasCustomColor 优先回落`() {
-        // 编辑页保存组色草稿(applyGroupColorDraft)落库后的渲染路径: GROUP 行 color=组色, 渲染消费 color 而非 stableHue
+    @Test
+    fun rowsOfOneGroupFollowTheirColourMode() {
         val rows = listOf(
-            multiCourse(1, color = "#FF6750A4", colorMode = com.lingion.sleepy.data.entity.CourseColorMode.GROUP),
-            multiCourse(2, color = "#FF6750A4", colorMode = com.lingion.sleepy.data.entity.CourseColorMode.GROUP)
+            row(1, "#FF6750A4"), row(2, "", CourseColorMode.AUTO),
+            row(3, "#FF00FF00", CourseColorMode.AUTO), row(4, "#FF112233", CourseColorMode.CUSTOM),
         )
-        // 改组色前: 哨兵值 → stableHue 路径
-        val before = CourseColorUtil.pickCourseColorComposeWithGroupRows(
-            row = rows[0], groupRows = rows, isDark = false, neutralColor = neutral
+        fun colour(index: Int, all: List<CourseEntity> = rows) =
+            CourseColorUtil.pickCourseColorComposeWithGroupRows(all[index], all, false, neutral, false, persistedHue = 70f)
+        assertEquals(light(70f), colour(0))
+        // 自动行按行序走黄金角,忽略自己的颜色字段。
+        assertEquals(light(207.508f), colour(1))
+        assertEquals(light(345.016f), colour(2))
+        assertNotEquals(neutral, colour(3))
+        assertNotEquals(light(70f), colour(3))
+        assertNotEquals("保存组颜色后不再用派生色", light(70f), colour(0, rows.map { it.copy(color = "#FF123456") }))
+        assertEquals(
+            "没有持久色相时沿用实时色相", light(CourseColorUtil.stableHue("grp-A")),
+            CourseColorUtil.pickCourseColorComposeWithGroupRows(rows[0], rows, false, neutral),
         )
-        // 模拟保存组色草稿落库后的行
-        val after = rows.map { it.copy(color = "#FF123456") }
-        val afterColor = CourseColorUtil.pickCourseColorComposeWithGroupRows(
-            row = after[0], groupRows = after, isDark = false, neutralColor = neutral
-        )
-        // 注: 纯 JVM parseColor 为 mockable 桩(恒返回 0), 断言"改组色后走 CUSTOM-style 解析路径"以色变证明
-        assertNotEquals("改组色后 GROUP 行渲染色应改变", before, afterColor)
+        for ((row, hue) in rows.zip(listOf(0f, 137.508f, 275.016f, 52.524f))) {
+            assertEquals("第 ${row.id} 行", hue, GoldenAngleColor.forRow(row, rows, "#FFFF0000"), 0.01f)
+        }
     }
 
-    @Test fun `AUTO 行 hue 输入包含组色源 — forRow 消费 groupSourceColorHex`() {
-        // spec §5.2"组色变则自动跟随": forRow 的 hue = baseHue(组色源) + idx×黄金角。
-        // 注: 纯 JVM parseColor 桩恒 0 → parseHexHue 恒 0, "组色变→hue 变"在 JVM 不可断言
-        // (真机由真 parseColor 驱动);此处锁 forRow 的 hue 计算确实消费了组色源参数 —
-        // baseHue 来自 groupSourceColorHex(经 parseHexHue), 同一输入恒等, 不同 idx 发散。
-        val rows = listOf(
-            multiCourse(1, color = "#FFFF0000", colorMode = com.lingion.sleepy.data.entity.CourseColorMode.GROUP),
-            multiCourse(2, color = "#FFFF0000", colorMode = com.lingion.sleepy.data.entity.CourseColorMode.GROUP)
-        )
-        val hue1 = com.lingion.sleepy.util.GoldenAngleColor.forRow(rows[0], rows, "#FFFF0000")
-        val hue2 = com.lingion.sleepy.util.GoldenAngleColor.forRow(rows[1], rows, "#FFFF0000")
-        // 同输入确定性
-        assertEquals(hue1, com.lingion.sleepy.util.GoldenAngleColor.forRow(rows[0], rows, "#FFFF0000"), 0f)
-        // 不同行 idx 发散(黄金角 137.508°)
-        assertEquals("hue 应按行序号黄金角发散", 137.508f, (hue2 - hue1 + 360f) % 360f, 0.01f)
+    @Test
+    fun groupSourceColourComesFromTheSmallestGroupRow() {
+        val custom = row(1, "#FF00FF00", CourseColorMode.CUSTOM)
+        assertEquals("#FFFF0000", CourseColorUtil.groupSourceColorHex(listOf(row(3, "#FF0000FF"), row(2, "#FFFF0000"), custom)))
+        assertEquals("没有跟随组的行时取最小编号", "#FF00FF00", CourseColorUtil.groupSourceColorHex(listOf(row(2, "#FFFF0000", CourseColorMode.AUTO), custom)))
+    }
+
+    @Test
+    fun anchorFollowsTheSelectedColourMode() {
+        val theme = 0xFF6750A4.toInt()
+        val themeHue = CourseColorUtil.hueOf(theme)
+        assertEquals(themeHue, CourseColorUtil.hueOf(Color(0xFF6750A4)), 1.5f)
+        for ((mode, seed, expected) in listOf(
+            Triple(AppPrefs.COURSE_COLOR_MODE_CLASSIC, 120f, null),
+            Triple(AppPrefs.COURSE_COLOR_MODE_FOLLOW_THEME, 120f, themeHue),
+            Triple(AppPrefs.COURSE_COLOR_MODE_CUSTOM, 300f, 300f),
+            Triple(AppPrefs.COURSE_COLOR_MODE_CUSTOM, AppPrefs.COURSE_COLOR_SEED_UNSET, themeHue),
+        )) assertEquals("$mode $seed", expected, CourseColorUtil.resolveAnchor(mode, theme, seed))
     }
 }
