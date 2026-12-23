@@ -19,6 +19,9 @@ from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 
+from catalog_personal_data import redact_personal
+from catalog_url_safety import sanitize_url
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'scripts/data'
 UA = 'Mozilla/5.0'
@@ -101,9 +104,9 @@ def capture(url, timeout=10):
             parser.close()
         except Exception:
             pass
-        result['title'] = ' '.join(parser.title).strip()[:250]
+        result['title'] = sanitize(' '.join(parser.title).strip())[:250]
         observed = ' '.join(t.strip() for t in parser.text if t.strip())
-        result['observedText'] = observed[:2600]
+        result['observedText'] = sanitize(observed)[:2600]
         result['bodySha256'] = hashlib.sha256(raw).hexdigest()
     except subprocess.TimeoutExpired:
         result['error'] = 'timeout'
@@ -113,9 +116,8 @@ def capture(url, timeout=10):
 
 
 def sanitize(text):
-    from catalog_url_safety import sanitize_url
-    safe, _ = sanitize_url(text)
-    return safe
+    """落盘前先去掉地址里的凭据，再去掉正文里的个人信息。"""
+    return redact_personal(sanitize_url(text)[0])
 
 
 def main():

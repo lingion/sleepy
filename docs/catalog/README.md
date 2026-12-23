@@ -44,6 +44,14 @@ WakeUp 数据来自本机原版 APK 和先前用户附件，未定位到该专�
 
 原始来源保留在研究目录外部，不提交仓库。scripts/catalog_url_safety.py 在生成器读取固定输入时执行 fail-closed 检查；遇到未脱敏敏感 URL 会中止，错误仅列字段路径与参数名，不回显值。合成边界用例由 python3 scripts/test_catalog_url_safety.py 运行。
 
+## 网页摘录中的个人信息
+
+`observedText`、标题和搜索摘录只保留支撑结论所需的内容。摘录里的个人信息用固定占位文字代替：`[姓名]`、`[手机号]`、`[邮箱]@域名`、`[QQ号]`、`[微信号]`、`[证件号]`、`[账号]`、`[客户端地址]`。机构座机、公开群号和邮箱域名保留，邮箱的本地部分一律替换。微信 openid、unionid 与会话号按上一节处理。
+
+`scripts/catalog_personal_data.py` 在采集和写入证据时自动处理联系方式、证件号以及带有明确身份提示的姓名。没有提示词的姓名无法可靠识别，新增证据时需要人工检查，并把摘录裁剪到包含校名、地址或入口的句子。`python3 scripts/test_catalog_personal_data.py` 会扫描已入库的证据，发现规则能识别的个人信息即失败。
+
+带有 `excerptOfArchivedFullText: true` 的记录，其 `observedText` 是裁剪或替换后的摘录；`evidenceTextSha256` 仍指仓库外归档原文的校验值，不能用来核对摘录本身。
+
 ## 学校与入口归属校验
 
 `school_url_evidence.json` 对扩展前的 519 个非空入口逐条记录独立的学校归属核验。生成器严格检查证据 ID、学校名和被审 URL 一致，防止修改 URL 后沿用旧证据；缺证据、重复记录、未知判定值均拒绝生成。HTTP 可达性、协议指纹、公开归属、登录后导入是独立结论。

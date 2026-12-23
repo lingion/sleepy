@@ -14,6 +14,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from catalog_personal_data import redact_personal
 from catalog_url_safety import sanitize_url
 from catalog_ownership import source_proves, identity_name
 from routable_types import routable_types
@@ -189,8 +190,8 @@ def main():
                                 'No entry-page capture was obtained for this endpoint.']
             verdicts['no-capture'] += 1
         elif cap.get('http') == 200:
-            title = sanitize_url(cap.get('title') or '')[0]
-            observed = sanitize_url(cap.get('observedText') or '')[0]
+            title = redact_personal(sanitize_url(cap.get('title') or '')[0])
+            observed = redact_personal(sanitize_url(cap.get('observedText') or '')[0])
             entry['http'] = 200
             entry['probeError'] = None
             entry['title'] = title

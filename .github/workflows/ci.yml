@@ -127,6 +127,7 @@ jobs:
       - name: Verify source coverage and reproducible school catalog
         run: |
           python3 scripts/test_catalog_url_safety.py
+          python3 scripts/test_catalog_personal_data.py
           python3 scripts/test_catalog_ownership.py
           python3 scripts/test_declared_protocol_routes.py
           python3 -m unittest discover -s scripts -p test_school_locations.py

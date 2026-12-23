@@ -28029,7 +28029,16 @@
    "name": "遂宁职业学院",
    "sortKey": "S",
    "type": "ziyan",
-   "url": "jw.suiningc.com/eams/loginExt.action;jsessionid=DF1AA50FFB4FDEBA321A87B052E9787F"
+   "url": "jw.suiningc.com/eams/loginExt.action;jsessionid=REDACTED",
+   "urlRedactions": {
+    "url": {
+     "originalSha256": "1726b4f365d9b180c102a6b611122453c344210f4725b918905d0a629ad36f94",
+     "redactedParameters": [
+      "jsessionid"
+     ],
+     "displayCopyOnly": true
+    }
+   }
   },
   {
    "customConf": {
@@ -39626,12 +39635,13 @@
    "name": "云南文化艺术职业学院",
    "sortKey": "Y",
    "type": "ziyan",
-   "url": "https://ehall.ynarts.cn/a/manager/identify/info.html?code=REDACTED&message=%e6%9c%aa%e7%bb%91%e5%ae%9a%e7%94%a8%e6%88%b7%ef%bc%8c%e8%af%b7%e7%bb%91%e5%ae%9a%e7%99%bb%e5%bd%95&openid=oEC2tswar7gCalWu8cyF5hz7NtKo",
+   "url": "https://ehall.ynarts.cn/a/manager/identify/info.html?code=REDACTED&message=%e6%9c%aa%e7%bb%91%e5%ae%9a%e7%94%a8%e6%88%b7%ef%bc%8c%e8%af%b7%e7%bb%91%e5%ae%9a%e7%99%bb%e5%bd%95&openid=REDACTED",
    "urlRedactions": {
     "url": {
      "originalSha256": "26b62ca6064990586921a3f70a3c81288e464bd1b096b9b4307b88b024fba03f",
      "redactedParameters": [
-      "code"
+      "code",
+      "openid"
      ],
      "displayCopyOnly": true
     }

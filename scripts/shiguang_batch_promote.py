@@ -36,6 +36,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from catalog_personal_data import redact_personal
 from catalog_url_safety import sanitize_url
 from routable_types import routable_types
 from integrate_batch_evidence import canonical_url
@@ -122,7 +123,7 @@ def main():
         p = probe.get(name)
         url = canonical_url((p or {}).get('final') or (p or {}).get('url')
                             or (row.get('sg_import_urls') or [''])[0])
-        title = sanitize_url((p or {}).get('title') or '')[0]
+        title = redact_personal(sanitize_url((p or {}).get('title') or '')[0])
         if not url or 'REDACTED' in url or 'REDACTED' in title:
             stats['session-bound-or-missing-url'] += 1
             continue

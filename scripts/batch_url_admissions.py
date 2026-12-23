@@ -21,6 +21,9 @@ from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 
+from catalog_personal_data import redact_personal
+from catalog_url_safety import sanitize_tree
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'scripts/data'
 DATE = '2026-10-16'
@@ -460,6 +463,14 @@ def build_admission_entry(name, wakeup_record, probe_result):
     return entry
 
 
+def sanitize_probe(result):
+    """探测记录落盘前去掉地址凭据与页面标题里的个人信息。"""
+    sanitize_tree(result)
+    if result.get('title'):
+        result['title'] = redact_personal(result['title'])
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description='Batch URL admissions probe')
     parser.add_argument('--workers', type=int, default=5, help='Concurrent probe workers')
@@ -510,7 +521,7 @@ def main():
         completed = 0
         for future in concurrent.futures.as_completed(future_to_match):
             name, rec = future_to_match[future]
-            probe_result = future.result()
+            probe_result = sanitize_probe(future.result())
             completed += 1
 
             # Append to probes file
