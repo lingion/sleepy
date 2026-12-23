@@ -1602,6 +1602,7 @@ internal object DiagMapper {
         school: com.lingion.sleepy.data.jw.JwSchoolInfo,
         context: android.content.Context?
     ): String {
+        val features = diag.matchedFeatures.take(5).joinToString("/")
         fun str(resId: Int, vararg args: Any): String =
             context?.getString(resId, *args)
                 ?: when (resId) {
@@ -1618,7 +1619,7 @@ internal object DiagMapper {
                     R.string.jw_diag_wrong_protocol ->
                         "${school.name} 的学校标注协议与实际页面不一致。请反馈开发者"
                     else ->
-                        "${school.name} 解析结果为空。诊断特征：${diag.matchedFeatures.take(5).joinToString("/")}"
+                        "${school.name} 解析结果为空。诊断特征：$features"
                 }
         val catResId = when (diag.category) {
             JwParseDiagnostics.Category.SESSION_EXPIRED -> R.string.jw_diag_session_expired
@@ -1629,7 +1630,8 @@ internal object DiagMapper {
             JwParseDiagnostics.Category.WRONG_PROTOCOL -> R.string.jw_diag_wrong_protocol
             JwParseDiagnostics.Category.UNKNOWN_EMPTY -> R.string.jw_diag_unknown_empty
         }
-        val base = str(catResId, school.name)
+        // jw_diag_unknown_empty 的 %2$s 回显诊断特征；其余类别只有 %1$s，多余参数会被忽略
+        val base = str(catResId, school.name, features)
         // 特殊学校 hint: 临沂大学(校园网限制) / 强智系(会话踢下线) / B 档 985 校(校外多须 VPN/WebVPN)
         val schoolHint = when {
             school.url.contains("jwgl.lyu.edu.cn") ||
@@ -1671,11 +1673,6 @@ internal object DiagMapper {
             else -> ""
         }
         val hintPart = if (schoolHint.isNotBlank()) "\n\n$schoolHint" else ""
-        // UNKNOWN_EMPTY 应回显诊断特征
-        return if (diag.category == JwParseDiagnostics.Category.UNKNOWN_EMPTY) {
-            "$base（${diag.matchedFeatures.take(5).joinToString("/")}）$hintPart"
-        } else {
-            base + hintPart
-        }
+        return base + hintPart
     }
 }
