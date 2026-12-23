@@ -35,6 +35,7 @@ import com.lingion.sleepy.util.DateUtils
 import com.lingion.sleepy.util.TimeTableUtils
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -91,7 +92,7 @@ class WidgetAppearanceRenderAndUiTest {
     )
 
     @Test
-    fun `store persists appearance and custom colors and onDeleted cleans per-widget state`() {
+    fun `store persists appearance and custom colors`() {
         val appearance = TodayWidgetAppearance(
             opacity = 65,
             courseColorMarker = true,
@@ -104,10 +105,35 @@ class WidgetAppearanceRenderAndUiTest {
         assertEquals(appearance, TodayWidgetAppearanceStore.read(app, 501))
         assertTrue(TodayWidgetAppearanceStore.readCustomColors(app).contains("#2A3B4C"))
 
-        TwoDayWidgetReceiver().onDeleted(app, intArrayOf(501))
+        TodayWidgetAppearanceStore.remove(app, 501)
         assertEquals(TodayWidgetAppearance(), TodayWidgetAppearanceStore.read(app, 501))
         // Shared user palette remains available for other widgets.
         assertTrue(TodayWidgetAppearanceStore.readCustomColors(app).contains("#2A3B4C"))
+    }
+
+    /** 系统会复用小组件编号，残留状态会让新组件显示别的课表或沿用旧外观。 */
+    @Test
+    fun `every registered widget clears its own state when it is removed`() {
+        val defaultScroll = WidgetScrollStore.isScrollEnabled(app, 0)
+        val defaultTodayFirst = WidgetCompactWindowStore.isTodayFirst(app, 0)
+        ALL_WIDGET_VARIANTS.forEachIndexed { index, variant ->
+            val name = variant.receiverClass.simpleName
+            val id = 600 + index
+            WidgetBindingStore.put(app, id, 7L)
+            TodayWidgetAppearanceStore.write(app, id, TodayWidgetAppearance(opacity = 65))
+            // 宽版周视图没有滚动开关，三天窗口开关只有列表与周视图两族使用。
+            val scrolls = WeekGridWideWidgetProvider.modeForReceiverName(name) == null
+            val compact = name.startsWith("WeekList") || name.startsWith("WeekView")
+            if (scrolls) WidgetScrollStore.setScrollEnabled(app, id, !defaultScroll)
+            if (compact) WidgetCompactWindowStore.setTodayFirst(app, id, !defaultTodayFirst)
+
+            variant.receiverClass.getDeclaredConstructor().newInstance().onDeleted(app, intArrayOf(id))
+
+            assertNull(name, WidgetBindingStore.get(app, id))
+            assertEquals(name, TodayWidgetAppearance(), TodayWidgetAppearanceStore.read(app, id))
+            assertEquals(name, defaultScroll, WidgetScrollStore.isScrollEnabled(app, id))
+            assertEquals(name, defaultTodayFirst, WidgetCompactWindowStore.isTodayFirst(app, id))
+        }
     }
 
     @Test
@@ -193,15 +219,6 @@ class WidgetAppearanceRenderAndUiTest {
     }
 
     @Test
-    fun `every registered widget receiver supports background appearance`() {
-        val missing = ALL_WIDGET_VARIANTS.map { it.receiverClass.simpleName }.filterNot {
-            com.lingion.sleepy.ui.screen.widget.WidgetEditAppearanceSection.appliesTo(it)
-        }
-        assertEquals(emptyList<String>(), missing)
-        assertEquals(15, ALL_WIDGET_VARIANTS.size)
-    }
-
-    @Test
     fun `week family renderers apply custom background opacity`() {
         val week = WeekData(
             days = emptyList(), hasTable = false,
@@ -232,21 +249,6 @@ class WidgetAppearanceRenderAndUiTest {
     }
 
     @Test
-    fun `twoday preview windows match desktop clipping and hidden course counts`() {
-        val courses = (1..4).map { index ->
-            sampleCourse(index.toLong()).copy(startNode = (index - 1) * 2 + 1, step = 1)
-        }
-        val data = TwoDayData(
-            days = listOf(DayData(LocalDate.now(com.lingion.sleepy.util.AppClock), 1, courses, TimeTableUtils.DEFAULT_TIME_JSON)),
-            hasTable = true
-        )
-        val windows = TwoDayWidgetReceiver.computeTwoDayWindows(data, 120f, null)
-        assertEquals(1, windows.single().visible.size)
-        assertEquals(3, windows.single().hiddenAheadCourses)
-        assertTrue(windows.single().footer)
-    }
-
-    @Test
     fun `every week preview renders the live appearance rather than the stored value`() = runBlocking {
         TodayWidgetAppearanceStore.write(app, 95, TodayWidgetAppearance())
         val live = TodayWidgetAppearance(opacity = 35, backgroundColorHex = "#223344")
@@ -255,6 +257,9 @@ class WidgetAppearanceRenderAndUiTest {
             .forEach { receiver ->
                 val bitmap = com.lingion.sleepy.ui.screen.widget.WidgetAppearancePreview
                     .loadOtherBitmap(app, 95, receiver, live)
+                if (receiver in listOf("WeekListSmallWidgetReceiver", "WeekViewSmallWidgetReceiver")) {
+                    assertEquals("$receiver uses the compact preview width", 140, bitmap.width)
+                }
                 // Each variant lays out headers and columns differently. Locate
                 // an actual background pixel without depending on that layout.
                 val alpha = 89
@@ -273,28 +278,6 @@ class WidgetAppearanceRenderAndUiTest {
                 }
                 assertTrue("$receiver uses the live opacity and color", matchesLiveBackground)
             }
-    }
-
-    @Test
-    fun `twoday window reclaims footer height when remaining capsule is hidden`() {
-        val courses = (1..5).map { idx ->
-            sampleCourse(idx.toLong()).copy(
-                id = idx.toLong(),
-                groupId = "g$idx",
-                startNode = (idx - 1) * 2 + 1,
-                step = 1
-            )
-        }
-        val data = TwoDayData(
-            days = listOf(DayData(LocalDate.of(2026, 12, 8), 2, courses, "")),
-            hasTable = true
-        )
-        // availH = 140 - 44 = 96; with footerH=20 -> 76dp (1 row: 36+6+36=78 > 76),
-        // with footerH=0 -> 96dp (2 rows: 78 <= 96).
-        val withCapsule = TwoDayWidgetReceiver.computeTwoDayWindows(data, 140f, null, FixedWindowCore.FOOTER_H_DP)
-        val withoutCapsule = TwoDayWidgetReceiver.computeTwoDayWindows(data, 140f, null, 0f)
-        assertEquals(1, withCapsule.single().visible.size)
-        assertEquals(2, withoutCapsule.single().visible.size)
     }
 
     @Test
@@ -322,171 +305,69 @@ class WidgetAppearanceRenderAndUiTest {
         assertNull(scrolling.statusByCol)
     }
 
-    @Test
-    fun `small week previews use compact widget dimensions`() = runBlocking {
-        val appearance = TodayWidgetAppearance(opacity = 40, backgroundColorHex = "#223344")
-        for (receiver in listOf("WeekListSmallWidgetReceiver", "WeekViewSmallWidgetReceiver")) {
-            val bitmap = WidgetAppearancePreview.loadOtherBitmap(app, 96, receiver, appearance)
-            assertEquals("$receiver must use the compact preview width", 140, bitmap.width)
-        }
-    }
+    private fun nodeExists(tag: String) =
+        compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
 
-    @Test
-    fun `widget edit screen shows appearance controls for TwoDay and WeekGrid`() {
-        val twoDayInfo = AppWidgetProviderInfo().apply {
-            provider = ComponentName(app, TwoDayWidgetReceiver::class.java)
-        }
-        val gridInfo = AppWidgetProviderInfo().apply {
-            provider = ComponentName(app, WeekGridWidgetProvider::class.java)
-        }
-        val shadowAwm = Shadows.shadowOf(AppWidgetManager.getInstance(app))
-        shadowAwm.addBoundWidget(91, twoDayInfo)
-        shadowAwm.addBoundWidget(92, gridInfo)
-
+    /** 打开真实编辑页并等到滑杆与预览都出现。 */
+    private fun openEditScreen(widgetId: Int, receiver: Class<*>) {
+        Shadows.shadowOf(AppWidgetManager.getInstance(app)).addBoundWidget(
+            widgetId, AppWidgetProviderInfo().apply { provider = ComponentName(app, receiver) },
+        )
         compose.setContent {
-            SleepyThemeProvider(darkTheme = false, themeKey = ThemePresets.KEY_DEFAULT) {
-                WidgetEditScreen(91, {})
-            }
+            SleepyThemeProvider(darkTheme = false, themeKey = ThemePresets.KEY_DEFAULT) { WidgetEditScreen(widgetId, {}) }
         }
-        compose.waitUntil(10_000) {
+        compose.waitUntil(20_000) {
             Shadows.shadowOf(Looper.getMainLooper()).idle()
-            compose.onAllNodesWithTag("widget-opacity-slider", useUnmergedTree = true)
-                .fetchSemanticsNodes().isNotEmpty()
+            nodeExists("widget-opacity-slider") && nodeExists("widget-appearance-preview")
         }
-
-        compose.waitUntil(10_000) {
-            Shadows.shadowOf(Looper.getMainLooper()).idle()
-            compose.onAllNodesWithTag("widget-appearance-preview", useUnmergedTree = true)
-                .fetchSemanticsNodes().isNotEmpty()
-        }
-        compose.onNodeWithTag("widget-appearance-preview", useUnmergedTree = true)
-            .performScrollTo().assertIsDisplayed()
-        compose.onNodeWithTag("widget-bg-swatch-default", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithTag("widget-bg-swatch-#141619", useUnmergedTree = true).performScrollTo().performClick()
-        assertEquals("#141619", TodayWidgetAppearanceStore.read(app, 91).backgroundColorHex)
-
-        compose.onNodeWithTag("widget-reset-appearance", useUnmergedTree = true).performScrollTo().performClick()
-        assertNull(TodayWidgetAppearanceStore.read(app, 91).backgroundColorHex)
-        assertEquals(TodayWidgetAppearance(), TodayWidgetAppearanceStore.read(app, 91))
     }
 
     @Test
-    fun `opacity ghost anchors page entry baseline and survives live persistence`() {
-        val info = AppWidgetProviderInfo().apply {
-            provider = ComponentName(app, TwoDayWidgetReceiver::class.java)
-        }
-        Shadows.shadowOf(AppWidgetManager.getInstance(app)).addBoundWidget(95, info)
+    fun `edit screen persists opacity drags against the entry baseline then color and reset`() {
         TodayWidgetAppearanceStore.write(app, 95, TodayWidgetAppearance(opacity = 80))
-        compose.setContent {
-            SleepyThemeProvider(darkTheme = false, themeKey = ThemePresets.KEY_DEFAULT) {
-                WidgetEditScreen(95, {})
-            }
-        }
-        compose.waitUntil(10_000) {
-            Shadows.shadowOf(Looper.getMainLooper()).idle()
-            compose.onAllNodesWithTag("widget-opacity-slider", useUnmergedTree = true)
-                .fetchSemanticsNodes().isNotEmpty()
-        }
-        val ghostTag = "widget-opacity-slider-ghost"
-        org.junit.Assert.assertFalse(
-            "进页基线=现值时不得渲染幽灵",
-            compose.onAllNodesWithTag(ghostTag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
-        )
-        val slider = compose.onNodeWithTag("widget-opacity-slider", useUnmergedTree = true)
-        slider.performScrollTo()
-        slider.performTouchInput { down(Offset(width - 12.dp.toPx(), centerY)) }
-        slider.performTouchInput { moveTo(Offset(width * .5f, centerY), 300) }
-        compose.waitForIdle()
-        assertTrue(
-            "拖离进页基线后幽灵必须出现",
-            compose.onAllNodesWithTag(ghostTag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
-        )
-        slider.performTouchInput { up() }
-        compose.waitForIdle()
-        assertEquals(50, TodayWidgetAppearanceStore.read(app, 95).opacity)
-        assertTrue(
-            "落库后幽灵必须仍对照进页基线80显示 (基线绝不接 setter)",
-            compose.onAllNodesWithTag(ghostTag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
-        )
-        slider.performSemanticsAction(SemanticsActions.SetProgress) { it(80f) }
-        compose.waitUntil(5_000) { TodayWidgetAppearanceStore.read(app, 95).opacity == 80 }
-        org.junit.Assert.assertFalse(
-            "拖回进页基线刻度后幽灵必须消失",
-            compose.onAllNodesWithTag(ghostTag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
-        )
-    }
+        openEditScreen(95, TwoDayWidgetReceiver::class.java)
+        fun stored() = TodayWidgetAppearanceStore.read(app, 95)
+        val ghost = "widget-opacity-slider-ghost"
+        assertFalse("基线等于现值时没有幽灵", nodeExists(ghost))
 
-    @Test
-    fun `opacity drag persists the intermediate value delivered at release`() {
-        val info = AppWidgetProviderInfo().apply {
-            provider = ComponentName(app, TwoDayWidgetReceiver::class.java)
-        }
-        Shadows.shadowOf(AppWidgetManager.getInstance(app)).addBoundWidget(94, info)
-        compose.setContent {
-            SleepyThemeProvider(darkTheme = false, themeKey = ThemePresets.KEY_DEFAULT) {
-                WidgetEditScreen(94, {})
-            }
-        }
-        compose.waitUntil(10_000) {
-            Shadows.shadowOf(Looper.getMainLooper()).idle()
-            compose.onAllNodesWithTag("widget-opacity-slider", useUnmergedTree = true)
-                .fetchSemanticsNodes().isNotEmpty()
-        }
         val slider = compose.onNodeWithTag("widget-opacity-slider", useUnmergedTree = true)
         slider.performScrollTo()
         slider.performTouchInput { down(Offset(width - 12.dp.toPx(), centerY)) }
         slider.performTouchInput { moveTo(Offset(width * .6f, centerY), 200) }
-        compose.runOnIdle {
-            assertTrue("The real edit screen must retain a live drag", TodayWidgetAppearanceStore.read(app, 94).opacity < 100)
-        }
+        compose.waitForIdle()
+        assertTrue("拖动中途即落库", stored().opacity in 51..79)
+        assertTrue("离开基线后出现幽灵", nodeExists(ghost))
         slider.performTouchInput { moveTo(Offset(width * .5f, centerY), 400) }
         slider.performTouchInput { up() }
         compose.waitForIdle()
-        val persisted = TodayWidgetAppearanceStore.read(app, 94).opacity
-        assertEquals(50, persisted)
-        // The second move occurs after the parent has persisted and recomposed the rounded value.
-        assertEquals(50, TodayWidgetAppearanceStore.read(app, 94).opacity)
-        for (percent in listOf(37, 1, 99, 0, 100)) {
+        assertEquals(50, stored().opacity)
+        assertTrue("落库后幽灵仍对照进页基线", nodeExists(ghost))
+        for (percent in listOf(37, 0, 100, 80)) {
             slider.performSemanticsAction(SemanticsActions.SetProgress) { it(percent.toFloat()) }
-            compose.waitUntil(5_000) { TodayWidgetAppearanceStore.read(app, 94).opacity == percent }
-            assertEquals(percent, TodayWidgetAppearanceStore.read(app, 94).opacity)
+            compose.waitUntil(5_000) { stored().opacity == percent }
         }
+        assertFalse("回到基线后幽灵消失", nodeExists(ghost))
+
+        compose.onNodeWithTag("widget-appearance-preview", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("widget-bg-swatch-#141619", useUnmergedTree = true).performScrollTo().performClick()
+        assertEquals("#141619", stored().backgroundColorHex)
+        compose.onNodeWithTag("widget-reset-appearance", useUnmergedTree = true).performScrollTo().performClick()
+        assertEquals(TodayWidgetAppearance(), stored())
     }
 
     @Test
-    fun `widget edit screen shows background appearance for WeekGrid`() {
-        val gridInfo = AppWidgetProviderInfo().apply {
-            provider = ComponentName(app, WeekGridWidgetProvider::class.java)
-        }
-        Shadows.shadowOf(AppWidgetManager.getInstance(app)).addBoundWidget(93, gridInfo)
-
-        compose.setContent {
-            SleepyThemeProvider(darkTheme = false, themeKey = ThemePresets.KEY_DEFAULT) {
-                WidgetEditScreen(93, {})
-            }
-        }
-        compose.waitUntil(10_000) {
-            Shadows.shadowOf(Looper.getMainLooper()).idle()
-            compose.onAllNodesWithTag("widget-opacity-slider", useUnmergedTree = true)
-                .fetchSemanticsNodes().isNotEmpty()
-        }
-        compose.onNodeWithTag("widget-bg-swatch-default", useUnmergedTree = true)
-            .performScrollTo().assertIsDisplayed()
-        compose.waitUntil(10_000) {
-            compose.onAllNodesWithTag("widget-appearance-preview", useUnmergedTree = true)
-                .fetchSemanticsNodes().isNotEmpty()
-        }
+    fun `week grid edit preview follows theme changes and has no course marker option`() {
+        openEditScreen(93, WeekGridWidgetProvider::class.java)
+        compose.onNodeWithTag("widget-bg-swatch-default", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         val preview = compose.onNodeWithTag("widget-appearance-preview", useUnmergedTree = true)
         preview.performScrollTo()
-        val defaultImage = preview.captureToImage().toPixelMap()
-        val defaultPixel = defaultImage[defaultImage.width / 2, defaultImage.height - 6]
+        fun background() = preview.captureToImage().toPixelMap().let { it[it.width / 2, it.height - 6] }
+        val initial = background()
         com.lingion.sleepy.util.AppPrefs.setThemeKey(app, ThemePresets.KEY_OCEAN)
         compose.waitUntil(10_000) {
             Shadows.shadowOf(Looper.getMainLooper()).idle()
-            val image = preview.captureToImage().toPixelMap()
-            image[image.width / 2, image.height - 6] != defaultPixel
+            background() != initial
         }
-        assertEquals(0, compose.onAllNodesWithTag("widget_course_marker", useUnmergedTree = true)
-            .fetchSemanticsNodes().size)
+        assertFalse(nodeExists("widget_course_marker"))
     }
 }

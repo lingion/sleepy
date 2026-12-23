@@ -43,27 +43,11 @@ class WeekGridLandscapeGoldenTest {
     fun landscapeWeekGridMatchesGolden() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         pinDeterministicPrefs(context)
-
-        val bitmap = WeekGridWidgetProvider.renderBitmap(context, fixture(), LANDSCAPE_W_PX, LANDSCAPE_H_PX)
-        try {
-            GoldenCompare.assertGolden(bitmap, "week_grid_landscape_light.png")
-        } finally {
-            bitmap.recycle()
-        }
-    }
-
-    @Test
-    fun landscapeWeekGridDarkMatchesGolden() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
-        pinDeterministicPrefs(context)
-
-        val bitmap = WeekGridWidgetProvider.renderBitmap(
-            context, fixture().copy(isDark = true), LANDSCAPE_W_PX, LANDSCAPE_H_PX,
-        )
-        try {
-            GoldenCompare.assertGolden(bitmap, "week_grid_landscape_dark.png")
-        } finally {
-            bitmap.recycle()
+        for ((dark, golden) in listOf(false to "week_grid_landscape_light.png", true to "week_grid_landscape_dark.png")) {
+            val bitmap = WeekGridWidgetProvider.renderBitmap(
+                context, fixture().copy(isDark = dark), LANDSCAPE_W_PX, LANDSCAPE_H_PX,
+            )
+            GoldenCompare.assertGolden(bitmap, golden)
         }
     }
 
@@ -76,7 +60,7 @@ class WeekGridLandscapeGoldenTest {
     }
 
     private fun fixture(): WeekData {
-        // 2026-09-28 (Monday) anchor week — same convention as WeekGridHeaderPixelTest.
+        // 2026-09-28 (Monday) anchor week.
         val monday = LocalDate.of(2026, 9, 28)
         val timeJson = TimeTableUtils.DEFAULT_TIME_JSON
         val days = (0 until 7).map { offset ->

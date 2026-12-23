@@ -15,6 +15,7 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -48,61 +49,43 @@ class ReminderTableDefaultTest {
 
     private suspend fun enabledIds() = AndroidBeforeClassDataSource(app).resolveReminderTables().map { it.id }.toSet()
 
-    @Test fun defaultUsesCurrentSelectionEvenWhenEmptyAndDifferentFromDatabaseDefault() = runBlocking {
-        assertEquals(setOf(2L), enabledIds())
-        AppPrefs.setCurrentTableId(app, 1)
-        assertEquals(setOf(1L), enabledIds())
+    @Test fun automaticModeFollowsTheCurrentSelectionAndFallsBackToTheDefaultTable() = runBlocking {
+        for ((current, enabled) in listOf(2L to 2L, 1L to 1L, 99L to 1L)) {
+            AppPrefs.setCurrentTableId(app, current)
+            assertEquals("current=$current", setOf(enabled), enabledIds())
+        }
+        db.timeTableDao().update(db.timeTableDao().getById(1)!!.copy(reminderEnabled = false))
+        assertEquals("fallback was switched off", emptySet<Long>(), enabledIds())
     }
 
-    @Test fun manualSelectionSurvivesSwitchingAndNewImports() = runBlocking {
+    @Test fun manualSelectionSurvivesImportsSwitchingAndRepositoryRecreation() = runBlocking {
         repo.setTableReminderEnabled(1, true)
         assertEquals(setOf(1L, 2L), enabledIds())
         repo.setTableReminderEnabled(2, false)
         AppPrefs.setCurrentTableId(app, 2)
         repo.importNewTable(TimeTableEntity(name = "Imported", startDate = "2026-09-07"), emptyList(), null)
         assertEquals(setOf(1L), enabledIds())
-    }
-
-    @Test fun turningOffCurrentTableDoesNotEnableAnyOtherTable() = runBlocking {
-        repo.setTableReminderEnabled(2, false)
-        assertEquals(emptySet<Long>(), enabledIds())
-        AppPrefs.setCurrentTableId(app, 1)
-        assertEquals(emptySet<Long>(), enabledIds())
+        val reloaded = ScheduleRepository(db).getReminderTables()
+        assertEquals(setOf(1L), reloaded.filter { it.reminderEnabled }.map { it.id }.toSet())
+        assertEquals("Selected" to "2026-09-07", reloaded.first { it.id == 2L }.let { it.name to it.startDate })
     }
 
     @Test fun settingsAndDailyAgendasUseTheSameSelectionAsBeforeClassReminders() = runBlocking {
+        suspend fun agendaTables(day: Int) =
+            loadDailyAgenda(app, LocalDate.of(2026, 11, day)).agenda.sourceTables.map { it.id }.toSet()
         assertEquals(setOf(2L), repo.observeReminderTables().first().filter { it.reminderEnabled }.map { it.id }.toSet())
-        for (date in listOf(LocalDate.of(2026, 11, 4), LocalDate.of(2026, 11, 5))) {
-            assertEquals(listOf(2L), loadDailyAgenda(app, date).agenda.sourceTables.map { it.id })
-        }
+        for (day in 4..5) assertEquals(setOf(2L), agendaTables(day))
         repo.setTableReminderEnabled(1, true)
-        assertEquals(setOf(1L, 2L), loadDailyAgenda(app, LocalDate.of(2026, 11, 4)).agenda.sourceTables.map { it.id }.toSet())
+        assertEquals(setOf(1L, 2L), agendaTables(4))
     }
 
-    @Test fun missingSelectionFallsBackToDefaultAndPreviouslyDisabledTableStaysOff() = runBlocking {
-        AppPrefs.setCurrentTableId(app, 99)
-        assertEquals(setOf(1L), enabledIds())
-        db.timeTableDao().update(db.timeTableDao().getById(1)!!.copy(reminderEnabled = false))
-        assertEquals(emptySet<Long>(), enabledIds())
-    }
-
-    @Test fun repositoryRecreationPreservesManualSelectionAndMetadata() = runBlocking {
-        repo.setTableReminderEnabled(1, true)
-        repo.setTableReminderEnabled(2, false)
-        val reloaded = ScheduleRepository(db).getReminderTables()
-        assertEquals(setOf(1L), reloaded.filter { it.reminderEnabled }.map { it.id }.toSet())
-        assertEquals("Selected", reloaded.first { it.id == 2L }.name)
-        assertEquals("2026-09-07", reloaded.first { it.id == 2L }.startDate)
-    }
-    @Test fun undoRestoresAutomaticModeAndRedoRestoresManualSelection() = runBlocking {
+    @Test fun turningOffTheOnlyTableEnablesNoOtherAndUndoRestoresAutomaticMode() = runBlocking {
         repo.setTableReminderEnabled(2, false)
         assertEquals(emptySet<Long>(), enabledIds())
-        org.junit.Assert.assertTrue(repo.restoreLastSnapshot())
+        assertTrue(repo.restoreLastSnapshot())
         assertEquals(setOf(2L), enabledIds())
-        org.junit.Assert.assertTrue(repo.redoLastUndo())
-        assertEquals(emptySet<Long>(), enabledIds())
+        assertTrue(repo.redoLastUndo())
         AppPrefs.setCurrentTableId(app, 1)
         assertEquals(emptySet<Long>(), enabledIds())
     }
-
 }

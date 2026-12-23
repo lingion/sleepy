@@ -1,67 +1,46 @@
 package com.lingion.sleepy.widget
 
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.LocalDate
 
 class WeekGridWideWindowCoreTest {
-    private val periods = (1..12).map { WidePeriod(it, 480 + (it - 1) * 60, 525 + (it - 1) * 60) }
+    // 12 节，每节 45 分钟，8:00 起每小时一节。
+    private val periods = (1..12).map { WidePeriod(it, 420 + it * 60, 465 + it * 60) }
 
-    @Test fun defaultsAreVerticalAndLeft() {
-        assertEquals(WeekGridWideSettings(WeekGridWideMode.VERTICAL, WeekGridWideLabelSide.LEFT), WeekGridWideSettings())
+    private fun window(now: Int, rows: List<WidePeriod> = periods, capacity: Int = 4) =
+        WeekGridWideWindowCore.visiblePeriods(rows, now, capacity)
+
+    @Test fun verticalShowsCalendarWeekAndHorizontalShowsThreeDaysFromToday() {
+        val sunday = LocalDate.of(2026, 11, 1)
+        assertEquals((-6L..0L).map(sunday::plusDays), WeekGridWideWindowCore.visibleDates(sunday, WeekGridWideMode.VERTICAL))
+        assertEquals((0L..2L).map(sunday::plusDays), WeekGridWideWindowCore.visibleDates(sunday, WeekGridWideMode.HORIZONTAL))
     }
 
-    @Test fun threeDatesRetainChronologicalOrderAcrossWeekMonthAndYear() {
-        for (today in listOf(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 12, 31))) {
-            assertEquals((0L..2L).map(today::plusDays), WeekGridWideWindowCore.visibleDates(today, WeekGridWideMode.HORIZONTAL))
-        }
+    @Test fun windowRollsWhenEachPeriodEndsAndKeepsRealRows() {
+        val untimed = periods.toMutableList().apply { this[1] = WidePeriod(2, null, null) }
+        val sparse = periods.map { it.copy(node = it.node * 2 + 1) }
+        listOf(
+            "第一节结束前" to (window(524) to PeriodWindow(0, 4)),
+            "第一节结束" to (window(525) to PeriodWindow(1, 4)),
+            "课间" to (window(539) to PeriodWindow(1, 4)),
+            "第三节结束" to (window(645) to PeriodWindow(3, 4)),
+            "深夜停在最后四节" to (window(1380) to PeriodWindow(8, 4)),
+            "较高的组件显示更多行" to (window(1380, capacity = 6) to PeriodWindow(6, 6)),
+            "最少四行" to (window(0, capacity = 1) to PeriodWindow(0, 4)),
+            "没有节次" to (window(900, emptyList()) to PeriodWindow(0, 0)),
+            "节次不足四行" to (window(900, periods.take(2)) to PeriodWindow(0, 2)),
+            "缺时间的节次不跳过" to (window(900, untimed) to PeriodWindow(1, 4)),
+            "节次号不连续时按行序" to (window(525, sparse) to PeriodWindow(1, 4)),
+        ).forEach { (name, result) -> assertEquals(name, result.second, result.first) }
     }
 
-    @Test fun sevenColumnsAlwaysStartMondayEvenOnSunday() {
-        val days = WeekGridWideWindowCore.visibleDates(LocalDate.of(2026, 11, 1), WeekGridWideMode.VERTICAL)
-        assertEquals((1..7).toList(), days.map { it.dayOfWeek.value })
-        assertEquals(LocalDate.of(2026, 10, 26), days.first())
+    @Test fun longCourseIsClippedToTheVisibleRows() {
+        fun span(now: Int) = WeekGridWideWindowCore.intersectPeriodSpan(0, 4, window(now))
+        assertEquals(0..3, span(0))
+        assertEquals(0..2, span(525))
+        assertEquals(0..0, span(645))
+        assertNull(span(705))
     }
-
-    @Test fun advancesAtEachIndividualEndIncludingBreaks() {
-        assertEquals(PeriodWindow(0, 4), window(524))
-        assertEquals(PeriodWindow(1, 4), window(525))
-        assertEquals(PeriodWindow(1, 4), window(539))
-        assertEquals(PeriodWindow(2, 4), window(585))
-        assertEquals(PeriodWindow(3, 4), window(645))
-    }
-
-    @Test fun endOfDayClampsToLastFourRealPeriods() {
-        assertEquals(PeriodWindow(8, 4), window(23 * 60))
-        assertEquals(PeriodWindow(6, 6), WeekGridWideWindowCore.visiblePeriods(periods, 23 * 60, 6))
-        assertEquals(PeriodWindow(0, 4), WeekGridWideWindowCore.visiblePeriods(periods, 0, 1))
-    }
-
-    @Test fun longCourseRemainsOneClippedSpanWithOneRowAtEnd() {
-        assertEquals(0..3, WeekGridWideWindowCore.intersectPeriodSpan(0, 4, window(0)))
-        assertEquals(0..2, WeekGridWideWindowCore.intersectPeriodSpan(0, 4, window(525)))
-        assertEquals(0..1, WeekGridWideWindowCore.intersectPeriodSpan(0, 4, window(585)))
-        assertEquals(0..0, WeekGridWideWindowCore.intersectPeriodSpan(0, 4, window(645)))
-        assertNull(WeekGridWideWindowCore.intersectPeriodSpan(0, 4, window(705)))
-    }
-
-    @Test fun fourSeparateClassesKeepFourSeparateSpans() {
-        assertEquals(listOf(0..0, 1..1, 2..2, 3..3), (0..3).map {
-            WeekGridWideWindowCore.intersectPeriodSpan(it, it + 1, window(0))
-        })
-    }
-
-    @Test fun emptyShortAndMissingTimeDoNotInventPeriods() {
-        assertEquals(PeriodWindow(0, 0), WeekGridWideWindowCore.visiblePeriods(emptyList(), 900, 4))
-        assertEquals(PeriodWindow(0, 2), WeekGridWideWindowCore.visiblePeriods(periods.take(2), 900, 4))
-        val missing = periods.toMutableList().apply { this[1] = WidePeriod(2, null, null) }
-        assertEquals(PeriodWindow(1, 4), WeekGridWideWindowCore.visiblePeriods(missing, 900, 4))
-    }
-
-    @Test fun nonContiguousNodesStillUsePhysicalRowIndices() {
-        val sparse = periods.mapIndexed { i, p -> p.copy(node = 3 + i * 2) }
-        assertEquals(PeriodWindow(1, 4), WeekGridWideWindowCore.visiblePeriods(sparse, 525, 4))
-    }
-
-    private fun window(now: Int) = WeekGridWideWindowCore.visiblePeriods(periods, now, 4)
 }

@@ -120,11 +120,6 @@ class WeekGridFixedReceiverTest {
             val x = card.bounds.centerX().toInt()
             val y = card.bounds.centerY().toInt()
             val expected = resolveSchemePublic(app, "default", false).secondaryContainer.toArgb()
-            for ((name, bitmap) in listOf("before" to before.getValue(id), "after" to after, "direct" to direct)) {
-                val output = java.io.File("build/reports/week-grid-wide/desktop-${settings.mode}-$name.png")
-                output.parentFile?.mkdirs()
-                output.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-            }
             assertEquals("desktop RemoteViews must receive the neutral fill: ${settings.mode} ${after.width}x${after.height} at $x/$y direct=${direct.getPixel(x, y)}", expected, after.getPixel(x, y))
             assertNotEquals("toggling must replace the old colored desktop fill", before.getValue(id).getPixel(x, y), after.getPixel(x, y))
             assertEquals(if (settings.mode == WeekGridWideMode.VERTICAL) 7 else 3, layout.dates.size)

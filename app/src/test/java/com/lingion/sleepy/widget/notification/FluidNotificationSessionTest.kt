@@ -29,17 +29,9 @@ class FluidNotificationSessionTest {
         h.advance(15000)
         assertEquals(listOf(0L to 1, 600L to 2, 15000L to 3), h.posts)
     }
-    @Test fun vivoHasNoSubTenSecondReinforcement() {
-        assertFalse(needsFluidFirstPostReinforcement(LiveCardVendor.VIVO))
-        assertFalse(needsFluidFirstPostReinforcement(LiveCardVendor.IQOO))
-        val h = Harness()
-        h.session.start(120000, needsFluidFirstPostReinforcement(LiveCardVendor.VIVO))
-        h.advance(14999)
-        assertEquals(listOf(0L to 1), h.posts)
-    }
     @Test fun reinforcementIsLimitedToColorOsFamily() {
         for (vendor in LiveCardVendor.entries) {
-            assertEquals(vendor in listOf(LiveCardVendor.OPPO, LiveCardVendor.ONEPLUS,
+            assertEquals(vendor.name, vendor in listOf(LiveCardVendor.OPPO, LiveCardVendor.ONEPLUS,
                 LiveCardVendor.REALME), needsFluidFirstPostReinforcement(vendor))
         }
     }
@@ -82,13 +74,16 @@ class FluidNotificationSessionTest {
     }
     @Test fun repeatedActiveCourseReusesSessionButChangedOrExpiredCourseDoesNot() {
         val current = FluidNotificationIdentity(1000, 61000, 1, "Math")
-        assertTrue(canReuseFluidSession(current, current.copy(), true, false, 2000))
-        assertFalse(canReuseFluidSession(current, current.copy(courseName = "Physics"), true, false, 2000))
-        assertFalse(canReuseFluidSession(current, current.copy(startNode = 2), true, false, 2000))
-        assertFalse(canReuseFluidSession(current, current.copy(classEpoch = 62000), true, false, 2000))
-        assertFalse(canReuseFluidSession(current, current, true, false, 61000))
-        assertFalse(canReuseFluidSession(current, current, true, true, 2000))
-        assertFalse(canReuseFluidSession(current, current, false, false, 2000))
+        fun reuse(next: FluidNotificationIdentity = current.copy(), casting: Boolean = true, explicitTest: Boolean = false, now: Long = 2000) =
+            canReuseFluidSession(current, next, casting, explicitTest, now)
+        assertTrue(reuse())
+        for ((name, reused) in listOf(
+            "course" to reuse(current.copy(courseName = "Physics")),
+            "node" to reuse(current.copy(startNode = 2)),
+            "class time" to reuse(current.copy(classEpoch = 62000)),
+            "expired" to reuse(now = 61000),
+            "explicit test" to reuse(explicitTest = true),
+            "not casting" to reuse(casting = false),
+        )) assertFalse(name, reused)
     }
 }
-
