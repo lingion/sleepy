@@ -85,6 +85,7 @@ import com.lingion.sleepy.util.QqJoin
 import com.lingion.sleepy.util.TimeTableUtils
 import com.lingion.sleepy.util.usableComboScheduleJson
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -207,6 +208,9 @@ class JwImportActivity : ComponentActivity() {
                 var lastCaptureResult by remember { mutableStateOf<FrameCaptureResult?>(null) }
                 var lastDiagnosticSnapshot by remember { mutableStateOf<JwDiagnosticSnapshot?>(null) }
                 var webViewForDump by remember { mutableStateOf<WebView?>(null) }
+                // 正在解析的抓取，以及仍要读取网页的排查包导出；离开网页时一并取消。
+                val captureJob = remember { mutableStateOf<Job?>(null) }
+                val liveDumpJob = remember { mutableStateOf<Job?>(null) }
                 // 排查包导出原子进度 (2026-09-21 用户: 每一步在哪+百分之多少, 禁黑箱等待)
                 var dumpProgress by remember { mutableStateOf<DiagDumpProgress?>(null) }
                 // #27: 红条此前只置不清,报错后必须退出页面才消失。阶段一切换即清零。
@@ -421,14 +425,14 @@ class JwImportActivity : ComponentActivity() {
                     entering(DumpStage.DomInventory)
                     val wv = webViewForDump
                     val ctx = this
-                    scope.launch {
+                    liveDumpJob.value = scope.launch {
                         // 现场抓取辅助 — 页面还在, 弹窗不关页: DOM 清单 + Storage + Links
                         // 三段 JS 顺序跑 (同 main thread 串行, evaluateJavascript 回调顺序有保)
                         suspend fun evalJs(js: String): String? = wv?.let { webView ->
                             withContext(Dispatchers.Main) {
                                 suspendCancellableCoroutine { cont ->
                                     webView.evaluateJavascript(js) { raw ->
-                                        cont.resumeWith(
+                                        if (cont.isActive) cont.resumeWith(
                                             Result.success(
                                                 if (raw.isNullOrEmpty() || raw == "null") null
                                                 else runCatching {
@@ -520,6 +524,8 @@ class JwImportActivity : ComponentActivity() {
                             }
                         }
                         leaveStage()
+                        // 网页内容已经读完，之后离开网页不影响打包。
+                        liveDumpJob.value = null
                         entering(DumpStage.ZipAssembly)
                         val dumpResult = withContext(Dispatchers.IO) {
                             if (school == null) {
@@ -1130,7 +1136,8 @@ class JwImportActivity : ComponentActivity() {
                                         ?: jwViewModel.detectProtocol(html, sch.url.ifBlank { null })
                                     Log.d("JwImport", "onHtmlCaptured htmlLen=${html.length} rawType=$rawType effectiveType=$effectiveType periods=${periods.size} termStartDate=$termStartDate")
                                     statusMsg = getString(R.string.import_parsing)
-                                    scope.launch {
+                                    captureJob.value?.cancel()
+                                    captureJob.value = scope.launch {
                                         try {
                                             val captureResult = FrameCaptureResult(
                                                 selectedFramePath = listOf("(top)"),
@@ -1254,6 +1261,8 @@ class JwImportActivity : ComponentActivity() {
                                             stage = if (targetTableId > 0L) Stage.Preview else Stage.ConfigureConfirm
                                             configBindPeriodTableId = -1L
                                             statusMsg = null
+                                        } catch (e: CancellationException) {
+                                            throw e
                                         } catch (e: Exception) {
                                             Log.e("JwImport", "parseHtml failed", e)
                                             errorMsg = getString(R.string.jw_parse_failed, e.message ?: "") + getString(R.string.jw_parse_failed_hint)
@@ -1279,13 +1288,25 @@ class JwImportActivity : ComponentActivity() {
                                     lastDiagnosticSnapshot = null
                                     statusMsg = null
                                 },
-                                onBack = { stage = Stage.SelectSchool },
+                                onBack = {
+                                    // 离开后才解析完的结果不再属于当前页面。
+                                    captureJob.value?.cancel()
+                                    captureJob.value = null
+                                    statusMsg = null
+                                    stage = Stage.SelectSchool
+                                },
                                 onWebViewReady = { wv ->
                                     webViewForDump = wv
                                     lastDiagnosticSnapshot = null
                                 },
                                 onWebViewDisposed = { wv ->
                                     if (webViewForDump === wv) webViewForDump = null
+                                    // 网页销毁后不会再有脚本回调，不取消的话导出进度会一直占着。
+                                    liveDumpJob.value?.let { job ->
+                                        job.cancel()
+                                        liveDumpJob.value = null
+                                        dumpProgress = null
+                                    }
                                 },
                             )
                         } // end SaveableStateProvider("WebViewLogin") (school != null)
