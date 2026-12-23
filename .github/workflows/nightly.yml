@@ -16,6 +16,8 @@ permissions:
 jobs:
   gradle-build:
     runs-on: ubuntu-latest
+    env:
+      SLEEPY_RELEASE_MIRROR_FIXTURE: ${{ github.workspace }}/.release-notes-site/candidate-mirror.html
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -46,16 +48,20 @@ jobs:
           npm ci --prefix .release-notes-site --ignore-scripts
           notes=$(find docs -maxdepth 1 -name 'release-notes-v*.md' | sort -V | tail -1)
           node scripts/prepare_release_notes_site.mjs "$notes" .release-notes-site
-          test -s .release-notes-site/candidate-mirror.html
+          test -s "$SLEEPY_RELEASE_MIRROR_FIXTURE"
 
       # 样本准备失败仍执行构建，保留失败状态。限制并发以免多个变体同时耗尽 Kotlin 堆。
       - name: Full Gradle build
         if: ${{ !cancelled() && steps.gradle.outcome == 'success' }}
-        env:
-          SLEEPY_RELEASE_MIRROR_FIXTURE: ${{ github.workspace }}/.release-notes-site/candidate-mirror.html
         run: >-
-          ./gradlew build --init-script scripts/console-lifecycle.init.gradle
-          --continue --max-workers=1 --no-build-cache --rerun-tasks --stacktrace --console=plain
+          ./gradlew build --continue --max-workers=1 --no-build-cache --rerun-tasks
+          --stacktrace --console=plain
+      # 单独运行，避免 Compose 测试宿主出现在真正的 Release APK 中。
+      - name: All Release unit tests
+        if: ${{ !cancelled() && steps.gradle.outcome == 'success' }}
+        run: >-
+          ./gradlew :app:testReleaseUnitTest --init-script scripts/console-lifecycle.init.gradle
+          --max-workers=1 --no-build-cache --rerun-tasks --stacktrace --console=plain
       - name: Upload Gradle reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
