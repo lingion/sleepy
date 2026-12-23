@@ -1951,7 +1951,8 @@ fun FullWeekView(
             useAlias = useAlias,
             scale = scale,
             cornerRatio = cornerRatio,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+            // 顶部间距由课表页头部统一提供
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp)
         )
         DetailPanel(
             byDay = byDay,
