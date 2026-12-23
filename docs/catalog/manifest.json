@@ -29,7 +29,7 @@
     },
     {
       "path": "scripts/data/wakeup_school_sources.json",
-      "sha256": "95a65ddc107bd1764531d21b6dc7b8c56e9b9a70d9906fb9bdafb7239836f169"
+      "sha256": "d2b227dc61e602b79e5be9d385238ec4612895ea8f6fbdb0c98b89849cf14d9d"
     },
     {
       "path": "scripts/data/school_catalog_pinyin.json",
@@ -37,7 +37,7 @@
     },
     {
       "path": "scripts/data/school_import_admissions.json",
-      "sha256": "6fc89dc1b102ac6bc00ead24677c443feb284fa7cc255a8aad382dc4aac8e3b2"
+      "sha256": "c62c56016c5024e2dbc3389a97cbd51f67ed8d57e768b6fe9ded683955020f8b"
     },
     {
       "path": "scripts/data/school_catalog_renames.json",
@@ -45,7 +45,7 @@
     },
     {
       "path": "scripts/data/school_url_evidence.json",
-      "sha256": "8000af9d2359a8dd4a359bc8c0c954143dfb6dbba4ba3f7b7a1b296c706bcbf7"
+      "sha256": "117598a36b9776ddbc75a1a3e4e4e7c3b1677e06f4b5e59b75afa1e7731ef252"
     },
     {
       "path": "scripts/data/school_catalog_domain_reference.json",
