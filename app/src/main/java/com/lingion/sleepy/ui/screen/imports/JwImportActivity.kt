@@ -1618,6 +1618,10 @@ internal object DiagMapper {
                         "${school.name} 的页面声明本学期暂无课程。请确认已选对学期"
                     R.string.jw_diag_wrong_protocol ->
                         "${school.name} 的学校标注协议与实际页面不一致。请反馈开发者"
+                    R.string.jw_diag_campus_vpn_hint ->
+                        "该校教务系统仅校内可访问。若在校外，请先连接校园网或 VPN 后再试"
+                    R.string.jw_diag_qz_vpn_hint ->
+                        "若强智教务长时间无法加载，多为会话被踢或校外网络限制，请重新登录或换网络"
                     else ->
                         "${school.name} 解析结果为空。诊断特征：$features"
                 }
@@ -1662,14 +1666,14 @@ internal object DiagMapper {
             school.url.contains("jwglnew.hunnu.edu.cn") ||   // 湖南师范大学 (经典 EAMS, iframe)
             school.url.contains("aao-eas.nuaa.edu.cn") ||    // 南京航空航天大学 (经典 EAMS)
             school.url.contains("jwgl.gzhmu.edu.cn") ->      // 广州医科大学 (强智, 教务域公网不解析, 校外须 VPN/WebVPN)
-                "该校教务系统仅校内可访问。若在校外，请先连接校园网或 VPN 后再试"
+                str(R.string.jw_diag_campus_vpn_hint)
             school.type in setOf(
                 com.lingion.sleepy.data.jw.JwProtocol.TYPE_QZ,
                 com.lingion.sleepy.data.jw.JwProtocol.TYPE_QZ_CRAZY,
                 com.lingion.sleepy.data.jw.JwProtocol.TYPE_QZ_BR,
                 com.lingion.sleepy.data.jw.JwProtocol.TYPE_QZ_WITH_NODE,
                 com.lingion.sleepy.data.jw.JwProtocol.TYPE_QZ_OLD
-            ) -> "若强智教务长时间无法加载，多为会话被踢或校外网络限制，请重新登录或换网络"
+            ) -> str(R.string.jw_diag_qz_vpn_hint)
             else -> ""
         }
         val hintPart = if (schoolHint.isNotBlank()) "\n\n$schoolHint" else ""
