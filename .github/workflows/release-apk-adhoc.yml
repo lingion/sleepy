@@ -1,0 +1,117 @@
+name: Adhoc Release APK (unpublished)
+run-name: Adhoc Release APK · ${{ inputs.ref || github.sha }}
+
+# 仅用于临时获取"正式签名"的 release APK 产物（例如刷新 README 截图所需的构建），
+# 手动触发，不打 tag、不创建 GitHub Release、不上传到任何发布渠道。
+# 正式发布仍然只走 release.yml（push v*.*.* tag）；这个 workflow 不碰那条链路，
+# 也不写任何 release notes 文件要求。
+# 签名 key 复用 release.yml 同一份 RELEASE_KEYSTORE_BASE64 secret，
+# 并沿用同样的"签名证书必须等于 secret keystore"校验，防止静默退回 CI debug 密钥。
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: '源码分支、标签或完整 SHA；留空则构建上方所选分支'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-apk-adhoc-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version-file: .tool-versions
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Verify release JDK configuration
+        run: |
+          python3 scripts/jdk_config.py --check
+          java -version
+          ./gradlew --version
+
+      - name: Decode release signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::缺少 secret RELEASE_KEYSTORE_BASE64 — 发布必须用项目既有签名密钥, 禁止退回 CI debug 密钥"
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          {
+            echo "SLEEPY_KEYSTORE_FILE=$RUNNER_TEMP/release.keystore"
+            echo "SLEEPY_KEYSTORE_PASSWORD=android"
+            echo "SLEEPY_KEY_ALIAS=androiddebugkey"
+            echo "SLEEPY_KEY_PASSWORD=android"
+
+      - name: Assemble release APK
+        run: ./gradlew :app:assembleRelease --stacktrace
+
+      - name: Verify signing certificate
+        run: |
+          KEYSTORE="$RUNNER_TEMP/release.keystore"
+          KEYTOOL=$(find "$JAVA_HOME/bin" -name keytool -type f | head -1)
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+
+          # Secret keystore 是单一真源: 从此 derive expected, 不再手抄 SHA-256
+          EXPECTED=$( "$KEYTOOL" -list -v -keystore "$KEYSTORE" -storepass android 2>/dev/null \
+            | sed -n '/SHA256:/p' | head -1 \
+            | sed -E 's/.*SHA256: *//;s/://g' \
+            | tr 'A-Z' 'a-z' )
+
+          if [ -z "$EXPECTED" ]; then
+            echo "::error::无法从 secret keystore 提取 SHA-256 — keystore 格式异常或密码错误"
+            exit 1
+          fi
+          echo "Secret keystore cert SHA-256: $EXPECTED"
+
+          ok=1
+          for apk in app/build/outputs/apk/release/*.apk; do
+            got=$( "$APKSIGNER" verify --print-certs "$apk" 2>/dev/null \
+              | grep -iE 'sha-?256.*digest' \
+                | head -1 \
+                | grep -oE '[0-9a-fA-F]{64}' \
+                | head -1 \
+                | tr 'A-Z' 'a-z' )
+            echo "$(basename "$apk"): got=$got"
+            [ "$got" = "$EXPECTED" ] || ok=0
+          done
+          if [ "$ok" != "1" ]; then
+            echo "::error::APK 签名证书与 secret keystore ($EXPECTED) 不符 — Gradle 可能退回 CI debug 密钥"
+            exit 1
+          fi
+          echo "签名证书校验通过: 全部 APK 与 secret keystore 一致"
+
+      - name: Collect APK artifacts
+        run: |
+          mkdir -p dist
+          find app/build/outputs/apk/release -name '*.apk' -exec cp {} dist/ \;
+          cd dist
+          sha256sum *.apk > sha256sums.txt
+          ls -la
+
+      - name: Upload APK artifact (not a GitHub Release, not published anywhere)
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-apk-adhoc-${{ github.run_id }}
+          path: dist/
+          retention-days: 7
+          if-no-files-found: error
