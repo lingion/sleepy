@@ -7,9 +7,14 @@ ASSIGN=re.compile(r'(?i)(?=([?&;]|^)([A-Za-z_][\w.-]*)(=)([^&#;\s<>"\']*))')
 JSON_ASSIGN=re.compile(r'''(?i)(["'])([A-Za-z_][\w.-]*)\1\s*:\s*(["'])(.*?)\3''')
 USERINFO=re.compile(r'(?i)(https?://)([^/@\s?#]+)@')
 PATH_SESSION=re.compile(r'(?i)(/\(S\()([^)]*)(\)\))')
+# Source rows may omit the scheme; those addresses still carry session parameters.
+BARE_ADDRESS=re.compile(r'(?i)^[\w-]+(?:\.[\w-]+)+(?::\d+)?(?:/[^\s?;]*)?[?;]\S*=')
+def is_address(v):
+ return '://' in v or '%3a' in v.lower() or '%253a' in v.lower() or bool(BARE_ADDRESS.match(v))
 def sensitive(key):
  k=re.sub(r'[^a-z0-9]','',key.lower())
  if k in SAFE_KEYS:return False
+ if k.endswith(('openid','unionid')):return True
  return any(word in k for word in ('password','passwd','token','secret','session','ticket')) or k in {'pwd','pass','username','userid','user','loginname','account','authorization','auth','authcode','code','credential','credentials','samlresponse','samlrequest','relaystate','state','codeverifier','codechallenge','apikey','key','sid','jwt','accesskey','signature','sign'}
 def sanitize_url(value):
  """Redact at every percent-encoding layer; changed provenance retains original SHA256."""
@@ -52,7 +57,7 @@ def audit(value,path=''):
   for k,v in value.items():findings.extend(audit(v,path+'/'+k))
  elif isinstance(value,list):
   for i,v in enumerate(value):findings.extend(audit(v,path+'/'+str(i)))
- elif isinstance(value,str) and ('://' in value or '%3a' in value.lower() or '%253a' in value.lower()):
+ elif isinstance(value,str) and is_address(value):
   safe,keys=sanitize_url(value)
   if safe!=value:findings.append({'path':path,'keys':keys})
  return findings
@@ -62,7 +67,7 @@ def sanitize_tree(value,path=''):
  if isinstance(value,dict):
   for k in list(value):
    v=value[k]
-   if isinstance(v,str) and ('://' in v or '%3a' in v.lower() or '%253a' in v.lower()):
+   if isinstance(v,str) and is_address(v):
     safe,keys=sanitize_url(v)
     if safe!=v:
      value[k]=safe
@@ -76,7 +81,7 @@ def sanitize_tree(value,path=''):
    elif isinstance(v,(dict,list)):events.extend(sanitize_tree(v,path+'/'+k))
  elif isinstance(value,list):
   for i,v in enumerate(value):
-   if isinstance(v,str) and ('://' in v or '%3a' in v.lower() or '%253a' in v.lower()):
+   if isinstance(v,str) and is_address(v):
     safe,keys=sanitize_url(v)
     if safe!=v:
      value[i]=safe

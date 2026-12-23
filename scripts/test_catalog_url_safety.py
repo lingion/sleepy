@@ -21,6 +21,16 @@ class UrlSafetyTest(unittest.TestCase):
  def test_sessions_and_userinfo_are_redacted(self):
   for value in ['https://synthetic-user:synthetic-pass@example.edu/login','https://example.edu/(S(synthetic-session))/default2.aspx','https://example.edu/login;jsessionid=synthetic-session?ticket=synthetic-ticket']:
    cleaned,keys=sanitize_url(value);self.assertNotIn('synthetic-',cleaned);self.assertTrue(keys)
+ def test_wechat_identifiers_are_redacted(self):
+  cleaned,keys=sanitize_url('https://example.edu/login?openid=synthetic-open&unionid=synthetic-union&scope=openid')
+  self.assertEqual(cleaned,'https://example.edu/login?openid=REDACTED&unionid=REDACTED&scope=openid')
+  self.assertEqual(keys,['openid','unionid'])
+ def test_addresses_without_scheme_are_audited(self):
+  for raw in ['jw.example.edu/login;jsessionid=synthetic-session','jw.example.edu:8080/login?ticket=synthetic-ticket']:
+   obj={'url':raw,'links':[raw]}
+   self.assertEqual(len(audit(obj)),2,raw)
+   sanitize_tree(obj)
+   self.assertNotIn('synthetic-',str(obj));self.assertFalse(audit(obj))
  def test_hash_and_idempotence_preserve_traceability(self):
   raw='https://example.edu/?access_token=synthetic-secret';obj={'sourceId':'fixture','sourceRow':7,'url':raw}
   sanitize_tree(obj);self.assertEqual(obj['urlRedactions']['url']['originalSha256'],hashlib.sha256(raw.encode()).hexdigest())

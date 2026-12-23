@@ -86,7 +86,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'scripts/data'
 sys.path.insert(0, str(ROOT / 'scripts'))
 from batch_url_admissions import detect_type_from_url, probe_url  # noqa: E402
-from catalog_url_safety import sanitize_url             # noqa: E402
+from catalog_personal_data import redact_personal        # noqa: E402
+from catalog_url_safety import sanitize_tree, sanitize_url  # noqa: E402
 from integrate_batch_evidence import canonical_url      # noqa: E402
 from routable_types import routable_types               # noqa: E402
 
@@ -380,10 +381,11 @@ def main():
                 rec = {'sourceRow': c['sourceRow'], 'requestedUrl': c['url'],
                        'checkedAt': CHECKED_AT, 'http': p.get('http', 0),
                        'finalUrl': p.get('finalUrl'), 'bytes': p.get('bytes', 0),
-                       'title': p.get('title', ''), 'fingerprints': p.get('fingerprints', []),
+                       'title': redact_personal(p.get('title', '')), 'fingerprints': p.get('fingerprints', []),
                        'urlHints': p.get('urlHints', [])}
                 if p.get('error'):
                     rec['error'] = p['error']
+                sanitize_tree(rec)
                 journal[c['sourceRow']] = rec
                 if not args.dry_run:
                     with open(JOURNAL, 'a', encoding='utf-8') as f:
@@ -402,7 +404,7 @@ def main():
         mapped, basis = decide(c['officialType'], c['catName'], url)
         p = journal.get(c['sourceRow'], {})
         http = p.get('http', 0)
-        title = sanitize_url(p.get('title') or '')[0]
+        title = redact_personal(sanitize_url(p.get('title') or '')[0])
         # Single resolved URL written identically to admission.probe and to
         # the evidence entry — the generator builds row.url from
         # admission.probe.finalUrl and apply_ownership requires
