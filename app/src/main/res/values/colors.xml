@@ -1,3 +1,4 @@
 <resources>
     <color name="splash_background">#FFFAF8F2</color>
+    <color name="widget_loading_text">#FF49454F</color>
 </resources>
