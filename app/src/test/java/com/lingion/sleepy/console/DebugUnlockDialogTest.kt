@@ -73,4 +73,52 @@ class DebugUnlockDialogTest {
         compose.waitForIdle()
         assertTrue("HTTP 已解锁时，本地弹窗必须完成而非继续等待密钥", unlocked)
     }
+
+    @Test fun expiredWindowCanBeRestartedWithoutLosingTheTypedKey() {
+        var now = 1_000_000L
+        DebugGate.reset(forTestNow = { now })
+        TokenStore.reset(passphrase = "test-only-key")
+        DebugGate.armUnlock()
+        var unlocked = false
+        compose.setContent {
+            SleepyThemeProvider(darkTheme = false, themeKey = "default") {
+                DebugUnlockDialog(onDismiss = {}, onUnlocked = { unlocked = true },
+                    prepare = { true }, unlock = { EnableFlow.attempt(it) })
+            }
+        }
+        compose.onNodeWithTag("debug_unlock_countdown").assertTextEquals("本次解锁剩余 60 秒")
+        compose.onNodeWithTag("debug_unlock_key").performTextInput("test-only-key")
+        now += DebugGate.UNLOCK_ARM_WINDOW_MS + 1
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.onNodeWithTag("debug_unlock_countdown").assertDoesNotExist()
+        compose.onNodeWithTag("debug_unlock_confirm").assertTextEquals("重新开始").performClick()
+        compose.waitUntil { DebugGate.isUnlockArmed }
+        compose.onNodeWithTag("debug_unlock_confirm").assertTextEquals("开启")
+        waitUntilConfirmEnabled()
+        compose.onNodeWithTag("debug_unlock_confirm").performClick()
+        compose.waitUntil { unlocked }
+    }
+
+    @Test fun backoffShowsTheRemainingSecondsAndBlocksSubmitting() {
+        var now = 1_000_000L
+        DebugGate.reset(forTestNow = { now })
+        TokenStore.reset(passphrase = "test-only-key", forTestNow = { now })
+        DebugGate.armUnlock()
+        repeat(TokenStore.BACKOFF_AFTER_FAILS) { TokenStore.attemptUnlock("wrong") }
+        compose.setContent {
+            SleepyThemeProvider(darkTheme = false, themeKey = "default") {
+                DebugUnlockDialog(onDismiss = {}, onUnlocked = {}, prepare = { true })
+            }
+        }
+        compose.onNodeWithTag("debug_unlock_key").performTextInput("test-only-key")
+        compose.onNodeWithTag("debug_unlock_error").assertTextEquals("尝试次数过多，请 8 秒后重试。")
+        compose.onNodeWithTag("debug_unlock_confirm").assertIsNotEnabled()
+        now += TokenStore.BACKOFF_BASE_MS
+        compose.mainClock.advanceTimeBy(1_000)
+        waitUntilConfirmEnabled()
+    }
+
+    private fun waitUntilConfirmEnabled() = compose.waitUntil {
+        runCatching { compose.onNodeWithTag("debug_unlock_confirm").assertIsEnabled() }.isSuccess
+    }
 }

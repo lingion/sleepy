@@ -321,7 +321,7 @@ object ConsoleBootstrap {
                     )
                 }
                 EnableFlow.Result.WRONG_PASSPHRASE -> Envelope.err(403, "WRONG_PASSPHRASE")
-                EnableFlow.Result.BACKOFF -> Envelope.err(429, "BACKOFF")
+                EnableFlow.Result.BACKOFF -> Envelope.err(429, "BACKOFF", TokenStore.backoffRemainingMs())
                 EnableFlow.Result.NOT_ARMED -> Envelope.err(409, "NOT_ARMED")
             }
         }

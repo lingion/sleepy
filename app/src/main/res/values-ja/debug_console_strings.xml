@@ -6,11 +6,16 @@
     <string name="debug_unlock_action">有効にする</string>
     <string name="debug_unlock_wrong_key">キーが正しくありません。再試行してください。</string>
     <string name="debug_unlock_backoff">試行回数が多すぎます。しばらくしてから再試行してください。</string>
-    <string name="debug_unlock_expired">解錠期限が切れました。キャンセルしてバージョンを再び7回タップしてください。</string>
+    <string name="debug_unlock_expired">解除の受付時間が切れました。「やり直す」をタップして続けてください。</string>
     <string name="debug_unlock_service_failed">デバッグサービスを起動できません。後でもう一度お試しください。</string>
     <string name="debug_unlock_active">デバッグモードが有効です</string>
     <string name="debug_unlock_stop">デバッグモードを無効にする</string>
     <string name="debug_unlock_time_restored">実際の時刻に戻しました</string>
     <string name="debug_unlock_stop_confirm">現在のデバッグセッションはすぐに終了します。再度有効にするにはロック解除が必要です。</string>
     <string name="debug_session_expired">デバッグトークンの期限が切れたため、デバッグモードを終了しました</string>
+    <string name="debug_unlock_restart">やり直す</string>
+    <string name="debug_unlock_window_left">解除の受付は残り %1$d 秒</string>
+    <string name="debug_unlock_backoff_left">試行回数が多すぎます。%1$d 秒後に再試行してください。</string>
+    <string name="debug_unlock_key_show">キーを表示</string>
+    <string name="debug_unlock_key_hide">キーを非表示</string>
 </resources>

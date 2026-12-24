@@ -6,11 +6,16 @@
     <string name="debug_unlock_action">Activar</string>
     <string name="debug_unlock_wrong_key">Clave incorrecta. Inténtalo de nuevo.</string>
     <string name="debug_unlock_backoff">Demasiados intentos. Inténtalo más tarde.</string>
-    <string name="debug_unlock_expired">El plazo ha caducado. Cancela y toca la versión 7 veces de nuevo.</string>
+    <string name="debug_unlock_expired">La ventana de desbloqueo caducó. Toca Empezar de nuevo para continuar.</string>
     <string name="debug_unlock_service_failed">No se pudo iniciar el servicio de depuración. Inténtalo más tarde.</string>
     <string name="debug_unlock_active">Modo de depuración activado</string>
     <string name="debug_unlock_stop">Desactivar depuración</string>
     <string name="debug_unlock_time_restored">Se ha restaurado la hora real</string>
     <string name="debug_unlock_stop_confirm">La sesión de depuración actual termina de inmediato. Tendrás que desbloquearla de nuevo para activarla.</string>
     <string name="debug_session_expired">El token de depuración caducó. Se desactivó el modo de depuración.</string>
+    <string name="debug_unlock_restart">Empezar de nuevo</string>
+    <string name="debug_unlock_window_left">Tiempo para desbloquear: %1$d s</string>
+    <string name="debug_unlock_backoff_left">Demasiados intentos. Reinténtalo en %1$d s.</string>
+    <string name="debug_unlock_key_show">Mostrar clave</string>
+    <string name="debug_unlock_key_hide">Ocultar clave</string>
 </resources>

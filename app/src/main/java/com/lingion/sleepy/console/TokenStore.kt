@@ -127,10 +127,14 @@ object TokenStore {
         failCount = 0
     }
 
-    private fun inBackoff(): Boolean {
-        if (failCount < BACKOFF_AFTER_FAILS) return false
-        return now() - lastFailAt < backoffWindowMs()
+    /** 当前退避窗口的剩余毫秒; 不在退避中为 0。 */
+    @Synchronized
+    fun backoffRemainingMs(): Long {
+        if (failCount < BACKOFF_AFTER_FAILS) return 0L
+        return (lastFailAt + backoffWindowMs() - now()).coerceAtLeast(0L)
     }
+
+    private fun inBackoff(): Boolean = backoffRemainingMs() > 0L
 
     private fun backoffWindowMs(): Long {
         var window = BACKOFF_BASE_MS

@@ -6,11 +6,16 @@
     <string name="debug_unlock_action">Enable</string>
     <string name="debug_unlock_wrong_key">Incorrect key. Please try again.</string>
     <string name="debug_unlock_backoff">Too many attempts. Please try again later.</string>
-    <string name="debug_unlock_expired">Unlock window expired. Cancel and tap the version 7 times again.</string>
+    <string name="debug_unlock_expired">The unlock window has expired. Tap Start over to continue.</string>
     <string name="debug_unlock_service_failed">Could not start the debug service. Please try again later.</string>
     <string name="debug_unlock_active">Debug mode enabled</string>
     <string name="debug_unlock_stop">Disable debug mode</string>
     <string name="debug_unlock_time_restored">Real time restored</string>
     <string name="debug_unlock_stop_confirm">The current debug session ends immediately. You need to unlock again to turn it back on.</string>
     <string name="debug_session_expired">Debug token expired. Debug mode was turned off.</string>
+    <string name="debug_unlock_restart">Start over</string>
+    <string name="debug_unlock_window_left">Time left to unlock: %1$d s</string>
+    <string name="debug_unlock_backoff_left">Too many attempts. Try again in %1$d s.</string>
+    <string name="debug_unlock_key_show">Show key</string>
+    <string name="debug_unlock_key_hide">Hide key</string>
 </resources>
