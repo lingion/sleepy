@@ -110,7 +110,21 @@ gh workflow run "iOS Build" -f ref=master -f config=Release
 Dependabot 每周检查 Gradle 和 GitHub Actions 依赖，每月检查 collector 的 Go 依赖，按生态分组提交 PR。实际采用的版本以合入 `main` 的配置为准。
 
 ### 2.2 Nightly main 体检 (`.github/workflows/nightly.yml`)
-Nightly 每天（北京时间凌晨 2:30）对 main 运行单元测试、目录校验和 Release 打包，补充 PR 与 main push 的 CI 检查。
+Nightly Main Check 每天北京时间 02:30 检查 `main`。在 Actions 中手动选择分支运行时，始终执行全量检查。
+
+定时运行先查询同一分支的 Nightly 历史。只有最近一次全量检查的 Gradle 构建和学校目录校验都成功、提交 SHA 未变且距该次启动不足 7 天时，才跳过这两个任务。仅执行了前置检查的记录不会重置 7 天计时。首次运行、提交变化、上次失败或取消、已满 7 天、查询历史失败时都会全量运行。运行摘要会显示判断原因。
+
+全量检查时，学校目录校验独立运行。Gradle 先从仓库根目录运行所有模块接入 `build` 的编译、打包、单测和 lint 任务，再单独执行全部 Release 单测。
+
+```bash
+./gradlew build --continue --max-workers=1 --no-build-cache --rerun-tasks --stacktrace --console=plain
+./gradlew :app:testReleaseUnitTest --init-script scripts/console-lifecycle.init.gradle \
+  --max-workers=1 --no-build-cache --rerun-tasks --stacktrace --console=plain
+```
+
+第二条命令为 Robolectric 提供 Compose 测试宿主。两次调用保持独立，正式 APK 打包时不会引入该宿主。工作流还用固定版本的 sleepy-site 生成 `SLEEPY_RELEASE_MIRROR_FIXTURE` 指向的 HTML，避免镜像解析测试因缺少样本而跳过。单独在本地运行上述命令时，需要自行提供这个环境变量才能覆盖该用例。
+
+每次重新执行任务，并限制并发以降低编译内存峰值。部分任务失败时，Gradle 会继续运行依赖已满足的其他任务，最终仍报告失败。可在运行页下载保留 7 天的 `nightly-gradle-reports`，查看各模块的测试和 lint 报告。需要设备或模拟器的测试不在 `build` 任务图内。
 
 ### 2.3 JDK 补丁更新 (`renovate.json`)
 

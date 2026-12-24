@@ -7,5 +7,10 @@ allprojects { project ->
         ) { variant ->
             variant.enableUnitTest = true
         }
+        // Robolectric 从资源 APK 解析 Activity。仅在单独跑 Release 单测时提供
+        // Compose 宿主，避免把测试 Activity 合入正式打包的 manifest。
+        if (project.gradle.startParameter.taskNames == [':app:testReleaseUnitTest']) {
+            project.dependencies.add('releaseRuntimeOnly', 'androidx.compose.ui:ui-test-manifest')
+        }
     }
 }
