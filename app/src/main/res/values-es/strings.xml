@@ -1,16 +1,16 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Sleepy Horario</string>
-    <string name="widget_today_label">Clases de hoy</string>
-    <string name="widget_today_wide_label">Hoy · Mediano</string>
-    <string name="widget_twoday_wide_label">Dos días · Mediano</string>
-    <string name="widget_week_list_wide_label">Lista semanal · Mediano</string>
-    <string name="widget_week_list_label">Esta semana (lista)</string>
-    <string name="widget_week_grid_label">Esta semana (cuadrícula)</string>
-    <string name="widget_twoday_label">Próximos dos días</string>
+    <string name="widget_today_label">Clases de hoy · Grande</string>
+    <string name="widget_today_wide_label">Clases de hoy · Mediano</string>
+    <string name="widget_twoday_wide_label">Próximos dos días · Mediano</string>
+    <string name="widget_week_list_wide_label">Esta semana (lista) · Mediano</string>
+    <string name="widget_week_list_label">Esta semana (lista) · Grande</string>
+    <string name="widget_week_grid_label">Esta semana (cuadrícula) · Grande</string>
+    <string name="widget_twoday_label">Próximos dos días · Grande</string>
     <string name="widget_twoday_small_label">Próximos dos días · Pequeño</string>
-    <string name="widget_week_view_label">Esta semana (vista)</string>
+    <string name="widget_week_view_label">Esta semana (vista) · Grande</string>
     <string name="widget_week_view_small_label">Esta semana (vista) · Pequeño</string>
-    <string name="widget_today_small_label">Hoy · Pequeño</string>
+    <string name="widget_today_small_label">Clases de hoy · Pequeño</string>
     <string name="widget_week_grid_small_label">Esta semana (cuadrícula) · Pequeño</string>
     <string name="widget_week_list_small_label">Esta semana (lista) · Pequeño</string>
 

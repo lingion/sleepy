@@ -1,18 +1,18 @@
 <resources>
     <string name="app_name">Sleepy 時間割</string>
-    <string name="widget_today_label">今日の授業</string>
-    <string name="widget_today_wide_label">今日 · 中</string>
-    <string name="widget_twoday_wide_label">2日間 · 中</string>
-    <string name="widget_week_list_wide_label">週リスト · 中</string>
-    <string name="widget_week_list_label">今週の時間割（リスト）</string>
-    <string name="widget_week_grid_label">今週の時間割（グリッド）</string>
-    <string name="widget_twoday_label">直近2日</string>
+    <string name="widget_today_label">今日の授業 · 大</string>
+    <string name="widget_today_wide_label">今日の授業 · 中</string>
+    <string name="widget_twoday_wide_label">直近2日 · 中</string>
+    <string name="widget_week_list_wide_label">今週の時間割（リスト） · 中</string>
+    <string name="widget_week_list_label">今週の時間割（リスト） · 大</string>
+    <string name="widget_week_grid_label">今週の時間割（グリッド） · 大</string>
+    <string name="widget_twoday_label">直近2日 · 大</string>
     <string name="widget_twoday_small_label">直近2日 · 小</string>
-    <string name="widget_week_view_label">今週の時間割（ビュー）</string>
-    <string name="widget_week_view_small_label">今週の時間割（ビュー）· 小</string>
-    <string name="widget_today_small_label">今日 · 小</string>
-    <string name="widget_week_grid_small_label">今週の時間割（グリッド）· 小</string>
-    <string name="widget_week_list_small_label">今週の時間割（リスト）· 小</string>
+    <string name="widget_week_view_label">今週の時間割（ビュー） · 大</string>
+    <string name="widget_week_view_small_label">今週の時間割（ビュー） · 小</string>
+    <string name="widget_today_small_label">今日の授業 · 小</string>
+    <string name="widget_week_grid_small_label">今週の時間割（グリッド） · 小</string>
+    <string name="widget_week_list_small_label">今週の時間割（リスト） · 小</string>
 
     <!-- Widget picker descriptions (also used as vivo atomic-component detail text). -->
     <string name="widget_today_description">今日の授業を表示</string>

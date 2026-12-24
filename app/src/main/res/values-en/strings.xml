@@ -5,18 +5,18 @@
     <string name="update_from_jw_no_changes">No timetable changes found</string>
     <string name="update_from_jw_confirm">Update</string>
     <string name="app_name">Sleepy Schedule</string>
-    <string name="widget_today_label">Today\'s Classes</string>
-    <string name="widget_today_wide_label">Today · Medium</string>
-    <string name="widget_twoday_wide_label">Two Days · Medium</string>
-    <string name="widget_week_list_wide_label">Week List · Medium</string>
+    <string name="widget_today_label">Today\'s Classes · Large</string>
+    <string name="widget_today_wide_label">Today\'s Classes · Medium</string>
+    <string name="widget_twoday_wide_label">Next Two Days · Medium</string>
+    <string name="widget_week_list_wide_label">This Week (List) · Medium</string>
     <string name="widget_today_small_label">Today\'s Classes · Small</string>
-    <string name="widget_week_list_label">This Week (List)</string>
+    <string name="widget_week_list_label">This Week (List) · Large</string>
     <string name="widget_week_list_small_label">This Week (List) · Small</string>
-    <string name="widget_week_grid_label">This Week (Grid)</string>
+    <string name="widget_week_grid_label">This Week (Grid) · Large</string>
     <string name="widget_week_grid_small_label">This Week (Grid) · Small</string>
-    <string name="widget_twoday_label">Next Two Days</string>
+    <string name="widget_twoday_label">Next Two Days · Large</string>
     <string name="widget_twoday_small_label">Next Two Days · Small</string>
-    <string name="widget_week_view_label">This Week (View)</string>
+    <string name="widget_week_view_label">This Week (View) · Large</string>
     <string name="widget_week_view_small_label">This Week (View) · Small</string>
 
     <!-- Widget picker descriptions (also serves as the vivo atomic-component detail text). -->
