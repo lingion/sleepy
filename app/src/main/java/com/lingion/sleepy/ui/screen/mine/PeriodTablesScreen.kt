@@ -118,7 +118,7 @@ fun PeriodTablesScreen(
                                     Row(horizontalArrangement = Arrangement.spacedBy(SleepyTheme.Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
                                         GlasmioIsolatedIconButton(
                                             icon = Icons.Rounded.Edit,
-                                            contentDescription = stringResource(R.string.edit_table_title),
+                                            contentDescription = stringResource(R.string.period_table_edit_title),
                                             onClick = openEdit,
                                             tint = colors.onSurfaceVariant,
                                         )
@@ -161,13 +161,13 @@ fun PeriodTablesScreen(
                             if (glasmioChromeEnabled()) {
                                 GlasmioIsolatedIconButton(
                                     icon = Icons.Rounded.Edit,
-                                    contentDescription = stringResource(R.string.edit_table_title),
+                                    contentDescription = stringResource(R.string.period_table_edit_title),
                                     onClick = openEdit,
                                     tint = colors.onSurfaceVariant,
                                 )
                             } else {
                                 IconButton(onClick = { onOpenEdit(pt.id) }) {
-                                    Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.edit_table_title), tint = colors.onSurfaceVariant)
+                                    Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.period_table_edit_title), tint = colors.onSurfaceVariant)
                                 }
                             }
                             if (glasmioChromeEnabled()) {
