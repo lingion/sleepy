@@ -7,6 +7,7 @@ import com.lingion.sleepy.console.handlers.DataOpsHandlers
 import com.lingion.sleepy.console.handlers.PrefsStore
 import com.lingion.sleepy.console.handlers.handleCatalog
 import com.lingion.sleepy.console.handlers.handleCourse
+import com.lingion.sleepy.console.handlers.resolveImportFile
 import com.lingion.sleepy.console.handlers.handlePrefsGet
 import com.lingion.sleepy.console.handlers.handlePrefsPut
 import com.lingion.sleepy.console.handlers.handleTableOp
@@ -252,6 +253,19 @@ class DataOpsHandlerUnitTest {
             assertEquals("$body", names.size, data.getInt("inserted"))
             assertEquals("$body", names, store.getCourses(tableId).map { it.courseName })
             assertTrue(store.tables.getValue(tableId).name.startsWith("console: "))
+        }
+    }
+
+    @Test
+    fun import_path_is_confined_to_the_import_directory() {
+        val root = tmp.newFolder("console-import")
+        val inside = File(root, "a.txt").apply { writeText("x") }
+        val outside = tmp.newFile("secret.xml")
+        val roots = listOf(root)
+        assertEquals(inside.canonicalFile, resolveImportFile(roots, "a.txt"))
+        assertEquals(inside.canonicalFile, resolveImportFile(roots, inside.absolutePath))
+        listOf(outside.absolutePath, "../secret.xml", "missing.txt", "", ".").forEach {
+            assertNull(it, resolveImportFile(roots, it))
         }
     }
 

@@ -698,6 +698,24 @@ object DataOpsHandlers {
  * 把六个端点接到进程内真数据面。debug 构建解锁持久化目录文件；
  * release 解锁态只读（set 通路被 handler 403 拦死，init 仍装载既有覆盖层供读）。
  */
+/** 文本导入的 path 只能指向 filesDir 或外部私有目录下的这个子目录。 */
+private const val IMPORT_DIR = "console-import"
+
+/**
+ * 相对路径按各根目录解析; 绝对路径必须落在某个根目录内(规范化后比对)。
+ * 越界或文件不存在返回 null。
+ */
+internal fun resolveImportFile(roots: List<File>, path: String): File? {
+    if (path.isBlank()) return null
+    return runCatching {
+        roots.firstNotNullOfOrNull { root ->
+            val base = root.canonicalPath + File.separator
+            val target = File(path).let { if (it.isAbsolute) it else File(root, path) }.canonicalFile
+            target.takeIf { it.path.startsWith(base) && it.isFile }
+        }
+    }.getOrNull()
+}
+
 object DataOpsRuntime {
 
     fun install(app: Application) {
@@ -717,8 +735,11 @@ object DataOpsRuntime {
             course = {
                 CourseDeps(
                     readFile = { path ->
-                        val f = File(path)
-                        if (f.exists() && f.canRead() && f.length() <= DebugConsoleServer.MAX_BODY_BYTES) runCatching { f.readText(Charsets.UTF_8) }.getOrNull() else null
+                        val roots = listOfNotNull(app.filesDir, app.getExternalFilesDir(null))
+                            .map { File(it, IMPORT_DIR) }
+                        resolveImportFile(roots, path)
+                            ?.takeIf { it.canRead() && it.length() <= DebugConsoleServer.MAX_BODY_BYTES }
+                            ?.let { runCatching { it.readText(Charsets.UTF_8) }.getOrNull() }
                     },
                     readClipboard = {
                         val cm = app.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
