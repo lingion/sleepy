@@ -23,7 +23,7 @@
 | 方法 | 路径 | 用途 | 请求体（JSON）| 关键响应字段 |
 |---|---|---|---|---|
 | POST | /v1/hello | 探活+能力清单（免 token）| 空 | `paths[], debugBuild, unlocked, active, token`（仅 debug 构建回显活 token; release 恒 null——解锁态 token 只从 /v1/enable 成功响应获取）|
-| POST | /v1/enable | release 口令解锁（免 token）| `{passphrase}` | `result, token, expiresAt` |
+| POST | /v1/enable | release 口令解锁（免 token）| `{passphrase}` | `result, token, expiresAt`；失败为 `ok:false`：403 `WRONG_PASSPHRASE`、429 `BACKOFF`、409 `NOT_ARMED` |
 | GET | /v1/clock | 读虚拟时钟 | — | `virtualNowEpochMs, offsetMs, realNowEpochMs` |
 | POST | /v1/clock | 设虚拟时钟 | `{mode:"offset"\|"absolute"\|"reset", deltaMs?\|dayOffset?\|epochMs?}` | 同上 |
 | GET | /v1/data/tables | 全课表+课程读出 | — | `tables[], periodTables[], defaultTableId` |

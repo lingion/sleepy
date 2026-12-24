@@ -1,5 +1,7 @@
 package com.lingion.sleepy.console
 
+import org.json.JSONException
+
 /**
  * 一次已解析的控制面请求，交给 handler 的最小事实集。
  * 后续任务（data-ops / ui-ops / clock / trigger / mock）全部只经
@@ -19,7 +21,7 @@ data class ConsoleRequest(
  * DebugConsoleProvider 经 `ConsoleBootstrap.addHandler(...)` 在 start 之前补注册。
  *
  * 分发即出口统一：命中 → handler 返回值（约定为 [Envelope.ok] 串）；
- * 未知 path/方法 → 404；handler 崩溃 → 500（异常只暴露类名，不泄露细节）。
+ * 未知 path/方法 → 404；请求参数解析失败 → 400；handler 崩溃 → 500（异常只暴露类名，不泄露细节）。
  * token 校验本身在服务器统一入口做（SPEC §5.2），本类只暴露
  * [requiresTokenFor] 查询该路由要不要 token。
  */
@@ -82,6 +84,9 @@ object CommandRouter {
             ?: return Envelope.err(404, "unknown command: $method $path")
         return try {
             handler(req)
+        } catch (e: JSONException) {
+            // 缺参或类型不对是调用方错误, 消息只含字段名和调用方自己传的值
+            Envelope.err(400, "invalid or missing parameter: ${e.message?.take(200)}")
         } catch (t: Throwable) {
             Envelope.err(500, "handler failure: ${t::class.simpleName}")
         }

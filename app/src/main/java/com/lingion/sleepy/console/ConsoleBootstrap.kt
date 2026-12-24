@@ -281,9 +281,9 @@ object ConsoleBootstrap {
                             (if (expires != null) ",\"expiresAt\":$expires" else "") + "}"
                     )
                 }
-                EnableFlow.Result.WRONG_PASSPHRASE -> Envelope.ok("{\"result\":\"WRONG_PASSPHRASE\"}")
-                EnableFlow.Result.BACKOFF -> Envelope.ok("{\"result\":\"BACKOFF\"}")
-                EnableFlow.Result.NOT_ARMED -> Envelope.ok("{\"result\":\"NOT_ARMED\"}")
+                EnableFlow.Result.WRONG_PASSPHRASE -> Envelope.err(403, "WRONG_PASSPHRASE")
+                EnableFlow.Result.BACKOFF -> Envelope.err(429, "BACKOFF")
+                EnableFlow.Result.NOT_ARMED -> Envelope.err(409, "NOT_ARMED")
             }
         }
     }

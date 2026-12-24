@@ -29,6 +29,10 @@ object ClockHandler {
             return null to "body must be a JSON object"
         }
         val mode = o.optString("mode")
+        // 先校验数值字段: optLong 对非数字返回 0, 会把时钟静默钉到 1970 年
+        listOf("deltaMs", "dayOffset", "epochMs").firstOrNull { key ->
+            o.has(key) && o.opt(key) !is Number && o.optString(key).toLongOrNull() == null
+        }?.let { return null to "$it must be a number" }
         return when (mode) {
             "offset" -> {
                 when {

@@ -183,6 +183,7 @@ class DebugConsoleServer(private val tempDir: File? = null) : NanoHTTPD(HOST, PO
             401 -> "401 Unauthorized"
             403 -> "403 Forbidden"
             404 -> "404 Not Found"
+            409 -> "409 Conflict"
             413 -> "413 Payload Too Large"
             415 -> "415 Unsupported Media Type"
             429 -> "429 Too Many Requests"

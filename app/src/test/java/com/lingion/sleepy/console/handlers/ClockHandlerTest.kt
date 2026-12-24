@@ -48,6 +48,8 @@ class ClockHandlerTest {
             """{"mode":"warp"}""",
             """{"mode":"offset"}""",
             """{"mode":"absolute"}""",
+            """{"mode":"absolute","epochMs":"tomorrow"}""",
+            """{"mode":"offset","deltaMs":null}""",
         ).forEach { body ->
             val (data, err) = ClockHandler.applyCommand(body, AppClock.millis(), real)
             assertNull("违例 body 必须 data=null: $body", data)
