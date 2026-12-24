@@ -157,11 +157,11 @@ object SleepyNativeFormat {
         return d.with(DayOfWeek.MONDAY).toString()
     }
 
-    /** `S` / `S-E` → (startNode, endNode); 形状非法 → null */
+    /** `S` / `S-E`(短横线 – 等同 -) → (startNode, endNode); 形状非法 → null */
     fun parseNodeSpan(s: String): Pair<Int, Int>? {
         val t = s.trim()
         if (t.isEmpty()) return null
-        val parts = t.split("-")
+        val parts = t.split('-', '–')
         return when (parts.size) {
             1 -> parts[0].toIntOrNull()?.let { it to it }
             2 -> {
