@@ -1,7 +1,7 @@
 package com.lingion.sleepy.widget
 
 /**
- * PinWidgetActivity 的 `widget_type` 字符串 → receiver Class 解析（纯函数）。
+ * PinWidgetActivity(仅调试包)的 `widget_type` 字符串 → receiver Class 解析（纯函数）。
  *
  * 设计动机（跨厂商 pin 路径统一）: 大陆主流启动器（HyperOS / ColorOS / OriginOS /
  * MagicOS / OneUI / Flyme）对 `AppWidgetManager.requestPinAppWidget` 的行为差异
