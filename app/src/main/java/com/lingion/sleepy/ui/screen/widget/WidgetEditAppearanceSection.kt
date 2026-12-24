@@ -211,7 +211,7 @@ object WidgetEditAppearanceSection : WidgetEditSection {
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(SettingsLayout.groupShape())
-                        .background(Color(0xFF30362E))
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
                         .padding(SettingsLayout.cardInset),
                     contentAlignment = Alignment.Center
                 ) {
