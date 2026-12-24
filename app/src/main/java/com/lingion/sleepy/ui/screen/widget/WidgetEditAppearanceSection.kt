@@ -145,7 +145,11 @@ object WidgetEditAppearanceSection : WidgetEditSection {
             }
         }
 
+        val previewSize = remember(scope.widgetId) {
+            WidgetAppearancePreview.previewSizeDp(context, scope.widgetId, 280, 120)
+        }
         val previewBitmap = remember(
+            previewSize,
             previewTodayData,
             previewTwoDayData,
             otherPreviewBitmap,
@@ -163,7 +167,7 @@ object WidgetEditAppearanceSection : WidgetEditSection {
                     val inputs = TwoDayWidgetReceiver.computeTwoDayWindowInputs(
                         context = context,
                         data = data,
-                        hDp = 120f,
+                        hDp = previewSize.second,
                         nowMin = TodayWidgetReceiver.currentNowMin(),
                         showCapsule = liveAppearance.showRemainingCourseCapsule,
                         forceScroll = scope.scrollEnabled
@@ -171,8 +175,8 @@ object WidgetEditAppearanceSection : WidgetEditSection {
                     WidgetBitmapRenderers.renderTwoDay(
                         context = context,
                         data = data.copy(appearance = liveAppearance),
-                        wDp = 280f,
-                        hDp = 120f,
+                        wDp = previewSize.first,
+                        hDp = previewSize.second,
                         visibleByCol = inputs.visibleByCol,
                         footerTexts = inputs.footerTexts,
                         statusByCol = inputs.statusByCol
@@ -183,8 +187,8 @@ object WidgetEditAppearanceSection : WidgetEditSection {
                     WidgetBitmapRenderers.renderToday(
                         context = context,
                         data = data.copy(appearance = liveAppearance),
-                        wDp = 280f,
-                        hDp = 120f,
+                        wDp = previewSize.first,
+                        hDp = previewSize.second,
                         showBackToToday = false
                     ).asImageBitmap()
                 }
