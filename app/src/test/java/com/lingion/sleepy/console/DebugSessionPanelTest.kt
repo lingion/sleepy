@@ -53,6 +53,22 @@ class DebugSessionPanelTest {
         compose.runOnIdle { org.junit.Assert.assertNotNull(TokenStore.issue()) }
     }
 
+    @Test fun panelReportsListenAddressAndWhetherTimeIsShifted() {
+        showPanelWithToken()
+        compose.onNodeWithText("监听地址 127.0.0.1:3737").assertIsDisplayed()
+        compose.onNodeWithText("使用真实时间").assertIsDisplayed()
+        compose.runOnIdle { com.lingion.sleepy.util.AppClock.offsetBy(86_400_000L) }
+        compose.mainClock.advanceTimeBy(5_000L)
+        compose.onNodeWithText("虚拟时间", substring = true).assertIsDisplayed()
+        compose.runOnIdle { com.lingion.sleepy.util.AppClock.reset() }
+    }
+
+    @Test fun connectCommandCarriesTheTokenHeader() {
+        val command = connectCommand("abc")
+        org.junit.Assert.assertTrue(command.startsWith("adb forward tcp:3737 tcp:3737\n"))
+        org.junit.Assert.assertTrue("X-Sleepy-Token: abc" in command)
+    }
+
     @Test fun openPanelShowsExpiryAndThenTheReissuedToken() {
         showPanelWithToken()
         now += TokenStore.TOKEN_TTL_MS

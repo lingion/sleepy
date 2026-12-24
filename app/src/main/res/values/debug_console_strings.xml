@@ -23,4 +23,9 @@
     <string name="debug_token_copy">复制令牌</string>
     <string name="debug_token_copied">已复制</string>
     <string name="debug_token_expired">调试令牌已到期</string>
+    <string name="debug_panel_address">监听地址 %1$s</string>
+    <string name="debug_panel_clock_real">使用真实时间</string>
+    <string name="debug_panel_clock_virtual">虚拟时间 %1$s</string>
+    <string name="debug_panel_overrides">回放规则 %1$d 条，目录覆盖 %2$d 项</string>
+    <string name="debug_command_copy">复制连接命令</string>
 </resources>

@@ -23,4 +23,9 @@
     <string name="debug_token_copy">複製權杖</string>
     <string name="debug_token_copied">已複製</string>
     <string name="debug_token_expired">偵錯權杖已到期</string>
+    <string name="debug_panel_address">監聽位址 %1$s</string>
+    <string name="debug_panel_clock_real">使用真實時間</string>
+    <string name="debug_panel_clock_virtual">虛擬時間 %1$s</string>
+    <string name="debug_panel_overrides">回放規則 %1$d 條，目錄覆寫 %2$d 項</string>
+    <string name="debug_command_copy">複製連線指令</string>
 </resources>

@@ -8,7 +8,8 @@ import android.os.Build
 import android.os.PersistableBundle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,16 +27,34 @@ import com.lingion.sleepy.R
 import com.lingion.sleepy.console.ui.dbgTag
 import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton
 import com.lingion.sleepy.ui.theme.SleepyTheme
+import com.lingion.sleepy.util.AppClock
 import java.text.DateFormat
 import java.util.Date
 import kotlinx.coroutines.delay
 
-private const val EXPIRY_CHECK_MS = 15_000L
+private const val REFRESH_MS = 2_000L
+
+/** 面板上展示的运行状态; 回放规则和目录覆盖没有变化通知, 靠定时读取。 */
+private data class ConsoleState(val virtualNowMs: Long?, val mockRules: Int, val overrides: Int)
+
+private fun readConsoleState() = ConsoleState(
+    virtualNowMs = if (AppClock.offsetMs != 0L) AppClock.millis() else null,
+    mockRules = MockRuleStore.list().size,
+    overrides = CatalogOverrideStore.all().size,
+)
+
+/** 电脑端连接本机控制台的命令; 含令牌, 只能按敏感内容复制。 */
+internal fun connectCommand(token: String): String {
+    val port = DebugConsoleServer.PORT
+    return "adb forward tcp:$port tcp:$port\n" +
+        "curl -H '${DebugConsoleServer.TOKEN_HEADER}: $token' http://127.0.0.1:$port/v1/data/tables"
+}
 
 /**
  * 关于页的调试会话面板: 本机解锁后电脑端客户端需要的令牌只能从这里取得
  * (release 的探活接口不回显)。令牌默认遮挡, 复制时标记为敏感内容。
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DebugSessionPanel() {
     val context = LocalContext.current
@@ -44,11 +63,17 @@ fun DebugSessionPanel() {
     val revision by TokenStore.revision.collectAsState()
     val token = remember(status, revision) { TokenStore.issue() }
     val expiresAt = remember(status, revision) { TokenStore.expiresAtMs() }
+    var state by remember { mutableStateOf(readConsoleState()) }
     // 页面停留期间到期没有事件通知: 定期检查, issue() 清掉过期令牌时版本号随之变化。
-    LaunchedEffect(token) {
-        while (TokenStore.issue() != null) delay(EXPIRY_CHECK_MS)
+    LaunchedEffect(Unit) {
+        while (true) {
+            TokenStore.issue()
+            state = readConsoleState()
+            delay(REFRESH_MS)
+        }
     }
     var copied by remember(token) { mutableStateOf(false) }
+    var commandCopied by remember(token) { mutableStateOf(false) }
     var confirmingStop by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(SleepyTheme.Spacing.xxs)) {
         Text(
@@ -57,6 +82,15 @@ fun DebugSessionPanel() {
             color = MaterialTheme.colorScheme.onSurface,
         )
         val detailColor = MaterialTheme.colorScheme.onSurfaceVariant
+        val dateFormat = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
+        @Composable
+        fun detail(text: String) = Text(text, style = MaterialTheme.typography.bodySmall, color = detailColor)
+        detail(stringResource(R.string.debug_panel_address, "127.0.0.1:${DebugConsoleServer.PORT}"))
+        detail(
+            state.virtualNowMs?.let { stringResource(R.string.debug_panel_clock_virtual, dateFormat.format(Date(it))) }
+                ?: stringResource(R.string.debug_panel_clock_real)
+        )
+        detail(stringResource(R.string.debug_panel_overrides, state.mockRules, state.overrides))
         if (token == null) {
             Text(stringResource(R.string.debug_token_expired), style = MaterialTheme.typography.bodySmall, color = detailColor)
         } else {
@@ -66,11 +100,10 @@ fun DebugSessionPanel() {
                 color = detailColor,
             )
             expiresAt?.let {
-                val time = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(it))
-                Text(stringResource(R.string.debug_token_expires, time), style = MaterialTheme.typography.bodySmall, color = detailColor)
+                detail(stringResource(R.string.debug_token_expires, dateFormat.format(Date(it))))
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(SleepyTheme.Spacing.xs)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(SleepyTheme.Spacing.xs)) {
             if (token != null) {
                 GlassTextButton(
                     onClick = {
@@ -80,6 +113,15 @@ fun DebugSessionPanel() {
                     modifier = Modifier.dbgTag("debug_token_copy", role = "button"),
                 ) {
                     Text(stringResource(if (copied) R.string.debug_token_copied else R.string.debug_token_copy))
+                }
+                GlassTextButton(
+                    onClick = {
+                        copySensitive(context, connectCommand(token))
+                        commandCopied = true
+                    },
+                    modifier = Modifier.dbgTag("debug_command_copy", role = "button"),
+                ) {
+                    Text(stringResource(if (commandCopied) R.string.debug_token_copied else R.string.debug_command_copy))
                 }
             }
             GlassTextButton(

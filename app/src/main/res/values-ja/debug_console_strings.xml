@@ -23,4 +23,9 @@
     <string name="debug_token_copy">トークンをコピー</string>
     <string name="debug_token_copied">コピーしました</string>
     <string name="debug_token_expired">デバッグトークンの期限が切れました</string>
+    <string name="debug_panel_address">待ち受けアドレス %1$s</string>
+    <string name="debug_panel_clock_real">実際の時刻を使用中</string>
+    <string name="debug_panel_clock_virtual">仮想時刻 %1$s</string>
+    <string name="debug_panel_overrides">再生ルール %1$d 件、カタログ上書き %2$d 件</string>
+    <string name="debug_command_copy">接続コマンドをコピー</string>
 </resources>

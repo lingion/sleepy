@@ -23,4 +23,9 @@
     <string name="debug_token_copy">Copiar token</string>
     <string name="debug_token_copied">Copiado</string>
     <string name="debug_token_expired">El token de depuración caducó</string>
+    <string name="debug_panel_address">Escuchando en %1$s</string>
+    <string name="debug_panel_clock_real">Usando la hora real</string>
+    <string name="debug_panel_clock_virtual">Hora virtual %1$s</string>
+    <string name="debug_panel_overrides">Reglas de reproducción: %1$d, cambios del catálogo: %2$d</string>
+    <string name="debug_command_copy">Copiar comando de conexión</string>
 </resources>
