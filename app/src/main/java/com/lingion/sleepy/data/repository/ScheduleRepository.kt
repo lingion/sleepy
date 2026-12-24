@@ -42,7 +42,8 @@ class ScheduleRepository(private val db: AppDatabase) {
             courses = courseDao.getAll(),
             defaultTableId = tableDao.getDefault()?.id,
             periodTables = periodTableDao.getAll(),
-            holidayTransfers = holidayTransfersOf(tables)
+            holidayTransfers = holidayTransfersOf(tables),
+            currentTableId = AppPrefs.getCurrentTableId(SleepyApp.get())
         )
     }
 
@@ -58,12 +59,15 @@ class ScheduleRepository(private val db: AppDatabase) {
             tables = tables,
             courses = courseDao.getAll(),
             defaultTableId = tableDao.getDefault()?.id,
-            holidayTransfers = holidayTransfersOf(tables)
+            holidayTransfers = holidayTransfersOf(tables),
+            currentTableId = AppPrefs.getCurrentTableId(SleepyApp.get())
         )
     }
 
     private suspend fun applySnapshot(snap: UndoSnapshot) {
         val presentIds = tableDao.getAll().map { it.id }.toSet()
+        val restoredIds = snap.tables.map { it.id }.toSet()
+        val context = SleepyApp.get()
         db.withTransaction {
             courseDao.deleteAll()
             tableDao.deleteAll()
@@ -75,10 +79,15 @@ class ScheduleRepository(private val db: AppDatabase) {
             tableDao.insertAll(snap.tables)
             courseDao.insertAll(snap.courses)
             snap.defaultTableId?.let { tableDao.setDefault(it) }
+            // 当时的当前表因本次恢复重新出现, 或现在的当前表因恢复消失时, 偏好跟随快照;
+            // 否则保留用户之后的切表。写在提交前, 界面收到新表列表时读到的已是新值。
+            snap.currentTableId?.takeIf { it in restoredIds }?.let { previous ->
+                if (previous !in presentIds || AppPrefs.getCurrentTableId(context) !in restoredIds) {
+                    AppPrefs.setCurrentTableId(context, previous)
+                }
+            }
         }
         // 只处理因本次恢复而出现或消失的课表, 仍存在的课表保留当前调休设置。
-        val restoredIds = snap.tables.map { it.id }.toSet()
-        val context = SleepyApp.get()
         (presentIds - restoredIds).forEach { AppPrefs.clearHolidayTransfers(context, it) }
         (restoredIds - presentIds).forEach { id ->
             snap.holidayTransfers[id]?.let { AppPrefs.setHolidayTransfers(context, id, it) }

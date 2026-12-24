@@ -94,6 +94,18 @@ class RepositoryWriteSafetyTest {
         assertEquals(3L, AppPrefs.getCurrentTableId(room.app))
     }
 
+    @Test fun undoingACurrentTableDeletionReselectsItAndRedoHandsOverAgain() = runBlocking {
+        room.db.timeTableDao().insert(table.copy(id = 2, name = "Other", createdAt = 1, isDefault = false))
+        AppPrefs.setCurrentTableId(room.app, 1)
+        repo.deleteTable(1)
+        assertEquals(2L, AppPrefs.getCurrentTableId(room.app))
+        repo.restoreLastSnapshot()
+        assertEquals(1L, AppPrefs.getCurrentTableId(room.app))
+        assertEquals(1L, room.db.timeTableDao().getDefault()?.id)
+        repo.redoLastUndo()
+        assertEquals(2L, AppPrefs.getCurrentTableId(room.app))
+    }
+
     @Test fun deletingNothingLeavesNoUndoStep() = runBlocking {
         repo.deleteCourse(999)
         repo.deleteCourseGroup(1, "")
