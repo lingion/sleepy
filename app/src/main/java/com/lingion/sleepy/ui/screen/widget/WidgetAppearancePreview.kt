@@ -14,6 +14,7 @@ import com.lingion.sleepy.widget.TodayWidgetReceiver
 import com.lingion.sleepy.widget.TwoDayData
 import com.lingion.sleepy.widget.TwoDayWidgetReceiver
 import com.lingion.sleepy.widget.WidgetData
+import com.lingion.sleepy.widget.WeekData
 import com.lingion.sleepy.widget.WidgetWeekDataLoader
 import java.time.LocalDate
 
@@ -39,6 +40,28 @@ internal object WidgetAppearancePreview {
         hasTable = true, themeKey = ThemePresets.KEY_DEFAULT, appearance = appearance
     )
 
+    /**
+     * Week-family (WeekGrid/WeekList/WeekView, including the wide grid) edit-preview
+     * fallback. loadOtherBitmap renders the real week/list/view data directly with no
+     * sample injection, so a user with no courses anywhere in the previewed week sees a
+     * genuinely empty widget preview (same gap already fixed for Today/TwoDay above).
+     * Mirrors loadToday/loadTwoDay: keep real data if any day has courses, otherwise
+     * inject the six-language sample courses into today's slot.
+     */
+    internal fun WeekData.withSampleFallback(context: Context, today: LocalDate): WeekData {
+        if (hasTable && days.isNotEmpty() && days.any { it.courses.isNotEmpty() }) return this
+        val courses = sampleCourses(context, today)
+        val baseDays = days.ifEmpty {
+            val monday = today.minusDays((today.dayOfWeek.value - 1).toLong())
+            (0L until 7).map { offset ->
+                val date = monday.plusDays(offset)
+                DayData(date, date.dayOfWeek.value, emptyList(), TimeTableUtils.DEFAULT_TIME_JSON)
+            }
+        }
+        val patchedDays = baseDays.map { d -> if (d.date == today) d.copy(courses = courses) else d }
+        return copy(days = patchedDays, hasTable = true)
+    }
+
     suspend fun loadOtherBitmap(
         context: Context, widgetId: Int, receiverName: String, appearance: TodayWidgetAppearance
     ): android.graphics.Bitmap {
@@ -48,6 +71,7 @@ internal object WidgetAppearancePreview {
             val now = java.time.LocalDateTime.now(AppClock)
             val data = com.lingion.sleepy.widget.WeekGridWideWidgetProvider.loadData(context, widgetId, settings, now)
                 .copy(appearance = appearance)
+                .withSampleFallback(context, now.toLocalDate())
             return com.lingion.sleepy.widget.WeekGridWideRenderer.renderBitmap(
                 context, data, settings, now, (280f * density).toInt(), (160f * density).toInt())
         }
@@ -58,6 +82,7 @@ internal object WidgetAppearancePreview {
         } else {
             com.lingion.sleepy.widget.WeekGridWidgetProvider.loadWeekData(context, widgetId)
         }).copy(appearance = appearance)
+            .withSampleFallback(context, LocalDate.now(AppClock))
         val small = receiverName.startsWith("WeekListSmall") || receiverName.startsWith("WeekViewSmall")
         val variant = if (small) com.lingion.sleepy.widget.WidgetVariant.SMALL else com.lingion.sleepy.widget.WidgetVariant.REGULAR
         val width = if (small) 140f else 280f
