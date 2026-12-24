@@ -3,6 +3,7 @@ package com.lingion.sleepy.ui.theme
 import androidx.compose.ui.graphics.Color
 import com.lingion.sleepy.data.CustomTheme
 import kotlin.math.abs
+import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /**
@@ -24,12 +25,18 @@ import kotlin.math.roundToInt
  *   5. onPrimary/onSecondary/onTertiary 等文字色按底色亮度自适应
  *      (luminance < 0.5 → 白字,否则黑字;思路同 CourseColorUtil.textColorOn,
  *      但不依赖主题 onSurface — 派生语境里底色是用户的,自适应更稳)。
+ *   6. 只换色相会让黄/绿/青的实际亮度远高于模板的紫色,按 WCAG 4.5:1 校正:
+ *      亮色压低三个角色底色的明度(对 background/surface/surfaceContainer),
+ *      暗色压低三个角色容器的明度(容器上的文字模板明度已是 1.0,只能压底)。
  *
  * 纯 Kotlin HSV 实现,禁用 android.graphics.Color.colorToHSV/HSVToColor —
  * JVM 单测里那是 stub(全返 0),会静默产出错误 scheme(仓库无 Robolectric,
  * 本引擎必须纯 JVM 可测)。
  */
 object CustomSchemeDeriver {
+
+    /** 正文对比度下限(WCAG AA) */
+    private const val MIN_CONTRAST = 4.5f
 
     /** 表面 chroma 限幅上限 — 超过后表面不再"中性",视觉变彩色背景 */
     private const val SURFACE_CHROMA_MAX = 48.0
@@ -42,25 +49,36 @@ object CustomSchemeDeriver {
         val surfaceHue = normalizeHue(theme.surfaceHue)
         val surfaceChroma = (theme.surfaceChroma.coerceIn(0.0, SURFACE_CHROMA_MAX)).toFloat() / 100f
 
+        fun surfaceRole(c: Color) = deriveSurface(c, surfaceHue, surfaceChroma)
+        val textBackdrops = listOf(template.background, template.surface, template.surfaceContainer).map(::surfaceRole)
+
         // 先派生三个角色族的"底色"(on* 文字色要按它们的实际亮度自适应)
-        val derivedPrimary = deriveChromatic(template.primary, primaryHue)
-        val derivedSecondary = deriveChromatic(template.secondary, secondaryHue)
-        val derivedTertiary = deriveChromatic(template.tertiary, tertiaryHue)
+        fun base(role: Color, hue: Float): Color {
+            val derived = deriveChromatic(role, hue)
+            return if (isDark) derived else darkenUntilReadable(derived, textBackdrops)
+        }
+        fun container(role: Color, on: Color, hue: Float): Color {
+            val derived = deriveChromatic(role, hue)
+            return if (isDark) darkenUntilReadable(derived, listOf(deriveChromatic(on, hue))) else derived
+        }
+        val derivedPrimary = base(template.primary, primaryHue)
+        val derivedSecondary = base(template.secondary, secondaryHue)
+        val derivedTertiary = base(template.tertiary, tertiaryHue)
 
         return WakeUpColorScheme(
             primary = derivedPrimary,
             onPrimary = adaptOn(derivedPrimary),
-            primaryContainer = deriveChromatic(template.primaryContainer, primaryHue),
+            primaryContainer = container(template.primaryContainer, template.onPrimaryContainer, primaryHue),
             onPrimaryContainer = deriveChromatic(template.onPrimaryContainer, primaryHue),
 
             secondary = derivedSecondary,
             onSecondary = adaptOn(derivedSecondary),
-            secondaryContainer = deriveChromatic(template.secondaryContainer, secondaryHue),
+            secondaryContainer = container(template.secondaryContainer, template.onSecondaryContainer, secondaryHue),
             onSecondaryContainer = deriveChromatic(template.onSecondaryContainer, secondaryHue),
 
             tertiary = derivedTertiary,
             onTertiary = adaptOn(derivedTertiary),
-            tertiaryContainer = deriveChromatic(template.tertiaryContainer, tertiaryHue),
+            tertiaryContainer = container(template.tertiaryContainer, template.onTertiaryContainer, tertiaryHue),
             onTertiaryContainer = deriveChromatic(template.onTertiaryContainer, tertiaryHue),
 
             background = deriveSurface(template.background, surfaceHue, surfaceChroma),
@@ -104,6 +122,24 @@ object CustomSchemeDeriver {
     private fun deriveSurface(templateColor: Color, surfaceHue: Float, surfaceChroma: Float): Color {
         val (_, _, v) = rgbToHsv(templateColor.red, templateColor.green, templateColor.blue)
         return hsvToColor(surfaceHue, surfaceChroma, v)
+    }
+
+    /** 保持色相与饱和度,逐级压低明度,直到与全部对照色的对比度达标 */
+    private fun darkenUntilReadable(color: Color, against: List<Color>): Color {
+        val (h, s, v) = rgbToHsv(color.red, color.green, color.blue)
+        var value = v
+        var result = color
+        while (value > 0f && against.any { contrast(result, it) < MIN_CONTRAST }) {
+            value -= 0.01f
+            result = hsvToColor(h, s, value)
+        }
+        return result
+    }
+
+    private fun contrast(a: Color, b: Color): Float {
+        val x = a.relativeLuminance()
+        val y = b.relativeLuminance()
+        return (maxOf(x, y) + 0.05f) / (minOf(x, y) + 0.05f)
     }
 
     /** on* 文字色按派生底色亮度自适应:深底白字,浅底黑字(textColorOn 思路) */
@@ -190,6 +226,11 @@ object CustomSchemeDeriver {
     fun hueOf(c: Color): Float? {
         val (h, s, _) = rgbToHsv(c.red, c.green, c.blue)
         return if (s < 1e-4f) null else h
+    }
+
+    private fun Color.relativeLuminance(): Float {
+        fun linear(c: Float) = if (c <= 0.04045f) c / 12.92f else ((c + 0.055f) / 1.055f).pow(2.4f)
+        return 0.2126f * linear(red) + 0.7152f * linear(green) + 0.0722f * linear(blue)
     }
 
     private fun Color.luminance(): Float = 0.299f * red + 0.587f * green + 0.114f * blue
