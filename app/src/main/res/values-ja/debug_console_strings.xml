@@ -11,7 +11,7 @@
     <string name="debug_unlock_active">デバッグモードが有効です</string>
     <string name="debug_unlock_stop">デバッグモードを無効にする</string>
     <string name="debug_unlock_time_restored">実際の時刻に戻しました</string>
-    <string name="debug_unlock_stop_confirm">現在のデバッグセッションはすぐに終了します。再度有効にするにはロック解除が必要です。</string>
+    <string name="debug_unlock_stop_confirm">現在のデバッグセッションはすぐに終了します。トークンは無効になり、仮想時刻、再生ルール、カタログの上書きも消去されます。再度有効にするにはロック解除が必要です。</string>
     <string name="debug_session_expired">デバッグトークンの期限が切れたため、デバッグモードを終了しました</string>
     <string name="debug_unlock_restart">やり直す</string>
     <string name="debug_unlock_window_left">解除の受付は残り %1$d 秒</string>

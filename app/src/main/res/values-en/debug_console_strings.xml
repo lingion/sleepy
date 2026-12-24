@@ -11,7 +11,7 @@
     <string name="debug_unlock_active">Debug mode enabled</string>
     <string name="debug_unlock_stop">Disable debug mode</string>
     <string name="debug_unlock_time_restored">Real time restored</string>
-    <string name="debug_unlock_stop_confirm">The current debug session ends immediately. You need to unlock again to turn it back on.</string>
+    <string name="debug_unlock_stop_confirm">The current debug session ends immediately: the token is revoked, and virtual time, replay rules and catalog overrides are cleared. You need to unlock again to turn it back on.</string>
     <string name="debug_session_expired">Debug token expired. Debug mode was turned off.</string>
     <string name="debug_unlock_restart">Start over</string>
     <string name="debug_unlock_window_left">Time left to unlock: %1$d s</string>

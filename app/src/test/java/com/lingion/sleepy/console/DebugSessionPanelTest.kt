@@ -46,6 +46,13 @@ class DebugSessionPanelTest {
         assertShown(TokenStore.issue()!!)
     }
 
+    @Test fun stoppingFromThePanelAsksForConfirmationFirst() {
+        showPanelWithToken()
+        compose.onNodeWithText("关闭调试模式").performClick()
+        compose.onNodeWithText("关闭后本次调试会话立即结束", substring = true).assertIsDisplayed()
+        compose.runOnIdle { org.junit.Assert.assertNotNull(TokenStore.issue()) }
+    }
+
     @Test fun openPanelShowsExpiryAndThenTheReissuedToken() {
         showPanelWithToken()
         now += TokenStore.TOKEN_TTL_MS

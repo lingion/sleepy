@@ -49,6 +49,7 @@ fun DebugSessionPanel() {
         while (TokenStore.issue() != null) delay(EXPIRY_CHECK_MS)
     }
     var copied by remember(token) { mutableStateOf(false) }
+    var confirmingStop by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(SleepyTheme.Spacing.xxs)) {
         Text(
             stringResource(R.string.debug_unlock_active),
@@ -81,10 +82,19 @@ fun DebugSessionPanel() {
                     Text(stringResource(if (copied) R.string.debug_token_copied else R.string.debug_token_copy))
                 }
             }
-            GlassTextButton(onClick = { ConsoleBootstrap.stop() }) {
+            GlassTextButton(
+                onClick = { confirmingStop = true },
+                modifier = Modifier.dbgTag("debug_session_stop", role = "button"),
+            ) {
                 Text(stringResource(R.string.debug_unlock_stop))
             }
         }
+    }
+    if (confirmingStop) {
+        StopDebugConfirmDialog(
+            confirmDbgTag = "debug_session_stop_confirm",
+            onDismiss = { confirmingStop = false },
+        )
     }
 }
 

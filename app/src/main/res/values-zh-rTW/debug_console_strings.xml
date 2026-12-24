@@ -11,7 +11,7 @@
     <string name="debug_unlock_active">偵錯模式已開啟</string>
     <string name="debug_unlock_stop">關閉偵錯模式</string>
     <string name="debug_unlock_time_restored">已恢復真實時間</string>
-    <string name="debug_unlock_stop_confirm">關閉後本次偵錯工作階段立即結束，需要重新解鎖才能再次開啟。</string>
+    <string name="debug_unlock_stop_confirm">關閉後本次偵錯工作階段立即結束：權杖撤銷，虛擬時間、回放規則和目錄覆寫一併清除。需要重新解鎖才能再次開啟。</string>
     <string name="debug_session_expired">偵錯權杖已到期，偵錯模式已自動關閉</string>
     <string name="debug_unlock_restart">重新開始</string>
     <string name="debug_unlock_window_left">本次解鎖剩餘 %1$d 秒</string>

@@ -11,7 +11,7 @@
     <string name="debug_unlock_active">Modo de depuración activado</string>
     <string name="debug_unlock_stop">Desactivar depuración</string>
     <string name="debug_unlock_time_restored">Se ha restaurado la hora real</string>
-    <string name="debug_unlock_stop_confirm">La sesión de depuración actual termina de inmediato. Tendrás que desbloquearla de nuevo para activarla.</string>
+    <string name="debug_unlock_stop_confirm">La sesión de depuración actual termina de inmediato: se revoca el token y se borran la hora virtual, las reglas de reproducción y los cambios del catálogo. Tendrás que desbloquearla de nuevo para activarla.</string>
     <string name="debug_session_expired">El token de depuración caducó. Se desactivó el modo de depuración.</string>
     <string name="debug_unlock_restart">Empezar de nuevo</string>
     <string name="debug_unlock_window_left">Tiempo para desbloquear: %1$d s</string>

@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.lingion.sleepy.R
 import com.lingion.sleepy.console.ui.dbgTag
+import com.lingion.sleepy.ui.component.DialogActionButtons
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog
 import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton
 import com.lingion.sleepy.ui.theme.SleepyTheme
@@ -69,24 +70,34 @@ fun DebugModeBanner() {
         }
     }
     if (confirming) {
-        GlassAlertDialog(
-            onDismissRequest = { confirming = false },
-            title = { Text(stringResource(R.string.debug_unlock_stop)) },
-            text = { Text(stringResource(R.string.debug_unlock_stop_confirm)) },
-            confirmButton = {
-                GlassTextButton(
-                    onClick = {
-                        confirming = false
-                        ConsoleBootstrap.stop()
-                    },
-                    modifier = Modifier.dbgTag("debug_banner_deactivate_confirm", role = "button")
-                ) { Text(stringResource(R.string.debug_unlock_stop)) }
-            },
-            dismissButton = {
-                GlassTextButton(onClick = { confirming = false }) { Text(stringResource(R.string.cancel)) }
-            },
+        StopDebugConfirmDialog(
+            confirmDbgTag = "debug_banner_deactivate_confirm",
+            onDismiss = { confirming = false },
         )
     }
+}
+
+/** 关闭调试模式的确认弹窗, 红条与关于页面板共用。 */
+@Composable
+internal fun StopDebugConfirmDialog(confirmDbgTag: String, onDismiss: () -> Unit) {
+    GlassAlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.debug_unlock_stop)) },
+        text = { Text(stringResource(R.string.debug_unlock_stop_confirm)) },
+        confirmButton = {
+            DialogActionButtons(
+                confirmText = stringResource(R.string.debug_unlock_stop),
+                onConfirm = {
+                    onDismiss()
+                    ConsoleBootstrap.stop()
+                },
+                dismissText = stringResource(R.string.cancel),
+                onDismiss = onDismiss,
+                destructive = true,
+                confirmDbgTag = confirmDbgTag,
+            )
+        },
+    )
 }
 
 private fun DebugGate.Status.isBannerVisible(): Boolean = active && releaseUnlocked && !debugBuild
