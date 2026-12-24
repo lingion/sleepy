@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import androidx.room.withTransaction
 import com.lingion.sleepy.ui.component.rememberSleepyMessages
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -118,6 +119,7 @@ fun BackupScreen(onBack: () -> Unit) {
                         bytes, mode, migrationPrefsStore,
                         migrationDb.courseDao(), migrationDb.timeTableDao(),
                         migrationDb.periodTableDao(), migrationDb.importDraftDao(),
+                        inTransaction = { block -> migrationDb.withTransaction { block() } },
                     )
                 }
                 val done = context.getString(R.string.settings_migration_import_done, report.counts.timeTables, report.counts.courses)

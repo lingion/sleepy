@@ -83,4 +83,34 @@ class MigrationExecutorTest {
         assertEquals("untouched", store.open("sleepy_prefs").getString("safe", ""))
         assertEquals(listOf(course), local.courses.getAll())
     }
+
+    private fun databasePayload() = MigrationDatabaseCodec.encode(
+        MigrationDatabaseCodec.DatabaseSnapshot(
+            timeTables = listOf(
+                MigrationDatabaseCodec.TimeTableRow(id = 5, name = "包内表", startDate = "2026-09-07", timeJson = "[]", createdAt = 1),
+            ),
+            courses = with(MigrationDatabaseCodec) { listOf(course.toRow(), course.copy(id = 102, tableId = 77).toRow()) },
+        ),
+    )
+
+    @Test
+    fun badPreferencePayloadLeavesDatabaseUntouched() = runBlocking {
+        val bytes = MigrationPackageCodec.write(
+            linkedMapOf(MigrationModule.DATABASE to databasePayload(), MigrationModule.PREFERENCES to "{broken"),
+            1L,
+        )
+        val local = Daos().apply { courses.insert(course.copy(courseName = "本机课")) }
+        val result = runCatching { local.import(bytes, MigrationExecutor.ImportMode.OVERWRITE, FakePrefsStore()) }
+        assertTrue(result.isFailure)
+        assertEquals(listOf("本机课"), local.courses.getAll().map { it.courseName })
+    }
+
+    @Test
+    fun overwriteSkipsCoursesWithoutATable() = runBlocking {
+        val bytes = MigrationPackageCodec.write(linkedMapOf(MigrationModule.DATABASE to databasePayload()), 1L)
+        val target = Daos()
+        val report = target.import(bytes, MigrationExecutor.ImportMode.OVERWRITE, FakePrefsStore())
+        assertEquals(listOf(5L), target.courses.getAll().map { it.tableId })
+        assertEquals(1, report.counts.courses)
+    }
 }

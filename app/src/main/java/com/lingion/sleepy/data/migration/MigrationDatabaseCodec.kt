@@ -195,6 +195,12 @@ object MigrationDatabaseCodec {
         }
     }
 
+    /** 能落库的课程行: 所属课表不在包内的行会违反外键, 跳过。 */
+    fun DatabaseSnapshot.restorableCourses(): List<CourseRow> {
+        val tableIds = timeTables.mapTo(HashSet()) { it.id }
+        return courses.filter { it.tableId in tableIds }
+    }
+
     /**
      * 覆盖导入: 四表全量替换, 保留包内原始 ID 与关系。
      * 写入顺序遵循 FK: period_tables → time_tables → courses; import_drafts 无 FK。
@@ -212,7 +218,7 @@ object MigrationDatabaseCodec {
         periodTableDao.deleteAll()
         periodTableDao.insertAll(snapshot.periodTables.map { it.toEntity() })
         timeTableDao.insertAll(snapshot.recoveredTimeTables().map { it.toEntity() })
-        snapshot.courses.forEach { courseDao.insertKeepId(it.toEntity()) }
+        snapshot.restorableCourses().forEach { courseDao.insertKeepId(it.toEntity()) }
         snapshot.importDrafts.forEach { importDraftDao.upsert(it.toEntity()) }
     }
 
