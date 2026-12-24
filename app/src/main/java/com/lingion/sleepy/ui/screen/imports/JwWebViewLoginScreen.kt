@@ -169,7 +169,8 @@ fun JwWebViewLoginScreen(
     var sgInteraction by remember { mutableStateOf<JwSgAssetInteraction?>(null) }
     var sgSessionId by remember { mutableStateOf<String?>(null) }
     var sgDocumentUsed by remember { mutableStateOf(false) }
-    var sgAdapterDialog by remember { mutableStateOf<android.app.AlertDialog?>(null) }
+    // 非空时展示适配脚本选择弹窗, 记录选中后要加载网址的 WebView
+    var sgChooserTarget by remember { mutableStateOf<WebView?>(null) }
     val sgContext = LocalContext.current
     val sgAdapters = remember(sgContext, school.name, school.type) {
         if (school.type == JwProtocol.TYPE_SG_ASSET) JwSgAssetBridge.entries(sgContext, school.name)
@@ -204,8 +205,7 @@ fun JwWebViewLoginScreen(
     fun cancelCapture(dismissAdapter: Boolean = true) {
         fetchBudget.cancel()
         if (dismissAdapter) {
-            sgAdapterDialog?.dismiss()
-            sgAdapterDialog = null
+            sgChooserTarget = null
         }
         sgInteraction?.cancelSession()
         sgSessionId?.let { sessionId ->
@@ -218,11 +218,7 @@ fun JwWebViewLoginScreen(
 
     fun chooseSgAdapter(wv: WebView) {
         cancelCapture()
-        sgAdapterDialog = showJwSgAdapterChooser(wv.context, selectAdapterMsg, sgAdapters) { choice ->
-            cancelCapture()
-            sgAdapterChoice = choice
-            wv.loadUrl(choice.importUrl)
-        }
+        sgChooserTarget = wv
     }
 
     fun scheduleFetchTimeout(wv: WebView, id: String) {
@@ -455,6 +451,19 @@ fun JwWebViewLoginScreen(
         cancelCapture()
         webViewRef?.loadUrl(normalized)
     }
+
+    sgChooserTarget?.let { target ->
+        JwSgAdapterChooser(
+            title = selectAdapterMsg,
+            entries = sgAdapters,
+            onDismiss = { sgChooserTarget = null },
+        ) { choice ->
+            cancelCapture()
+            sgAdapterChoice = choice
+            target.loadUrl(choice.importUrl)
+        }
+    }
+    sgInteraction?.let { JwSgInteractionDialog(it) }
 
     BackHandler {
         if (editingUrl) {
