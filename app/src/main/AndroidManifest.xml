@@ -334,7 +334,7 @@
         <!-- Individual before-class notification -->
         <receiver
             android:name=".widget.notification.BeforeClassNotifyReceiver"
-            android:exported="true" />
+            android:exported="false" />
 
         <!-- 上课自动勿扰边界闹钟 (RC 7701 进 / 7702 出) -->
         <receiver

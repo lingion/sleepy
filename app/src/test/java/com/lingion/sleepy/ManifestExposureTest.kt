@@ -31,6 +31,13 @@ class ManifestExposureTest {
     }
 
     @Test
+    fun before_class_receiver_is_not_exported() {
+        val receiver = elements("main", "receiver")
+            .single { it.getAttribute("android:name") == ".widget.notification.BeforeClassNotifyReceiver" }
+        assertEquals("false", receiver.getAttribute("android:exported"))
+    }
+
+    @Test
     fun exported_debug_components_are_limited_to_adb() {
         val open = elements("debug", "activity", "receiver", "service", "provider")
             .filter { it.getAttribute("android:exported") == "true" }

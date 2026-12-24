@@ -746,7 +746,7 @@ class BeforeClassNotifyReceiver : BroadcastReceiver() {
                         .allowReminder
                 ) return@launch
                 val currentTableId = com.lingion.sleepy.widget.WidgetTableResolver.resolveCurrentTable()?.id
-                val isFluid = intent.getBooleanExtra("debug_force_fluid", false) || AppPrefs.isBeforeClassFluidEnabled(context)
+                val isFluid = AppPrefs.isBeforeClassFluidEnabled(context)
                 // 流体云只能显示一门课，且必须严格遵循当前页面选中的课表（首页呈现的课表）
                 if (isFluid && currentTableId != null && resolvedTableId != currentTableId) {
                     android.util.Log.d("BeforeClassNotify", "skip fluid cloud: alarm table $resolvedTableId != current $currentTableId")
@@ -775,8 +775,8 @@ class BeforeClassNotifyReceiver : BroadcastReceiver() {
         val startTime = intent.getStringExtra("startTime") ?: ""
         val roomStr = room.ifBlank { context.getString(R.string.notif_room_unknown) }
         val teacher = intent.getStringExtra("teacher") ?: ""
-        // 形态互斥 (横幅 ⇄ 流体云, 单一 mode 真值); debug_force_fluid 仅供测试强推流体路径
-        val fluid = intent.getBooleanExtra("debug_force_fluid", false) || AppPrefs.isBeforeClassFluidEnabled(context)
+        // 形态互斥 (横幅 ⇄ 流体云, 单一 mode 真值)
+        val fluid = AppPrefs.isBeforeClassFluidEnabled(context)
         if (!fluid && !AppPrefs.isBeforeClassBannerEnabled(context)) return
         val fields = AppPrefs.getBeforeClassFluidFields(context)
         val fluidText = buildList {
