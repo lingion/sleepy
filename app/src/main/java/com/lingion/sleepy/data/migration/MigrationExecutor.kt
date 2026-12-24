@@ -112,12 +112,15 @@ object MigrationExecutor {
             .map { it.key to MigrationPrefsCodec.decode(it.value) }
         var counts = ImportCounts()
         val applied = mutableListOf<MigrationModule>()
+        var tableIdMap: Map<Long, Long> = emptyMap()
 
         if (database != null) {
             inTransaction {
-                when (mode) {
-                    ImportMode.OVERWRITE ->
+                tableIdMap = when (mode) {
+                    ImportMode.OVERWRITE -> {
                         MigrationDatabaseCodec.applyOverwrite(database, courseDao, timeTableDao, periodTableDao, importDraftDao)
+                        emptyMap()
+                    }
                     ImportMode.MERGE ->
                         MigrationDatabaseCodec.applyMerge(database, courseDao, timeTableDao, periodTableDao, importDraftDao)
                 }
@@ -134,7 +137,10 @@ object MigrationExecutor {
         for ((module, snapshot) in prefModules) {
             // 包内缺失的 prefs 文件不动本机; 包内文件按 mode 决定整文件替换或同名覆盖
             for ((fileName, fileSnapshot) in snapshot.files) {
-                MigrationPrefsCodec.apply(prefsStore.open(fileName), fileSnapshot, merge = mode == ImportMode.MERGE)
+                val prefs = prefsStore.open(fileName)
+                val merge = mode == ImportMode.MERGE
+                val effective = if (merge) MigrationPrefsCodec.remapTableIds(fileSnapshot, prefs, tableIdMap) else fileSnapshot
+                MigrationPrefsCodec.apply(prefs, effective, merge = merge)
             }
             counts = counts.copy(
                 prefFiles = counts.prefFiles + snapshot.files.size,

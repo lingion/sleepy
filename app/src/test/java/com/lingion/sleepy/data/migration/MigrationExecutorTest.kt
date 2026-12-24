@@ -113,4 +113,31 @@ class MigrationExecutorTest {
         assertEquals(listOf(5L), target.courses.getAll().map { it.tableId })
         assertEquals(1, report.counts.courses)
     }
+
+    @Test
+    fun mergeRemapsTableReferencesAndKeepsLocalChoices() = runBlocking {
+        val source = FakePrefsStore("sleepy_prefs", "widget_bindings")
+        source.open("sleepy_prefs").edit().putLong("current_selected_table_id", 5L)
+            .putString("holiday_transfer_5", "moved").putString("holiday_transfer_77", "orphan").commit()
+        source.open("widget_bindings").edit().putLong("app_widget_1", 5L).putLong("app_widget_2", 5L).commit()
+        val prefsBytes = Daos().export(source, MigrationModule.PREFERENCES, MigrationModule.WIDGETS)
+        val modules = LinkedHashMap(MigrationPackageCodec.read(prefsBytes.bytes).modules)
+        modules[MigrationModule.DATABASE] = databasePayload()
+
+        val target = Daos().apply {
+            tables.insert(TimeTableEntity(id = 0, name = "本机表", startDate = "", timeJson = "[]", createdAt = 1))
+        }
+        val store = FakePrefsStore("sleepy_prefs", "widget_bindings")
+        store.open("sleepy_prefs").edit().putLong("current_selected_table_id", 1L).commit()
+        store.open("widget_bindings").edit().putLong("app_widget_1", 1L).commit()
+        target.import(MigrationPackageCodec.write(modules, 1L), MigrationExecutor.ImportMode.MERGE, store)
+
+        val newId = target.tables.getAll().single { it.name == "包内表" }.id
+        val prefs = store.open("sleepy_prefs")
+        assertEquals(1L, prefs.getLong("current_selected_table_id", 0L))
+        assertEquals("moved", prefs.getString("holiday_transfer_$newId", null))
+        assertEquals(null, prefs.getString("holiday_transfer_77", null))
+        assertEquals(1L, store.open("widget_bindings").getLong("app_widget_1", 0L))
+        assertEquals(newId, store.open("widget_bindings").getLong("app_widget_2", 0L))
+    }
 }

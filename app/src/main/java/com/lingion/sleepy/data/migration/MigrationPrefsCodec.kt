@@ -81,6 +81,32 @@ object MigrationPrefsCodec {
     }
 
     /**
+     * 合并导入时处理引用课表 ID 的键: 课表在本机换了新 ID, 按 [tableIdMap] 改写,
+     * 映射不到的丢弃; 当前课表与小组件绑定在本机已有值时保留本机。
+     */
+    fun remapTableIds(
+        snapshot: PrefsFileSnapshot,
+        local: SharedPreferences,
+        tableIdMap: Map<Long, Long>,
+    ): PrefsFileSnapshot {
+        val entries = LinkedHashMap<String, PrefValue>()
+        for ((key, value) in snapshot.entries) {
+            when {
+                key == "current_selected_table_id" || key.startsWith("app_widget_") -> {
+                    val newId = tableIdMap[value.number]
+                    if (newId != null && !local.contains(key)) entries[key] = value.copy(number = newId)
+                }
+                key.startsWith("holiday_transfer_") -> {
+                    val newId = tableIdMap[key.removePrefix("holiday_transfer_").toLongOrNull()]
+                    if (newId != null) entries["holiday_transfer_$newId"] = value
+                }
+                else -> entries[key] = value
+            }
+        }
+        return PrefsFileSnapshot(entries)
+    }
+
+    /**
      * 写回单个 SharedPreferences。
      * @param merge true=仅覆盖同名键; false=先 clear 再写入 (模块级全量替换)。
      */

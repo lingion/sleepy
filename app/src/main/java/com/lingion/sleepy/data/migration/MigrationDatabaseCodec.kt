@@ -226,6 +226,8 @@ object MigrationDatabaseCodec {
      * 合并导入: 保留本机数据, 追加班内数据。
      * 表/课以新自增 ID 落库并重映射 FK (不与本地 ID 冲突);
      * 草稿主键是业务字符串 ID, 同 ID 视为同一草稿 → upsert。
+     *
+     * @return 包内课表 ID 到本机新 ID 的映射, 供偏好里引用课表的键重映射。
      */
     suspend fun applyMerge(
         snapshot: DatabaseSnapshot,
@@ -233,7 +235,7 @@ object MigrationDatabaseCodec {
         timeTableDao: TimeTableDao,
         periodTableDao: PeriodTableDao,
         importDraftDao: ImportDraftDao,
-    ) {
+    ): Map<Long, Long> {
         val hasLocalTables = timeTableDao.getAll().isNotEmpty()
         val periodIdMap = HashMap<Long, Long>()
         for (row in snapshot.periodTables) {
@@ -260,5 +262,6 @@ object MigrationDatabaseCodec {
         for (row in snapshot.importDrafts) {
             importDraftDao.upsert(row.toEntity())
         }
+        return tableIdMap
     }
 }
