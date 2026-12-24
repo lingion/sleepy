@@ -96,8 +96,11 @@ private fun JwImportSession.UpdateDialog(preview: ImportPreview) {
         },
         confirmButton = {
             DialogActionButtons(
-                confirmText = stringResource(R.string.update_from_jw_confirm),
+                confirmText = stringResource(
+                    if (isApplying) R.string.import_applying else R.string.update_from_jw_confirm
+                ),
                 confirmEnabled = !isApplying && hasChanges,
+                dismissEnabled = !isApplying,
                 onConfirm = { applyPreview { applyTableUpdate(preview) } },
                 dismissText = stringResource(R.string.cancel),
                 onDismiss = ::requestExit,
