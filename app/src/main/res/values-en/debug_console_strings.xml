@@ -18,4 +18,9 @@
     <string name="debug_unlock_backoff_left">Too many attempts. Try again in %1$d s.</string>
     <string name="debug_unlock_key_show">Show key</string>
     <string name="debug_unlock_key_hide">Hide key</string>
+    <string name="debug_token_label">Debug token %1$s</string>
+    <string name="debug_token_expires">Valid until %1$s</string>
+    <string name="debug_token_copy">Copy token</string>
+    <string name="debug_token_copied">Copied</string>
+    <string name="debug_token_expired">Debug token expired</string>
 </resources>

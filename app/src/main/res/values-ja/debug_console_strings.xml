@@ -18,4 +18,9 @@
     <string name="debug_unlock_backoff_left">試行回数が多すぎます。%1$d 秒後に再試行してください。</string>
     <string name="debug_unlock_key_show">キーを表示</string>
     <string name="debug_unlock_key_hide">キーを非表示</string>
+    <string name="debug_token_label">デバッグトークン %1$s</string>
+    <string name="debug_token_expires">有効期限 %1$s</string>
+    <string name="debug_token_copy">トークンをコピー</string>
+    <string name="debug_token_copied">コピーしました</string>
+    <string name="debug_token_expired">デバッグトークンの期限が切れました</string>
 </resources>

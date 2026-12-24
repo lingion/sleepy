@@ -18,4 +18,9 @@
     <string name="debug_unlock_backoff_left">尝试次数过多，请 %1$d 秒后重试。</string>
     <string name="debug_unlock_key_show">显示密钥</string>
     <string name="debug_unlock_key_hide">隐藏密钥</string>
+    <string name="debug_token_label">调试令牌 %1$s</string>
+    <string name="debug_token_expires">有效期至 %1$s</string>
+    <string name="debug_token_copy">复制令牌</string>
+    <string name="debug_token_copied">已复制</string>
+    <string name="debug_token_expired">调试令牌已到期</string>
 </resources>

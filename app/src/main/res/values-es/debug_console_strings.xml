@@ -18,4 +18,9 @@
     <string name="debug_unlock_backoff_left">Demasiados intentos. Reinténtalo en %1$d s.</string>
     <string name="debug_unlock_key_show">Mostrar clave</string>
     <string name="debug_unlock_key_hide">Ocultar clave</string>
+    <string name="debug_token_label">Token de depuración %1$s</string>
+    <string name="debug_token_expires">Válido hasta %1$s</string>
+    <string name="debug_token_copy">Copiar token</string>
+    <string name="debug_token_copied">Copiado</string>
+    <string name="debug_token_expired">El token de depuración caducó</string>
 </resources>

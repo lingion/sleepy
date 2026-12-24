@@ -18,4 +18,9 @@
     <string name="debug_unlock_backoff_left">嘗試次數過多，請 %1$d 秒後重試。</string>
     <string name="debug_unlock_key_show">顯示密鑰</string>
     <string name="debug_unlock_key_hide">隱藏密鑰</string>
+    <string name="debug_token_label">偵錯權杖 %1$s</string>
+    <string name="debug_token_expires">有效期限至 %1$s</string>
+    <string name="debug_token_copy">複製權杖</string>
+    <string name="debug_token_copied">已複製</string>
+    <string name="debug_token_expired">偵錯權杖已到期</string>
 </resources>
