@@ -39,6 +39,8 @@ class SleepyApp : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        // 调试控制台解锁时需要当前页面, 页面早于解锁 resume, 必须从进程启动就记录; 不开端口。
+        com.lingion.sleepy.console.ConsoleBootstrap.rememberApp(this)
         com.lingion.sleepy.data.undo.UndoManager.applyMaxDepth(AppPrefs.getUndoDepth(this))
         androidx.core.app.NotificationManagerCompat.from(this)
             .cancel(CourseNotificationScheduler.NOTIFY_BEFORE_CLASS_BASE)
