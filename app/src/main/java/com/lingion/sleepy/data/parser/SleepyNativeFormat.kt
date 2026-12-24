@@ -197,7 +197,7 @@ object SleepyNativeFormat {
             return WeekSpec(weeks.first(), weeks.last(), 3, weeks.toSet())
         }
         // 未知后缀判定: 形如 数字+区间+单字符后缀但后缀不在词表 → null(形状非法, 上报)
-        val m = Regex("""^(\d+)(?:([-~–—〜至])(\d+))?(单|双|定|散|奇|偶|o|odd|e|even)?$""").find(t)
+        val m = Regex("""^(\d+)(?:([-~–—〜至])(\d+))?(单|單|双|雙|定|散|奇|偶|o|odd|e|even)?$""").find(t)
             ?: return null
         val start = m.groupValues[1].toIntOrNull() ?: return null
         val end = m.groups[3]?.value?.toIntOrNull() ?: start
@@ -206,8 +206,8 @@ object SleepyNativeFormat {
             if (m.groups[3] == null) 3 else 0  // 裸单数字=只上这周; 区间无后缀=每周
         } else {
             when (m.groupValues[4]) {
-                "单", "奇", "o", "odd" -> 1
-                "双", "偶", "e", "even" -> 2
+                "单", "單", "奇", "o", "odd" -> 1
+                "双", "雙", "偶", "e", "even" -> 2
                 "定", "散" -> 3
                 else -> return null
             }
