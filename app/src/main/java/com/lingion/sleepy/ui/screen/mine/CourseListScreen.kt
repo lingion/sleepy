@@ -37,7 +37,6 @@ import com.lingion.sleepy.R
 import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.ui.screen.schedule.ScheduleViewModel
 import com.lingion.sleepy.ui.theme.SleepyTheme
-import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
 
@@ -98,7 +97,7 @@ private fun CourseGroupCard(group: CourseGroup) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
             .background(colors.surfaceContainer)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)

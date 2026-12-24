@@ -63,7 +63,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
-import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 
 /** Database state remains authoritative; one in-flight write per timetable. */
 class TableReminderViewModel internal constructor(
@@ -195,7 +194,7 @@ internal fun TableReminderContent(
                 val interactions = remember { MutableInteractionSource() }
                 Row(
                     modifier = Modifier.fillMaxWidth()
-                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                         .background(colors.surfaceContainer)
                         .toggleable(
                             value = table.reminderEnabled, enabled = enabled, role = Role.Switch,

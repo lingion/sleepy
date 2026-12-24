@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.component.liquidglass
 
+import com.lingion.sleepy.ui.theme.SleepyTheme
 import android.os.Build
 import android.view.View
 import android.view.ViewTreeObserver
@@ -460,7 +461,7 @@ private fun LanguagePopup(
                         scaleY = geometry.content.height / menu.height.coerceAtLeast(1f)
                         alpha = if (popupOrigin == null) 0f else motion.alpha
                     }
-                    .clip(FlClashGlassShape(26f))
+                    .clip(SleepyTheme.glassCardShape)
                     .dbgTag("${tagPrefix}_menu", clickable = false)
                     .semantics {
                         languageMenuHandoffState = session.handoff.state

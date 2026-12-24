@@ -135,7 +135,7 @@ fun AllTablesScreen(
                 BoxWithConstraints(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                         .background(if (isCurrent) colors.primaryContainer else colors.surfaceContainer)
                         .noRippleClickable {
                             if (!isCurrent) {

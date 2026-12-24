@@ -93,7 +93,6 @@ import com.lingion.sleepy.util.AppClock
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
 import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
-import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Refresh
 
@@ -265,7 +264,7 @@ fun HolidaySettingsScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                         .background(colors.surfaceContainer)
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.Center,
@@ -306,7 +305,7 @@ fun HolidaySettingsScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                         .background(colors.surfaceContainer)
                         .padding(horizontal = 16.dp, vertical = 6.dp)
                 ) {
@@ -354,7 +353,7 @@ fun HolidaySettingsScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                         .background(colors.surfaceContainer)
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -422,7 +421,7 @@ fun HolidaySettingsScreen(
                             subtitle = stringResource(R.string.settings_holiday_dates_scope),
                             expanded = "dates" in expandedGroups,
                             onToggle = { toggleGroup("dates") },
-                            modifier = Modifier.clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                            modifier = Modifier.clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                                 .background(colors.surfaceContainer),
                         )
                         AccordionContent(expanded = "dates" in expandedGroups) {
@@ -472,7 +471,7 @@ fun HolidaySettingsScreen(
                                 title = stringResource(R.string.settings_holiday_maintenance),
                                 expanded = "maintenance" in expandedGroups,
                                 onToggle = { toggleGroup("maintenance") },
-                                modifier = Modifier.clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                                modifier = Modifier.clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                                     .background(colors.surfaceContainer),
                             )
                             AccordionContent(expanded = "maintenance" in expandedGroups) {
@@ -585,7 +584,7 @@ private fun HolidayDateManagementRow(segment: HolidayRange, onEdit: () -> Unit) 
     val colors = MaterialTheme.colorScheme
     Row(
         modifier = Modifier.fillMaxWidth()
-            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
             .background(colors.surfaceContainer)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -683,7 +682,7 @@ internal fun HolidayTransferCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
             .background(colors.surfaceContainer),
     ) {
         HolidayGroupHeader(title, subtitle, expanded, onToggle)
@@ -739,7 +738,7 @@ private fun HolidayOrphanCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
             .background(colors.surfaceContainer)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -886,7 +885,7 @@ private fun HolidayRemovedCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
             .background(colors.surfaceContainer)
             .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {

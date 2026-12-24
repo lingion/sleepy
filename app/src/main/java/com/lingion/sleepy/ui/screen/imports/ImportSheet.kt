@@ -389,7 +389,7 @@ fun AddTableScreen(
                 modifier = if (isLiquidGlass) {
                     Modifier
                         .fillMaxWidth()
-                        .clip(FlClashGlassShape(26f))
+                        .clip(SleepyTheme.glassCardShape)
                         .background(colors.surfaceContainer)
                         .padding(horizontal = 12.dp, vertical = 4.dp)
                 } else {
@@ -528,7 +528,7 @@ fun AddTableScreen(
             } else Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                    .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                     .background(colors.surfaceContainer)
                     .padding(14.dp)
             ) {
@@ -1290,7 +1290,7 @@ private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                             .background(colors.primaryContainer)
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -1459,7 +1459,7 @@ internal fun ImportPreviewDialog(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                         .background(colors.surfaceContainer)
                         .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -1480,7 +1480,7 @@ internal fun ImportPreviewDialog(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                             .background(colors.secondaryContainer)
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -1513,7 +1513,7 @@ internal fun ImportPreviewDialog(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                             .background(colors.surfaceContainer)
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -1545,7 +1545,7 @@ internal fun ImportPreviewDialog(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                             .background(colors.errorContainer)
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -1582,7 +1582,7 @@ internal fun ImportPreviewDialog(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                             .background(colors.secondaryContainer)
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -1767,7 +1767,7 @@ private fun PreviewMetricCard(
 ) {
     Column(
         modifier = modifier
-            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
             .background(bg)
             .padding(vertical = 12.dp, horizontal = 10.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)

@@ -207,7 +207,7 @@ fun ExportScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                             .background(colors.primaryContainer)
                             .noRippleGlassClickable { showTablePicker = true }
                             .padding(20.dp)
@@ -572,7 +572,7 @@ private fun ExportGroup(content: @Composable ColumnScope.() -> Unit) {
     } else {
         Column(
             modifier = Modifier.fillMaxWidth()
-                .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26.dp.value) else SleepyTheme.shapes.large)
+                .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                 .background(MaterialTheme.colorScheme.surfaceContainer),
             content = content,
         )

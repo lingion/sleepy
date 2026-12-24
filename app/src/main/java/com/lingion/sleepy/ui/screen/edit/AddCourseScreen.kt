@@ -1345,7 +1345,7 @@ private fun ValidationCard(issues: List<ValidationIssue>) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
             .background(colors.errorContainer)
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -1460,7 +1460,7 @@ internal fun MeetingBlockEditor(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
             // 错误态: errorContainer 色块底替代 error 描边 (2026-08-25 色块统一)
             .background(if (issues.isNotEmpty()) colors.errorContainer else colors.surfaceContainerHigh)
             .padding(14.dp),

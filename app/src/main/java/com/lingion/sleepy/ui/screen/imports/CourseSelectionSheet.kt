@@ -50,7 +50,6 @@ import com.lingion.sleepy.ui.component.liquidglass.GlassAlertActionScope
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
-import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 
 /**
  * 2026-10-26 用户定令: 添加课程/创建课表的每条导入路径(从现有课表、教务导入、
@@ -187,7 +186,7 @@ fun CourseSelectionSheet(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                             .background(colors.surfaceContainer)
                             .padding(start = 4.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
                         verticalAlignment = Alignment.CenterVertically

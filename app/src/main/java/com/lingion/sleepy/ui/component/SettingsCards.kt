@@ -45,7 +45,6 @@ import com.lingion.sleepy.R
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
-import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 import com.lingion.sleepy.ui.component.liquidglass.glassSurfaceBackground
 import com.lingion.sleepy.ui.component.liquidglass.GlassMaterialContent
 import com.lingion.sleepy.ui.component.liquidglass.rememberGlassMaterialScope
@@ -122,7 +121,7 @@ fun SettingsCard(
     }
     val colors = MaterialTheme.colorScheme
     val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
-    val cardShape = if (isLiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large
+    val cardShape = if (isLiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large
     val backing = rememberGlassMaterialScope(cardShape)
     Column(
         modifier = Modifier.fillMaxWidth().clip(cardShape)
@@ -240,7 +239,7 @@ fun SettingsFlatCard(
     }
     val colors = MaterialTheme.colorScheme
     val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
-    val cardShape = if (isLiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large
+    val cardShape = if (isLiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large
     val backing = rememberGlassMaterialScope(cardShape)
     Column(
         // The backing owns its rounded shape; a lifted glass lens may overflow it.

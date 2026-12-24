@@ -101,7 +101,6 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import com.lingion.sleepy.util.AppClock
 import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
-import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 
 private enum class DailyReminderTimeTarget { Today, Tomorrow }
 
@@ -1467,7 +1466,7 @@ private fun ReminderCard(content: @Composable () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
             .background(colors.surfaceContainer)
             .padding(16.dp)
     ) {

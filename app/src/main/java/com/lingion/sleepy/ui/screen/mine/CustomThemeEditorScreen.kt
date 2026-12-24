@@ -430,7 +430,7 @@ private fun ActionEntry(
         return
     }
     Surface(
-        modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+        modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
             .then(if (expanded == null) Modifier.noRippleClickable(onClick) else Modifier),
         color = colors.surfaceContainer, shape = SleepyTheme.shapes.large
     ) {
@@ -502,7 +502,7 @@ private fun DraftPreview(draft: CustomTheme) {
     val scheme = remember(draft, isDark) { CustomSchemeDeriver.derive(draft, isDark) }
 
     Column(
-        modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large).background(scheme.surface)
+        modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large).background(scheme.surface)
     ) {
         // 顶栏条
         Row(

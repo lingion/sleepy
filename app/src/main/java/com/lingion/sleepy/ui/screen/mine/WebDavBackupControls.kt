@@ -51,7 +51,6 @@ import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton as TextButton
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.noRippleClickable
 import java.util.Locale
-import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
 import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
@@ -107,7 +106,7 @@ internal fun WebDavBackupCard(
     }
     Column(
         modifier = Modifier.fillMaxWidth()
-            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
             .background(colors.surfaceContainer)
     ) {
         Row(
@@ -420,7 +419,7 @@ internal fun WebDavRemoteBackupDialog(
 
 @Composable
 private fun webDavDialogShape(): Shape =
-    if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f)
+    if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape
     else SleepyTheme.shapes.extraLarge
 
 private fun formatBackupSize(sizeBytes: Long): String = when {

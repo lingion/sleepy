@@ -23,6 +23,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.lingion.sleepy.util.AppPrefs
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 import com.lingion.sleepy.ui.component.liquidglass.GlassHost
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.ReadOnlyComposable
@@ -409,6 +410,9 @@ object SleepyTheme {
 
     /** 胶囊/圆点形状 — 两端全圆角的控件统一用它 */
     val pillShape = RoundedCornerShape(percent = 50)
+
+    /** 玻璃样式的卡片圆角 — 设置卡与各页同级卡片统一用它 */
+    val glassCardShape = FlClashGlassShape(26f)
 
     /** 统一 4/8dp 间距网格（对齐 Material 3 8dp spacing system 与 GlasmioSpacing）。 */
     object Spacing {
