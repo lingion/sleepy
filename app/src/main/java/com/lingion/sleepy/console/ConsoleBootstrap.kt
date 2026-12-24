@@ -95,11 +95,15 @@ object ConsoleBootstrap {
     @Synchronized
     fun armForUnlock(app: Application): Boolean {
         if (appRef == null) appRef = app
-        if (started.get()) return server != null
+        if (started.get()) {
+            if (!BuildConfig.DEBUG && !DebugGate.isReleaseUnlocked) scheduleUnlockExpiry()
+            return server != null
+        }
         if (BuildConfig.DEBUG) {
             start(app)
             return server != null
         }
+        scheduleUnlockExpiry()
         if (!started.compareAndSet(false, true)) return server != null
         try {
             bindAwaitingServer(app)
@@ -110,6 +114,23 @@ object ConsoleBootstrap {
             Log.e(TAG, "release unlock-await bind failed :${DebugConsoleServer.PORT}", t)
             return false
         }
+    }
+
+    private val expiryHandler by lazy { Handler(Looper.getMainLooper()) }
+    private val expireUnlock = Runnable { stopIfNotUnlocked() }
+
+    private fun scheduleUnlockExpiry() {
+        expiryHandler.removeCallbacks(expireUnlock)
+        expiryHandler.postDelayed(expireUnlock, DebugGate.UNLOCK_ARM_WINDOW_MS)
+    }
+
+    /**
+     * 解锁弹窗关闭或解锁窗口到期: release 未解锁时停止监听(SPEC: 未解锁不监听端口)。
+     * debug 构建常开, 不受影响。
+     */
+    @Synchronized
+    fun stopIfNotUnlocked(debugBuild: Boolean = BuildConfig.DEBUG) {
+        if (!debugBuild && !DebugGate.isReleaseUnlocked) stop()
     }
 
     /** 本地弹窗与 HTTP 解锁共用同一校验和能力注册路径。 */

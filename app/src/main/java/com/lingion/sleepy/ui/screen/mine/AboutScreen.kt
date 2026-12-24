@@ -131,7 +131,12 @@ fun AboutScreen(
     }
     if (showDebugUnlock) {
         DebugUnlockDialog(
-            onDismiss = { showDebugUnlock = false; DebugGate.clearArm(); UnlockTapCounter.reset() },
+            onDismiss = {
+                showDebugUnlock = false
+                DebugGate.clearArm()
+                UnlockTapCounter.reset()
+                ConsoleBootstrap.stopIfNotUnlocked()
+            },
             onUnlocked = { showDebugUnlock = false },
         )
     }
