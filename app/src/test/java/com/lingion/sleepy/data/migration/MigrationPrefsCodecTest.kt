@@ -75,6 +75,55 @@ class MigrationPrefsCodecTest {
     }
 
     @Test
+    fun `apply restores int keys flagged LONG by older iOS backups as Int`() {
+        val snapshot = MigrationPrefsCodec.decode(
+            """{"files":{"sleepy_prefs":{"entries":{
+                "before_class_minutes":{"type":"LONG","number":25},
+                "undo_depth":{"type":"LONG","number":-1},
+                "calendar_import_reminder_minutes":{"type":"LONG","number":-1},
+                "calendar_import_first_alarm_minutes":{"type":"LONG","number":90},
+                "course_color_mode":{"type":"LONG","number":2},
+                "current_selected_table_id":{"type":"LONG","number":7}
+            }}}}""",
+        ).files.getValue("sleepy_prefs")
+
+        val dst = FakePrefs()
+        MigrationPrefsCodec.apply(dst, snapshot, merge = false)
+
+        assertEquals(25, dst.map["before_class_minutes"])
+        assertEquals(-1, dst.map["undo_depth"])
+        assertEquals(-1, dst.map["calendar_import_reminder_minutes"])
+        assertEquals(90, dst.map["calendar_import_first_alarm_minutes"])
+        assertEquals(2, dst.map["course_color_mode"])
+        assertEquals(7L, dst.map["current_selected_table_id"])
+    }
+
+    @Test
+    fun `apply skips out of range or mistyped values for numeric keys`() {
+        val dst = FakePrefs()
+        dst.edit().putInt("before_class_minutes", 15).commit()
+        val snapshot = MigrationPrefsCodec.PrefsFileSnapshot(
+            mapOf(
+                "before_class_minutes" to MigrationPrefsCodec.PrefValue(
+                    MigrationPrefsCodec.PrefType.LONG, number = 4294967296L,
+                ),
+                "calendar_import_target_id" to MigrationPrefsCodec.PrefValue(
+                    MigrationPrefsCodec.PrefType.STRING, string = "ios-calendar-identifier",
+                ),
+                "app_widget_3" to MigrationPrefsCodec.PrefValue(
+                    MigrationPrefsCodec.PrefType.INT, number = 5,
+                ),
+            ),
+        )
+
+        MigrationPrefsCodec.apply(dst, snapshot, merge = true)
+
+        assertEquals(15, dst.map["before_class_minutes"])
+        assertTrue(!dst.contains("calendar_import_target_id"))
+        assertEquals(5L, dst.map["app_widget_3"])
+    }
+
+    @Test
     fun `prefs file map matches design module boundaries`() {
         assertEquals(listOf("sleepy_prefs", "custom_themes"), MigrationPrefsFileMap.PREFERENCES)
         assertEquals(
