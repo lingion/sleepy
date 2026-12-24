@@ -100,4 +100,17 @@ class RepositoryWriteSafetyTest {
         assertFalse(repo.canRedo)
         assertEquals(listOf(course), repo.getCourses(1))
     }
+
+    @Test fun failureInsideACompositeWriteRollsEverythingBack() = runBlocking {
+        val result = runCatching {
+            repo.atomically {
+                repo.updateTable(table.copy(name = "Renamed"))
+                repo.deleteCourse(course.id)
+                error("boom")
+            }
+        }
+        assertTrue(result.isFailure)
+        assertEquals("Local", repo.getTable(1)!!.name)
+        assertEquals(listOf(course), repo.getCourses(1))
+    }
 }

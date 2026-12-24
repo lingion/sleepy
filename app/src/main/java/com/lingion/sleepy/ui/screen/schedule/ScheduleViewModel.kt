@@ -261,65 +261,70 @@ class ScheduleViewModel : ViewModel() {
         return viewModelScope.launch {
             com.lingion.sleepy.data.undo.UndoManager.beginBatch()
             try {
-                val current = repo.getTable(tableId) ?: return@launch
-                // Capture the schedule courses currently reference before either policy
-                // changes the binding. The compatibility snapshot can be a different day.
-                val previousTimeJson = current.hydratedWith(repo.effectivePeriodTable(tableId)).timeJson
-                when (policy) {
-                    SchedulePolicy.DETACH_COPY -> {
-                        // ① 写本表内置作息(兼容列) + 解绑; X 与其他绑定课表零改动
-                        // bindPeriodTable 内部走 restoredForUnbind 会把兼容列回滚到旧快照,
-                        // 所以先 updateTable 写入新内置作息, 再解绑会把快照值覆盖回去 —
-                        // 顺序必须反过来: 先解绑(恢复快照)再写内置列(草稿), 写入在最后保赢。
-                        repo.bindPeriodTable(tableId, null)
-                        repo.updateTableRemappingCourses(
-                            editedTable.copy(
-                                periodTableId = null,
-                                preBindSnapshotJson = "",
-                                timeJson = newTimeJson,
-                                smartConfigJson = smartConfigJson,
-                                nodesPerDay = nodesPerDay
-                            ),
-                            previousTimeJson = previousTimeJson
-                        )
-                    }
-                    SchedulePolicy.CREATE_NEW -> {
-                        // ② 按课表名新建独立作息表(全局唯一名顺延, §3.2) + 改绑; X 零改动
-                        val newId = insertPeriodTableWithUniqueName(
-                            name = current.name,
-                            defaultName = current.name,
-                            timeJson = newTimeJson,
-                            nodesPerDay = nodesPerDay,
-                            smartConfigJson = smartConfigJson
-                        )
-                        repo.bindPeriodTable(tableId, newId)
-                        repo.updateTableRemappingCourses(
-                            editedTable.copy(
-                                periodTableId = newId,
-                                timeJson = newTimeJson,
-                                smartConfigJson = smartConfigJson,
-                                nodesPerDay = nodesPerDay
-                            ),
-                            previousTimeJson = previousTimeJson
-                        )
-                    }
-                    SchedulePolicy.SYNC -> {
-                        // ③ 写回共享作息表 X, 保持绑定; 全部绑定课表读到新作息
-                        val boundId = current.periodTableId
-                        if (boundId != null) {
-                            repo.updatePeriodTable(
-                                draft.copy(
-                                    id = boundId,
+                // 解绑/改绑/写课程要么全部生效要么全部回滚
+                val saved = repo.atomically {
+                    val current = repo.getTable(tableId) ?: return@atomically false
+                    // Capture the schedule courses currently reference before either policy
+                    // changes the binding. The compatibility snapshot can be a different day.
+                    val previousTimeJson = current.hydratedWith(repo.effectivePeriodTable(tableId)).timeJson
+                    when (policy) {
+                        SchedulePolicy.DETACH_COPY -> {
+                            // ① 写本表内置作息(兼容列) + 解绑; X 与其他绑定课表零改动
+                            // bindPeriodTable 内部走 restoredForUnbind 会把兼容列回滚到旧快照,
+                            // 所以先 updateTable 写入新内置作息, 再解绑会把快照值覆盖回去 —
+                            // 顺序必须反过来: 先解绑(恢复快照)再写内置列(草稿), 写入在最后保赢。
+                            repo.bindPeriodTable(tableId, null)
+                            repo.updateTableRemappingCourses(
+                                editedTable.copy(
+                                    periodTableId = null,
+                                    preBindSnapshotJson = "",
                                     timeJson = newTimeJson,
                                     smartConfigJson = smartConfigJson,
                                     nodesPerDay = nodesPerDay
-                                )
+                                ),
+                                previousTimeJson = previousTimeJson
                             )
-                            repo.updateTable(editedTable)
                         }
+                        SchedulePolicy.CREATE_NEW -> {
+                            // ② 按课表名新建独立作息表(全局唯一名顺延, §3.2) + 改绑; X 零改动
+                            val newId = insertPeriodTableWithUniqueName(
+                                name = current.name,
+                                defaultName = current.name,
+                                timeJson = newTimeJson,
+                                nodesPerDay = nodesPerDay,
+                                smartConfigJson = smartConfigJson
+                            )
+                            repo.bindPeriodTable(tableId, newId)
+                            repo.updateTableRemappingCourses(
+                                editedTable.copy(
+                                    periodTableId = newId,
+                                    timeJson = newTimeJson,
+                                    smartConfigJson = smartConfigJson,
+                                    nodesPerDay = nodesPerDay
+                                ),
+                                previousTimeJson = previousTimeJson
+                            )
+                        }
+                        SchedulePolicy.SYNC -> {
+                            // ③ 写回共享作息表 X, 保持绑定; 全部绑定课表读到新作息
+                            val boundId = current.periodTableId
+                            if (boundId != null) {
+                                repo.updatePeriodTable(
+                                    draft.copy(
+                                        id = boundId,
+                                        timeJson = newTimeJson,
+                                        smartConfigJson = smartConfigJson,
+                                        nodesPerDay = nodesPerDay
+                                    )
+                                )
+                                repo.updateTable(editedTable)
+                            }
+                        }
+                        SchedulePolicy.NONE -> { /* unreachable */ }
                     }
-                    SchedulePolicy.NONE -> { /* unreachable */ }
+                    true
                 }
+                if (!saved) return@launch
                 editState.selectPolicy(SchedulePolicy.NONE)
                 onFinish()
             } finally {
