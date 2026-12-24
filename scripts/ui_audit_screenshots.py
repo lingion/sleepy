@@ -12,6 +12,23 @@ from pathlib import Path
 import retake_screenshots as base
 
 
+_dump_ui_once = base.dump_ui
+
+
+def dump_ui_with_retry(*args, **kwargs):
+    """界面未静止时 uiautomator 会不生成文件，稍等再试，避免整组截图作废。"""
+    for attempt in range(5):
+        try:
+            return _dump_ui_once(*args, **kwargs)
+        except RuntimeError:
+            if attempt == 4:
+                raise
+            time.sleep(3)
+
+
+base.dump_ui = dump_ui_with_retry
+
+
 def launch() -> None:
     base.adb("shell", "monkey", "-p", base.RELEASE_PACKAGE, "-c", "android.intent.category.LAUNCHER", "1")
     time.sleep(3)
