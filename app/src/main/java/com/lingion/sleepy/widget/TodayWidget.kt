@@ -223,6 +223,8 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
                 }
                 return
             }
+            // 胶囊点击进配置页, 与最近两天页脚同一入口
+            views.setOnClickPendingIntent(R.id.widget_nav_more, footerConfigurePi(context, widgetId))
             // 三角按钮位图 — 低对比圆角矩形 (surfaceVariant 底 + onSurfaceVariant 图标)
             views.setImageViewBitmap(
                 R.id.widget_today_nav_prev,
@@ -505,6 +507,7 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
                 context, widgetId + FOOTER_PI_RC_OFFSET,
                 Intent(context, WidgetConfigureActivity::class.java).apply {
                     putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+                    putExtra(WidgetConfigureCore.EXTRA_REEDIT, true)
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK
                 },
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE

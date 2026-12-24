@@ -21,7 +21,7 @@
         android:contentDescription="@string/widget_week_grid_label" />
 
     <!-- 底部导航条 28dp = TodayRowGeometry.NAV_BAR_H_DP (与宽档同高, 内容预算同扣)。
-         胶囊不可点 (纯指示); 三钮 32×24dp 视图即点击区。 -->
+         胶囊点击进配置页 (代码挂 PI); 三钮 32×24dp 视图即点击区。 -->
     <LinearLayout
         android:id="@+id/widget_today_bar"
         android:layout_width="match_parent"

@@ -80,6 +80,7 @@ class WidgetInstanceStateTest {
     @Test
     fun `editor distinguishes first add from follow-default and hides empty tables`() {
         assertTrue(WidgetConfigureCore.isFirstAdd(null))
+        assertFalse(WidgetConfigureCore.isFirstAdd(null, reedit = true))
         assertFalse(WidgetConfigureCore.isFirstAdd(WidgetConfigureCore.FIRST_ADD_BINDING))
         assertFalse(WidgetConfigureCore.isFirstAdd(7L))
         assertEquals(listOf(null, null, null, 7L), listOf(null, 0L, -3L, 7L).map(WidgetEditCore::displayBinding))
