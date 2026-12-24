@@ -4,7 +4,6 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import com.lingion.sleepy.util.TimeTableUtils
 import com.lingion.sleepy.util.AppClock
 import com.lingion.sleepy.util.EffectivePeriodResolver
 import com.lingion.sleepy.util.TimeTableUtils
