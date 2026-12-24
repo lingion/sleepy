@@ -44,9 +44,10 @@ object SessionHandler {
         MockRuleStore.clear()
     }
 
-    fun registerAll(app: Application) {
+    fun registerAll(app: Application, onClockChanged: () -> Unit = {}) {
         ConsoleBootstrap.addHandler("/v1/session/reset", "POST", requiresToken = true) {
-            handle(app)
+            val clockWasShifted = AppClock.offsetMs != 0L
+            handle(app).also { if (clockWasShifted) onClockChanged() }
         }
     }
 

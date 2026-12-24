@@ -3,6 +3,7 @@ package com.lingion.sleepy.console.handlers
 import com.lingion.sleepy.console.ConsoleBootstrap
 import com.lingion.sleepy.console.Envelope
 import com.lingion.sleepy.util.AppClock
+import org.json.JSONArray
 import org.json.JSONObject
 
 /**
@@ -18,6 +19,10 @@ import org.json.JSONObject
  *  - {"mode":"absolute","dayOffset":N}  钉到 realNow + N 天（跨周/学期验证最常用）
  *  - {"mode":"reset"}                   回真实时间
  * GET → {virtualNowEpochMs, offsetMs, realNowEpochMs}。
+ *
+ * 写入成功后触发提醒、上课勿扰、小组件和界面周次的重算, 响应的 resynced 字段列出这些项
+ * (异步执行)。系统闹钟仍按真实时间触发: 重排出的闹钟时刻若已早于真实时间会立即触发,
+ * 晚于真实时间则到真实时刻才触发; 需要立即验证时用 debug 构建的 /v1/trigger。
  */
 object ClockHandler {
 
@@ -85,7 +90,10 @@ object ClockHandler {
             offsetMs = AppClock.offsetMs
         )
 
-    fun registerAll() {
+    /** 时钟写入后异步重算的项目。 */
+    private val RESYNCED = listOf("reminders", "classDnd", "widgets", "weekDisplay")
+
+    fun registerAll(onClockChanged: () -> Unit = {}) {
         ConsoleBootstrap.addHandler("/v1/clock", "GET", requiresToken = true) {
             Envelope.ok(
                 snapshotJson(
@@ -97,7 +105,12 @@ object ClockHandler {
         }
         ConsoleBootstrap.addHandler("/v1/clock", "POST", requiresToken = true) { req ->
             val (data, error) = applyCommand(req.body, AppClock.millis(), System.currentTimeMillis())
-            if (data != null) Envelope.ok(data) else Envelope.err(400, error ?: "bad clock command")
+            if (data != null) {
+                onClockChanged()
+                Envelope.ok(JSONObject(data).put("resynced", JSONArray(RESYNCED)).toString())
+            } else {
+                Envelope.err(400, error ?: "bad clock command")
+            }
         }
     }
 }

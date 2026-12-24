@@ -185,8 +185,8 @@ object ConsoleBootstrap {
     }
 
     private fun registerAllCapabilities(app: Application) {
-        ClockHandler.registerAll()
-        SessionHandler.registerAll(app)
+        ClockHandler.registerAll { resyncAfterClockChange(app) }
+        SessionHandler.registerAll(app) { resyncAfterClockChange(app) }
         LogHandler.registerAll()
         JwMockHandler.registerAll(app)
         DataOpsRuntime.install(app)
@@ -215,18 +215,23 @@ object ConsoleBootstrap {
         if (clockWasShifted) appRef?.let { restoreRealTime(it) }
     }
 
-    /** 时钟归零后按真实时间重排提醒和上课勿扰、刷新小组件, 并告知使用者。 */
+    /** 时钟归零后按真实时间重算, 并告知使用者。 */
     private fun restoreRealTime(app: Application) {
-        CoroutineScope(Dispatchers.IO).launch {
-            runCatching { CourseNotificationScheduler(app).scheduleAll() }
-                .onFailure { AppLog.e(TAG, "reschedule after clock reset failed: ${it.message}") }
-            runCatching { ClassDndScheduler(app).reconcileReminderRules() }
-                .onFailure { AppLog.e(TAG, "class dnd resync after clock reset failed: ${it.message}") }
-            runCatching { WidgetUpdater.notifyDataChanged(app) }
-                .onFailure { AppLog.e(TAG, "widget refresh after clock reset failed: ${it.message}") }
-        }
+        resyncAfterClockChange(app)
         Handler(Looper.getMainLooper()).post {
             Toast.makeText(app, R.string.debug_unlock_time_restored, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /** 时钟变化后按当前 [AppClock] 重排提醒和上课勿扰、刷新小组件。界面周次由 AppClock.revision 驱动。 */
+    private fun resyncAfterClockChange(app: Application) {
+        CoroutineScope(Dispatchers.IO).launch {
+            runCatching { CourseNotificationScheduler(app).scheduleAll() }
+                .onFailure { AppLog.e(TAG, "reschedule after clock change failed: ${it.message}") }
+            runCatching { ClassDndScheduler(app).reconcileReminderRules() }
+                .onFailure { AppLog.e(TAG, "class dnd resync after clock change failed: ${it.message}") }
+            runCatching { WidgetUpdater.notifyDataChanged(app) }
+                .onFailure { AppLog.e(TAG, "widget refresh after clock change failed: ${it.message}") }
         }
     }
 
