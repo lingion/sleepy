@@ -1878,7 +1878,7 @@ private fun ImportConfirmDialog(
         title = { Text(stringResource(R.string.import_confirm_title), color = colors.onSurface) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.export_course_count, parseResult.courses.size))
+                Text(stringResource(R.string.export_course_count, com.lingion.sleepy.ui.screen.mine.groupCoursesForList(parseResult.courses).size))
                 if (parseResult.droppedLines.isNotEmpty()) {
                     ImportNoticeCard(
                         title = stringResource(R.string.import_dropped_title, parseResult.droppedLines.size),

@@ -201,7 +201,7 @@ fun ExportScreen(
                             periodTablesTitle + " · " +
                                 periodTableNodesCount.format(selectedPeriodTable.nodesPerDay)
                         } else {
-                            "${exportCourseCount.format(courses.size)} · ${exportStartDate.format(table?.startDate ?: "")}"
+                            "${exportCourseCount.format(groupCoursesForList(courses).size)} · ${exportStartDate.format(table?.startDate ?: "")}"
                         },
                         onClick = { showTablePicker = true },
                         showTopSeparator = false,

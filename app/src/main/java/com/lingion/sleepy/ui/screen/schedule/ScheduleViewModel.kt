@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lingion.sleepy.R
 import com.lingion.sleepy.SleepyApp
+import com.lingion.sleepy.ui.screen.mine.groupCoursesForList
 import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.data.entity.PeriodTableEntity
 import com.lingion.sleepy.data.entity.TimeTableEntity
@@ -142,7 +143,7 @@ class ScheduleViewModel : ViewModel() {
             val content = combine(
                 repo.observeCourses(tableId),
                 repo.observeEffectivePeriodTable(tableId),
-            ) { courses, periodTable -> TableEditorContent(tableId, courses.size, periodTable) }
+            ) { courses, periodTable -> TableEditorContent(tableId, groupCoursesForList(courses).size, periodTable) }
                 .stateIn(CoroutineScope(viewModelScope.coroutineContext + job), SharingStarted.Eagerly, null)
             TableEditorSubscription(content, job)
         }.content
