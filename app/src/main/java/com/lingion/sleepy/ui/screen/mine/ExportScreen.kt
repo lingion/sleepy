@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -182,64 +181,39 @@ fun ExportScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = padding.calculateTopPadding() + 16.dp,
-                bottom = padding.calculateBottomPadding() + 16.dp,
+                start = SettingsLayout.pageInset,
+                end = SettingsLayout.pageInset,
+                top = padding.calculateTopPadding() + SettingsLayout.pageInset,
+                bottom = padding.calculateBottomPadding() + SettingsLayout.pageInset,
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // 顶部信息卡 — 点击拉出「课表/作息表」展开框(上半课表+分隔线+下半作息表)
             item {
-                if (SettingsLayout.isGlasmioSettings) {
-                    SettingsGroupedList {
-                        SettingsListRow(
-                            title = selectedPeriodTable?.name ?: table?.name ?: "",
-                            subtitle = if (selectedPeriodTable != null) {
-                                periodTablesTitle + " · " +
-                                    periodTableNodesCount.format(selectedPeriodTable.nodesPerDay)
-                            } else {
-                                "${exportCourseCount.format(courses.size)} · ${exportStartDate.format(table?.startDate ?: "")}"
-                            },
-                            onClick = { showTablePicker = true },
-                            showTopSeparator = false,
-                        )
-                    }
-                } else {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
-                            .background(colors.primaryContainer)
-                            .noRippleGlassClickable { showTablePicker = true }
-                            .padding(20.dp)
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = selectedPeriodTable?.name ?: table?.name ?: "",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = colors.onPrimaryContainer,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Icon(
-                                imageVector = Icons.Outlined.ExpandMore,
-                                contentDescription = stringResource(R.string.export_pick_table),
-                                tint = colors.onPrimaryContainer
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = if (selectedPeriodTable != null) {
-                                periodTablesTitle + " · " +
-                                    periodTableNodesCount.format(selectedPeriodTable.nodesPerDay)
-                            } else {
-                                "${exportCourseCount.format(courses.size)} · ${exportStartDate.format(table?.startDate ?: "")}"
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = colors.onPrimaryContainer
-                        )
-                    }
+                val expandHint = stringResource(R.string.export_pick_table)
+                SettingsGroupedList {
+                    SettingsListRow(
+                        title = selectedPeriodTable?.name ?: table?.name ?: "",
+                        subtitle = if (selectedPeriodTable != null) {
+                            periodTablesTitle + " · " +
+                                periodTableNodesCount.format(selectedPeriodTable.nodesPerDay)
+                        } else {
+                            "${exportCourseCount.format(courses.size)} · ${exportStartDate.format(table?.startDate ?: "")}"
+                        },
+                        onClick = { showTablePicker = true },
+                        showTopSeparator = false,
+                        // 经典样式沿用展开箭头, 提示这里弹出的是选择框
+                        trailing = if (SettingsLayout.isGlasmioSettings) null else {
+                            {
+                                Icon(
+                                    imageVector = Icons.Outlined.ExpandMore,
+                                    contentDescription = expandHint,
+                                    tint = colors.onSurfaceVariant,
+                                )
+                            }
+                        },
+                        showDisclosure = SettingsLayout.isGlasmioSettings,
+                    )
                 }
             }
 
@@ -597,12 +571,12 @@ internal fun ExportItem(
         modifier = Modifier
             .fillMaxWidth()
             .noRippleGlassClickable(onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = SettingsLayout.cardInset, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
-                .size(44.dp)
+                .size(36.dp)
                 .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
                 .background(colors.primaryContainer),
             contentAlignment = Alignment.Center
@@ -611,11 +585,12 @@ internal fun ExportItem(
                 imageVector = icon,
                 contentDescription = null,
                 tint = colors.onPrimaryContainer,
+                modifier = Modifier.size(20.dp),
             )
         }
         Spacer(modifier = Modifier.size(SettingsLayout.controlGap))
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
-            Text(text = title, style = SettingsLayout.headingStyle, color = colors.onSurface)
+            Text(text = title, style = SettingsLayout.itemStyle, color = colors.onSurface)
             Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         }
     }

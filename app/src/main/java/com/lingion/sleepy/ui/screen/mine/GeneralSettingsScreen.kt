@@ -1,7 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
 import android.util.Log
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -21,7 +20,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -163,7 +161,9 @@ fun GeneralSettingsScreen(onBack: () -> Unit) {
                 if (SettingsLayout.isGlasmioSettings) SettingsGroupedList {
                     SettingsGroupedContent(horizontalInset = 20.dp, verticalInset = 16.dp, content = editorContent)
                 }
-                else Column(modifier = Modifier.fillMaxWidth().clip(SleepyTheme.shapes.large).background(colors.surfaceContainer).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = editorContent)
+                else SettingsGroupedList {
+                    SettingsGroupedContent(verticalArrangement = Arrangement.spacedBy(12.dp), content = editorContent)
+                }
             }
         }
     }

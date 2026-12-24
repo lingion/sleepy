@@ -234,7 +234,7 @@ fun EditTableScreen(
                 start = SettingsLayout.pageInset,
                 end = SettingsLayout.pageInset,
                 top = padding.calculateTopPadding() + SettingsLayout.pageInset,
-                bottom = padding.calculateBottomPadding() + SleepyTheme.Spacing.lg,
+                bottom = padding.calculateBottomPadding() + SettingsLayout.pageInset,
             ),
             verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)
         ) {

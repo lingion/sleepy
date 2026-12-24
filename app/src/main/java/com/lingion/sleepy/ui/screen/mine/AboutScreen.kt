@@ -598,7 +598,7 @@ private fun InfoCard(modifier: Modifier = Modifier, content: @Composable () -> U
     if (SettingsLayout.isGlasmioSettings) {
         Column(modifier.fillMaxWidth()) {
             SettingsGroupedList {
-                SettingsGroupedContent(horizontalInset = 20.dp, verticalInset = 16.dp) { content() }
+                SettingsGroupedContent { content() }
             }
         }
         return
@@ -615,7 +615,7 @@ private fun InfoCard(modifier: Modifier = Modifier, content: @Composable () -> U
         modifier = modifier
             .fillMaxWidth()
             .then(surface)
-            .padding(20.dp)
+            .padding(SettingsLayout.cardInset)
     ) {
         // Child lenses include this immediate card backing in their sampling chain.
         GlassMaterialContent(backing, content)

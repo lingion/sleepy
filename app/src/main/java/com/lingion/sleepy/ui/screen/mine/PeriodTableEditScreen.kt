@@ -206,7 +206,7 @@ fun PeriodTableEditScreen(
                 start = SettingsLayout.pageInset,
                 end = SettingsLayout.pageInset,
                 top = padding.calculateTopPadding() + SettingsLayout.pageInset,
-                bottom = padding.calculateBottomPadding() + 28.dp,
+                bottom = padding.calculateBottomPadding() + SettingsLayout.pageInset,
             ),
             verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)
         ) {

@@ -76,7 +76,7 @@ fun ManagementPage(
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + navExtra
+                start = SettingsLayout.pageInset, end = SettingsLayout.pageInset, top = SettingsLayout.pageInset, bottom = SettingsLayout.pageInset + navExtra
             ),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {

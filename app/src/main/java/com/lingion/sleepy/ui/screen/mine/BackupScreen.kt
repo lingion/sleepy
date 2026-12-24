@@ -4,20 +4,13 @@ import com.lingion.sleepy.ui.component.rememberSleepyMessages
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ChevronRight
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
@@ -26,10 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -51,9 +41,7 @@ import com.lingion.sleepy.data.migration.MigrationExecutor
 import com.lingion.sleepy.data.migration.MigrationModule
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.theme.LocalUiStyle
-import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.UiStyle
-import com.lingion.sleepy.ui.theme.noRippleClickable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -305,10 +293,10 @@ fun BackupScreen(onBack: () -> Unit) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = padding.calculateTopPadding() + 16.dp,
-                bottom = padding.calculateBottomPadding() + 16.dp,
+                start = SettingsLayout.pageInset,
+                end = SettingsLayout.pageInset,
+                top = padding.calculateTopPadding() + SettingsLayout.pageInset,
+                bottom = padding.calculateBottomPadding() + SettingsLayout.pageInset,
             ),
             verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)
         ) {
@@ -320,82 +308,22 @@ fun BackupScreen(onBack: () -> Unit) {
                 )
             }
             item {
-                if (SettingsLayout.isGlasmioSettings) {
-                    SettingsGroupedList {
-                        SettingsListRow(
-                            title = stringResource(R.string.settings_backup_create),
-                            subtitle = stringResource(R.string.settings_migration_export_sub),
-                            onClick = { if (!migrationBusy && !webDavBusy) onMigrationExportClick() },
-                            enabled = !migrationBusy && !webDavBusy,
-                            showTopSeparator = false,
-                        )
-                        SettingsListRow(
-                            title = stringResource(R.string.settings_backup_restore),
-                            subtitle = stringResource(R.string.settings_migration_import_sub),
-                            onClick = { if (!migrationBusy && !webDavBusy) importLauncher.launch(arrayOf("application/zip", "application/octet-stream")) },
-                            enabled = !migrationBusy && !webDavBusy,
-                        )
-                    }
-                } else Column(
-                    modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large).background(colors.surfaceContainer)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth()
-                            .noRippleClickable { onMigrationExportClick() }
-                            .dbgTag("general_migration_export", text = stringResource(R.string.settings_backup_create), role = "button")
-                            .alpha(if (migrationBusy || webDavBusy) 0.5f else 1f)
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap)
-                    ) {
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
-                            Text(
-                                text = stringResource(R.string.settings_backup_create),
-                                style = SettingsLayout.headingStyle,
-                                color = colors.onSurface
-                            )
-                            Text(
-                                text = stringResource(R.string.settings_migration_export_sub),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.onSurfaceVariant
-                            )
-                        }
-                        Icon(
-                            Icons.Outlined.ChevronRight,
-                            contentDescription = null,
-                            tint = colors.onSurfaceVariant
-                        )
-                    }
-                    HorizontalDivider(color = colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
-                    Row(
-                        modifier = Modifier.fillMaxWidth()
-                            .noRippleClickable {
-                                if (!migrationBusy && !webDavBusy) importLauncher.launch(arrayOf("application/zip", "application/octet-stream"))
-                            }
-                            .dbgTag("general_migration_import", text = stringResource(R.string.settings_backup_restore), role = "button")
-                            .alpha(if (migrationBusy || webDavBusy) 0.5f else 1f)
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap)
-                    ) {
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
-                            Text(
-                                text = stringResource(R.string.settings_backup_restore),
-                                style = SettingsLayout.headingStyle,
-                                color = colors.onSurface
-                            )
-                            Text(
-                                text = stringResource(R.string.settings_migration_import_sub),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.onSurfaceVariant
-                            )
-                        }
-                        Icon(
-                            Icons.Outlined.ChevronRight,
-                            contentDescription = null,
-                            tint = colors.onSurfaceVariant
-                        )
-                    }
+                SettingsGroupedList {
+                    SettingsListRow(
+                        title = stringResource(R.string.settings_backup_create),
+                        subtitle = stringResource(R.string.settings_migration_export_sub),
+                        onClick = { onMigrationExportClick() },
+                        enabled = !migrationBusy && !webDavBusy,
+                        showTopSeparator = false,
+                        modifier = Modifier.dbgTag("general_migration_export", text = stringResource(R.string.settings_backup_create), role = "button"),
+                    )
+                    SettingsListRow(
+                        title = stringResource(R.string.settings_backup_restore),
+                        subtitle = stringResource(R.string.settings_migration_import_sub),
+                        onClick = { if (!migrationBusy && !webDavBusy) importLauncher.launch(arrayOf("application/zip", "application/octet-stream")) },
+                        enabled = !migrationBusy && !webDavBusy,
+                        modifier = Modifier.dbgTag("general_migration_import", text = stringResource(R.string.settings_backup_restore), role = "button"),
+                    )
                 }
             }
             item {
