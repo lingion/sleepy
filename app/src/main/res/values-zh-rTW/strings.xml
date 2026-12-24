@@ -721,6 +721,7 @@
     <string name="export_copied_hint">已叫起分享面板</string>
     <string name="export_course_count">%1$d 門課程</string>
     <string name="export_failed">匯出失敗，請重試</string>
+    <string name="export_link_too_large">課表過大，超出連結容量，請改用檔案分享</string>
     <string name="export_ics_subtitle">標準 iCalendar 格式，可匯入系統日曆 / Google / Apple Calendar</string>
     <string name="export_ics_title">ICS 日曆</string>
     <string name="calendar_import_title">新增至系統日曆</string>

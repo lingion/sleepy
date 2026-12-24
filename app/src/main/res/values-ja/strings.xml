@@ -722,6 +722,7 @@
     <string name="export_copied_hint">共有パネルを開きました</string>
     <string name="export_course_count">%1$d 授業</string>
     <string name="export_failed">エクスポート失敗、再試行してください</string>
+    <string name="export_link_too_large">時間割が大きすぎてリンクにできません。ファイルで共有してください</string>
     <string name="export_ics_subtitle">標準 iCalendar 形式、システムカレンダー / Google / Apple Calendar にインポート可能</string>
     <string name="export_ics_title">ICS カレンダー</string>
     <string name="calendar_import_title">システムカレンダーに追加</string>

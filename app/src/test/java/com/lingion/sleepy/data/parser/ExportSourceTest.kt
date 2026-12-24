@@ -1,5 +1,6 @@
 package com.lingion.sleepy.data.parser
 
+import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.data.entity.PeriodTableEntity
 import com.lingion.sleepy.data.entity.TimeTableEntity
 import org.junit.Assert.assertEquals
@@ -8,6 +9,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.util.UUID
 
 /** 绑定独立作息表的课表, 各导出路径都要用同一份生效作息。 */
 class ExportSourceTest {
@@ -48,5 +50,20 @@ class ExportSourceTest {
             val code = sequenceOf(File(path), File("app/$path")).first { it.isFile }.readText()
             assertFalse(path, Regex("""\btable\.timeJson\b""").containsMatchIn(code.replace("source.table.timeJson", "")))
         }
+    }
+
+    @Test
+    fun oversizedTableYieldsNoLinkInsteadOfThrowing() {
+        // 随机备注压缩不掉, 总量远超链接上限
+        val courses = (0 until 6000).map {
+            CourseEntity(
+                id = 0, groupId = "g$it", tableId = 1, courseName = "课$it", teacher = "", room = "",
+                note = UUID.randomUUID().toString() + UUID.randomUUID().toString(), alias = "",
+                day = 1, startNode = 1, step = 1, startWeek = 1, endWeek = 16, type = 0,
+                color = "#FF6750A4", selectedWeeks = "",
+            )
+        }
+        val big = TimeTableEntity(id = 1, name = "大表", startDate = "2026-03-02")
+        assertNull(ExportSource.of(big, null).webLink(courses))
     }
 }

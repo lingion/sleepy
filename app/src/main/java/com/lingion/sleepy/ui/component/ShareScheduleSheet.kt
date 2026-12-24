@@ -30,7 +30,6 @@ import com.lingion.sleepy.data.entity.TimeTableEntity
 import com.lingion.sleepy.data.parser.ExportSource
 import com.lingion.sleepy.data.parser.ScheduleExporter
 import com.lingion.sleepy.data.parser.SleepyNativeExporter
-import com.lingion.sleepy.data.parser.SleepyShareLinkCodec
 import com.lingion.sleepy.ui.screen.mine.ExportItem
 import com.lingion.sleepy.ui.screen.mine.exportAndShare
 import com.lingion.sleepy.ui.screen.mine.shareText
@@ -91,15 +90,11 @@ fun ShareScheduleSheet(
                 onClick = {
                     share {
                         val source = source()
-                        val link = SleepyShareLinkCodec.encodeScheduleLink(
-                            tableName = table.name,
-                            startDate = table.startDate,
-                            maxWeek = table.maxWeek,
-                            nodesPerDay = source.table.nodesPerDay,
-                            timeJson = source.table.timeJson,
-                            courses = courses,
-                            periodTable = source.periodTable,
-                        )
+                        val link = source.webLink(courses)
+                        if (link == null) {
+                            toast(ctx.getString(R.string.export_link_too_large))
+                            return@share
+                        }
                         shareText(
                             ctx = ctx,
                             content = link,

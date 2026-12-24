@@ -69,7 +69,6 @@ import com.lingion.sleepy.R
 import com.lingion.sleepy.data.parser.ExportSource
 import com.lingion.sleepy.data.parser.ScheduleExporter
 import com.lingion.sleepy.data.parser.SleepyNativeExporter
-import com.lingion.sleepy.data.parser.SleepyShareLinkCodec
 import com.lingion.sleepy.data.parser.XiaoaiPresetData
 import com.lingion.sleepy.ui.screen.schedule.ScheduleViewModel
 import com.lingion.sleepy.ui.theme.SleepyTheme
@@ -296,20 +295,15 @@ fun ExportScreen(
                             showTopSeparator = false,
                             onClick = {
                                 scope.launch {
-                                    val target = source.table
-                                    val link = SleepyShareLinkCodec.encodeScheduleLink(
-                                        tableName = target.name,
-                                        startDate = target.startDate,
-                                        maxWeek = target.maxWeek,
-                                        nodesPerDay = target.nodesPerDay,
-                                        timeJson = target.timeJson,
-                                        courses = courses,
-                                        periodTable = source.periodTable,
-                                    )
+                                    val link = source.webLink(courses)
+                                    if (link == null) {
+                                        snackbarHostState.showSnackbar(ctx.getString(R.string.export_link_too_large))
+                                        return@launch
+                                    }
                                     shareText(
                                         ctx = ctx,
                                         content = link,
-                                        subject = target.name,
+                                        subject = source.table.name,
                                         onResult = { msg -> snackbarHostState.showSnackbar(msg) }
                                     )
                                 }

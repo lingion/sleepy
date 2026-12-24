@@ -416,6 +416,7 @@
     <string name="export_saved_to">已保存到 Download/Sleepy/%1$s</string>
     <string name="export_copied_hint">已调起分享面板</string>
     <string name="export_failed">导出失败，请重试</string>
+    <string name="export_link_too_large">课表过大，超出链接容量，请改用文件分享</string>
     <string name="mine_stat_tables">课表数</string>
     <string name="mine_stat_courses">课程数</string>
     <string name="mine_stat_period_tables">作息表数</string>

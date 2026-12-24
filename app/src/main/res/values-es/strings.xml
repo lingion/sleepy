@@ -722,6 +722,7 @@
     <string name="export_copied_hint">Panel de compartir abierto</string>
     <string name="export_course_count">%1$d cursos</string>
     <string name="export_failed">Error al exportar, reintenta</string>
+    <string name="export_link_too_large">El horario es demasiado grande para un enlace. Compártelo como archivo.</string>
     <string name="export_ics_subtitle">Formato iCalendar estándar, importable al calendario del sistema / Google / Apple Calendar</string>
     <string name="export_ics_title">Calendario ICS</string>
     <string name="calendar_import_title">Añadir al calendario del sistema</string>

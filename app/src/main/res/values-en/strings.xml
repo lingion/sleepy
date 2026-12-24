@@ -737,6 +737,7 @@
     <string name="export_copied_hint">Share sheet opened</string>
     <string name="export_course_count">%1$d courses</string>
     <string name="export_failed">Export failed, please retry</string>
+    <string name="export_link_too_large">This timetable is too large for a link. Share it as a file instead.</string>
     <string name="export_ics_subtitle">Standard iCalendar format, importable to system calendar / Google / Apple Calendar</string>
     <string name="export_ics_title">ICS Calendar</string>
     <string name="calendar_import_title">Add to system calendar</string>
