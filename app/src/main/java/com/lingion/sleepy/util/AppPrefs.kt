@@ -53,20 +53,23 @@ object AppPrefs {
     )
     val changeBus: Flow<String> = _changeBus.asSharedFlow()
 
-    /** sleepy_prefs 里各键的落盘类型; 未列出的 AppPrefs 键一律是 String。 */
+    /** sleepy_prefs 里各键的落盘类型。 */
     enum class StorageType { BOOLEAN, INT, LONG, FLOAT, STRING }
 
     /**
-     * 非 String 键的类型声明 — 绕过 typed setter 的写入方(调试接口)靠它校验,
-     * 写错类型会让后续 getInt/getFloat/getBoolean 抛 ClassCastException。
-     * 新增非 String 键时要一起登记(AppPrefsStorageTypeTest 对照源码锁定)。
+     * 键的类型声明 — 绕过 typed setter 的写入方(调试接口)靠它校验,
+     * 写错类型会让后续 getString/getInt/getFloat/getBoolean 抛 ClassCastException。
+     * 键尚无现值时只能靠这里判断, 所以新增任何键都要登记(AppPrefsStorageTypeTest 对照源码锁定)。
+     * 返回 null 表示不是应用自己的键。
      */
     fun declaredStorageType(key: String): StorageType? = when (key) {
         in FLOAT_KEYS -> StorageType.FLOAT
         in INT_KEYS -> StorageType.INT
         in LONG_KEYS -> StorageType.LONG
         in BOOLEAN_KEYS -> StorageType.BOOLEAN
-        else -> null
+        in STRING_KEYS -> StorageType.STRING
+        else -> if (key.startsWith(HOLIDAY_TRANSFER_PREFIX)) StorageType.STRING
+        else HolidayManager.cacheStorageType(key)
     }
 
     const val KEY_DARK = "dark_mode"
@@ -1178,7 +1181,7 @@ object AppPrefs {
      * 调休映射按课表 ID 单独存 key — 各校补法不同(同一天 A 校补周四、B 校补周一),
      * 全局一份会跨表套错。删表时可整键删除。
      */
-    private fun transferKey(tableId: Long) = "holiday_transfer_$tableId"
+    private fun transferKey(tableId: Long) = "$HOLIDAY_TRANSFER_PREFIX$tableId"
 
     /** 某课表的调休映射; 无表/未设置 = 空(全部按自然星期取课) */
     fun getHolidayTransfers(ctx: Context, tableId: Long): List<com.lingion.sleepy.util.HolidayTransferEntry> {
@@ -1292,6 +1295,38 @@ object AppPrefs {
         }
     } catch (_: Exception) { emptyList() }
 
+    private const val HOLIDAY_TRANSFER_PREFIX = "holiday_transfer_"
+    private val STRING_KEYS: Set<String> by lazy {
+        setOf(
+            KEY_DAILY_TIME,
+            KEY_TOMORROW_REMINDER_TIME,
+            KEY_CALENDAR_IMPORT_RANGE,
+            KEY_BEFORE_CLASS_MODE,
+            KEY_BEFORE_CLASS_FLUID_FIELDS,
+            KEY_BEFORE_CLASS_FLUID_PRIMARY,
+            KEY_THEME,
+            KEY_LANG,
+            KEY_DISPLAY_MODE,
+            KEY_GRID_SUB_INFO,
+            KEY_CONFLICT_STYLE,
+            KEY_START_VIEW,
+            KEY_VISIBLE_DAYS,
+            KEY_GRID_EVENING_START,
+            KEY_NEAREST_BUSY_DAY_TRIGGER,
+            KEY_WEEK_TWO_COLUMN_MODE,
+            KEY_UPDATE_NOTICE_DISMISSED_VERSION,
+            KEY_UI_STYLE,
+            KEY_DOCK_THEME,
+            KEY_PERIOD_HEADER_LAYOUT,
+            KEY_PERIOD_HEADER_STYLE,
+            KEY_PERIOD_HEADER_TIME_ALIGNMENT,
+            KEY_THEME_MODE,
+            KEY_HOLIDAY_STYLE,
+            KEY_HOLIDAY_OVERRIDES,
+            KEY_CONFLICT_DEFAULT_TOP,
+            KEY_RECENT_JW_SCHOOLS,
+        )
+    }
     private val FLOAT_KEYS: Set<String> by lazy {
         setOf(
             KEY_CONFLICT_STACK_INSET,
@@ -1332,6 +1367,7 @@ object AppPrefs {
             KEY_CLASS_DND_ENABLED,
             KEY_CALENDAR_APPLY_TRANSFERS,
             KEY_CALENDAR_FIRST_ALARM,
+            KEY_BEFORE_CLASS_BANNER,
             KEY_BEFORE_CLASS_FLUID,
             KEY_HIGH_REFRESH,
             KEY_NAV_DOCK,

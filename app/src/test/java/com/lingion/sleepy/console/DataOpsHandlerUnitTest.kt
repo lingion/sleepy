@@ -165,6 +165,7 @@ class DataOpsHandlerUnitTest {
             """{"grid_scale":true}""", """{"grid_scale":"big"}""", """{"undo_depth":"3"}""",
             """{"undo_depth":2.5}""", """{"dark_mode":"true"}""", """{"language":1}""",
             """{"new_ratio":2,"undo_depth":false}""",
+            """{"theme_key":true}""", """{"holiday_transfer_3":1}""", """{"holiday_entries_2026_loaded":"true"}""",
         ) { handlePrefsPut(prefs, it) }
         assertEquals("类型不符的批次一个键都不能写", before, prefs.map)
     }
