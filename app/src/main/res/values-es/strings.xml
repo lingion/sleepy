@@ -134,7 +134,6 @@
     <string name="import_confirm_title">Confirmar antes de importar</string>
     <string name="import_confirm_body">Verifica la fecha de inicio y los horarios — de lo contrario la semana actual será incorrecta.</string>
     <string name="import_week_start">La primera semana empieza el</string>
-    <string name="import_confirm">Confirmar</string>
     <string name="import_all_conflict">Todos los cursos tienen conflictos — nada que añadir</string>
     <string name="import_content_empty">El contenido está vacío</string>
     <string name="import_select_table">Selecciona un horario primero</string>
@@ -157,7 +156,6 @@
     <!-- Diálogos de detalle de formato: el texto debe coincidir con el comportamiento real de ScheduleParser -->
     <string name="format_help_spec">Requisitos de reconocimiento</string>
     <string name="format_help_example">Ejemplo</string>
-    <string name="format_help_close">Entendido</string>
     <string name="format_detail_content_desc">Ver detalles del formato</string>
     <string name="copy_prompt">Copiar prompt</string>
     <string name="copied">Copiado</string>
@@ -262,7 +260,6 @@
     <string name="course_field_color">Color</string>
 
     <string name="edit_course">Editar curso</string>
-    <string name="create_course">Crear curso</string>
     <string name="course_basic_info">Información básica</string>
     <string name="course_basic_info_sub">Profesor y aula son compartidos; un curso puede tener múltiples horarios</string>
     <string name="course_name_required">Nombre del curso *</string>
@@ -291,7 +288,7 @@
     <string name="week_pick_summary">%1$d semanas seleccionadas</string>
     <string name="slot_weeks_required">La franja %1$d necesita al menos una semana</string>
     <string name="add_slot">Añadir horario</string>
-    <string name="save_course">Guardar curso</string>
+    <string name="save_course">Guardar</string>
     <string name="delete_course">Eliminar curso</string>
     <string name="delete_course_confirm">¿Eliminar curso \"%1$s\"? Esta acción no se puede deshacer.</string>
     <string name="select_at_least_one_day">Selecciona al menos un día</string>
@@ -316,7 +313,7 @@
     <string name="slot_time_overlap">El horario %1$d y el horario %2$d se superponen en %3$s</string>
     <string name="fix_issues_first">Por favor corrija estos problemas primero</string>
     <string name="more_unexpanded">%1$d más sin expandir</string>
-    <string name="create_course_btn">Crear curso</string>
+    <string name="create_course_btn">Añadir curso</string>
     <string name="time_format_hint">Formato HH:mm</string>
 
     <string name="mine_title">Ajustes</string>
@@ -726,7 +723,6 @@
     <string name="about_update_dismiss">Descartar el aviso de actualización</string>
     <string name="about_version_detail">Versión %1$s (Compilación %2$d)</string>
     <string name="action_cancel">Cancelar</string>
-    <string name="action_confirm">Aceptar</string>
     <string name="course_color">Color</string>
     <string name="color_custom_switch">Color personalizado</string>
     <string name="course_group_color">Color del grupo</string>

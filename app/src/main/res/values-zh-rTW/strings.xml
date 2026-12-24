@@ -134,7 +134,6 @@
     <string name="import_confirm_title">匯入前確認</string>
     <string name="import_confirm_body">先確認學期開始日期和每節時間，不然目前週次會一直不準。</string>
     <string name="import_week_start">第一週從哪天開始</string>
-    <string name="import_confirm">確認</string>
     <string name="import_all_conflict">沒有可附加課程，全部與現有課表衝突</string>
     <string name="import_content_empty">內容為空</string>
     <string name="import_select_table">請先選擇課表</string>
@@ -157,7 +156,6 @@
     <!-- 格式詳情彈窗: 文案必須與 ScheduleParser 實際識別行為一致 -->
     <string name="format_help_spec">識別要求</string>
     <string name="format_help_example">範例</string>
-    <string name="format_help_close">知道了</string>
     <string name="format_detail_content_desc">查看格式說明</string>
     <string name="copy_prompt">複製 Prompt</string>
     <string name="copied">已複製</string>
@@ -262,7 +260,6 @@
     <string name="course_field_color">顏色</string>
 
     <string name="edit_course">編輯課程</string>
-    <string name="create_course">手動建立課程</string>
     <string name="course_basic_info">課程基本資訊</string>
     <string name="course_basic_info_sub">老師、地點統一填寫；一門課可以掛多個時段</string>
     <string name="course_name_required">課程名 *</string>
@@ -291,7 +288,7 @@
     <string name="week_pick_summary">已選 %1$d 週</string>
     <string name="slot_weeks_required">第 %1$d 個時段至少選擇一週</string>
     <string name="add_slot">新增一個上課時段</string>
-    <string name="save_course">儲存課程</string>
+    <string name="save_course">儲存</string>
     <string name="delete_course">刪除課程</string>
     <string name="delete_course_confirm">確定要刪除課程「%1$s」嗎？此操作不可撤銷。</string>
     <string name="select_at_least_one_day">至少選一天</string>
@@ -316,7 +313,7 @@
     <string name="slot_time_overlap">時段 %1$d 與時段 %2$d 在 %3$s 存在時間重疊</string>
     <string name="fix_issues_first">請先修正這些問題</string>
     <string name="more_unexpanded">還有 %1$d 條未展開</string>
-    <string name="create_course_btn">建立課程</string>
+    <string name="create_course_btn">新增課程</string>
     <string name="time_format_hint">格式 HH:mm</string>
 
     <string name="mine_title">我的</string>
@@ -724,7 +721,6 @@
     <string name="about_update_dismiss">關閉更新提示</string>
     <string name="about_version_detail">版本 %1$s（建構 %2$d）</string>
     <string name="action_cancel">取消</string>
-    <string name="action_confirm">確定</string>
     <string name="course_color">顏色</string>
     <string name="color_custom_switch">自訂顏色</string>
     <string name="course_group_color">組色</string>

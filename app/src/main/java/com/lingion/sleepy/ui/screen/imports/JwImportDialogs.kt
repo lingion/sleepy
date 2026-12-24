@@ -87,7 +87,7 @@ private fun JwImportSession.StartDateDialog(reply: (String?) -> Unit) {
         },
         confirmButton = {
             DialogActionButtons(
-                confirmText = activity.getString(R.string.import_confirm),
+                confirmText = activity.getString(R.string.ok),
                 onConfirm = {
                     if (JwShsmuCaptureCalendar.date(firstWeekDate) == null) calendarError = true
                     else reply(firstWeekDate)

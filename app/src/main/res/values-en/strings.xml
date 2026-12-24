@@ -139,7 +139,6 @@
     <string name="import_confirm_title">Confirm Before Import</string>
     <string name="import_confirm_body">Verify the semester start date and class times — otherwise the current week will be inaccurate.</string>
     <string name="import_week_start">First week starts on</string>
-    <string name="import_confirm">Confirm</string>
     <string name="import_all_conflict">All courses conflict — nothing to append</string>
     <string name="import_content_empty">Content is empty</string>
     <string name="import_select_table">Please select a schedule first</string>
@@ -162,7 +161,6 @@
     <!-- Format detail dialogs: wording must match ScheduleParser behavior -->
     <string name="format_help_spec">Recognition requirements</string>
     <string name="format_help_example">Example</string>
-    <string name="format_help_close">Got it</string>
     <string name="format_detail_content_desc">View format details</string>
     <string name="copy_prompt">Copy prompt</string>
     <string name="copied">Copied</string>
@@ -267,7 +265,6 @@
     <string name="course_field_color">Color</string>
 
     <string name="edit_course">Edit Course</string>
-    <string name="create_course">Create Course</string>
     <string name="course_basic_info">Basic Info</string>
     <string name="course_basic_info_sub">Teacher and room are shared; one course can have multiple time slots</string>
     <string name="course_name_required">Course Name *</string>
@@ -309,7 +306,7 @@
     <string name="week_pick_summary">%1$d weeks selected</string>
     <string name="slot_weeks_required">Slot %1$d needs at least one week</string>
     <string name="add_slot">Add time slot</string>
-    <string name="save_course">Save Course</string>
+    <string name="save_course">Save</string>
     <string name="delete_course">Delete Course</string>
     <string name="delete_course_confirm">Delete course \"%1$s\"? This cannot be undone.</string>
     <string name="select_at_least_one_day">Select at least one day</string>
@@ -334,7 +331,7 @@
     <string name="slot_time_overlap">Slot %1$d and slot %2$d overlap on %3$s</string>
     <string name="fix_issues_first">Please fix these issues first</string>
     <string name="more_unexpanded">%1$d more unexpanded</string>
-    <string name="create_course_btn">Create</string>
+    <string name="create_course_btn">Add Course</string>
     <string name="time_format_hint">Format HH:mm</string>
 
     <string name="mine_title">Me</string>
@@ -528,7 +525,7 @@
     <string name="jw_err_wrong_page">This page is not the timetable page. Please log in and open your personal timetable first</string>
     <string name="jw_err_ucas_sep_portal">You are still on the UCAS SEP portal page. After signing in, open "Course Selection System" from the app list, then import on the timetable page</string>
     <string name="jw_err_session_expired">Session expired. Please log in again on the page, then tap "Import this page"</string>
-    <string name="jw_err_dismiss">Dismiss</string>
+    <string name="jw_err_dismiss">Got it</string>
     <string name="jw_err_empty_semester">No courses this semester. Please confirm the correct semester is selected; image-based timetables cannot be imported</string>
     <string name="jw_import_success">Successfully imported %1$d courses</string>
     <string name="jw_parse_failed">Parse failed: %1$s</string>
@@ -744,7 +741,6 @@
     <string name="about_update_dismiss">Dismiss update banner</string>
     <string name="about_version_detail">Version %1$s (Build %2$d)</string>
     <string name="action_cancel">Cancel</string>
-    <string name="action_confirm">OK</string>
     <string name="export_copied_hint">Share sheet opened</string>
     <string name="export_course_count">%1$d courses</string>
     <string name="export_failed">Export failed, please retry</string>

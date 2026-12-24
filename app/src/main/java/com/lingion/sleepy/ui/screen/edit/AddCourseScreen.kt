@@ -591,7 +591,7 @@ private fun CourseEditor(
     pendingGroupColorHex?.let { hex ->
         val groupColorActions: @Composable () -> Unit = {
             DialogActionButtons(
-                confirmText = stringResource(R.string.action_confirm),
+                confirmText = stringResource(R.string.ok),
                 onConfirm = {
                     pendingGroupColorHex = null
                     // 只进草稿, 不写库: 点保存课程时随整组草稿一起落库(见 applyGroupColorDraft),
@@ -698,7 +698,7 @@ private fun CourseEditor(
     }
 
     SleepySubpageScaffold(
-        title = stringResource(if (editingCourse != null) R.string.edit_course else R.string.create_course),
+        title = stringResource(if (editingCourse != null) R.string.edit_course else R.string.add_course_title),
         onBack = onBack,
         modifier = Modifier.imePadding(),
         bottomBar = {

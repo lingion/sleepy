@@ -1280,7 +1280,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
         val nativeDialogActions = LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
         val actions: @Composable () -> Unit = {
             com.lingion.sleepy.ui.component.DialogActionButtons(
-                confirmText = stringResource(R.string.action_confirm),
+                confirmText = stringResource(R.string.ok),
                 onConfirm = {
                     val h = String.format("%02d", timeState.hour)
                     val m = String.format("%02d", timeState.minute)

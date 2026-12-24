@@ -160,7 +160,7 @@ internal fun JwImportSession.ConfigureStage(
         },
         confirmButton = {
             DialogActionButtons(
-                confirmText = activity.getString(R.string.import_confirm),
+                confirmText = activity.getString(R.string.ok),
                 // 导入成功会关闭本页，排查包导出完成前不能提交。
                 confirmEnabled = !isApplying && dumpProgress == null,
                 onConfirm = {

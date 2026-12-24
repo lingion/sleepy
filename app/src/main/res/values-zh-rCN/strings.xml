@@ -138,7 +138,6 @@
     <string name="import_confirm_title">导入前确认</string>
     <string name="import_confirm_body">先确认学期开始日期和每节时间，不然当前周次会一直不准。</string>
     <string name="import_week_start">第一周从哪天开始</string>
-    <string name="import_confirm">确认</string>
     <string name="import_all_conflict">没有可追加课程，全部与现有课表冲突</string>
     <string name="import_content_empty">内容为空</string>
     <string name="import_select_table">请先选择课表</string>
@@ -161,7 +160,6 @@
     <!-- 格式详情弹窗: 文案必须与 ScheduleParser 实际识别行为一致 -->
     <string name="format_help_spec">识别要求</string>
     <string name="format_help_example">示例</string>
-    <string name="format_help_close">知道了</string>
     <string name="format_detail_content_desc">查看格式说明</string>
     <string name="copy_prompt">复制 Prompt</string>
     <string name="copied">已复制</string>
@@ -270,7 +268,6 @@
 
     <!-- Add/Edit Course -->
     <string name="edit_course">编辑课程</string>
-    <string name="create_course">手动创建课程</string>
     <string name="course_basic_info">课程基础信息</string>
     <string name="course_basic_info_sub">老师、地点统一填写；一门课可以挂多个时段块</string>
     <string name="course_name_required">课程名 *</string>
@@ -312,7 +309,7 @@
     <string name="week_pick_summary">已选 %1$d 周</string>
     <string name="slot_weeks_required">第 %1$d 个时段至少选择一周</string>
     <string name="add_slot">新增一个上课时段</string>
-    <string name="save_course">保存课程</string>
+    <string name="save_course">保存</string>
     <string name="delete_course">删除课程</string>
     <string name="delete_course_confirm">确定要删除课程「%1$s」吗？此操作不可撤销。</string>
     <string name="select_at_least_one_day">至少选一天</string>
@@ -337,7 +334,7 @@
     <string name="slot_time_overlap">时段 %1$d 与时段 %2$d 在 %3$s 存在时间重叠</string>
     <string name="fix_issues_first">请先修正这些问题</string>
     <string name="more_unexpanded">还有 %1$d 条未展开</string>
-    <string name="create_course_btn">创建课程</string>
+    <string name="create_course_btn">添加课程</string>
     <string name="time_format_hint">格式 HH:mm</string>
 
     <!-- Mine -->
@@ -846,7 +843,6 @@
     <string name="reminder_reliability_degraded">降级运行</string>
     <string name="reminder_reliability_unknown">未知</string>
     <string name="reminder_pick_time">选择提醒时间</string>
-    <string name="action_confirm">确定</string>
     <string name="action_cancel">取消</string>
     <!-- Notification channels -->
     <string name="notif_channel_daily">每日课程提醒</string>

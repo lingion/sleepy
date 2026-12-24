@@ -1340,7 +1340,7 @@ private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
         },
         confirmButton = {
             DialogActionButtons(
-                confirmText = stringResource(R.string.format_help_close),
+                confirmText = stringResource(R.string.jw_err_dismiss),
                 onConfirm = onDismiss,
                 confirmDbgTag = "import_format_close",
             )
@@ -1691,7 +1691,7 @@ internal fun ImportPreviewDialog(
                         }
                     }
                     DialogActionButtons(
-                        confirmText = stringResource(R.string.import_confirm),
+                        confirmText = stringResource(R.string.ok),
                         onConfirm = apply,
                         confirmEnabled = !isApplying,
                         dismissText = stringResource(R.string.cancel),
@@ -1724,7 +1724,7 @@ internal fun ImportPreviewDialog(
                     )
                 }
                 DialogActionButtons(
-                    confirmText = stringResource(R.string.import_confirm),
+                    confirmText = stringResource(R.string.ok),
                     onConfirm = apply,
                     confirmEnabled = !isApplying,
                     dismissText = stringResource(R.string.cancel),
@@ -1841,7 +1841,7 @@ private fun ImportConfirmDialog(
     var errorMsg by remember { mutableStateOf<String?>(null) }
     val actions: @Composable () -> Unit = {
         DialogActionButtons(
-            confirmText = stringResource(R.string.import_confirm),
+            confirmText = stringResource(R.string.ok),
             confirmEnabled = !isApplying,
             onConfirm = {
                 if (isApplying) return@DialogActionButtons

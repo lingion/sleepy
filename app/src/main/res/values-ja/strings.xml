@@ -134,7 +134,6 @@
     <string name="import_confirm_title">インポート前の確認</string>
     <string name="import_confirm_body">学期開始日と時限時間を確認してください。現在の週が不正確になります。</string>
     <string name="import_week_start">第1週の開始日</string>
-    <string name="import_confirm">確認</string>
     <string name="import_all_conflict">すべて競合しています — 追加できる授業がありません</string>
     <string name="import_content_empty">内容が空です</string>
     <string name="import_select_table">時間割を先に選択してください</string>
@@ -157,7 +156,6 @@
     <!-- フォーマット詳細ダイアログ: 文言は ScheduleParser の実際の識別動作と一致させること -->
     <string name="format_help_spec">識別条件</string>
     <string name="format_help_example">例</string>
-    <string name="format_help_close">閉じる</string>
     <string name="format_detail_content_desc">フォーマットの詳細を見る</string>
     <string name="copy_prompt">プロンプトをコピー</string>
     <string name="copied">コピーしました</string>
@@ -262,7 +260,6 @@
     <string name="course_field_color">色</string>
 
     <string name="edit_course">授業を編集</string>
-    <string name="create_course">授業を作成</string>
     <string name="course_basic_info">基本情報</string>
     <string name="course_basic_info_sub">教員・教室は共通。1つの授業に複数の時限を設定できます</string>
     <string name="course_name_required">授業名 *</string>
@@ -316,7 +313,7 @@
     <string name="slot_time_overlap">スロット %1$d とスロット %2$d が %3$s で重複しています</string>
     <string name="fix_issues_first">最初にこれらの問題を修正してください</string>
     <string name="more_unexpanded">他に %1$d 件あります</string>
-    <string name="create_course_btn">作成</string>
+    <string name="create_course_btn">授業を追加</string>
     <string name="time_format_hint">形式 HH:mm</string>
 
     <string name="mine_title">マイ</string>
@@ -726,7 +723,6 @@
     <string name="about_update_dismiss">更新のお知らせを閉じる</string>
     <string name="about_version_detail">バージョン %1$s（ビルド %2$d）</string>
     <string name="action_cancel">キャンセル</string>
-    <string name="action_confirm">OK</string>
     <string name="course_color">色</string>
     <string name="color_custom_switch">カスタムカラー</string>
     <string name="course_group_color">グループの色</string>
