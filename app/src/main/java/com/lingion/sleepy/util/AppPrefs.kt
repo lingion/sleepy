@@ -662,10 +662,6 @@ object AppPrefs {
     fun isCompactWindowTodayFirst(ctx: Context): Boolean =
         sp(ctx).getBoolean(KEY_COMPACT_WINDOW_TODAY_FIRST, true)
 
-    fun setCompactWindowTodayFirst(ctx: Context, v: Boolean) {
-        sp(ctx).edit().putBoolean(KEY_COMPACT_WINDOW_TODAY_FIRST, v).apply()
-    }
-
     // ===== 竖排标点优化(方案B: 标点替换为 Unicode Vertical Forms) — 默认 false =====
 
     fun isVertPunctReplace(ctx: Context): Boolean =

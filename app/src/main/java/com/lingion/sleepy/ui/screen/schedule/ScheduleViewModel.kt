@@ -109,13 +109,6 @@ data class ScheduleState(
     /** issue#44: 给定日期实际应"按星期几取课"; 补班日=sourceDate 星期, 放假日=无课(null), 未命中=自然星期 */
     fun courseDateFor(date: LocalDate): LocalDate? =
         com.lingion.sleepy.util.HolidayRangeOps.HolidayTransferOps.courseDateForDate(date, transfers)
-
-    fun courseDayFor(date: LocalDate): Int? =
-        com.lingion.sleepy.util.HolidayRangeOps.HolidayTransferOps.courseDayForDate(date, transfers)
-
-    /** issue#44 正向查(仅课表页 daySwap 用): 放假日 → targetDate 星期; 未命中=自然星期 */
-    fun transferDayFor(date: LocalDate): Int =
-        com.lingion.sleepy.util.HolidayRangeOps.HolidayTransferOps.effectiveDayOfWeek(date, transfers)
 }
 
 class ScheduleViewModel : ViewModel() {
@@ -223,10 +216,6 @@ class ScheduleViewModel : ViewModel() {
         editStates[tableId] = state
         return state
     }
-
-    /** 该课表当前是否有已登记未执行的策略 (UI 待执行提醒 banner 依据)。 */
-    fun hasPendingPolicy(tableId: Long): Boolean =
-        editStates[tableId]?.let { it.pendingSchedulePolicy.value != SchedulePolicy.NONE } == true
 
     /** 表删除/退出编辑时清理会话状态, 防止跨会话残留策略。 */
     fun removeEditState(tableId: Long) {

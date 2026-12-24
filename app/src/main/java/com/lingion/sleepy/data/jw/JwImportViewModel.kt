@@ -153,12 +153,6 @@ class JwImportViewModel(application: Application) : AndroidViewModel(application
     }
 
     /**
-     * T6 新增：HTML 页面级协议识别（WebView 抓到的完整 HTML，已由 T7 合并 iframe/frame）
-     * @return JwProtocol.TYPE_* 常量或 null（unknown）
-     */
-    fun detectProtocolFromHtml(html: String): String? = detectProtocolFromHtmlImpl(html)
-
-    /**
      * T6 新增：URL + HTML 组合判型。
      * URL 层命中（任何置信度）直接返回；否则 HTML 层；否则 null。
      */

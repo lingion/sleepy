@@ -485,22 +485,6 @@ object TimeTableUtils {
         renumberManualRows(rows.filter { it.node != node })
 
     /**
-     * 追加导入扩展 timeJson — 把 incomingJson 中 node > currentMaxNode 的节次复制进来,
-     * 时间从 incoming 拿, node 重新连续编号避免冲突。
-     * 用于"追加课程时, 课表自动延伸到新最大节次"场景。
-     */
-    fun extendTimeJsonWith(currentJson: String, incomingJson: String): String {
-        val currentRows = parseTimeSlotRows(currentJson)
-        val incomingRows = parseTimeSlotRows(incomingJson)
-        val currentMaxNode = currentRows.maxOfOrNull { it.node } ?: 0
-        val newRows = incomingRows.filter { it.node > currentMaxNode }
-        if (newRows.isEmpty()) return currentJson
-        // node 重新连续编号(避免原 incoming 跳号, 保持 1..N 连续)
-        val merged = currentRows + newRows.mapIndexed { idx, r -> r.copy(node = currentMaxNode + idx + 1) }
-        return buildTimeJsonFromRows(merged)
-    }
-
-    /**
      * v7.10.16k 无损合并 — "哪个大用哪个"(用户 2026-09-03):
      * 双方作息逐节合并, 结果 = max(两边节次数, requiredNodeCount), 任何一方不得把另一方压小。
      * 同一节次: 导入源非空时间优先(空串视为没声明), 否则原表。
