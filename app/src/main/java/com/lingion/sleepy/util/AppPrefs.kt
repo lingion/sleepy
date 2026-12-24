@@ -52,6 +52,23 @@ object AppPrefs {
         onBufferOverflow = BufferOverflow.DROP_OLDEST
     )
     val changeBus: Flow<String> = _changeBus.asSharedFlow()
+
+    /** sleepy_prefs 里各键的落盘类型; 未列出的 AppPrefs 键一律是 String。 */
+    enum class StorageType { BOOLEAN, INT, LONG, FLOAT, STRING }
+
+    /**
+     * 非 String 键的类型声明 — 绕过 typed setter 的写入方(调试接口)靠它校验,
+     * 写错类型会让后续 getInt/getFloat/getBoolean 抛 ClassCastException。
+     * 新增非 String 键时要一起登记(AppPrefsStorageTypeTest 对照源码锁定)。
+     */
+    fun declaredStorageType(key: String): StorageType? = when (key) {
+        in FLOAT_KEYS -> StorageType.FLOAT
+        in INT_KEYS -> StorageType.INT
+        in LONG_KEYS -> StorageType.LONG
+        in BOOLEAN_KEYS -> StorageType.BOOLEAN
+        else -> null
+    }
+
     const val KEY_DARK = "dark_mode"
     const val KEY_REMINDER = "reminder_master"      // master toggle (default false)
     const val KEY_DAILY_ENABLED = "daily_reminder"   // daily sub-toggle (default true)
@@ -1274,4 +1291,86 @@ object AppPrefs {
             array.optString(index, "").takeIf { it.isNotBlank() }
         }
     } catch (_: Exception) { emptyList() }
+
+    private val FLOAT_KEYS: Set<String> by lazy {
+        setOf(
+            KEY_CONFLICT_STACK_INSET,
+            KEY_CONFLICT_TOP_INSET,
+            KEY_CONFLICT_RAIL_INSET,
+            KEY_CONFLICT_FOLD_SIZE,
+            KEY_COURSE_COLOR_SEED_HUE,
+            KEY_GRID_SCALE,
+            KEY_GRID_ROW_SCALE,
+            KEY_WEEK_SCALE,
+            KEY_GRID_CORNER_RATIO,
+            KEY_PERIOD_HEADER_HANGING,
+        )
+    }
+    private val INT_KEYS: Set<String> by lazy {
+        setOf(
+            KEY_BEFORE_CLASS_MINUTES,
+            KEY_UNDO_DEPTH,
+            KEY_CALENDAR_REMINDER_MINUTES,
+            KEY_CALENDAR_FIRST_ALARM_MINUTES,
+            KEY_COURSE_COLOR_MODE,
+        )
+    }
+    private val LONG_KEYS: Set<String> by lazy {
+        setOf(
+            KEY_CALENDAR_TARGET_ID,
+            KEY_CURRENT_TABLE_ID,
+        )
+    }
+    private val BOOLEAN_KEYS: Set<String> by lazy {
+        setOf(
+            KEY_DARK,
+            KEY_REMINDER,
+            KEY_DAILY_ENABLED,
+            KEY_TODAY_REMINDER_ENABLED,
+            KEY_TOMORROW_REMINDER_ENABLED,
+            KEY_BEFORE_CLASS_ENABLED,
+            KEY_CLASS_DND_ENABLED,
+            KEY_CALENDAR_APPLY_TRANSFERS,
+            KEY_CALENDAR_FIRST_ALARM,
+            KEY_BEFORE_CLASS_FLUID,
+            KEY_HIGH_REFRESH,
+            KEY_NAV_DOCK,
+            KEY_SHOW_VIEW_SWITCHER,
+            KEY_SHOW_DATE,
+            KEY_COMPACT_WINDOW_TODAY_FIRST,
+            KEY_VERT_PUNCT_REPLACE,
+            KEY_WIDGET_COLORLESS,
+            KEY_COURSE_COLORLESS,
+            KEY_WIDGET_SEPARATOR,
+            KEY_GRID_AUTO_HIDE_EMPTY_EVENING,
+            KEY_GRID_ADAPTIVE_HEIGHT,
+            KEY_GRID_PINCH_ZOOM,
+            KEY_GRID_SHOW_SEPARATORS,
+            KEY_GRID_LONG_BREAK_SPACING,
+            KEY_NEAREST_BUSY_DAY,
+            KEY_NEAREST_BUSY_DAY_SCHEDULE,
+            KEY_NEAREST_BUSY_DAY_TODAY,
+            KEY_NEAREST_BUSY_DAY_WIDGET_TODAY,
+            KEY_NEAREST_BUSY_DAY_WIDGET_TWODAY,
+            KEY_NEAREST_BUSY_DAY_WIDGET_WEEKGRID,
+            KEY_NEAREST_BUSY_DAY_WIDGET_WEEKLIST,
+            KEY_PERIOD_HEADER_SHOW_X,
+            KEY_PERIOD_HEADER_HIDE_TIME,
+            KEY_WEEK_TWO_COLUMN,
+            KEY_WEEK_HIDE_EMPTY_DAYS,
+            KEY_WEEK_USE_ALIAS,
+            KEY_GRID_USE_ALIAS,
+            KEY_WIDGET_USE_ALIAS,
+            KEY_WIDGET_SCROLL_ENABLED,
+            KEY_HOLIDAY_GREY_HOLIDAY,
+            KEY_HOLIDAY_GREY_WEEKEND,
+            KEY_HOLIDAY_IGNORE_WORKDAY,
+            KEY_HOLIDAY_REMINDER_RULES_ENABLED,
+            KEY_HOLIDAY_REMINDER_PUBLIC_HOLIDAY,
+            KEY_HOLIDAY_REMINDER_TRANSFER_HOLIDAY,
+            KEY_HOLIDAY_REMINDER_MAKEUP_WORKDAY,
+            KEY_HOLIDAY_REMINDER_ORDINARY_WEEKEND,
+            KEY_UPDATE_CHECK_ENABLED,
+        )
+    }
 }

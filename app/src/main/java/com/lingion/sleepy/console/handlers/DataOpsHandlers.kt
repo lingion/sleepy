@@ -3,6 +3,7 @@ package com.lingion.sleepy.console.handlers
 import android.app.Application
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.SharedPreferences
 import com.lingion.sleepy.SleepyApp
 import com.lingion.sleepy.console.DebugConsoleServer
 import com.lingion.sleepy.console.CatalogOverrideStore
@@ -16,6 +17,7 @@ import com.lingion.sleepy.data.jw.JwImportViewModel
 import com.lingion.sleepy.data.jw.JwSchoolInfo
 import com.lingion.sleepy.data.parser.ScheduleParser
 import com.lingion.sleepy.data.repository.ScheduleRepository
+import com.lingion.sleepy.util.AppPrefs
 import com.lingion.sleepy.util.TimeTableUtils
 import org.json.JSONArray
 import org.json.JSONObject
@@ -36,7 +38,7 @@ import com.lingion.sleepy.util.AppClock
 //
 // 红线落点：
 //  - catalog set 在 release 解锁态（非 debug 构建）= 403，内存/文件都不碰（裁决 3）；
-//  - prefs 值只认 String/Int/Boolean/Long 四类，其余按 String；console_ 前缀键
+//  - prefs 写入按键的存储类型校验，类型不符整批拒写；console_ 前缀键
 //    导出排除 + 整批拒写（裁决 4）；
 //  - course 文本通路对齐 DebugImportReceiver 现语义：ScheduleParser 复用、新建表承载，
 //    groupId 权威（sleepy-v1）走 KeepingGroups，其余走认亲 insertCourses。
@@ -342,8 +344,10 @@ internal fun handlePrefsGet(prefs: PrefsStore): String {
 
 /**
  * POST /v1/data/prefs — 部分更新 {key: value}。
- * 四类 String/Int/Boolean/Long；其余类型（Float/Set…）按 String（裁决 4）；
- * JSON null = 删除该键；console_ 前缀键拒写（400，整批拒绝、零写入）。
+ * 值必须与键的存储类型一致(AppPrefs 声明优先, 其次现有值), 不一致整批 400、零写入;
+ * Float 键接受数字或数字字符串(GET 把 Float 导出为字符串, 原样写回要能还原)。
+ * 全新且未声明的键按 JSON 自然类型落盘, 小数存 Float。
+ * JSON null = 删除该键; console_ 前缀键拒写。
  */
 internal fun handlePrefsPut(prefs: PrefsStore, body: String): String {
     val o = parseBody(body) ?: return Envelope.err(400, "body must be a JSON object")
@@ -356,29 +360,52 @@ internal fun handlePrefsPut(prefs: PrefsStore, body: String): String {
     val batch = LinkedHashMap<String, Any?>()
     for (key in o.keys().asSequence().toList()) {
         val raw = o.get(key)
-        when {
-            raw === JSONObject.NULL -> {
-                batch[key] = null
-            }
-            raw is Boolean || raw is String -> {
-                batch[key] = raw
-            }
-            raw is Number -> {
-                // 已存在键保持原存储类型（Int 键塞 Long 会炸既有读取方）；新键按 JSON 自然类型。
-                val v: Any = when (existing[key]) {
-                    is Long -> raw.toLong()
-                    is Int -> raw.toInt()
-                    else -> if (raw is Int || raw is Long) raw else raw.toString()
-                }
-                batch[key] = v
-            }
-            else -> {
-                batch[key] = raw.toString()
-            }
+        if (raw === JSONObject.NULL) {
+            batch[key] = null
+            continue
+        }
+        if (existing[key] is Set<*>) {
+            return Envelope.err(400, "\"$key\" is a string set and cannot be written here")
+        }
+        val type = AppPrefs.declaredStorageType(key) ?: storedTypeOf(existing[key])
+        batch[key] = if (type == null) {
+            naturalPrefsValue(raw)
+        } else {
+            coercePrefsValue(raw, type)
+                ?: return Envelope.err(400, "\"$key\" expects a ${type.name.lowercase()} value")
         }
     }
     prefs.putAll(batch)
     return Envelope.ok(JSONObject().put("applied", batch.size).toString())
+}
+
+private fun storedTypeOf(v: Any?): AppPrefs.StorageType? = when (v) {
+    is Boolean -> AppPrefs.StorageType.BOOLEAN
+    is Int -> AppPrefs.StorageType.INT
+    is Long -> AppPrefs.StorageType.LONG
+    is Float -> AppPrefs.StorageType.FLOAT
+    is String -> AppPrefs.StorageType.STRING
+    else -> null
+}
+
+/** 按目标类型转换; 类型对不上返回 null。 */
+private fun coercePrefsValue(raw: Any, type: AppPrefs.StorageType): Any? = when (type) {
+    AppPrefs.StorageType.BOOLEAN -> raw as? Boolean
+    AppPrefs.StorageType.STRING -> raw as? String
+    AppPrefs.StorageType.INT ->
+        if (raw is Int || (raw is Long && raw in Int.MIN_VALUE..Int.MAX_VALUE)) (raw as Number).toInt() else null
+    AppPrefs.StorageType.LONG -> if (raw is Int || raw is Long) (raw as Number).toLong() else null
+    AppPrefs.StorageType.FLOAT -> when (raw) {
+        is Number -> raw.toFloat()
+        is String -> raw.toFloatOrNull()
+        else -> null
+    }?.takeIf { it.isFinite() }
+}
+
+private fun naturalPrefsValue(raw: Any): Any = when (raw) {
+    is Boolean, is String, is Int, is Long -> raw
+    is Number -> raw.toFloat()
+    else -> raw.toString()
 }
 
 /**
@@ -692,17 +719,7 @@ private class AppPrefsStore(app: Application) : PrefsStore {
     override fun snapshot(): Map<String, Any?> = LinkedHashMap(sp.all)
 
     override fun put(key: String, value: Any?) {
-        val e = sp.edit()
-        when (value) {
-            is String -> e.putString(key, value)
-            is Boolean -> e.putBoolean(key, value)
-            is Int -> e.putInt(key, value)
-            is Long -> e.putLong(key, value)
-            // 四类之外的类型在 handler 层已 string 化；这里兜底不丢写
-            null -> e.remove(key)
-            else -> e.putString(key, value.toString())
-        }
-        e.commit()
+        sp.edit().apply { write(key, value) }.commit()
     }
 
     override fun remove(key: String) {
@@ -711,17 +728,20 @@ private class AppPrefsStore(app: Application) : PrefsStore {
 
     override fun putAll(entries: Map<String, Any?>) {
         val e = sp.edit()
-        for ((key, value) in entries) {
-            when (value) {
-                is String -> e.putString(key, value)
-                is Boolean -> e.putBoolean(key, value)
-                is Int -> e.putInt(key, value)
-                is Long -> e.putLong(key, value)
-                null -> e.remove(key)
-                else -> e.putString(key, value.toString())
-            }
-        }
+        for ((key, value) in entries) e.write(key, value)
         e.commit()
+    }
+
+    private fun SharedPreferences.Editor.write(key: String, value: Any?) {
+        when (value) {
+            is String -> putString(key, value)
+            is Boolean -> putBoolean(key, value)
+            is Int -> putInt(key, value)
+            is Long -> putLong(key, value)
+            is Float -> putFloat(key, value)
+            null -> remove(key)
+            else -> putString(key, value.toString())
+        }
     }
 
     companion object {

@@ -151,6 +151,23 @@ class DataOpsHandlerUnitTest {
         assertEquals("被拒的批次一个键都不能写", expected, prefs.map)
     }
 
+    @Test
+    fun prefs_put_keeps_float_keys_float_and_rejects_type_mismatch() {
+        val prefs = FakePrefs(linkedMapOf("grid_scale" to 1.15f, "undo_depth" to 5, "custom_ratio" to 0.5f))
+        ok(handlePrefsPut(prefs, """{"grid_scale":1,"week_scale":"0.8","custom_ratio":2.5,"new_ratio":1.5}"""))
+        assertEquals(1f, prefs.map["grid_scale"])
+        assertEquals(0.8f, prefs.map["week_scale"])
+        assertEquals(2.5f, prefs.map["custom_ratio"])
+        assertEquals(1.5f, prefs.map["new_ratio"])
+        val before = LinkedHashMap(prefs.map)
+        assertCode(400,
+            """{"grid_scale":true}""", """{"grid_scale":"big"}""", """{"undo_depth":"3"}""",
+            """{"undo_depth":2.5}""", """{"dark_mode":"true"}""", """{"language":1}""",
+            """{"new_ratio":2,"undo_depth":false}""",
+        ) { handlePrefsPut(prefs, it) }
+        assertEquals("类型不符的批次一个键都不能写", before, prefs.map)
+    }
+
     // ---- 课表 ----
 
     @Test

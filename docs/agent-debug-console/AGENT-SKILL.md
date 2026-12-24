@@ -31,7 +31,7 @@
 | POST | /v1/data/course | 课程注入（结构化或文本通路）| 直插 `{tableId, courses:[CourseEntity 字段…]}` 或文本 `{text}`/`{b64}`/`{path}`（path 支持 "clipboard"；文本通路新建表承载）| `tableId, inserted`（直插加 `courseIds[]`；文本加 `droppedLines[]`、`warnings?`）|
 | POST | /v1/data/timesetting | 作息节次表增改删（按 op 形参, 非 tableId+timeJson 二元组）| `{op:"create"\|"update"\|"delete", ...}`：create 必 `name`（可 `nodesPerDay?,timeJson?,smartConfigJson?`）；update 必 `id`+改动字段；delete 必 `id` | create→`id`；update→`id,boundCount`；delete→`deleted` |
 | GET | /v1/data/prefs | 读 prefs（console_ 前缀键导出排除）| — | `values{}`（扁平 map）|
-| POST | /v1/data/prefs | 写 prefs（部分更新, 任意键均可写 = 非白名单制；唯一限制 console_ 前缀键整批拒写 400 零写入）| 扁平 map `{key: value, ...}`（JSON null=删该键；String/Int/Boolean/Long 四类, 其余按 String 存）| `applied` |
+| POST | /v1/data/prefs | 写 prefs（部分更新, 任意键均可写 = 非白名单制；唯一限制 console_ 前缀键整批拒写 400 零写入）| 扁平 map `{key: value, ...}`（JSON null=删该键；值必须与键的存储类型一致, 否则整批拒写 400；Float 键收数字或数字字符串（GET 按字符串导出）；字符串集合键不可写；全新未声明键按 JSON 类型存, 小数存 Float）| `applied` |
 | POST | /v1/data/catalog | 教务目录覆盖层（set 限 debug 构建, release 解锁态 403；get 只读可用）| `{op:"get"\|"set", name, status?, type?, url?}`（set 至少一项；无 clear 键, 清除走 session/reset）| 目录行 `name,sortKey,url,type,status,enableFetch,overridden`（set 加 `persisted`）|
 | GET | /v1/ui/tree | 语义树+View 树 dump | — | `activity, nodes[], dump[], fingerprint{activity,tags,focus,textHash}` |
 | POST | /v1/ui/find | selector 定位（无命中回空集, 不 404）| `{testTag?\|text?\|textContains?\|className?\|role?\|clickable?[, index]}` | `hits[]`（节点含 bounds/center）, `total` |
