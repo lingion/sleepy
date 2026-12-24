@@ -11,4 +11,5 @@
     <string name="debug_unlock_active">调试模式已开启</string>
     <string name="debug_unlock_stop">关闭调试模式</string>
     <string name="debug_unlock_time_restored">已恢复真实时间</string>
+    <string name="debug_unlock_stop_confirm">关闭后本次调试会话立即结束，需要重新解锁才能再次开启。</string>
 </resources>

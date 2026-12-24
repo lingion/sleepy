@@ -74,7 +74,7 @@ class JwImportActivity : ComponentActivity() {
             val themeKey by AppPrefs.themeKeyFlow(this@JwImportActivity)
                 .collectAsState(initial = AppPrefs.getThemeKey(this@JwImportActivity))
             SleepyThemeProvider(darkTheme = dark, themeKey = themeKey) {
-                ImportScreen()
+                com.lingion.sleepy.console.DebugBannerHost { ImportScreen() }
             }
         }
     }

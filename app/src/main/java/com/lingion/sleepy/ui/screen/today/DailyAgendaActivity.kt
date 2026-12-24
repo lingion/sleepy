@@ -87,8 +87,10 @@ class DailyAgendaActivity : ComponentActivity() {
         setContent {
             val dark = AppPrefs.isDarkMode(this, isSystemInDarkTheme())
             SleepyThemeProvider(darkTheme = dark, themeKey = AppPrefs.getThemeKey(this)) {
-                SleepyGlasmioPageHost {
-                    DailyAgendaScreen(date, agenda, failed, { reload.update { it + 1 } }, { finish() })
+                com.lingion.sleepy.console.DebugBannerHost {
+                    SleepyGlasmioPageHost {
+                        DailyAgendaScreen(date, agenda, failed, { reload.update { it + 1 } }, { finish() })
+                    }
                 }
             }
         }

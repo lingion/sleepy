@@ -55,7 +55,7 @@
 - 不用 AccessibilityService（用户态要授权、UI 无法全自动开）；语义手势走 `View.performClick()` / 向视图树派发 `MotionEvent`（坐标兜底），Compose 语义定位靠补全的 `Modifier.testTag` + `findViewByPredicate` 遍历。
 - Compose 全库 testTag 补全: 一次性给所有交互控件补 `Modifier.testTag(...)`，纳入 ui-ops。
 - 虚拟时钟: 新建 `object AppClock : java.time.Clock`，收敛 **58 处** `LocalDate.now()/LocalTime.now()` + `System.currentTimeMillis()` 调用点（实测 33 文件，规划期复核）。改动面大，须有测试锁。
-- release 隐藏开关: 设置页（实测落点 AboutScreen.kt:285 版本号文本）连点版本号 7 次进入解锁页 → `POST /v1/enable` 需 adb-local 调用者验证 + 口令 **`sleepy.is-my.app`**（用户 2026-10-29 定令；内置常量，build 时可覆盖，不做每次安装随机——按"功能强"裁决取 agent 可预知的固定口令）→ 签发 24h token, 写内存标志位。默认 release 完全不监听端口；解锁仅在进程存活期有效, 重启即失效, 全程 UI 顶栏显示 "DEBUG UNLOCKED" 红条。
+- release 隐藏开关: 设置页（实测落点 AboutScreen.kt:285 版本号文本）连点版本号 7 次进入解锁页 → `POST /v1/enable` 需 adb-local 调用者验证 + 口令 **`sleepy.is-my.app`**（用户 2026-10-29 定令；内置常量，build 时可覆盖，不做每次安装随机——按"功能强"裁决取 agent 可预知的固定口令）→ 签发 24h token, 写内存标志位。默认 release 完全不监听端口；解锁仅在进程存活期有效, 重启即失效, 全程 UI 顶栏显示“调试模式已开启”红条（随应用语言本地化）。
 
 ## 5. 安全红线（三条，违反即回退）
 
