@@ -36,7 +36,10 @@ class AndroidUiRuntime : UiRuntime {
 
     private val activity: Activity? get() = ActivityTracker.currentActivity()
 
-    override fun snapshotNodes(): List<UiNode> = TagRegistry.snapshot()
+    override fun snapshotNodes(): List<UiNode> = mergeScreenNodes(
+        TagRegistry.snapshot(),
+        activity?.let { readScreenNodes(it) }.orEmpty(),
+    )
 
     override fun activityName(): String? = activity?.javaClass?.simpleName
 

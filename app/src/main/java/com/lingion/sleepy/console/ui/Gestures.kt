@@ -212,16 +212,7 @@ class Gestures(private val activity: Activity) {
         return runMain(3000) { typeInto(target, text) }
     }
 
-    /**
-     * 手势与输入的目标窗口: 弹窗是独立窗口, 取持有焦点的最上层根视图;
-     * API 29 以下拿不到窗口列表, 只能用 Activity 窗口。
-     */
-    private fun inputRoot(): View {
-        val focused = if (Build.VERSION.SDK_INT >= 29) {
-            WindowInspector.getGlobalWindowViews().lastOrNull { it.hasWindowFocus() }
-        } else null
-        return focused ?: activity.window.decorView
-    }
+    private fun inputRoot(): View = inputRootOf(activity)
 
     /**
      * 系统键：back 走目标窗口的返回分发器(见 [dispatchBack])；

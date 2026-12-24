@@ -33,7 +33,7 @@
 | GET | /v1/data/prefs | 读 prefs（console_ 前缀键导出排除）| — | `values{}`（扁平 map）|
 | POST | /v1/data/prefs | 写 prefs（部分更新, 任意键均可写 = 非白名单制；唯一限制 console_ 前缀键整批拒写 400 零写入）| 扁平 map `{key: value, ...}`（JSON null=删该键；值必须与键的存储类型一致, 否则整批拒写 400；Float 键收数字或数字字符串（GET 按字符串导出）；字符串集合键不可写；全新未声明键按 JSON 类型存, 小数存 Float）| `applied` |
 | POST | /v1/data/catalog | 教务目录覆盖层（set 限 debug 构建, release 解锁态 403；get 只读可用）| `{op:"get"\|"set", name, status?, type?, url?}`（set 至少一项；无 clear 键, 清除走 session/reset）| 目录行 `name,sortKey,url,type,status,enableFetch,overridden`（set 加 `persisted`）|
-| GET | /v1/ui/tree | 语义树+View 树 dump | — | `activity, nodes[], dump[], fingerprint{activity,tags,focus,textHash}` |
+| GET | /v1/ui/tree | 语义树+View 树 dump。打标节点来自所有窗口; 未打标的控件只读手势所在的目标窗口（坐标与手势一致）, 不含输入框已输入内容 | — | `activity, nodes[], dump[], fingerprint{activity,tags,focus,textHash}` |
 | POST | /v1/ui/find | selector 定位（无命中回空集, 不 404）| `{testTag?\|text?\|textContains?\|className?\|role?\|clickable?[, index]}` | `hits[]`（节点含 bounds/center）, `total` |
 | POST | /v1/ui/action | 语义手势 | `{action:"tap"\|"longTap"\|"doubleTap"\|"swipe"\|"drag"\|"scroll"\|"input"\|"back"\|"home"\|"recents"\|"key", selector?{...}\|{x,y}[, toX,toY\|direction,amount][, durationMs][, text][, keyCode]}` | `matched, diff{appeared,disappeared,focus,textChanged,activityChanged}`。`longTap` 默认按住 600ms；`input` 经输入法连接提交, 无法完整送达时 500；`home` 把应用退到后台, `recents` 返回 400。Android 10 起手势与输入发往持焦点的弹窗窗口（坐标相对该窗口） |
 | GET | /v1/ui/screenshot | 截屏 | — | `format, bytes, image` = base64 PNG（长边≤1568）。Android 10 起含弹窗与弹出层窗口 |
