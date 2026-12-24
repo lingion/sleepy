@@ -1,5 +1,8 @@
 package com.lingion.sleepy.ui.screen.edit
 
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.imePadding
+import com.lingion.sleepy.ui.component.SleepySubpageScaffold
 import com.lingion.sleepy.ui.component.DialogActionButtons
 import com.lingion.sleepy.ui.theme.noRippleGlassClickable
 import com.lingion.sleepy.util.AppPrefs
@@ -33,8 +36,6 @@ import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Edit
@@ -49,12 +50,9 @@ import androidx.compose.material3.Icon
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextField
-import androidx.compose.material3.Scaffold
 import com.lingion.sleepy.ui.component.liquidglass.GlassSwitch as Switch
 import androidx.compose.material3.Text
 import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton as TextButton
-import com.lingion.sleepy.ui.component.liquidglass.GlassTopAppBar as TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -698,28 +696,25 @@ private fun CourseEditor(
         return
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(if (editingCourse != null) R.string.edit_course else R.string.create_course)) },
-                navigationIcon = {
-                    if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
-                    } else {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = colors.background,
-                    titleContentColor = colors.onBackground,
-                    navigationIconContentColor = colors.onBackground,
-                    actionIconContentColor = colors.onBackground
-                )
-            )
-        },
-        containerColor = colors.background
+    SleepySubpageScaffold(
+        title = stringResource(if (editingCourse != null) R.string.edit_course else R.string.create_course),
+        onBack = onBack,
+        modifier = Modifier.imePadding(),
+        bottomBar = {
+            SleepyGlassActionButton(
+                onClick = { performSave() },
+                enabled = canSave && !saving,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                shape = glassButtonShape(SleepyTheme.Buttons.shape)
+            ) {
+                Icon(if (glasmioChromeEnabled()) Icons.Rounded.Check else Icons.Outlined.Check, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(stringResource(if (editingCourse != null) R.string.save_course else R.string.create_course_btn))
+            }
+        }
     ) { padding ->
         val glassScrollBehind = glasmioChromeEnabled()
         LazyColumn(
@@ -920,21 +915,6 @@ private fun CourseEditor(
                     Icon(if (glasmioChromeEnabled()) Icons.Rounded.Add else Icons.Outlined.Add, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(stringResource(R.string.add_slot))
-                }
-            }
-
-            item {
-                SleepyGlassActionButton(
-                    onClick = { performSave() },
-                    enabled = canSave && !saving,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        ,
-                    shape = glassButtonShape(SleepyTheme.Buttons.shape)
-                ) {
-                    Icon(if (glasmioChromeEnabled()) Icons.Rounded.Check else Icons.Outlined.Check, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(if (editingCourse != null) R.string.save_course else R.string.create_course_btn))
                 }
             }
 

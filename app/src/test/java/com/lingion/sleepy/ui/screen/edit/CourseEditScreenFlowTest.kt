@@ -187,8 +187,16 @@ class CourseEditScreenFlowTest {
         compose.waitForIdle()
     }
 
+    /** 保存按钮固定在页面底部, 不在可滚动区域里, 直接按它。 */
+    private fun saveButton(button: Int = R.string.save_course) = compose.onNodeWithText(string(button))
+
+    private fun tapSave(button: Int = R.string.save_course) {
+        saveButton(button).performClick()
+        compose.waitForIdle()
+    }
+
     private fun save(button: Int = R.string.save_course) {
-        tap(string(button))
+        tapSave(button)
         waitFor { saved }
     }
 
@@ -258,7 +266,7 @@ class CourseEditScreenFlowTest {
         val title = slotTitle(slot)
         days.forEach { tap(day(it)) }
         tap(title)
-        tap(string(R.string.save_course))
+        tapSave()
         scrollTo(hasText(title))
         val message = string(R.string.slot_at_least_one_day, slot)
         compose.onAllNodesWithText(message).assertCountEquals(1)
@@ -268,6 +276,13 @@ class CourseEditScreenFlowTest {
         assertEquals(existing.toSet(), rows().toSet())
         tap(title)
         days.forEach { tap(day(it)) }
+    }
+
+    // ── 页面结构 ──
+
+    @Test fun saveButtonIsVisibleWithoutScrolling() {
+        show(math, editing = true)
+        saveButton().assertIsDisplayed()
     }
 
     // ── 编辑已有课程 ──
@@ -389,12 +404,12 @@ class CourseEditScreenFlowTest {
         alias.assertIsFocused()
         tap(string(R.string.course_name_rename))
         nameField().assertIsFocused().assertTextContains("MATH")
-        scrollTo(hasText(string(R.string.create_course_btn))).assertIsNotEnabled()
+        saveButton(R.string.create_course_btn).assertIsNotEnabled()
 
         typeName("Physics") // 只在另一张课表里有
         compose.onNodeWithText(warning).assertDoesNotExist()
         compose.onNodeWithText(modify).assertDoesNotExist()
-        scrollTo(hasText(string(R.string.create_course_btn))).assertIsEnabled()
+        saveButton(R.string.create_course_btn).assertIsEnabled()
         save(R.string.create_course_btn)
         val created = rows().single { row -> math.none { it.id == row.id } }
         assertEquals("Physics", created.courseName)
@@ -411,7 +426,7 @@ class CourseEditScreenFlowTest {
         typeName("Math")
         waitFor { shown(warning) }
         switchToExisting()
-        tap(string(R.string.save_course))
+        tapSave()
         waitFor { saved || shown(string(R.string.conflict_detail_title)) }
         assertTrue("保存应直接完成, 不被撞车明细挡住", saved)
         assertEquals(existing.toSet(), rows().toSet())

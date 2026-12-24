@@ -129,7 +129,6 @@ class SingleOccurrenceCourseFormTest {
         compose.onNodeWithTag("single-occurrence-form").assertDoesNotExist()
         compose.onNodeWithText(app.getString(R.string.create_course)).assertIsDisplayed()
         assertTrue(runBlocking { repo.getCourses(1).isEmpty() })
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(app.getString(R.string.create_course_btn)))
         compose.onNodeWithText(app.getString(R.string.create_course_btn)).performClick()
         waitFor { saved }
         val row = runBlocking { repo.getCourses(1).single() }
