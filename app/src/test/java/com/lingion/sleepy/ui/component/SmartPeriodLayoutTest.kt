@@ -89,6 +89,14 @@ class SmartPeriodLayoutTest {
         assertEquals(50, changed)
     }
 
+    @Test fun rejectedInputShowsAnInlineReasonWithoutAToast() {
+        show(400, UiStyle.Classic) { SmartPeriodEditor(SmartPeriodConfig(), {}, dbgTagPrefix = "smart") }
+        compose.onNodeWithTag("smart_duration").performTextReplacement("999")
+        val app = ApplicationProvider.getApplicationContext<android.content.Context>()
+        compose.onNodeWithText(app.getString(com.lingion.sleepy.R.string.smart_period_exceeds_day)).assertExists()
+        assertEquals(null, org.robolectric.shadows.ShadowToast.getLatestToast())
+    }
+
     @Test fun manualRowsShowWholeTimesAndTheLastRowCannotBeDeleted() {
         var rows by mutableStateOf(listOf(TimeSlotRow(1, "08:00", "08:45")))
         var width by mutableIntStateOf(216)

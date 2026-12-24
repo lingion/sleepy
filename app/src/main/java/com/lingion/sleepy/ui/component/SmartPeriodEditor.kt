@@ -27,8 +27,6 @@ import androidx.compose.material3.Icon
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextField
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,7 +36,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
@@ -81,16 +78,12 @@ fun SmartPeriodEditor(
     dbgTagPrefix: String? = null
 ) {
     val colors = MaterialTheme.colorScheme
-    val context = LocalContext.current
     var rejectedChange by remember { mutableStateOf<SmartPeriodValidationError?>(null) }
     val updateConfig: (SmartPeriodConfig) -> Boolean = { candidate ->
         val error = candidate.validationError()
         rejectedChange = error
-        if (error == null) {
-            onConfigChange(candidate)
-        } else {
-            android.widget.Toast.makeText(context, context.getString(error.messageResId()), android.widget.Toast.LENGTH_SHORT).show()
-        }
+        // 拒绝原因就地显示在输入区下方, 不再另弹吐司
+        if (error == null) onConfigChange(candidate)
         error == null
     }
     val breakAssigns = config.effectiveAssignments()
