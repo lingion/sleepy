@@ -17,6 +17,9 @@ import com.lingion.sleepy.util.AppClock
  */
 internal object SleepyNativeParser {
 
+    /** AI 回复常把正文放进代码块, 整段复制时会带上围栏行 */
+    private val CODE_FENCE = Regex("""^`{3,}\s*[^\s`|]*$""")
+
     /** 两遍解析: 先扫 T 行(表级), 再解析其余行 */
     fun parse(trimmed: String, defaultTableId: Long, defaultColor: String, sourceText: String = trimmed): ScheduleParser.ParseResult {
         val lines = trimmed.lineSequence().map { it.trimEnd('\r') }.toList()
@@ -125,6 +128,7 @@ internal object SleepyNativeParser {
                 secondTableHeader = true
                 continue
             }
+            if (CODE_FENCE.matches(line)) continue
             if (seenExactLines.contains(line)) { dropped.add(shorten(line)); continue }  // 字节级重复(§7.9)
             val prefix = line.substring(0, 1).uppercase()
 
@@ -164,7 +168,7 @@ internal object SleepyNativeParser {
                     seenCourseLines = true
                     seenExactLines.add(line)
                     parseCourseLine(
-                        line, defaultTableId, defaultColor, tableName, courses, dropped
+                        line, defaultTableId, defaultColor, tableName, courses, dropped, warnings
                     )
                 }
                 else -> {
@@ -404,7 +408,8 @@ internal object SleepyNativeParser {
         defaultColor: String,
         tableName: String,
         courses: MutableList<CourseEntity>,
-        dropped: MutableList<String>
+        dropped: MutableList<String>,
+        warnings: MutableList<String>
     ) {
         var cols = splitRespectingEscape(line.substring(1))
         // 全角｜次级分隔符: 仅当半角切分列数 < 10 且全角重切恰好补齐到规范列数(10 或 11=带别名)时(§7.6)
@@ -498,8 +503,10 @@ internal object SleepyNativeParser {
         // issue#26: 可选第 11 列 = 课程别名。缺列/空值 → ""(向后兼容既有 v1 文件);
         // 形状宽容(自由文本无非法态), 空白归一为 ""。
         val alias = if (cols.size >= 11) text(10) else ""
-        val fixedDate = if (cols.size >= 12 && text(11).isNotBlank()) {
-            runCatching { java.time.LocalDate.parse(text(11)).toString() }.getOrNull()
+        val fixedDateRaw = text(11)
+        val fixedDate = if (fixedDateRaw.isNotBlank()) {
+            runCatching { java.time.LocalDate.parse(fixedDateRaw).toString() }.getOrNull()
+                .also { if (it == null) markClamped(line, dropped) }  // 日期无效: 课程仍按周次落位
         } else null
 
         courses.add(
@@ -526,6 +533,11 @@ internal object SleepyNativeParser {
                 endTime = endTime
             )
         )
+        when {
+            dayRaw.isEmpty() && spanRaw.isEmpty() -> warnings.add("课程「$name」没有写星期和节次，已放到周一第 1 节，请核对")
+            dayRaw.isEmpty() -> warnings.add("课程「$name」没有写星期，已放到周一，请核对")
+            spanRaw.isEmpty() -> warnings.add("课程「$name」没有写节次，已放到第 1 节，请核对")
+        }
         // token 存到临时通道 — 见下方 tokenByIndex
         tokenByIndex[courses.size - 1] = token
     }

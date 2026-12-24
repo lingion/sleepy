@@ -25,7 +25,6 @@ class SleepyNativeParserTest {
         assertTrue(minimal.groupIdsAuthoritative)
         assertTrue(minimal.droppedLines.isEmpty() && minimal.warnings.isEmpty())
         val blank = parse("#sleepy-v1\nNd\nC课|||||||||")
-        assertTrue(blank.warnings.isEmpty())
         assertEquals("星期留空按周一", 1, blank.courses.single().day)
         assertEquals("冻结预设是 12 节", 12, blank.nodesPerDay)
 
@@ -129,7 +128,7 @@ C算法设计与分析 \(理论\)|5|5-6|1-12|王锐|三教337||||"""
         val columns = parse("#sleepy-v1\nC甲|1|1-2|1-16|||0|||||2026-09-07\nC乙|2|1-2|1-16|||12|||||2026-13-99")
         assertEquals(SleepyNativeFormat.AUTO_COLOR, columns.courses[0].color)
         assertEquals(listOf("2026-09-07", null), columns.courses.map { it.fixedDate })
-        assertEquals("${columns.warnings}", 1, columns.warnings.size + columns.droppedLines.size)
+        assertEquals("颜色和日期各上报一次", List(2) { "C乙|2|1-2|1-16|||12|||||2026-13-99" }, columns.droppedLines)
         // 全部课程行都无效时必须失败,不能当成空表覆盖。
         listOf("C|1|1-2\nC坏|xyz", "C甲|1|1-2|1-16x").forEach {
             val error = ScheduleParser.parse("#sleepy-v1\n$it", 7L).exceptionOrNull()!!.message!!
@@ -179,6 +178,62 @@ C算法设计与分析 \(理论\)|5|5-6|1-12|王锐|三教337||||"""
         }
         val v2 = ScheduleParser.parse("#sleepy-v2\nC高数|1|1-2", 7L).exceptionOrNull()!!.message!!
         assertTrue(v2, v2.contains("升级") && v2.contains("v2"))
+    }
+
+    @Test
+    fun missingDayOrPeriodImportsAtDefaultWithOneWarning() {
+        val parsed = parse("#sleepy-v1\nC缺星期||3-4|1-16\nC缺节次|2||1-16\nC都缺\\|了|||1-16\nC完整|3|1-2|1-16")
+        assertEquals(
+            listOf(listOf(1, 3, 2), listOf(2, 1, 1), listOf(1, 1, 1), listOf(3, 1, 2)),
+            parsed.courses.map { listOf(it.day, it.startNode, it.step) },
+        )
+        assertEquals(
+            listOf(
+                "课程「缺星期」没有写星期，已放到周一，请核对",
+                "课程「缺节次」没有写节次，已放到第 1 节，请核对",
+                "课程「都缺|了」没有写星期和节次，已放到周一第 1 节，请核对",
+            ),
+            parsed.warnings,
+        )
+        assertTrue(parsed.droppedLines.isEmpty())
+        // 没有导入的行只上报,不再说它已放到周一。
+        val rejected = parse("#sleepy-v1\nC好课|1|1-2|1-16\nC坏周||1-2|1-16x")
+        assertEquals(listOf(0, 1), listOf(rejected.warnings.size, rejected.droppedLines.size))
+    }
+
+    @Test
+    fun invalidFixedDateIsReportedAndCourseKeepsItsWeeks() {
+        listOf("2026-02-30", "2026/03/04", "abc").forEach { date ->
+            val line = "C高数|3|1-2|1-16||||||||$date"
+            val parsed = parse("#sleepy-v1\n$line")
+            assertEquals(date, listOf("高数", 3, 1, 2, 1, 16, 0), parsed.courses.single().brief())
+            assertEquals(date, null, parsed.courses.single().fixedDate)
+            assertEquals(date, listOf(line), parsed.droppedLines)
+        }
+        listOf("2026-03-04" to "2026-03-04", " " to null).forEach { (date, expected) ->
+            val parsed = parse("#sleepy-v1\nC高数|3|1-2|1-16||||||||$date")
+            assertEquals(expected, parsed.courses.single().fixedDate)
+            assertTrue(parsed.droppedLines.isEmpty())
+        }
+    }
+
+    @Test
+    fun periodColumnAcceptsEnDashAndDropsOtherShapes() {
+        val parsed = parse("#sleepy-v1\nC好课|1|5–6|1-16\nC逗号|1|5,6|1-16\nC后缀|1|3x|1-16")
+        assertEquals(listOf("好课", 1, 5, 2, 1, 16, 0), parsed.courses.single().brief())
+        assertEquals(listOf("C逗号|1|5,6|1-16", "C后缀|1|3x|1-16"), parsed.droppedLines)
+    }
+
+    @Test
+    fun codeFenceLinesAreIgnoredSilently() {
+        val course = "C高数|1|1-2|1-16"
+        listOf("```\n#sleepy-v1\n$course\n```", "#sleepy-v1\n```text\n$course\n````", "#sleepy-v1\n``` text\n$course\n```").forEach {
+            val parsed = parse(it)
+            assertEquals(it, listOf(1, 0, 0), listOf(parsed.courses.size, parsed.droppedLines.size, parsed.warnings.size))
+        }
+        listOf("``", "```a b", "```$course", "```text```").forEach {
+            assertEquals(it, listOf(it), parse("#sleepy-v1\n$course\n$it").droppedLines)
+        }
     }
 
     @Test

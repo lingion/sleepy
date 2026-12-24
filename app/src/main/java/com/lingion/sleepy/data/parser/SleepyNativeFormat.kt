@@ -6,7 +6,7 @@ import java.time.LocalTime
 import java.util.zip.CRC32
 
 /**
- * sleepy-v1 原生格式 — 纯函数层(规范: sleepy-v1-终稿规范.md §2/§3/§5/§6.1)。
+ * sleepy-v1 原生格式 — 纯函数层(规范: lingion/sleepy 仓库的 docs/sleepy-v1.md)。
  *
  * 行式竖线分列: magic 行 `#sleepy-v1` + T(表) / N(作息) / Nd(预设) / C(课程, 恒10列, 可选第11列=课程别名 issue#26) / z(校验) 行。
  * 本对象只放无状态的常量与纯函数; 解析见 [SleepyNativeParser], 导出见 [SleepyNativeExporter]。
@@ -157,11 +157,11 @@ object SleepyNativeFormat {
         return d.with(DayOfWeek.MONDAY).toString()
     }
 
-    /** `S` / `S-E` → (startNode, endNode); 形状非法 → null */
+    /** `S` / `S-E`(短横线 – 等同 -) → (startNode, endNode); 形状非法 → null */
     fun parseNodeSpan(s: String): Pair<Int, Int>? {
         val t = s.trim()
         if (t.isEmpty()) return null
-        val parts = t.split("-")
+        val parts = t.split('-', '–')
         return when (parts.size) {
             1 -> parts[0].toIntOrNull()?.let { it to it }
             2 -> {
@@ -197,7 +197,7 @@ object SleepyNativeFormat {
             return WeekSpec(weeks.first(), weeks.last(), 3, weeks.toSet())
         }
         // 未知后缀判定: 形如 数字+区间+单字符后缀但后缀不在词表 → null(形状非法, 上报)
-        val m = Regex("""^(\d+)(?:([-~–—〜至])(\d+))?(单|双|定|散|奇|偶|o|odd|e|even)?$""").find(t)
+        val m = Regex("""^(\d+)(?:([-~–—〜至])(\d+))?(单|單|双|雙|定|散|奇|偶|o|odd|e|even)?$""").find(t)
             ?: return null
         val start = m.groupValues[1].toIntOrNull() ?: return null
         val end = m.groups[3]?.value?.toIntOrNull() ?: start
@@ -206,8 +206,8 @@ object SleepyNativeFormat {
             if (m.groups[3] == null) 3 else 0  // 裸单数字=只上这周; 区间无后缀=每周
         } else {
             when (m.groupValues[4]) {
-                "单", "奇", "o", "odd" -> 1
-                "双", "偶", "e", "even" -> 2
+                "单", "單", "奇", "o", "odd" -> 1
+                "双", "雙", "偶", "e", "even" -> 2
                 "定", "散" -> 3
                 else -> return null
             }
