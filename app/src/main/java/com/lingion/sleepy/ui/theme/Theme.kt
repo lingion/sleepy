@@ -398,6 +398,9 @@ object SleepyTheme {
          *  取 Material 3 disabled-content 档(androidx compose/material3
          *  tokens/CheckboxTokens.kt SelectedDisabledContainerOpacity = 0.38f)。 */
         const val dragDim = 0.38f
+
+        /** 禁用态内容 — 设置行在两种风格下共用 */
+        const val disabled = 0.38f
     }
 
     /** 统一输入框形状 — 全 app 输入框唯一档位(此前 large/medium 混用) */
