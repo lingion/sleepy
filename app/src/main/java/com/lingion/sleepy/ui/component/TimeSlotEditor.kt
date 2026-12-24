@@ -44,6 +44,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -383,6 +384,9 @@ private fun ManualTimeSlotEditor(
     val invalidMsg = stringResource(R.string.timeslot_drop_invalid)
     LaunchedEffect(rows) { if (draggingIndex == null) displayRows = rows }
     val colors = MaterialTheme.colorScheme
+    // 入场动画只给列表出现之后新增的行; 首次出现的行直接按完整高度显示
+    val rowsShown = remember { booleanArrayOf(false) }
+    SideEffect { if (displayRows.isNotEmpty()) rowsShown[0] = true }
 
     BoxWithConstraints(modifier = modifier) {
         val compactRows = maxWidth < (240 * LocalDensity.current.fontScale).dp
@@ -454,9 +458,9 @@ private fun ManualTimeSlotEditor(
                     val longPressLabel = stringResource(R.string.timeslot_longpress_to_reorder)
                     val courseNodeLabel = stringResource(R.string.course_node_format, index + 1)
                     // 入场配方 (官方 "普通列表里新项的动画" 模式): remember 槽位按组合位置
-                    // 记忆 — 末尾增行只有新槽位首播展开入场; 中间删行时后续行落在既有
+                    // 记忆 — 末尾增行只有新槽位首播展开入场 (首批行不播, 否则首帧整表高度为零); 中间删行时后续行落在既有
                     // 槽位 (state 已是 true) → 不重播, 高度收拢交给宿主 animateContentSize。
-                    val rowVisible = remember { MutableTransitionState(false).apply { targetState = true } }
+                    val rowVisible = remember { MutableTransitionState(!rowsShown[0]).apply { targetState = true } }
                     this@rowsColumn.AnimatedVisibility(
                         visibleState = rowVisible,
                         enter = rowExpand.enter,

@@ -132,6 +132,18 @@ class SmartPeriodLayoutTest {
         assertEquals(3, rows.size)
     }
 
+    @Test fun initialManualRowsHaveFullHeightOnTheFirstFrame() {
+        compose.mainClock.autoAdvance = false
+        val rows = (1..3).map { TimeSlotRow(it, "", "") }
+        show(400) { TimeSlotEditor(rows = rows, onRowsChange = {}) }
+        val items = compose.onAllNodesWithTag("timeslot-row")
+        items.assertCountEquals(3)
+        repeat(3) {
+            val bounds = items[it].getUnclippedBoundsInRoot()
+            assertTrue("第 ${it + 1} 行首帧高度过小", bounds.bottom - bounds.top >= 40.dp)
+        }
+    }
+
     private fun assertWhole(name: String, matcher: SemanticsMatcher) {
         val layouts = compose.onAllNodes(matcher and SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult), true)
             .fetchSemanticsNodes()
