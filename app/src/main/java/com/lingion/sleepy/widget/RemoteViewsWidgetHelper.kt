@@ -94,6 +94,7 @@ object RemoteViewsWidgetHelper {
         val bmp = renderBitmap(data, wDp.toFloat(), hDp.toFloat())
         val views = RemoteViews(context.packageName, layoutRes)
         views.setImageViewBitmap(R.id.widget_bitmap, bmp)
+        views.setContentDescription(R.id.widget_bitmap, WidgetDescription.of(context, awm, widgetId, data))
         val pi = PendingIntent.getActivity(
             context, WidgetRoutes.tapRequestCode(widgetId),
             WidgetRoutes.tapIntent(context),

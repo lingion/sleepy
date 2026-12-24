@@ -210,9 +210,8 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
             )
             views.setContentDescription(
                 R.id.widget_nav_more,
-                "capsule hidden=$hidden w=$wDp"
+                context.getString(R.string.widget_hidden_courses_description, hidden)
             )
-            views.setContentDescription(R.id.widget_spacer_l, "spacerL w=$wDp")
             if (!navEnabled) {
                 // WeekGrid 最小档 — 无导航语义, 三钮连 PI 都不挂 (点哪都是开 App)
                 for (vid in listOf(
@@ -230,12 +229,10 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
                 R.id.widget_today_nav_prev,
                 WidgetBitmapRenderers.renderNavTriangle(context, data, pointLeft = true)
             )
-            views.setContentDescription(R.id.widget_today_nav_prev, "prev 40x28dp w=$wDp")
             views.setImageViewBitmap(
                 R.id.widget_today_nav_next,
                 WidgetBitmapRenderers.renderNavTriangle(context, data, pointLeft = false)
             )
-            views.setContentDescription(R.id.widget_today_nav_next, "next 40x28dp w=$wDp")
             // 中间刷新钮在最近有课日和今天之间往返；没有最近有课日时隐藏。
             views.setImageViewBitmap(
                 R.id.widget_today_nav_today,
@@ -244,10 +241,6 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
             views.setViewVisibility(
                 R.id.widget_today_nav_today,
                 if (data.isToday && data.nearestBusyTargetDate == null) android.view.View.GONE else android.view.View.VISIBLE
-            )
-            views.setContentDescription(
-                R.id.widget_today_nav_today,
-                "refresh visible=${!data.isToday || data.nearestBusyTargetDate != null} w=$wDp"
             )
             // 按钮语义: ◀▶ 翻天, nav_today = 今天与最近有课日往返。同 id 多 PI 必须不同 requestCode。
             val zones = listOf(
@@ -410,10 +403,9 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
                 views.setOnClickPendingIntent(com.lingion.sleepy.R.id.widget_bitmap, tap)
-                // 真机取证标签: 静态 bitmap 尺寸
                 views.setContentDescription(
                     com.lingion.sleepy.R.id.widget_bitmap,
-                    "static ${wDp}x${hDp}dp content=$contentH id=$id"
+                    WidgetDescription.of(context, awm, id, data)
                 )
                 configureTodayBar(
                     context = context,

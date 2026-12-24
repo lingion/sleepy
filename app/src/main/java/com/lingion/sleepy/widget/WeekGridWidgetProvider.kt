@@ -145,6 +145,7 @@ open class WeekGridWidgetProvider : AppWidgetProvider() {
         val bmp = renderBitmap(context, data, w, h)
         val views = RemoteViews(context.packageName, R.layout.widget_bitmap_container)
         views.setImageViewBitmap(R.id.widget_bitmap, bmp)
+        views.setContentDescription(R.id.widget_bitmap, WidgetDescription.of(context, awm, widgetId, data))
         val pi = PendingIntent.getActivity(context, WidgetRoutes.tapRequestCode(widgetId),
             WidgetRoutes.tapIntent(context),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
