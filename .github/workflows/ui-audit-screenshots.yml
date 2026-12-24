@@ -1,0 +1,81 @@
+name: UI Audit Screenshots
+
+# 一次性审计流水线：两种材质风格乘以深浅两色，共四组截图。
+# 只认本分支的推送，不合入 main。
+on:
+  push:
+    branches: ['ci/ui-audit-screenshots']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ui-audit-screenshots
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version-file: .tool-versions
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew :app:assembleDebug -x lint -x test --stacktrace
+      - uses: actions/upload-artifact@v7
+        with:
+          name: audit-apk
+          path: app/build/outputs/apk/debug/app-x86_64-debug.apk
+          retention-days: 3
+          if-no-files-found: error
+
+  capture:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        style: [classic, liquid_glass]
+        mode: [light, dark]
+    steps:
+      - uses: actions/checkout@v7
+      # 导航与截图逻辑取自 docs/readme-refresh 上已跑通的固定提交。
+      - name: Fetch capture helpers
+        run: |
+          git fetch --depth=1 origin ff7f2f92f616290a9dd3a561587190fd813e9592
+          git checkout FETCH_HEAD -- scripts/retake_screenshots.py scripts/screencap_utils.py scripts/fixtures/sleepy_demo.txt
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install --disable-pip-version-check Pillow numpy
+      - uses: actions/download-artifact@v7
+        with:
+          name: audit-apk
+          path: apk
+      - name: Enable KVM group perms
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          disk-size: 6000M
+          heap-size: 1024M
+          ram-size: 4096M
+          script: python3 scripts/ui_audit_screenshots.py --style ${{ matrix.style }} --mode ${{ matrix.mode }} --apk "$GITHUB_WORKSPACE/apk/app-x86_64-debug.apk"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ui-audit-${{ matrix.style }}-${{ matrix.mode }}
+          path: ui-audit/
+          retention-days: 14
+          if-no-files-found: warn
