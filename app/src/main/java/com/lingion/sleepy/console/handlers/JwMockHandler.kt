@@ -2,6 +2,7 @@ package com.lingion.sleepy.console.handlers
 
 import android.app.Application
 import com.lingion.sleepy.console.ConsoleBootstrap
+import com.lingion.sleepy.console.DebugConsoleServer
 import com.lingion.sleepy.console.DebugGate
 import com.lingion.sleepy.console.Envelope
 import com.lingion.sleepy.console.MockRuleStore
@@ -84,6 +85,9 @@ object JwMockHandler {
                 val f = MockRuleStore.resolveBodyFile(filesDir, name)
                     ?: return Envelope.err(400, "file must be a relative path inside filesDir")
                 if (!f.isFile) return Envelope.err(400, "file not found in filesDir: ${f.name}")
+                if (f.length() > DebugConsoleServer.MAX_BODY_BYTES) {
+                    return Envelope.err(413, "file exceeds ${DebugConsoleServer.MAX_BODY_BYTES} bytes: ${f.name}")
+                }
                 f.readBytes()
             }
             else -> return Envelope.err(400, "respond_with must be file|b64|html")

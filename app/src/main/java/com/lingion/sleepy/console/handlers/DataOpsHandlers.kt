@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.ClipboardManager
 import android.content.Context
 import com.lingion.sleepy.SleepyApp
+import com.lingion.sleepy.console.DebugConsoleServer
 import com.lingion.sleepy.console.CatalogOverrideStore
 import com.lingion.sleepy.console.ConsoleBootstrap
 import com.lingion.sleepy.console.DebugGate
@@ -633,7 +634,7 @@ object DataOpsRuntime {
                 CourseDeps(
                     readFile = { path ->
                         val f = File(path)
-                        if (f.exists() && f.canRead()) runCatching { f.readText(Charsets.UTF_8) }.getOrNull() else null
+                        if (f.exists() && f.canRead() && f.length() <= DebugConsoleServer.MAX_BODY_BYTES) runCatching { f.readText(Charsets.UTF_8) }.getOrNull() else null
                     },
                     readClipboard = {
                         val cm = app.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager

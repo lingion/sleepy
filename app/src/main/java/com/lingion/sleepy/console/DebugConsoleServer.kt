@@ -23,6 +23,10 @@ class DebugConsoleServer(private val tempDir: File? = null) : NanoHTTPD(HOST, PO
         const val HOST = "127.0.0.1"
         const val PORT = 3737
         const val TOKEN_HEADER = "X-Sleepy-Token"
+        /** 鉴权后端点的请求体与服务端文件读取上限。 */
+        const val MAX_BODY_BYTES = 8L * 1024 * 1024
+        /** 免 token 端点只收口令一类小体。 */
+        const val MAX_OPEN_BODY_BYTES = 16L * 1024
         private const val MIME_JSON = "application/json"
         private const val URLENCODED_MIME = "application/x-www-form-urlencoded"
         private const val TAG = "SleepyConsole"
@@ -64,6 +68,12 @@ class DebugConsoleServer(private val tempDir: File? = null) : NanoHTTPD(HOST, PO
         // "debug 包跳过此步"= 跳口令与连点 arm, 不跳 token 本身）。
         if (AuthGate.shouldReject(path, DebugGate.isActive, TokenStore.verify(token))) {
             return 401 to Envelope.err(401, "missing or invalid token")
+        }
+        val limit = if (path in AuthGate.TOKEN_FREE_PATHS) MAX_OPEN_BODY_BYTES else MAX_BODY_BYTES
+        val length = contentLength(session)
+        if (length > limit) {
+            discardBody(session, length)
+            return 413 to Envelope.err(413, "request body exceeds $limit bytes")
         }
         val req = ConsoleRequest(
             body = readBody(session),
@@ -140,6 +150,19 @@ class DebugConsoleServer(private val tempDir: File? = null) : NanoHTTPD(HOST, PO
         return String(bytes, Charsets.UTF_8)
     }
 
+    /** 超限请求体分块读掉即弃, 不占内存; 不读完就关连接客户端可能收不到 413。 */
+    private fun discardBody(session: IHTTPSession, length: Long) {
+        runCatching {
+            val buffer = ByteArray(8192)
+            var left = length
+            while (left > 0) {
+                val n = session.inputStream.read(buffer, 0, minOf(left, buffer.size.toLong()).toInt())
+                if (n <= 0) break
+                left -= n
+            }
+        }
+    }
+
     /** envelope 的 code 决定 HTTP 状态；ok=true 缺省 200。 */
     private fun codeOf(body: String): Int = try {
         val o = JSONObject(body)
@@ -166,6 +189,7 @@ class DebugConsoleServer(private val tempDir: File? = null) : NanoHTTPD(HOST, PO
             401 -> "401 Unauthorized"
             403 -> "403 Forbidden"
             404 -> "404 Not Found"
+            413 -> "413 Payload Too Large"
             429 -> "429 Too Many Requests"
             else -> "$code SleepyConsole"
         }

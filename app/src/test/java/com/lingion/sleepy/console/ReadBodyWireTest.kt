@@ -99,6 +99,18 @@ class ReadBodyWireTest {
     }
 
     @Test
+    fun oversizedBodyOnTokenFreePathIsRejected() {
+        ConsoleBootstrap.addHandler("/v1/hello", "POST", requiresToken = false) { Envelope.ok("{}") }
+        val conn = URL("http://127.0.0.1:${DebugConsoleServer.PORT}/v1/hello")
+            .openConnection() as HttpURLConnection
+        conn.requestMethod = "POST"
+        conn.setRequestProperty("Content-Type", "application/json")
+        conn.doOutput = true
+        conn.outputStream.use { it.write(ByteArray(64 * 1024) { 'x'.code.toByte() }) }
+        assertEquals(413, conn.responseCode)
+    }
+
+    @Test
     fun put_bodyTempFile_isDeletedAfterRead() {
         // 请求体不留痕迹(安全要求): PUT 临时文件读出后即删
         // 仅追踪本请求的文件，避免系统 tmpdir 中旧文件/其他进程造成误报。
