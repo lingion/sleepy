@@ -35,6 +35,7 @@ open class WeekViewWidgetReceiver : AppWidgetProvider() {
         // SMALL 变体: compact 分支内部还有 150dp 升档闸, 这里直接传 variant
         val variant = variantHint
         val data = loadDataSync(context, id)
+        if (data.loadFailed) return
         val opts = awm.getAppWidgetOptions(id)
         val (wDp, hDp) = RemoteViewsWidgetHelper.computeSizeDp(opts)
         // issue#31 荣耀 4×5: 内容超出容器 → pushScrollable (WeekList v1.0.36 同构),
@@ -235,8 +236,9 @@ open class WeekViewWidgetReceiver : AppWidgetProvider() {
                         WeekData(days = days, hasTable = true, isDark = isDark, themeKey = themeKey, semesterStatus = if (days.any { it.courses.isNotEmpty() } && status == DateUtils.SemesterStatus.AFTER_END) DateUtils.SemesterStatus.IN_RANGE else status, compactWindow = compactWindow, weekDisplayStatus = source.display.status)
                     }
                 }
-            } catch (_: Throwable) {
-                WeekData(days = emptyList(), hasTable = false, isDark = isDark, themeKey = themeKey)
+            } catch (e: Throwable) {
+                android.util.Log.e("WeekViewWidget", "load widget data failed id=$appWidgetId", e)
+                WeekData(days = emptyList(), hasTable = false, isDark = isDark, themeKey = themeKey, loadFailed = true)
             }.copy(appearance = TodayWidgetAppearanceStore.read(context, appWidgetId))
         }
     }

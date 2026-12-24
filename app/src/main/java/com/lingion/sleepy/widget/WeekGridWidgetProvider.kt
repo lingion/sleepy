@@ -106,6 +106,7 @@ open class WeekGridWidgetProvider : AppWidgetProvider() {
 
     private fun renderWidget(context: Context, awm: AppWidgetManager, widgetId: Int) {
         var data = loadWeekData(context, widgetId)
+        if (data.loadFailed) return
         val opts = awm.getAppWidgetOptions(widgetId)
         val density = context.resources.displayMetrics.density
 
@@ -1091,7 +1092,7 @@ open class WeekGridWidgetProvider : AppWidgetProvider() {
                 Log.e(TAG, "loadWeekData failed", e)
                 WeekData(days = emptyList(), hasTable = false, isDark = isDark,
                     themeKey = themeKey,
-                    showDate = showDate, visibleDays = visibleDays)
+                    showDate = showDate, visibleDays = visibleDays, loadFailed = true)
             }.copy(appearance = TodayWidgetAppearanceStore.read(context, appWidgetId))
         }
     }

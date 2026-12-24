@@ -129,6 +129,7 @@ class ScrollStripService : RemoteViewsService() {
             when (scope) {
                 SCOPE_TODAY -> {
                     val d = TodayWidgetReceiver.loadDataSync(context, widgetId)
+                    if (d.loadFailed) return
                     // v11: 撤回 v10 逐行子项 — 在 OPPO 真机上三症状同根(无法拖动 +
                     // 双层错位叠影 + TopBar 被覆盖), 实锤 v1 多 child extent 冻结
                     // 复发。回归 v9.1 形态 = 单 child 整张不透明长图,与 TwoDay/
@@ -146,12 +147,14 @@ class ScrollStripService : RemoteViewsService() {
                 }
                 SCOPE_TWODAY -> {
                     val d = TwoDayWidgetReceiver.loadDataSync(context, widgetId)
+                    if (d.loadFailed) return
                     contentHdp = WidgetBitmapRenderers.twoDayContentHeightDp(d)
                     val renderH = ceil(contentHdp)
                     full = WidgetBitmapRenderers.renderTwoDay(context, d, wDp.toFloat(), renderH)
                 }
                 SCOPE_WEEKLIST -> {
                     val d = WeekListWidgetReceiver.loadDataSync(context, widgetId)
+                    if (d.loadFailed) return
                     contentHdp = WidgetBitmapRenderers.weekListContentHeightDp(
                         context, stripHeightData(d, variant, wDp, visibleDays(), todayDow())
                     )
@@ -161,6 +164,7 @@ class ScrollStripService : RemoteViewsService() {
                 SCOPE_WEEKVIEW -> {
                     // issue#31 荣耀 4×5: 周视图内容超出 → 条带全展开长图 (课程数不裁 5)
                     val d = WeekViewWidgetReceiver.loadDataSync(context, widgetId)
+                    if (d.loadFailed) return
                     contentHdp = WidgetBitmapRenderers.weekViewContentHeightDp(
                         context, stripHeightData(d, variant, wDp, visibleDays(), todayDow()), wDp.toFloat()
                     )

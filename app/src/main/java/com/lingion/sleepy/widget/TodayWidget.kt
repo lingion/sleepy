@@ -311,6 +311,7 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
             pushGen: Long = 0L,
             forceScroll: Boolean = WidgetScrollStore.isScrollEnabled(context, id)
         ) {
+            if (data.loadFailed) return
             val navEnabled = receiverClass != null &&
                 TodayWidgetReceiver::class.java.isAssignableFrom(receiverClass)
             val opts = awm.getAppWidgetOptions(id)
@@ -437,6 +438,7 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
                 if (!data.isToday) {
                     TodayDateNavStore.remove(context, id)
                     scrollData = loadDataSync(context, id)
+                    if (scrollData.loadFailed) return
                 }
                 val scrollContentH =
                     if (scrollData === data) contentH
@@ -583,8 +585,9 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
                         )
                     }
                 }
-            } catch (_: Throwable) {
-                WidgetData(date = target, courses = emptyList(), timeJson = TimeTableUtils.DEFAULT_TIME_JSON, hasTable = false, isDark = isDark, themeKey = themeKey, isToday = target == today)
+            } catch (e: Throwable) {
+                android.util.Log.e("TodayWidget", "load widget data failed id=$appWidgetId", e)
+                WidgetData(date = target, courses = emptyList(), timeJson = TimeTableUtils.DEFAULT_TIME_JSON, hasTable = false, isDark = isDark, themeKey = themeKey, isToday = target == today, loadFailed = true)
             }
             return data.copy(appearance = TodayWidgetAppearanceStore.read(context, appWidgetId))
         }

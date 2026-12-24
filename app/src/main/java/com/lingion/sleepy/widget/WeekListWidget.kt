@@ -36,6 +36,7 @@ open class WeekListWidgetReceiver : AppWidgetProvider() {
         // 世代闸 (设计 §9.4, 与 Today 同构): resize 连发时旧渲染结果不得覆盖新内容
         val gen = WidgetResizeCore.bump(id)
         val data = loadDataSync(context, id)
+        if (data.loadFailed) return
         val opts = awm.getAppWidgetOptions(id)
         val (wDp, hDp) = RemoteViewsWidgetHelper.computeSizeDp(opts)
         // SMALL 变体: compact 分支内部还有 150dp 升档闸, 这里直接传 variant
@@ -210,8 +211,9 @@ open class WeekListWidgetReceiver : AppWidgetProvider() {
                         WeekData(days = days, hasTable = true, isDark = isDark, themeKey = themeKey, semesterStatus = if (days.any { it.courses.isNotEmpty() } && status == DateUtils.SemesterStatus.AFTER_END) DateUtils.SemesterStatus.IN_RANGE else status, compactWindow = compactWindow, weekDisplayStatus = source.display.status)
                     }
                 }
-            } catch (_: Throwable) {
-                WeekData(days = emptyList(), hasTable = false, isDark = isDark, themeKey = themeKey)
+            } catch (e: Throwable) {
+                android.util.Log.e("WeekListWidget", "load widget data failed id=$appWidgetId", e)
+                WeekData(days = emptyList(), hasTable = false, isDark = isDark, themeKey = themeKey, loadFailed = true)
             }.copy(appearance = TodayWidgetAppearanceStore.read(context, appWidgetId))
         }
     }
