@@ -23,6 +23,8 @@ import org.json.JSONObject
 
 object UiOpsHandlers {
 
+    /** longTap 未给时长时的按住时间, 超过系统长按判定。 */
+    private const val LONG_TAP_MS = 600L
     private val SCROLL_DIRS = setOf("down", "up", "left", "right")
 
     // ---- /v1/ui/tree ---------------------------------------------------------
@@ -83,8 +85,10 @@ object UiOpsHandlers {
                 val x = if (node != null) node.bounds.centerX else if (body.has("x")) body.getInt("x") else -1
                 val y = if (node != null) node.bounds.centerY else if (body.has("y")) body.getInt("y") else -1
                 if (x < 0 || y < 0) return Envelope.err(400, "tap needs a matching selector or {x,y}")
-                val hold = if (body.has("durationMs")) body.getLong("durationMs") else null
-                val done = rt.tap(node, x, y, if (action == "longTap") hold else null, action == "doubleTap")
+                val hold = if (action == "longTap") {
+                    body.optLong("durationMs", 0L).takeIf { it > 0 } ?: LONG_TAP_MS
+                } else null
+                val done = rt.tap(node, x, y, hold, action == "doubleTap")
                 if (!done) Envelope.err(500, "gesture dispatch failed or timed out") else ok(matched)
             }
             "swipe", "drag" -> {
@@ -126,7 +130,7 @@ object UiOpsHandlers {
                 if (text.isEmpty()) return Envelope.err(400, "input requires non-empty \"text\"")
                 val (node, matched) = if (selector != null) target() else Pair(null, 0)
                 if (selector != null && node == null) return Envelope.err(404, "no node matches the selector")
-                if (!rt.inputText(text, node)) return Envelope.err(500, "text input failed: no target view")
+                if (!rt.inputText(text, node)) return Envelope.err(500, "text input failed: no target view, or it cannot accept these characters")
                 ok(matched)
             }
             "back", "home", "recents", "key" -> {
@@ -136,6 +140,7 @@ object UiOpsHandlers {
                     "recents" -> 187 // KEYCODE_APP_SWITCH
                     else -> if (body.has("keyCode")) body.getInt("keyCode") else return Envelope.err(400, "action \"key\" requires numeric \"keyCode\"")
                 }
+                if (action == "recents") return Envelope.err(400, "recents cannot be triggered from inside the app")
                 if (!rt.systemKey(action, kc)) return Envelope.err(500, "key dispatch failed or timed out")
                 ok(0)
             }
