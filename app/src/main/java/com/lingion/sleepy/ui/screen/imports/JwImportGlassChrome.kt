@@ -735,7 +735,7 @@ private fun JwImportGlassIconButton(
             modifier = modifier.size(44.dp).dbgTag(tag, text = label, role = "button"),
             size = 44.dp,
             iconSize = 20.dp,
-            tint = if (enabled) colors.onSurface else colors.onSurface.copy(alpha = .38f),
+            tint = if (enabled) colors.onSurface else colors.onSurface.copy(alpha = SleepyTheme.Alpha.disabled),
             iconModifier = rotationModifier,
         )
         return
@@ -765,7 +765,7 @@ private fun JwImportGlassIconButton(
                 imageVector = icon,
                 contentDescription = label,
                 modifier = rotationModifier.size(22.dp),
-                tint = if (enabled) colors.onSurface else colors.onSurface.copy(alpha = .38f),
+                tint = if (enabled) colors.onSurface else colors.onSurface.copy(alpha = SleepyTheme.Alpha.disabled),
             )
         }
     }

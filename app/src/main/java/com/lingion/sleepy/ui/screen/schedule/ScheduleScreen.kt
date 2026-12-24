@@ -1000,7 +1000,7 @@ private fun UndoRedoCapsule(
             Icon(
                 imageVector = Icons.AutoMirrored.Outlined.Undo,
                 contentDescription = stringResource(R.string.schedule_undo),
-                tint = colors.onSurfaceVariant.copy(alpha = if (showUndo) 1f else 0.38f),
+                tint = colors.onSurfaceVariant.copy(alpha = if (showUndo) 1f else SleepyTheme.Alpha.disabled),
                 modifier = Modifier.size(20.dp * scale)
             )
         }
@@ -1024,7 +1024,7 @@ private fun UndoRedoCapsule(
             Icon(
                 imageVector = Icons.AutoMirrored.Outlined.Redo,
                 contentDescription = stringResource(R.string.schedule_redo),
-                tint = colors.onSurfaceVariant.copy(alpha = if (showRedo) 1f else 0.38f),
+                tint = colors.onSurfaceVariant.copy(alpha = if (showRedo) 1f else SleepyTheme.Alpha.disabled),
                 modifier = Modifier.size(20.dp * scale)
             )
         }

@@ -759,7 +759,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                                             color = colors.primary,
                                             modifier = Modifier
                                                 .clip(SleepyTheme.pillShape)
-                                                .background(colors.primary.copy(alpha = 0.12f))
+                                                .background(colors.primary.copy(alpha = SleepyTheme.Alpha.tinted))
                                                 .padding(horizontal = 6.dp, vertical = 2.dp)
                                         )
                                     }
@@ -1400,7 +1400,7 @@ private fun ReminderToggleRow(
                         color = colors.primary,
                         modifier = Modifier
                             .clip(SleepyTheme.pillShape)
-                            .background(colors.primary.copy(alpha = 0.12f))
+                            .background(colors.primary.copy(alpha = SleepyTheme.Alpha.tinted))
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     )
                 }

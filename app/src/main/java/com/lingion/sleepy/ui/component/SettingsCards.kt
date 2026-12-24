@@ -201,7 +201,7 @@ fun SettingsFlatCard(
                                             if (index > 0) {
                                                 androidx.compose.foundation.layout.Box(
                                                     Modifier.fillMaxWidth().height(1.dp)
-                                                        .background(LocalGlassColors.current.separator.copy(alpha = .65f)),
+                                                        .background(LocalGlassColors.current.separator.copy(alpha = SleepyTheme.Alpha.inactive)),
                                                 )
                                             }
                                             Row(

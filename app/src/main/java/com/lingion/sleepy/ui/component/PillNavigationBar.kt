@@ -370,7 +370,7 @@ private fun DockNavigationBar(
     // 定宽几何 Seat 中心已知,首帧直接对齐 state.thumbX 与 state.thumbCenter。
 
     val capsuleShape = SleepyTheme.pillShape
-    val glassBg = colors.surfaceContainer.copy(alpha = 0.86f)
+    val glassBg = colors.surfaceContainer.copy(alpha = SleepyTheme.Alpha.navSurface)
 
     // 图标专属动效驱动(NavIconMotion.kt)。经典 dock 无透镜, pressed =
     // 本格手势 down..up 区间(observePressTracker 纯观察上报); 图标动效是纯

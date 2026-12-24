@@ -145,7 +145,7 @@ private fun SettingsGlassColors() = LocalGlassColors.current.copy(
     // Grouped settings retain Glasmio's own hairline color, while their surfaces
     // continue to use Sleepy's theme hierarchy below.
     separator = LocalGlassColors.current.separator,
-    tertiaryContent = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .72f),
+    tertiaryContent = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = SleepyTheme.Alpha.highContent),
     destructive = MaterialTheme.colorScheme.error,
 )
 

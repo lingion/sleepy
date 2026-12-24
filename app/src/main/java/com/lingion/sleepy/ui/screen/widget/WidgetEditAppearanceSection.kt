@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.widget
 
+import com.lingion.sleepy.ui.theme.SleepyTheme
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -476,7 +477,7 @@ private fun AddCustomColorButton(
     ) {
         Canvas(modifier = Modifier.matchParentSize()) {
             drawCircle(
-                color = strokeColor.copy(alpha = 0.6f),
+                color = strokeColor.copy(alpha = SleepyTheme.Alpha.inactive),
                 style = Stroke(
                     width = 1.5.dp.toPx(),
                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 6f), 0f)

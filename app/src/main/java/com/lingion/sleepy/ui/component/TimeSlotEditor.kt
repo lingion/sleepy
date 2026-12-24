@@ -632,7 +632,7 @@ private fun TimeSlotRowItem(
     val containerColor by animateColorAsState(
         targetValue = when {
             dropInvalid -> colors.errorContainer
-            conflictMsg != null -> colors.errorContainer.copy(alpha = 0.4f)
+            conflictMsg != null -> colors.errorContainer.copy(alpha = SleepyTheme.Alpha.placeholder)
             isDragging -> colors.primaryContainer
             isBlank -> colors.secondaryContainer  // 空白行特权视觉: 整卡浅色
             else -> colors.surface

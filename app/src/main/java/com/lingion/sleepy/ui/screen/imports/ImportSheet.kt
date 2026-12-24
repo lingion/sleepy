@@ -1045,7 +1045,7 @@ private fun ImportMethodRow(
         if (trailing != null) {
             Icon(trailing, contentDescription = null, tint = colors.onSurfaceVariant)
         } else if (LocalUiStyle.current == UiStyle.LiquidGlass) {
-            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.onSurfaceVariant.copy(alpha = 0.65f))
+            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.onSurfaceVariant.copy(alpha = SleepyTheme.Alpha.inactive))
         }
     }
 }

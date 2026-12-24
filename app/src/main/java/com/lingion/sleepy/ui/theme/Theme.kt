@@ -401,7 +401,8 @@ object SleepyTheme {
         @ReadOnlyComposable
         get() = SleepyTypography
 
-    /** 语义 alpha 档位 — 替代散落的野值,全 app 只许这几个 */
+    /** 语义 alpha 档位 — 界面代码只引用这里, 需要新语义先在此命名。
+     *  液态玻璃光学参数与取色器上的对比描边不属于语义档位, 留在原处。 */
     object Alpha {
         /** 高内容强调(时间轴文字/主容器上副文字) */
         const val highContent = 0.8f
@@ -422,6 +423,21 @@ object SleepyTheme {
 
         /** 禁用态内容 — 设置行在两种风格下共用 */
         const val disabled = 0.38f
+
+        /** 极淡着色(关于页强调底、未选中分段底) */
+        const val tintedFaint = 0.08f
+
+        /** 占位底色(冲突占位卡、时间段冲突提示底) */
+        const val placeholder = 0.5f
+
+        /** 周课表网格线 — 格线密, 需要比 hairline 实一些 */
+        const val gridLine = 0.42f
+
+        /** 底部导航浮层底色 */
+        const val navSurface = 0.86f
+
+        /** 边缘预览浮层底色 */
+        const val floatingSurface = 0.94f
     }
 
     /** 统一输入框形状 — 全 app 输入框唯一档位(此前 large/medium 混用) */

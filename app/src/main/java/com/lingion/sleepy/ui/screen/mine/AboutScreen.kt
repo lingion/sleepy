@@ -259,7 +259,7 @@ fun AboutScreen(
     ) { innerPadding ->
         // 远端有新版可用且未被关闭时: 整页底色轻刷主题色(alpha 5%) + 顶部 banner 提示,
         // 横幅叉掉 / 关 Toggle 后两者一起消失, 主导航小圆点与 Mine 行高亮同状态
-        val highlightColor = colors.primary.copy(alpha = 0.05f)
+        val highlightColor = colors.primary.copy(alpha = SleepyTheme.Alpha.tintedFaint)
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -761,7 +761,7 @@ private fun UpdateBanner(
         modifier = Modifier
             .fillMaxWidth()
             .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
-            .background(colors.primary.copy(alpha = 0.12f))
+            .background(colors.primary.copy(alpha = SleepyTheme.Alpha.tinted))
             .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)
     ) {
         Row(

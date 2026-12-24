@@ -459,8 +459,8 @@ fun <T> SegmentedSwitcher(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(4.dp))
                                             .background(
-                                                if (isSelected) selectionColors.accent.copy(alpha = 0.14f)
-                                                else selectionColors.unselectedContent.copy(alpha = 0.08f)
+                                                if (isSelected) selectionColors.accent.copy(alpha = SleepyTheme.Alpha.tinted)
+                                                else selectionColors.unselectedContent.copy(alpha = SleepyTheme.Alpha.tintedFaint)
                                             )
                                             .padding(horizontal = 4.dp, vertical = 1.dp)
                                     )
