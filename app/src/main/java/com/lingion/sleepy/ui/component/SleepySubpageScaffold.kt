@@ -2,6 +2,7 @@ package com.lingion.sleepy.ui.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -44,6 +45,8 @@ fun SleepySubpageScaffold(
     snackbarHost: @Composable () -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
+    subtitle: String? = null,
+    backEnabled: Boolean = true,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -62,22 +65,33 @@ fun SleepySubpageScaffold(
         topBar = {
             GlassTopAppBar(
                 title = {
-                    Text(
-                        text = title,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Column {
+                        Text(
+                            text = title,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        subtitle?.let {
+                            Text(
+                                text = it,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
                 },
                 navigationIcon = {
                     if (glasmioChromeEnabled()) {
                         GlasmioIsolatedIconButton(
                             icon = Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = backLabel,
-                            onClick = onBack,
+                            onClick = { if (backEnabled) onBack() },
                             modifier = backModifier,
                         )
                     } else {
-                        GlassIconButton(onClick = onBack, modifier = backModifier) {
+                        GlassIconButton(onClick = onBack, modifier = backModifier, enabled = backEnabled) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
                                 contentDescription = backLabel,

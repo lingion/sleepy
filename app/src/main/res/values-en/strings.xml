@@ -1259,4 +1259,5 @@
     <string name="widget_background_color_custom">Custom background color</string>
     <string name="widget_add_custom_color">Add custom color</string>
     <string name="widget_remove_custom_color">Remove custom color</string>
+    <string name="import_confirm_with_count">Confirm (%1$d)</string>
 </resources>

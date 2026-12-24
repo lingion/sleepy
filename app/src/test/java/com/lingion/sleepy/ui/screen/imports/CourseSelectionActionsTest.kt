@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.data.parser.ScheduleParser
@@ -28,7 +29,7 @@ import org.robolectric.annotation.GraphicsMode
 class CourseSelectionActionsTest {
     @get:Rule val compose = createComposeRule()
 
-    @Test fun glassConfirmFitsToolbarAndPreservesSelectedGroups() = checkActions(UiStyle.LiquidGlass)
+    @Test fun glassConfirmSitsAtTheBottomAndPreservesSelectedGroups() = checkActions(UiStyle.LiquidGlass)
     @Test fun materialConfirmPreservesSelectedGroups() = checkActions(UiStyle.Classic)
 
     private fun checkActions(style: UiStyle) {
@@ -54,9 +55,14 @@ class CourseSelectionActionsTest {
         confirm.assertIsDisplayed().assertIsEnabled()
         val confirmBounds = confirm.fetchSemanticsNode().boundsInRoot
         val allBounds = all.fetchSemanticsNode().boundsInRoot
-        assertTrue("the native action must not fill the toolbar", confirmBounds.width < 180f)
-        assertTrue("the two toolbar controls remain separate", confirmBounds.left >= allBounds.right)
+        assertTrue("the primary action spans the page", confirmBounds.width >= 300f)
+        assertTrue("the primary action sits below the toolbar", confirmBounds.top > allBounds.bottom)
         all.performClick()
+        confirm.assertIsNotEnabled()
+        // 点课程名即可勾选与取消
+        compose.onNodeWithText("math").performClick()
+        confirm.assertIsEnabled()
+        compose.onNodeWithText("math").performClick()
         confirm.assertIsNotEnabled()
         compose.onNodeWithTag("select_course#0").performClick()
         confirm.assertIsEnabled().performClick()

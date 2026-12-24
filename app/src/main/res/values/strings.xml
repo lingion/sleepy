@@ -1285,4 +1285,5 @@
     <string name="widget_background_color_custom">自定义底色</string>
     <string name="widget_add_custom_color">添加自定义底色</string>
     <string name="widget_remove_custom_color">移除自定义底色</string>
+    <string name="import_confirm_with_count">确认（%1$d）</string>
 </resources>
