@@ -162,6 +162,8 @@ fun WidgetSettingsScreen(
                         label = stringResource(R.string.settings_widget_colorless),
                         subtitle = stringResource(R.string.settings_widget_colorless_sub),
                         checked = widgetColorless,
+                        // 经典样式下首行紧跟卡片标题, 不画线; 玻璃样式的标题本身是一行, 保留分隔
+                        showTopSeparator = SettingsLayout.isGlasmioSettings,
                         onCheckedChange = {
                             widgetColorless = it
                             AppPrefs.setWidgetColorless(context, it)
@@ -172,7 +174,6 @@ fun WidgetSettingsScreen(
                         label = stringResource(R.string.settings_widget_separator),
                         subtitle = stringResource(R.string.settings_widget_separator_sub),
                         checked = widgetSeparator,
-                        showTopSeparator = false,
                         onCheckedChange = {
                             widgetSeparator = it
                             AppPrefs.setWidgetSeparator(context, it)

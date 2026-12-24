@@ -331,6 +331,8 @@ internal fun GridDisplaySettings() {
             label = stringResource(R.string.settings_grid_adaptive_height),
             subtitle = stringResource(R.string.settings_grid_adaptive_height_sub),
             checked = adaptiveHeight,
+            // 经典样式下这一行紧跟实验功能小标题, 不能用线把两者隔开
+            showTopSeparator = SettingsLayout.isGlasmioSettings,
             onCheckedChange = { adaptiveHeight = it; AppPrefs.setGridAdaptiveHeight(context, it) },
         )
         SettingToggleRow(
