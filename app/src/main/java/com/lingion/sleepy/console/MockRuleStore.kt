@@ -34,6 +34,9 @@ object MockRuleStore {
         val headers: Map<String, String>,
         val body: ByteArray,
     ) {
+        /** 每条规则只编译一次; 非法 pattern 记为 null。拦截点会在每个资源请求上用到。 */
+        val regex: Regex? by lazy { runCatching { Regex(urlPattern) }.getOrNull() }
+
         override fun equals(other: Any?): Boolean =
             other is MockRule && urlPattern == other.urlPattern &&
                 status == other.status && contentType == other.contentType &&
@@ -54,14 +57,20 @@ object MockRuleStore {
     /** 注册序即优先级, 首个正则命中者胜; 非法 pattern 跳过不炸链。 */
     fun matchRuleIn(rules: List<MockRule>, url: String): MockRule? {
         for (r in rules) {
-            val hit = try {
-                Regex(r.urlPattern).containsMatchIn(url)
-            } catch (_: Exception) {
-                continue
-            }
-            if (hit) return r
+            if (r.regex?.containsMatchIn(url) == true) return r
         }
         return null
+    }
+
+    /** `text/html; charset=GBK` → ("text/html", "GBK"); 缺省分别为 text/html 与 utf-8。 */
+    fun mimeAndCharset(contentType: String): Pair<String, String> {
+        val parts = contentType.split(';').map { it.trim() }
+        val mime = parts.first().ifEmpty { "text/html" }
+        val charset = parts.drop(1)
+            .firstOrNull { it.startsWith("charset=", ignoreCase = true) }
+            ?.substringAfter('=')?.trim('"', ' ')
+            ?.takeIf { it.isNotEmpty() }
+        return mime to (charset ?: "utf-8")
     }
 
     /**
@@ -84,8 +93,9 @@ object MockRuleStore {
         }
     }
 
-    // ===== 装载/变更面（主线程或 handler 线程, volatile 整体替换） =====
+    // ===== 装载/变更面（主线程或 handler 线程; 变更加锁, 读取走 volatile 整体替换） =====
 
+    @Synchronized
     fun init(app: Application) {
         val f = File(app.filesDir, "console_jw_mocks.json")
         file = f
@@ -95,11 +105,20 @@ object MockRuleStore {
     /** 当前规则快照（GET /v1/jw/mock）。 */
     fun list(): List<MockRule> = rules
 
-    fun put(rule: MockRule) = mutate(rules + rule)
+    /** 同一 urlPattern 原位替换（保持优先级）, 否则追加到末尾。 */
+    @Synchronized
+    fun put(rule: MockRule) {
+        val at = rules.indexOfFirst { it.urlPattern == rule.urlPattern }
+        val next = rules.filterNot { it.urlPattern == rule.urlPattern }.toMutableList()
+        next.add(if (at < 0) next.size else at, rule)
+        mutate(next)
+    }
 
+    @Synchronized
     fun remove(urlPattern: String): Boolean =
         rules.any { it.urlPattern == urlPattern }.also { if (it) mutate(rules.filterNot { r -> r.urlPattern == urlPattern }) }
 
+    @Synchronized
     fun clear() = mutate(emptyList())
 
     private fun mutate(next: List<MockRule>) {
@@ -125,9 +144,10 @@ object MockRuleStore {
         val snapshot = rules
         if (snapshot.isEmpty()) return null
         val r = matchRuleIn(snapshot, url) ?: return null
+        val (mime, charset) = mimeAndCharset(r.contentType)
         return WebResourceResponse(
-            r.contentType.substringBefore('/'),
-            r.contentType.substringAfter('/', "utf-8"),
+            mime,
+            charset,
             r.status,
             if (r.status in 200..299) "OK" else "MOCKED",
             r.headers.toMutableMap<String, String>().also { it["Content-Type"] = r.contentType },
