@@ -19,7 +19,10 @@ import com.lingion.sleepy.data.parser.ScheduleParser
 import com.lingion.sleepy.data.repository.ScheduleRepository
 import com.lingion.sleepy.data.undo.SkipUndoCapture
 import com.lingion.sleepy.util.AppPrefs
+import com.lingion.sleepy.util.DateUtils
 import com.lingion.sleepy.util.TimeTableUtils
+import com.lingion.sleepy.widget.WidgetUpdater
+import com.lingion.sleepy.widget.notification.ReminderRescheduler
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -52,6 +55,9 @@ import com.lingion.sleepy.util.AppClock
 // 接缝类型
 // ============================================================================
 
+/** 文本导入未带作息时默认铺满的节次数(与默认作息表一致)。 */
+private const val DEFAULT_NODES = 12
+
 /**
  * data-ops 数据面接缝。方法面刻意收窄到六端点实际用到的 repository 公开 API —
  * 桥接层不做第二套业务逻辑。
@@ -62,6 +68,8 @@ interface ConsoleDataStore {
     suspend fun getTable(id: Long): TimeTableEntity?
     suspend fun getDefaultTable(): TimeTableEntity?
     suspend fun insertTable(table: TimeTableEntity): Long
+    /** repository.importNewTable: 表、课程、默认表切换同事务, 成功后刷新小组件与提醒。 */
+    suspend fun importNewTable(table: TimeTableEntity, courses: List<CourseEntity>, keepGroups: Boolean): Long
     suspend fun updateTable(table: TimeTableEntity)
     suspend fun deleteTable(id: Long)
     suspend fun setDefault(id: Long)
@@ -143,8 +151,7 @@ internal suspend fun handleTableOp(store: ConsoleDataStore, body: String): Strin
             val name = o.optString("name", "").ifBlank { return Envelope.err(400, "create requires non-blank \"name\"") }
             val startDate = o.optString("startDate", "")
                 .ifBlank { return Envelope.err(400, "create requires \"startDate\" (yyyy-MM-dd)") }
-            if (o.has("maxWeek") && o.optInt("maxWeek", -1) <= 0) return Envelope.err(400, "\"maxWeek\" must be > 0")
-            if (o.has("nodesPerDay") && o.optInt("nodesPerDay", -1) <= 0) return Envelope.err(400, "\"nodesPerDay\" must be > 0")
+            tableFieldError(store, o, excludeId = null)?.let { return Envelope.err(400, it) }
             val entity = TimeTableEntity(
                 name = name,
                 startDate = startDate,
@@ -164,6 +171,7 @@ internal suspend fun handleTableOp(store: ConsoleDataStore, body: String): Strin
         "update" -> {
             val id = o.optId() ?: return Envelope.err(400, "update requires numeric \"id\"")
             val current = store.getTable(id) ?: return Envelope.err(400, "no time table with id $id")
+            tableFieldError(store, o, excludeId = id)?.let { return Envelope.err(400, it) }
             val next = current.copy(
                 name = if (o.has("name")) o.getString("name") else current.name,
                 startDate = if (o.has("startDate")) o.getString("startDate") else current.startDate,
@@ -194,6 +202,29 @@ internal suspend fun handleTableOp(store: ConsoleDataStore, body: String): Strin
     }
 }
 
+/** create/update 共用: 只校验请求里出现的字段。范围与备份解析器的钳制范围一致。 */
+private suspend fun tableFieldError(store: ConsoleDataStore, o: JSONObject, excludeId: Long?): String? {
+    if (o.has("startDate") && !isIsoDate(o.optString("startDate"))) return "\"startDate\" must be a valid yyyy-MM-dd date"
+    if (o.has("maxWeek") && o.optInt("maxWeek", -1) !in 1..60) return "\"maxWeek\" must be in 1..60"
+    if (o.has("nodesPerDay") && o.optInt("nodesPerDay", -1) !in 1..30) return "\"nodesPerDay\" must be in 1..30"
+    if (o.has("name")) {
+        val name = o.optString("name")
+        if (name.isBlank()) return "\"name\" must not be blank"
+        val tables = store.getAllTables()
+        val taken = TimeTableUtils.isTableNameTaken(
+            name,
+            tables.map { it.name },
+            store.getAllPeriodTables().map { it.name },
+            excludeCourseTableId = excludeId,
+            courseTableNamesById = tables.associate { it.id to it.name },
+        )
+        if (taken) return "name already in use: $name"
+    }
+    return null
+}
+
+private fun isIsoDate(s: String) = runCatching { LocalDate.parse(s) }.isSuccess
+
 private fun isConsoleTable(name: String) = name.startsWith(SessionHandler.TABLE_PREFIX)
 
 /**
@@ -209,8 +240,9 @@ private suspend fun <T> undoScope(consoleOwned: Boolean, block: suspend () -> T)
  *     视为权威走 KeepingGroups，否则认亲 insertCourses（缺组先按名补组，
  *     与 normalizedImportGroups 的"新名一组一 UUID"结果等价）；
  *  b) `{text|b64|path}` → 复用 ScheduleParser 现通路（与 DebugImportReceiver 同源语义），
- *     新建表承载：表名取解析结果/回退、startDate 缺失用今天、maxWeek 20、nodesPerDay 13、
- *     默认作息、isDefault=false（console 导入不抢默认表，对齐 receiver 的非 importNewTable 通路）。
+ *     经 importNewTable 事务化建表。表名用请求的 name, 缺省为 "console: " + 解析表名;
+ *     总周数、节次数、作息按解析结果与课程实际范围推导; startDate 缺失用今天。
+ *     全库第一张表会成为默认表, 其余不抢默认。
  */
 internal suspend fun handleCourse(store: ConsoleDataStore, deps: CourseDeps, body: String): String {
     val o = parseBody(body) ?: return Envelope.err(400, "body must be a JSON object")
@@ -263,27 +295,36 @@ internal suspend fun handleCourse(store: ConsoleDataStore, deps: CourseDeps, bod
     if (parsed.courses.isEmpty()) {
         return Envelope.err(400, "parsed no courses from the given source")
     }
-    val tableId = store.insertTable(
-        TimeTableEntity(
-            name = parsed.tableName.ifBlank { "导入的课表" },
-            startDate = parsed.startDate.ifBlank { deps.today() },
-            maxWeek = 20,
-            nodesPerDay = 13,
-            timeJson = TimeTableUtils.DEFAULT_TIME_JSON,
-            color = "#FF6750A4",
-            isDefault = false,
-        )
+    val name = o.optString("name", "").ifBlank {
+        SessionHandler.TABLE_PREFIX + " " + parsed.tableName.ifBlank { "导入的课表" }
+    }
+    val courseReach = parsed.courses.filterNot { it.ownTime }.maxOfOrNull { it.startNode + it.step - 1 } ?: 0
+    val timeJson = TimeTableUtils.mergeMostComplete(
+        "",
+        parsed.timeJson,
+        maxOf(parsed.nodesPerDay, courseReach, if (parsed.timeJson.isBlank()) DEFAULT_NODES else 0),
     )
-    val rows = parsed.courses.map { it.copy(id = 0, tableId = tableId) }
-    val ids = when {
-        rows.isEmpty() -> emptyList()
-        // sleepy-v1 契约一：解析端已权威生成 groupId → 必须绕过认亲（§3.4）
-        parsed.groupIdsAuthoritative -> store.insertCoursesKeepingGroups(rows)
-        else -> insertCourseBatch(store, rows)
+    val table = TimeTableEntity(
+        name = name,
+        startDate = DateUtils.normalizeStartDate(parsed.startDate.takeIf(::isIsoDate) ?: deps.today()),
+        maxWeek = maxOf(parsed.maxWeek, parsed.courses.maxOfOrNull { it.endWeek } ?: 20),
+        nodesPerDay = TimeTableUtils.parseTimeSlotRows(timeJson).maxOfOrNull { it.node } ?: DEFAULT_NODES,
+        timeJson = timeJson,
+        color = "#FF6750A4",
+        importSourceJson = parsed.importSourceJson,
+        jwSchoolSourceJson = parsed.jwSchoolSourceJson,
+    )
+    val tableId = try {
+        undoScope(isConsoleTable(name)) {
+            store.importNewTable(table, parsed.courses, parsed.groupIdsAuthoritative)
+        }
+    } catch (e: IllegalArgumentException) {
+        return Envelope.err(400, "import rejected: ${e.message}")
     }
     val data = JSONObject()
         .put("tableId", tableId)
-        .put("inserted", ids.size)
+        .put("inserted", parsed.courses.size)
+        .put("name", store.getTable(tableId)?.name ?: name)
         .put("droppedLines", JSONArray(parsed.droppedLines))
     if (parsed.warnings.isNotEmpty()) data.put("warnings", JSONArray(parsed.warnings))
     return Envelope.ok(data.toString())
@@ -700,14 +741,20 @@ object DataOpsRuntime {
 }
 
 /** [ConsoleDataStore] → [ScheduleRepository] 直桥：零业务逻辑，只解引用 SleepyApp。 */
-private class SleepyAppRepository : ConsoleDataStore {
+internal class SleepyAppRepository : ConsoleDataStore {
     private val repo: ScheduleRepository get() = SleepyApp.get().repository
 
     override suspend fun getAllTables() = repo.getAllTables()
     override suspend fun getReminderTables() = repo.getReminderTables()
     override suspend fun getTable(id: Long) = repo.getTable(id)
     override suspend fun getDefaultTable() = repo.getDefaultTable()
-    override suspend fun insertTable(table: TimeTableEntity) = repo.insertTable(table)
+    /** repository.insertTable 本身不发变更通知, 这里补上, 小组件与提醒才会刷新。 */
+    override suspend fun insertTable(table: TimeTableEntity) = repo.insertTable(table).also {
+        WidgetUpdater.notifyDataChanged(SleepyApp.get())
+        runCatching { ReminderRescheduler.request() }
+    }
+    override suspend fun importNewTable(table: TimeTableEntity, courses: List<CourseEntity>, keepGroups: Boolean) =
+        repo.importNewTable(table, courses, periodTable = null, keepGroups = keepGroups)
     override suspend fun updateTable(table: TimeTableEntity) = repo.updateTable(table)
     override suspend fun deleteTable(id: Long) = repo.deleteTable(id)
     override suspend fun setDefault(id: Long) = repo.setDefault(id)
