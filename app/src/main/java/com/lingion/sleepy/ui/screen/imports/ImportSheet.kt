@@ -1087,7 +1087,7 @@ private fun ImportMethodIcon(icon: ImageVector) {
 }
 
 /** 把 AI 截图转换提示词放进系统剪贴板。转义已在 strings.xml 原文中处理, 这里不做二次替换。 */
-private fun copyAiPrompt(context: Context, prompt: String) {
+internal fun copyAiPrompt(context: Context, prompt: String) {
     val cm = context.getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
     cm.setPrimaryClip(ClipData.newPlainText("prompt", prompt))
 }
@@ -1275,11 +1275,7 @@ private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
                     color = colors.onSurface
                 )
                 Text(
-                    // strings.xml 里 \n/\t 是字面两字符(formatted="false"), 渲染前手动还原 —
-                    // 与下方 ai_prompt_text 同一约定; 否则示例挤成一行, 用户没法照着写
-                    text = stringResource(exampleRes)
-                        .replace("\\n", "\n")
-                        .replace("\\t", "\t"),
+                    text = stringResource(exampleRes),
                     style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                     color = colors.onSurface,
                     modifier = Modifier
