@@ -4,6 +4,7 @@ import com.lingion.sleepy.util.AppLog
 import fi.iki.elonen.NanoHTTPD
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
+import java.io.DataInputStream
 import java.io.File
 
 /**
@@ -84,10 +85,13 @@ class DebugConsoleServer(private val tempDir: File? = null) : NanoHTTPD(HOST, PO
      *  - PUT → files["content"] = saveTmpFile 落盘路径(L1187–1189), 依赖可写
      *    tmpdir(构造注入已修)。PATCH 库无分支(L1164/L1187 只判 POST/PUT),
      *    体不可读; console 路由表无 PATCH, 不受影响。
+     *  - DELETE → 库的 parseBody 读走体后直接丢弃, 必须按 content-length 自己从
+     *    session.inputStream 读。
      * 只查 content 会让全部 POST 恒空 — M1 真机复盘根因(读不出体, 写端点全 400)。
      */
     private fun readBody(session: IHTTPSession): String {
         return try {
+            if (session.method == NanoHTTPD.Method.DELETE) return readRawBody(session)
             val files = HashMap<String, String>()
             session.parseBody(files)
             val contentPath = files["content"]
@@ -125,6 +129,15 @@ class DebugConsoleServer(private val tempDir: File? = null) : NanoHTTPD(HOST, PO
             AppLog.e(TAG, "readBody failed (root: ${root::class.java.name})", t)
             ""
         }
+    }
+
+    private fun contentLength(session: IHTTPSession): Long =
+        session.headers["content-length"]?.trim()?.toLongOrNull() ?: 0L
+
+    private fun readRawBody(session: IHTTPSession): String {
+        val bytes = ByteArray(contentLength(session).toInt())
+        DataInputStream(session.inputStream).readFully(bytes)
+        return String(bytes, Charsets.UTF_8)
     }
 
     /** envelope 的 code 决定 HTTP 状态；ok=true 缺省 200。 */

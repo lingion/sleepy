@@ -40,6 +40,9 @@ class ReadBodyWireTest {
         ConsoleBootstrap.addHandler("/echo", "PUT", requiresToken = true) { req ->
             Envelope.ok(JSONObject().put("body", req.body).toString())
         }
+        ConsoleBootstrap.addHandler("/echo", "DELETE", requiresToken = true) { req ->
+            Envelope.ok(JSONObject().put("body", req.body).toString())
+        }
     }
 
     @Before
@@ -88,6 +91,7 @@ class ReadBodyWireTest {
             Triple("POST", null, """{"n":1}"""),
             Triple("POST", "application/x-www-form-urlencoded", "k=v&j=2"),
             Triple("PUT", json, """{"a":1}"""),
+            Triple("DELETE", json, """{"url_pattern":"课表.*"}"""),
         ).forEach { (method, type, body) ->
             val echoed = JSONObject(post("/echo", body, type, method)).getJSONObject("data").getString("body")
             assertEquals("$method $type ${body.length}", body, echoed)
