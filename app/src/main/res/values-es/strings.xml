@@ -446,6 +446,7 @@
     <string name="today_today">Hoy</string>
     <string name="today_nav_prev_day">Día anterior</string>
     <string name="today_nav_next_day">Día siguiente</string>
+    <string name="today_section_title">Clases de hoy</string>
     <string name="schedule_prev_week">Semana anterior</string>
     <string name="schedule_next_week">Semana siguiente</string>
     <string name="today_nav_back_to_today">Volver a hoy</string>

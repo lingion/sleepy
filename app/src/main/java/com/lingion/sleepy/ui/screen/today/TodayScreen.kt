@@ -148,7 +148,7 @@ fun TodayScreen(
         } else {
             item {
                 SectionHead(
-                    title = stringResource(if (showingNearestBusyDay) R.string.schedule_nearest_busy_day else R.string.widget_today_label),
+                    title = stringResource(if (showingNearestBusyDay) R.string.schedule_nearest_busy_day else R.string.today_section_title),
                     action = stringResource(R.string.n_periods, todayCourses.size)
                 )
             }
@@ -297,7 +297,7 @@ fun CompactTodayPane(
             EmptyToday(semesterStatus = semesterStatus)
         } else {
             SectionHead(
-                title = stringResource(if (showingNearestBusyDay) R.string.schedule_nearest_busy_day else R.string.widget_today_label),
+                title = stringResource(if (showingNearestBusyDay) R.string.schedule_nearest_busy_day else R.string.today_section_title),
                 action = stringResource(R.string.n_periods, todayCourses.size)
             )
             laneRows.forEach { row ->

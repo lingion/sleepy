@@ -563,6 +563,7 @@
     <string name="today_today">今天</string>
     <string name="today_nav_prev_day">前一天</string>
     <string name="today_nav_next_day">后一天</string>
+    <string name="today_section_title">今日课程</string>
     <string name="schedule_prev_week">上一周</string>
     <string name="schedule_next_week">下一周</string>
     <string name="today_nav_back_to_today">回到今天</string>
