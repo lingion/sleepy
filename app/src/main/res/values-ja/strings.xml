@@ -140,6 +140,7 @@
     <string name="import_select_table">時間割を先に選択してください</string>
     <string name="read_failed">読み取り失敗: %1$s</string>
     <string name="cannot_read_file">ファイルを読み取れません</string>
+    <string name="import_file_too_large">ファイルが %1$d MB を超えているため読み込めません</string>
     <string name="format_wakeup_share">WakeUp 共有テキスト</string>
     <string name="format_wakeup_desc">共有テキスト・共有コード</string>
     <string name="format_wakeup_json">WakeUp JSON</string>

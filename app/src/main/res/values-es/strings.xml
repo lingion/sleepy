@@ -140,6 +140,7 @@
     <string name="import_select_table">Selecciona un horario primero</string>
     <string name="read_failed">Error de lectura: %1$s</string>
     <string name="cannot_read_file">No se puede leer el archivo</string>
+    <string name="import_file_too_large">El archivo supera %1$d MB y no se puede importar</string>
     <string name="format_wakeup_share">Texto compartido de WakeUp</string>
     <string name="format_wakeup_desc">Texto compartido o código de compartir</string>
     <string name="format_wakeup_json">WakeUp JSON</string>

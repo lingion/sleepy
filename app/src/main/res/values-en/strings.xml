@@ -145,6 +145,7 @@
     <string name="import_select_table">Please select a schedule first</string>
     <string name="read_failed">Read failed: %1$s</string>
     <string name="cannot_read_file">Cannot read file</string>
+    <string name="import_file_too_large">The file is larger than %1$d MB and cannot be imported</string>
     <string name="format_wakeup_share">WakeUp share text</string>
     <string name="format_wakeup_desc">Share text or share code</string>
     <string name="format_wakeup_json">WakeUp JSON</string>

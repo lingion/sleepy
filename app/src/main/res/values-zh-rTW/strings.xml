@@ -140,6 +140,7 @@
     <string name="import_select_table">請先選擇課表</string>
     <string name="read_failed">讀取失敗: %1$s</string>
     <string name="cannot_read_file">無法讀取檔案</string>
+    <string name="import_file_too_large">檔案超過 %1$d MB，無法匯入</string>
     <string name="format_wakeup_share">WakeUp 分享文字</string>
     <string name="format_wakeup_desc">分享文字或分享口令</string>
     <string name="format_wakeup_json">WakeUp JSON</string>

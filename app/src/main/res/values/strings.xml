@@ -151,6 +151,7 @@
     <string name="import_select_table">请先选择课表</string>
     <string name="read_failed">读取失败: %1$s</string>
     <string name="cannot_read_file">无法读取文件</string>
+    <string name="import_file_too_large">文件超过 %1$d MB，无法导入</string>
     <string name="format_wakeup_share">WakeUp 分享文本</string>
     <string name="format_wakeup_desc">分享文本或分享口令</string>
     <string name="format_wakeup_json">WakeUp JSON</string>

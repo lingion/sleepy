@@ -96,6 +96,7 @@ import com.lingion.sleepy.data.entity.SmartPeriodConfig
 import com.lingion.sleepy.data.entity.TimeTableEntity
 import com.lingion.sleepy.util.DateUtils
 import com.lingion.sleepy.util.TimeTableUtils
+import com.lingion.sleepy.data.parser.ImportText
 import com.lingion.sleepy.data.parser.ScheduleParser
 import com.lingion.sleepy.ui.component.DatePickerField
 import com.lingion.sleepy.ui.component.liquidglass.GlassControlLayout
@@ -253,6 +254,14 @@ fun AddTableScreen(
         }
     }
 
+    // 「用本应用打开」读取失败的原因, 走与文件选择器相同的报错弹窗
+    androidx.compose.runtime.LaunchedEffect(com.lingion.sleepy.MainActivity.pendingImportError) {
+        com.lingion.sleepy.MainActivity.pendingImportError?.let {
+            errorMsg = it
+            com.lingion.sleepy.MainActivity.pendingImportError = null
+        }
+    }
+
     val fieldColors = SleepyTheme.fieldColors()
 
     val filePicker = rememberLauncherForActivityResult(
@@ -263,11 +272,13 @@ fun AddTableScreen(
                 isLoading = true
                 try {
                     val text = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                        context.contentResolver.openInputStream(it)?.bufferedReader()?.use { reader -> reader.readText() }
+                        context.contentResolver.openInputStream(it)?.use(ImportText::read)
                             ?: throw Exception(cannotReadFileMessage)
                     }
                     acceptPreview(buildImportPreview(text, targetTableId, context) { msg -> errorMsg = msg })
                     // 保持页面，预览对话框依赖这里的 preview 状态。
+                } catch (e: ImportText.TooLargeException) {
+                    errorMsg = context.getString(R.string.import_file_too_large, ImportText.MAX_MEGABYTES)
                 } catch (e: Exception) {
                     errorMsg = readFailedFormat.format(e.message)
                 } finally {
