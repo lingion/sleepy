@@ -17,6 +17,9 @@ import com.lingion.sleepy.util.AppClock
  */
 internal object SleepyNativeParser {
 
+    /** AI 回复常把正文放进代码块, 整段复制时会带上围栏行 */
+    private val CODE_FENCE = Regex("""^`{3,}\s*[^\s`|]*$""")
+
     /** 两遍解析: 先扫 T 行(表级), 再解析其余行 */
     fun parse(trimmed: String, defaultTableId: Long, defaultColor: String, sourceText: String = trimmed): ScheduleParser.ParseResult {
         val lines = trimmed.lineSequence().map { it.trimEnd('\r') }.toList()
@@ -125,6 +128,7 @@ internal object SleepyNativeParser {
                 secondTableHeader = true
                 continue
             }
+            if (CODE_FENCE.matches(line)) continue
             if (seenExactLines.contains(line)) { dropped.add(shorten(line)); continue }  // 字节级重复(§7.9)
             val prefix = line.substring(0, 1).uppercase()
 
