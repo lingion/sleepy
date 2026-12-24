@@ -13,6 +13,7 @@ import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -89,5 +90,14 @@ class RepositoryWriteSafetyTest {
         repo.deleteCourseGroup(1, "")
         repo.deleteCourseGroup(1, "missing")
         assertFalse(repo.canUndo)
+    }
+
+    @Test fun failedUndoKeepsTheStep() = runBlocking {
+        // 引用不存在课表的课程行会让恢复事务因外键失败。
+        UndoManager.capture(emptyList(), listOf(course.copy(tableId = 999)), null)
+        assertTrue(runCatching { repo.restoreLastSnapshot() }.isFailure)
+        assertTrue(repo.canUndo)
+        assertFalse(repo.canRedo)
+        assertEquals(listOf(course), repo.getCourses(1))
     }
 }

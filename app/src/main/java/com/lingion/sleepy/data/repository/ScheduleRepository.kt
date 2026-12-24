@@ -89,10 +89,15 @@ class ScheduleRepository(private val db: AppDatabase) {
     suspend fun restoreLastSnapshot(): Boolean {
         val undoSnap = UndoManager.poll() ?: return false
         // 把"撤回前"库态(=当前库态)落入 redo 槽, 用户点 redo 时再恢复回去。
-        val redoSnap = snapshotCurrent()
+        val redoSnap: UndoSnapshot
         UndoManager.restoring = true
         try {
+            redoSnap = snapshotCurrent()
             applySnapshot(undoSnap)
+        } catch (error: Throwable) {
+            // 恢复事务回滚后库态未变, 把这一步放回去
+            UndoManager.reinsertForRedoSymmetry(undoSnap)
+            throw error
         } finally {
             UndoManager.restoring = false
         }
@@ -105,10 +110,14 @@ class ScheduleRepository(private val db: AppDatabase) {
     /** 取消最近一次撤回: redo 槽快照恢复回库, undo 槽收回当前库态。false = 无可取消。 */
     suspend fun redoLastUndo(): Boolean {
         val redoSnap = UndoManager.pollRedo() ?: return false
-        val undoSnap = snapshotCurrent()
+        val undoSnap: UndoSnapshot
         UndoManager.restoring = true
         try {
+            undoSnap = snapshotCurrent()
             applySnapshot(redoSnap)
+        } catch (error: Throwable) {
+            UndoManager.recordRedo(redoSnap)
+            throw error
         } finally {
             UndoManager.restoring = false
         }
