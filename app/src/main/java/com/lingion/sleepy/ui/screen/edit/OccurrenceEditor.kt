@@ -1,5 +1,8 @@
 package com.lingion.sleepy.ui.screen.edit
 
+import android.util.Log
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -84,7 +87,7 @@ internal fun OccurrenceEditor(occurrence: CourseOccurrence, table: TimeTableEnti
                 require(course.fixedDate != null || originalTransfers == occurrence.sourceDate) { context.getString(R.string.occurrence_transfer_changed) }
                 var replacement: com.lingion.sleepy.data.entity.CourseEntity? = null
                 if (delete) {
-                    if (dialogs.ask(context.getString(R.string.occurrence_delete_title), "${course.courseName}\n${occurrence.displayDate} · ${course.nodeString(context)}", context.getString(R.string.occurrence_delete), destructive = true) == null) return@launch
+                    if (dialogs.ask(context.getString(R.string.occurrence_delete_title), "${course.courseName}\n${occurrence.displayDate.format(dateFormatter)} · ${course.nodeString(context)}", context.getString(R.string.occurrence_delete), destructive = true) == null) return@launch
                 } else {
                     val target = date
                     require(target == occurrence.displayDate || DateUtils.semesterStatus(table.startDate, table.maxWeek, target) == DateUtils.SemesterStatus.IN_RANGE) { context.getString(R.string.occurrence_invalid_date) }
@@ -123,7 +126,10 @@ internal fun OccurrenceEditor(occurrence: CourseOccurrence, table: TimeTableEnti
                 if (repo.saveOccurrence(occurrence, replacement, snapshot, table, transfers)) onDismiss()
                 else error = context.getString(R.string.occurrence_stale)
             } catch (cancelled: CancellationException) { throw cancelled
-            } catch (e: Exception) { error = e.message ?: context.getString(R.string.occurrence_save_failed)
+            } catch (e: Exception) {
+                // 只有上面 require 抛出的文案是给用户看的; 数据库等异常的英文原文不上屏
+                Log.e("OccurrenceEditor", "save occurrence failed", e)
+                error = (e as? IllegalArgumentException)?.message ?: context.getString(R.string.occurrence_save_failed)
             } finally { busy = false }
         }
     }
@@ -134,8 +140,8 @@ internal fun OccurrenceEditor(occurrence: CourseOccurrence, table: TimeTableEnti
     )
     ModalBottomSheet(onDismissRequest = { if (!busy) onDismiss() }, sheetState = sheetState, modifier = Modifier.testTag("occurrence-sheet")) {
         Column(Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(com.lingion.sleepy.ui.theme.SleepyTheme.Spacing.md), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(course.courseName, style = MaterialTheme.typography.titleLarge)
-            Text("${occurrence.displayDate} · ${course.nodeString(context)}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            com.lingion.sleepy.ui.component.SleepySheetTitle(course.courseName, padding = PaddingValues(0.dp))
+            Text("${occurrence.displayDate.format(dateFormatter)} · ${course.nodeString(context)}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (!editing) {
                 if (glass) {
                     DialogActionButtons(
@@ -211,14 +217,17 @@ internal fun OccurrenceEditor(occurrence: CourseOccurrence, table: TimeTableEnti
                 }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .toggleable(value = custom, enabled = !busy, role = Role.Switch) { enabled ->
+                            if (enabled) TimeTableUtils.effectiveCourseTime(false, "", "", node.toIntOrNull() ?: course.startNode,
+                                step.toIntOrNull() ?: course.step, table.timeJson)?.let { start = it.first; end = it.second }
+                            custom = enabled
+                        },
                 ) {
-                    Checkbox(custom, { enabled ->
-                        if (enabled) TimeTableUtils.effectiveCourseTime(false, "", "", node.toIntOrNull() ?: course.startNode,
-                            step.toIntOrNull() ?: course.step, table.timeJson)?.let { start = it.first; end = it.second }
-                        custom = enabled
-                    }, enabled = !busy)
-                    Text(context.getString(R.string.occurrence_custom_time), style = MaterialTheme.typography.bodyLarge)
+                    Text(context.getString(R.string.occurrence_custom_time), style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                    com.lingion.sleepy.ui.component.liquidglass.GlassSwitch(checked = custom, onCheckedChange = null, enabled = !busy)
                 }
                 if (custom) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     androidx.compose.material3.TextField(start, { start = it }, label = { Text(context.getString(R.string.occurrence_start)) }, enabled = !busy, singleLine = true, shape = com.lingion.sleepy.ui.theme.SleepyTheme.fieldShape, colors = com.lingion.sleepy.ui.theme.SleepyTheme.fieldColors(), modifier = Modifier.weight(1f))
@@ -237,7 +246,7 @@ internal fun OccurrenceEditor(occurrence: CourseOccurrence, table: TimeTableEnti
             SleepyGlassActionButton(onClick = { save(false) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(if (busy) context.getString(R.string.occurrence_busy) else context.getString(R.string.occurrence_save)) }
                 }
             }
-            error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
             Spacer(Modifier.height(16.dp))
         }
     }
