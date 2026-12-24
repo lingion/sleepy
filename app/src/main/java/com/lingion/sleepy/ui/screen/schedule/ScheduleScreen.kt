@@ -9,7 +9,6 @@ import com.lingion.sleepy.ui.component.liquidglass.rememberGlassMaterialScope
 import com.lingion.sleepy.ui.component.liquidglass.controlFill
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioScheduleCapsule
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioScheduleIconButton
-import com.lingion.sleepy.ui.component.liquidglass.GlasmioProminentActionButton
 import com.lingion.sleepy.ui.component.liquidglass.SleepyGlasmioTopBarHost
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 import androidx.compose.animation.core.MutableTransitionState
@@ -60,8 +59,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import com.lingion.sleepy.ui.component.liquidglass.GlassButton as Button
-import com.lingion.sleepy.ui.component.liquidglass.glassButtonShape
-import com.lingion.sleepy.ui.component.liquidglass.GlassTonalButton as FilledTonalButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -84,6 +81,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lingion.sleepy.R
 import com.lingion.sleepy.console.ui.dbgTag
+import com.lingion.sleepy.ui.component.SleepyEmptyAction
+import com.lingion.sleepy.ui.component.SleepyEmptyState
 import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.data.entity.TimeTableEntity
 import com.lingion.sleepy.ui.component.CardsGridView
@@ -322,7 +321,8 @@ fun ScheduleScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    contentAlignment = Alignment.Center,
                 ) {
                     NoCourseState(
                         tableName = state.currentTable?.name ?: "",
@@ -1045,61 +1045,12 @@ private fun NoCourseState(
     onAddCourse: () -> Unit,
     onImport: () -> Unit
 ) {
-    val colors = MaterialTheme.colorScheme
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(com.lingion.sleepy.ui.component.SettingsLayout.groupShape())
-            .background(colors.surfaceContainer)
-            .padding(horizontal = SleepyTheme.Spacing.lg, vertical = SleepyTheme.Spacing.lg),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(SleepyTheme.Spacing.sm)
-    ) {
-        Text(
-            text = stringResource(R.string.schedule_empty_name, tableName),
-            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
-            color = colors.onSurface
-        )
-        Text(
-            text = stringResource(R.string.schedule_empty_name_hint),
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.onSurfaceVariant
-        )
-        if (glasmioChromeEnabled()) {
-            SleepyGlasmioTopBarHost(surfaceColor = colors.surfaceContainer) {
-                Column(verticalArrangement = Arrangement.spacedBy(SleepyTheme.Spacing.sm)) {
-                    GlasmioProminentActionButton(
-                        onClick = onAddCourse,
-                        modifier = Modifier.fillMaxWidth().dbgTag("schedule_add", role = "button"),
-                    ) {
-                        Text(stringResource(R.string.schedule_manual_first))
-                    }
-                    GlasmioProminentActionButton(
-                        onClick = onImport,
-                        emphasis = io.github.neoruaa.glasmio.glass.GlassEmphasis.Regular,
-                        modifier = Modifier.fillMaxWidth().dbgTag("schedule_import", role = "button"),
-                    ) {
-                        Text(stringResource(R.string.schedule_go_manage))
-                    }
-                }
-            }
-        } else {
-            Button(
-                onClick = onAddCourse,
-                modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.ctaHeight).dbgTag("schedule_add", role = "button"),
-                shape = glassButtonShape(SleepyTheme.Buttons.shape),
-            ) {
-                Text(stringResource(R.string.schedule_manual_first))
-            }
-            FilledTonalButton(
-                onClick = onImport,
-                modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.ctaHeight).dbgTag("schedule_import", role = "button"),
-                shape = glassButtonShape(SleepyTheme.Buttons.shape),
-            ) {
-                Text(stringResource(R.string.schedule_go_manage))
-            }
-        }
-    }
+    SleepyEmptyState(
+        title = stringResource(R.string.schedule_empty_name, tableName),
+        description = stringResource(R.string.schedule_empty_name_hint),
+        primaryAction = SleepyEmptyAction(stringResource(R.string.schedule_manual_first), "schedule_add", onAddCourse),
+        secondaryAction = SleepyEmptyAction(stringResource(R.string.schedule_go_manage), "schedule_import", onImport),
+    )
 }
 
 @Composable
@@ -1108,60 +1059,12 @@ private fun EmptyState(
     onGoImport: () -> Unit = {},
     onCreateTable: () -> Unit = {}
 ) {
-    val colors = MaterialTheme.colorScheme
-    Column(
-        modifier = modifier
-            .padding(horizontal = SleepyTheme.Spacing.md)
-            .clip(com.lingion.sleepy.ui.component.SettingsLayout.groupShape())
-            .background(colors.surfaceContainer)
-            .padding(horizontal = SleepyTheme.Spacing.lg, vertical = SleepyTheme.Spacing.lg),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(SleepyTheme.Spacing.sm)
-    ) {
-        Text(
-            text = stringResource(R.string.schedule_empty),
-            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
-            color = colors.onSurface
-        )
-        Text(
-            text = stringResource(R.string.schedule_empty_hint),
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.onSurfaceVariant
-        )
-        // 主按钮 = 导入第一张课表，副按钮 = 手动创建第一张课表（Glasmio 区分 Prominent 与 Regular 主次层级）
-        if (glasmioChromeEnabled()) {
-            SleepyGlasmioTopBarHost(surfaceColor = colors.surfaceContainer) {
-                Column(verticalArrangement = Arrangement.spacedBy(SleepyTheme.Spacing.sm)) {
-                    GlasmioProminentActionButton(
-                        onClick = onGoImport,
-                        modifier = Modifier.fillMaxWidth().dbgTag("schedule_go_import", role = "button"),
-                    ) {
-                        Text(stringResource(R.string.schedule_empty_import))
-                    }
-                    GlasmioProminentActionButton(
-                        onClick = onCreateTable,
-                        emphasis = io.github.neoruaa.glasmio.glass.GlassEmphasis.Regular,
-                        modifier = Modifier.fillMaxWidth().dbgTag("schedule_create_table", role = "button"),
-                    ) {
-                        Text(stringResource(R.string.schedule_empty_create_table))
-                    }
-                }
-            }
-        } else {
-            Button(
-                onClick = onGoImport,
-                modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.ctaHeight).dbgTag("schedule_go_import", role = "button"),
-                shape = glassButtonShape(SleepyTheme.Buttons.shape),
-            ) {
-                Text(stringResource(R.string.schedule_empty_import))
-            }
-            FilledTonalButton(
-                onClick = onCreateTable,
-                modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.ctaHeight).dbgTag("schedule_create_table", role = "button"),
-                shape = glassButtonShape(SleepyTheme.Buttons.shape),
-            ) {
-                Text(stringResource(R.string.schedule_empty_create_table))
-            }
-        }
-    }
+    // 主按钮 = 导入第一张课表, 副按钮 = 手动创建第一张课表
+    SleepyEmptyState(
+        modifier = modifier,
+        title = stringResource(R.string.schedule_empty),
+        description = stringResource(R.string.schedule_empty_hint),
+        primaryAction = SleepyEmptyAction(stringResource(R.string.schedule_empty_import), "schedule_go_import", onGoImport),
+        secondaryAction = SleepyEmptyAction(stringResource(R.string.schedule_empty_create_table), "schedule_create_table", onCreateTable),
+    )
 }

@@ -1,5 +1,7 @@
 package com.lingion.sleepy.ui.screen.today
 
+import com.lingion.sleepy.ui.component.SleepyEmptyAction
+import com.lingion.sleepy.ui.component.SleepyEmptyState
 import com.lingion.sleepy.ui.component.SleepySubpageScaffold
 import android.app.PendingIntent
 import android.content.Context
@@ -19,7 +21,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.*
-import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton as TextButton
 import com.lingion.sleepy.ui.component.liquidglass.SleepyGlasmioPageHost
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -113,11 +114,13 @@ private fun DailyAgendaScreen(date: LocalDate, agenda: DailyAgenda?, failed: Boo
             item { Text(date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)), style = MaterialTheme.typography.titleMedium) }
             when {
                 failed -> item {
-                    Text(stringResource(R.string.agenda_load_error))
-                    TextButton(onClick = retry) { Text(stringResource(R.string.holiday_data_retry)) }
+                    SleepyEmptyState(
+                        title = stringResource(R.string.agenda_load_error),
+                        primaryAction = SleepyEmptyAction(stringResource(R.string.holiday_data_retry), onClick = retry),
+                    )
                 }
-                agenda == null -> item { Text(stringResource(R.string.loading)) }
-                agenda.items.isEmpty() -> item { Text(stringResource(R.string.agenda_empty)) }
+                agenda == null -> item { SleepyEmptyState(title = stringResource(R.string.loading)) }
+                agenda.items.isEmpty() -> item { SleepyEmptyState(title = stringResource(R.string.agenda_empty)) }
                 else -> {
                     item { Text(stringResource(R.string.agenda_count, agenda.items.size, agenda.tableCount)) }
                     items(agenda.items) { item ->

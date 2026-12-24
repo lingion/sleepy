@@ -1060,6 +1060,7 @@
     <string name="period_tables_title">Horario de períodos</string>
     <string name="period_table_edit_title">Editar horario de períodos</string>
     <string name="all_period_tables">Todos los horarios de períodos</string>
+    <string name="period_tables_empty">Aún no hay horarios de periodos</string>
     <string name="period_table_bound_count">Vinculado a %1$d horario(s)</string>
     <string name="period_table_new">Nuevo horario de períodos</string>
     <string name="period_table_copy">Duplicar horario de períodos</string>

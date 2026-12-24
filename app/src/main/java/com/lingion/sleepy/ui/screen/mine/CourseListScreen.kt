@@ -62,14 +62,10 @@ fun CourseListScreen(
         if (grouped.isEmpty()) {
             // 空态: 当前课表无任何课程
             Box(
-                modifier = Modifier.fillMaxSize().padding(padding),
+                modifier = Modifier.fillMaxSize().padding(padding).padding(SettingsLayout.pageInset),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = stringResource(R.string.course_list_empty),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = colors.onSurfaceVariant
-                )
+                com.lingion.sleepy.ui.component.SleepyEmptyState(title = stringResource(R.string.course_list_empty))
             }
         } else {
             LazyColumn(

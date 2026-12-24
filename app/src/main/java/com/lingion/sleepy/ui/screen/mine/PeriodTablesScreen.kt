@@ -97,6 +97,9 @@ fun PeriodTablesScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)
             ) {
+                if (periodTables.isEmpty()) {
+                    item { com.lingion.sleepy.ui.component.SleepyEmptyState(title = stringResource(R.string.period_tables_empty)) }
+                }
                 items(periodTables, key = { it.id }) { pt ->
                     val openEdit = { onOpenEdit(pt.id) }
                     val copy: () -> Unit = {

@@ -1,6 +1,7 @@
 package com.lingion.sleepy.ui.screen.today
 
 import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.SleepyEmptyState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,7 +25,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -492,61 +492,12 @@ private fun Stat(label: String, bg: Color, fg: Color) {
 
 @Composable
 private fun EmptyToday(semesterStatus: DateUtils.SemesterStatus = DateUtils.SemesterStatus.IN_RANGE) {
-    val colors = MaterialTheme.colorScheme
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(SettingsLayout.groupShape())
-            .background(colors.surfaceContainer)
-            .padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Icon(
-            imageVector = Icons.Outlined.Schedule,
-            contentDescription = null,
-            tint = colors.onSurfaceVariant,
-            modifier = Modifier.size(48.dp)
-        )
-        when (semesterStatus) {
-            DateUtils.SemesterStatus.BEFORE_START -> {
-                Text(
-                    text = stringResource(R.string.semester_not_started),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = colors.onSurface
-                )
-                Text(
-                    text = stringResource(R.string.today_semester_out_hint),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant
-                )
-            }
-            DateUtils.SemesterStatus.AFTER_END -> {
-                Text(
-                    text = stringResource(R.string.semester_ended),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = colors.onSurface
-                )
-                Text(
-                    text = stringResource(R.string.today_semester_out_hint),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant
-                )
-            }
-            else -> {
-                Text(
-                    text = stringResource(R.string.schedule_no_course_today),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = colors.onSurface
-                )
-                Text(
-                    text = stringResource(R.string.today_no_course),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant
-                )
-            }
-        }
+    val (title, hint) = when (semesterStatus) {
+        DateUtils.SemesterStatus.BEFORE_START -> R.string.semester_not_started to R.string.today_semester_out_hint
+        DateUtils.SemesterStatus.AFTER_END -> R.string.semester_ended to R.string.today_semester_out_hint
+        else -> R.string.schedule_no_course_today to R.string.today_no_course
     }
+    SleepyEmptyState(title = stringResource(title), description = stringResource(hint))
 }
 
 @Composable

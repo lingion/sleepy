@@ -118,6 +118,9 @@ fun AllTablesScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)
         ) {
+            if (state.tables.isEmpty()) {
+                item { com.lingion.sleepy.ui.component.SleepyEmptyState(title = stringResource(R.string.schedule_empty)) }
+            }
             itemsIndexed(state.tables, key = { _, table -> table.id }) { _, table ->
                 val isCurrent = table.id == state.selectedTableId
                 val jwSourceSchool = remember(table.jwSchoolSourceJson, table.jwSchoolSourceVerified, jwSchools) {

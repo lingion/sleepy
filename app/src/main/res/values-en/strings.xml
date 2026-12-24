@@ -1079,6 +1079,7 @@
     <string name="period_tables_title">Bell schedule</string>
     <string name="period_table_edit_title">Edit bell schedule</string>
     <string name="all_period_tables">All bell schedules</string>
+    <string name="period_tables_empty">No period tables yet</string>
     <string name="period_table_bound_count">Bound to %1$d timetable(s)</string>
     <string name="period_table_new">New bell schedule</string>
     <string name="period_table_copy">Duplicate bell schedule</string>
