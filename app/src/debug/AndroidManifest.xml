@@ -4,11 +4,8 @@
     <!-- Debug-only 组件：仅 debug 构建包含，release 完全不含这些注入/调度入口。
          生产用户拿到的 release APK 里不存在 DebugImportReceiver / DebugScheduleReceiver。 -->
 
-    <permission
-        android:name="com.lingion.sleepy.permission.DEBUG_TOOL"
-        android:protectionLevel="signature" />
-
-    <uses-permission android:name="com.lingion.sleepy.permission.DEBUG_TOOL" />
+    <!-- 导出的调试入口一律要求 android.permission.DUMP: adb shell 持有, 普通应用拿不到。
+         不用自定义签名权限, 否则 adb 无法触发。 -->
 
     <application>
         <!-- Debug: Agent Debug Console 自动装配入口（Application.onCreate 前触发,
@@ -23,12 +20,14 @@
         <activity
             android:name=".debug.DebugImportReceiver"
             android:exported="true"
+            android:permission="android.permission.DUMP"
             android:label="Debug Import"
             android:theme="@android:style/Theme.NoDisplay" />
 
         <receiver
             android:name="com.lingion.sleepy.debug.DebugScheduleReceiver"
-            android:exported="true">
+            android:exported="true"
+            android:permission="android.permission.DUMP">
             <intent-filter>
                 <action android:name="com.lingion.sleepy.debug.SCHEDULE_NOW" />
             </intent-filter>
