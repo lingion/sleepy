@@ -732,25 +732,26 @@ object DataOpsRuntime {
                     releaseUnlocked = { DebugGate.isReleaseUnlocked },
                 )
             },
-            course = {
-                CourseDeps(
-                    readFile = { path ->
-                        val roots = listOfNotNull(app.filesDir, app.getExternalFilesDir(null))
-                            .map { File(it, IMPORT_DIR) }
-                        resolveImportFile(roots, path)
-                            ?.takeIf { it.canRead() && it.length() <= DebugConsoleServer.MAX_BODY_BYTES }
-                            ?.let { runCatching { it.readText(Charsets.UTF_8) }.getOrNull() }
-                    },
-                    readClipboard = {
-                        val cm = app.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                        cm?.primaryClip?.takeIf { it.itemCount > 0 }
-                            ?.getItemAt(0)?.coerceToText(app)?.toString()
-                    },
-                    today = { LocalDate.now(AppClock).toString() },
-                )
-            },
+            course = { courseDeps(app) },
         )
     }
+
+    /** 文本导入的外部来源: 限定目录内的文件、剪贴板、虚拟时钟下的今天。 */
+    internal fun courseDeps(app: Application) = CourseDeps(
+        readFile = { path ->
+            val roots = listOfNotNull(app.filesDir, app.getExternalFilesDir(null))
+                .map { File(it, IMPORT_DIR) }
+            resolveImportFile(roots, path)
+                ?.takeIf { it.canRead() && it.length() <= DebugConsoleServer.MAX_BODY_BYTES }
+                ?.let { runCatching { it.readText(Charsets.UTF_8) }.getOrNull() }
+        },
+        readClipboard = {
+            val cm = app.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+            cm?.primaryClip?.takeIf { it.itemCount > 0 }
+                ?.getItemAt(0)?.coerceToText(app)?.toString()
+        },
+        today = { LocalDate.now(AppClock).toString() },
+    )
 
     /** assets 目录行 + 覆盖层套用（与 JwImportViewModel.loadSchools 同一链路口径）。 */
     private suspend fun loadCatalog(app: Application): List<JwSchoolInfo> = try {

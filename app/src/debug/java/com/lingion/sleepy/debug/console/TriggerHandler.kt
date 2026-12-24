@@ -3,6 +3,9 @@ package com.lingion.sleepy.debug.console
 import android.app.Application
 import com.lingion.sleepy.console.ConsoleBootstrap
 import com.lingion.sleepy.console.Envelope
+import com.lingion.sleepy.console.handlers.DataOpsRuntime
+import com.lingion.sleepy.console.handlers.SleepyAppRepository
+import com.lingion.sleepy.console.handlers.handleCourse
 import com.lingion.sleepy.debug.DebugTriggers
 import com.lingion.sleepy.widget.WidgetUpdater
 import com.lingion.sleepy.widget.notification.ReminderRescheduler
@@ -18,8 +21,7 @@ import org.json.JSONObject
  *
  * 语义：{type, ...payload} 分派到 DebugImportReceiver 的六能力, payload 对齐
  * 原 receiver extras 键名（courseName/room/startTime/teacher/delayMin）。
- * sync/import 型走 data-ops 已有通路, 此处 import_helper 保留 receiver 的
- * b64/path/clipboard 三源导入语义。
+ * import_helper 走 data-ops 的文本导入通路（text/b64/path, path 可为 clipboard）。
  */
 object TriggerHandler {
 
@@ -50,7 +52,7 @@ object TriggerHandler {
         }
         fun str(key: String, default: String) = o.optString(key, default)
         return try {
-            val summary = when (type) {
+            val summary: Any = when (type) {
                 // 语义别名层（SPEC §3 六 type）
                 "before_class_alarm", "notification", "schedule_before_class_now" ->
                     runBlocking { DebugTriggers.scheduleBeforeClassNow(app) }
@@ -103,40 +105,19 @@ object TriggerHandler {
     /** 参数级错误（区别于 500 执行失败）。 */
     class BadRequest(message: String) : Exception(message)
 
-    /**
-     * import_helper = receiver 的文本导入能力走 console 侧等价物：payload 支持
-     * {text} 直给 或 {b64}；解析与落库语义对齐 ScheduleParser.parse（原 receiver）。
-     */
-    private fun importViaDataOps(app: Application, o: JSONObject): String {
-        val text = when {
-            o.has("text") -> o.getString("text")
-            o.has("b64") -> String(
-                android.util.Base64.decode(o.getString("b64"), android.util.Base64.DEFAULT),
-                Charsets.UTF_8
-            )
-            else -> throw BadRequest("import_helper requires text or b64")
+    /** import_helper 与 /v1/data/course 的文本通路是同一实现, 落库结果一致。 */
+    private fun importViaDataOps(app: Application, o: JSONObject): JSONObject {
+        if (!o.has("text") && !o.has("b64") && !o.has("path")) {
+            throw BadRequest("import_helper requires text, b64 or path")
         }
-        return runBlocking {
-            val repo = com.lingion.sleepy.SleepyApp.get().repository
-            val parseResult = com.lingion.sleepy.data.parser.ScheduleParser
-                .parse(text, 0L).getOrThrow()
-            val tableId = repo.insertTable(
-                com.lingion.sleepy.data.entity.TimeTableEntity(
-                    name = parseResult.tableName.ifBlank { "导入的课表" },
-                    startDate = parseResult.startDate.ifBlank {
-                        java.time.LocalDate.now(com.lingion.sleepy.util.AppClock).toString()
-                    },
-                    maxWeek = 20,
-                    nodesPerDay = 13,
-                    timeJson = com.lingion.sleepy.util.TimeTableUtils.DEFAULT_TIME_JSON,
-                    color = "#FF6750A4",
-                    isDefault = false
-                )
-            )
-            val ids = repo.insertCourses(
-                parseResult.courses.map { it.copy(id = 0, tableId = tableId) }
-            )
-            "tableId=$tableId inserted=${ids.size}"
-        }
+        val body = JSONObject()
+        listOf("text", "b64", "path", "name").forEach { key -> if (o.has(key)) body.put(key, o.get(key)) }
+        val res = JSONObject(
+            runBlocking {
+                handleCourse(SleepyAppRepository(), DataOpsRuntime.courseDeps(app), body.toString())
+            }
+        )
+        if (!res.getBoolean("ok")) throw BadRequest(res.optString("error"))
+        return res.getJSONObject("data")
     }
 }

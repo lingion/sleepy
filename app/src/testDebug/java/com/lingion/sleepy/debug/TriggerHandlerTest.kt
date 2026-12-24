@@ -49,6 +49,16 @@ class TriggerHandlerTest {
     }
 
     @Test
+    fun import_helper_uses_the_course_import_path() = runBlocking {
+        val body = JSONObject().put("type", "import_helper")
+            .put("text", "晚课\t张三\tA101\t1\t13-14\t1-16\t0").toString()
+        assertTrue(call(body).getBoolean("ok"))
+        val table = room.repo.getAllTables().single { it.name !in userTables && it.name != "console: tmp" }
+        assertTrue(table.name.startsWith("console: "))
+        assertEquals(1, room.repo.getCourses(table.id).size)
+    }
+
+    @Test
     fun deleting_non_default_tables_requires_confirm() {
         val before = names()
         assertFalse(call("""{"type":"delete_non_default_tables"}""").getBoolean("ok"))
