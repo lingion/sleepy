@@ -640,6 +640,9 @@
     <string name="theme_editor_preview_card_room">教一 302</string>
     <string name="theme_editor_delete_confirm">刪除這個自訂主題?</string>
     <string name="theme_editor_delete_confirm_body">刪除後使用該主題的頁面與小工具將回落到預設主題「淡紫」。</string>
+    <string name="theme_editor_discard_title">放棄修改?</string>
+    <string name="theme_editor_discard_body">這次對主題的改動還沒有儲存。</string>
+    <string name="theme_editor_discard_action">放棄</string>
 <string name="appearance_section_theme">主題色彩</string>
     <string name="appearance_section_dock_theme">介面風格</string>
     <string name="dock_theme_classic">Material Design</string>

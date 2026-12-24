@@ -412,6 +412,14 @@ internal fun SleepyNavHost(
                 onThemeModeChange = onThemeModeChange,
                 navDock = navDock,
                 onNavDockChange = onNavDockChange,
+                onOpenThemeEditor = { navigator.openCustomThemeEditor(it) },
+            )
+        }
+
+        entry<SleepyRoute.CustomThemeEditor> { key ->
+            com.lingion.sleepy.ui.screen.mine.CustomThemeEditorDestination(
+                themeId = key.themeId,
+                onClose = { navigator.pop() },
             )
         }
 

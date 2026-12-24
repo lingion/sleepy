@@ -42,7 +42,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -104,18 +103,13 @@ fun AppearanceScreen(
     onThemeModeChange: (String) -> Unit = {},
     navDock: Boolean = false,
     onNavDockChange: (Boolean) -> Unit = {},
+    onOpenThemeEditor: (String?) -> Unit = {},
 ) {
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
     val currentKey by AppPrefs.themeKeyFlow(context).collectAsState(initial = AppPrefs.getThemeKey(context))
     val dockTheme by AppPrefs.dockThemeFlow(context).collectAsState(initial = AppPrefs.getDockTheme(context))
     val selectedMode = themeMode
-    // 自定义主题编辑器 overlay(创建时 editingTheme=null;微调时载入草稿)
-    var showEditor by remember { mutableStateOf(false) }
-    var editingTheme by remember { mutableStateOf<com.lingion.sleepy.data.CustomTheme?>(null) }
-    // 编辑器保存/删除后刷新网格列表
-    var customListVersion by remember { mutableIntStateOf(0) }
-
     // 选主题/模式后立即刷小组件: 之前只写 SP 不刷 widget → 小组件不跟主题变
     val widgetScope = remember { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
     fun refreshWidgets() {
@@ -218,7 +212,7 @@ fun AppearanceScreen(
 
             // 2 列网格 5 套预设 + 新建卡 + 自定义主题卡(混排,奇数补空位)
             item {
-                val customThemes = remember(customListVersion) { CustomThemeStore.getAll(context) }
+                val customThemes = remember { CustomThemeStore.getAll(context) }
                 // 网格单元序列:5 预设卡 → 各自定义卡 → 加号永远最后(2026-09-11 用户定稿:
                 // 自定义卡与预设卡同列紧密堆积,加号只排在整个网格末尾)
                 val cells: List<ThemeGridCell> = buildList {
@@ -238,7 +232,7 @@ fun AppearanceScreen(
                                             onClick = { AppPrefs.setThemeKey(context, cell.preset.key); refreshWidgets() }
                                         )
                                         is ThemeGridCell.NewTheme -> NewThemeCard(
-                                            onClick = { showEditor = true; editingTheme = null }
+                                            onClick = { onOpenThemeEditor(null) }
                                         )
                                         is ThemeGridCell.Custom -> CustomThemeCard(
                                             theme = cell.theme,
@@ -247,7 +241,7 @@ fun AppearanceScreen(
                                                 AppPrefs.setThemeKey(context, ThemePresets.CUSTOM_KEY_PREFIX + cell.theme.id)
                                                 refreshWidgets()
                                             },
-                                            onEdit = { showEditor = true; editingTheme = cell.theme }
+                                            onEdit = { onOpenThemeEditor(cell.theme.id) }
                                         )
                                     }
                                 }
@@ -371,38 +365,6 @@ fun AppearanceScreen(
             }
 
         }
-    }
-
-    // 编辑器 overlay — 全屏覆盖在外观页之上(仿其他 overlay 页的层叠样式)
-    if (showEditor) {
-        CustomThemeEditorScreen(
-            editing = editingTheme,
-            nextThemeNumber = remember(customListVersion) { CustomThemeStore.getAll(context).size + 1 },
-            onBack = { showEditor = false; editingTheme = null },
-            onSaved = { saved ->
-                CustomThemeStore.save(context, saved)
-                AppPrefs.setThemeKey(context, ThemePresets.CUSTOM_KEY_PREFIX + saved.id)
-                customListVersion++
-                // 保存即应用(2026-09-21 用户反馈): 无条件把 theme_key 落到本次保存的主题 —
-                // themeKeyFlow 只听 sleepy_prefs 的 theme_key, 只写 custom_themes 文件
-                // 不会触发 SleepyThemeProvider 重组, app 配色纹丝不动。新建主题此前更是
-                // "保存了但从没被应用过"。
-                refreshWidgets()
-                showEditor = false
-                editingTheme = null
-            },
-            onDeleted = { id ->
-                CustomThemeStore.delete(context, id)
-                customListVersion++
-                // 删除的正是当前应用主题 → 写回 default(与 unknown-key 回落语义一致)
-                if (currentKey == ThemePresets.CUSTOM_KEY_PREFIX + id) {
-                    AppPrefs.setThemeKey(context, ThemePresets.KEY_DEFAULT)
-                    refreshWidgets()
-                }
-                showEditor = false
-                editingTheme = null
-            }
-        )
     }
 }
 

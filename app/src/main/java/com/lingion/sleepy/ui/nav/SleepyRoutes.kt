@@ -20,6 +20,7 @@ sealed interface SleepyRoute : NavKey {
         val prevDefault: Long = NO_ID,
     ) : SleepyRoute
     @Serializable data object Appearance : SleepyRoute
+    @Serializable data class CustomThemeEditor(val themeId: String? = null) : SleepyRoute
     @Serializable data object PeriodHeaderSettings : SleepyRoute
     @Serializable data object ScheduleDisplay : SleepyRoute
     @Serializable data object Backup : SleepyRoute

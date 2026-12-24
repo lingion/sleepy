@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.nav.LocalNavigationEntryActive
 import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.theme.LocalUiStyle
@@ -63,7 +64,7 @@ import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
 import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 
 /**
- * 自定义主题创建/微调编辑器 — 外观页弹出(overlay 全屏页,样式仿现有 Screen)。
+ * 自定义主题创建/微调编辑器 — 外观页的下级导航页。
  *
  * 三动作区:随机生成 / 选主色生成整套 / 逐角色手选。
  * 草稿语义:全部改动只改内存草稿 [draft],底部「保存」才落 CustomThemeStore。
@@ -82,27 +83,27 @@ fun CustomThemeEditorScreen(
 ) {
     val colors = MaterialTheme.colorScheme
 
-    // 系统返回手势: 编辑器是 AppearanceScreen 内部 overlay(不在 MainActivity overlayStack),
-    // 不拦截的话返回键会命中外层 handler 把整个外观页弹掉。此处拦截先关编辑器回外观页
-    // (Compose BackHandler 后组合者优先生效)。
-    BackHandler { onBack() }
-
     // ── 草稿:所有改动只动这里,保存才落盘 ──
     val defaultName = stringResource(R.string.theme_custom_default_name, nextThemeNumber)
-    var draft by remember(editing) {
-        mutableStateOf(
-            editing ?: CustomTheme(
-                id = "",   // 保存时由调用方生成
-                name = defaultName,
-                primary = "#7C4DFF",
-                secondary = "#546E7A",
-                tertiary = "#EF6C00",
-                surfaceHue = 265.0,
-                surfaceChroma = 8.0,
-                createdAt = AppClock.millis() / 1000
-            )
+    val initialDraft = remember(editing) {
+        editing ?: CustomTheme(
+            id = "",   // 保存时由调用方生成
+            name = defaultName,
+            primary = "#7C4DFF",
+            secondary = "#546E7A",
+            tertiary = "#EF6C00",
+            surfaceHue = 265.0,
+            surfaceChroma = 8.0,
+            createdAt = AppClock.millis() / 1000
         )
     }
+    var draft by remember(initialDraft) { mutableStateOf(initialDraft) }
+
+    // 草稿有改动时返回先确认; 无改动时不拦截, 系统返回手势交给导航栈做预测性返回
+    val dirty = draft != initialDraft
+    var showDiscardConfirm by remember { mutableStateOf(false) }
+    val requestBack: () -> Unit = { if (dirty) { showDiscardConfirm = true } else { onBack() } }
+    BackHandler(enabled = dirty && LocalNavigationEntryActive.current) { showDiscardConfirm = true }
 
     // 取色器状态:null = 关闭;非 null = 正在编辑该角色的种子
     var pickingRole by remember { mutableStateOf<String?>(null) }
@@ -111,7 +112,7 @@ fun CustomThemeEditorScreen(
 
     SleepySubpageScaffold(
         title = stringResource(if (editing == null) R.string.theme_new else R.string.theme_custom_edit),
-        onBack = onBack,
+        onBack = requestBack,
         modifier = Modifier.fillMaxSize().background(colors.background)
     ) { padding ->
         LazyColumn(
@@ -328,6 +329,36 @@ fun CustomThemeEditorScreen(
                 pickingRole = null
             },
             onDismiss = { pickingRole = null }
+        )
+    }
+
+    // ── 放弃修改确认 ──
+    if (showDiscardConfirm) {
+        BackHandler { showDiscardConfirm = false }
+        val nativeDialogActions = LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
+        val actions: @Composable () -> Unit = {
+            com.lingion.sleepy.ui.component.DialogActionButtons(
+                confirmText = stringResource(R.string.theme_editor_discard_action),
+                onConfirm = { showDiscardConfirm = false; onBack() },
+                dismissText = stringResource(R.string.cancel),
+                onDismiss = { showDiscardConfirm = false },
+                destructive = true
+            )
+        }
+        AlertDialog(
+            onDismissRequest = { showDiscardConfirm = false },
+            title = { Text(stringResource(R.string.theme_editor_discard_title), color = colors.onSurface) },
+            text = {
+                androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.theme_editor_discard_body), color = colors.onSurfaceVariant)
+                    if (!nativeDialogActions) {
+                        androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(12.dp))
+                        actions()
+                    }
+                }
+            },
+            confirmButton = { if (nativeDialogActions) actions() },
+            dismissButton = {}
         )
     }
 

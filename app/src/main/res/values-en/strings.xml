@@ -658,6 +658,9 @@
     <string name="theme_editor_preview_card_room">Bldg 1 · 302</string>
     <string name="theme_editor_delete_confirm">Delete this custom theme?</string>
     <string name="theme_editor_delete_confirm_body">Pages and widgets using it will fall back to the default "Lilac" theme.</string>
+    <string name="theme_editor_discard_title">Discard changes?</string>
+    <string name="theme_editor_discard_body">Your changes to this theme have not been saved.</string>
+    <string name="theme_editor_discard_action">Discard</string>
 <string name="appearance_section_theme">Theme colors</string>
     <string name="appearance_section_dock_theme">Interface style</string>
     <string name="dock_theme_classic">Material Design</string>

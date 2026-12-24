@@ -640,6 +640,9 @@
     <string name="theme_editor_preview_card_room">Edif. 1 · 302</string>
     <string name="theme_editor_delete_confirm">¿Eliminar este tema personalizado?</string>
     <string name="theme_editor_delete_confirm_body">Las páginas y widgets que lo usen volverán al tema predeterminado «Lila».</string>
+    <string name="theme_editor_discard_title">¿Descartar los cambios?</string>
+    <string name="theme_editor_discard_body">Los cambios de este tema no se han guardado.</string>
+    <string name="theme_editor_discard_action">Descartar</string>
 <string name="appearance_section_theme">Colores del tema</string>
     <string name="appearance_section_dock_theme">Estilo de interfaz</string>
     <string name="dock_theme_classic">Material Design</string>
