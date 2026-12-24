@@ -763,8 +763,16 @@ class ScheduleRepository(private val db: AppDatabase) {
                 AppPrefs.getHolidayTransfers(SleepyApp.get(), table.id) != expectedTransfers) return@withTransaction false
             captureForUndo()
             if (timeJson != expectedTable.timeJson) {
-                if (period != null) periodTableDao.update(period.copy(timeJson = timeJson))
-                else tableDao.update(table.copy(timeJson = timeJson))
+                if (period != null) {
+                    // 编辑页拿到的是当季有效时间, 只把本次改动的节次写回基准时间。
+                    // 边缘节次的增改不重排既有节号, 其他绑定课表的课程无需迁移。
+                    val merged = applyPeriodRowChanges(period.timeJson, expectedTable.timeJson, timeJson)
+                    periodTableDao.update(period.copy(
+                        timeJson = merged,
+                        nodesPerDay = com.lingion.sleepy.util.TimeTableUtils.parseTimeSlotRows(merged).size,
+                        updatedAt = AppClock.millis(),
+                    ))
+                } else tableDao.update(table.copy(timeJson = timeJson))
             }
             if (editingGroup != null) {
                 val diff = com.lingion.sleepy.data.diff.RowKeyDiffer.diff(drafts, expectedCourses.filter { it.groupId == editingGroup })
@@ -782,6 +790,18 @@ class ScheduleRepository(private val db: AppDatabase) {
         }
         if (saved) { pruneDefaultTopPrefs(); onDataChanged() }
         return saved
+    }
+
+    /** 把 [before] 到 [after] 的节次增删改套到 [base] 上, 未改动的节次保留 base 的钟点。 */
+    private fun applyPeriodRowChanges(base: String, before: String, after: String): String {
+        if (base == before) return after
+        val utils = com.lingion.sleepy.util.TimeTableUtils
+        val old = utils.parseTimeSlotRows(before).associateBy { it.node }
+        val new = utils.parseTimeSlotRows(after).associateBy { it.node }
+        val rows = utils.parseTimeSlotRows(base).associateBy { it.node }.toMutableMap()
+        (old.keys - new.keys).forEach { rows.remove(it) }
+        new.values.filter { old[it.node] != it }.forEach { rows[it.node] = it }
+        return utils.buildTimeJsonFromRows(rows.values.sortedBy { it.node })
     }
 
     /** Compare the preview snapshot inside the write transaction; never overwrite a changed schedule. */
@@ -871,7 +891,11 @@ class ScheduleRepository(private val db: AppDatabase) {
             timeJson, used
         )
         if (reclaimed != timeJson) {
-            if (period != null) periodTableDao.update(period.copy(timeJson = reclaimed))
+            if (period != null) periodTableDao.update(period.copy(
+                timeJson = reclaimed,
+                nodesPerDay = com.lingion.sleepy.util.TimeTableUtils.parseTimeSlotRows(reclaimed).size,
+                updatedAt = AppClock.millis(),
+            ))
             else tableDao.update(table.copy(timeJson = reclaimed))
         }
     }

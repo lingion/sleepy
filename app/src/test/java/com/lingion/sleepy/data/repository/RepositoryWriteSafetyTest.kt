@@ -49,4 +49,23 @@ class RepositoryWriteSafetyTest {
         repo.updateImportedCourses(1, listOf(course.copy(room = "New room")))
         assertEquals(baseJson, repo.getPeriodTable(period.id)!!.timeJson)
     }
+
+    @Test fun savingAnEdgeSlotKeepsSeasonalBaseTimes() = runBlocking {
+        val expected = bindSeasonal().hydratedWith(period)
+        listOf(TimeTableUtils.EdgeClass.After, TimeTableUtils.EdgeClass.Before).forEach { edge ->
+            val current = repo.getTable(1)!!.hydratedWith(repo.effectivePeriodTable(1))
+            val (start, end) = if (edge == TimeTableUtils.EdgeClass.After) "21:00" to "21:45" else "07:00" to "07:45"
+            val edited = TimeTableUtils.insertEdgeNode(current.timeJson, edge, start, end)
+            val node = if (edge == TimeTableUtils.EdgeClass.After) 3 else 0
+            val draft = course.copy(id = 0, groupId = "", courseName = "Edge $node", startNode = node, isIrregularNode = true)
+            assertEquals(true, repo.saveCourseDraft(listOf(draft), null, repo.getCourses(1), current, edited, emptyList()))
+        }
+        val saved = repo.getPeriodTable(period.id)!!
+        val rows = TimeTableUtils.parseTimeSlotRows(saved.timeJson)
+        assertEquals(listOf(0, 1, 2, 3), rows.map { it.node })
+        assertEquals("08:00", rows.single { it.node == 1 }.start)
+        assertEquals(4, saved.nodesPerDay)
+        // 有课前时段时季节规则仍然生效。
+        assertEquals("08:30", TimeTableUtils.parseTimeSlotRows(expected.hydratedWith(saved).timeJson).single { it.node == 1 }.start)
+    }
 }
