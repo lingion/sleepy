@@ -66,6 +66,7 @@ import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SettingsGroupedList
 import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.R
+import com.lingion.sleepy.data.parser.ExportSource
 import com.lingion.sleepy.data.parser.ScheduleExporter
 import com.lingion.sleepy.data.parser.SleepyNativeExporter
 import com.lingion.sleepy.data.parser.SleepyShareLinkCodec
@@ -114,9 +115,10 @@ fun ExportScreen(
     val table = state.tables.find { it.id == effectiveId } ?: state.currentTable
     val selectedPeriodTable = allPeriodTables.find { it.id == exportPeriodTableId }
     val tables = state.tables
-    val hydratedTable = table?.let { raw ->
-        raw.periodTableId?.let { id -> allPeriodTables.firstOrNull { it.id == id } }?.let(raw::hydratedWith) ?: raw
+    val exportSource = table?.let { raw ->
+        ExportSource.of(raw, raw.periodTableId?.let { id -> allPeriodTables.firstOrNull { it.id == id } })
     }
+    val hydratedTable = exportSource?.table
 
     // 选中表的课程: 当前表直接用 state.courses(已观察), 其他表选中时本地加载一次
     var loadedCourses by remember(effectiveId) { mutableStateOf<List<CourseEntity>?>(null) }
@@ -283,7 +285,8 @@ fun ExportScreen(
                         )
                     }
                 }
-            } else if (table != null) {
+            } else if (table != null && exportSource != null) {
+                val source = exportSource
                 settingsSection(R.string.settings_export_sharing) {
                     ExportGroup {
                         ExportItem(
@@ -293,17 +296,7 @@ fun ExportScreen(
                             showTopSeparator = false,
                             onClick = {
                                 scope.launch {
-                                    val target = hydratedTable ?: table
-                                    val boundPeriod = state.tables
-                                        .firstOrNull { it.id == table.id }
-                                        ?.periodTableId
-                                        ?.let { boundId -> allPeriodTables.find { it.id == boundId } }
-                                        ?.let {
-                                            SleepyNativeExporter.PeriodTableExport(
-                                                id = it.id, name = it.name,
-                                                nodesPerDay = it.nodesPerDay, timeJson = it.timeJson
-                                            )
-                                        }
+                                    val target = source.table
                                     val link = SleepyShareLinkCodec.encodeScheduleLink(
                                         tableName = target.name,
                                         startDate = target.startDate,
@@ -311,7 +304,7 @@ fun ExportScreen(
                                         nodesPerDay = target.nodesPerDay,
                                         timeJson = target.timeJson,
                                         courses = courses,
-                                        periodTable = boundPeriod,
+                                        periodTable = source.periodTable,
                                     )
                                     shareText(
                                         ctx = ctx,
@@ -334,21 +327,12 @@ fun ExportScreen(
                                         mime = "text/plain",
                                         // MIME 用 text/plain 规避 ImportReceiverActivity MIME 收窄问题(调查报告 P3)
                                         content = SleepyNativeExporter.exportFile(
-                                            table.name, table.startDate, table.maxWeek, table.nodesPerDay,
-                                            table.timeJson, courses,
-                                            importSourceJson = table.importSourceJson,
-                                            jwSchoolSourceJson = table.jwSchoolSourceJson,
+                                            source.table.name, source.table.startDate, source.table.maxWeek,
+                                            source.table.nodesPerDay, source.table.timeJson, courses,
+                                            importSourceJson = source.table.importSourceJson,
+                                            jwSchoolSourceJson = source.table.jwSchoolSourceJson,
                                             // issue#40 §6: 绑定了独立时间节次表时携带 P 区块(共享关系可往返)
-                                            periodTable = state.tables
-                                                .firstOrNull { it.id == table.id }
-                                                ?.periodTableId
-                                                ?.let { boundId -> allPeriodTables.find { it.id == boundId } }
-                                                ?.let {
-                                                    SleepyNativeExporter.PeriodTableExport(
-                                                        id = it.id, name = it.name,
-                                                        nodesPerDay = it.nodesPerDay, timeJson = it.timeJson
-                                                    )
-                                                }
+                                            periodTable = source.periodTable,
                                         ),
                                         displayName = table.name,
                                         onResult = { msg -> snackbarHostState.showSnackbar(msg) }
@@ -365,9 +349,11 @@ fun ExportScreen(
                                     shareText(
                                         ctx = ctx,
                                         content = SleepyNativeExporter.exportShareText(
-                                            table.name, table.startDate, table.maxWeek, table.nodesPerDay,
-                                            table.timeJson, courses, importSourceJson = table.importSourceJson,
-                                            jwSchoolSourceJson = table.jwSchoolSourceJson,
+                                            source.table.name, source.table.startDate, source.table.maxWeek,
+                                            source.table.nodesPerDay, source.table.timeJson, courses,
+                                            importSourceJson = source.table.importSourceJson,
+                                            jwSchoolSourceJson = source.table.jwSchoolSourceJson,
+                                            periodTable = source.periodTable,
                                         ),
                                         subject = table.name,
                                         onResult = { msg -> snackbarHostState.showSnackbar(msg) }
@@ -385,7 +371,7 @@ fun ExportScreen(
                                         ctx = ctx,
                                         fileName = "sleepy_${table.name}_${stamp()}.json",
                                         mime = "application/json",
-                                        content = ScheduleExporter.exportWakeUpJson(table, courses),
+                                        content = ScheduleExporter.exportWakeUpJson(source.table, courses),
                                         displayName = table.name,
                                         onResult = { msg -> snackbarHostState.showSnackbar(msg) }
                                     )
@@ -428,7 +414,7 @@ fun ExportScreen(
                                         ctx = ctx,
                                         fileName = "sleepy_${table.name}_${stamp()}.ics",
                                         mime = "text/calendar",
-                                        content = ScheduleExporter.exportIcs(table, courses, com.lingion.sleepy.util.AppPrefs.getHolidayTransfers(ctx, table.id)),
+                                        content = ScheduleExporter.exportIcs(source.table, courses, com.lingion.sleepy.util.AppPrefs.getHolidayTransfers(ctx, table.id)),
                                         displayName = table.name,
                                         onResult = { msg -> snackbarHostState.showSnackbar(msg) }
                                     )

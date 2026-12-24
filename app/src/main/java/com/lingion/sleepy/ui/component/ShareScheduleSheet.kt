@@ -27,6 +27,7 @@ import com.lingion.sleepy.R
 import com.lingion.sleepy.SleepyApp
 import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.data.entity.TimeTableEntity
+import com.lingion.sleepy.data.parser.ExportSource
 import com.lingion.sleepy.data.parser.ScheduleExporter
 import com.lingion.sleepy.data.parser.SleepyNativeExporter
 import com.lingion.sleepy.data.parser.SleepyShareLinkCodec
@@ -71,6 +72,12 @@ fun ShareScheduleSheet(
         }
     }
 
+    // 绑定独立作息表时, 各格式都按当天生效的作息导出, 与「我的 - 导出」页一致
+    suspend fun source() = ExportSource.of(
+        table,
+        table.periodTableId?.let { SleepyApp.get().repository.getPeriodTable(it) },
+    )
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState
@@ -83,13 +90,15 @@ fun ShareScheduleSheet(
                 subtitle = stringResource(R.string.export_web_link_subtitle),
                 onClick = {
                     share {
+                        val source = source()
                         val link = SleepyShareLinkCodec.encodeScheduleLink(
                             tableName = table.name,
                             startDate = table.startDate,
                             maxWeek = table.maxWeek,
-                            nodesPerDay = table.nodesPerDay,
-                            timeJson = table.timeJson,
+                            nodesPerDay = source.table.nodesPerDay,
+                            timeJson = source.table.timeJson,
                             courses = courses,
+                            periodTable = source.periodTable,
                         )
                         shareText(
                             ctx = ctx,
@@ -112,24 +121,17 @@ fun ShareScheduleSheet(
                 onClick = {
                     share {
                         // 与「我的 - 导出」页同一形态: .sleepy 文件, 绑定独立作息表时一并带出
-                        val periodTable = table.periodTableId
-                            ?.let { SleepyApp.get().repository.getPeriodTable(it) }
-                            ?.let {
-                                SleepyNativeExporter.PeriodTableExport(
-                                    id = it.id, name = it.name,
-                                    nodesPerDay = it.nodesPerDay, timeJson = it.timeJson
-                                )
-                            }
+                        val source = source()
                         exportAndShare(
                             ctx = ctx,
                             fileName = "sleepy_${table.name}_${stamp()}.sleepy",
                             mime = "text/plain",
                             content = SleepyNativeExporter.exportFile(
-                                table.name, table.startDate, table.maxWeek, table.nodesPerDay,
-                                table.timeJson, courses,
+                                table.name, table.startDate, table.maxWeek, source.table.nodesPerDay,
+                                source.table.timeJson, courses,
                                 importSourceJson = table.importSourceJson,
                                 jwSchoolSourceJson = table.jwSchoolSourceJson,
-                                periodTable = periodTable,
+                                periodTable = source.periodTable,
                             ),
                             displayName = table.name,
                             onResult = { toast(it) }
@@ -148,12 +150,14 @@ fun ShareScheduleSheet(
                 subtitle = stringResource(R.string.export_share_subtitle),
                 onClick = {
                     share {
+                        val source = source()
                         shareText(
                             ctx = ctx,
                             content = SleepyNativeExporter.exportShareText(
-                                table.name, table.startDate, table.maxWeek, table.nodesPerDay,
-                                table.timeJson, courses, importSourceJson = table.importSourceJson,
+                                table.name, table.startDate, table.maxWeek, source.table.nodesPerDay,
+                                source.table.timeJson, courses, importSourceJson = table.importSourceJson,
                                 jwSchoolSourceJson = table.jwSchoolSourceJson,
+                                periodTable = source.periodTable,
                             ),
                             subject = table.name,
                             onResult = { toast(it) }
@@ -176,7 +180,7 @@ fun ShareScheduleSheet(
                             ctx = ctx,
                             fileName = "sleepy_${table.name}_${stamp()}.json",
                             mime = "application/json",
-                            content = ScheduleExporter.exportWakeUpJson(table, courses),
+                            content = ScheduleExporter.exportWakeUpJson(source().table, courses),
                             displayName = table.name,
                             onResult = { toast(it) }
                         )
@@ -198,7 +202,7 @@ fun ShareScheduleSheet(
                             ctx = ctx,
                             fileName = "sleepy_${table.name}_${stamp()}.ics",
                             mime = "text/calendar",
-                            content = ScheduleExporter.exportIcs(table, courses, com.lingion.sleepy.util.AppPrefs.getHolidayTransfers(ctx, table.id)),
+                            content = ScheduleExporter.exportIcs(source().table, courses, com.lingion.sleepy.util.AppPrefs.getHolidayTransfers(ctx, table.id)),
                             displayName = table.name,
                             onResult = { toast(it) }
                         )
