@@ -1212,6 +1212,7 @@
     <string name="period_validation_invalid_data">作息表数据不完整或无法解析，请检查节次编号和起止时间</string>
     <string name="period_validation_invalid_format">第 %1$d 节时间格式不正确，需为 HH:mm</string>
     <string name="period_validation_overlap">第 %1$d 节与第 %3$d 节时间冲突：第 %1$d 节于 %2$s 结束，晚于第 %3$d 节开始时间 %4$s</string>
+    <string name="widget_wide_grid_no_course">这几天没有课程</string>
     <string name="widget_wide_grid_empty">当前预览日期内没有课程</string>
     <string name="widget_wide_grid_horizontal">横向三天，逐日推进</string>
     <string name="widget_wide_grid_left">星期标签放左侧</string>

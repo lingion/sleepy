@@ -1251,6 +1251,7 @@
     <string name="period_validation_invalid_data">El horario está incompleto o no se puede leer. Comprueba los identificadores y las horas de inicio y fin.</string>
     <string name="period_validation_invalid_format">Formato de hora incorrecto en el período %1$d, debe ser HH:mm</string>
     <string name="period_validation_overlap">Conflicto entre el período %1$d y el %3$d: el período %1$d termina a las %2$s, después del inicio del período %3$d a las %4$s</string>
+    <string name="widget_wide_grid_no_course">No hay clases estos días</string>
     <string name="widget_wide_grid_empty">No hay clases en las fechas de vista previa</string>
     <string name="widget_wide_grid_horizontal">Tres días horizontales, avance diario</string>
     <string name="widget_wide_grid_left">Etiquetas de días a la izquierda</string>

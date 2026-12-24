@@ -1258,6 +1258,7 @@
     <string name="period_validation_invalid_data">The bell schedule is incomplete or unreadable. Check period IDs and start/end times.</string>
     <string name="period_validation_invalid_format">Period %1$d time format is invalid, must be HH:mm</string>
     <string name="period_validation_overlap">Period %1$d conflicts with period %3$d: period %1$d ends at %2$s, later than period %3$d start time %4$s</string>
+    <string name="widget_wide_grid_no_course">No classes on these days</string>
     <string name="widget_wide_grid_empty">No courses in the preview dates</string>
     <string name="widget_wide_grid_horizontal">Horizontal three days, advance daily</string>
     <string name="widget_wide_grid_left">Day labels on the left</string>

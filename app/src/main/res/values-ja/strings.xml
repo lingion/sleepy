@@ -1249,6 +1249,7 @@
     <string name="period_validation_invalid_data">時限設定が不完全か読み取れません。時限番号と開始・終了時刻を確認してください。</string>
     <string name="period_validation_invalid_format">第 %1$d 限の時刻形式が正しくありません (HH:mm)</string>
     <string name="period_validation_overlap">第 %1$d 限と第 %3$d 限で重複があります：第 %1$d 限の終了 (%2$s) が第 %3$d 限の開始 (%4$s) より後です</string>
+    <string name="widget_wide_grid_no_course">この期間は授業がありません</string>
     <string name="widget_wide_grid_empty">プレビュー期間に授業はありません</string>
     <string name="widget_wide_grid_horizontal">横向きの3日間・日ごとに移動</string>
     <string name="widget_wide_grid_left">曜日ラベルを左側に表示</string>
