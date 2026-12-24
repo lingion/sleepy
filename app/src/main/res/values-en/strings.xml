@@ -528,6 +528,19 @@
     <string name="jw_fetch_failed_no_response">Fetch failed: No response from page (may still be loading)</string>
     <string name="jw_fetch_format_error">Fetch returned invalid format</string>
     <string name="jw_fetch_failed">Fetch failed: %1$s</string>
+    <string name="jw_capture_page_changed">The page changed during capture. Import again from the timetable of the selected term</string>
+    <string name="jw_capture_term_changed">The term or page changed during capture. Please import again</string>
+    <string name="jw_page_reloading">Reloading the page. Import again once it has loaded</string>
+    <string name="jw_no_sg_adapter">There is no ShiGuang adapter script for this school yet</string>
+    <string name="jw_hint_webview_no_response">WebView did not respond</string>
+    <string name="jw_hint_capture_parse_failed">Could not parse the captured result: %1$s</string>
+    <string name="jw_hint_frame_not_loaded">The timetable frame has not started loading (retries: %1$d). Wait until the timetable is fully shown, then tap import</string>
+    <string name="jw_hint_frame_empty">The timetable container is still empty (retries: %1$d). Wait for the page to finish loading, then tap import</string>
+    <string name="jw_combo_schedule_invalid">Invalid combined period schedule: %1$s</string>
+    <string name="jw_retry_import">Please import again</string>
+    <string name="jw_no_capture_record">Nothing has been captured yet</string>
+    <string name="jw_no_school_selected">No school selected</string>
+    <string name="custom_school_name">Custom system</string>
     <string name="jw_page_not_loaded">Page not fully loaded</string>
     <string name="jw_after_login">After logging in</string>
     <string name="jw_nav_hint">Navigate to "My Schedule" page, then tap the button on the right</string>
@@ -549,6 +562,7 @@
     <string name="select_school">Select School</string>
     <string name="search_school">Search schools…</string>
     <string name="search_school_url">Search schools or enter URL…</string>
+    <string name="search_school_url_short">Search or enter URL…</string>
     <string name="custom_url_entry">Custom academic URL</string>
     <string name="custom_url_entry_hint">School not listed? Paste your academic system URL to import</string>
     <string name="loading">Loading…</string>

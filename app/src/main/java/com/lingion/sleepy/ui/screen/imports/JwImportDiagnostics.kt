@@ -17,7 +17,7 @@ internal fun JwImportSession.exportDiagnosticDump(school: JwSchoolInfo?) {
     if (dumpProgress != null) return
     val snapshot = lastDiagnosticSnapshot
     val result = snapshot?.result ?: lastCaptureResult ?: run {
-        statusMsg = activity.getString(R.string.jw_diag_export_failed, "无抓取记录")
+        statusMsg = activity.getString(R.string.jw_diag_export_failed, activity.getString(R.string.jw_no_capture_record))
         return
     }
     var stepsDone = 0
@@ -34,7 +34,7 @@ internal fun JwImportSession.exportDiagnosticDump(school: JwSchoolInfo?) {
         scope.launch {
             val dumpResult = withContext(Dispatchers.IO) {
                 if (school == null) {
-                    JwCaptureDump.DumpResult.Fail("未选择学校")
+                    JwCaptureDump.DumpResult.Fail(activity.getString(R.string.jw_no_school_selected))
                 } else {
                     JwCaptureDump.exportDump(
                         ctx = ctx,
@@ -172,7 +172,7 @@ internal fun JwImportSession.exportDiagnosticDump(school: JwSchoolInfo?) {
         entering(DumpStage.ZipAssembly)
         val dumpResult = withContext(Dispatchers.IO) {
             if (school == null) {
-                JwCaptureDump.DumpResult.Fail("未选择学校")
+                JwCaptureDump.DumpResult.Fail(activity.getString(R.string.jw_no_school_selected))
             } else {
                 JwCaptureDump.exportDump(
                     ctx, school, result, inventoryJson,

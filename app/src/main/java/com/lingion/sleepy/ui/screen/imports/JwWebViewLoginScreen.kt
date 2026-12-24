@@ -182,6 +182,10 @@ fun JwWebViewLoginScreen(
     val latestAdapterSelected by rememberUpdatedState(onSgAdapterSelected)
     LaunchedEffect(sgAdapterChoice) { latestAdapterSelected(sgAdapterChoice?.adapterId.orEmpty()) }
     val webviewNotReadyMsg = stringResource(R.string.jw_webview_not_ready)
+    val capturePageChangedMsg = stringResource(R.string.jw_capture_page_changed)
+    val captureTermChangedMsg = stringResource(R.string.jw_capture_term_changed)
+    val pageReloadingMsg = stringResource(R.string.jw_page_reloading)
+    val noSgAdapterMsg = stringResource(R.string.jw_no_sg_adapter)
     val fetchingMsg = stringResource(R.string.jw_fetching)
     val fetchFailedNoResponseMsg = stringResource(R.string.jw_fetch_failed_no_response)
     val fetchFormatErrorMsg = stringResource(R.string.jw_fetch_format_error)
@@ -260,7 +264,7 @@ fun JwWebViewLoginScreen(
                 val payload = JwThuSemesterCapture.capture(html)
                 if (token != thuCaptureToken.get()) return@launch
                 if (webViewRef !== wv || wv.url != initialUrl) {
-                    fail("采集期间页面已改变，请在所选学期课表重新导入")
+                    fail(capturePageChangedMsg)
                     return@launch
                 }
                 captureOnce(wv, school) { current ->
@@ -268,7 +272,7 @@ fun JwWebViewLoginScreen(
                     if (webViewRef !== wv || wv.url != initialUrl ||
                         current.status !in setOf(FrameCaptureStatus.OK, FrameCaptureStatus.EMPTY_SEMESTER) ||
                         !JwThuCapturePayload.sameSemester(html, current.html)) {
-                        fail("采集期间学期或页面已改变，请重新导入")
+                        fail(captureTermChangedMsg)
                     } else {
                         onHtmlCaptured(payload, school, emptyList(), "")
                     }
@@ -663,13 +667,13 @@ fun JwWebViewLoginScreen(
                     if (sgDocumentUsed) {
                         cancelCapture()
                         wv.reload()
-                        scope.launch { snackbar.showSnackbar("正在重新加载页面，请加载完成后再次导入") }
+                        scope.launch { snackbar.showSnackbar(pageReloadingMsg) }
                         return@CaptureBar
                     }
                     val captureId = java.util.UUID.randomUUID().toString()
                     val js = JwSgAssetBridge.bridgeJs(sgContext, school.name, captureId, selected)
                     if (js == null) {
-                        val msg = fetchFailedFmt.format("该校暂无拾光适配脚本")
+                        val msg = fetchFailedFmt.format(noSgAdapterMsg)
                         onCaptureError(
                             FrameCaptureResult(null, "", emptyList(),
                                 status = FrameCaptureStatus.UNKNOWN,
@@ -3021,7 +3025,7 @@ private fun captureOnce(wv: WebView, school: JwSchoolInfo, onResult: (FrameCaptu
             if (raw.isNullOrEmpty() || raw == "null") {
                 onResult(FrameCaptureResult(null, "", emptyList(),
                     status = FrameCaptureStatus.WRONG_PAGE,
-                    diagnosticHint = "WebView 未返回响应"))
+                    diagnosticHint = wv.context.getString(R.string.jw_hint_webview_no_response)))
                 return@ValueCallback
             }
             try {
@@ -3034,7 +3038,7 @@ private fun captureOnce(wv: WebView, school: JwSchoolInfo, onResult: (FrameCaptu
                 Log.e("JwWebView", "parse frame snapshot failed", e)
                 onResult(FrameCaptureResult(null, "", emptyList(),
                     status = FrameCaptureStatus.UNKNOWN,
-                    diagnosticHint = "解析抓取结果失败: ${e.message}"))
+                    diagnosticHint = wv.context.getString(R.string.jw_hint_capture_parse_failed, e.message)))
             }
         })
 }
@@ -3059,8 +3063,8 @@ private fun captureWithRetry(wv: WebView, retryCount: Int, school: JwSchoolInfo,
                 retryCount = retryCount,
                 diagnosticHint = when {
                     first.status == FrameCaptureStatus.SESSION_EXPIRED -> first.diagnosticHint
-                    first.html.isBlank() -> "课表框架尚未开始加载(重试 $retryCount 次), 请等页面完全显示课表后再点导入"
-                    else -> "课表容器存在但内容未填充(重试 $retryCount 次), 请等待页面完全加载后再点导入"
+                    first.html.isBlank() -> wv.context.getString(R.string.jw_hint_frame_not_loaded, retryCount)
+                    else -> wv.context.getString(R.string.jw_hint_frame_empty, retryCount)
                 }
             ))
         }

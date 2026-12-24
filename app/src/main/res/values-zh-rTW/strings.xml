@@ -510,6 +510,19 @@
     <string name="jw_fetch_failed_no_response">抓取失敗：網頁無回應（可能還在載入）</string>
     <string name="jw_fetch_format_error">抓取返回格式異常</string>
     <string name="jw_fetch_failed">抓取失敗：%1$s</string>
+    <string name="jw_capture_page_changed">擷取期間頁面已改變，請在所選學期課表重新匯入</string>
+    <string name="jw_capture_term_changed">擷取期間學期或頁面已改變，請重新匯入</string>
+    <string name="jw_page_reloading">正在重新載入頁面，請載入完成後再次匯入</string>
+    <string name="jw_no_sg_adapter">該校暫無拾光適配腳本</string>
+    <string name="jw_hint_webview_no_response">WebView 未回傳回應</string>
+    <string name="jw_hint_capture_parse_failed">解析擷取結果失敗: %1$s</string>
+    <string name="jw_hint_frame_not_loaded">課表框架尚未開始載入(重試 %1$d 次), 請等頁面完全顯示課表後再點匯入</string>
+    <string name="jw_hint_frame_empty">課表容器存在但內容未填入(重試 %1$d 次), 請等待頁面完全載入後再點匯入</string>
+    <string name="jw_combo_schedule_invalid">組合作息無效：%1$s</string>
+    <string name="jw_retry_import">請重新匯入</string>
+    <string name="jw_no_capture_record">沒有擷取紀錄</string>
+    <string name="jw_no_school_selected">未選擇學校</string>
+    <string name="custom_school_name">自訂教務</string>
     <string name="jw_page_not_loaded">頁面尚未完全載入</string>
     <string name="jw_after_login">完成登入後</string>
     <string name="jw_nav_hint">導航到「個人課表」頁，再點右側按鈕</string>
@@ -531,6 +544,7 @@
     <string name="select_school">選擇學校</string>
     <string name="search_school">搜尋學校…</string>
     <string name="search_school_url">搜尋學校或輸入教務系統 URL…</string>
+    <string name="search_school_url_short">搜尋學校或輸入教務 URL…</string>
     <string name="custom_url_entry">自訂教務連結</string>
     <string name="custom_url_entry_hint">學校不在清單？貼上教務系統網址直接匯入</string>
     <string name="loading">載入中…</string>

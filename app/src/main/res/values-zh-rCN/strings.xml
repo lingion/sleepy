@@ -638,6 +638,19 @@
     <string name="jw_fetch_failed_no_response">抓取失败：网页无响应（可能还在加载）</string>
     <string name="jw_fetch_format_error">抓取返回格式异常</string>
     <string name="jw_fetch_failed">抓取失败：%1$s</string>
+    <string name="jw_capture_page_changed">采集期间页面已改变，请在所选学期课表重新导入</string>
+    <string name="jw_capture_term_changed">采集期间学期或页面已改变，请重新导入</string>
+    <string name="jw_page_reloading">正在重新加载页面，请加载完成后再次导入</string>
+    <string name="jw_no_sg_adapter">该校暂无拾光适配脚本</string>
+    <string name="jw_hint_webview_no_response">WebView 未返回响应</string>
+    <string name="jw_hint_capture_parse_failed">解析抓取结果失败: %1$s</string>
+    <string name="jw_hint_frame_not_loaded">课表框架尚未开始加载(重试 %1$d 次), 请等页面完全显示课表后再点导入</string>
+    <string name="jw_hint_frame_empty">课表容器存在但内容未填充(重试 %1$d 次), 请等待页面完全加载后再点导入</string>
+    <string name="jw_combo_schedule_invalid">组合作息无效：%1$s</string>
+    <string name="jw_retry_import">请重新导入</string>
+    <string name="jw_no_capture_record">无抓取记录</string>
+    <string name="jw_no_school_selected">未选择学校</string>
+    <string name="custom_school_name">自定义教务</string>
     <string name="jw_page_not_loaded">页面尚未完全加载</string>
     <string name="jw_after_login">完成登录后</string>
     <string name="jw_nav_hint">导航到「个人课表」页，再点右侧按钮</string>
@@ -659,6 +672,7 @@
     <string name="select_school">选择学校</string>
     <string name="search_school">搜索学校…</string>
     <string name="search_school_url">搜索学校或输入教务系统 URL…</string>
+    <string name="search_school_url_short">搜索学校或输入教务 URL…</string>
     <string name="custom_url_entry">自定义教务链接</string>
     <string name="custom_url_entry_hint">学校不在列表？粘贴教务系统网址直接导入</string>
     <string name="loading">加载中…</string>

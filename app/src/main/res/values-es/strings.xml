@@ -510,6 +510,19 @@
     <string name="jw_fetch_failed_no_response">Error: la página no responde (puede estar cargando)</string>
     <string name="jw_fetch_format_error">Formato de datos recibido inválido</string>
     <string name="jw_fetch_failed">Error de obtención: %1$s</string>
+    <string name="jw_capture_page_changed">La página cambió durante la captura. Vuelve a importar desde el horario del semestre elegido</string>
+    <string name="jw_capture_term_changed">El semestre o la página cambiaron durante la captura. Vuelve a importar</string>
+    <string name="jw_page_reloading">Recargando la página. Vuelve a importar cuando termine de cargar</string>
+    <string name="jw_no_sg_adapter">Todavía no hay un script de ShiGuang para esta escuela</string>
+    <string name="jw_hint_webview_no_response">WebView no respondió</string>
+    <string name="jw_hint_capture_parse_failed">No se pudo analizar el resultado capturado: %1$s</string>
+    <string name="jw_hint_frame_not_loaded">El marco del horario no ha empezado a cargar (reintentos: %1$d). Espera a que el horario se muestre por completo y pulsa importar</string>
+    <string name="jw_hint_frame_empty">El contenedor del horario sigue vacío (reintentos: %1$d). Espera a que la página termine de cargar y pulsa importar</string>
+    <string name="jw_combo_schedule_invalid">Horario de períodos combinado no válido: %1$s</string>
+    <string name="jw_retry_import">Vuelve a importar</string>
+    <string name="jw_no_capture_record">Aún no se ha capturado nada</string>
+    <string name="jw_no_school_selected">No se ha elegido ninguna escuela</string>
+    <string name="custom_school_name">Sistema personalizado</string>
     <string name="jw_page_not_loaded">Página no completamente cargada</string>
     <string name="jw_after_login">Después de iniciar sesión</string>
     <string name="jw_nav_hint">Navega a "Mi horario", luego toca el botón derecho</string>
@@ -531,6 +544,7 @@
     <string name="select_school">Seleccionar escuela</string>
     <string name="search_school">Buscar escuelas…</string>
     <string name="search_school_url">Buscar escuelas o introducir URL…</string>
+    <string name="search_school_url_short">Buscar o pegar URL…</string>
     <string name="custom_url_entry">URL personalizada</string>
     <string name="custom_url_entry_hint">¿No está tu escuela? Pega la URL de tu sistema académico</string>
     <string name="loading">Cargando…</string>

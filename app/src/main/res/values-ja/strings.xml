@@ -510,6 +510,19 @@
     <string name="jw_fetch_failed_no_response">取得失敗：ページが応答しません（読み込み中かも）</string>
     <string name="jw_fetch_format_error">取得データの形式が異常です</string>
     <string name="jw_fetch_failed">取得失敗：%1$s</string>
+    <string name="jw_capture_page_changed">取得中にページが変わりました。選択した学期の時間割でもう一度インポートしてください</string>
+    <string name="jw_capture_term_changed">取得中に学期またはページが変わりました。もう一度インポートしてください</string>
+    <string name="jw_page_reloading">ページを再読み込みしています。読み込み完了後にもう一度インポートしてください</string>
+    <string name="jw_no_sg_adapter">この学校向けの拾光アダプタースクリプトはまだありません</string>
+    <string name="jw_hint_webview_no_response">WebView から応答がありません</string>
+    <string name="jw_hint_capture_parse_failed">取得結果を解析できませんでした: %1$s</string>
+    <string name="jw_hint_frame_not_loaded">時間割のフレームが読み込まれていません（再試行 %1$d 回）。時間割がすべて表示されてからインポートをタップしてください</string>
+    <string name="jw_hint_frame_empty">時間割の内容がまだ表示されていません（再試行 %1$d 回）。ページの読み込み完了後にインポートをタップしてください</string>
+    <string name="jw_combo_schedule_invalid">組み合わせ時限設定が無効です：%1$s</string>
+    <string name="jw_retry_import">もう一度インポートしてください</string>
+    <string name="jw_no_capture_record">取得した記録がありません</string>
+    <string name="jw_no_school_selected">学校が選択されていません</string>
+    <string name="custom_school_name">カスタム教務システム</string>
     <string name="jw_page_not_loaded">ページが完全に読み込まれていません</string>
     <string name="jw_after_login">ログイン後</string>
     <string name="jw_nav_hint">「個人時間割」ページに移動し、右のボタンをタップ</string>
@@ -531,6 +544,7 @@
     <string name="select_school">学校を選択</string>
     <string name="search_school">学校を検索…</string>
     <string name="search_school_url">学校を検索または URL を入力…</string>
+    <string name="search_school_url_short">学校名か URL を入力…</string>
     <string name="custom_url_entry">カスタムURL</string>
     <string name="custom_url_entry_hint">リストにない学校は URL を貼り付けてインポート</string>
     <string name="loading">読み込み中…</string>

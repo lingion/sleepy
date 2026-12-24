@@ -238,7 +238,10 @@ private fun JwImportSession.confirmConfiguration(
         try {
             EffectivePeriodResolver.validate(confirmedBaseJson, configComboScheduleJson)
         } catch (e: IllegalArgumentException) {
-            setError("组合作息无效：${e.message ?: "请重新导入"}")
+            setError(activity.getString(
+                R.string.jw_combo_schedule_invalid,
+                e.message ?: activity.getString(R.string.jw_retry_import),
+            ))
             return
         }
     }
