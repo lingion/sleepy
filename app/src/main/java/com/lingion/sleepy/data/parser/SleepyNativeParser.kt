@@ -164,7 +164,7 @@ internal object SleepyNativeParser {
                     seenCourseLines = true
                     seenExactLines.add(line)
                     parseCourseLine(
-                        line, defaultTableId, defaultColor, tableName, courses, dropped
+                        line, defaultTableId, defaultColor, tableName, courses, dropped, warnings
                     )
                 }
                 else -> {
@@ -404,7 +404,8 @@ internal object SleepyNativeParser {
         defaultColor: String,
         tableName: String,
         courses: MutableList<CourseEntity>,
-        dropped: MutableList<String>
+        dropped: MutableList<String>,
+        warnings: MutableList<String>
     ) {
         var cols = splitRespectingEscape(line.substring(1))
         // 全角｜次级分隔符: 仅当半角切分列数 < 10 且全角重切恰好补齐到规范列数(10 或 11=带别名)时(§7.6)
@@ -526,6 +527,11 @@ internal object SleepyNativeParser {
                 endTime = endTime
             )
         )
+        when {
+            dayRaw.isEmpty() && spanRaw.isEmpty() -> warnings.add("课程「$name」没有写星期和节次，已放到周一第 1 节，请核对")
+            dayRaw.isEmpty() -> warnings.add("课程「$name」没有写星期，已放到周一，请核对")
+            spanRaw.isEmpty() -> warnings.add("课程「$name」没有写节次，已放到第 1 节，请核对")
+        }
         // token 存到临时通道 — 见下方 tokenByIndex
         tokenByIndex[courses.size - 1] = token
     }
