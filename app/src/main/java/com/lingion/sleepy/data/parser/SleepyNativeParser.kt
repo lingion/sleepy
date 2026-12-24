@@ -107,6 +107,7 @@ internal object SleepyNativeParser {
         val seenExactLines = mutableSetOf<String>()
         var seenCourseLines = false
         var secondTableHeader = false
+        var tableRowConsumed = false
         // 课前节号(<=0)只有在文件里声明了对应时间行时才保留, 否则仍按原规则钳到第 1 节
         val declaredEdgeNodes = declaredEdgeNodes(lines.drop(bodyStart))
         var chkExpected: String? = null
@@ -136,9 +137,10 @@ internal object SleepyNativeParser {
 
             when (prefix) {
                 "T" -> {
-                    // 首次 T 行已被 pass 1 消化(tSeen=true), 这里跳过它; 二次 T 行入 dropped
-                    if (tSeen) continue
+                    // 首次 T 行已被 pass 1 消化, 这里跳过它; 二次 T 行入 dropped 并提示
+                    if (tSeen && !tableRowConsumed) { tableRowConsumed = true; continue }
                     dropped.add(shorten(line))
+                    secondTableHeader = true
                 }
                 "Z" -> {
                     // z|chk=crc32:xxxxxxxx — 记录, 结束时校验
