@@ -96,6 +96,7 @@ import com.lingion.sleepy.ui.component.AccordionHeader
 import com.lingion.sleepy.ui.component.AccordionContent
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.theme.LocalUiStyle
+import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.UiStyle
 import com.lingion.sleepy.util.CourseColorUtil
@@ -734,7 +735,7 @@ private fun CourseEditor(
             } else {
                 androidx.compose.foundation.layout.PaddingValues(0.dp)
             },
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)
         ) {
             item { Spacer(modifier = Modifier.height(2.dp)) }
 

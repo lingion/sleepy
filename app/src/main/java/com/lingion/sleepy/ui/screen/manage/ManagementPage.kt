@@ -212,7 +212,7 @@ private fun ManageCard(
                 Icon(icon, contentDescription = null, tint = colors.onPrimaryContainer, modifier = Modifier.size(22.dp))
             }
         }
-        Column(modifier = Modifier.weight(1f).padding(start = 14.dp)) {
+        Column(modifier = Modifier.weight(1f).padding(start = SleepyTheme.Spacing.sm)) {
             Text(title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold), color = colors.onSurface)
             Spacer(modifier = Modifier.height(2.dp))
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)

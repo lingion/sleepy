@@ -366,7 +366,7 @@ fun SchoolSelectScreen(
                 }
                 Text(
                     text = stringResource(R.string.school_pinyin_hint),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = SettingsLayout.pageInset),
                     style = SettingsLayout.descriptionStyle,
                     color = colors.onSurfaceVariant,
                 )
@@ -401,7 +401,7 @@ fun SchoolSelectScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 4.dp),
+                    .padding(horizontal = SettingsLayout.pageInset, vertical = 4.dp),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(

@@ -326,8 +326,8 @@ fun AddTableScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(
-                    start = 20.dp,
-                    end = 20.dp,
+                    start = SettingsLayout.pageInset,
+                    end = SettingsLayout.pageInset,
                     top = padding.calculateTopPadding() + 8.dp,
                     bottom = padding.calculateBottomPadding() + 8.dp,
                 )
@@ -1010,7 +1010,7 @@ private fun ImportMethodRow(
                     text = label,
                     style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
                     color = colors.onSurface,
-                    modifier = Modifier.padding(start = 14.dp),
+                    modifier = Modifier.padding(start = SleepyTheme.Spacing.sm),
                 )
             }
         }
@@ -1027,7 +1027,7 @@ private fun ImportMethodRow(
     ) {
         ImportMethodIcon(icon)
         Column(
-            modifier = Modifier.weight(1f).padding(start = 14.dp)
+            modifier = Modifier.weight(1f).padding(start = SleepyTheme.Spacing.sm)
         ) {
             Text(
                 text = label,

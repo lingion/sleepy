@@ -711,7 +711,7 @@ internal fun TopBar(
         materialScope = toolbarBacking,
         centerWidths = mapOf(
             WeekControlDensity.Full to with(density) {
-                (2 * actionSize.roundToPx() + 2 * 8.dp.roundToPx() + 2 * 14.dp.roundToPx() + fullTextWidth.roundToPx()).toDp()
+                (2 * actionSize.roundToPx() + 2 * 8.dp.roundToPx() + 2 * SleepyTheme.Spacing.sm.roundToPx() + fullTextWidth.roundToPx()).toDp()
             },
             WeekControlDensity.Grouped to with(density) {
                 (2 * 32.dp.roundToPx() + 2 * 1.dp.roundToPx() + groupedLabelWidth.roundToPx()).toDp()
@@ -782,7 +782,7 @@ internal fun TopBar(
                                 onClick = openWeek,
                             ) {
                                 Box(
-                                    Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
+                                    Modifier.padding(horizontal = SleepyTheme.Spacing.sm, vertical = 4.dp),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Text(
@@ -805,7 +805,7 @@ internal fun TopBar(
                                 labelModifier
                                     .semantics { contentDescription = weekDescription }
                                     .dbgTag("schedule_week_label", text = weekLabel, role = "button")
-                                    .then(if (grouped) Modifier else Modifier.padding(horizontal = 14.dp, vertical = 4.dp)),
+                                    .then(if (grouped) Modifier else Modifier.padding(horizontal = SleepyTheme.Spacing.sm, vertical = 4.dp)),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(

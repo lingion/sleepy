@@ -581,7 +581,7 @@ private fun JwImportSchoolNameChip(
             emphasis = GlassEmphasis.Regular,
         ) {
             Box(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+                modifier = Modifier.padding(horizontal = SleepyTheme.Spacing.sm, vertical = 9.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 Text(
@@ -691,7 +691,7 @@ private fun JwImportGlassAddressField(
                 emphasis = GlassEmphasis.Regular,
             ) {
                 Box(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = SleepyTheme.Spacing.sm, vertical = 10.dp),
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     innerContent()
@@ -701,7 +701,7 @@ private fun JwImportGlassAddressField(
             Box(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
                     .glassControl(shape = CircleShape, interactionSource = interaction)
-                    .padding(horizontal = 14.dp, vertical = 11.dp),
+                    .padding(horizontal = SleepyTheme.Spacing.sm, vertical = 11.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 innerContent()
@@ -785,7 +785,7 @@ internal fun JwImportGlassCaptureBar(
     val captureLabel = stringResource(if (diagnosticOnly) R.string.jw_diag_capture else R.string.jw_import_page)
     val hintContent: @Composable () -> Unit = {
         Column(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = SleepyTheme.Spacing.sm, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
