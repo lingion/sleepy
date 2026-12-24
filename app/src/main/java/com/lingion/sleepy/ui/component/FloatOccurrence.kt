@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.component
 
+import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.noRippleGlassClickable
 import com.lingion.sleepy.ui.component.liquidglass.glassControl
 import com.lingion.sleepy.ui.component.liquidglass.controlFill
@@ -525,7 +526,7 @@ internal fun FloatingOccurrenceCard(
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                Box(Modifier.width(16.dp).height(3.dp).background(colors.primary, RoundedCornerShape(50)))
+                Box(Modifier.width(16.dp).height(3.dp).background(colors.primary, SleepyTheme.pillShape))
             }
         }
     }

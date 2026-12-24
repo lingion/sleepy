@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
@@ -409,7 +408,7 @@ private fun AssignmentGroupSection(
             Box(
                 modifier = Modifier
                     .size(10.dp)
-                    .background(groupColor, RoundedCornerShape(50))
+                    .background(groupColor, SleepyTheme.pillShape)
             )
             Text(
                 headerText,

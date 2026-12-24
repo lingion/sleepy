@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.ui.draw.clip
@@ -783,7 +782,7 @@ private fun MainRoute(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxSize()
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(SleepyTheme.shapes.large)
                         .background(colors.surfaceContainerLow)
                 ) {
                     ScheduleScreen(
@@ -809,7 +808,7 @@ private fun MainRoute(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxSize()
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(SleepyTheme.shapes.large)
                         .background(colors.surfaceContainerLow)
                 ) {
                     RightHalfContent(
@@ -1017,8 +1016,8 @@ private fun GlassNavigationIcon(
     if (LocalUiStyle.current == UiStyle.LiquidGlass) {
         Box(
             Modifier.size(width = 64.dp, height = 32.dp)
-                .glassControl(shape = RoundedCornerShape(percent = 50))
-                .then(if (selected) Modifier.background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(percent = 50)) else Modifier),
+                .glassControl(shape = SleepyTheme.pillShape)
+                .then(if (selected) Modifier.background(MaterialTheme.colorScheme.secondaryContainer, SleepyTheme.pillShape) else Modifier),
             contentAlignment = Alignment.Center,
         ) { NavigationTabIcon(tab, showUpdateDot, motion) }
     } else {
@@ -1086,8 +1085,8 @@ private fun CombinedRailItem(
         Column(
             modifier = Modifier
                 .width(56.dp)
-                .glassControl(shape = RoundedCornerShape(percent = 50), tint = containerColor)
-                .clip(RoundedCornerShape(percent = 50))
+                .glassControl(shape = SleepyTheme.pillShape, tint = containerColor)
+                .clip(SleepyTheme.pillShape)
                 .background(containerColor)
                 .padding(vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

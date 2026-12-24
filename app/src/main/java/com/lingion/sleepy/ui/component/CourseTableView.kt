@@ -2104,7 +2104,7 @@ private fun DaySummaryCell(
                 val showNumberOnly = layoutResult.lineCount > 1
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(50))
+                        .clip(SleepyTheme.pillShape)
                         .background(chipBg)
                         .padding(horizontal = sd(7f), vertical = sd(2f))
                 ) {

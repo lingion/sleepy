@@ -216,8 +216,8 @@ fun <T> SegmentedSwitcher(
     val dark = LocalDarkTheme.current
     val lensStyle = LiquidGlassStyle.controlLens(colors, dark).scale(thumbLift.toDouble())
     val contentStyle = LiquidGlassStyle.controlLensContent(colors, dark).scale(thumbLift.toDouble())
-    val trackShape = if (glassActive) RoundedCornerShape(50) else RoundedCornerShape(14.dp)
-    val restingShape = if (glassActive) RoundedCornerShape(50) else RoundedCornerShape(12.dp)
+    val trackShape = if (glassActive) SleepyTheme.pillShape else SleepyTheme.shapes.large
+    val restingShape = if (glassActive) SleepyTheme.pillShape else SleepyTheme.shapes.medium
     val verticalInset = if (glassActive) 2.dp else 4.dp
     val labelStyle = MaterialTheme.typography.labelLarge
     val badgeStyle = MaterialTheme.typography.labelSmall.copy(
@@ -352,12 +352,12 @@ fun <T> SegmentedSwitcher(
                 Box(
                     Modifier.testTag("segment-thumb")
                         .graphicsLayer {
-                            shape = RoundedCornerShape(50)
+                            shape = SleepyTheme.pillShape
                             clip = false
                         }
                         .then(if (glassActive && thumbLift > 0f) Modifier.drawBackdrop(
                             backdrop = lensBackdrop,
-                            shape = { RoundedCornerShape(50) },
+                            shape = { SleepyTheme.pillShape },
                             effects = { liquidGlass(context = context, style = lensStyle) },
                             highlight = null,
                             shadow = { LiquidGlassStyle.controlLensShadow(dark, thumbLift) },
@@ -495,7 +495,7 @@ fun <T> SegmentedSwitcher(
                 }
                 Box(Modifier.then(if (glassActive && thumbLift > 0f) Modifier.drawBackdrop(
                     backdrop = labelBackdrop,
-                    shape = { RoundedCornerShape(50) },
+                    shape = { SleepyTheme.pillShape },
                     effects = { liquidGlass(context = context, style = contentStyle) },
                     highlight = null,
                     shadow = null,

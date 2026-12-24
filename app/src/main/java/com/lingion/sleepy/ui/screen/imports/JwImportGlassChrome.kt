@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.imports
 
+import com.lingion.sleepy.ui.theme.SleepyTheme
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.clickable
@@ -25,7 +26,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.KeyboardActionHandler
@@ -822,7 +822,7 @@ internal fun JwImportGlassCaptureBar(
         if (glasmioChromeEnabled()) {
             GlassSurface(
                 modifier = hintDragModifier,
-                shape = RoundedCornerShape(20.dp),
+                shape = SleepyTheme.shapes.large,
                 emphasis = GlassEmphasis.Regular,
             ) {
                 hintContent()
@@ -830,7 +830,7 @@ internal fun JwImportGlassCaptureBar(
         } else {
             Box(
                 modifier = hintDragModifier.glassControl(
-                    shape = RoundedCornerShape(20.dp),
+                    shape = SleepyTheme.shapes.large,
                     role = GlassMaterialRole.Menu,
                 ),
             ) {

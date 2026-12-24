@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccessTime
@@ -766,7 +765,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                                             style = MaterialTheme.typography.labelSmall,
                                             color = colors.primary,
                                             modifier = Modifier
-                                                .clip(RoundedCornerShape(50))
+                                                .clip(SleepyTheme.pillShape)
                                                 .background(colors.primary.copy(alpha = 0.12f))
                                                 .padding(horizontal = 6.dp, vertical = 2.dp)
                                         )
@@ -1423,7 +1422,7 @@ private fun ReminderToggleRow(
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.primary,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(50))
+                            .clip(SleepyTheme.pillShape)
                             .background(colors.primary.copy(alpha = 0.12f))
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     )

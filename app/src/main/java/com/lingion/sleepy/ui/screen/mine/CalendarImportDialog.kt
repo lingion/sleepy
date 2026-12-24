@@ -285,7 +285,7 @@ fun CalendarImportDialog(
                     }
 
                     preview?.let { p ->
-                        Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = MaterialTheme.shapes.medium) {
+                        Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = SleepyTheme.shapes.medium) {
                             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Text(stringResource(R.string.calendar_preview_count, p.rows.size), fontWeight = FontWeight.SemiBold)
                                 if (p.skippedInvalidTime > 0) Text(stringResource(R.string.calendar_invalid_skipped, p.skippedInvalidTime))

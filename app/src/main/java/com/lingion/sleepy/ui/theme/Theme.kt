@@ -404,6 +404,9 @@ object SleepyTheme {
     val fieldShape: CornerBasedShape
         get() = SleepyShapes.medium
 
+    /** 胶囊/圆点形状 — 两端全圆角的控件统一用它 */
+    val pillShape = RoundedCornerShape(percent = 50)
+
     /** 统一 4/8dp 间距网格（对齐 Material 3 8dp spacing system 与 GlasmioSpacing）。 */
     object Spacing {
         val xxs = 4.dp

@@ -131,7 +131,7 @@ fun ManagementPage(
                         } else {
                             Modifier.padding(top = 4.dp, end = 8.dp).heightIn(min = 48.dp)
                         },
-                        shape = if (isLiquidGlass) CircleShape else MaterialTheme.shapes.small
+                        shape = if (isLiquidGlass) CircleShape else SleepyTheme.shapes.small
                     ) {
                         Text(
                             text = stringResource(R.string.manage_view_all_tables),

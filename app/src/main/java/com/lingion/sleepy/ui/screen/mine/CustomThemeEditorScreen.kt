@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -521,7 +520,7 @@ private fun DraftPreview(draft: CustomTheme) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // 当前周胶囊(primary 族)
             Box(
-                modifier = Modifier.clip(RoundedCornerShape(50)).background(scheme.primary).padding(horizontal = 12.dp, vertical = 4.dp)
+                modifier = Modifier.clip(SleepyTheme.pillShape).background(scheme.primary).padding(horizontal = 12.dp, vertical = 4.dp)
             ) {
                 Text(
                     stringResource(R.string.schedule_week_prefix, 8),
@@ -541,7 +540,7 @@ private fun DraftPreview(draft: CustomTheme) {
                 Spacer(Modifier.height(2.dp))
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Box(
-                        modifier = Modifier.clip(RoundedCornerShape(50)).background(scheme.tertiary).padding(horizontal = 8.dp, vertical = 1.dp)
+                        modifier = Modifier.clip(SleepyTheme.pillShape).background(scheme.tertiary).padding(horizontal = 8.dp, vertical = 1.dp)
                     ) {
                         Text(
                             "1-2",
