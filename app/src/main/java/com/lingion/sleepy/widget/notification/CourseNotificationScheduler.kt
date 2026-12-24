@@ -73,7 +73,6 @@ class CourseNotificationScheduler private constructor(
 
     companion object {
         fun ensureNotificationChannels(context: Context) {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
             val appContext = context.applicationContext
             val nm = appContext.getSystemService(NotificationManager::class.java)
             nm.createNotificationChannel(NotificationChannel(
@@ -112,6 +111,9 @@ class CourseNotificationScheduler private constructor(
         const val NOTIFY_BEFORE_CLASS_BASE = 2000 // + courseId offset
         // 进程级: 各 Receiver 会 new 自己的实例, 锁必须跨实例; Mutex 不可重入, 持锁路径只调 *Locked
         private val scheduleLock = Mutex()
+
+        /** 横幅按课程分配通知编号, 同时段的两门课互不覆盖。 */
+        internal fun beforeClassNotificationId(courseId: Long): Int = NOTIFY_BEFORE_CLASS_BASE + courseId.toInt()
     }
 
     fun scheduleAll() {
@@ -182,6 +184,10 @@ class CourseNotificationScheduler private constructor(
      */
     fun cancelCourseAlarms(courseIds: List<Long>) {
         courseIds.forEach { alarmPort.cancel(RC_BEFORE_CLASS_BASE + it.toInt()) }
+        rawContext?.let { ctx ->
+            val nm = NotificationManagerCompat.from(ctx)
+            courseIds.forEach { nm.cancel(beforeClassNotificationId(it)) }
+        }
     }
 
     // ==================== Daily ====================
@@ -339,6 +345,7 @@ class CourseNotificationScheduler private constructor(
                             ?.let { String.format("%02d:%02d", it.end.hour, it.end.minute) }
                     }.orEmpty()),
                     "startNode" to course.startNode,
+                    "courseId" to course.id,
                     "notifyEpoch" to epoch,
                     "classEpoch" to classStart.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(),
                     "tableId" to table.id,
@@ -557,6 +564,7 @@ internal class AndroidBeforeClassAlarmPort(private val ctx: Context) : BeforeCla
             extras.forEach { (key, value) ->
                 when (value) {
                     is String -> putExtra(key, value)
+                    is Int -> putExtra(key, value)
                     is Long -> putExtra(key, value)
                 }
             }
@@ -746,21 +754,21 @@ class BeforeClassNotifyReceiver : BroadcastReceiver() {
                         .allowReminder
                 ) return@launch
                 val currentTableId = com.lingion.sleepy.widget.WidgetTableResolver.resolveCurrentTable()?.id
-                val isFluid = intent.getBooleanExtra("debug_force_fluid", false) || AppPrefs.isBeforeClassFluidEnabled(context)
-                // 流体云只能显示一门课，且必须严格遵循当前页面选中的课表（首页呈现的课表）
-                if (isFluid && currentTableId != null && resolvedTableId != currentTableId) {
-                    android.util.Log.d("BeforeClassNotify", "skip fluid cloud: alarm table $resolvedTableId != current $currentTableId")
-                    return@launch
-                }
                 val sources = notificationSourceLabels(tables.filter { it.reminderEnabled }, context.getString(R.string.agenda_table_unknown))
-                handle(context, intent, sources[resolvedTableId])
+                handle(context, intent, sources[resolvedTableId], resolvedTableId, currentTableId)
             } finally {
                 pending.finish()
             }
         }
     }
 
-    private fun handle(context: Context, intent: Intent, source: String?) {
+    internal fun handle(
+        context: Context,
+        intent: Intent,
+        source: String?,
+        ownerTableId: Long,
+        currentTableId: Long?
+    ) {
         if (!hasNotifPermission(context)) {
             android.util.Log.w("BeforeClassNotify", "POST_NOTIFICATIONS denied")
             return
@@ -775,32 +783,18 @@ class BeforeClassNotifyReceiver : BroadcastReceiver() {
         val startTime = intent.getStringExtra("startTime") ?: ""
         val roomStr = room.ifBlank { context.getString(R.string.notif_room_unknown) }
         val teacher = intent.getStringExtra("teacher") ?: ""
-        // 形态互斥 (横幅 ⇄ 流体云, 单一 mode 真值); debug_force_fluid 仅供测试强推流体路径
-        val fluid = intent.getBooleanExtra("debug_force_fluid", false) || AppPrefs.isBeforeClassFluidEnabled(context)
-        if (!fluid && !AppPrefs.isBeforeClassBannerEnabled(context)) return
-        val fields = AppPrefs.getBeforeClassFluidFields(context)
-        val fluidText = buildList {
-            if ("name" in fields) add(courseName)
-            if ("time" in fields) add(startTime)
-            if ("room" in fields && room.isNotBlank()) add(roomStr)
-            if ("teacher" in fields && teacher.isNotBlank()) add(teacher)
-        }.ifEmpty { listOf(courseName) }.joinToString("  ·  ")
-        // primaryText / roomTeacherText / timeTeacherText 三个死变量已删
-        // (计算后从未被使用——SDK>=26 路径直接交给 FluidCloudService, fallback 用上面的 fluidText/text)
+        // 流体云只能显示一门课, 只跟随首页选中的课表; 其余课表的提醒退回普通横幅。
+        // debug_force_fluid 仅供测试强推流体路径。
+        val fluid = (intent.getBooleanExtra("debug_force_fluid", false) || AppPrefs.isBeforeClassFluidEnabled(context)) &&
+            (currentTableId == null || ownerTableId == currentTableId)
 
         // Keep the course title readable even for long names; table attribution follows the room.
         val text = context.getString(R.string.notif_before_class_compact,
             startTime.ifBlank { context.getString(R.string.agenda_time_unknown) }, roomStr) +
             source?.let { "〔$it〕" }.orEmpty()
 
-        // == 流体云 / Live Update ==
-        // 所有 SDK>=26 统一走 FluidCloudService：service 的 Handler 每 15s 循环
-        //   re-post ProgressStyle 通知推进 progress，进度条才会持续动。
-        //   旧代码在 SDK>=36 单独静态 post 一次就 return，导致进度条停在 0 不更新。
-
         // FluidCloudService 接管流体云：前台服务每 15s 循环 re-post ProgressStyle 通知推进进度条。
-        // SDK>=26（含 Android 16）统一走此路径。
-        if (fluid && Build.VERSION.SDK_INT >= 26) {
+        if (fluid) {
             val serviceIntent = Intent(context, FluidCloudService::class.java).apply {
                 putExtra("courseName", courseName)
                 putExtra("room", roomStr)
@@ -815,17 +809,14 @@ class BeforeClassNotifyReceiver : BroadcastReceiver() {
             return
         }
 
-        // == Fallback: standard notification ==
-        val notif = NotificationCompat.Builder(context, if (fluid) CourseNotificationScheduler.CHANNEL_FLUID else CourseNotificationScheduler.CHANNEL_BEFORE_CLASS)
+        val notif = NotificationCompat.Builder(context, CourseNotificationScheduler.CHANNEL_BEFORE_CLASS)
             .setSmallIcon(R.drawable.ic_notification_time)
             .setContentTitle(courseName)
-            .setContentText(if (fluid) fluidText else text)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(if (fluid) fluidText else text))
-            .setTicker(if (fluid) fluidText else text)
-            .setSubText(if (fluid) fluidText else null)
-            .setOngoing(fluid)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setTicker(text)
             .setOnlyAlertOnce(false)
-            .setPriority(if (fluid) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_HIGH)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(openAppIntent(context))
             .setAutoCancel(true)
             .build()
@@ -836,7 +827,7 @@ class BeforeClassNotifyReceiver : BroadcastReceiver() {
             == PackageManager.PERMISSION_GRANTED
         ) {
             NotificationManagerCompat.from(context)
-                .notify(CourseNotificationScheduler.NOTIFY_BEFORE_CLASS_BASE, notif)
+                .notify(beforeClassNotificationId(intent.getLongExtra("courseId", 0L)), notif)
         }
     }
 }
