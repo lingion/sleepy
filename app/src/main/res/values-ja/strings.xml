@@ -50,16 +50,7 @@
     <string name="schedule_nearest_busy_day">直近の授業日</string>
     <string name="schedule_no_course_today">今日は授業がありません</string>
 
-    <string name="import_title">時間割・時程表をインポート</string>
     <string name="manage_current_table">現在の時間割</string>
-    <string name="manage_import">時間割・時程表をインポート</string>
-    <string name="manage_import_sub">ファイル / テキスト / 教務から時間割・時程表をインポート</string>
-    <string name="manage_new_table">新規作成</string>
-    <string name="manage_new_table_sub">空の時間割を作成し、手動で授業を追加</string>
-    <string name="manage_new_period_table">新しい時程表</string>
-    <string name="manage_new_period_table_sub">複数の時間割で共有する空の時程表を作成します</string>
-    <string name="manage_edit_current">編集</string>
-    <string name="manage_edit_current_sub">名前・日付・時限時間を編集</string>
     <string name="manage_export">バックアップとエクスポート</string>
     <string name="manage_export_sub">時間割・時程表をエクスポート</string>
     <string name="manage_manual_add">授業を追加</string>
@@ -67,7 +58,6 @@
     <string name="table_info">開始日: %1$s  |  第%2$d週  |  %3$dコマ</string>
     <string name="manage_view_all_tables">すべて表示</string>
     <string name="course_list_title">授業一覧</string>
-    <string name="course_list_subtitle">現在の時間割のすべての授業</string>
     <string name="course_list_empty">現在の時間割に授業がありません</string>
     <string name="course_list_arrangements">%1$dコマ</string>
     <string name="current_table_week">現在 · 第%1$d週</string>
@@ -86,11 +76,8 @@
     <string name="edit_table_basic_info">基本情報</string>
     <string name="edit_table_name">時間割名</string>
     <string name="edit_table_start_date">学期開始日</string>
-    <string name="edit_table_start_date_hint">例: 2026-02-24</string>
     <string name="edit_table_max_week">総週数</string>
     <string name="edit_table_max_week_error">総週数は 1 以上の整数で入力してください</string>
-    <string name="edit_table_reminder_enable">この時間割を通知</string>
-    <string name="edit_table_reminder_desc">オフにすると、この時間割の课前リマインダー・日課表サマリー・フローティングクラウドは送信されません</string>
     <string name="edit_table_time_slots">時程表</string>
     <string name="edit_table_delete">時間割を削除</string>
     <string name="edit_table_save">設定を保存</string>
@@ -107,9 +94,7 @@
     <string name="import_ai_subtitle">プロンプトをコピーし、AI にどんな形式の時間割でも sleepy-v1 テキストに変換してもらいます</string>
     <string name="import_ai_copied">プロンプトをコピーしました。時間割（画像、PDF、HTML、CSV、ICS など）と一緒に AI へ送り、返答を「テキストを貼り付け」に貼ってプレビューしてください。</string>
     <string name="import_file">ファイルから</string>
-    <string name="import_qr">QRスキャン</string>
     <string name="import_jw">学校システムへ接続</string>
-    <string name="import_manual">手動追加</string>
     <string name="import_success">インポート成功</string>
     <string name="import_failed">インポート失敗：%1$s</string>
     <string name="import_preview">プレビュー</string>
@@ -126,17 +111,11 @@
     <string name="import_no_conflict">競合なし — 追加または上書き可能</string>
     <string name="import_conflict_count">%1$d 件の競合があります。新規時間割としてインポートするか、競合しない授業のみ追加することを推奨します。</string>
     <string name="import_conflict_more">他 %1$d 件の競合…</string>
-    <string name="import_append_only">競合なしのみ追加</string>
-    <string name="import_as_new">新規時間割として追加</string>
-    <string name="import_overwrite">⚠ 現在のものを上書き（注意）</string>
-    <string name="import_append_as_new">新規時間割に統合</string>
-    <string name="import_append_conflict">衝突を含めて追加</string>
     <string name="import_confirm_title">インポート前の確認</string>
     <string name="import_confirm_body">学期開始日と時限時間を確認してください。現在の週が不正確になります。</string>
     <string name="import_week_start">第1週の開始日</string>
     <string name="import_all_conflict">すべて競合しています — 追加できる授業がありません</string>
     <string name="import_content_empty">内容が空です</string>
-    <string name="import_select_table">時間割を先に選択してください</string>
     <string name="read_failed">読み取り失敗: %1$s</string>
     <string name="cannot_read_file">ファイルを読み取れません</string>
     <string name="import_file_too_large">ファイルが %1$d MB を超えているため読み込めません</string>
@@ -247,8 +226,6 @@
     <string name="n_periods">%1$d時限</string>
 
     <string name="course_detail_title">授業詳細</string>
-    <string name="course_detail_edit">編集</string>
-    <string name="course_detail_delete">削除</string>
     <string name="course_detail_edit_course">この授業を編集</string>
     <string name="course_field_name">授業</string>
     <string name="course_detail_blank">—</string>
@@ -257,7 +234,6 @@
     <string name="course_field_room">教室</string>
     <string name="course_field_note">メモ</string>
     <string name="course_field_week">時間</string>
-    <string name="course_field_color">色</string>
 
     <string name="edit_course">授業を編集</string>
     <string name="course_basic_info">基本情報</string>
@@ -295,8 +271,6 @@
     <string name="delete_slot">時限を削除</string>
     <string name="start_time">開始時刻</string>
     <string name="end_time">終了時刻</string>
-    <string name="mode_by_node">時限で</string>
-    <string name="mode_by_time">時刻で</string>
     <string name="course_name_empty">授業名が必要です</string>
     <string name="course_name_exists">同じ名前の授業がすでにあります。どうしますか？</string>
     <string name="course_name_rename">名前を変更</string>
@@ -310,13 +284,10 @@
     <string name="conflict_detail_save_anyway">それでも保存</string>
     <string name="conflict_detail_go_back">戻って修正</string>
     <string name="conflict_detail_line">%4$s と衝突 — %1$s %2$s限目、%3$s</string>
-    <string name="slot_time_overlap">スロット %1$d とスロット %2$d が %3$s で重複しています</string>
     <string name="fix_issues_first">最初にこれらの問題を修正してください</string>
     <string name="more_unexpanded">他に %1$d 件あります</string>
     <string name="create_course_btn">授業を追加</string>
-    <string name="time_format_hint">形式 HH:mm</string>
 
-    <string name="mine_title">マイ</string>
     <string name="mine_subtitle">時間割と設定を管理</string>
     <string name="mine_stat_tables">時間割数</string>
     <string name="mine_stat_courses">授業数</string>
@@ -329,19 +300,14 @@
     <string name="settings_language">言語 / Language</string>
     <string name="settings_display_mode">時間表示</string>
     <string name="settings_display_node">時限</string>
-    <string name="settings_display_node_sub">すべての授業を「第N時限」と表示</string>
     <string name="settings_display_time">時刻</string>
-    <string name="settings_display_time_sub">すべての授業を「HH:mm–HH:mm」と表示</string>
     <string name="settings_start_view_full">週表示</string>
     <string name="settings_start_view_cards">グリッド</string>
     <string name="settings_show_view_switcher">表示切り替えバーを表示</string>
     <string name="settings_grid_sub_info">グリッドカードの補足情報</string>
     <string name="settings_grid_sub_room">教室</string>
-    <string name="settings_grid_sub_room_sub">コマ名の下に教室を表示（未設定なら非表示）</string>
     <string name="settings_grid_sub_teacher">教員</string>
-    <string name="settings_grid_sub_teacher_sub">コマ名の下に担当教員を表示（未設定なら非表示）</string>
     <string name="settings_grid_sub_none">なし</string>
-    <string name="settings_grid_sub_none_sub">グリッドカードは授業名のみ表示</string>
     <string name="settings_pill_scale">グリッド表示の拡大率</string>
     <string name="settings_grid_auto_hide_evening">空いている夜間コマを自動で隠す</string>
     <string name="settings_grid_auto_hide_evening_sub">学期全体に夜間授業がない場合、夜間のコマを自動で隠します</string>
@@ -424,15 +390,11 @@
     <string name="settings_name_alias">別名</string>
     <string name="settings_conflict_style">コマの重なり表示</string>
     <string name="settings_conflict_stack">重ねてずらして表示</string>
-    <string name="settings_conflict_stack_sub">コマを重ねてずらし、下のコマの端を見せる</string>
     <string name="settings_conflict_fold">折り返しマーク</string>
-    <string name="settings_conflict_fold_sub">カード右上に折り返しを付け、下にコマがあることを示す</string>
     <string name="settings_conflict_rail">サイドレール</string>
-    <string name="settings_conflict_rail_sub">右端のカラーレールに並べ、授業名は縦書きで表示</string>
     <string name="settings_conflict_stack_inset">重ねのずらし幅</string>
     <string name="settings_conflict_rail_inset">右端の余白</string>
     <string name="settings_conflict_fold_size">折り返しの大きさ</string>
-    <string name="settings_conflict_fold_size_sub">折り返しマークの大きさ。見た目とタップ領域が連動して変わります</string>
     <string name="settings_visible_days">表示曜日</string>
     <string name="settings_visible_days_sub">チェックを外した曜日は時間割ページとウィジェットで非表示になります</string>
 
@@ -453,7 +415,6 @@
     <string name="today_rest">休み / 自習 でもOK</string>
     <string name="widget_hidden_courses_description">表示されていない授業: %1$d</string>
     <string name="widget_footer_more">あと %1$d コマ</string>
-    <string name="widget_status_all_done">本日の授業は終了しました</string>
     <string name="widget_footer_more_short">+%1$d</string>
 
     <string name="ok">OK</string>
@@ -465,7 +426,6 @@
     <string name="selected">選択済み</string>
     <string name="confirm_delete">削除の確認</string>
     <string name="no_course">空き</string>
-    <string name="n_courses">%1$d</string>
     <string name="action_close">閉じる</string>
 
     <!-- Widget / Common UI -->
@@ -474,7 +434,6 @@
     <string name="widget_open_sleepy">Sleepyを開いて追加</string>
     <string name="widget_edit_section_schedule">表示する時間割</string>
     <string name="widget_edit_section_alias">科目名の表示</string>
-    <string name="widget_edit_section_scroll">スクロール</string>
     <string name="widget_edit_scroll_subtitle">既定は固定ウィンドウで全メーカーのホーム画面に対応。有効にすると超過分をスクロールできます（実験的）</string>
     <string name="widget_scroll_dialog_title">強制スクロールを有効にしますか（実験的）？</string>
     <string name="widget_scroll_dialog_body">スクロールはシステムのウィジェットサービスに依存するため、一部のメーカー ROM（Xiaomi、vivo など）では空白表示・動作の重さ・更新不能が起こる可能性があります。異常が起きたらこのスイッチをオフにして固定ウィンドウに戻してください。</string>
@@ -483,7 +442,6 @@
     <string name="widget_edit_default_label">デフォルト（現在の時間割に従う）</string>
     <string name="widget_manage_title">ウィジェットを追加・管理</string>
     <string name="widget_edit_title">ウィジェットを編集</string>
-    <string name="widget_manage_empty">ホーム画面に Sleepy ウィジェットが追加されていません。空いているスペースを長押し → ウィジェット → Sleepy を選択してください。</string>
     <string name="widget_edit_compact_title">3日間ウィンドウ</string>
     <string name="widget_edit_compact_today_first">今日を1番目に</string>
     <string name="widget_edit_compact_today_second">今日を2番目に</string>
@@ -491,14 +449,12 @@
     <string name="widget_manage_empty_v2">右上の＋からウィジェットを追加できます。クイック追加非対応のランチャーでは、ホーム画面を長押し → ウィジェット → Sleepy を選択してください。</string>
     <string name="widget_gallery_title">ウィジェットを追加</string>
     <string name="widget_add_unsupported_hint">このランチャーはクイック追加に対応していません。ホーム画面を長押し → ウィジェット → Sleepy を選択してください。</string>
-    <string name="more_sections">他に %1$d コマ…</string>
     <string name="tomorrow">明日</string>
     <string name="n_course_periods">%1$dコマ</string>
     <string name="course_node_format">第%1$s時限</string>
     <string name="course_period_range">%1$d-%2$d時限</string>
 
     <!-- JW Import -->
-    <string name="jw_no_url">教務URLが設定されていません</string>
     <string name="jw_parse_empty">解析結果が空です。「個人時間割」ページに移動しているかご確認ください（トップ/ログインページではない）</string>
     <!-- T7 — frame 抓取/渲染时序错误分类 -->
     <string name="jw_err_cross_domain_iframe">クロスオリジンのフレームを検出したため時間割を読み込めません（%1$s）。キャンパス網/VPN で直接時間割ページを開いてから再試行してください</string>
@@ -509,7 +465,6 @@
     <string name="jw_err_session_expired">セッションが期限切れです。ページで再度ログインしてから「このページをインポート」をタップしてください</string>
     <string name="jw_err_dismiss">了解</string>
     <string name="jw_err_empty_semester">今学期の授業はありません。正しい学期を選択したか確認してください。画像形式の時間割はインポートできません</string>
-    <string name="jw_import_success">%1$d 件の授業をインポートしました</string>
     <string name="jw_parse_failed">解析失敗：%1$s</string>
     <string name="jw_combo_schedule_skipped">形式を認識できないため、季節別の時間割設定を省略しました。授業は通常どおり取り込みました。</string>
     <string name="jw_combo_schedule_bind_conflict">この取り込みには日付で切り替わる季節別の時間割が含まれるため、既存の共有時間割に紐付けできません。今回の取り込み用に新規作成してください。</string>
@@ -539,7 +494,6 @@
     <string name="jw_import_page">このページをインポート</string>
     <string name="jw_fetch_timeout">取得がタイムアウトしました：サーバーが長時間応答しません。ネットワークを確認して再試行してください</string>
     <string name="jw_fetch_fallback_periods">ポータルが時限の時刻を返さなかったため、西南交通大学の標準時間割で自動補完しました</string>
-    <string name="jw_fetch_no_periods">ポータルから時限の時刻を取得できず、西南交通大学の標準時間割で補完しました（時間割設定で変更できます）</string>
     <string name="jw_fetch_no_courses">取得は成功しましたが授業を解析できませんでした：ページに今学期の時間割が表示されているか、学期選択が正しいか確認してください</string>
     <string name="jw_edit_url">URLを編集</string>
     <string name="jw_url_submit">URLを開く</string>
@@ -551,7 +505,6 @@
 
     <!-- School Select -->
     <string name="select_school">学校を選択</string>
-    <string name="search_school">学校を検索…</string>
     <string name="search_school_url">学校を検索または URL を入力…</string>
     <string name="search_school_url_short">学校名か URL を入力…</string>
     <string name="custom_url_entry">カスタムURL</string>
@@ -578,12 +531,9 @@
     <string name="timeslot_longpress_to_reorder">行を長押しするとドラッグで並べ替えできます</string>
     <string name="timeslot_row_blank_hint">空白行はどこにでも移動できます</string>
     <string name="timeslot_drop_invalid">無効な位置: 時間順が崩れます</string>
-    <string name="timeslot_drop_success">%1$d 時限を %2$d 番目に移動しました</string>
     <string name="timeslot_reorder_in_progress">並べ替え中</string>
     <string name="timeslot_row_drop_target">ここに挿入</string>
 
-    <string name="mine_about">情報</string>
-    <string name="mine_about_body">Sleepy 時間割 v%1$s\n\nミニマルでクリーン、ローカルファーストの時間割アプリ。\nすべてのデータはデバイス内に保存され、サーバーにアップロードされません。\n\n· 広告なし\n· 追跡なし\n· WakeUp / ICS / CSV / HTML / プレーンテキスト インポート対応</string>
 
     <string-array name="day_names">
         <item>月</item>
@@ -597,8 +547,6 @@
 
     <!-- Localized date / theme display -->
     <string name="date_long_format">%1$d月%2$d日</string>
-    <string name="notif_title">今日の授業 — %1$s %2$s</string>
-    <string name="notif_text">タップして今日の時間割を表示</string>
     <string name="theme_name_default">ライラック</string>
     <string name="theme_name_spring">スプリング</string>
     <string name="theme_name_ocean">オーシャン</string>
@@ -607,8 +555,6 @@
 <string name="default_table_with_num">デフォルト%1$d</string>
     <string name="new_course">新規授業</string>
     <string name="jw_import_title">インポート - %1$s</string>
-    <string name="month_day_format">%1$d/%2$d</string>
-    <string name="section_short">%1$d</string>
     <string name="day_short_1">月</string>
     <string name="day_short_2">火</string>
     <string name="day_short_3">水</string>
@@ -616,8 +562,6 @@
     <string name="day_short_5">金</string>
     <string name="day_short_6">土</string>
     <string name="day_short_7">日</string>
-    <string name="section_node_format">第%1$d–%2$d限</string>
-    <string name="section_single">第%1$d限</string>
     <string name="mine_appearance">外観とテーマ</string>
     <string name="mine_general">一般</string>
     <string name="mine_widget">ウィジェット</string>
@@ -665,17 +609,11 @@
     <string name="course_color_preview">プレビュー</string>
     <string name="course_color_recalc">すべての科目の色を再配置</string>
     <string name="course_color_recalc_done">%1$d 科目の色を再配置しました</string>
-    <string name="appearance_section_schedule_display">時間割の表示</string>
     <string name="appearance_period_header">時限ヘッダー</string>
-    <string name="appearance_home_style">ホームスタイル</string>
     <string name="appearance_header_layout">レイアウト</string>
-    <string name="appearance_layout_horizontal">横並び</string>
     <string name="appearance_layout_legacy">旧式ヘッダー</string>
-    <string name="appearance_layout_legacy_sub">従来の節と時刻の表示を維持</string>
-    <string name="appearance_layout_vertical">縦並び</string>
     <string name="appearance_layout_three_line">3行ヘッダー</string>
     <string name="appearance_header_preview">ライブプレビュー</string>
-    <string name="appearance_header_style">時限スタイル</string>
     <string name="appearance_header_show_x">「第 X 限」を表示</string>
     <string name="appearance_header_hide_time">時間行を表示しない</string>
     <string name="appearance_header_hide_time_sub">旧式ヘッダーで限のみ表示（実験的、デフォルト OFF）</string>
@@ -683,7 +621,6 @@
     <string name="appearance_header_alignment_dash">ハイフンで揃える</string>
     <string name="appearance_header_alignment_center">時刻全体を中央揃え</string>
     <string name="appearance_header_hanging">開始時刻幅 %1$s 個分 左右移動</string>
-    <string name="appearance_section_widget">ウィジェット</string>
     <string name="about_update_latest">最新バージョン v%1$s です</string>
     <string name="update_found_title">新しいバージョン v%1$s があります</string>
     <string name="update_download">ダウンロード</string>
@@ -735,9 +672,6 @@
     <string name="calendar_import_title">システムカレンダーに追加</string>
     <string name="calendar_import_subtitle">カレンダーと期間を選び、確認してから追加</string>
     <string name="calendar_import_loading">選択した時間割を読み込み中…</string>
-    <string name="calendar_permission_explanation">選択した授業を書き込むため、書き込み可能なカレンダーの一覧を読み取ります。この機能を使うときだけ権限を求めます。</string>
-    <string name="calendar_permission_denied">カレンダー権限が許可されていません。</string>
-    <string name="calendar_permission_action">許可して続行</string>
     <string name="calendar_no_writable_calendar">書き込み可能なカレンダーがありません。カレンダーアプリでアカウントまたはローカルカレンダーを有効にしてください。</string>
     <string name="calendar_target_label">追加先カレンダー</string>
     <string name="calendar_choose_target">カレンダーを選択</string>
@@ -788,32 +722,19 @@
     <string name="export_start_date">学期開始 %1$s</string>
     <string name="export_title">時間割・時程表をエクスポート</string>
     <string name="import_new_table_hint">（新しい時間割として作成されます）</string>
-    <string name="jw_config_confirm">インポートを確認</string>
     <string name="jw_config_title">インポート前の確認</string>
-    <string name="jw_pending_apply">対応をリクエスト</string>
     <string name="jw_pending_close">閉じる</string>
     <string name="jw_pending_grad">大学院</string>
-    <string name="jw_pending_input_url">URL を手動入力</string>
     <string name="jw_pending_legacy">旧版</string>
-    <string name="jw_pending_manual">手動で授業を追加</string>
-    <string name="jw_pending_msg">%1$s の教務システムは Sleepy の対応リストにありません。\n\n以下の方法があります：\n1.「対応をリクエスト」をタップして開発者に送信\n2.「URL を手動入力」をタップして WebView で開きログイン\n3. 一時的に HTML / CSV ファイルからインポート、または手動で授業を追加</string>
     <string name="jw_pending_pending">未対応</string>
-    <string name="jw_pending_supported">対応済み</string>
-    <string name="jw_pending_title">この学校の教務インポートは未実装です</string>
-    <string name="jw_pending_use_csv">CSV ファイルからインポート</string>
-    <string name="jw_pending_use_html">HTML ファイルからインポート</string>
     <string name="mine_refresh_widgets">すべてのウィジェットを更新</string>
     <string name="mine_refresh_widgets_done">すべてのウィジェットを更新しました</string>
-    <string name="notif_before_class_text">次の授業：%1$s %2$s @ %3$s</string>
-    <string name="notif_before_class_text_with_teacher">次の授業：%1$s %2$s @ %3$s、担当：%4$s</string>
-    <string name="notif_before_class_title">授業前リマインダー</string>
     <string name="notif_channel_before_class">授業前リマインダー</string>
     <string name="notif_channel_before_class_desc">各授業の開始前に次の授業情報を通知します</string>
     <string name="notif_channel_daily">毎日の時間割リマインダー</string>
     <string name="notif_channel_daily_desc">指定した時刻に当日または翌日の授業サマリーを通知します</string>
     <string name="notif_channel_fluid">Fluid Cloud / Super Island</string>
     <string name="notif_channel_fluid_desc">授業前に展開可能なリアルタイム授業カードを表示</string>
-    <string name="notif_daily_text_first">最初の授業：%1$s %2$s @ %3$s</string>
     <string name="notif_daily_text_no_course">ゆっくり休んで、一日を楽しんでください！</string>
     <string name="notif_daily_title">今日の授業 · %1$d 件</string>
     <string name="notif_tomorrow_title">明日の授業 · %1$d 件</string>
@@ -824,7 +745,6 @@
     <string name="jw_error_dialog_title">インポート中に問題が発生しました</string>
     <string name="jw_diag_export_btn">診断パッケージをエクスポート</string>
     <string name="jw_diag_success_expand">インポート成功後も解析結果に問題がありますか？</string>
-    <string name="jw_diag_exporting">診断パッケージを生成中…</string>
     <string name="jw_diag_export_saved">Download/Sleepy/教务日志/%1$s に保存しました</string>
     <string name="jw_diag_export_failed">パッケージの生成に失敗: %1$s</string>
     <string name="jw_diag_export_chooser">診断パッケージを共有</string>
@@ -871,18 +791,13 @@
     <string name="reminder_tomorrow_toggle_sub">前夜に明日の授業サマリーを通知</string>
     <string name="reminder_fluid_field_name">授業名</string>
     <string name="reminder_fluid_field_room">教室</string>
-    <string name="reminder_fluid_field_teacher">担当教員</string>
     <string name="reminder_fluid_field_time">時刻</string>
     <string name="reminder_fluid_fields">カプセルメイン表示内容</string>
     <string name="reminder_fluid_fields_hint">メイン表示内容を選択</string>
     <string name="reminder_fluid_note">通知をタップすると授業詳細を展開できます。Fluid Cloud / Super Island として表示されるかどうかは、スマホのシステム、通知権限、メーカーのサービス資格によって決まります。</string>
     <string name="reminder_experimental_tag">実験</string>
-    <string name="reminder_fluid_status_title">Fluid Cloud / Super Island の状態</string>
     <string name="reminder_fluid_status_notification_required">この機能を有効にするには通知権限が必要です。</string>
     <string name="reminder_fluid_status_unknown">Fluid Cloud / Super Island の認可状態を直接読み取ることはできません。下のボタンから通知設定を開き、システムの権限を確認してください。</string>
-    <string name="reminder_fluid_status_enabled">Fluid Cloud / Super Island は許可されています。</string>
-    <string name="reminder_fluid_status_settings_required">Fluid Cloud / Super Island を有効にするには、まずシステム設定を開いてください。</string>
-    <string name="reminder_fluid_status_not_supported">現在のシステムでは Fluid Cloud / Super Island をサポートしていません。</string>
     <string name="reminder_fluid_go_to_settings">設定を開く</string>
     <string name="reminder_fluid_test_button">ライブ更新テスト</string>
     <string name="reminder_fluid_test_started">テストカードを投稿しました。通知シェード上部を確認してください</string>
@@ -900,7 +815,6 @@
     <string name="reminder_fluid_gate_cast_anyway">それでも配信</string>
     <string name="reminder_fluid_gate_go_settings">設定へ</string>
     <string name="reminder_fluid_test_permission_denied">通知が許可されていないため、ライブカードは表示されません</string>
-    <string name="reminder_reliability_title">バックグラウンドの信頼性</string>
     <string name="reminder_reliability_notification">通知権限：%1$s</string>
     <string name="reminder_reliability_exact_alarm">正確なアラーム：%1$s</string>
     <string name="reminder_reliability_battery">バッテリー最適化：%1$s</string>
@@ -929,13 +843,9 @@
     <string name="reminder_date_rules_transfer_holiday">振替休日のリマインダー</string>
     <string name="reminder_date_rules_makeup_workday">振替出勤日のリマインダー</string>
     <string name="reminder_date_rules_ordinary_weekend">通常の週末のリマインダー</string>
-    <string name="reminder_date_rules_advanced_title">祝日・振替の詳細設定</string>
     <string name="reminder_date_rules_advanced_button">祝日設定を開く</string>
     <string name="reminder_date_rules_advanced_subtitle">オンのときだけ有効です。振替は時間割ごとに管理し、週末は祝日とは別に扱います。4種類すべての通知に反映されます。</string>
-    <string name="school_count_supported">対応 %1$d</string>
-    <string name="school_count_total">全 %1$d 校</string>
     <string name="school_pinyin_hint">ピンイン頭文字 / 学校の英語略称 に対応（例: hrbeu）</string>
-    <string name="semester_out_of_range">現在は学期の範囲外です</string>
     <string name="semester_not_started">学期はまだ始まっていません</string>
     <string name="semester_ended">学期は終了しました</string>
     <string name="schedule_week_prefix">第 %1$d 週</string>
@@ -958,12 +868,9 @@
     <string name="settings_vert_punct_sub">ウィジェットでコマ名を縦書き表示する際、（）《》などを縦書き用の字形に置き換えます</string>
     <string name="settings_widget_colorless">ウィジェットの授業色を統一</string>
     <string name="settings_widget_colorless_sub">ウィジェットのコマ背景色だけを中立色に統一。アプリ内やカスタム色には影響しません</string>
-    <string name="settings_course_colorless_sub">アプリ内のコマカプセル色だけを中立色に統一。ウィジェットやカスタム色には影響しません</string>
     <string name="settings_widget_separator">週ウィジェットの区切り線</string>
     <string name="settings_holiday_holiday">祝日の授業をグレー表示</string>
     <string name="settings_holiday_holiday_sub">祝日（国民の祝日など）の授業をグレーで表示します</string>
-    <string name="settings_holiday_entry_sub">グレー表示のルールを設定し、祝日・振替出勤日のデータを表示</string>
-    <string name="holiday_page_title">祝日と振替出勤日</string>
     <string name="holiday_data_source">データソース</string>
     <string name="holiday_source_label">unpkg.com/holiday-calendar · CN</string>
     <string name="holiday_data_failed">祝日・振替出勤日データの取得に失敗しました。ネットワークを確認して再試行してください</string>
@@ -972,9 +879,6 @@
     <string name="holiday_data_retry">再試行</string>
     <string name="holiday_year_prev">前の年</string>
     <string name="holiday_year_next">次の年</string>
-    <string name="holiday_list_holidays">法定祝日</string>
-    <string name="holiday_list_workdays">振替出勤日</string>
-    <string name="holiday_workday_badge">出勤日</string>
     <string name="holiday_makeup_title">振替出勤日の授業曜日</string>
     <string name="holiday_makeup_subtitle">時間割ごとに設定します。未設定の振替出勤日はその曜日自体の時間割を表示し、自動で推測しません。</string>
     <string name="holiday_mapping_explanation">未設定の法定祝日は法定祝日として扱われます。振替設定は現在の時間割だけに適用され、振替出勤日はデータに基づきます。設定は授業の参照元と4つの通知経路（毎日の概要、授業前通知、Fluid Cloud、自動DND）に反映されます。特別な学校行事がなければ、通常は設定不要です。</string>
@@ -984,7 +888,6 @@
     <string name="holiday_transfer_orphan_title">無効な振替設定</string>
     <string name="holiday_transfer_orphan_hint">対応する休日が存在しなくなりました（年切り替えや期間削除の残り）。手動で削除できます。</string>
     <string name="holiday_transfer_clear">削除</string>
-    <string name="holiday_transfer_editable_segments_title">編集可能な休暇期間</string>
     <string name="holiday_makeup_no_table">設定の前に時間割を作成してください</string>
     <string name="settings_holiday_weekend">週末の授業をグレー表示</string>
     <string name="settings_holiday_weekend_sub">土曜日と日曜日の授業を自動的に灰色で表示</string>
@@ -1003,7 +906,6 @@
     <string name="holiday_delete_range">削除</string>
     <string name="holiday_type_holiday">祝日</string>
     <string name="holiday_type_workday">振替出勤日</string>
-    <string name="holiday_custom_badge">カスタム</string>
     <string name="holiday_add_entry">カスタム日付を追加</string>
     <string name="settings_widget_separator_sub">週リストウィジェットでコマ名の間に区切り線を表示するかどうか</string>
     <!-- i18n: hardcoded string extraction -->
@@ -1019,7 +921,6 @@
     <string name="preview">プレビュー</string>
     <string name="break_min_two_periods">休みを割り当てるには最低2時限必要</string>
     <string name="empty_placeholder">(空)</string>
-    <string name="period_format_node">第%1$s時限</string>
     <string name="period_time_range">第%1$s時限  %2$s ~ %3$s</string>
     <string name="break_continuous_0">  ↓ 0分連続</string>
     <string name="break_continuous_n">  ↓ %1$d分 %2$s</string>
@@ -1081,7 +982,6 @@
     <string name="period_table_delete_confirm">時程表を削除</string>
     <string name="period_table_delete_msg_body">時程表「%1$s」を削除しますか？</string>
     <string name="period_table_delete_bound_hint">この時程表は %1$d 件の時間割に使用されています。削除後、各時間割は同じ内容の内蔵時程表を使用します。</string>
-    <string name="period_table_bind_label">時程表</string>
     <string name="period_table_unbound">未バインド（この時間割の時限を使用）</string>
     <string name="period_tables_tab">時程表</string>
     <string name="period_table_nodes_count">%1$d 時限/日</string>
@@ -1104,33 +1004,20 @@
     <string name="schedule_conflict_option_sync_sub_only">この時程はこの時間割のみが使用</string>
     <string name="schedule_conflict_banner_format">実行待ち：%1$s · 次回保存時に反映</string>
     <string name="schedule_conflict_banner_modify">変更</string>
-    <string name="import_drafts">インポート下書き</string>
     <string name="import_drafts_empty">保存されたインポート下書きはありません</string>
-    <string name="import_draft_restore">下書きを復元</string>
-    <string name="import_draft_delete">下書きを削除</string>
-    <string name="import_draft_saved_at">保存日時: %1$s</string>
     <string name="jw_import_exit_title">インポートを終了しますか？</string>
     <string name="jw_import_exit_message">インポートはまだ完了していません。下書きを保存して後で続行できます。</string>
     <string name="jw_import_exit_continue">続ける</string>
     <string name="jw_import_exit_keep_draft">下書き保存</string>
     <string name="jw_import_exit_delete_draft">下書き削除</string>
-    <string name="import_three_layers_dropped">次の日付の授業は3層以上重なるためスキップしました：%1$s</string>
-    <string name="import_three_layers_kept">注意：%1$sには3層以上重なる授業があります。保持しました</string>
     <string name="conflict_default_top_title">既定で最上部に固定する授業を選択</string>
-    <string name="color_use_different">別の色を使う</string>
-    <string name="color_follow_group">グループ色に従う</string>
     <string name="change_group_color">グループ色を変更</string>
     <string name="reset_group_color">デフォルトに戻す</string>
     <string name="color_group_auto">自動（黄金角）</string>
     <string name="group_color_confirm_title">グループ色の変更を確認</string>
     <string name="group_color_confirm_msg">グループ色は、それに従うすべての時限に反映されます。</string>
-    <string name="color_auto">自動</string>
-    <string name="color_custom">カスタム</string>
-    <string name="color_refresh">自動色を変更</string>
-    <string name="color_toast_last_group">最後の時限はグループ色に従います</string>
     <string name="import_multi_location_warning">複数の場所がある授業があります</string>
     <string name="import_multi_location_warning_detail">%1$sには異なる場所が%2$d件あります。インポート後は別の時限として表示されます</string>
-    <string name="today_nav_today_short">今日</string>
     <string name="jw_diag_session_expired">%1$sのセッションが期限切れか、未ログインです。再ログインして個人時間割ページを開いてください</string>
     <string name="jw_diag_no_container">%1$sのページに時間割コンテナが見つかりません。読み込み中か、画像時間割、フレーム、システム変更の可能性があります</string>
     <string name="jw_diag_header_no_node">%1$sの時間割に時限ごとの行見出しがありません</string>
@@ -1140,17 +1027,12 @@
     <string name="jw_diag_unknown_empty">%1$sの解析結果が空です。再試行または報告してください。特徴：%2$s</string>
     <string name="jw_diag_campus_vpn_hint">この学校の教務システムは学内ネットワークまたはVPNが必要な場合があります</string>
     <string name="jw_diag_qz_vpn_hint">強智が読み込めない場合、セッション切れまたはネットワーク制限の可能性があります</string>
-    <string name="jw_fetch_session_expired">セッションが期限切れです。再ログインしてインポートしてください</string>
-    <string name="jw_fetch_parse_failed">データを取得しましたが授業を解析できませんでした。個人時間割ページを開いてください</string>
-    <string name="jw_fetch_network">ネットワークエラーです。接続を確認して再試行してください</string>
-    <string name="jw_fetch_empty">今学期の授業はありません。学期を確認してください</string>
     <string name="irregular_time_format">通常外の時刻は HH:mm 形式で入力してください</string>
     <string name="irregular_time_order">開始時刻は終了時刻より前にしてください</string>
 
     <string name="reminder_fluid_field_countdown">カウントダウン</string>
     <string name="fluid_coloros_countdown">%1$d分後に開始</string>
     <string name="fluid_coloros_capsule">%1$d分後</string>
-    <string name="fluid_coloros_capsule_compact">%1$s·%2$d分</string>
     <string name="recent_import_schools">最近インポートした学校</string>
     <string name="recent_import_schools_hint">取り込み成功後に自動保存 · 最大3校</string>
     <string name="possible_schools">候補の学校</string>
@@ -1207,7 +1089,6 @@
     <string name="import_append_conflicts_option_sub">オフにすると既存授業と競合する授業を除外します</string>
     <string name="add_course_no_source">他の時間割がありません。先に時間割を追加してください。</string>
     <string name="import_backup_name">%1$s - バックアップ</string>
-    <string name="table_reminder_title">時間割の通知</string>
     <string name="table_reminder_subtitle">通知を受け取る時間割を選択</string>
     <string name="table_reminder_master_off">通知はオフです。時間割ごとの設定は、通知のメインスイッチをオンにすると有効になります。</string>
     <string name="table_reminder_empty">時間割がありません。先に追加またはインポートしてください。</string>
@@ -1239,7 +1120,6 @@
     <string name="jw_import_report_join_qq">QQ グループに参加</string>
     <string name="jw_import_report_done">完了</string>
     <string name="period_conflict_detected_banner">時限設定を確認してください：%1$s。編集画面で修正してください。元の時刻は自動変更されていません。</string>
-    <string name="period_conflict_detected_title">時限の重複警告</string>
     <string name="period_validation_duplicate_node">時限番号 %1$d が重複しています。時限設定を修正してください。</string>
 <string name="period_validation_empty">時限一覧を空にすることはできません</string>
     <string name="period_validation_end_before_start">第 %1$d 限の終了時刻は開始時刻より後である必要があります (%2$s–%3$s)</string>
@@ -1279,4 +1159,6 @@
     <string name="widget_add_custom_color">カスタムカラーを追加</string>
     <string name="widget_remove_custom_color">カスタムカラーを削除</string>
     <string name="import_confirm_with_count">確定（%1$d）</string>
+    <string name="widget_week_grid_vertical_description">今週の7日間を縦向きに表示します</string>
+    <string name="widget_week_grid_horizontal_description">3日分の授業を横向きに表示します</string>
 </resources>
