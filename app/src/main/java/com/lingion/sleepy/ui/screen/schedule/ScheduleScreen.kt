@@ -768,10 +768,10 @@ internal fun TopBar(
                 val weekRowContent: @Composable () -> Unit = {
                 Row(if (grouped && useGlasmioTopBar) Modifier.height(32.dp) else groupModifier, verticalAlignment = Alignment.CenterVertically) {
                     if (grouped) {
-                        GroupedWeekArrow(Icons.Outlined.ChevronLeft, "schedule_prev_week", interaction, onPrevWeek)
+                        GroupedWeekArrow(Icons.Outlined.ChevronLeft, "schedule_prev_week", interaction, R.string.schedule_prev_week, onPrevWeek)
                         WeekGroupDivider()
                     } else {
-                        WeekNavButton(Icons.Outlined.ChevronLeft, "schedule_prev_week", onPrevWeek)
+                        WeekNavButton(Icons.Outlined.ChevronLeft, "schedule_prev_week", onPrevWeek, R.string.schedule_prev_week)
                         Spacer(Modifier.width(gap))
                     }
                     Box(Modifier.widthIn(max = if (grouped) groupedLabelWidth else labelMaxWidth)) {
@@ -820,10 +820,10 @@ internal fun TopBar(
                     }
                     if (grouped) {
                         WeekGroupDivider()
-                        GroupedWeekArrow(Icons.Outlined.ChevronRight, "schedule_next_week", interaction, onNextWeek)
+                        GroupedWeekArrow(Icons.Outlined.ChevronRight, "schedule_next_week", interaction, R.string.schedule_next_week, onNextWeek)
                     } else {
                         Spacer(Modifier.width(gap))
-                        WeekNavButton(Icons.Outlined.ChevronRight, "schedule_next_week", onNextWeek)
+                        WeekNavButton(Icons.Outlined.ChevronRight, "schedule_next_week", onNextWeek, R.string.schedule_next_week)
                     }
                 }
                 }
@@ -931,6 +931,7 @@ private fun GroupedWeekArrow(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     tag: String,
     interaction: MutableInteractionSource,
+    contentDescriptionRes: Int,
     onClick: () -> Unit,
 ) {
     Box(
@@ -938,7 +939,7 @@ private fun GroupedWeekArrow(
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(icon, stringResource(contentDescriptionRes), Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

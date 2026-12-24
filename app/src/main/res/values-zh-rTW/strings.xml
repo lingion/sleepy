@@ -446,6 +446,8 @@
     <string name="today_today">今天</string>
     <string name="today_nav_prev_day">前一天</string>
     <string name="today_nav_next_day">後一天</string>
+    <string name="schedule_prev_week">上一週</string>
+    <string name="schedule_next_week">下一週</string>
     <string name="today_nav_back_to_today">回到今天</string>
     <string name="today_no_course">今日無課程</string>
     <string name="today_rest">休息 / 自習 都可以</string>
