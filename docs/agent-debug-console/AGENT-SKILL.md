@@ -38,7 +38,7 @@
 | POST | /v1/ui/action | 语义手势 | `{action:"tap"\|"longTap"\|"doubleTap"\|"swipe"\|"drag"\|"scroll"\|"input"\|"back"\|"home"\|"recents"\|"key", selector?{...}\|{x,y}[, toX,toY\|direction,amount][, durationMs][, text][, keyCode]}` | `matched, diff{appeared,disappeared,focus,textChanged,activityChanged}` |
 | GET | /v1/ui/screenshot | 截屏 | — | `format, bytes, image` = base64 PNG（长边≤1568）|
 | POST | /v1/trigger | 事件触发（debug 专属, release 404）| `{type:"before_class_alarm"\|"fluid_cloud"\|"live_card"\|"notification"\|"sync"\|"import_helper"\|"restore_and_cleanup"\|"delete_non_default_tables"\|"clear_fluid_notification"\|"test_before_class"\|"schedule_before_class_now"\|"add_soonest_course", ...}` | `type, result` |
-| POST | /v1/jw/mock | 注入回放规则（release 403）| `{url_pattern, respond_with:"file"\|"b64"\|"html", body, content_type?, status?, headers?}` | `url_pattern, bytes, rules_total` |
+| POST | /v1/jw/mock | 注入回放规则（release 403）| `{url_pattern, respond_with:"file"\|"b64"\|"html", body, content_type?, status?, headers?}`（`status` 限 200..299 或 400..599） | `url_pattern, bytes, rules_total` |
 | GET | /v1/jw/mock | 规则列表 | — | `rules[]` |
 | DELETE | /v1/jw/mock | 删规则/清全部 | `{url_pattern}` 或 `{all:true}` | `removed`/`cleared` |
 | POST | /v1/session/reset | 会话归零 | 空, 或 `{includeDrafts:true}` | `tables_deleted[], tables_kept, clock_reset, mock_rules_cleared, catalog_overrides_cleared, drafts_cleared, token_ttl_ms` |

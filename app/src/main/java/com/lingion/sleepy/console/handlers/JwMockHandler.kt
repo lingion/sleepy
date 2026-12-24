@@ -95,10 +95,14 @@ object JwMockHandler {
         val headers = o.optJSONObject("headers")?.let { h ->
             h.keys().asSequence().associateWith { h.getString(it) }
         } ?: emptyMap()
+        val status = o.optInt("status", 200)
+        if (!MockRuleStore.isValidStatus(status)) {
+            return Envelope.err(400, "status must be in 200..299 or 400..599")
+        }
         MockRuleStore.put(
             MockRule(
                 urlPattern = pattern,
-                status = o.optInt("status", 200),
+                status = status,
                 contentType = o.optString("content_type", "text/html"),
                 headers = headers,
                 body = bodyBytes,

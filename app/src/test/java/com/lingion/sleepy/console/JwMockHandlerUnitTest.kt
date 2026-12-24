@@ -57,6 +57,16 @@ class JwMockHandlerUnitTest {
     }
 
     @Test
+    fun statusOutsideWebResourceRange_400() {
+        for (status in listOf(0, 99, 101, 302, 600)) {
+            val res = org.json.JSONObject(JwMockHandler.handlePut(null,
+                """{"url_pattern":"a","respond_with":"html","body":"x","status":$status}"""))
+            assertEquals("status $status", 400, res.getInt("code"))
+        }
+        assertEquals(0, MockRuleStore.list().size)
+    }
+
+    @Test
     fun b64AndBadInput_semantics() {
         val b64 = org.json.JSONObject(JwMockHandler.handlePut(null,
             """{"url_pattern":"a","respond_with":"b64","body":"aGk="}"""))

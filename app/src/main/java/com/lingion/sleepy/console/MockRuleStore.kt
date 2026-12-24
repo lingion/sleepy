@@ -93,6 +93,9 @@ object MockRuleStore {
         }
     }
 
+    /** WebResourceResponse 只接受 100..599 且非 3xx; 1xx 对回放无意义, 一并拒绝。 */
+    fun isValidStatus(status: Int): Boolean = status in 200..299 || status in 400..599
+
     // ===== 装载/变更面（主线程或 handler 线程; 变更加锁, 读取走 volatile 整体替换） =====
 
     @Synchronized
@@ -143,7 +146,8 @@ object MockRuleStore {
         if (!DebugGate.isActive) return null
         val snapshot = rules
         if (snapshot.isEmpty()) return null
-        val r = matchRuleIn(snapshot, url) ?: return null
+        // 旧版本落盘的规则可能带非法状态码, 按未命中处理, 不让 WebView 线程抛异常
+        val r = matchRuleIn(snapshot, url)?.takeIf { isValidStatus(it.status) } ?: return null
         val (mime, charset) = mimeAndCharset(r.contentType)
         return WebResourceResponse(
             mime,
