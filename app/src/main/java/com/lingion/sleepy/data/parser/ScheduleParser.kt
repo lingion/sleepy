@@ -1161,6 +1161,7 @@ object ScheduleParser {
         }
 
         val courses = mutableListOf<CourseEntity>()
+        val dropped = mutableListOf<String>()
         val nodeTimes = TreeMap<Int, Pair<LocalTime, LocalTime>>()
         for (i in 1 until rows.size) {
             val row = rows[i]
@@ -1169,19 +1170,20 @@ object ScheduleParser {
             fun cell(idx: Int?): String = idx?.let { row.getOrNull(it)?.trim() ?: "" } ?: ""
 
             val name = cell(nameIdx)
-            if (name.isBlank()) continue
+            fun drop() { dropped += row.joinToString(",") }
+            if (name.isBlank()) { drop(); continue }
 
             val dayRaw = cell(dayIdx)
-            val day = parseDay(dayRaw) ?: continue
+            val day = parseDay(dayRaw) ?: run { drop(); null } ?: continue
 
             // 解析节次 (start, end)
             val (nodeStart, nodeEnd) = if (nodeStartIdx != null && nodeEndIdx != null) {
                 val s = cell(nodeStartIdx).toIntOrNull()
                 val e = cell(nodeEndIdx).toIntOrNull()
-                if (s == null || e == null) continue
+                if (s == null || e == null) { drop(); continue }
                 Pair(s, e)
             } else {
-                parseRange(cell(nodeIdx)) ?: continue
+                parseRange(cell(nodeIdx)) ?: run { drop(); null } ?: continue
             }
             val step = (nodeEnd - nodeStart + 1).coerceAtLeast(1)
 
@@ -1201,7 +1203,7 @@ object ScheduleParser {
 
             // 解析周次——支持多区间 "2-5,7-9,11-14" / 离散 "11,13,15" / 单周 "5" / 区间 "2-16"
             val weekRanges = parseWeekRanges(cell(weekIdx))
-            if (weekRanges.isEmpty()) continue
+            if (weekRanges.isEmpty()) { drop(); continue }
 
             val teacher = cell(teacherIdx)
             val room = cell(roomIdx)
@@ -1245,7 +1247,7 @@ object ScheduleParser {
             courses,
             buildTimeJson(nodeTimes),
             if (nodeTimes.isEmpty()) 0 else nodeTimes.lastKey()
-        )
+        ).copy(droppedLines = dropped)
     }
 
     /**
@@ -1307,8 +1309,8 @@ object ScheduleParser {
         if (t.isEmpty()) return null
         // 纯数字
         t.toIntOrNull()?.let { if (it in 1..7) return it }
-        // 包含 "周"
-        if (t.contains("周")) {
+        // "周一" "星期一" "礼拜一" 及繁体写法
+        if (listOf("周", "週", "星期", "礼拜", "禮拜").any { t.contains(it) }) {
             val map = mapOf("一" to 1, "二" to 2, "三" to 3, "四" to 4, "五" to 5, "六" to 6, "日" to 7, "天" to 7)
             for ((k, v) in map) if (t.contains(k)) return v
         }
@@ -1347,15 +1349,17 @@ object ScheduleParser {
         if (tables.isEmpty()) throw IllegalArgumentException("HTML 中未找到表格")
 
         val courses = mutableListOf<CourseEntity>()
+        val dropped = mutableListOf<String>()
         for (rows in tables) {
             if (rows.isEmpty()) continue
             // 尝试按"表头识别"方式解析
-            courses += parseHtmlTableRows(rows, defaultTableId, defaultColor)
+            courses += parseHtmlTableRows(rows, defaultTableId, defaultColor, dropped)
         }
 
         if (courses.isEmpty()) throw IllegalArgumentException("HTML 中未能解析出任何课程")
 
         return lossless("导入的 HTML 课表", java.time.LocalDate.now(AppClock).toString(), courses, "", 0)
+            .copy(droppedLines = dropped)
     }
 
     /** 抽取所有 <table>...</table> 转为 List<List<String>> (按 <td>/<th>) */
@@ -1393,7 +1397,12 @@ object ScheduleParser {
      * 先尝试识别表头行（含 "课程"/"教师"/"星期"/"节次" 等关键字），
      * 找到的话按列解析；找不到就把每行作为非结构化文本走 parseSimpleText 逻辑。
      */
-    private fun parseHtmlTableRows(rows: List<List<String>>, defaultTableId: Long, defaultColor: String): List<CourseEntity> {
+    private fun parseHtmlTableRows(
+        rows: List<List<String>>,
+        defaultTableId: Long,
+        defaultColor: String,
+        dropped: MutableList<String>,
+    ): List<CourseEntity> {
         // 找表头行
         val headerIdx = rows.indexOfFirst { row ->
             val t = row.joinToString(" ").lowercase()
@@ -1402,7 +1411,8 @@ object ScheduleParser {
         if (headerIdx < 0) {
             // 退化：按文本行处理
             val text = rows.flatten().joinToString("\n")
-            return runCatching { parseSimpleText(text, defaultTableId, defaultColor).courses }
+            return runCatching { parseSimpleText(text, defaultTableId, defaultColor) }
+                .map { dropped += it.droppedLines; it.courses }
                 .getOrElse { emptyList() }
         }
         val header = rows[headerIdx].map { it.trim().lowercase() }
@@ -1446,22 +1456,23 @@ object ScheduleParser {
             fun cell(idx: Int?): String = idx?.let { row.getOrNull(it)?.trim() ?: "" } ?: ""
 
             val name = cell(nameIdx)
-            if (name.isBlank()) continue
+            fun drop() { dropped += row.joinToString(" | ") }
+            if (name.isBlank()) { drop(); continue }
 
             val day = parseDay(cell(dayIdx))
-            if (day == null) continue
+            if (day == null) { drop(); continue }
             // 节点：开始/结束两列 或 单列 range
             val (nodeStart, nodeEnd) = if (nodeStartIdx != null && nodeEndIdx != null) {
                 val s = cell(nodeStartIdx).toIntOrNull()
                 val e = cell(nodeEndIdx).toIntOrNull()
-                if (s == null || e == null) continue
+                if (s == null || e == null) { drop(); continue }
                 Pair(s, e)
             } else {
-                parseRange(cell(nodeIdx)) ?: continue
+                parseRange(cell(nodeIdx)) ?: run { drop(); null } ?: continue
             }
             val step = (nodeEnd - nodeStart + 1).coerceAtLeast(1)
             val weekRanges = parseWeekRanges(cell(weekIdx))
-            if (weekRanges.isEmpty()) continue
+            if (weekRanges.isEmpty()) { drop(); continue }
             val type = parseType(cell(typeIdx))
 
             val teacher = cell(teacherIdx)
