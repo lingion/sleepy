@@ -12,6 +12,7 @@ import com.lingion.sleepy.util.TimeTableUtils.TimeSlotRow
 import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -81,5 +82,12 @@ class RepositoryWriteSafetyTest {
         assertEquals(transfers, AppPrefs.getHolidayTransfers(room.app, 1))
         repo.redoLastUndo()
         assertEquals(emptyList<HolidayTransferEntry>(), AppPrefs.getHolidayTransfers(room.app, 1))
+    }
+
+    @Test fun deletingNothingLeavesNoUndoStep() = runBlocking {
+        repo.deleteCourse(999)
+        repo.deleteCourseGroup(1, "")
+        repo.deleteCourseGroup(1, "missing")
+        assertFalse(repo.canUndo)
     }
 }

@@ -758,8 +758,8 @@ class ScheduleRepository(private val db: AppDatabase) {
         courseDao.getByGroupId(tableId, groupId)
 
     suspend fun deleteCourse(id: Long) {
-        captureForUndo()
         val course = courseDao.getById(id) ?: return
+        captureForUndo()
         courseDao.deleteById(id)
         reclaimUnusedEdgeNodes(course.tableId)
         onDataChanged()
@@ -873,8 +873,8 @@ class ScheduleRepository(private val db: AppDatabase) {
 
     /** 删除同 groupId 全部记录。防呆: 空 groupId 拒删(否则整表空组课程全没了) */
     suspend fun deleteCourseGroup(tableId: Long, groupId: String) {
+        if (groupId.isBlank() || courseDao.getByGroupId(tableId, groupId).isEmpty()) return
         captureForUndo()
-        if (groupId.isBlank()) return
         courseDao.deleteByGroupId(tableId, groupId)
         reclaimUnusedEdgeNodes(tableId)
         onDataChanged()
