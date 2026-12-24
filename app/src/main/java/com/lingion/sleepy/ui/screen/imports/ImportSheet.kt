@@ -10,6 +10,7 @@ import android.content.Context.CLIPBOARD_SERVICE
 import android.net.Uri
 import com.lingion.sleepy.BuildConfig
 import com.lingion.sleepy.console.ui.dbgTag
+import kotlinx.coroutines.delay
 import org.json.JSONArray
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -1300,9 +1301,19 @@ private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
                                 .background(colors.surfaceContainer)
                                 .padding(10.dp)
                         )
+                        var promptCopied by remember { mutableStateOf(false) }
+                        LaunchedEffect(promptCopied) {
+                            if (promptCopied) {
+                                delay(2000)
+                                promptCopied = false
+                            }
+                        }
                         GlassAlertActionScope {
                             Button(
-                                onClick = { copyAiPrompt(context, aiPromptText) },
+                                onClick = {
+                                    copyAiPrompt(context, aiPromptText)
+                                    promptCopied = true
+                                },
                                 modifier = Modifier.fillMaxWidth()
                                     .then(if (nativeActions) Modifier.heightIn(min = SleepyTheme.Buttons.regularHeight)
                                         else Modifier.height(SleepyTheme.Buttons.regularHeight))
@@ -1320,7 +1331,7 @@ private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text(stringResource(R.string.copy_prompt), color = if (nativeActions) Color.Unspecified else colors.onPrimary)
+                                Text(stringResource(if (promptCopied) R.string.copied else R.string.copy_prompt), color = if (nativeActions) Color.Unspecified else colors.onPrimary)
                             }
                         }
                     }
