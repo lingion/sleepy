@@ -487,6 +487,7 @@ fun DatePickerField(
             confirmButton = {
                 DialogActionButtons(
                     confirmText = stringResource(R.string.ok),
+                    confirmEnabled = datePickerState.selectedDateMillis != null,
                     onConfirm = {
                         datePickerState.selectedDateMillis?.let { millis ->
                             val date = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()

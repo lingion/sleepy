@@ -271,7 +271,7 @@ internal fun OccurrenceEditor(occurrence: CourseOccurrence, table: TimeTableEnti
                 modifier = if (glass) Modifier else Modifier.padding(horizontal = 12.dp)
             )
         }) {
-            DatePicker(state = pickerState, showModeToggle = false)
+            DatePicker(state = pickerState)
         }
     }
     OccurrenceSaveDialogHost(dialogs)
