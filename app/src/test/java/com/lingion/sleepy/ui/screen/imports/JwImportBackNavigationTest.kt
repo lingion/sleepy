@@ -16,6 +16,8 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.lingion.sleepy.SleepyApp
 import com.lingion.sleepy.data.AppDatabase
+import com.lingion.sleepy.data.entity.TimeTableEntity
+import com.lingion.sleepy.data.jw.JwImportDraftCodec
 import com.lingion.sleepy.data.jw.JwImportViewModel
 import com.lingion.sleepy.data.jw.JwProtocol
 import com.lingion.sleepy.data.jw.JwSchoolInfo
@@ -26,6 +28,7 @@ import com.lingion.sleepy.ui.theme.UiStyle
 import com.lingion.sleepy.util.AppPrefs
 import com.lingion.sleepy.widget.notification.ReminderRescheduler
 import java.lang.reflect.Field
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -112,6 +115,35 @@ class JwImportBackNavigationTest {
             systemBack = true,
             exitListWithSystemBack = true,
         )
+    }
+
+    @Test fun verifiedTableUpdateStartsAtLoginAndReturnsToSchoolPicker() {
+        val school = supportedSchool()
+        val tableId = runBlocking {
+            database.timeTableDao().insert(
+                TimeTableEntity(
+                    name = "已验证来源的课表",
+                    startDate = "2026-09-07",
+                    createdAt = 0,
+                    jwSchoolSourceVerified = true,
+                    jwSchoolSourceJson = JwImportDraftCodec.toSchoolSourceJson(school),
+                )
+            )
+        }
+        activity = ActivityScenario.launch<JwImportActivity>(
+            Intent(context, JwImportActivity::class.java)
+                .putExtra(JwImportActivity.EXTRA_UPDATE_TABLE, true)
+                .putExtra(JwImportActivity.EXTRA_TARGET_TABLE_ID, tableId)
+        )
+        awaitState { compose.onAllNodesWithTag("jw_back").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("school_search").assertDoesNotExist()
+        activity!!.onActivity {
+            val webView = requireNotNull(findWebView(it.window.decorView))
+            assertEquals(school.url, webView.url)
+        }
+        compose.onNodeWithTag("jw_back").performClick()
+        awaitState { compose.onAllNodesWithTag("school_search").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("jw_back").assertDoesNotExist()
     }
 
     private fun verifyReturnToSchoolList(

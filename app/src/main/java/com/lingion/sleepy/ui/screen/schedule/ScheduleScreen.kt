@@ -334,17 +334,7 @@ fun ScheduleScreen(
             // Segmented Switcher — 选中态由调用方注入(会话级存活), 切换经回调上抛。
             // 隐藏时只释放这根 Bar 的空间, Pager 与当前 viewMode 不变。
             if (showViewSwitcher) {
-                val compactGlass = liquidGlassControlsEnabled()
-                SegmentedSwitcher(
-                    options = ViewMode.entries.map { it to stringResource(it.labelRes) },
-                    selected = viewMode,
-                    onSelect = onViewModeChange,
-                    dbgTagPrefix = "schedule_view_segment",
-                    occupiedHeight = if (compactGlass) 32.dp else null,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = if (compactGlass) 4.dp else 8.dp)
-                )
+                ScheduleViewSwitcher(viewMode, onViewModeChange)
             }
 
             // 主体视图 — 左右滑动切换周次
@@ -637,6 +627,21 @@ internal fun TableSwitcherDialog(
     )
 }
 
+/** 课表页的视图切换栏。上方间距由顶栏提供，这里只负责到课表内容的间距。 */
+@Composable
+internal fun ScheduleViewSwitcher(viewMode: ViewMode, onViewModeChange: (ViewMode) -> Unit) {
+    SegmentedSwitcher(
+        options = ViewMode.entries.map { it to stringResource(it.labelRes) },
+        selected = viewMode,
+        onSelect = onViewModeChange,
+        dbgTagPrefix = "schedule_view_segment",
+        occupiedHeight = if (liquidGlassControlsEnabled()) 32.dp else null,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 16.dp, bottom = ScheduleHeaderSpacing.betweenRows),
+    )
+}
+
 @Composable
 internal fun TopBar(
     currentWeek: Int,
@@ -686,6 +691,9 @@ internal fun TopBar(
     val numberTextWidth = with(density) { measurer.measure(numberLabel, labelStyle, softWrap = false).size.width.toDp() }
     val groupedLabelWidth = maxOf(32.dp, numberTextWidth + 8.dp)
     val actionSize = if (liquidGlassControlsEnabled()) 36.dp else 48.dp
+    // Material 按钮的触摸位是 48dp，可见圆只有 32dp；大字号下周次胶囊可能更高。
+    val labelHeight = with(density) { measurer.measure(weekLabel, labelStyle, softWrap = false).size.height.toDp() } + 8.dp
+    val fullVisualHeight = maxOf(if (liquidGlassControlsEnabled()) 36.dp else 32.dp, labelHeight)
     val openWeek = {
         if (isOnActual) menuOpen = true else onJumpToActual()
     }
@@ -698,7 +706,9 @@ internal fun TopBar(
                 if (useGlasmioTopBar) Modifier
                 else Modifier.glassSurfaceBackground(colors.surface, androidx.compose.ui.graphics.RectangleShape, materialScope = toolbarBacking),
             )
-            .padding(vertical = 6.dp),
+            .padding(top = ScheduleHeaderSpacing.belowStatusBar, bottom = ScheduleHeaderSpacing.betweenRows),
+        // 收拢后周次组固定 32dp，两侧按钮已缩小，不会更高。
+        visualHeight = { if (it == WeekControlDensity.Grouped) 32.dp else fullVisualHeight },
         materialScope = toolbarBacking,
         centerWidths = mapOf(
             WeekControlDensity.Full to with(density) {

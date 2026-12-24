@@ -19,6 +19,15 @@ internal enum class WeekControlDensity { Full, Grouped }
 internal data class ToolbarSideWidths(val normal: Dp, val tight: Dp)
 internal data class ToolbarSideDensity(val gap: Dp = 8.dp, val scale: Float = 1f)
 
+/**
+ * 课表页头部各行之间的间距，按肉眼可见的边缘计算，两种界面风格共用。
+ * 触摸位超出可见控件的部分不计入间距。
+ */
+internal object ScheduleHeaderSpacing {
+    val belowStatusBar = 4.dp
+    val betweenRows = 12.dp
+}
+
 /** The week navigator always owns the toolbar's exact horizontal center. */
 @Composable
 internal fun ScheduleToolbarLayout(
@@ -26,6 +35,8 @@ internal fun ScheduleToolbarLayout(
     centerWidths: Map<WeekControlDensity, Dp>,
     startWidths: ToolbarSideWidths,
     endWidths: ToolbarSideWidths,
+    // 行高只按可见控件计算；更大的触摸位居中，上下溢出到相邻留白里。
+    visualHeight: ((WeekControlDensity) -> Dp)? = null,
     materialScope: GlassMaterialScope? = null,
     start: @Composable (ToolbarSideDensity) -> Unit,
     center: @Composable (WeekControlDensity) -> Unit,
@@ -83,7 +94,7 @@ internal fun ScheduleToolbarLayout(
         // individual labels into wrapping or let the side groups cross center.
         val requiredWidth = middle.width + 2 * maxOf(left.width, right.width) + 2 * gap + 2
         val fitScale = minOf(1f, (width - 2 * inset).coerceAtLeast(0).toFloat() / requiredWidth)
-        val height = constraints.constrainHeight(ceil(maxOf(left.height, right.height, middle.height) * fitScale).toInt())
+        val height = constraints.constrainHeight(ceil((visualHeight?.invoke(chosen)?.roundToPx() ?: maxOf(left.height, right.height, middle.height)) * fitScale).toInt())
         layout(width, height) {
             fun placeAction(child: androidx.compose.ui.layout.Placeable, leading: Boolean) {
                 val onLeft = leading == (layoutDirection == LayoutDirection.Ltr)
