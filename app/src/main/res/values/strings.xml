@@ -253,7 +253,6 @@
     <string name="slot_time_required">第 %1$d 节时间不能为空</string>
     <string name="slot_time_invalid">第 %1$d 节时间无效（开始须早于结束）</string>
     <string name="jw_config_title">导入前确认</string>
-    <string name="jw_table_name_label">课表名称</string>
     <string name="jw_config_confirm">确认导入</string>
     <string name="expand">点击展开</string>
     <string name="collapse">点击收起</string>

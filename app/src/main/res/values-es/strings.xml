@@ -764,7 +764,6 @@
     <string name="import_new_table_hint">(se creará como un horario nuevo)</string>
     <string name="jw_config_confirm">Confirmar importación</string>
     <string name="jw_config_title">Confirmar antes de importar</string>
-    <string name="jw_table_name_label">Nombre del horario de períodos</string>
     <string name="jw_pending_apply">Solicitar soporte</string>
     <string name="jw_pending_close">Cerrar</string>
     <string name="jw_pending_grad">Posgrado</string>

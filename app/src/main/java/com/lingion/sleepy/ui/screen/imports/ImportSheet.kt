@@ -1411,7 +1411,7 @@ internal fun ImportPreviewDialog(
             ) {
                 if (parserWarning != null) {
                     Text(parserWarning, color = colors.onErrorContainer,
-                        modifier = Modifier.fillMaxWidth().background(colors.errorContainer).padding(12.dp))
+                        modifier = Modifier.fillMaxWidth().clip(importNoticeShape()).background(colors.errorContainer).padding(12.dp))
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -1858,10 +1858,23 @@ private fun ImportConfirmDialog(
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.export_course_count, parseResult.courses.size))
                 if (parseResult.droppedLines.isNotEmpty()) {
-                    Text(stringResource(R.string.import_dropped_title, parseResult.droppedLines.size), color = colors.error)
-                    parseResult.droppedLines.take(3).forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+                    ImportNoticeCard(
+                        title = stringResource(R.string.import_dropped_title, parseResult.droppedLines.size),
+                        lines = parseResult.droppedLines,
+                        limit = 3,
+                        container = colors.errorContainer,
+                        content = colors.onErrorContainer,
+                    )
                 }
-                parseResult.warnings.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+                if (parseResult.warnings.isNotEmpty()) {
+                    ImportNoticeCard(
+                        title = stringResource(R.string.import_warnings_title),
+                        lines = parseResult.warnings,
+                        limit = 4,
+                        container = colors.secondaryContainer,
+                        content = colors.onSecondaryContainer,
+                    )
+                }
                 Text(
                     text = stringResource(R.string.import_confirm_body),
                     style = MaterialTheme.typography.bodyMedium,
@@ -1896,11 +1909,9 @@ private fun ImportConfirmDialog(
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
+                // 只由弹窗正文滚动; 再套一层限高滚动会让节次区和正文抢手势
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 320.dp)
-                        .verticalScroll(rememberScrollState()),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     TimeSlotEditor(
@@ -1927,6 +1938,38 @@ private fun ImportConfirmDialog(
         confirmButton = { if (nativeActions) actions() },
         dismissButton = {}
     )
+}
+
+/** 导入流程提示块的圆角, 与预览卡片一致。 */
+@Composable
+internal fun importNoticeShape() =
+    if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large
+
+/** 确认弹窗里的提示块: 最多列 [limit] 行, 其余只报条数。 */
+@Composable
+private fun ImportNoticeCard(
+    title: String,
+    lines: List<String>,
+    limit: Int,
+    container: androidx.compose.ui.graphics.Color,
+    content: androidx.compose.ui.graphics.Color,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth().clip(importNoticeShape()).background(container).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Text(title, style = MaterialTheme.typography.titleSmall, color = content)
+        lines.take(limit).forEach {
+            Text("• $it", style = MaterialTheme.typography.bodySmall, color = content)
+        }
+        if (lines.size > limit) {
+            Text(
+                stringResource(R.string.more_unexpanded, lines.size - limit),
+                style = MaterialTheme.typography.labelSmall,
+                color = content
+            )
+        }
+    }
 }
 
 private suspend fun buildImportPreview(

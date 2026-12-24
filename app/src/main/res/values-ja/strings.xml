@@ -764,7 +764,6 @@
     <string name="import_new_table_hint">（新しい時間割として作成されます）</string>
     <string name="jw_config_confirm">インポートを確認</string>
     <string name="jw_config_title">インポート前の確認</string>
-    <string name="jw_table_name_label">時間割名</string>
     <string name="jw_pending_apply">対応をリクエスト</string>
     <string name="jw_pending_close">閉じる</string>
     <string name="jw_pending_grad">大学院</string>

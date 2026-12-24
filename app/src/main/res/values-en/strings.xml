@@ -779,7 +779,6 @@
     <string name="import_new_table_hint">(will be created as a new schedule)</string>
     <string name="jw_config_confirm">Confirm Import</string>
     <string name="jw_config_title">Confirm Before Import</string>
-    <string name="jw_table_name_label">Schedule name</string>
     <string name="jw_pending_apply">Request Support</string>
     <string name="jw_pending_close">Close</string>
     <string name="jw_pending_grad">Graduate</string>

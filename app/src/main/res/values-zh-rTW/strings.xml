@@ -763,7 +763,6 @@
     <string name="import_new_table_hint">（將作為新課表建立）</string>
     <string name="jw_config_confirm">確認匯入</string>
     <string name="jw_config_title">導入前確認</string>
-    <string name="jw_table_name_label">課表名稱</string>
     <string name="jw_pending_apply">申請適配</string>
     <string name="jw_pending_close">關閉</string>
     <string name="jw_pending_grad">研究生</string>

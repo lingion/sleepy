@@ -21,6 +21,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.R
 import com.lingion.sleepy.console.ui.dbgTag
@@ -33,6 +34,7 @@ import com.lingion.sleepy.ui.component.DatePickerField
 import com.lingion.sleepy.ui.component.PeriodTableOption as TimeSlotEditorPeriodTableOption
 import com.lingion.sleepy.ui.component.TimeSlotEditor
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDialog
+import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.util.EffectivePeriodResolver
 import com.lingion.sleepy.util.TimeTableUtils
 import com.lingion.sleepy.util.usableComboScheduleJson
@@ -46,6 +48,7 @@ internal fun JwImportSession.ConfigureStage(
     allPeriodTables: List<PeriodTableEntity>,
 ) {
     val colors = MaterialTheme.colorScheme
+    val fieldColors = SleepyTheme.fieldColors()
     var confirmError by remember { mutableStateOf<String?>(null) }
     AlertDialog(
         onDismissRequest = { requestExit() },
@@ -54,7 +57,7 @@ internal fun JwImportSession.ConfigureStage(
                 Text(activity.getString(R.string.jw_config_title), color = colors.onSurface)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "${parsedCourses.size} ${activity.getString(R.string.import_courses)}",
+                    text = activity.getString(R.string.export_course_count, parsedCourses.size),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant
                 )
@@ -72,7 +75,7 @@ internal fun JwImportSession.ConfigureStage(
                     Text(
                         activity.getString(R.string.jw_thu_skipped_courses, thuSkippedCount),
                         color = colors.onErrorContainer,
-                        modifier = Modifier.fillMaxWidth().background(colors.errorContainer).padding(12.dp)
+                        modifier = Modifier.fillMaxWidth().clip(importNoticeShape()).background(colors.errorContainer).padding(12.dp)
                     )
                 }
                 DatePickerField(
@@ -97,7 +100,9 @@ internal fun JwImportSession.ConfigureStage(
                     },
                     label = { Text(activity.getString(R.string.edit_table_max_week)) },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth().dbgTag("jw_weeks_field", role = "textbox")
+                    modifier = Modifier.fillMaxWidth().dbgTag("jw_weeks_field", role = "textbox"),
+                    shape = SleepyTheme.fieldShape,
+                    colors = fieldColors
                 )
                 // 用户可改的导入课表名 — 教务直连此前无任何命名入口,
                 // 硬编码成 "教务导入 - {学校名}" 后用户改名要进课表管理.
@@ -105,10 +110,12 @@ internal fun JwImportSession.ConfigureStage(
                 TextField(
                     value = configTableName,
                     onValueChange = { configTableName = it; checkpointDraft() },
-                    label = { Text(activity.getString(R.string.jw_table_name_label)) },
+                    label = { Text(activity.getString(R.string.import_table_name)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
-                        .dbgTag("jw_name_field", text = activity.getString(R.string.jw_table_name_label), role = "textbox")
+                        .dbgTag("jw_name_field", text = activity.getString(R.string.import_table_name), role = "textbox"),
+                    shape = SleepyTheme.fieldShape,
+                    colors = fieldColors
                 )
                 if (confirmError != null) {
                     Text(text = confirmError!!, color = colors.error, style = MaterialTheme.typography.bodySmall)
