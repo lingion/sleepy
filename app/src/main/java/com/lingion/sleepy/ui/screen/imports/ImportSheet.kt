@@ -1554,7 +1554,7 @@ internal fun ImportPreviewDialog(
                         }
                         if (dropped.size > 3) {
                             Text(
-                                text = stringResource(R.string.import_conflict_more, dropped.size - 3),
+                                text = stringResource(R.string.more_unexpanded, dropped.size - 3),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = colors.onErrorContainer
                             )
@@ -1586,7 +1586,7 @@ internal fun ImportPreviewDialog(
                         }
                         if (warnings.size > 4) {
                             Text(
-                                text = stringResource(R.string.import_conflict_more, warnings.size - 4),
+                                text = stringResource(R.string.more_unexpanded, warnings.size - 4),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = colors.onSecondaryContainer
                             )
