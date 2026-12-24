@@ -75,11 +75,7 @@ abstract class WeekGridWideWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onDeleted(context: Context, ids: IntArray) {
-        for (id in ids) {
-            WidgetBindingStore.remove(context, id)
-            TodayWidgetAppearanceStore.remove(context, id)
-            WeekGridWideSettingsStore.remove(context, id)
-        }
+        for (id in ids) WidgetInstanceCleanup.clear(context, id)
         super.onDeleted(context, ids)
     }
 

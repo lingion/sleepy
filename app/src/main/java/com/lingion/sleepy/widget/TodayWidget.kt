@@ -82,13 +82,7 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         super.onDeleted(context, appWidgetIds)
-        for (id in appWidgetIds) {
-            WidgetBindingStore.remove(context, id)
-            TodayDateNavStore.remove(context, id)
-            WidgetScrollStore.remove(context, id)
-            TodayWidgetAppearanceStore.remove(context, id)
-            WidgetResizeCore.remove(id)
-        }
+        for (id in appWidgetIds) WidgetInstanceCleanup.clear(context, id)
     }
 
     /**
