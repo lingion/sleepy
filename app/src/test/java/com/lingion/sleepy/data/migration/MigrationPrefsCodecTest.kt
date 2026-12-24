@@ -127,7 +127,10 @@ class MigrationPrefsCodecTest {
     fun `prefs file map matches design module boundaries`() {
         assertEquals(listOf("sleepy_prefs", "custom_themes"), MigrationPrefsFileMap.PREFERENCES)
         assertEquals(
-            listOf("widget_bindings", "widget_scroll_prefs", "widget_compact_window_prefs", "widget_today_nav"),
+            listOf(
+                "widget_bindings", "widget_scroll_prefs", "widget_compact_window_prefs", "widget_today_nav",
+                "widget_today_appearance", "widget_wide_grid",
+            ),
             MigrationPrefsFileMap.WIDGETS,
         )
         assertTrue(MigrationPrefsFileMap.PERSISTED_STATE.isEmpty())

@@ -121,6 +121,8 @@ object MigrationPrefsFileMap {
         "widget_scroll_prefs",
         "widget_compact_window_prefs",
         "widget_today_nav",
+        "widget_today_appearance",
+        "widget_wide_grid",
     )
     val PERSISTED_STATE: List<String> = emptyList() // Android 端当前无独立持久态; 预留给两端未来扩展
 
