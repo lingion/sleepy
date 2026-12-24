@@ -15,8 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import com.lingion.sleepy.ui.component.liquidglass.GlassButton as Button
-import androidx.compose.material3.ButtonDefaults
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
 import androidx.compose.material3.MaterialTheme
 import com.lingion.sleepy.ui.component.liquidglass.GlassModalBottomSheet as ModalBottomSheet
 import com.lingion.sleepy.ui.component.liquidglass.GlassRadioButton as RadioButton
@@ -40,9 +39,6 @@ import com.lingion.sleepy.R
 import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.ui.theme.SleepyTextStyle
 import com.lingion.sleepy.ui.theme.SleepyTheme
-import com.lingion.sleepy.ui.theme.LocalUiStyle
-import com.lingion.sleepy.ui.theme.UiStyle
-import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.util.AppPrefs
 import com.lingion.sleepy.util.ConflictCluster
 import com.lingion.sleepy.util.ConflictLayoutEngine
@@ -77,7 +73,6 @@ fun CourseDetailSheet(
     // 两门 ownTime 课(节点区间恰好相同)误判成冲突簇。null = 旧行为(节点域)。
     timeJson: String? = null
 ) {
-    val nativeGlass = LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
@@ -138,12 +133,11 @@ fun CourseDetailSheet(
                     }
 
                     if (onEdit != null) {
-                        Button(
+                        SleepyGlassActionButton(
                             onClick = { onEdit(course) },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = SleepyTheme.Buttons.regularHeight),
-                            shape = if (nativeGlass) null else SleepyTheme.Buttons.shape,
                         ) {
                             Text(stringResource(R.string.course_detail_edit_course))
                         }
