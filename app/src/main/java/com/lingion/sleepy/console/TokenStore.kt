@@ -2,6 +2,9 @@ package com.lingion.sleepy.console
 
 import java.security.MessageDigest
 import java.security.SecureRandom
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 /** `/v1/enable` 解锁尝试的四种结果（SPEC §3）。 */
 enum class UnlockResult {
@@ -54,6 +57,13 @@ object TokenStore {
 
     private val random = SecureRandom()
 
+    private val _revision = MutableStateFlow(0)
+
+    /** 令牌每次签发、吊销或过期清除时递增, 供界面重新读取; 本身不携带令牌。 */
+    val revision = _revision.asStateFlow()
+
+    private fun publishChange() = _revision.update { it + 1 }
+
     /**
      * 尝试用口令解锁。只在 UI 侧已连点版本号进入“等待解锁”态（60s 窗口）时接受。
      * 成功：签发 24h token，清等待态，并把 DebugGate 置为 release 解锁激活。
@@ -77,6 +87,7 @@ object TokenStore {
         failCount = 0
         token = generateRandomToken()
         issuedAt = now()
+        publishChange()
         DebugGate.clearArm()
         DebugGate.activate(debugBuild = DebugGate.debugBuild, releaseUnlocked = true)
         return UnlockResult.OK
@@ -91,6 +102,7 @@ object TokenStore {
     fun grantNewToken() {
         token = generateRandomToken()
         issuedAt = now()
+        publishChange()
     }
 
     /** 当前有效 token；无 token 或已过期返回 null（过期时顺手清掉）。 */
@@ -99,6 +111,7 @@ object TokenStore {
         val t = token ?: return null
         if (now() - issuedAt >= TOKEN_TTL_MS) {
             token = null
+            publishChange()
             return null
         }
         return t
@@ -125,6 +138,7 @@ object TokenStore {
     fun revoke() {
         token = null
         failCount = 0
+        publishChange()
     }
 
     /** 当前退避窗口的剩余毫秒; 不在退避中为 0。 */
@@ -170,6 +184,7 @@ object TokenStore {
             issuedAt = 0L
             failCount = 0
             lastFailAt = 0L
+            publishChange()
         }
     }
 }

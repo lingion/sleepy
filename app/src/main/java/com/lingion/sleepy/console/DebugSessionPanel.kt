@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +28,9 @@ import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import java.text.DateFormat
 import java.util.Date
+import kotlinx.coroutines.delay
+
+private const val EXPIRY_CHECK_MS = 15_000L
 
 /**
  * 关于页的调试会话面板: 本机解锁后电脑端客户端需要的令牌只能从这里取得
@@ -36,8 +40,14 @@ import java.util.Date
 fun DebugSessionPanel() {
     val context = LocalContext.current
     val status by DebugGate.status.collectAsState()
-    val token = remember(status) { TokenStore.issue() }
-    val expiresAt = remember(status) { TokenStore.expiresAtMs() }
+    // 调试包探活会重签令牌而不改变 status, 所以还要跟随令牌版本号。
+    val revision by TokenStore.revision.collectAsState()
+    val token = remember(status, revision) { TokenStore.issue() }
+    val expiresAt = remember(status, revision) { TokenStore.expiresAtMs() }
+    // 页面停留期间到期没有事件通知: 定期检查, issue() 清掉过期令牌时版本号随之变化。
+    LaunchedEffect(token) {
+        while (TokenStore.issue() != null) delay(EXPIRY_CHECK_MS)
+    }
     var copied by remember(token) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(SleepyTheme.Spacing.xxs)) {
         Text(
