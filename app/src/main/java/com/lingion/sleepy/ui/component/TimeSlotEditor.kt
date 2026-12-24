@@ -386,9 +386,10 @@ private fun ManualTimeSlotEditor(
     val colors = MaterialTheme.colorScheme
     // 入场动画只给列表出现之后新增的行; 首次出现的行直接按完整高度显示
     val rowsShown = remember { booleanArrayOf(false) }
-    SideEffect { if (displayRows.isNotEmpty()) rowsShown[0] = true }
 
     BoxWithConstraints(modifier = modifier) {
+        // 置位必须和各行处在同一子组合: 外层的 SideEffect 会早于测量阶段的首批行执行
+        SideEffect { if (displayRows.isNotEmpty()) rowsShown[0] = true }
         val compactRows = maxWidth < (240 * LocalDensity.current.fontScale).dp
         Column(modifier = Modifier.fillMaxWidth()) {
             // Header
