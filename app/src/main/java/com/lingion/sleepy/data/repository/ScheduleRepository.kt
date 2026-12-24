@@ -36,23 +36,34 @@ class ScheduleRepository(private val db: AppDatabase) {
      * 复合动作(如导入)入口先 [UndoManager.beginBatch], 批内只保首个快照=动作前时点。
      */
     private suspend fun captureForUndo() {
+        val tables = tableDao.getAll()
         UndoManager.capture(
-            tables = tableDao.getAll(),
+            tables = tables,
             courses = courseDao.getAll(),
             defaultTableId = tableDao.getDefault()?.id,
-            periodTables = periodTableDao.getAll()
+            periodTables = periodTableDao.getAll(),
+            holidayTransfers = holidayTransfersOf(tables)
         )
     }
 
+    private fun holidayTransfersOf(tables: List<TimeTableEntity>) =
+        tables.associate { it.id to AppPrefs.getHolidayTransfers(SleepyApp.get(), it.id) }
+            .filterValues { it.isNotEmpty() }
+
     /** 取一份当前库态 — 内部用: 给 undo / redo 的反向槽用。 */
-    private suspend fun snapshotCurrent(): UndoSnapshot = UndoSnapshot(
-        periodTables = periodTableDao.getAll(),
-        tables = tableDao.getAll(),
-        courses = courseDao.getAll(),
-        defaultTableId = tableDao.getDefault()?.id
-    )
+    private suspend fun snapshotCurrent(): UndoSnapshot {
+        val tables = tableDao.getAll()
+        return UndoSnapshot(
+            periodTables = periodTableDao.getAll(),
+            tables = tables,
+            courses = courseDao.getAll(),
+            defaultTableId = tableDao.getDefault()?.id,
+            holidayTransfers = holidayTransfersOf(tables)
+        )
+    }
 
     private suspend fun applySnapshot(snap: UndoSnapshot) {
+        val presentIds = tableDao.getAll().map { it.id }.toSet()
         db.withTransaction {
             courseDao.deleteAll()
             tableDao.deleteAll()
@@ -64,6 +75,13 @@ class ScheduleRepository(private val db: AppDatabase) {
             tableDao.insertAll(snap.tables)
             courseDao.insertAll(snap.courses)
             snap.defaultTableId?.let { tableDao.setDefault(it) }
+        }
+        // 只处理因本次恢复而出现或消失的课表, 仍存在的课表保留当前调休设置。
+        val restoredIds = snap.tables.map { it.id }.toSet()
+        val context = SleepyApp.get()
+        (presentIds - restoredIds).forEach { AppPrefs.clearHolidayTransfers(context, it) }
+        (restoredIds - presentIds).forEach { id ->
+            snap.holidayTransfers[id]?.let { AppPrefs.setHolidayTransfers(context, id, it) }
         }
     }
 
@@ -491,13 +509,16 @@ class ScheduleRepository(private val db: AppDatabase) {
     }
 
     suspend fun deleteTable(id: Long) {
-        captureForUndo()
         // 删除前先取该表全部课程 id：tableDao.deleteById 靠外键 CASCADE 级联删课程，
         //   删完后这些 id 已不在库里，scheduleAll → cancelAll 按"现存课程"枚举 cancel 不到它们，
         //   当天已排的课程级课前闹钟（RC_BEFORE_CLASS_BASE+cid）会残留到点继续响。
         //   因此必须在删除前捕获 id 列表，删除后对这些"孤儿 id"显式取消闹钟。
-        val orphanCourseIds = courseDao.getByTable(id).map { it.id }
-        tableDao.deleteById(id)
+        val orphanCourseIds = db.withTransaction {
+            captureForUndo()
+            val ids = courseDao.getByTable(id).map { it.id }
+            tableDao.deleteById(id)
+            ids
+        }
         // issue#44: 同步清该表调休映射(SharedPreferences 孤儿 key 防残留)
         try { AppPrefs.clearHolidayTransfers(SleepyApp.get(), id) } catch (_: Exception) {}
         if (orphanCourseIds.isNotEmpty()) {

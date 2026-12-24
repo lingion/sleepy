@@ -5,8 +5,11 @@ import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.data.entity.PeriodTableEntity
 import com.lingion.sleepy.data.entity.TimeTableEntity
 import com.lingion.sleepy.data.undo.UndoManager
+import com.lingion.sleepy.util.AppPrefs
+import com.lingion.sleepy.util.HolidayTransferEntry
 import com.lingion.sleepy.util.TimeTableUtils
 import com.lingion.sleepy.util.TimeTableUtils.TimeSlotRow
+import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -67,5 +70,16 @@ class RepositoryWriteSafetyTest {
         assertEquals(4, saved.nodesPerDay)
         // 有课前时段时季节规则仍然生效。
         assertEquals("08:30", TimeTableUtils.parseTimeSlotRows(expected.hydratedWith(saved).timeJson).single { it.node == 1 }.start)
+    }
+
+    @Test fun undoingATableDeletionRestoresHolidayTransfers() = runBlocking {
+        val transfers = listOf(HolidayTransferEntry(LocalDate.parse("2026-10-01"), LocalDate.parse("2026-10-10"), "s"))
+        AppPrefs.setHolidayTransfers(room.app, 1, transfers)
+        repo.deleteTable(1)
+        assertEquals(emptyList<HolidayTransferEntry>(), AppPrefs.getHolidayTransfers(room.app, 1))
+        repo.restoreLastSnapshot()
+        assertEquals(transfers, AppPrefs.getHolidayTransfers(room.app, 1))
+        repo.redoLastUndo()
+        assertEquals(emptyList<HolidayTransferEntry>(), AppPrefs.getHolidayTransfers(room.app, 1))
     }
 }
