@@ -13,6 +13,7 @@ import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -1493,12 +1494,20 @@ private fun ReminderReliabilityCard(
         if (snapshot == null) {
             Text(stringResource(R.string.loading), style = MaterialTheme.typography.bodySmall)
         } else {
+            // 四行状态共用同一行高与字号, 未就绪的行可点击跳转设置
+            val rowModifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 44.dp)
+            val contentModifier = Modifier
+                .wrapContentHeight(Alignment.CenterVertically)
+                .padding(vertical = 4.dp)
             Text(
                 stringResource(R.string.reminder_reliability_notification,
                     stringResource(if (snapshot.notificationPermissionGranted) R.string.reminder_reliability_ready else R.string.reminder_reliability_missing)),
-                modifier = Modifier.fillMaxWidth()
-                    .then(if (snapshot.notificationPermissionGranted) Modifier else Modifier.noRippleClickable(onNotificationPermission)),
-                style = MaterialTheme.typography.bodySmall,
+                modifier = rowModifier
+                    .then(if (snapshot.notificationPermissionGranted) Modifier else Modifier.noRippleClickable(onNotificationPermission))
+                    .then(contentModifier),
+                style = SettingsLayout.descriptionStyle,
                 color = if (snapshot.notificationPermissionGranted) colors.onSurfaceVariant else colors.primary,
             )
             Text(
@@ -1507,29 +1516,26 @@ private fun ReminderReliabilityCard(
                         ReminderTransportState.DEGRADED_INEXACT_ALARM -> R.string.reminder_reliability_degraded
                         else -> if (snapshot.exactAlarmAllowed) R.string.reminder_reliability_ready else R.string.reminder_reliability_missing
                     })),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 44.dp)
+                modifier = rowModifier
                     .then(if (snapshot.exactAlarmAllowed) Modifier else Modifier.noRippleClickable(onExactAlarmSettings))
-                    .padding(vertical = 8.dp),
+                    .then(contentModifier),
                 style = SettingsLayout.descriptionStyle,
                 color = if (snapshot.exactAlarmAllowed) colors.onSurfaceVariant else colors.primary,
             )
             Text(
                 stringResource(R.string.reminder_reliability_battery,
                     stringResource(if (snapshot.batteryOptimizationIgnored) R.string.reminder_reliability_ready else R.string.reminder_reliability_missing)),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 44.dp)
+                modifier = rowModifier
                     .then(if (snapshot.batteryOptimizationIgnored) Modifier else Modifier.noRippleClickable(onBatterySettings))
-                    .padding(vertical = 8.dp),
+                    .then(contentModifier),
                 style = SettingsLayout.descriptionStyle,
                 color = if (snapshot.batteryOptimizationIgnored) colors.onSurfaceVariant else colors.primary,
             )
             Text(
                 stringResource(R.string.reminder_reliability_widget,
                     stringResource(if (snapshot.widgetBound) R.string.reminder_reliability_ready else R.string.reminder_reliability_missing)),
-                style = MaterialTheme.typography.bodySmall,
+                modifier = rowModifier.then(contentModifier),
+                style = SettingsLayout.descriptionStyle,
                 color = colors.onSurfaceVariant,
             )
             Text(stringResource(R.string.settings_reminder_widget_optional),
