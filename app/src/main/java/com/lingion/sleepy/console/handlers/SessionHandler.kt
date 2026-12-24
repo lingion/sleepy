@@ -7,7 +7,7 @@ import com.lingion.sleepy.console.ConsoleBootstrap
 import com.lingion.sleepy.console.Envelope
 import com.lingion.sleepy.console.MockRuleStore
 import com.lingion.sleepy.console.TokenStore
-import com.lingion.sleepy.data.entity.TimeTableEntity
+import com.lingion.sleepy.data.undo.SkipUndoCapture
 import com.lingion.sleepy.util.AppClock
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
@@ -20,7 +20,9 @@ import org.json.JSONObject
  * 判据（brief）：
  *  - 课表：仅删 name 以 "console:" 前缀的表（agent 经 /v1/data 造的表按约定打标）;
  *    其余表（含 DebugTriggers 产物）一律保留 — [planTableDeletions] 纯函数 JVM 锁;
- *  - ImportDraft：全清（草稿是调试过程物, 无用户手工内容风险）;
+ *  - ImportDraft：默认保留（草稿只来自用户在应用内的导入, 控制台没有造草稿的端点）;
+ *    请求体显式带 {"includeDrafts":true} 才全清;
+ *  - 删表不拍撤回快照, 不挤占用户的撤回步骤;
  *  - 虚拟时钟偏移归零; jw-mock 规则清空; catalog 覆盖层清空（红线: release
  *    解锁态覆盖层本来不可写, 清它 = debug 会话卫生）;
  *  - AppLog/审计环保留本轮（reset 响应里回 summary, 清空反而丢证据）。
@@ -45,22 +47,22 @@ object SessionHandler {
     }
 
     fun registerAll(app: Application, onClockChanged: () -> Unit = {}) {
-        ConsoleBootstrap.addHandler("/v1/session/reset", "POST", requiresToken = true) {
+        ConsoleBootstrap.addHandler("/v1/session/reset", "POST", requiresToken = true) { req ->
             val clockWasShifted = AppClock.offsetMs != 0L
-            handle(app).also { if (clockWasShifted) onClockChanged() }
+            handle(req.body).also { if (clockWasShifted) onClockChanged() }
         }
     }
 
-    private fun handle(app: Application): String = try {
+    internal fun handle(body: String): String = try {
+        val includeDrafts = runCatching { JSONObject(body).optBoolean("includeDrafts", false) }.getOrDefault(false)
         // volatile 面归零走本函数唯一入口(时钟+mock), 摘要字段与实现不脱钩
         resetVolatileState()
         val repo = SleepyApp.get().repository
-        val summary = runBlocking {
+        val summary = runBlocking(SkipUndoCapture) {
             val all = repo.getAllTables().map { ConsoleTable(it.id, it.name) }
             val doomed = planTableDeletions(all)
             doomed.forEach { repo.deleteTable(it.id) }
-            // 草稿全清（调试过程物, 无用户手工内容风险）
-            SleepyApp.get().importDraftRepository.clearAll()
+            if (includeDrafts) SleepyApp.get().importDraftRepository.clearAll()
             // catalog 覆盖层（含持久文件删除）
             val catalogCleared = CatalogOverrideStore.clearAll()
             JSONObject()
@@ -69,6 +71,7 @@ object SessionHandler {
                 .put("clock_reset", true)
                 .put("mock_rules_cleared", true)
                 .put("catalog_overrides_cleared", catalogCleared)
+                .put("drafts_cleared", includeDrafts)
         }
         summary.put("token_ttl_ms", TokenStore.TOKEN_TTL_MS)
         Envelope.ok(summary.toString())

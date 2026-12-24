@@ -3,6 +3,7 @@ package com.lingion.sleepy.data.repository
 import com.lingion.sleepy.data.AppDatabase
 import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.data.entity.TimeTableEntity
+import com.lingion.sleepy.data.undo.SkipUndoCapture
 import com.lingion.sleepy.data.undo.UndoManager
 import com.lingion.sleepy.data.undo.UndoSnapshot
 import com.lingion.sleepy.SleepyApp
@@ -10,6 +11,7 @@ import androidx.room.withTransaction
 import com.lingion.sleepy.util.AppPrefs
 import com.lingion.sleepy.util.ConflictLayoutEngine
 import com.lingion.sleepy.widget.WidgetUpdater
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
@@ -36,6 +38,7 @@ class ScheduleRepository(private val db: AppDatabase) {
      * 复合动作(如导入)入口先 [UndoManager.beginBatch], 批内只保首个快照=动作前时点。
      */
     private suspend fun captureForUndo() {
+        if (currentCoroutineContext()[SkipUndoCapture] != null) return
         UndoManager.capture(
             tables = tableDao.getAll(),
             courses = courseDao.getAll(),

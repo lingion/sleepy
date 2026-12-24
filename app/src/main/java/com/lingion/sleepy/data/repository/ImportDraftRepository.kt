@@ -45,6 +45,6 @@ class ImportDraftRepository(private val db: AppDatabase) {
 
     suspend fun delete(id: String) = dao.deleteById(id)
 
-    /** console session/reset 用: 草稿是调试过程物, 全清(用户数据零触碰判据见 SessionHandler)。 */
+    /** console session/reset 仅在请求显式带 includeDrafts 时调用: 草稿是用户未完成的导入。 */
     suspend fun clearAll() = dao.deleteAll()
 }

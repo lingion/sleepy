@@ -41,7 +41,7 @@
 | POST | /v1/jw/mock | 注入回放规则（release 403）| `{url_pattern, respond_with:"file"\|"b64"\|"html", body, content_type?, status?, headers?}` | `url_pattern, bytes, rules_total` |
 | GET | /v1/jw/mock | 规则列表 | — | `rules[]` |
 | DELETE | /v1/jw/mock | 删规则/清全部 | `{url_pattern}` 或 `{all:true}` | `removed`/`cleared` |
-| POST | /v1/session/reset | 会话归零 | 空 | `tables_deleted[], tables_kept, clock_reset, mock_rules_cleared, catalog_overrides_cleared, token_ttl_ms` |
+| POST | /v1/session/reset | 会话归零 | 空, 或 `{includeDrafts:true}` | `tables_deleted[], tables_kept, clock_reset, mock_rules_cleared, catalog_overrides_cleared, drafts_cleared, token_ttl_ms` |
 | GET | /v1/log | 日志双环 | query `?limit=N` | `app[], audit[]` |
 
 ## 语义寻址约定（dbgTag）
@@ -61,9 +61,10 @@
 
 ## reset 判据（用户数据守恒）
 
-只删 `console:` 前缀表（agent 经 data-ops 建表按此约定命名）+ 草稿全清 + 时钟归零 +
+只删 `console:` 前缀表（agent 经 data-ops 建表按此约定命名）+ 时钟归零 +
 mock 清空 + catalog 覆盖层清空；其余课表（含触发器产物"流体云触发测试"）一律保留；
-prefs 不动。
+prefs 不动。导入草稿默认保留, 请求体带 `includeDrafts:true` 才全清。
+撤回栈: 只动 `console:` 表的 data-ops 写入与复位删表不拍撤回快照; 改动其他课表照常可在应用内撤回。
 
 ## 验收清单（SPEC §8, 装 debug 包 `com.lingion.sleepy.debug`）
 

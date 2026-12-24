@@ -8,7 +8,7 @@ import org.junit.Test
 
 /**
  * Task 8 Step 1（JVM 面）：session/reset 判据纯函数 —
- * 只清 console: 前缀表 + ImportDraft 全清 + 时钟偏移归零 + mock 规则清空
+ * 只清 console: 前缀表 + 时钟偏移归零 + mock 规则清空
  * + catalog 覆盖层清空; 非前缀表一律不动（brief "全留" 判据的守恒面）。
  */
 class SessionResetUnitTest {

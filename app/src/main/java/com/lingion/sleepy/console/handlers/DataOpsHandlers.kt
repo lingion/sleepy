@@ -17,8 +17,10 @@ import com.lingion.sleepy.data.jw.JwImportViewModel
 import com.lingion.sleepy.data.jw.JwSchoolInfo
 import com.lingion.sleepy.data.parser.ScheduleParser
 import com.lingion.sleepy.data.repository.ScheduleRepository
+import com.lingion.sleepy.data.undo.SkipUndoCapture
 import com.lingion.sleepy.util.AppPrefs
 import com.lingion.sleepy.util.TimeTableUtils
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -152,8 +154,11 @@ internal suspend fun handleTableOp(store: ConsoleDataStore, body: String): Strin
                 color = o.optString("color", "#FF6750A4").ifBlank { "#FF6750A4" },
                 isDefault = o.optBoolean("isDefault", false),
             )
-            val id = store.insertTable(entity)
-            if (o.has("reminderEnabled")) store.setTableReminderEnabled(id, o.getBoolean("reminderEnabled"))
+            val id = undoScope(isConsoleTable(name)) {
+                store.insertTable(entity).also {
+                    if (o.has("reminderEnabled")) store.setTableReminderEnabled(it, o.getBoolean("reminderEnabled"))
+                }
+            }
             return Envelope.ok(JSONObject().put("id", id).toString())
         }
         "update" -> {
@@ -167,14 +172,16 @@ internal suspend fun handleTableOp(store: ConsoleDataStore, body: String): Strin
                 timeJson = if (o.has("timeJson")) o.getString("timeJson") else current.timeJson,
                 color = if (o.has("color")) o.getString("color") else current.color,
             )
-            store.updateTable(next)
-            if (o.has("reminderEnabled")) store.setTableReminderEnabled(id, o.getBoolean("reminderEnabled"))
+            undoScope(isConsoleTable(current.name) && isConsoleTable(next.name)) {
+                store.updateTable(next)
+                if (o.has("reminderEnabled")) store.setTableReminderEnabled(id, o.getBoolean("reminderEnabled"))
+            }
             return Envelope.ok(tableJson(store.getReminderTables().firstOrNull { it.id == id } ?: next).toString())
         }
         "delete" -> {
             val id = o.optId() ?: return Envelope.err(400, "delete requires numeric \"id\"")
-            store.getTable(id) ?: return Envelope.err(400, "no time table with id $id")
-            store.deleteTable(id)
+            val target = store.getTable(id) ?: return Envelope.err(400, "no time table with id $id")
+            undoScope(isConsoleTable(target.name)) { store.deleteTable(id) }
             return Envelope.ok(JSONObject().put("deleted", id).toString())
         }
         "setDefault" -> {
@@ -186,6 +193,15 @@ internal suspend fun handleTableOp(store: ConsoleDataStore, body: String): Strin
         else -> return Envelope.err(400, "op must be create|update|delete|setDefault, got: ${o.optString("op").ifBlank { "(missing)" }}")
     }
 }
+
+private fun isConsoleTable(name: String) = name.startsWith(SessionHandler.TABLE_PREFIX)
+
+/**
+ * 只动控制台自己的表(console: 前缀)时不拍撤回快照; 动用户的表照常拍,
+ * 让用户能在应用里撤回调试接口造成的改动。
+ */
+private suspend fun <T> undoScope(consoleOwned: Boolean, block: suspend () -> T): T =
+    if (consoleOwned) withContext(SkipUndoCapture) { block() } else block()
 
 /**
  * POST /v1/data/course — 两种 body（裁决 5）：
@@ -200,7 +216,7 @@ internal suspend fun handleCourse(store: ConsoleDataStore, deps: CourseDeps, bod
     val o = parseBody(body) ?: return Envelope.err(400, "body must be a JSON object")
     if (o.has("courses")) {
         val tableId = o.optId("tableId") ?: return Envelope.err(400, "entity path requires numeric \"tableId\"")
-        store.getTable(tableId) ?: return Envelope.err(400, "no time table with id $tableId")
+        val target = store.getTable(tableId) ?: return Envelope.err(400, "no time table with id $tableId")
         val arr = o.optJSONArray("courses") ?: return Envelope.err(400, "\"courses\" must be an array")
         if (arr.length() == 0) return Envelope.err(400, "\"courses\" must not be empty")
         val courses = ArrayList<CourseEntity>(arr.length())
@@ -212,7 +228,7 @@ internal suspend fun handleCourse(store: ConsoleDataStore, deps: CourseDeps, bod
             courses.add(courseFromJson(c, tableId))
         }
         // 校验全通过才落库（失败批次零写入）。
-        val ids = insertCourseBatch(store, courses)
+        val ids = undoScope(isConsoleTable(target.name)) { insertCourseBatch(store, courses) }
         return Envelope.ok(
             JSONObject()
                 .put("tableId", tableId)
