@@ -635,12 +635,13 @@ internal suspend fun exportAndShare(
     displayName: String,
     onResult: suspend (String) -> Unit
 ) {
+    val safeName = sanitizeExportFileName(fileName)
     withContext(Dispatchers.IO) {
         val uri = withContext(Dispatchers.IO) {
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-                writeToDownloads(ctx, fileName, mime, content)
+                writeToDownloads(ctx, safeName, mime, content)
             } else {
-                writeToCacheViaFileProvider(ctx, fileName, content)
+                writeToCacheViaFileProvider(ctx, safeName, content)
             }
         }
         if (uri == null) {
@@ -657,9 +658,22 @@ internal suspend fun exportAndShare(
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             ctx.startActivity(Intent.createChooser(send, ctx.getString(R.string.export_share_chooser)))
-            onResult(ctx.getString(R.string.export_saved_to, fileName))
+            // API 29 以下只写了应用缓存供分享, 下载目录里没有文件, 不报"已保存"
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                onResult(ctx.getString(R.string.export_saved_to, safeName))
+            }
         }
     }
+}
+
+/** 课表名会拼进文件名: 路径分隔符、控制字符和文件系统保留字符换成下划线。 */
+internal fun sanitizeExportFileName(name: String): String =
+    name.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), "_")
+
+/** 拿不到输出流按失败处理, 否则会留下零字节文件并报成功。 */
+internal fun writeExportContent(stream: java.io.OutputStream?, content: String) {
+    val os = stream ?: throw java.io.IOException("openOutputStream returned null")
+    os.use { it.write(content.toByteArray(Charsets.UTF_8)) }
 }
 
 /** 仅在 Q(29)+ 被调用(API<29 由 exportAndShare 分流到 writeToCacheViaFileProvider):
@@ -671,6 +685,7 @@ private fun writeToDownloads(
     mime: String,
     content: String
 ): android.net.Uri? {
+    var pending: android.net.Uri? = null
     return try {
         val values = android.content.ContentValues().apply {
             put(android.provider.MediaStore.Downloads.DISPLAY_NAME, fileName)
@@ -683,13 +698,16 @@ private fun writeToDownloads(
             android.provider.MediaStore.VOLUME_EXTERNAL_PRIMARY
         )
         val uri = resolver.insert(collection, values) ?: return null
-        resolver.openOutputStream(uri)?.use { os -> os.write(content.toByteArray(Charsets.UTF_8)) }
+        pending = uri
+        writeExportContent(resolver.openOutputStream(uri), content)
         values.clear()
         values.put(android.provider.MediaStore.Downloads.IS_PENDING, 0)
         resolver.update(uri, values, null, null)
         uri
     } catch (e: Exception) {
         android.util.Log.e("ExportScreen", "writeToDownloads failed", e)
+        // 删掉已插入的待定条目, 不在下载目录留下空文件
+        pending?.let { runCatching { ctx.contentResolver.delete(it, null, null) } }
         null
     }
 }
