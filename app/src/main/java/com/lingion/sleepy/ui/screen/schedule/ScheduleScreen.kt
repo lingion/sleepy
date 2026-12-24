@@ -1,5 +1,7 @@
 package com.lingion.sleepy.ui.screen.schedule
 
+import com.lingion.sleepy.ui.component.SleepyMessagesPopup
+import com.lingion.sleepy.ui.component.rememberSleepyMessages
 import com.lingion.sleepy.ui.theme.noRippleGlassClickable
 import com.lingion.sleepy.ui.component.liquidglass.glassControl
 import com.lingion.sleepy.ui.component.liquidglass.glassSurfaceBackground
@@ -187,6 +189,8 @@ fun ScheduleScreen(
     val floatDialogs = remember(context) { com.lingion.sleepy.ui.screen.edit.OccurrenceSaveDialogs(context) }
     com.lingion.sleepy.ui.screen.edit.OccurrenceSaveDialogHost(floatDialogs)
     val floatScope = androidx.compose.runtime.rememberCoroutineScope()
+    val messages = rememberSleepyMessages()
+    SleepyMessagesPopup(messages)
     var floatBusy by remember { mutableStateOf(false) }
     // 浮层写路径共用一把屏内闸: 弹窗审批挂起期间禁止叠第二个移动/删除(与 OccurrenceEditor
     // 的 busy 同语义)。快照/预期表在协程内现读, STALE/NOT_FOUND 只提示不落库。
@@ -205,7 +209,7 @@ fun ScheduleScreen(
                 )
                 when (val outcome = work(handler)) {
                     FloatOccurrenceHandler.Outcome.STALE, FloatOccurrenceHandler.Outcome.NOT_FOUND -> {
-                        android.widget.Toast.makeText(context, R.string.occurrence_stale, android.widget.Toast.LENGTH_SHORT).show()
+                        messages.show(context.getString(R.string.occurrence_stale))
                         onResult(false)
                     }
                     FloatOccurrenceHandler.Outcome.SAVED -> onResult(true)
@@ -277,18 +281,14 @@ fun ScheduleScreen(
                 onUndo = {
                     undoScope.launch {
                         if (!viewModel.undoLastChange()) {
-                            android.widget.Toast.makeText(
-                                context, R.string.schedule_undo_none, android.widget.Toast.LENGTH_SHORT
-                            ).show()
+                            messages.show(context.getString(R.string.schedule_undo_none))
                         }
                     }
                 },
                 onRedo = {
                     undoScope.launch {
                         if (!viewModel.redoLastUndo()) {
-                            android.widget.Toast.makeText(
-                                context, R.string.schedule_redo_none, android.widget.Toast.LENGTH_SHORT
-                            ).show()
+                            messages.show(context.getString(R.string.schedule_redo_none))
                         }
                     }
                 },

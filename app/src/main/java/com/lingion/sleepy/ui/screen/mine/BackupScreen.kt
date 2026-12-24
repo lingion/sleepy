@@ -1,7 +1,7 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.rememberSleepyMessages
 import android.util.Log
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -73,6 +73,7 @@ fun BackupScreen(onBack: () -> Unit) {
         widgetScope.launch { com.lingion.sleepy.widget.WidgetUpdater.notifyDataChanged(context) }
     }
     // Reuse the existing full-backup format and restore confirmation.
+    val messages = rememberSleepyMessages()
     val migrationScope = rememberCoroutineScope()
     val migrationDb = remember { AppDatabase.get(context) }
     val migrationPrefsStore = remember {
@@ -108,7 +109,7 @@ fun BackupScreen(onBack: () -> Unit) {
             }
             else -> context.getString(R.string.webdav_error_generic)
         }
-        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+        messages.show(message)
     }
 
     suspend fun exportCompleteBackup(): ByteArray = MigrationExecutor.export(
@@ -131,16 +132,12 @@ fun BackupScreen(onBack: () -> Unit) {
                         migrationDb.periodTableDao(), migrationDb.importDraftDao(),
                     )
                 }
-                Toast.makeText(
-                    context,
-                    context.getString(R.string.settings_migration_import_done, report.counts.timeTables, report.counts.courses),
-                    Toast.LENGTH_LONG
-                ).show()
+                messages.show(context.getString(R.string.settings_migration_import_done, report.counts.timeTables, report.counts.courses))
                 // 偏好与小组件配置可能被替换, 迁移后统一刷新小组件
                 refreshWidgets()
             } catch (e: Exception) {
                 Log.e("SleepyMigration", "import failed", e)
-                Toast.makeText(context, R.string.settings_migration_import_fail, Toast.LENGTH_LONG).show()
+                messages.show(context.getString(R.string.settings_migration_import_fail))
             } finally {
                 migrationBusy = false
                 pendingImportBytes = null
@@ -164,10 +161,10 @@ fun BackupScreen(onBack: () -> Unit) {
                     context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
                         ?: error("output stream unavailable")
                 }
-                Toast.makeText(context, R.string.settings_migration_export_ok, Toast.LENGTH_SHORT).show()
+                messages.show(context.getString(R.string.settings_migration_export_ok))
             } catch (e: Exception) {
                 Log.e("SleepyMigration", "export failed", e)
-                Toast.makeText(context, R.string.settings_migration_export_fail, Toast.LENGTH_LONG).show()
+                messages.show(context.getString(R.string.settings_migration_export_fail))
             } finally {
                 migrationBusy = false
             }
@@ -183,7 +180,7 @@ fun BackupScreen(onBack: () -> Unit) {
                 runCatching { context.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull()
             }
             if (bytes == null) {
-                Toast.makeText(context, R.string.settings_migration_import_fail, Toast.LENGTH_LONG).show()
+                messages.show(context.getString(R.string.settings_migration_import_fail))
             } else {
                 pendingImportBytes = bytes
                 showImportDialog = true
@@ -201,7 +198,7 @@ fun BackupScreen(onBack: () -> Unit) {
                 withContext(Dispatchers.Main) { exportLauncher.launch("sleepy-backup-$stamp.sleepybackup") }
             } catch (e: Exception) {
                 Log.e("SleepyMigration", "collect failed", e)
-                Toast.makeText(context, R.string.settings_migration_export_fail, Toast.LENGTH_LONG).show()
+                messages.show(context.getString(R.string.settings_migration_export_fail))
                 migrationBusy = false
             }
         }
@@ -218,7 +215,7 @@ fun BackupScreen(onBack: () -> Unit) {
                     WebDavCredentialStore.save(context, config, passwordToSave)
                 }.also { saved -> webDavSettings = saved }
                 showWebDavSettings = false
-                Toast.makeText(context, R.string.webdav_config_saved, Toast.LENGTH_SHORT).show()
+                messages.show(context.getString(R.string.webdav_config_saved))
             } catch (error: Exception) {
                 webDavDialogError = when (error) {
                     is WebDavFailure -> when (error.kind) {
@@ -248,7 +245,7 @@ fun BackupScreen(onBack: () -> Unit) {
                 val bytes = withContext(Dispatchers.IO) { exportCompleteBackup() }
                 val fileName = "sleepy-backup-${SimpleDateFormat("yyyyMMdd-HHmmss-SSS", Locale.US).format(Date())}.sleepybackup"
                 withContext(Dispatchers.IO) { webDavClient.upload(settings.config, settings.password, fileName, bytes) }
-                Toast.makeText(context, context.getString(R.string.webdav_upload_done, fileName), Toast.LENGTH_LONG).show()
+                messages.show(context.getString(R.string.webdav_upload_done, fileName))
             } catch (error: Exception) {
                 showWebDavError(error)
             } finally {
@@ -299,6 +296,7 @@ fun BackupScreen(onBack: () -> Unit) {
         title = stringResource(R.string.settings_backup),
         onBack = onBack,
         backDbgTag = "backup_back",
+        messages = messages,
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -440,9 +438,9 @@ fun BackupScreen(onBack: () -> Unit) {
                             withContext(Dispatchers.IO) { WebDavCredentialStore.clear(context) }
                             webDavSettings = null
                             showWebDavSettings = false
-                            Toast.makeText(context, R.string.webdav_config_forgotten, Toast.LENGTH_SHORT).show()
+                            messages.show(context.getString(R.string.webdav_config_forgotten))
                         } catch (error: Exception) {
-                            showWebDavError(error)
+                            webDavDialogError = context.getString(R.string.webdav_error_generic)
                         } finally {
                             webDavBusy = false
                         }

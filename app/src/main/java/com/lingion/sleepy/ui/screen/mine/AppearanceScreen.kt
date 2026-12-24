@@ -1,9 +1,9 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.rememberSleepyMessages
 import com.lingion.sleepy.ui.component.liquidglass.glassControl
 import com.lingion.sleepy.ui.component.liquidglass.GlassControlLayout
 import com.lingion.sleepy.ui.component.liquidglass.liquidGlassControlsEnabled
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -162,8 +162,10 @@ fun AppearanceScreen(
         if (courseColorMode == AppPrefs.COURSE_COLOR_MODE_FOLLOW_THEME) recalcAllCourses()
     }
 
+    val messages = rememberSleepyMessages()
     com.lingion.sleepy.ui.component.SleepySubpageScaffold(
         title = stringResource(R.string.mine_appearance),
+        messages = messages,
         onBack = onBack,
         backDbgTag = "settings_back",
     ) { padding ->
@@ -359,11 +361,7 @@ fun AppearanceScreen(
                             // spec §2.3 时机6: 手动重排 — Toast 报真实重算组数(0 写=表已一致), 回主线程弹
                             val n = CourseColorWriteGlue.recalcAll(context, app.database.courseColorDao(), gids)
                             withContext(Dispatchers.Main) {
-                                Toast.makeText(
-                                    context,
-                                    context.getString(R.string.course_color_recalc_done, n),
-                                    Toast.LENGTH_SHORT
-                                ).show()
+                                messages.show(context.getString(R.string.course_color_recalc_done, n))
                             }
                         }
                         refreshWidgets()

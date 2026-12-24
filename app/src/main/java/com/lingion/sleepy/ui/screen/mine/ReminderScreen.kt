@@ -1,12 +1,12 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.rememberSleepyMessages
 import com.lingion.sleepy.ui.theme.noRippleGlassClickable
 import com.lingion.sleepy.ui.component.liquidglass.GlassControlLayout
 import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
-import android.widget.Toast
 import android.os.Build
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -409,6 +409,8 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
         return reasons.takeIf { it.isNotEmpty() }
     }
 
+    val messages = rememberSleepyMessages()
+
     // 真正启动投放的单一入口 — 闸门放行 / 用户明知降级仍要投放, 都走这里。
     fun startFluidTestCast() {
         try {
@@ -419,11 +421,11 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                     com.lingion.sleepy.widget.notification.FluidCloudService::class.java
                 ).setAction(com.lingion.sleepy.widget.notification.FluidCloudService.ACTION_TEST)
             )
-            Toast.makeText(context, R.string.reminder_fluid_test_started, Toast.LENGTH_SHORT).show()
+            messages.show(context.getString(R.string.reminder_fluid_test_started))
             fluidTesting = true
         } catch (t: Throwable) {
             android.util.Log.w("ReminderScreen", "fluid test start failed", t)
-            Toast.makeText(context, R.string.reminder_fluid_test_start_failed, Toast.LENGTH_SHORT).show()
+            messages.show(context.getString(R.string.reminder_fluid_test_start_failed))
         }
     }
 
@@ -443,7 +445,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                 showFluidGateDialog = true
             }
         } else {
-            Toast.makeText(context, R.string.reminder_fluid_test_permission_denied, Toast.LENGTH_LONG).show()
+            messages.show(context.getString(R.string.reminder_fluid_test_permission_denied))
         }
     }
 
@@ -564,6 +566,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
 
     com.lingion.sleepy.ui.component.SleepySubpageScaffold(
         title = stringResource(R.string.reminder_title),
+        messages = messages,
         onBack = onBack,
     ) { padding ->
         LazyColumn(
@@ -853,11 +856,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                                                     } catch (t: Throwable) {
                                                         android.util.Log.w("ReminderScreen", "fluid test stop failed", t)
                                                         fluidTesting = false
-                                                        Toast.makeText(
-                                                            context,
-                                                            R.string.reminder_fluid_test_stop_failed,
-                                                            Toast.LENGTH_SHORT
-                                                        ).show()
+                                                        messages.show(context.getString(R.string.reminder_fluid_test_stop_failed))
                                                     }
                                                 },
                                                 modifier = Modifier.weight(1f),

@@ -3,7 +3,6 @@ package com.lingion.sleepy.ui.screen.mine
 import com.lingion.sleepy.ui.theme.noRippleGlassClickable
 import android.Manifest
 import android.content.Intent
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -741,7 +740,7 @@ internal suspend fun shareText(
  * H5 /import 路由读 presetData.importData 进预览, 用户确认后才写入小米云。
  * Sleepy 本地准备数据后发送 intent; 小爱接收后的联网和数据处理由其负责。
  *
- * 未安装小爱 → ActivityNotFoundException → Toast 提示安装。
+ * 未安装小爱 → ActivityNotFoundException → 经 onResult 提示安装。
  */
 internal suspend fun launchXiaoaiImport(
     table: com.lingion.sleepy.data.entity.TimeTableEntity,
@@ -768,13 +767,7 @@ internal suspend fun launchXiaoaiImport(
             }
         )
     } catch (e: android.content.ActivityNotFoundException) {
-        withContext(Dispatchers.Main) {
-            Toast.makeText(
-                ctx,
-                ctx.getString(R.string.export_xiaoai_not_installed),
-                Toast.LENGTH_LONG
-            ).show()
-        }
+        onResult(ctx.getString(R.string.export_xiaoai_not_installed))
         return
     } catch (e: SecurityException) {
         onResult(ctx.getString(R.string.export_failed))

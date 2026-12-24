@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.LocalSleepyMessages
 import com.lingion.sleepy.ui.component.SleepySubpageScaffold
 import android.widget.Toast
 import androidx.compose.foundation.LocalIndication
@@ -157,6 +158,11 @@ internal fun TableReminderContent(
     SideEffect { vm.acknowledgeObservedTables(tables) }
     val appContext = LocalContext.current.applicationContext
     val colors = MaterialTheme.colorScheme
+    val messages = LocalSleepyMessages.current
+    val onSaveFailed: () -> Unit = {
+        val message = appContext.getString(R.string.table_reminder_save_failed)
+        messages?.show(message) ?: Toast.makeText(appContext, message, Toast.LENGTH_SHORT).show()
+    }
 
     val classicContent: @Composable ColumnScope.() -> Unit = {
         Text(
@@ -179,9 +185,7 @@ internal fun TableReminderContent(
                             value = table.reminderEnabled, enabled = enabled, role = Role.Switch,
                             interactionSource = interactions, indication = LocalIndication.current,
                             onValueChange = { checked ->
-                                vm.setEnabled(table.id, checked) {
-                                    Toast.makeText(appContext, R.string.table_reminder_save_failed, Toast.LENGTH_SHORT).show()
-                                }
+                                vm.setEnabled(table.id, checked, onSaveFailed)
                             }
                         )
                         .padding(SettingsLayout.cardInset),
@@ -213,9 +217,7 @@ internal fun TableReminderContent(
                                 interactionSource = if (LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null) interactions else null)
                         },
                         onClick = {
-                            vm.setEnabled(table.id, !table.reminderEnabled) {
-                                Toast.makeText(appContext, R.string.table_reminder_save_failed, Toast.LENGTH_SHORT).show()
-                            }
+                            vm.setEnabled(table.id, !table.reminderEnabled, onSaveFailed)
                         },
                         enabled = enabled,
                         showTopSeparator = embeddedInGroup || index > 0,
