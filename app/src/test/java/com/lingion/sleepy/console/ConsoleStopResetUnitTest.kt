@@ -28,6 +28,8 @@ class ConsoleStopResetUnitTest {
     }
 
     private fun putRule() {
+        // 回放注入只对 debug 构建开放, Release 单测变体下 start() 激活的是 release 门位
+        DebugGate.activate(debugBuild = true, releaseUnlocked = false)
         JwMockHandler.handlePut(
             RuntimeEnvironment.getApplication(),
             """{"url_pattern":"https://mock\\.jw\\.test/.*","respond_with":"html","body":"x","status":200}""",
@@ -50,7 +52,6 @@ class ConsoleStopResetUnitTest {
     }
 
     @Test fun rulesDoNotInterceptWhileDebugInactive() {
-        DebugGate.activate(debugBuild = true, releaseUnlocked = false)
         putRule()
         assertNotNull(MockRuleStore.intercept(url))
 
