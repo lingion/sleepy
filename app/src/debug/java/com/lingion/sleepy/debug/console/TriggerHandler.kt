@@ -4,6 +4,8 @@ import android.app.Application
 import com.lingion.sleepy.console.ConsoleBootstrap
 import com.lingion.sleepy.console.Envelope
 import com.lingion.sleepy.debug.DebugTriggers
+import com.lingion.sleepy.widget.WidgetUpdater
+import com.lingion.sleepy.widget.notification.ReminderRescheduler
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 
@@ -52,8 +54,12 @@ object TriggerHandler {
                 // 语义别名层（SPEC §3 六 type）
                 "before_class_alarm", "notification", "schedule_before_class_now" ->
                     runBlocking { DebugTriggers.scheduleBeforeClassNow(app) }
-                "sync" ->
-                    runBlocking { DebugTriggers.restoreAndCleanup(app) }
+                // sync 只做刷新, 不改动任何课表数据
+                "sync" -> runBlocking {
+                    WidgetUpdater.notifyDataChanged(app)
+                    ReminderRescheduler.request()
+                    "widgets and reminders refreshed"
+                }
                 "live_card" ->
                     DebugTriggers.clearFluidNotification(app)
                 "fluid_cloud", "test_before_class" ->
@@ -66,8 +72,12 @@ object TriggerHandler {
                     )
                 "restore_and_cleanup" ->
                     runBlocking { DebugTriggers.restoreAndCleanup(app) }
-                "delete_non_default_tables" ->
+                "delete_non_default_tables" -> {
+                    if (!o.optBoolean("confirm", false)) {
+                        throw BadRequest("delete_non_default_tables deletes user tables; pass \"confirm\": true")
+                    }
                     runBlocking { DebugTriggers.deleteNonDefaultTables(app) }
+                }
                 "clear_fluid_notification" ->
                     DebugTriggers.clearFluidNotification(app)
                 "add_soonest_course" ->
