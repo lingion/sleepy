@@ -462,7 +462,6 @@ fun AddTableScreen(
                     ) {
                         Text(
                             text = if (isLoading) stringResource(R.string.import_parsing) else stringResource(R.string.import_preview),
-                            color = if (nativeActions) Color.Unspecified else colors.onPrimary,
                             style = if (nativeActions) LocalTextStyle.current else MaterialTheme.typography.labelLarge
                         )
                     }
@@ -902,7 +901,6 @@ private fun ImportMethodsGrouped(
                     ) {
                         Text(
                             text = if (isLoading) stringResource(R.string.import_parsing) else stringResource(R.string.import_preview),
-                            color = if (nativeActions) Color.Unspecified else colors.onPrimary,
                             style = if (nativeActions) LocalTextStyle.current else MaterialTheme.typography.labelLarge,
                         )
                     }
