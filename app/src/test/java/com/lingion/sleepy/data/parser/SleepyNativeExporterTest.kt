@@ -123,7 +123,8 @@ class SleepyNativeExporterTest {
             course("高数", 3, 1, 1),
         )
         val parsed = parse(export(courses, json))
-        assertEquals(listOf(-1, 0, 1), parsed.courses.map { it.startNode })
+        // 导出按课程名排序, 用课名对应节次, 不依赖行序。
+        assertEquals(mapOf("晨跑" to -1, "早读" to 0, "高数" to 1), parsed.courses.associate { it.courseName to it.startNode })
         assertEquals(listOf(1, 1, 1), parsed.courses.map { it.step })
         assertEquals(listOf(true, true, false), parsed.courses.map { it.isIrregularNode })
         val rows = TimeTableUtils.parseTimeSlotRows(parsed.timeJson)
