@@ -209,10 +209,12 @@ class ScheduleRepository(private val db: AppDatabase) {
                 "Updated course IDs must be unique and belong to the target timetable"
             }
             val bound = table.periodTableId?.let { periodTableDao.getById(it) }
-            val effective = table.hydratedWith(bound)
+            // 写回的是作息表的基准时间, 不能用按今天季节覆盖后的有效时间
+            val baseJson = bound?.timeJson ?: table.timeJson
+            val baseNodes = bound?.nodesPerDay ?: table.nodesPerDay
             val extended = com.lingion.sleepy.util.CourseImportPolicy.mergeTimeJson(
-                effective.timeJson, incomingTimeJson,
-                maxOf(effective.nodesPerDay, courses.maxOfOrNull { it.startNode + it.step - 1 } ?: 0)
+                baseJson, incomingTimeJson,
+                maxOf(baseNodes, courses.maxOfOrNull { it.startNode + it.step - 1 } ?: 0)
             )
             captureForUndo()
             val generatedGroups = mutableMapOf<String, String>()
@@ -233,7 +235,7 @@ class ScheduleRepository(private val db: AppDatabase) {
                 SleepyApp.get(), db.courseColorDao(), inserts
             )
             val maxNode = com.lingion.sleepy.util.TimeTableUtils.parseTimeSlotRows(extended)
-                .maxOfOrNull { it.node } ?: effective.nodesPerDay
+                .maxOfOrNull { it.node } ?: baseNodes
             if (bound != null && (extended != bound.timeJson || maxNode != bound.nodesPerDay)) {
                 periodTableDao.update(bound.copy(
                     timeJson = extended, nodesPerDay = maxNode, updatedAt = AppClock.millis()
