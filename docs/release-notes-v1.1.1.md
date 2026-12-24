@@ -1,6 +1,6 @@
 # Sleepy v1.1.1
 
-> Timetable import reads more file formats and more week/period notations, two schools' academic-office logins were fixed, and navigation got a refreshed press animation.
+Timetable import reads more file formats and more week/period notations, two schools' academic-office logins were fixed, and navigation got a refreshed press animation.
 
 ## What's New
 
@@ -47,7 +47,7 @@ Holding down any of the four bottom navigation icons now animates — previously
 
 # Sleepy v1.1.1
 
-> 教务导入现在能读取更多文件格式和更多周次/节次写法，两所学校的教务登录问题已修复，导航栏也换上了新的按压动效。
+教务导入现在能读取更多文件格式和更多周次/节次写法，两所学校的教务登录问题已修复，导航栏也换上了新的按压动效。
 
 ## 新增功能
 
