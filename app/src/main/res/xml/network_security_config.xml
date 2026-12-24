@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
     <!--
-        教务直连导入 (v1.0.8) 临时方案：允许所有域名明文 HTTP
-        原因：国内高校教务系统大量仍为 http://，且 v1.0.8 阶段尚未对接
-             统一 CA 体系。先放开，后续版本按学校收紧。
-        风险范围：仅 WebView 加载教务登录页 + 强智/正方/青果协议抓课
-                 不会用于其他网络请求。
+        base-config 对整个应用生效: 所有域名允许明文 HTTP, 并信任用户自行安装的证书。
+        起因是部分高校教务系统仍只提供 http://, 但本配置无法只限定到教务 WebView 和抓课请求,
+        更新检查、节假日拉取等其他请求同样受它影响。
+        因此新增网络请求时应显式使用 https 地址, 需要更严的限制时在代码里单独校验
+        (例如 WebDavClient 拒绝非 https 地址)。
     -->
     <base-config cleartextTrafficPermitted="true">
         <trust-anchors>
