@@ -1,6 +1,7 @@
 package com.lingion.sleepy.console
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,7 +28,10 @@ import com.lingion.sleepy.console.ui.dbgTag
 import com.lingion.sleepy.ui.component.DialogActionButtons
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog
 import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton
+import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
+import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.SleepyTheme
+import com.lingion.sleepy.ui.theme.UiStyle
 
 /**
  * release 解锁态顶栏红条（Task 7, SPEC §5.3 降级可见性）：
@@ -80,23 +84,31 @@ fun DebugModeBanner() {
 /** 关闭调试模式的确认弹窗, 红条与关于页面板共用。 */
 @Composable
 internal fun StopDebugConfirmDialog(confirmDbgTag: String, onDismiss: () -> Unit) {
+    // 液态玻璃的动作组放在按钮槽; 经典风格的全宽按钮行放在正文末尾。
+    val nativeActions = LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
+    val actions: @Composable () -> Unit = {
+        DialogActionButtons(
+            confirmText = stringResource(R.string.debug_unlock_stop),
+            onConfirm = {
+                onDismiss()
+                ConsoleBootstrap.stop()
+            },
+            dismissText = stringResource(R.string.cancel),
+            onDismiss = onDismiss,
+            destructive = true,
+            confirmDbgTag = confirmDbgTag,
+        )
+    }
     GlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.debug_unlock_stop)) },
-        text = { Text(stringResource(R.string.debug_unlock_stop_confirm)) },
-        confirmButton = {
-            DialogActionButtons(
-                confirmText = stringResource(R.string.debug_unlock_stop),
-                onConfirm = {
-                    onDismiss()
-                    ConsoleBootstrap.stop()
-                },
-                dismissText = stringResource(R.string.cancel),
-                onDismiss = onDismiss,
-                destructive = true,
-                confirmDbgTag = confirmDbgTag,
-            )
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(SleepyTheme.Spacing.md)) {
+                Text(stringResource(R.string.debug_unlock_stop_confirm))
+                if (!nativeActions) actions()
+            }
         },
+        confirmButton = { if (nativeActions) actions() },
     )
 }
 
