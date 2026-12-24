@@ -485,7 +485,8 @@ object ScheduleParser {
      * 1. WakeUp 课程表导出 — SUMMARY=课名, DESCRIPTION="第X - Y节\n教室\n教师"(字面 \n 转义),
      *    每个实际上课时段一条 VEVENT(双周课拆成 N 条 INTERVAL=1 的短事件),
      *    UNTIL 日期为最后一次发生的日历日(可能比该次晚 6 天,按同星期几对齐回推)。
-     * 2. Sleepy 自家导出 — DESCRIPTION="老师：X", 单双周用 INTERVAL=2 表达。
+     * 2. Sleepy 自家导出 — DESCRIPTION="第X - Y节\n教室\n教师[\n时间]", 单双周用 INTERVAL=2 表达,
+     *    指定周次逐周写单次事件并带 X-SLEEPY-WEEKS; 教师/备注/固定日期等另有 X-SLEEPY-* 字段。
      *
      * 语义:
      * - 学期锚点 = 最早 DTSTART 所在周的周一 → startDate(周数编号基准)
@@ -499,49 +500,72 @@ object ScheduleParser {
             val name: String, val day: Int, val startNode: Int, val step: Int,
             val teacher: String, val room: String,
             val firstDate: java.time.LocalDate, val lastDate: java.time.LocalDate, val interval: Int,
-            val ownStart: String = "", val ownEnd: String = ""
+            val ownStart: String = "", val ownEnd: String = "",
+            val note: String = "", val fixedDate: String? = null, val weeksMarker: String = ""
         )
 
+        // 先归一换行并展开折行(RFC 5545 §3.1), 后续按单行读取
+        val unfolded = text.replace("\r\n", "\n").replace('\r', '\n').replace(Regex("\n[ \t]"), "")
+        val header = unfolded.substringBefore("BEGIN:VEVENT")
+        val isSleepyIcs = Regex("(?m)^PRODID:-//Sleepy//").containsMatchIn(header)
+        fun textField(block: String, name: String): String? = extractIcsField(block, name)?.let(::unescapeIcs)
+
         val events = mutableListOf<Event>()
-        val isNeuIcs = Regex("(?im)^PRODID:.*NEU_Wisedu2Wakeup").containsMatchIn(text)
+        val isNeuIcs = Regex("(?im)^PRODID:.*NEU_Wisedu2Wakeup").containsMatchIn(unfolded)
         // NEU 导出把真实时间块作为若干逻辑教学时段，块间午休/晚间间隔不占节次。
         // issue #28: 改教学块模型整表重建 — 原子块(起止之间不含其他块起点)给出
         // 节次行, 连排事件映射为跨块节次区间; 不再走逐事件收割。旧法两个缺陷:
         // 同一时刻"最长事件步数"套给该时刻所有事件(08:00-09:40 被拉成 1-4 节),
         // 以及长事件 start 写进共享 endNode.start(第4节 08:00-11:40 时间倒挂)。
-        val neuBlocks = if (isNeuIcs) analyzeNeuBlocks(text) else emptyList()
+        val neuBlocks = if (isNeuIcs) analyzeNeuBlocks(unfolded) else emptyList()
         // 全校作息收割: 节次 → (start,end)。每个 VEVENT 直接给出
         // node[首节].start=DTSTART, node[末节].end=DTEND, 中间节次按边界推导。
         val nodeTimes = TreeMap<Int, Pair<LocalTime, LocalTime>>()
-        for (raw in text.split("BEGIN:VEVENT").drop(1)) {
+        for (raw in unfolded.split("BEGIN:VEVENT").drop(1)) {
             val end = raw.indexOf("END:VEVENT")
             val block = if (end > 0) raw.substring(0, end) else raw
 
-            val summary = extractIcsField(block, "SUMMARY") ?: continue
-            val location = extractIcsField(block, "LOCATION") ?: ""
-            val description = extractIcsField(block, "DESCRIPTION") ?: ""
-            val descLines = description.split("\\n")
+            val summary = textField(block, "SUMMARY") ?: continue
+            val location = textField(block, "LOCATION") ?: ""
+            val description = textField(block, "DESCRIPTION") ?: ""
+            val descLines = description.split("\n")
+            val xTeacher = textField(block, "X-SLEEPY-TEACHER")
+            val timeLine = Regex("^(\\d{1,2}:\\d{2})-(\\d{1,2}:\\d{2})$")
+            // 旧版 Sleepy 导出省略空的教室/教师行, 不能按行号读, 改按内容识别
+            val legacyRest = if (isSleepyIcs && xTeacher == null && extractIcsNode(description) != null) {
+                descLines.drop(1).map { it.trim() }.filter { it.isNotEmpty() }
+            } else null
 
-            // WakeUp: DESCRIPTION="第X - Y节\n教室\n教师", LOCATION="教室 教师" / Sleepy: DESCRIPTION="老师：X"
-            val teacher = when {
+            // WakeUp: DESCRIPTION="第X - Y节\n教室\n教师", LOCATION="教室 教师"
+            val teacher = xTeacher ?: when {
+                legacyRest != null -> {
+                    val others = legacyRest.filterNot { timeLine.matches(it) }.toMutableList()
+                    if (location.isNotBlank()) others.remove(location.trim())
+                    others.firstOrNull() ?: ""
+                }
                 descLines.size >= 3 -> descLines[2].trim()
                 description.startsWith("老师：") -> description.substringAfter("老师：").trim()
                 description.startsWith("老师:") -> description.substringAfter("老师:").trim()
                 else -> ""
             }
             val room = when {
+                isSleepyIcs && (xTeacher != null || legacyRest != null) -> location
                 descLines.size >= 2 && descLines[1].isNotBlank() -> descLines[1].trim()
                 location.isNotBlank() && teacher.isNotBlank() && location.endsWith(teacher) ->
                     location.removeSuffix(teacher).trim()
                 else -> location
             }
 
-            // issue#55: Sleepy 自家 ICS 在 DESCRIPTION 末尾追加 "\nHH:mm-HH:mm" 时间行
-            // (exportIcs ownTimeLine)。读到 → 恢复 ownTime; WakeUp 原生无此行不受影响。
-            // 布局: [0]=第X-Y节 [1]=教室 [2]=教师 [3]=HH:mm-HH:mm(ownTime 时)
-            val ownTimeMatch = descLines.getOrNull(3)?.let {
-                Regex("(\\d{1,2}:\\d{2})-(\\d{1,2}:\\d{2})").find(it.trim())
-            }
+            // issue#55: 自定义时间 — 新版看 X-SLEEPY-OWN-TIME(取 DTSTART/DTEND),
+            // 旧版看 DESCRIPTION 里的 "HH:mm-HH:mm" 行
+            val ownFlag = textField(block, "X-SLEEPY-OWN-TIME") == "TRUE"
+            fun clock(field: String): String = extractIcsField(block, field)?.substringAfter("T")?.take(4)
+                ?.takeIf { Regex("([01]\\d|2[0-3])[0-5]\\d").matches(it) }
+                ?.let { "${it.take(2)}:${it.drop(2)}" }.orEmpty()
+            val ownTimeMatch = (legacyRest ?: descLines.drop(3).map { it.trim() })
+                .firstNotNullOfOrNull { timeLine.find(it) }
+            val ownStart = if (ownFlag) clock("DTSTART") else ownTimeMatch?.groupValues?.get(1).orEmpty()
+            val ownEnd = if (ownFlag) clock("DTEND") else ownTimeMatch?.groupValues?.get(2).orEmpty()
 
             val day = extractIcsDayOfWeek(block) ?: continue
             val dtstart = extractIcsDate(block) ?: continue
@@ -554,7 +578,9 @@ object ScheduleParser {
 
             // 作息收割: NEU 走块模型整表重建(buildNeuTimetable), 不逐事件合并;
             // 非 NEU (如 WakeUp 导出带 DESCRIPTION 第X-Y节) 保留逐事件收割。
-            if (!isNeuIcs) harvestNodeTimes(block, startNode, step, nodeTimes)
+            if (!isNeuIcs && !ownFlag && textField(block, "X-SLEEPY-NO-TIME") != "TRUE") {
+                harvestNodeTimes(block, startNode, step, nodeTimes)
+            }
 
             val rrule = extractIcsField(block, "RRULE") ?: ""
             val interval = if (rrule.contains("INTERVAL=2")) 2 else 1
@@ -565,34 +591,45 @@ object ScheduleParser {
             val lastOccurrence = dtstart.plusDays((deltaDays - deltaDays % 7).toLong())
 
             events += Event(summary, day, startNode, step, teacher, room, dtstart, lastOccurrence, interval,
-                ownStart = ownTimeMatch?.groupValues?.get(1) ?: "",
-                ownEnd = ownTimeMatch?.groupValues?.get(2) ?: "")
+                ownStart = ownStart,
+                ownEnd = ownEnd,
+                note = textField(block, "X-SLEEPY-NOTE") ?: "",
+                fixedDate = textField(block, "X-SLEEPY-FIXED-DATE")
+                    ?.let { runCatching { java.time.LocalDate.parse(it.trim()).toString() }.getOrNull() },
+                weeksMarker = textField(block, "X-SLEEPY-WEEKS") ?: "")
         }
 
         if (events.isEmpty()) {
             return ParseResult("导入的 ICS 课表", java.time.LocalDate.now(AppClock).toString(), emptyList())
         }
 
-        // 锚点: 最早 DTSTART 所在周的周一 → 周数编号基准
-        val anchor = events.minOf { it.firstDate }.with(java.time.DayOfWeek.MONDAY)
+        // 锚点: 优先用导出时写下的开学日期, 否则最早 DTSTART, 取所在周周一 → 周数编号基准
+        val declaredStart = textField(header, "X-SLEEPY-START-DATE")
+            ?.let { runCatching { java.time.LocalDate.parse(it.trim()) }.getOrNull() }
+        val anchor = (declaredStart ?: events.minOf { it.firstDate }).with(java.time.DayOfWeek.MONDAY)
 
         fun weekOf(d: java.time.LocalDate): Int =
-            (java.time.temporal.ChronoUnit.DAYS.between(anchor, d) / 7).toInt() + 1
+            Math.floorDiv(java.time.temporal.ChronoUnit.DAYS.between(anchor, d), 7L).toInt() + 1
 
         // 按 (课名,星期,节次,教师) 聚合各周区间 — room 不进键:
         // WakeUp 会把"每周换教室的同一门课"拆成多条 VEVENT,若 room 进键会把同一时段拆成
         // 两组各自"同奇偶间距2"的散周 → 被误判成两个假单双周(实证: 24sp 管理心理学)。
         // room 变化交给散周 room-run 合并处理。
-        data class SlotKey(val name: String, val day: Int, val node: Int, val step: Int, val teacher: String)
+        // 隔周事件与每周事件、备注/固定日期/指定周集合不同的事件各自成组;
+        // 带周集合标记的组另按教室区分
+        data class SlotKey(
+            val name: String, val day: Int, val node: Int, val step: Int, val teacher: String,
+            val interval: Int, val note: String, val fixedDate: String?, val weeksMarker: String,
+            val markedRoom: String
+        )
 
         val groups = LinkedHashMap<SlotKey, MutableList<Triple<Int, Int, String>>>() // (startW, endW, room)
-        val groupInterval = HashMap<SlotKey, Int>()
         // issue#55: 同组事件来自同一课程实体, ownTime 时间恒一致 — 取首个非空即可
         val groupOwnTime = HashMap<SlotKey, Pair<String, String>>()
         for (e in events) {
-            val key = SlotKey(e.name, e.day, e.startNode, e.step, e.teacher)
+            val key = SlotKey(e.name, e.day, e.startNode, e.step, e.teacher, e.interval, e.note,
+                e.fixedDate, e.weeksMarker, if (e.weeksMarker.isEmpty()) "" else e.room)
             groups.getOrPut(key) { mutableListOf() }.add(Triple(weekOf(e.firstDate), weekOf(e.lastDate), e.room))
-            groupInterval[key] = e.interval
             if (e.ownStart.isNotBlank() && e.ownEnd.isNotBlank()) {
                 groupOwnTime.putIfAbsent(key, e.ownStart to e.ownEnd)
             }
@@ -601,9 +638,7 @@ object ScheduleParser {
         val courses = mutableListOf<CourseEntity>()
         for ((key, chunks) in groups) {
             val sorted = chunks.sortedWith(compareBy({ it.first }, { it.second }, { it.third }))
-            val interval = groupInterval[key] ?: 1
-
-            fun emit(startWeek: Int, endWeek: Int, type: Int, room: String) {
+            fun emit(startWeek: Int, endWeek: Int, type: Int, room: String, selectedWeeks: String = "") {
                 val own = groupOwnTime[key]
                 courses += CourseEntity(
                     id = 0,
@@ -612,7 +647,8 @@ object ScheduleParser {
                     courseName = key.name,
                     teacher = key.teacher,
                     room = room,
-                    note = "",
+                    note = key.note,
+                    fixedDate = key.fixedDate,
                     day = key.day,
                     startNode = key.node,
                     step = key.step,
@@ -622,7 +658,8 @@ object ScheduleParser {
                     color = defaultColor,
                     ownTime = own != null,
                     startTime = own?.first ?: "",
-                    endTime = own?.second ?: ""
+                    endTime = own?.second ?: "",
+                    selectedWeeks = selectedWeeks
                 )
             }
 
@@ -636,14 +673,38 @@ object ScheduleParser {
                 return starts.zipWithNext().all { (a, b) -> b - a == 2 }
             }
 
+            val marked = if (key.weeksMarker.isEmpty()) emptyList() else
+                sorted.map { it.first }.filter { it > 0 }.distinct()
+
             when {
+                // 指定周次: 以实际存在的事件周还原
+                marked.isNotEmpty() ->
+                    emit(marked.first(), marked.last(), 3, sorted[0].third, encodeSelectedWeeks(marked))
+                key.fixedDate != null ->
+                    emit(spans.first().first, spans.last().second, 0, sorted[0].third)
+                // 隔周事件(INTERVAL=2, 含只有一条事件的情况): 按起始周奇偶定单/双周;
+                // 同教室且正好隔两周衔接的段合并, 中间有空档的保持独立行
+                key.interval == 2 -> {
+                    var cur = sorted.first()
+                    fun flush() = emit(cur.first, cur.second, if (cur.first % 2 != 0) 1 else 2, cur.third)
+                    for (next in sorted.drop(1)) {
+                        val gap = next.first - cur.second
+                        if (next.third == cur.third && next.first % 2 == cur.first % 2 && gap <= 2) {
+                            cur = Triple(cur.first, maxOf(cur.second, next.second), cur.third)
+                        } else {
+                            flush()
+                            cur = next
+                        }
+                    }
+                    flush()
+                }
                 spans.size == 1 ->
                     emit(spans[0].first, spans[0].second, 0, sorted[0].third)
                 // 1) 逐周连续 → 合并为每周区间(room 取首个 chunk)
                 contiguous() ->
                     emit(spans.first().first, spans.last().second, 0, sorted[0].third)
-                // 2) 全部单周且同奇偶且间距 2 → 单/双周序列(INTERVAL=2 单条事件同理)
-                interval == 2 || allSingleSameParitySpaced2() -> {
+                // 2) 全部单周且同奇偶且间距 2 → 单/双周序列
+                allSingleSameParitySpaced2() -> {
                     val startW = spans.first().first
                     emit(startW, spans.last().first, if (startW % 2 == 1) 1 else 2, sorted[0].third)
                 }
@@ -666,14 +727,23 @@ object ScheduleParser {
 
         // NEU: 整表由块模型重建(与事件写入顺序无关); 非 NEU: 逐事件收割结果。
         val timeMap = if (isNeuIcs) buildNeuTimetable(neuBlocks) else nodeTimes
-        return lossless(
-            "导入的 ICS 课表",
+        val result = lossless(
+            textField(header, "X-WR-CALNAME")?.trim()?.takeIf { it.isNotEmpty() } ?: "导入的 ICS 课表",
             anchor.toString(),
             courses,
             buildTimeJson(timeMap),
             if (timeMap.isEmpty()) 0 else timeMap.lastKey()
         )
+        val declaredWeeks = textField(header, "X-SLEEPY-MAX-WEEK")?.trim()?.toIntOrNull()?.takeIf { it > 0 }
+        return if (declaredWeeks == null) result
+        else result.copy(maxWeek = maxOf(declaredWeeks, courses.maxOfOrNull { it.endWeek } ?: 0))
     }
+
+    private fun unescapeIcs(value: String): String =
+        Regex("\\\\([nN,;\\\\])").replace(value) { m ->
+            val ch = m.groupValues[1]
+            if (ch == "n" || ch == "N") "\n" else ch
+        }
 
     /**
      * 从单个 VEVENT 收割节次边界: 事件占 [startNode, startNode+step-1] 节,
