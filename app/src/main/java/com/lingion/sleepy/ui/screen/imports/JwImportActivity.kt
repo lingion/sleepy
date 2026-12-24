@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.imports
 
+import android.content.Context
 import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -50,6 +51,10 @@ class JwImportActivity : ComponentActivity() {
         const val EXTRA_TARGET_TABLE_ID = "extra_target_table_id"
         const val EXTRA_UPDATE_TABLE = "extra_update_table"
         const val EXTRA_DRAFT_ID = "extra_import_draft_id"
+    }
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(com.lingion.sleepy.util.LocaleHelper.wrapDefault(newBase))
     }
 
     // configChanges="uiMode" 不重建 Activity → isSystemInDarkTheme() 不 recomposition。

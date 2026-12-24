@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.imports
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -23,6 +24,10 @@ import kotlinx.coroutines.withContext
  * - 用户体验: 外部打开 json -> Sleepy 启动 -> 自动弹导入预览 -> 一键确认
  */
 class ImportReceiverActivity : ComponentActivity() {
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(com.lingion.sleepy.util.LocaleHelper.wrapDefault(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
