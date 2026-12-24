@@ -107,12 +107,21 @@ open class WeekViewWidgetReceiver : AppWidgetProvider() {
             )
         } else {
             // 超出 — 可滚动: 壳图 = 原渲染器按容器尺寸画 (首屏), 条带 = 全展开长图
-            val shell = WidgetBitmapRenderers.renderWeekView(context, data, wDp.toFloat(), hDp.toFloat(), variant)
+            // 半透明时首屏内容会透过条带形成两层文字, 与今日/两天一致: 不推壳图并隐藏
+            val translucent = (data.appearance?.opacity ?: 100) < 100
+            val shell = if (translucent) null else
+                WidgetBitmapRenderers.renderWeekView(context, data, wDp.toFloat(), hDp.toFloat(), variant)
             RemoteViewsWidgetHelper.pushScrollable(
                 context, awm, id, TAG,
                 layoutRes = com.lingion.sleepy.R.layout.widget_scroll_weeklist,
                 shellBitmap = shell,
                 scopeExtra = ScrollStripService.StripFactory.SCOPE_WEEKVIEW,
+                configureViews = { views ->
+                    views.setViewVisibility(
+                        com.lingion.sleepy.R.id.widget_shell,
+                        if (translucent) android.view.View.INVISIBLE else android.view.View.VISIBLE
+                    )
+                },
                 pushGen = gen,
                 stripVariant = variant
             )
