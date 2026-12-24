@@ -38,7 +38,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextField
 import com.lingion.sleepy.ui.component.liquidglass.GlassSwitch as Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimePicker
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDialog
@@ -609,10 +608,6 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                         Switch(
                             checked = masterEnabled,
                             onCheckedChange = { onMasterToggle(it) },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = colors.onPrimary,
-                                checkedTrackColor = colors.primary
-                            )
                         )
                     }
                 }
@@ -667,10 +662,6 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                                     AppPrefs.setBeforeClassEnabled(context, on)
                                     ReminderRescheduler.request()
                                 },
-                                colors = SwitchDefaults.colors(
-                                    checkedThumbColor = colors.onPrimary,
-                                    checkedTrackColor = colors.primary
-                                )
                             )
                         }
 
@@ -1024,10 +1015,6 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                                     AppPrefs.setDailyReminderEnabled(context, enabled)
                                     ReminderRescheduler.request()
                                 },
-                                colors = SwitchDefaults.colors(
-                                    checkedThumbColor = colors.onPrimary,
-                                    checkedTrackColor = colors.primary
-                                )
                             )
                         }
 
@@ -1108,10 +1095,6 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                                     AppPrefs.setHolidayReminderRulesEnabled(context, it)
                                     ReminderRescheduler.request()
                                 },
-                                colors = SwitchDefaults.colors(
-                                    checkedThumbColor = colors.onPrimary,
-                                    checkedTrackColor = colors.primary
-                                )
                             )
                         }
                         if (!dateRulesEnabled) {
@@ -1391,10 +1374,6 @@ private fun ReminderToggleRow(
                     checked = checked,
                     onCheckedChange = onCheckedChange,
                     enabled = enabled,
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = colors.onPrimary,
-                        checkedTrackColor = colors.primary,
-                    ),
                 )
             },
             onClick = { onCheckedChange(!checked) },
@@ -1435,10 +1414,6 @@ private fun ReminderToggleRow(
             checked = checked,
             onCheckedChange = onCheckedChange,
             enabled = enabled,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = colors.onPrimary,
-                checkedTrackColor = colors.primary
-            )
         )
     }
 }
