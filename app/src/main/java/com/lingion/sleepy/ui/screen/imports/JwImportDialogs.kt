@@ -282,10 +282,6 @@ private fun JwImportSession.ErrorDialog(msg: String, nativeActions: Boolean) {
                         .verticalScroll(rememberScrollState()),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                if (!nativeActions) {
-                    Spacer(Modifier.height(20.dp))
-                    actions()
-                }
                 // 点击导出后在同一个错误弹窗内向下展开进度区 — 用户不离开
                 // 当前问题上下文即可看到步骤、阶段文案和百分比。
                 dumpProgress?.let { progress ->
@@ -294,9 +290,8 @@ private fun JwImportSession.ErrorDialog(msg: String, nativeActions: Boolean) {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(
-                            containerColor = colors.surfaceContainerHigh
-                        ),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+                            containerColor = colors.surfaceVariant
+                        )
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Text(
@@ -332,6 +327,10 @@ private fun JwImportSession.ErrorDialog(msg: String, nativeActions: Boolean) {
                             )
                         }
                     }
+                }
+                if (!nativeActions) {
+                    Spacer(Modifier.height(20.dp))
+                    actions()
                 }
             }
         },
