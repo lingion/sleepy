@@ -471,6 +471,7 @@
     <string name="action_close">閉じる</string>
 
     <!-- Widget / Common UI -->
+    <string name="widget_week_no_course">今週は授業がありません</string>
     <string name="widget_create_schedule">最初に時間割を作成してください</string>
     <string name="widget_open_sleepy">Sleepyを開いて追加</string>
     <string name="widget_edit_section_schedule">表示する時間割</string>

@@ -471,6 +471,7 @@
     <string name="action_close">關閉</string>
 
     <!-- Widget / Common UI -->
+    <string name="widget_week_no_course">本週無課程</string>
     <string name="widget_create_schedule">請先建立課表</string>
     <string name="widget_open_sleepy">開啟 Sleepy 開始新增</string>
     <string name="widget_edit_section_schedule">呈現的課表</string>

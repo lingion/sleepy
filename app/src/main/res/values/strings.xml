@@ -642,6 +642,7 @@
     <string name="action_close">关闭</string>
 
     <!-- Widget / Common UI -->
+    <string name="widget_week_no_course">本周无课程</string>
     <string name="widget_create_schedule">请先创建课表</string>
     <string name="widget_open_sleepy">打开 Sleepy 开始添加</string>
     <string name="widget_edit_section_schedule">呈现的课表</string>

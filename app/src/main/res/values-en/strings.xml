@@ -489,6 +489,7 @@
     <string name="action_close">Close</string>
 
     <!-- Widget / Common UI -->
+    <string name="widget_week_no_course">No classes this week</string>
     <string name="widget_create_schedule">Please create a schedule first</string>
     <string name="widget_open_sleepy">Open Sleepy to add</string>
     <string name="widget_edit_section_schedule">Schedule</string>

@@ -51,6 +51,8 @@ import com.lingion.sleepy.util.AppClock
  *
  * 视觉复刻 CourseTableView: 圆角卡片 + gap + today 高亮 + 课程名居中
  */
+internal enum class WeekGridEmptyState { NO_TABLE, OUT_OF_SEMESTER, NO_COURSE }
+
 open class WeekGridWidgetProvider : AppWidgetProvider() {
 
     private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -174,6 +176,14 @@ open class WeekGridWidgetProvider : AppWidgetProvider() {
             val bands = mealBreakBandPx(density, fontScale) * mealBreakCount
             val slotH = ((bodyH - totalGapH - bands) / maxNode.coerceAtLeast(1)).coerceAtLeast(dp(3f).toFloat())
             return bodyH to slotH
+        }
+
+        /** 整张网格没有可画课程时该说什么; null = 正常画网格。 */
+        internal fun weekGridEmptyState(data: WeekData): WeekGridEmptyState? = when {
+            data.hasTable && data.days.any { it.courses.isNotEmpty() } -> null
+            data.semesterStatus != DateUtils.SemesterStatus.IN_RANGE -> WeekGridEmptyState.OUT_OF_SEMESTER
+            !data.hasTable || data.days.isEmpty() -> WeekGridEmptyState.NO_TABLE
+            else -> WeekGridEmptyState.NO_COURSE
         }
 
         internal fun mealBreakBandPx(density: Float, fontScale: Float): Float =
@@ -309,30 +319,28 @@ open class WeekGridWidgetProvider : AppWidgetProvider() {
 
             // 空状态: 无课表时显示占位提示, 不渲染空白网格
             // 学期后课程被清空 → 落到这分支; 学期状态文案优先于"去创建课表"
-            if (!data.hasTable || data.days.isEmpty() || data.days.all { it.courses.isEmpty() }) {
+            val emptyState = weekGridEmptyState(data)
+            if (emptyState != null) {
                 val ctx = SleepyApp.get()
+                val (titleRes, hintRes) = when (emptyState) {
+                    WeekGridEmptyState.OUT_OF_SEMESTER ->
+                        (if (data.semesterStatus == DateUtils.SemesterStatus.BEFORE_START)
+                            R.string.semester_not_started else R.string.semester_ended) to
+                            R.string.today_semester_out_hint
+                    WeekGridEmptyState.NO_TABLE ->
+                        R.string.widget_create_schedule to R.string.widget_open_sleepy
+                    WeekGridEmptyState.NO_COURSE ->
+                        R.string.widget_week_no_course to R.string.today_rest
+                }
                 p.textAlign = Paint.Align.CENTER
                 p.color = fgOnSurface
                 p.textSize = dp(15f).toFloat()
                 p.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-                if (data.semesterStatus != DateUtils.SemesterStatus.IN_RANGE) {
-                    val statusRes = if (data.semesterStatus == DateUtils.SemesterStatus.BEFORE_START)
-                        R.string.semester_not_started else R.string.semester_ended
-                    c.drawText(ctx.getString(statusRes), wPx / 2f, hPx / 2f - dp(8f), p)
-                    p.textSize = dp(11f).toFloat()
-                    p.typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
-                    p.color = fgOnSurfaceVar
-                    c.drawText(ctx.getString(R.string.today_semester_out_hint),
-                        wPx / 2f, hPx / 2f + dp(12f), p)
-                } else {
-                    c.drawText(ctx.getString(R.string.widget_create_schedule),
-                        wPx / 2f, hPx / 2f - dp(8f), p)
-                    p.textSize = dp(11f).toFloat()
-                    p.typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
-                    p.color = fgOnSurfaceVar
-                    c.drawText(ctx.getString(R.string.widget_open_sleepy),
-                        wPx / 2f, hPx / 2f + dp(12f), p)
-                }
+                c.drawText(ctx.getString(titleRes), wPx / 2f, hPx / 2f - dp(8f), p)
+                p.textSize = dp(11f).toFloat()
+                p.typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
+                p.color = fgOnSurfaceVar
+                c.drawText(ctx.getString(hintRes), wPx / 2f, hPx / 2f + dp(12f), p)
                 return bmp
             }
 
