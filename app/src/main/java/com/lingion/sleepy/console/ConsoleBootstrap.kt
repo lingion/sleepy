@@ -134,6 +134,32 @@ object ConsoleBootstrap {
         if (!debugBuild && !DebugGate.isReleaseUnlocked) stop()
     }
 
+    /** 解锁会话到期检查的间隔。postDelayed 不计深度休眠, 不能一次排到 24 小时后。 */
+    private const val SESSION_CHECK_MS = 60_000L
+
+    private val sessionWatch = object : Runnable {
+        override fun run() {
+            if (expireReleaseSession()) return
+            if (DebugGate.isReleaseUnlocked) expiryHandler.postDelayed(this, SESSION_CHECK_MS)
+        }
+    }
+
+    /**
+     * release 解锁态的令牌到期后整体关闭: 此时接口已全部 401, 界面不能继续显示已开启。
+     * 返回 true = 本次执行了关闭。
+     */
+    @Synchronized
+    fun expireReleaseSession(debugBuild: Boolean = BuildConfig.DEBUG): Boolean {
+        if (debugBuild || !DebugGate.isReleaseUnlocked || TokenStore.expiresAtMs() != null) return false
+        stop()
+        appRef?.let { app ->
+            Handler(Looper.getMainLooper()).post {
+                Toast.makeText(app, R.string.debug_session_expired, Toast.LENGTH_LONG).show()
+            }
+        }
+        return true
+    }
+
     /** 本地弹窗与 HTTP 解锁共用同一校验和能力注册路径。 */
     @Synchronized
     fun unlock(passphrase: String): EnableFlow.Result {
@@ -160,6 +186,8 @@ object ConsoleBootstrap {
         DebugGate.onActivationChanged = { TagRegistry.requestRefresh() }
         appRef?.let { registerAllCapabilities(it) }
         TagRegistry.requestRefresh()
+        expiryHandler.removeCallbacks(sessionWatch)
+        expiryHandler.postDelayed(sessionWatch, SESSION_CHECK_MS)
     }
 
     private fun bindAwaitingServer(app: Application) {
@@ -201,6 +229,7 @@ object ConsoleBootstrap {
     @Synchronized
     fun stop() {
         if (!started.compareAndSet(true, false)) return
+        expiryHandler.removeCallbacks(sessionWatch)
         runCatching { server?.stop() }
         server = null
         DebugGate.onActivationChanged = null
@@ -256,6 +285,8 @@ object ConsoleBootstrap {
      */
     fun registerDefaultHandlers() {
         addHandler("/v1/hello", "POST", requiresToken = false) {
+            // debug 构建常开: 令牌过期后在探活时重新签发, 否则只能杀进程
+            if (DebugGate.debugBuild && TokenStore.issue() == null) TokenStore.grantNewToken()
             val paths = CommandRouter.registeredPaths()
                 .joinToString(",") { "\"$it\"" }
             Envelope.ok(
