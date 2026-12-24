@@ -38,6 +38,15 @@ class ManifestExposureTest {
     }
 
     @Test
+    fun release_manifest_requests_no_storage_or_media_permission() {
+        val names = elements("main", "uses-permission").map { it.getAttribute("android:name") }
+        assertEquals(
+            emptyList<String>(),
+            names.filter { it.endsWith("_EXTERNAL_STORAGE") || it.startsWith("android.permission.READ_MEDIA_") },
+        )
+    }
+
+    @Test
     fun exported_debug_components_are_limited_to_adb() {
         val open = elements("debug", "activity", "receiver", "service", "provider")
             .filter { it.getAttribute("android:exported") == "true" }

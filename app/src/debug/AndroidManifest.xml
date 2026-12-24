@@ -7,6 +7,10 @@
     <!-- 导出的调试入口一律要求 android.permission.DUMP: adb shell 持有, 普通应用拿不到。
          不用自定义签名权限, 否则 adb 无法触发。 -->
 
+    <!-- DebugImportReceiver 按 path 读外部存储文件 (API 32 及以下, adb pm grant) -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+
     <application>
         <!-- Debug: Agent Debug Console 自动装配入口（Application.onCreate 前触发,
              仅 debug 构建存在; release APK 物理不含该组件, 端口不会绑）。 -->
