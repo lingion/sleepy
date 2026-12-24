@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDialog
@@ -347,7 +348,12 @@ fun CalendarImportDialog(
                         }
                     }
                 }
-                if (busy) CircularProgressIndicator()
+                if (busy) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.align(Alignment.CenterHorizontally).size(20.dp),
+                        strokeWidth = 2.dp,
+                    )
+                }
                 if (!nativeActions) {
                     Spacer(Modifier.height(4.dp))
                     actions()
