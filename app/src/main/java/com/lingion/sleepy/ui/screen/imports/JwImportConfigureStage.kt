@@ -57,7 +57,7 @@ internal fun JwImportSession.ConfigureStage(
                 Text(activity.getString(R.string.jw_config_title), color = colors.onSurface)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = activity.getString(R.string.export_course_count, com.lingion.sleepy.ui.screen.mine.groupCoursesForList(parsedCourses).size),
+                    text = activity.getString(R.string.export_course_count, parsedCourses.distinctBy { it.name }.size),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant
                 )
