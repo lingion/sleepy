@@ -17,6 +17,7 @@ import android.view.Window
 import android.view.inputmethod.EditorInfo
 import android.view.inspector.WindowInspector
 import android.widget.EditText
+import androidx.activity.findViewTreeOnBackPressedDispatcherOwner
 import androidx.annotation.WorkerThread
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.CountDownLatch
@@ -62,6 +63,29 @@ private fun keyStrokeFor(ch: Char): Pair<Int, Int>? {
     }
     val shift = ch in 'A'..'Z' || ch == '_'
     return code to if (shift) KeyEvent.META_SHIFT_ON else 0
+}
+
+/**
+ * 对目标窗口执行返回(主线程调用)。清单开了 enableOnBackInvokedCallback, Android 13 起合成的
+ * BACK 键不再触发弹窗和页面的返回回调: Activity 与 ComponentDialog 直接调它们的返回分发器;
+ * 没有分发器的弹出层与平台弹窗改发 ESCAPE。
+ */
+internal fun dispatchBack(activity: Activity, root: View) {
+    val owner = root.findViewTreeOnBackPressedDispatcherOwner()
+    when {
+        owner != null -> owner.onBackPressedDispatcher.onBackPressed()
+        root === activity.window.decorView -> @Suppress("DEPRECATION") activity.onBackPressed()
+        else -> pressKey(
+            root,
+            if (Build.VERSION.SDK_INT >= 33) KeyEvent.KEYCODE_ESCAPE else KeyEvent.KEYCODE_BACK,
+        )
+    }
+}
+
+private fun pressKey(root: View, keyCode: Int) {
+    val now = SystemClock.uptimeMillis()
+    root.dispatchKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0))
+    root.dispatchKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, keyCode, 0))
 }
 
 /**
@@ -198,17 +222,12 @@ class Gestures(private val activity: Activity) {
     }
 
     /**
-     * 系统键：back 走 OnBackPressedDispatcher（导航栈语义正确，含预测式返回入口）；
+     * 系统键：back 走目标窗口的返回分发器(见 [dispatchBack])；
      * home 把任务退到后台；recents 应用内无法触发。其余 key 用显式 keyCode。
      */
     fun systemKey(key: String, keyCode: Int): Boolean = when (key) {
         "back" -> runMain(1500) {
-            // ComponentActivity（本 App 的 MainActivity 即是）走 dispatcher，导航栈语义正确；
-            // 弹窗持焦点或非 ComponentActivity 时向目标窗口派发 BACK 键。
-            val root = inputRoot()
-            val comp = activity as? androidx.activity.ComponentActivity
-            if (comp != null && root === activity.window.decorView) comp.onBackPressedDispatcher.onBackPressed()
-            else pressKey(root, KeyEvent.KEYCODE_BACK)
+            dispatchBack(activity, inputRoot())
             true
         }
         // 应用窗口派发 HOME 键不起作用, 退到后台用任务接口
@@ -218,12 +237,6 @@ class Gestures(private val activity: Activity) {
             pressKey(inputRoot(), keyCode)
             true
         }
-    }
-
-    private fun pressKey(root: View, keyCode: Int) {
-        val now = SystemClock.uptimeMillis()
-        root.dispatchKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0))
-        root.dispatchKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, keyCode, 0))
     }
 
     // ---- 内部 ---------------------------------------------------------------
