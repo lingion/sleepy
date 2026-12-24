@@ -38,13 +38,13 @@ object WidgetBoundaryScheduler {
     private const val RC = 7601
 
     /** 窗口锚点随课程边界变化的族 (WeekList/WeekView 为 HEAD 列式, 无边界语义)。 */
-    private val BOUNDARY_FAMILIES: List<Class<*>> = listOf(
-        TodayWidgetReceiver::class.java,
-        TodaySmallWidgetReceiver::class.java,
-        TwoDayWidgetReceiver::class.java,
-        TwoDaySmallWidgetReceiver::class.java,
-        WeekGridSmallWidgetProvider::class.java
-    )
+    internal val BOUNDARY_FAMILIES: List<Class<*>> = ALL_WIDGET_VARIANTS
+        .map { it.receiverClass }
+        .filter {
+            TodayWidgetReceiver::class.java.isAssignableFrom(it) ||
+                TwoDayWidgetReceiver::class.java.isAssignableFrom(it) ||
+                it == WeekGridSmallWidgetProvider::class.java
+        }
 
     /** 纯函数: 下一边界分钟 = min(end+1) 且 > nowMin; 无未来边界 → null。 */
     internal fun nextBoundaryMin(endMins: List<Int>, nowMin: Int): Int? =
@@ -60,6 +60,10 @@ object WidgetBoundaryScheduler {
 
     internal fun wideBoundaryEpoch(time: LocalDateTime): Long =
         time.atZone(AppClock.zone).toInstant().toEpochMilli()
+
+    /** 课表时区下某天第 [minute] 分钟的时间戳。 */
+    internal fun minuteEpoch(date: LocalDate, minute: Int): Long =
+        wideBoundaryEpoch(date.atStartOfDay().plusMinutes(minute.toLong()))
 
     /** 行 end 分钟 — 与 FIXED 锚点同一契约 (effectiveCourseTime 真实分钟, 行取 max)。 */
     internal fun rowEndMins(courses: List<CourseEntity>, timeJson: String?): List<Int> =
@@ -90,8 +94,7 @@ object WidgetBoundaryScheduler {
                 }
             }
             val nextMin = nextBoundaryMin(endMins, nowMin)
-            val legacyTrigger = nextMin?.let { LocalDate.now(AppClock).atStartOfDay(java.time.ZoneId.systemDefault())
-                .plusMinutes(it.toLong()).toInstant().toEpochMilli() }
+            val legacyTrigger = nextMin?.let { minuteEpoch(LocalDate.now(AppClock), it) }
             val candidates = mutableListOf<Long>()
             legacyTrigger?.let(candidates::add)
             // New receiver only: individual periods, not multi-period course-row ends.
@@ -106,7 +109,6 @@ object WidgetBoundaryScheduler {
             val pending = buildPendingIntent(context)
             am.cancel(pending)
             val triggerAt = candidates.filter { it > AppClock.millis() }.minOrNull() ?: return
-            if (triggerAt <= AppClock.millis()) return
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !am.canScheduleExactAlarms()) {
                 // 无精确权限 → 不精确 + 15-min 周期兜底, 静默降级 (评审 #12)
                 am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pending)
@@ -135,8 +137,14 @@ object WidgetBoundaryScheduler {
 /** 边界到点 → 全量重推 (notifyDataChanged 尾部自重排下一边界, 链自续)。 */
 class WidgetBoundaryReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        // 进程可能是被闹钟冷启动的, 不续命的话推送与下一次排闹钟会被系统杀掉。
+        val pending: BroadcastReceiver.PendingResult? = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            WidgetUpdater.notifyDataChanged(context)
+            try {
+                WidgetUpdater.notifyDataChanged(context)
+            } finally {
+                pending?.finish()
+            }
         }
     }
 }
