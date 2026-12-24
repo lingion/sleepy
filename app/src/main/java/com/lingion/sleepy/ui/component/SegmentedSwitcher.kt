@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.component
 
+import com.lingion.sleepy.ui.theme.SleepyTextStyle
 import androidx.compose.animation.core.Animatable
 import com.lingion.sleepy.ui.component.liquidglass.glassGestureOwnership
 import androidx.compose.foundation.background
@@ -221,8 +222,8 @@ fun <T> SegmentedSwitcher(
     val verticalInset = if (glassActive) 2.dp else 4.dp
     val labelStyle = MaterialTheme.typography.labelLarge
     val badgeStyle = MaterialTheme.typography.labelSmall.copy(
-        fontSize = 9.sp,
-        lineHeight = 11.sp,
+        fontSize = SleepyTextStyle.micro().fontSize,
+        lineHeight = SleepyTextStyle.micro().lineHeight,
         fontWeight = FontWeight.Bold,
     )
     val textMeasurer = rememberTextMeasurer()

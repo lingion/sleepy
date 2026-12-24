@@ -358,6 +358,8 @@ object SleepyTextStyle {
     fun smallMeta() = TextStyle(fontSize = 10.sp, lineHeight = 14.sp)
     fun dayLabel() = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold)
     fun sectionHead() = TextStyle(fontSize = 15.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium)
+    /** 液态玻璃风格的正文档: 对话框、菜单与语言菜单共用。 */
+    fun glassBody() = TextStyle(fontSize = 17.sp, lineHeight = 21.sp)
 }
 
 /** 全局访问入口 */

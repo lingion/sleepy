@@ -1106,7 +1106,7 @@ private fun ConflictCourseCard(
                 text = name,
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 10.sp,
+                    fontSize = SleepyTextStyle.smallMeta().fontSize,
                     lineHeight = 13.sp,
                     textDecoration = textDecoration
                 ),
@@ -1127,7 +1127,7 @@ private fun ConflictCourseCard(
                         text = name,
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontWeight = FontWeight.SemiBold,
-                            fontSize = 10.sp,
+                            fontSize = SleepyTextStyle.smallMeta().fontSize,
                             lineHeight = 13.sp,
                             textDecoration = textDecoration
                         ),

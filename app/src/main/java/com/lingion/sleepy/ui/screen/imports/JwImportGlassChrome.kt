@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.imports
 
+import com.lingion.sleepy.ui.theme.SleepyTextStyle
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -638,7 +639,7 @@ private fun JwImportGlassAddressField(
     val innerContent: @Composable () -> Unit = {
         if (editing) {
             if (state.text.isEmpty()) {
-                Text(hint, color = colors.onSurfaceVariant, fontSize = 15.sp, maxLines = 1)
+                Text(hint, color = colors.onSurfaceVariant, fontSize = SleepyTextStyle.sectionHead().fontSize, maxLines = 1)
             }
             BasicTextField(
                 state = state,
@@ -646,7 +647,7 @@ private fun JwImportGlassAddressField(
                     .dbgTag("jw_url_field", role = "textbox")
                     .semantics { contentDescription = hint },
                 enabled = enabled,
-                textStyle = TextStyle(color = colors.onSurface, fontSize = 15.sp, lineHeight = 20.sp),
+                textStyle = TextStyle(color = colors.onSurface, fontSize = SleepyTextStyle.sectionHead().fontSize, lineHeight = 20.sp),
                 cursorBrush = SolidColor(colors.primary),
                 lineLimits = TextFieldLineLimits.SingleLine,
                 scrollState = rememberScrollState(),
@@ -661,7 +662,7 @@ private fun JwImportGlassAddressField(
             Text(
                 text = currentUrl.ifBlank { hint },
                 color = colors.onSurface,
-                fontSize = 15.sp,
+                fontSize = SleepyTextStyle.sectionHead().fontSize,
                 lineHeight = 20.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

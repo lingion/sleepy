@@ -2463,7 +2463,7 @@ private fun AutoColorDot(selected: Boolean, onClick: () -> Unit, modifier: Modif
         ) {
             Text(
                 text = stringResource(R.string.label_from),
-                fontSize = 11.sp,
+                fontSize = MaterialTheme.typography.labelSmall.fontSize,
                 color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.align(Alignment.Center)
             )
@@ -2490,7 +2490,7 @@ private fun CustomColorDot(hex: String?, onClick: () -> Unit, modifier: Modifier
             if (hex == null) {
                 Text(
                     text = "＋",
-                    fontSize = 16.sp,
+                    fontSize = MaterialTheme.typography.bodyLarge.fontSize,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.align(Alignment.Center)
                 )
