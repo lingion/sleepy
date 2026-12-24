@@ -1112,6 +1112,7 @@ private fun CaptureBar(
         modifier = Modifier
             .fillMaxWidth()
             .background(colors.surface)
+            .navigationBarsPadding()
             .padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
