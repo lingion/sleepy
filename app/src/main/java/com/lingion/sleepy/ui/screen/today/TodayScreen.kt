@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.today
 
+import com.lingion.sleepy.ui.component.SettingsLayout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -381,7 +382,7 @@ private fun TodayHeader(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(SleepyTheme.shapes.large)
+            .clip(SettingsLayout.groupShape())
             .background(colors.surfaceContainer)
             .padding(16.dp)
     ) {
@@ -495,7 +496,7 @@ private fun EmptyToday(semesterStatus: DateUtils.SemesterStatus = DateUtils.Seme
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(SleepyTheme.shapes.large)
+            .clip(SettingsLayout.groupShape())
             .background(colors.surfaceContainer)
             .padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -583,7 +584,7 @@ private fun TodayCourseCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(SleepyTheme.shapes.large)
+            .clip(SettingsLayout.groupShape())
             .background(bg)
             .then(if (onClick != null) Modifier.noRippleClickable(onClick = onClick) else Modifier)
             .padding(12.dp),
@@ -643,7 +644,7 @@ private fun PeriodConflictBanner(message: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(SleepyTheme.shapes.large)
+            .clip(SettingsLayout.groupShape())
             .background(colors.errorContainer)
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,

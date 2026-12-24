@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.manage
 
+import com.lingion.sleepy.ui.component.SettingsLayout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,8 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Schedule
@@ -63,7 +63,7 @@ fun ManagementPage(
     val colors = MaterialTheme.colorScheme
     val table = state.currentTable
     val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
-    val cardShape = if (isLiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large
+    val cardShape = SettingsLayout.groupShape()
 
     Box(
         modifier = Modifier
@@ -125,11 +125,9 @@ fun ManagementPage(
                     }
                     TextButton(
                         onClick = onOpenAllTables,
-                        modifier = if (isLiquidGlass) {
-                            Modifier.padding(top = 8.dp, end = 8.dp).heightIn(min = 44.dp)
-                        } else {
-                            Modifier.padding(top = 4.dp, end = 8.dp).heightIn(min = 48.dp)
-                        },
+                        modifier = Modifier
+                            .padding(top = if (isLiquidGlass) 8.dp else 4.dp, end = 8.dp)
+                            .heightIn(min = 48.dp),
                         shape = if (isLiquidGlass) CircleShape else SleepyTheme.shapes.small
                     ) {
                         Text(
@@ -183,7 +181,7 @@ private fun ManageCard(
 ) {
     val colors = MaterialTheme.colorScheme
     val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
-    val cardShape = if (isLiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large
+    val cardShape = SettingsLayout.groupShape()
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -204,12 +202,12 @@ private fun ManageCard(
         } else {
             Box(
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(36.dp)
                     .clip(SleepyTheme.shapes.medium)
                     .background(colors.primaryContainer),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, contentDescription = null, tint = colors.onPrimaryContainer, modifier = Modifier.size(22.dp))
+                Icon(icon, contentDescription = null, tint = colors.onPrimaryContainer, modifier = Modifier.size(20.dp))
             }
         }
         Column(modifier = Modifier.weight(1f).padding(start = SleepyTheme.Spacing.sm)) {
@@ -217,14 +215,12 @@ private fun ManageCard(
             Spacer(modifier = Modifier.height(2.dp))
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         }
-        if (isLiquidGlass) {
-            Spacer(modifier = Modifier.width(8.dp))
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = colors.onSurfaceVariant.copy(alpha = 0.55f),
-                modifier = Modifier.size(20.dp),
-            )
-        }
+        Spacer(modifier = Modifier.width(8.dp))
+        Icon(
+            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+            contentDescription = null,
+            tint = SettingsLayout.secondaryContentColor().copy(alpha = SleepyTheme.Alpha.inactive),
+            modifier = Modifier.size(20.dp),
+        )
     }
 }
