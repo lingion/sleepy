@@ -287,6 +287,7 @@ private fun JwImportSession.confirmConfiguration(
             if (imported && configComboScheduleJson.isNotBlank() &&
                 usableComboScheduleJson(configTimeJson, configComboScheduleJson).isBlank()
             ) {
+                // 这里随后会关闭本页，页面提示条来不及显示，只能用系统提示。
                 android.widget.Toast.makeText(
                     activity,
                     activity.getString(R.string.jw_combo_schedule_skipped),

@@ -137,6 +137,7 @@ private fun JwImportSession.CatalogNotice(school: JwSchoolInfo) {
 @Composable
 private fun JwImportSession.ReportDialog(school: JwSchoolInfo, nativeActions: Boolean) {
     var diagnosticsExpanded by remember(school.stableKey) { mutableStateOf(false) }
+    val outcome = rememberDialogOutcome(statusMsg, school.stableKey)
     val qqGroup = activity.getString(R.string.about_qq_group_number)
     val reportText = JwImportReport.build(
         school = school,
@@ -154,7 +155,10 @@ private fun JwImportSession.ReportDialog(school: JwSchoolInfo, nativeActions: Bo
             confirmText = activity.getString(R.string.jw_import_report_done),
             onConfirm = closeReportDialog,
             thirdText = activity.getString(R.string.jw_import_report_join_qq),
-            onThird = { launchQqGroupJoin(qqGroup) },
+            onThird = {
+                outcome.expect()
+                launchQqGroupJoin(qqGroup)
+            },
             dismissText = activity.getString(R.string.jw_import_report_copy),
             onDismiss = { copyTextToClipboard(reportText, "jw_import_report") },
             dbgTagPrefix = "jw_report",
@@ -173,6 +177,14 @@ private fun JwImportSession.ReportDialog(school: JwSchoolInfo, nativeActions: Bo
                     text = activity.getString(R.string.jw_import_report_hint, qqGroup),
                     style = MaterialTheme.typography.bodyMedium,
                 )
+                outcome.message?.let {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.dbgTag("jw_report_status", text = it, clickable = false),
+                    )
+                }
                 Spacer(modifier = Modifier.height(8.dp))
                 TextButton(
                     onClick = { diagnosticsExpanded = !diagnosticsExpanded },
@@ -193,7 +205,10 @@ private fun JwImportSession.ReportDialog(school: JwSchoolInfo, nativeActions: Bo
                 }
                 if (diagnosticsExpanded) {
                     TextButton(
-                        onClick = { exportDiagnosticDump(school) },
+                        onClick = {
+                            outcome.expect()
+                            exportDiagnosticDump(school)
+                        },
                         enabled = dumpProgress == null,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -227,6 +242,8 @@ private fun JwImportSession.ReportDialog(school: JwSchoolInfo, nativeActions: Bo
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
+                        // 提示行占高时缩小正文框，经典样式的底部按钮不被挤出弹窗。
+                        .weight(1f, fill = false)
                         .heightIn(max = 220.dp)
                         .verticalScroll(rememberScrollState())
                 ) {
@@ -258,6 +275,7 @@ private fun JwImportSession.ReportDialog(school: JwSchoolInfo, nativeActions: Bo
 @Composable
 private fun JwImportSession.ErrorDialog(msg: String, nativeActions: Boolean) {
     val dumpSchool = diagnosticSchool ?: parsedSchool ?: selectedSchool
+    val outcome = rememberDialogOutcome(statusMsg, msg)
     val actions: @Composable () -> Unit = {
         // 导出(第三位 secondary) / 确定(confirm 位 primary)
         // #27: 确定只关弹窗, 不退出页面 — 用户改完环境可当场重试
@@ -265,7 +283,10 @@ private fun JwImportSession.ErrorDialog(msg: String, nativeActions: Boolean) {
             confirmText = activity.getString(R.string.jw_err_dismiss),
             onConfirm = { errorMsg = null },
             thirdText = activity.getString(R.string.jw_diag_export_btn),
-            onThird = { exportDiagnosticDump(dumpSchool) },
+            onThird = {
+                outcome.expect()
+                exportDiagnosticDump(dumpSchool)
+            },
             dbgTagPrefix = "jw_err",
         )
     }
@@ -327,6 +348,14 @@ private fun JwImportSession.ErrorDialog(msg: String, nativeActions: Boolean) {
                             )
                         }
                     }
+                }
+                outcome.message?.let {
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.dbgTag("jw_err_status", text = it, clickable = false),
+                    )
                 }
                 if (!nativeActions) {
                     Spacer(Modifier.height(20.dp))

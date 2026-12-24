@@ -75,6 +75,7 @@ internal fun JwImportSession.PreviewStage() {
             onDismiss = ::requestExit,
             isApplying = isApplying,
             onExportDiagnostics = { exportDiagnosticDump(parsedSchool ?: selectedSchool) },
+            diagnosticStatus = statusMsg,
             dbgTagPrefix = "jw_preview",
             onApply = { decision -> applyPreview { applySharedImport(preview, decision) } },
         )

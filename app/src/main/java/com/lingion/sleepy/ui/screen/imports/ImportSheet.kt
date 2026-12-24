@@ -1383,6 +1383,8 @@ internal fun ImportPreviewDialog(
     onApply: (ImportDecision) -> Unit,
     isApplying: Boolean = false,
     onExportDiagnostics: (() -> Unit)? = null,
+    // 页面级提示，导出排查包的结果要在弹窗内另显示一份
+    diagnosticStatus: String? = null,
     // 调试台语义身份前缀: <prefix>_backup/_append/_dismiss/_apply; null = 不打标
     dbgTagPrefix: String? = null
 ) {
@@ -1392,6 +1394,7 @@ internal fun ImportPreviewDialog(
     var appendConflicts by rememberSaveable(preview.targetTableId) { mutableStateOf(false) }
     var diagnosticsExpanded by rememberSaveable(preview.targetTableId) { mutableStateOf(false) }
     val apply = { if (!isApplying) onApply(ImportDecision(backupOriginal, appendConflicts)) }
+    val exportOutcome = rememberDialogOutcome(diagnosticStatus, preview.targetTableId)
     val colors = MaterialTheme.colorScheme
     AlertDialog(
         onDismissRequest = { if (!isApplying) onDismiss() },
@@ -1628,7 +1631,10 @@ internal fun ImportPreviewDialog(
                         }
                         if (diagnosticsExpanded) {
                             TextButton(
-                                onClick = exportDiagnostics,
+                                onClick = {
+                                    exportOutcome.expect()
+                                    exportDiagnostics()
+                                },
                                 enabled = !isApplying,
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -1639,6 +1645,13 @@ internal fun ImportPreviewDialog(
                                     ),
                             ) {
                                 Text(stringResource(R.string.jw_diag_export_btn))
+                            }
+                            exportOutcome.message?.let {
+                                Text(
+                                    text = it,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    modifier = Modifier.dbgTag("import_preview_diagnostics_status", text = it, clickable = false),
+                                )
                             }
                         }
                     }
