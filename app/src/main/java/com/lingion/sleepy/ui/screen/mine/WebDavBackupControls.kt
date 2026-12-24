@@ -239,111 +239,115 @@ internal fun WebDavSettingsDialog(
         onDismissRequest = { if (!busy) onDismiss() },
         title = { Text(stringResource(R.string.webdav_config_title)) },
         text = {
-            Column(
-                modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                androidx.compose.material3.TextField(
-                    value = serverUrl,
-                    onValueChange = { serverUrl = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.webdav_server_url)) },
-                    singleLine = true,
-                    shape = SleepyTheme.fieldShape,
-                    colors = SleepyTheme.fieldColors(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                )
-                androidx.compose.material3.TextField(
-                    value = directory,
-                    onValueChange = { directory = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.webdav_directory)) },
-                    supportingText = { Text(stringResource(R.string.webdav_directory_hint)) },
-                    singleLine = true,
-                    shape = SleepyTheme.fieldShape,
-                    colors = SleepyTheme.fieldColors(),
-                )
-                androidx.compose.material3.TextField(
-                    value = username,
-                    onValueChange = { username = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.webdav_username)) },
-                    singleLine = true,
-                    shape = SleepyTheme.fieldShape,
-                    colors = SleepyTheme.fieldColors(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-                )
-                androidx.compose.material3.TextField(
-                    value = password,
-                    onValueChange = { password = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.webdav_password)) },
-                    supportingText = {
-                        Text(
-                            stringResource(
-                                if (initial?.hasStoredPassword == true) R.string.webdav_password_keep_hint
-                                else R.string.webdav_password_optional_hint
+            // 经典样式的动作行放在滚动区之外: 滚动列只占剩余高度, 保存与取消始终可见
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(
+                    modifier = Modifier.weight(1f, fill = false).fillMaxWidth().heightIn(max = 520.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    androidx.compose.material3.TextField(
+                        value = serverUrl,
+                        onValueChange = { serverUrl = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(stringResource(R.string.webdav_server_url)) },
+                        singleLine = true,
+                        shape = SleepyTheme.fieldShape,
+                        colors = SleepyTheme.fieldColors(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                    )
+                    androidx.compose.material3.TextField(
+                        value = directory,
+                        onValueChange = { directory = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(stringResource(R.string.webdav_directory)) },
+                        supportingText = { Text(stringResource(R.string.webdav_directory_hint)) },
+                        singleLine = true,
+                        shape = SleepyTheme.fieldShape,
+                        colors = SleepyTheme.fieldColors(),
+                    )
+                    androidx.compose.material3.TextField(
+                        value = username,
+                        onValueChange = { username = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(stringResource(R.string.webdav_username)) },
+                        singleLine = true,
+                        shape = SleepyTheme.fieldShape,
+                        colors = SleepyTheme.fieldColors(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+                    )
+                    androidx.compose.material3.TextField(
+                        value = password,
+                        onValueChange = { password = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(stringResource(R.string.webdav_password)) },
+                        supportingText = {
+                            Text(
+                                stringResource(
+                                    if (initial?.hasStoredPassword == true) R.string.webdav_password_keep_hint
+                                    else R.string.webdav_password_optional_hint
+                                )
                             )
-                        )
-                    },
-                    singleLine = true,
-                    shape = SleepyTheme.fieldShape,
-                    colors = SleepyTheme.fieldColors(),
-                    visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    trailingIcon = {
-                        if (glasmioChromeEnabled()) {
-                            GlasmioIsolatedIconButton(
-                                icon = if (passwordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                contentDescription = stringResource(
-                                    if (passwordVisible) R.string.webdav_password_hide else R.string.webdav_password_show
-                                ),
-                                onClick = { passwordVisible = !passwordVisible },
-                                modifier = Modifier,
-                            )
-                        } else {
-                            IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                                Icon(
-                                    imageVector = if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                        },
+                        singleLine = true,
+                        shape = SleepyTheme.fieldShape,
+                        colors = SleepyTheme.fieldColors(),
+                        visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        trailingIcon = {
+                            if (glasmioChromeEnabled()) {
+                                GlasmioIsolatedIconButton(
+                                    icon = if (passwordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
                                     contentDescription = stringResource(
                                         if (passwordVisible) R.string.webdav_password_hide else R.string.webdav_password_show
                                     ),
+                                    onClick = { passwordVisible = !passwordVisible },
+                                    modifier = Modifier,
                                 )
+                            } else {
+                                IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                                    Icon(
+                                        imageVector = if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                        contentDescription = stringResource(
+                                            if (passwordVisible) R.string.webdav_password_hide else R.string.webdav_password_show
+                                        ),
+                                    )
+                                }
                             }
-                        }
-                    },
-                )
-                Text(
-                    text = stringResource(R.string.webdav_privacy_notice),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                )
-                Text(
-                    text = stringResource(R.string.webdav_directory_create_notice),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                )
-                if (initial?.passwordNeedsReentry == true) {
-                    Text(
-                        text = stringResource(R.string.webdav_password_reentry_notice),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.error,
+                        },
                     )
-                }
-                if (errorMessage != null) {
                     Text(
-                        text = errorMessage,
+                        text = stringResource(R.string.webdav_privacy_notice),
                         style = MaterialTheme.typography.bodySmall,
-                        color = colors.error,
+                        color = colors.onSurfaceVariant,
                     )
-                }
-                if (initial != null) {
-                    TextButton(onClick = { showForgetConfirmation = true }, enabled = !busy) {
-                        Text(stringResource(R.string.webdav_forget_configuration), color = colors.error)
+                    Text(
+                        text = stringResource(R.string.webdav_directory_create_notice),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                    )
+                    if (initial?.passwordNeedsReentry == true) {
+                        Text(
+                            text = stringResource(R.string.webdav_password_reentry_notice),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.error,
+                        )
                     }
-                }
-                if (busy) {
-                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                    if (errorMessage != null) {
+                        Text(
+                            text = errorMessage,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.error,
+                        )
+                    }
+                    if (initial != null) {
+                        TextButton(onClick = { showForgetConfirmation = true }, enabled = !busy) {
+                            Text(stringResource(R.string.webdav_forget_configuration), color = colors.error)
+                        }
+                    }
+                    if (busy) {
+                        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                    }
                 }
                 if (!nativeActions) actions()
             }

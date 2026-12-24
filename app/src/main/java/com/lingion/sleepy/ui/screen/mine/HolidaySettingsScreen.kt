@@ -966,56 +966,59 @@ internal fun HolidayRangeEditDialog(
         textContentColor = colors.onSurfaceVariant,
         title = { Text(stringResource(if (isNew) R.string.holiday_add_title else R.string.holiday_edit_title)) },
         text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text(stringResource(R.string.settings_holiday_dates_scope),
-                    style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-                DatePickerField(
-                    value = startText,
-                    onValueChange = { startText = it },
-                    label = stringResource(R.string.holiday_name_label_date),
-                    modifier = Modifier.fillMaxWidth(),
-                    isError = startText.isNotBlank() && startDate == null
-                )
-                DatePickerField(
-                    value = endText,
-                    onValueChange = { endText = it },
-                    label = stringResource(R.string.holiday_name_label_end),
-                    modifier = Modifier.fillMaxWidth(),
-                    isError = endText.isNotBlank() && (endDate == null || (startDate != null && endDate.isBefore(startDate)))
-                )
-                TextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text(stringResource(R.string.holiday_name_label)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = SleepyTheme.fieldShape,
-                    colors = SleepyTheme.fieldColors()
-                )
-                Column(Modifier.fillMaxWidth().selectableGroup()) {
-                    listOf(
-                        HolidayManager.TYPE_PUBLIC_HOLIDAY to stringResource(R.string.holiday_type_holiday),
-                        HolidayManager.TYPE_TRANSFER_WORKDAY to stringResource(R.string.holiday_type_workday)
-                    ).forEach { (value, label) ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                                .selectable(selected = type == value, role = Role.RadioButton, onClick = { type = value }),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            RadioButton(selected = type == value, onClick = null)
-                            Text(label, modifier = Modifier.padding(start = 12.dp))
+            // 经典样式的动作行放在滚动区之外: 滚动列只占剩余高度, 保存与取消始终可见
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(
+                    modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(stringResource(R.string.settings_holiday_dates_scope),
+                        style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                    DatePickerField(
+                        value = startText,
+                        onValueChange = { startText = it },
+                        label = stringResource(R.string.holiday_name_label_date),
+                        modifier = Modifier.fillMaxWidth(),
+                        isError = startText.isNotBlank() && startDate == null
+                    )
+                    DatePickerField(
+                        value = endText,
+                        onValueChange = { endText = it },
+                        label = stringResource(R.string.holiday_name_label_end),
+                        modifier = Modifier.fillMaxWidth(),
+                        isError = endText.isNotBlank() && (endDate == null || (startDate != null && endDate.isBefore(startDate)))
+                    )
+                    TextField(
+                        value = name,
+                        onValueChange = { name = it },
+                        label = { Text(stringResource(R.string.holiday_name_label)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = SleepyTheme.fieldShape,
+                        colors = SleepyTheme.fieldColors()
+                    )
+                    Column(Modifier.fillMaxWidth().selectableGroup()) {
+                        listOf(
+                            HolidayManager.TYPE_PUBLIC_HOLIDAY to stringResource(R.string.holiday_type_holiday),
+                            HolidayManager.TYPE_TRANSFER_WORKDAY to stringResource(R.string.holiday_type_workday)
+                        ).forEach { (value, label) ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                    .selectable(selected = type == value, role = Role.RadioButton, onClick = { type = value }),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                RadioButton(selected = type == value, onClick = null)
+                                Text(label, modifier = Modifier.padding(start = 12.dp))
+                            }
                         }
                     }
-                }
-                if (!datesValid && (startText.isNotBlank() || endText.isNotBlank())) {
-                    Text(
-                        stringResource(R.string.holiday_date_invalid),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.error
-                    )
+                    if (!datesValid && (startText.isNotBlank() || endText.isNotBlank())) {
+                        Text(
+                            stringResource(R.string.holiday_date_invalid),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.error
+                        )
+                    }
                 }
                 if (!nativeActions) actions()
             }
