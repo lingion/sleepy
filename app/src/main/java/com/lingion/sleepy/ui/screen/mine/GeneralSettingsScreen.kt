@@ -37,6 +37,15 @@ import com.lingion.sleepy.ui.component.SegmentedSwitcher
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.util.AppPrefs
 
+/** 应用语言与其本族语名称, 通用页选项和我的页摘要共用; 名称本身不随界面语言翻译。 */
+internal val AppLanguageNames = listOf(
+    "zh-CN" to "简体中文",
+    "zh-TW" to "繁體中文",
+    "en" to "English",
+    "ja" to "日本語",
+    "es" to "Español",
+)
+
 /** Application language, performance and editing preferences. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,7 +54,7 @@ fun GeneralSettingsScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     var language by remember { mutableStateOf(AppPrefs.getLanguage(context)) }
     var languageRecreationPending by remember { mutableStateOf(false) }
-    val languages = listOf("zh-CN" to "简体中文", "zh-TW" to "繁體中文", "en" to "English", "ja" to "日本語", "es" to "Español")
+    val languages = AppLanguageNames
     var undoDepth by remember { mutableStateOf(AppPrefs.getUndoDepth(context)) }
     var customDepth by rememberSaveable { mutableStateOf(if (undoDepth > 0) undoDepth.toString() else "5") }
     fun setUndoDepth(value: Int) {

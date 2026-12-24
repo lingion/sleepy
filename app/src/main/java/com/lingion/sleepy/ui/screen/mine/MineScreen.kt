@@ -97,13 +97,8 @@ fun MineScreen(
     val reminderSummary = stringResource(
         if (AppPrefs.isReminderEnabled(context)) R.string.settings_state_on else R.string.settings_state_off,
     )
-    val languageSummary = when (AppPrefs.getLanguage(context)) {
-        "zh-TW" -> "繁體中文"
-        "en" -> "English"
-        "ja" -> "日本語"
-        "es" -> "Español"
-        else -> "简体中文"
-    }
+    val language = AppPrefs.getLanguage(context)
+    val languageSummary = (AppLanguageNames.firstOrNull { it.first == language } ?: AppLanguageNames.first()).second
     val aboutSummary = if (updateNoticeVisible) {
         stringResource(R.string.settings_update_available_short)
     } else {

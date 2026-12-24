@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -50,7 +51,6 @@ import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
 import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton as TextButton
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.noRippleClickable
-import java.util.Locale
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
 import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
@@ -400,7 +400,7 @@ internal fun WebDavRemoteBackupDialog(
                                     stringResource(
                                         R.string.webdav_remote_file_detail,
                                         modified,
-                                        formatBackupSize(backup.sizeBytes),
+                                        android.text.format.Formatter.formatShortFileSize(LocalContext.current, backup.sizeBytes),
                                     ),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = colors.onSurfaceVariant,
@@ -421,9 +421,3 @@ internal fun WebDavRemoteBackupDialog(
 private fun webDavDialogShape(): Shape =
     if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape
     else SleepyTheme.shapes.extraLarge
-
-private fun formatBackupSize(sizeBytes: Long): String = when {
-    sizeBytes < 1024 -> "$sizeBytes B"
-    sizeBytes < 1024 * 1024 -> String.format(Locale.ROOT, "%.1f KB", sizeBytes / 1024.0)
-    else -> String.format(Locale.ROOT, "%.1f MB", sizeBytes / (1024.0 * 1024.0))
-}

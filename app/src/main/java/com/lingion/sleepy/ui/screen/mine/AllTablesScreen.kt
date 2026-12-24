@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.layout.navigationBarsPadding
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SleepySubpageScaffold
@@ -264,7 +265,11 @@ fun AllTablesScreen(
                                     R.string.table_created_at,
                                     java.time.Instant.ofEpochMilli(table.createdAt)
                                         .atZone(java.time.ZoneId.systemDefault())
-                                        .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")),
+                                        .format(
+                                            java.time.format.DateTimeFormatter
+                                                .ofLocalizedDateTime(java.time.format.FormatStyle.MEDIUM)
+                                                .withLocale(LocalConfiguration.current.locales[0]),
+                                        ),
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (isCurrent) colors.onPrimaryContainer.copy(alpha = SleepyTheme.Alpha.highContent) else colors.onSurfaceVariant,
