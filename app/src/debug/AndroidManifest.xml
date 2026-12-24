@@ -32,6 +32,29 @@
                 <action android:name="com.lingion.sleepy.debug.SCHEDULE_NOW" />
             </intent-filter>
         </receiver>
+
+        <!-- 小组件预览、渲染验证与 adb 固定小组件入口 -->
+        <activity
+            android:name=".widget.WeekGridPreviewActivity"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
+            android:label="Widget Preview"
+            android:theme="@style/Theme.Sleepy" />
+
+        <activity
+            android:name=".widget.PinWidgetActivity"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
+            android:label="Pin Widget"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true" />
+
+        <activity
+            android:name=".widget.WidgetRenderActivity"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
+            android:label="Widget Render"
+            android:theme="@style/Theme.Sleepy" />
     </application>
 
 </manifest>

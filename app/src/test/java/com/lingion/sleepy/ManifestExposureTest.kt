@@ -20,6 +20,17 @@ class ManifestExposureTest {
     }
 
     @Test
+    fun release_manifest_has_no_widget_debug_pages() {
+        val debugPages = setOf(
+            ".widget.WeekGridPreviewActivity",
+            ".widget.PinWidgetActivity",
+            ".widget.WidgetRenderActivity",
+        )
+        val found = elements("main", "activity").map { it.getAttribute("android:name") }.filter { it in debugPages }
+        assertEquals(emptyList<String>(), found)
+    }
+
+    @Test
     fun exported_debug_components_are_limited_to_adb() {
         val open = elements("debug", "activity", "receiver", "service", "provider")
             .filter { it.getAttribute("android:exported") == "true" }
