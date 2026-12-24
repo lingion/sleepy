@@ -65,7 +65,8 @@ class SleepyNativeFormatTest {
         ).forEach { (text, date) -> assertEquals(text, date, SleepyNativeFormat.parseDate(text)) }
         mapOf("1" to 1, "周一" to 1, "周三" to 3, "日" to 7, "天" to 7, "星期5" to 5, "礼拜二" to 2, "张三" to null, "13" to null)
             .forEach { (text, day) -> assertEquals(text, day, SleepyNativeFormat.parseDay(text)) }
-        mapOf("1" to (1 to 1), "3-4" to (3 to 4), "abc" to null, "1-2-3" to null)
+        mapOf("1" to (1 to 1), "3-4" to (3 to 4), "5–6" to (5 to 6),
+            "abc" to null, "1-2-3" to null, "1–2-3" to null, "5,6" to null, "3x" to null)
             .forEach { (text, span) -> assertEquals(text, span, SleepyNativeFormat.parseNodeSpan(text)) }
     }
 
@@ -74,11 +75,13 @@ class SleepyNativeFormatTest {
         mapOf(
             "1-16" to WeekSpec(1, 16, 0), "1-15单" to WeekSpec(1, 15, 1), "1-15奇" to WeekSpec(1, 15, 1), "1-15odd" to WeekSpec(1, 15, 1),
             "2-16双" to WeekSpec(2, 16, 2), "2-16even" to WeekSpec(2, 16, 2), "2-16e" to WeekSpec(2, 16, 2),
+            "1-15單" to WeekSpec(1, 15, 1), "2-16雙" to WeekSpec(2, 16, 2), "3,5單" to null, "3,5" to null,
             "3-4定" to WeekSpec(3, 4, 3), "3-4散" to WeekSpec(3, 4, 3), "8定" to WeekSpec(8, 8, 3), "8" to WeekSpec(8, 8, 3),
             "3,5,7-9定" to WeekSpec(3, 9, 3, setOf(3, 5, 7, 8, 9)),
             // 反写区间原样返回,由调用方交换并上报。
             "16-1" to WeekSpec(16, 1, 0), "1-16x" to null, "张三" to null,
         ).forEach { (text, spec) -> assertEquals(text, spec, SleepyNativeFormat.parseWeekSpec(text)) }
+        assertEquals(listOf("1-15单", "2-16双"), listOf(SleepyNativeFormat.weekSpecToToken(1, 15, 1), SleepyNativeFormat.weekSpecToToken(2, 16, 2)))
         assertEquals("3-4定", SleepyNativeFormat.weekSpecToToken(3, 4, 3, null))
         assertEquals("3,5,7-9定", SleepyNativeFormat.weekSpecToToken(3, 9, 3, setOf(3, 5, 7, 8, 9)))
         // 连续集合必须写成显式列表,否则回读后丢失“集合”语义;单周集合以集合为准。
