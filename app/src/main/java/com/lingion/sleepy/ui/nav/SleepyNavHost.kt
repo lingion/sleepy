@@ -1095,7 +1095,7 @@ private fun CombinedRailItem(
                 modifier = Modifier.size(28.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(scheduleIcon, contentDescription = "课表", tint = iconColor, modifier = Modifier.size(22.dp))
+                Icon(scheduleIcon, contentDescription = stringResource(Tab.Schedule.labelRes), tint = iconColor, modifier = Modifier.size(22.dp))
             }
             HorizontalDivider(
                 modifier = Modifier.padding(horizontal = 10.dp),
@@ -1106,7 +1106,7 @@ private fun CombinedRailItem(
                 modifier = Modifier.size(28.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                NavPartIcon(driver = tabDriver, fallback = tabIcon, iconSize = 22.dp, tint = iconColor, contentDescription = "从 tab")
+                NavPartIcon(driver = tabDriver, fallback = tabIcon, iconSize = 22.dp, tint = iconColor, contentDescription = tab?.let { stringResource(it.labelRes) })
                 if (tabShowUpdateDot) {
                     Box(
                         modifier = Modifier

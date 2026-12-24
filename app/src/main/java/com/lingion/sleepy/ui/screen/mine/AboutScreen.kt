@@ -145,7 +145,7 @@ fun AboutScreen(
     fun openGitHubFeedback() {
         val uri = FeedbackComposer.githubIssueUrl(
             title = "[Sleepy] ",
-            body = "请描述你遇到的问题或建议：",
+            body = feedbackBody,
             diag = diagnostic(),
             template = "bug_report.yml",
         )
