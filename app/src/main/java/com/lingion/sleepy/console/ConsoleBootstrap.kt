@@ -62,9 +62,10 @@ object ConsoleBootstrap {
         } else rememberApp(app)
     }
 
-    /** release: SleepyApp.onCreate 直调, 只存 Application 引用(不碰端口/不激活任何门位)。 */
+    /** release: SleepyApp.onCreate 直调, 存 Application 引用并开始记录前台页面(不碰端口/不激活任何门位)。 */
     fun rememberApp(app: Application) {
         if (appRef == null) appRef = app
+        ActivityTracker.register(app)
     }
 
     /** 幂等启动（debug 全能力路径）：注册全部端点 → 装配运行时 → 起服务器 → 激活。 */
