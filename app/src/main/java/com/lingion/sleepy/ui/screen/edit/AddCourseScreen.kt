@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.edit
 
+import com.lingion.sleepy.ui.component.DialogActionButtons
 import com.lingion.sleepy.ui.theme.noRippleGlassClickable
 import com.lingion.sleepy.util.AppPrefs
 
@@ -569,7 +570,7 @@ private fun CourseEditor(
     saveError?.let { message ->
         AlertDialog(onDismissRequest = { saveError = null }, title = { Text(context.getString(R.string.occurrence_save_error_title)) },
             text = { Text(message) }, confirmButton = {
-                com.lingion.sleepy.ui.component.DialogActionButtons(
+                DialogActionButtons(
                     confirmText = stringResource(R.string.ok), onConfirm = { saveError = null }
                 )
             })
@@ -590,7 +591,7 @@ private fun CourseEditor(
     }
     pendingGroupColorHex?.let { hex ->
         val groupColorActions: @Composable () -> Unit = {
-            com.lingion.sleepy.ui.component.DialogActionButtons(
+            DialogActionButtons(
                 confirmText = stringResource(R.string.action_confirm),
                 onConfirm = {
                     pendingGroupColorHex = null
@@ -958,7 +959,7 @@ private fun CourseEditor(
 
                     if (showDeleteConfirm) {
                         val deleteActions: @Composable () -> Unit = {
-                            com.lingion.sleepy.ui.component.DialogActionButtons(
+                            DialogActionButtons(
                                 confirmText = stringResource(R.string.delete),
                                 onConfirm = {
                                     showDeleteConfirm = false
@@ -1977,7 +1978,6 @@ private fun EdgeCandidatePickerDialog(
     onDismiss: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
-    val nativeActions = LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.irregular_node_pick)) },
@@ -2021,15 +2021,12 @@ private fun EdgeCandidatePickerDialog(
             }
         },
         confirmButton = {
-            Button(
-                onClick = onDismiss,
-                shape = if (nativeActions) null else SleepyTheme.Buttons.shape,
-                colors = if (nativeActions) null else ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                )
-            ) { Text(stringResource(R.string.cancel), maxLines = if (nativeActions) Int.MAX_VALUE else 1) }
-        }
+            DialogActionButtons(
+                confirmText = stringResource(R.string.cancel),
+                onConfirm = onDismiss,
+                confirmSecondary = true,
+            )
+        },
     )
 }
 
@@ -2040,7 +2037,6 @@ private fun NewEdgeSlotDialog(
     onConfirm: (start: String, end: String) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val nativeActions = LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
     var start by remember { mutableStateOf("") }
     var end by remember { mutableStateOf("") }
     AlertDialog(
@@ -2063,22 +2059,14 @@ private fun NewEdgeSlotDialog(
             }
         },
         confirmButton = {
-            Button(
-                enabled = parseHm(start) != null && parseHm(end) != null,
-                onClick = { onConfirm(start, end) },
-                shape = if (nativeActions) null else SleepyTheme.Buttons.shape
-            ) { Text(stringResource(R.string.edge_insert_ok), maxLines = if (nativeActions) Int.MAX_VALUE else 1) }
+            DialogActionButtons(
+                confirmText = stringResource(R.string.edge_insert_ok),
+                confirmEnabled = parseHm(start) != null && parseHm(end) != null,
+                onConfirm = { onConfirm(start, end) },
+                dismissText = stringResource(R.string.cancel),
+                onDismiss = onDismiss,
+            )
         },
-        dismissButton = {
-            Button(
-                onClick = onDismiss,
-                shape = if (nativeActions) null else SleepyTheme.Buttons.shape,
-                colors = if (nativeActions) null else ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                )
-            ) { Text(stringResource(R.string.cancel), maxLines = if (nativeActions) Int.MAX_VALUE else 1) }
-        }
     )
 }
 
@@ -2091,7 +2079,6 @@ private fun SlotEditDialog(
     onConfirm: (start: String, end: String) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val nativeActions = LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
     var start by remember(node) { mutableStateOf(initialStart) }
     var end by remember(node) { mutableStateOf(initialEnd) }
     AlertDialog(
@@ -2114,22 +2101,14 @@ private fun SlotEditDialog(
             }
         },
         confirmButton = {
-            Button(
-                enabled = parseHm(start) != null && parseHm(end) != null,
-                onClick = { onConfirm(start, end) },
-                shape = if (nativeActions) null else SleepyTheme.Buttons.shape
-            ) { Text(stringResource(R.string.edge_insert_ok), maxLines = if (nativeActions) Int.MAX_VALUE else 1) }
+            DialogActionButtons(
+                confirmText = stringResource(R.string.edge_insert_ok),
+                confirmEnabled = parseHm(start) != null && parseHm(end) != null,
+                onConfirm = { onConfirm(start, end) },
+                dismissText = stringResource(R.string.cancel),
+                onDismiss = onDismiss,
+            )
         },
-        dismissButton = {
-            Button(
-                onClick = onDismiss,
-                shape = if (nativeActions) null else SleepyTheme.Buttons.shape,
-                colors = if (nativeActions) null else ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                )
-            ) { Text(stringResource(R.string.cancel), maxLines = if (nativeActions) Int.MAX_VALUE else 1) }
-        }
     )
 }
 

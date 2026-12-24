@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.imports
 
+import com.lingion.sleepy.ui.component.DialogActionButtons
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -32,7 +33,6 @@ import com.lingion.sleepy.ui.component.DatePickerField
 import com.lingion.sleepy.ui.component.PeriodTableOption as TimeSlotEditorPeriodTableOption
 import com.lingion.sleepy.ui.component.TimeSlotEditor
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDialog
-import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton as TextButton
 import com.lingion.sleepy.util.EffectivePeriodResolver
 import com.lingion.sleepy.util.TimeTableUtils
 import com.lingion.sleepy.util.usableComboScheduleJson
@@ -152,26 +152,22 @@ internal fun JwImportSession.ConfigureStage(
             }
         },
         confirmButton = {
-            // 导入成功会关闭本页，排查包导出完成前不能提交。
-            TextButton(
-                enabled = !isApplying && dumpProgress == null,
-                modifier = Modifier.dbgTag("jw_config_confirm", text = activity.getString(R.string.import_confirm), role = "button"),
-                onClick = {
+            DialogActionButtons(
+                confirmText = activity.getString(R.string.import_confirm),
+                // 导入成功会关闭本页，排查包导出完成前不能提交。
+                confirmEnabled = !isApplying && dumpProgress == null,
+                onConfirm = {
                     if (!isApplying && dumpProgress == null) {
                         confirmConfiguration(school, allPeriodTables) { confirmError = it }
                     }
                 },
-            ) {
-                Text(activity.getString(R.string.import_confirm))
-            }
+                dismissText = activity.getString(R.string.cancel),
+                onDismiss = { requestExit() },
+                dismissEnabled = !isApplying,
+                confirmDbgTag = "jw_config_confirm",
+                dismissDbgTag = "jw_config_cancel",
+            )
         },
-        dismissButton = {
-            TextButton(enabled = !isApplying, onClick = {
-                requestExit()
-            }, modifier = Modifier.dbgTag("jw_config_cancel", text = activity.getString(R.string.cancel), role = "button")) {
-                Text(activity.getString(R.string.cancel))
-            }
-        }
     )
 }
 

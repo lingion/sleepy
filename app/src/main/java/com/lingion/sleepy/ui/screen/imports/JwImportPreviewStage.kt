@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.imports
 
+import com.lingion.sleepy.ui.component.DialogActionButtons
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,7 +15,6 @@ import com.lingion.sleepy.data.diff.diffImportedCourses
 import com.lingion.sleepy.data.jw.JwProtocol
 import com.lingion.sleepy.data.parser.ScheduleParser
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDialog
-import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton as TextButton
 import com.lingion.sleepy.util.TimeTableUtils
 import kotlinx.coroutines.launch
 
@@ -95,12 +95,14 @@ private fun JwImportSession.UpdateDialog(preview: ImportPreview) {
             }
         },
         confirmButton = {
-            TextButton(
-                enabled = !isApplying && hasChanges,
-                onClick = { applyPreview { applyTableUpdate(preview) } },
-            ) { Text(stringResource(R.string.update_from_jw_confirm)) }
+            DialogActionButtons(
+                confirmText = stringResource(R.string.update_from_jw_confirm),
+                confirmEnabled = !isApplying && hasChanges,
+                onConfirm = { applyPreview { applyTableUpdate(preview) } },
+                dismissText = stringResource(R.string.cancel),
+                onDismiss = ::requestExit,
+            )
         },
-        dismissButton = { TextButton(onClick = ::requestExit) { Text(stringResource(R.string.cancel)) } }
     )
 }
 

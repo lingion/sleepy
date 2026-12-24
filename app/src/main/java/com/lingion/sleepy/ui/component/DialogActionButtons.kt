@@ -85,6 +85,8 @@ fun DialogActionButtons(
     thirdEnabled: Boolean = true,
     confirmDbgTag: String? = null,
     dismissDbgTag: String? = null,
+    // 弹窗里只有「取消」一个按钮时, 用次级底色而不是强调色
+    confirmSecondary: Boolean = false,
 ) {
     if (LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null) {
         NativeDialogActionButtons(
@@ -141,8 +143,16 @@ fun DialogActionButtons(
                     text = confirmText,
                     onClick = onConfirm,
                     enabled = confirmEnabled,
-                    container = if (destructive) colors.errorContainer else colors.primary,
-                    content = if (destructive) colors.onErrorContainer else colors.onPrimary,
+                    container = when {
+                        destructive -> colors.errorContainer
+                        confirmSecondary -> colors.secondaryContainer
+                        else -> colors.primary
+                    },
+                    content = when {
+                        destructive -> colors.onErrorContainer
+                        confirmSecondary -> colors.onSecondaryContainer
+                        else -> colors.onPrimary
+                    },
                     dbgTag = confirmDbgTag ?: dbgTagPrefix?.let { "${it}_confirm" },
                     growWithContent = growWithContent,
                     modifier = Modifier.weight(weights[wi++])
@@ -182,8 +192,16 @@ fun DialogActionButtons(
                     text = confirmText,
                     onClick = onConfirm,
                     enabled = confirmEnabled,
-                    container = if (destructive) colors.errorContainer else colors.primary,
-                    content = if (destructive) colors.onErrorContainer else colors.onPrimary,
+                    container = when {
+                        destructive -> colors.errorContainer
+                        confirmSecondary -> colors.secondaryContainer
+                        else -> colors.primary
+                    },
+                    content = when {
+                        destructive -> colors.onErrorContainer
+                        confirmSecondary -> colors.onSecondaryContainer
+                        else -> colors.onPrimary
+                    },
                     dbgTag = confirmDbgTag ?: dbgTagPrefix?.let { "${it}_confirm" },
                     growWithContent = growWithContent,
                     modifier = Modifier.fillMaxWidth()

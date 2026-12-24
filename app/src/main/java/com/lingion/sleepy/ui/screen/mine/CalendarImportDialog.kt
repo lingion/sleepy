@@ -364,17 +364,22 @@ fun CalendarImportDialog(
             title = { Text(stringResource(R.string.calendar_final_confirm_title)) },
             text = { Text(stringResource(R.string.calendar_final_confirm_body, preview!!.rows.size)) },
             confirmButton = {
-                TextButton(enabled = !busy, onClick = {
-                    showFinalConfirm = false
-                    scope.launch {
-                        busy = true
-                        result = SystemCalendarManager.import(context, table, courses, currentOptions(), UUID.randomUUID().toString())
-                        managedCount = withContext(Dispatchers.IO) { AppDatabase.get(context).calendarImportRecordDao().forTable(table.id).size }
-                        busy = false
-                    }
-                }) { Text(stringResource(R.string.calendar_final_import_action)) }
+                DialogActionButtons(
+                    confirmText = stringResource(R.string.calendar_final_import_action),
+                    confirmEnabled = !busy,
+                    onConfirm = {
+                        showFinalConfirm = false
+                        scope.launch {
+                            busy = true
+                            result = SystemCalendarManager.import(context, table, courses, currentOptions(), UUID.randomUUID().toString())
+                            managedCount = withContext(Dispatchers.IO) { AppDatabase.get(context).calendarImportRecordDao().forTable(table.id).size }
+                            busy = false
+                        }
+                    },
+                    dismissText = stringResource(R.string.cancel),
+                    onDismiss = { showFinalConfirm = false },
+                )
             },
-            dismissButton = { TextButton(onClick = { showFinalConfirm = false }) { Text(stringResource(R.string.cancel)) } }
         )
     }
 
@@ -384,30 +389,24 @@ fun CalendarImportDialog(
             title = { Text(stringResource(R.string.calendar_delete_confirm_title)) },
             text = { Text(stringResource(R.string.calendar_delete_confirm_body, managedCount)) },
             confirmButton = {
-                val deleteManaged: () -> Unit = {
-                    showDeleteConfirm = false
-                    scope.launch {
-                        busy = true
-                        val deleted = SystemCalendarManager.deleteManagedForTable(context, table.id)
-                        deleteResult = context.getString(R.string.calendar_delete_result, deleted.deleted, deleted.skippedEdited, deleted.missing)
-                        managedCount = withContext(Dispatchers.IO) { AppDatabase.get(context).calendarImportRecordDao().forTable(table.id).size }
-                        busy = false
-                    }
-                }
-                if (nativeActions) {
-                    NativeGlassAlertActionButton(
-                        onClick = deleteManaged,
-                        modifier = Modifier,
-                        enabled = !busy,
-                        destructive = true,
-                    ) { Text(stringResource(R.string.calendar_delete_action)) }
-                } else {
-                    TextButton(enabled = !busy, onClick = deleteManaged) {
-                        Text(stringResource(R.string.calendar_delete_action))
-                    }
-                }
+                DialogActionButtons(
+                    confirmText = stringResource(R.string.calendar_delete_action),
+                    confirmEnabled = !busy,
+                    destructive = true,
+                    onConfirm = {
+                        showDeleteConfirm = false
+                        scope.launch {
+                            busy = true
+                            val deleted = SystemCalendarManager.deleteManagedForTable(context, table.id)
+                            deleteResult = context.getString(R.string.calendar_delete_result, deleted.deleted, deleted.skippedEdited, deleted.missing)
+                            managedCount = withContext(Dispatchers.IO) { AppDatabase.get(context).calendarImportRecordDao().forTable(table.id).size }
+                            busy = false
+                        }
+                    },
+                    dismissText = stringResource(R.string.cancel),
+                    onDismiss = { showDeleteConfirm = false },
+                )
             },
-            dismissButton = { TextButton(onClick = { showDeleteConfirm = false }) { Text(stringResource(R.string.cancel)) } }
         )
     }
 }

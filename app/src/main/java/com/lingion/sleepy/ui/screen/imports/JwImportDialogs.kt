@@ -86,12 +86,16 @@ private fun JwImportSession.StartDateDialog(reply: (String?) -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = {
-                if (JwShsmuCaptureCalendar.date(firstWeekDate) == null) calendarError = true
-                else reply(firstWeekDate)
-            }) { Text(activity.getString(R.string.import_confirm)) }
+            DialogActionButtons(
+                confirmText = activity.getString(R.string.import_confirm),
+                onConfirm = {
+                    if (JwShsmuCaptureCalendar.date(firstWeekDate) == null) calendarError = true
+                    else reply(firstWeekDate)
+                },
+                dismissText = activity.getString(R.string.cancel),
+                onDismiss = { reply(null) },
+            )
         },
-        dismissButton = { TextButton(onClick = { reply(null) }) { Text(activity.getString(R.string.cancel)) } },
     )
 }
 
@@ -103,26 +107,26 @@ private fun JwImportSession.CatalogNotice(school: JwSchoolInfo) {
         title = { Text(school.name) },
         text = { Text(activity.getString(if (mayTry) R.string.jw_catalog_unverified_message else R.string.jw_catalog_pending_message)) },
         confirmButton = {
-            TextButton(onClick = {
-                catalogNotice = null
-                if (mayTry && catalogNoticeForDiagnostics) {
-                    diagnosticSchool = school
-                    stage = JwImportStage.WebViewLogin
-                } else if (mayTry) {
-                    if (selectedSchool?.name != school.name) {
-                        selectedSgAdapterId = ""
-                        importSourceJson = ""
+            DialogActionButtons(
+                confirmText = activity.getString(if (mayTry) R.string.jw_catalog_try else R.string.jw_pending_close),
+                onConfirm = {
+                    catalogNotice = null
+                    if (mayTry && catalogNoticeForDiagnostics) {
+                        diagnosticSchool = school
+                        stage = JwImportStage.WebViewLogin
+                    } else if (mayTry) {
+                        if (selectedSchool?.name != school.name) {
+                            selectedSgAdapterId = ""
+                            importSourceJson = ""
+                        }
+                        selectedSchool = school
+                        exitDraftState = exitDraftState.copy(activeImport = true)
+                        stage = JwImportStage.WebViewLogin
                     }
-                    selectedSchool = school
-                    exitDraftState = exitDraftState.copy(activeImport = true)
-                    stage = JwImportStage.WebViewLogin
-                }
-            }) { Text(activity.getString(if (mayTry) R.string.jw_catalog_try else R.string.jw_pending_close)) }
-        },
-        dismissButton = {
-            if (mayTry) TextButton(onClick = { catalogNotice = null }) {
-                Text(activity.getString(R.string.jw_pending_close))
-            }
+                },
+                dismissText = if (mayTry) activity.getString(R.string.jw_pending_close) else null,
+                onDismiss = { catalogNotice = null },
+            )
         },
     )
 }

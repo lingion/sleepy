@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.imports
 
+import com.lingion.sleepy.ui.component.DialogActionButtons
 import androidx.compose.foundation.clickable
 import android.content.Context
 import android.content.ClipData
@@ -297,13 +298,12 @@ fun AddTableScreen(
                 )
             },
             confirmButton = {
-                TextButton(
-                    onClick = { errorMsg = null },
-                    modifier = Modifier.dbgTag("import_err_dismiss", role = "button")
-                ) {
-                    Text(stringResource(R.string.jw_err_dismiss))
-                }
-            }
+                DialogActionButtons(
+                    confirmText = stringResource(R.string.jw_err_dismiss),
+                    onConfirm = { errorMsg = null },
+                    confirmDbgTag = "import_err_dismiss",
+                )
+            },
         )
     }
 
@@ -615,7 +615,7 @@ fun AddTableScreen(
                 allPeriodTables.map { it.name }
             )
             val purePeriodActions: @Composable () -> Unit = {
-                com.lingion.sleepy.ui.component.DialogActionButtons(
+                DialogActionButtons(
                     confirmText = stringResource(R.string.period_table_import_confirm),
                     onConfirm = {
                         if (isLoading) return@DialogActionButtons
@@ -814,13 +814,14 @@ fun AddTableScreen(
                     }
                 }
             },
-            confirmButton = {},
-            dismissButton = {
-                TextButton(
-                    onClick = { showExistingTables = false },
-                    modifier = Modifier.dbgTag("import_source_cancel", role = "button")
-                ) { Text(stringResource(R.string.cancel)) }
-            }
+            confirmButton = {
+                DialogActionButtons(
+                    confirmText = stringResource(R.string.cancel),
+                    onConfirm = { showExistingTables = false },
+                    confirmDbgTag = "import_source_cancel",
+                    confirmSecondary = true,
+                )
+            },
         )
     }
 
@@ -1342,14 +1343,12 @@ private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(
-                onClick = onDismiss,
-                modifier = Modifier.dbgTag("import_format_close", role = "button")
-            ) {
-                Text(stringResource(R.string.format_help_close))
-            }
+            DialogActionButtons(
+                confirmText = stringResource(R.string.format_help_close),
+                onConfirm = onDismiss,
+                confirmDbgTag = "import_format_close",
+            )
         },
-        dismissButton = {}
     )
 }
 
@@ -1682,7 +1681,7 @@ internal fun ImportPreviewDialog(
                             )
                         }
                     }
-                    com.lingion.sleepy.ui.component.DialogActionButtons(
+                    DialogActionButtons(
                         confirmText = stringResource(R.string.import_confirm),
                         onConfirm = apply,
                         confirmEnabled = !isApplying,
@@ -1715,26 +1714,16 @@ internal fun ImportPreviewDialog(
                         onCheckedChange = { appendConflicts = it },
                     )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val cancelLabel = stringResource(R.string.cancel)
-                    val applyLabel = stringResource(R.string.import_confirm)
-                    TextButton(
-                        enabled = !isApplying,
-                        onClick = onDismiss,
-                        modifier = Modifier.weight(1f)
-                            .then(dbgTagPrefix?.let { Modifier.dbgTag("${it}_dismiss", text = cancelLabel, role = "button") } ?: Modifier)
-                    ) {
-                        Text(cancelLabel, color = if (nativeActions) Color.Unspecified else colors.onSurfaceVariant)
-                    }
-                    Button(
-                        enabled = !isApplying,
-                        onClick = apply,
-                        modifier = Modifier.weight(1f)
-                            .then(dbgTagPrefix?.let { Modifier.dbgTag("${it}_apply", text = applyLabel, role = "button") } ?: Modifier)
-                    ) {
-                        Text(applyLabel)
-                    }
-                }
+                DialogActionButtons(
+                    confirmText = stringResource(R.string.import_confirm),
+                    onConfirm = apply,
+                    confirmEnabled = !isApplying,
+                    dismissText = stringResource(R.string.cancel),
+                    onDismiss = onDismiss,
+                    dismissEnabled = !isApplying,
+                    dbgTagPrefix = dbgTagPrefix,
+                    confirmDbgTag = dbgTagPrefix?.let { "${it}_apply" },
+                )
             }
         },
         dismissButton = {}
@@ -1842,7 +1831,7 @@ private fun ImportConfirmDialog(
     }
     var errorMsg by remember { mutableStateOf<String?>(null) }
     val actions: @Composable () -> Unit = {
-        com.lingion.sleepy.ui.component.DialogActionButtons(
+        DialogActionButtons(
             confirmText = stringResource(R.string.import_confirm),
             confirmEnabled = !isApplying,
             onConfirm = {
