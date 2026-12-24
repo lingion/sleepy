@@ -170,7 +170,7 @@ class ScheduleRepository(private val db: AppDatabase) {
         val missingNode = com.lingion.sleepy.util.TimeTableUtils.firstMissingCourseNode(
             courses, com.lingion.sleepy.util.TimeTableUtils.parseTimeSlotRows(timeJson)
         ) ?: return
-        throw IllegalArgumentException(SleepyApp.get().getString(com.lingion.sleepy.R.string.slot_time_required, missingNode))
+        throw IllegalArgumentException(com.lingion.sleepy.util.LocaleHelper.wrapDefault(SleepyApp.get()).getString(com.lingion.sleepy.R.string.slot_time_required, missingNode))
     }
 
     /** Back up and append in one transaction; a failed write leaves no partial backup. */

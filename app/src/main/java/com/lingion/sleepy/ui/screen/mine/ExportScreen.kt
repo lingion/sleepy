@@ -738,7 +738,9 @@ internal suspend fun launchXiaoaiImport(
     boundPeriodTable: com.lingion.sleepy.data.entity.PeriodTableEntity?,
     onResult: suspend (String) -> Unit
 ) {
-    val ctx = SleepyApp.get()
+    val app = SleepyApp.get()
+    // 提示文字跟随应用内语言; 拉起外部应用仍用应用级 Context
+    val ctx = com.lingion.sleepy.util.LocaleHelper.wrapDefault(app)
     if (courses.isEmpty()) {
         onResult(ctx.getString(R.string.export_xiaoai_empty))
         return
@@ -751,7 +753,7 @@ internal suspend fun launchXiaoaiImport(
     }
     val link = XiaoaiPresetData.deepLink(presetData)
     try {
-        ctx.startActivity(
+        app.startActivity(
             Intent(Intent.ACTION_VIEW, link.toUri()).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }

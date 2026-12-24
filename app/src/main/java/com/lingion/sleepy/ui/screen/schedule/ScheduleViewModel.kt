@@ -166,7 +166,7 @@ class ScheduleViewModel : ViewModel() {
         editorCreations.getOrPut(requestId) {
             com.lingion.sleepy.ui.nav.EditorCreation(viewModelScope, restoredId,
                 create = {
-                    val id = insertPeriodTable(name = SleepyApp.get().getString(R.string.period_table_new))
+                    val id = insertPeriodTable(name = com.lingion.sleepy.util.LocaleHelper.wrapDefault(SleepyApp.get()).getString(R.string.period_table_new))
                     allPeriodTables.first { tables -> tables.any { it.id == id } }
                     id
                 },
@@ -530,8 +530,8 @@ class ScheduleViewModel : ViewModel() {
     suspend fun createEmptyTable(commitSelection: Boolean = true, notifyWidgets: Boolean = true): Long {
         val existingNames = _state.value.tables.map { it.name }
         var index = _state.value.tables.size + 1
-        var name = com.lingion.sleepy.SleepyApp.get().getString(R.string.default_table_with_num, index)
-        while (name in existingNames) { index++; name = com.lingion.sleepy.SleepyApp.get().getString(R.string.default_table_with_num, index) }
+        var name = com.lingion.sleepy.util.LocaleHelper.wrapDefault(com.lingion.sleepy.SleepyApp.get()).getString(R.string.default_table_with_num, index)
+        while (name in existingNames) { index++; name = com.lingion.sleepy.util.LocaleHelper.wrapDefault(com.lingion.sleepy.SleepyApp.get()).getString(R.string.default_table_with_num, index) }
         val now = LocalDate.now(AppClock)
         val lastWeekMonday = now.with(java.time.DayOfWeek.MONDAY).minusWeeks(1)
         // 没有任何表时，新表自动 isDefault = true，避免出现"无默认表"
@@ -805,7 +805,7 @@ class ScheduleViewModel : ViewModel() {
             val empty = CourseEntity(
                 groupId = java.util.UUID.randomUUID().toString(),
                 tableId = tableId,
-                courseName = com.lingion.sleepy.SleepyApp.get().getString(com.lingion.sleepy.R.string.new_course),
+                courseName = com.lingion.sleepy.util.LocaleHelper.wrapDefault(com.lingion.sleepy.SleepyApp.get()).getString(com.lingion.sleepy.R.string.new_course),
                 teacher = "",
                 room = "",
                 day = DateUtils.todayDayOfWeek(),
