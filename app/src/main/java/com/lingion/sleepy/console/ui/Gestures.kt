@@ -3,6 +3,7 @@ package com.lingion.sleepy.console.ui
 import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Rect
 import android.os.Build
 import android.os.Handler
@@ -14,6 +15,7 @@ import android.view.PixelCopy
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
+import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inspector.WindowInspector
 import android.widget.EditText
@@ -284,7 +286,8 @@ class Gestures(private val activity: Activity) {
 
 /**
  * 截图：PixelCopy（minSdk 26 = 全设备主路，含系统层合成）→ 失败回退
- * View#draw（应用内容完整，丢系统覆盖层）。输出降采样长边 ≤1568（SPEC §3）。
+ * View#draw（应用内容完整，丢系统覆盖层）。Android 10 起再把弹窗和弹出层窗口按屏幕位置叠画上去。
+ * 输出降采样长边 ≤1568（SPEC §3）。
  */
 object ScreenCapture {
 
@@ -300,7 +303,8 @@ object ScreenCapture {
         val bitmap = runCatching {
             Bitmap.createBitmap(target.width, target.height, Bitmap.Config.ARGB_8888)
         }.getOrNull() ?: return null
-        val copied = pixelCopy(target, bitmap) || drawFallback(target.decor, bitmap)
+        val copied = (pixelCopy(target, bitmap) || drawFallback(target.decor, bitmap)) &&
+            drawOverlays(target.decor, bitmap)
         if (!copied) {
             bitmap.recycle()
             return null
@@ -368,6 +372,41 @@ object ScreenCapture {
         Handler(Looper.getMainLooper()).post {
             try {
                 decor.draw(Canvas(bitmap))
+                drew = true
+            } catch (_: Throwable) {
+                drew = false
+            } finally {
+                latch.countDown()
+            }
+        }
+        return latch.await(1500, TimeUnit.MILLISECONDS) && drew
+    }
+
+    /** 弹窗是独立窗口, 不在 Activity 窗口的像素里; 画失败按截图失败处理, 不交出缺了弹窗的图。 */
+    private fun drawOverlays(decor: View, bitmap: Bitmap): Boolean {
+        if (Build.VERSION.SDK_INT < 29) return true
+        val latch = CountDownLatch(1)
+        var drew = false
+        Handler(Looper.getMainLooper()).post {
+            try {
+                val canvas = Canvas(bitmap)
+                val base = IntArray(2).also { decor.getLocationOnScreen(it) }
+                val windows = WindowInspector.getGlobalWindowViews()
+                // 排在当前页面之前的根视图属于下层页面
+                windows.drop(windows.indexOf(decor) + 1).forEach { root ->
+                    val params = root.layoutParams as? WindowManager.LayoutParams ?: return@forEach
+                    if (!root.isShown || params.type == WindowManager.LayoutParams.TYPE_BASE_APPLICATION) {
+                        return@forEach
+                    }
+                    if (params.flags and WindowManager.LayoutParams.FLAG_DIM_BEHIND != 0) {
+                        canvas.drawColor(Color.argb((params.dimAmount * 255).roundToInt(), 0, 0, 0))
+                    }
+                    val at = IntArray(2).also { root.getLocationOnScreen(it) }
+                    val saved = canvas.save()
+                    canvas.translate((at[0] - base[0]).toFloat(), (at[1] - base[1]).toFloat())
+                    root.draw(canvas)
+                    canvas.restoreToCount(saved)
+                }
                 drew = true
             } catch (_: Throwable) {
                 drew = false

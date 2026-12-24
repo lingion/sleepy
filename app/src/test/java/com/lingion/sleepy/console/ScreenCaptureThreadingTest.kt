@@ -2,6 +2,7 @@ package com.lingion.sleepy.console
 
 import android.app.Activity
 import android.app.Application
+import android.app.Dialog
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -12,6 +13,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.PixelCopy
 import android.view.View
+import android.view.ViewGroup
 import android.view.Window
 import com.lingion.sleepy.console.ui.ScreenCapture
 import java.util.concurrent.Executors
@@ -86,6 +88,45 @@ class ScreenCaptureThreadingTest {
         } finally {
             controller.pause().stop().destroy()
         }
+    }
+
+    @Test
+    @Config(qualifiers = "w1000dp-h800dp-land-mdpi")
+    fun captureIncludesTheDialogWindow() {
+        val controller = Robolectric.buildActivity(ThreadCheckedActivity::class.java).setup()
+        try {
+            val activity = controller.get()
+            activity.window.setBackgroundDrawable(ColorDrawable(Color.RED))
+            shadowOf(Looper.getMainLooper()).idle()
+            layoutExactly(activity.window.decorView, 1000, 800)
+            val dialog = Dialog(activity)
+            dialog.setContentView(View(activity))
+            dialog.window!!.setBackgroundDrawable(ColorDrawable(Color.GREEN))
+            dialog.window!!.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            dialog.show()
+            shadowOf(Looper.getMainLooper()).idle()
+            layoutExactly(dialog.window!!.decorView, 1000, 800)
+
+            val bytes = captureOnWorker(activity)
+            assertNotNull(bytes)
+            val bitmap = BitmapFactory.decodeByteArray(bytes!!, 0, bytes.size)
+            try {
+                assertEquals(Color.GREEN, bitmap.getPixel(bitmap.width / 2, bitmap.height / 2))
+            } finally {
+                bitmap.recycle()
+            }
+            dialog.dismiss()
+        } finally {
+            controller.pause().stop().destroy()
+        }
+    }
+
+    private fun layoutExactly(view: View, width: Int, height: Int) {
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
+        )
+        view.layout(0, 0, width, height)
     }
 
     private fun verifyCapture(width: Int, height: Int, expectedWidth: Int, expectedHeight: Int) {
