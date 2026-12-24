@@ -10,7 +10,8 @@ import java.io.File
 /**
  * NanoHTTPD 子类 — 绑 127.0.0.1:3737（SPEC §3 传输定稿：回环 TCP，adb forward 驱动）。
  *
- * serve() 单一入口做三件事：
+ * serve() 单一入口做以下几件事：
+ *  0. 来源校验（[AuthGate.originViolation]）：非回环 Host、带 Origin、非 JSON 请求体一律拒绝
  *  1. 鉴权闸：除 /v1/hello、/v1/enable 外，DebugGate 未激活或 token 校验失败 = 401（无例外，SPEC §5.2）
  *  2. 分发：异步 router 在 NanoHTTPD worker 线程经 runBlocking 收敛为同步（控制面并发即单 agent，可接受）
  *  3. 审计：每请求记一条 [AuditLog]（method+path+token 后 4 位+ok，绝不记 body）
@@ -28,7 +29,6 @@ class DebugConsoleServer(private val tempDir: File? = null) : NanoHTTPD(HOST, PO
         /** 免 token 端点只收口令一类小体。 */
         const val MAX_OPEN_BODY_BYTES = 16L * 1024
         private const val MIME_JSON = "application/json"
-        private const val URLENCODED_MIME = "application/x-www-form-urlencoded"
         private const val TAG = "SleepyConsole"
     }
 
@@ -62,6 +62,16 @@ class DebugConsoleServer(private val tempDir: File? = null) : NanoHTTPD(HOST, PO
     }
 
     private fun handleRequest(method: String, path: String, token: String?, session: IHTTPSession): Pair<Int, String> {
+        val length = contentLength(session)
+        AuthGate.originViolation(
+            host = session.headers["host"],
+            origin = session.headers["origin"],
+            contentType = session.headers["content-type"],
+            bodyLength = length,
+        )?.let { (code, reason) ->
+            discardBody(session, length)
+            return code to Envelope.err(code, reason)
+        }
         // Task 2 收编：401 判定抽入纯函数 AuthGate（SPEC §6 release 鉴权拒绝路径单测锁真值表）。
         // 真值表不区分构建（SPEC §5.2"无例外"字面成立）；debug 包的可用性由
         // ConsoleBootstrap.bind 时自动签发 token + /v1/hello 暴露保证（SPEC §3
@@ -70,7 +80,6 @@ class DebugConsoleServer(private val tempDir: File? = null) : NanoHTTPD(HOST, PO
             return 401 to Envelope.err(401, "missing or invalid token")
         }
         val limit = if (path in AuthGate.TOKEN_FREE_PATHS) MAX_OPEN_BODY_BYTES else MAX_BODY_BYTES
-        val length = contentLength(session)
         if (length > limit) {
             discardBody(session, length)
             return 413 to Envelope.err(413, "request body exceeds $limit bytes")
@@ -88,10 +97,8 @@ class DebugConsoleServer(private val tempDir: File? = null) : NanoHTTPD(HOST, PO
      * 与 javadoc 相反; 行号指 fi/iki/elonen/NanoHTTPD.java 2.3.1):
      *  - POST 非 multipart 非 urlencoded → files["postData"] = 体字符串
      *    (内存分支 <1024B, 大体会经 tmp bucket; L1164–1186)
-     *  - POST application/x-www-form-urlencoded → decodeParms 把值并进
-     *    session.parameters(L1178–1179), files 为空; 原始体串只留存在
-     *    session.queryParameterString(decodeParms L839 先存原串再分词,
-     *    且分词只进 parameters 不动 qps)。
+     *  - urlencoded / multipart 走库的另一条分词通路; 来源校验已要求请求体为
+     *    application/json, 到不了这里。
      *  - PUT → files["content"] = saveTmpFile 落盘路径(L1187–1189), 依赖可写
      *    tmpdir(构造注入已修)。PATCH 库无分支(L1164/L1187 只判 POST/PUT),
      *    体不可读; console 路由表无 PATCH, 不受影响。
@@ -114,20 +121,7 @@ class DebugConsoleServer(private val tempDir: File? = null) : NanoHTTPD(HOST, PO
                     runCatching { f.delete() }
                 }
             } else {
-                val postData = files["postData"]
-                if (!postData.isNullOrEmpty()) {
-                    postData
-                } else if (session.method == NanoHTTPD.Method.POST &&
-                    session.headers["content-type"]
-                        ?.startsWith(URLENCODED_MIME, ignoreCase = true) == true
-                ) {
-                    // urlencoded 体已不可逆分词; qps 是唯一原始面。URI query 也写
-                    // qps(decodeHeader L683), 但 urlencoded POST 的体 decodeParms
-                    // 必然后执行(L1179)覆盖之 → 此处 qps 恒为体原文。空体 = ""。
-                    session.queryParameterString ?: ""
-                } else {
-                    ""
-                }
+                files["postData"].orEmpty()
             }
         } catch (t: Throwable) {
             // 评审 R1(根因 3 教训): 降级语义保持空体, 但静默吞通道封死 — 异常
@@ -190,6 +184,7 @@ class DebugConsoleServer(private val tempDir: File? = null) : NanoHTTPD(HOST, PO
             403 -> "403 Forbidden"
             404 -> "404 Not Found"
             413 -> "413 Payload Too Large"
+            415 -> "415 Unsupported Media Type"
             429 -> "429 Too Many Requests"
             else -> "$code SleepyConsole"
         }

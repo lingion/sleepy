@@ -5,6 +5,7 @@
 > 每个注册 path+method 必须出现在本文, 反向亦然。改端点必须同批改本文。
 
 **传输**：`adb forward tcp:3737 tcp:3737` → `curl http://127.0.0.1:3737/...`
+**来源校验**：`Host` 必须是 `127.0.0.1` 或 `localhost`；带 `Origin` 头一律拒绝（403）；带请求体时必须 `-H 'Content-Type: application/json'`（否则 415）
 **鉴权**：除 `/v1/hello`、`/v1/enable` 外全端点必须带头 `X-Sleepy-Token: <token>`
 **口令**：`sleepy.is-my.app`（release 解锁用；debug 包无需 enable）
 **信封**：成功 `{"ok":true,"data":{...}}`；失败 `{"ok":false,"error":"...","code":N}`
