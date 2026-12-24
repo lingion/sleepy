@@ -10,4 +10,5 @@
     <string name="debug_unlock_service_failed">デバッグサービスを起動できません。後でもう一度お試しください。</string>
     <string name="debug_unlock_active">デバッグモードが有効です</string>
     <string name="debug_unlock_stop">デバッグモードを無効にする</string>
+    <string name="debug_unlock_time_restored">実際の時刻に戻しました</string>
 </resources>

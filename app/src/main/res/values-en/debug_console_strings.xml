@@ -10,4 +10,5 @@
     <string name="debug_unlock_service_failed">Could not start the debug service. Please try again later.</string>
     <string name="debug_unlock_active">Debug mode enabled</string>
     <string name="debug_unlock_stop">Disable debug mode</string>
+    <string name="debug_unlock_time_restored">Real time restored</string>
 </resources>

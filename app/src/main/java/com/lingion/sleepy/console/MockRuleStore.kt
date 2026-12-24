@@ -110,7 +110,7 @@ object MockRuleStore {
     // ===== WebView 拦截点（background-thread 安全：纯读 volatile + 构造响应） =====
 
     /**
-     * JwWebViewClientImpl 链头调用：空表/未命中 = null（真实通路零影响）;
+     * JwWebViewClientImpl 链头调用：调试未激活/空表/未命中 = null（真实通路零影响）;
      * 命中 = 回放响应。headers 经 ResponseHeaderFactory 兼容注入（跨版本
      * setResponseHeaders 对部分键静默丢弃, Set-Cookie 需走工厂路径 —
      * 这里先给标准 map, 教务登录关键 Cookie 回放由后续验收校准）。
@@ -120,6 +120,8 @@ object MockRuleStore {
 
     /** String 重载 — androidTest/JVM 无 Uri 构造时直用。 */
     fun intercept(url: String): WebResourceResponse? {
+        // 规则落盘跨进程保留, 只在调试激活期间生效
+        if (!DebugGate.isActive) return null
         val snapshot = rules
         if (snapshot.isEmpty()) return null
         val r = matchRuleIn(snapshot, url) ?: return null

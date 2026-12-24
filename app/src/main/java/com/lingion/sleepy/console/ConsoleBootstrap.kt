@@ -1,8 +1,12 @@
 package com.lingion.sleepy.console
 
 import android.app.Application
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
+import android.widget.Toast
 import com.lingion.sleepy.BuildConfig
+import com.lingion.sleepy.R
 import com.lingion.sleepy.console.handlers.ClockHandler
 import com.lingion.sleepy.console.handlers.EnableFlow
 import com.lingion.sleepy.console.handlers.JwMockHandler
@@ -12,8 +16,14 @@ import com.lingion.sleepy.console.handlers.UnlockTapCounter
 import com.lingion.sleepy.console.handlers.DataOpsRuntime
 import com.lingion.sleepy.console.ui.TagRegistry
 import com.lingion.sleepy.console.ui.UiOpsRuntime
+import com.lingion.sleepy.util.AppClock
 import com.lingion.sleepy.util.AppLog
+import com.lingion.sleepy.widget.WidgetUpdater
+import com.lingion.sleepy.widget.notification.CourseNotificationScheduler
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 
 /**
@@ -161,7 +171,10 @@ object ConsoleBootstrap {
         Log.i(TAG, "debug console listening on 127.0.0.1:${DebugConsoleServer.PORT}")
     }
 
-    /** 失活（红条一键 / 测试复位）：停服 + 清 token + 门位归零，红线 3。 */
+    /**
+     * 失活（红条一键 / 测试复位）：停服 + 清 token + 门位归零，红线 3。
+     * 调试期间改过的虚拟时钟、回放规则和目录覆盖一并撤销, 关闭后应用回到真实状态。
+     */
     @Synchronized
     fun stop() {
         if (!started.compareAndSet(true, false)) return
@@ -173,6 +186,23 @@ object ConsoleBootstrap {
         UnlockTapCounter.reset()
         CommandRouter.reset()
         TagRegistry.clear()
+        val clockWasShifted = AppClock.offsetMs != 0L
+        SessionHandler.resetVolatileState()
+        CatalogOverrideStore.clearAll()
+        if (clockWasShifted) appRef?.let { restoreRealTime(it) }
+    }
+
+    /** 时钟归零后按真实时间重排提醒、刷新小组件, 并告知使用者。 */
+    private fun restoreRealTime(app: Application) {
+        CoroutineScope(Dispatchers.IO).launch {
+            runCatching { CourseNotificationScheduler(app).scheduleAll() }
+                .onFailure { AppLog.e(TAG, "reschedule after clock reset failed: ${it.message}") }
+            runCatching { WidgetUpdater.notifyDataChanged(app) }
+                .onFailure { AppLog.e(TAG, "widget refresh after clock reset failed: ${it.message}") }
+        }
+        Handler(Looper.getMainLooper()).post {
+            Toast.makeText(app, R.string.debug_unlock_time_restored, Toast.LENGTH_SHORT).show()
+        }
     }
 
     /**

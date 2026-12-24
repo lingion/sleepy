@@ -10,4 +10,5 @@
     <string name="debug_unlock_service_failed">No se pudo iniciar el servicio de depuración. Inténtalo más tarde.</string>
     <string name="debug_unlock_active">Modo de depuración activado</string>
     <string name="debug_unlock_stop">Desactivar depuración</string>
+    <string name="debug_unlock_time_restored">Se ha restaurado la hora real</string>
 </resources>

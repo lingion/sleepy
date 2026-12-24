@@ -10,4 +10,5 @@
     <string name="debug_unlock_service_failed">偵錯服務啟動失敗，請稍後重試。</string>
     <string name="debug_unlock_active">偵錯模式已開啟</string>
     <string name="debug_unlock_stop">關閉偵錯模式</string>
+    <string name="debug_unlock_time_restored">已恢復真實時間</string>
 </resources>
