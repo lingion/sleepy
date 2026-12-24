@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import com.lingion.sleepy.ui.component.liquidglass.GlassButton as Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -98,13 +97,11 @@ fun CourseDetailSheet(
 
         ModalBottomSheet(
             onDismissRequest = onDismiss,
-            sheetState = sheetState,
-            shape = if (LocalUiStyle.current == UiStyle.LiquidGlass) null
-                else RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+            sheetState = sheetState
         ) {
             Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
                 // Header
-                SheetHeader(
+                SleepySheetTitle(
                     title = course.courseName.ifBlank { stringResource(R.string.course_detail_title) }
                 )
 
@@ -245,30 +242,6 @@ private fun DefaultTopPickerSection(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun SheetHeader(title: String) {
-    val colors = MaterialTheme.colorScheme
-    val isGlass = com.lingion.sleepy.ui.theme.LocalUiStyle.current == com.lingion.sleepy.ui.theme.UiStyle.LiquidGlass &&
-        com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost.current != null
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(if (isGlass) androidx.compose.ui.graphics.Color.Transparent else colors.surfaceContainer)
-            .padding(start = SleepyTheme.Spacing.md, top = SleepyTheme.Spacing.md, bottom = SleepyTheme.Spacing.sm, end = SleepyTheme.Spacing.md),
-        horizontalArrangement = Arrangement.Start,
-        verticalAlignment = Alignment.Top
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge.copy(),
-            color = colors.onSurface,
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
     }
 }
 
