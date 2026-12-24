@@ -1,15 +1,24 @@
 package com.lingion.sleepy.console
 
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
 import com.lingion.sleepy.console.handlers.JwMockHandler
 import com.lingion.sleepy.util.AppClock
+import com.lingion.sleepy.widget.notification.ClassDndReceiver
+import com.lingion.sleepy.widget.notification.ClassDndScheduler
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /** 关闭调试模式后, 虚拟时钟、回放规则、目录覆盖都不得继续生效。 */
@@ -49,6 +58,27 @@ class ConsoleStopResetUnitTest {
         assertNull(CatalogOverrideStore.get("A"))
         DebugGate.activate(debugBuild = true, releaseUnlocked = false)
         assertNull("规则应已清空", MockRuleStore.intercept(url))
+    }
+
+    @Test fun stopAfterClockShiftResyncsClassDnd() {
+        val app = RuntimeEnvironment.getApplication()
+        val alarms = app.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        // 模拟按虚拟时间排下的勿扰闹钟; 开关默认关闭, 重排应当把它取消
+        val stale = PendingIntent.getBroadcast(
+            app, ClassDndScheduler.RC_START, Intent(app, ClassDndReceiver::class.java),
+            PendingIntent.FLAG_IMMUTABLE,
+        )
+        alarms.set(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + 3_600_000L, stale)
+        fun pending() = shadowOf(alarms).scheduledAlarms.any { it.operation == stale }
+        assertTrue(pending())
+        ConsoleBootstrap.start(app)
+        AppClock.offsetBy(86_400_000L)
+
+        ConsoleBootstrap.stop()
+
+        val deadline = System.currentTimeMillis() + 5_000L
+        while (pending() && System.currentTimeMillis() < deadline) Thread.sleep(20)
+        assertFalse("勿扰未按真实时间重排", pending())
     }
 
     @Test fun rulesDoNotInterceptWhileDebugInactive() {

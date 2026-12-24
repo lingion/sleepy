@@ -19,6 +19,7 @@ import com.lingion.sleepy.console.ui.UiOpsRuntime
 import com.lingion.sleepy.util.AppClock
 import com.lingion.sleepy.util.AppLog
 import com.lingion.sleepy.widget.WidgetUpdater
+import com.lingion.sleepy.widget.notification.ClassDndScheduler
 import com.lingion.sleepy.widget.notification.CourseNotificationScheduler
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
@@ -214,11 +215,13 @@ object ConsoleBootstrap {
         if (clockWasShifted) appRef?.let { restoreRealTime(it) }
     }
 
-    /** 时钟归零后按真实时间重排提醒、刷新小组件, 并告知使用者。 */
+    /** 时钟归零后按真实时间重排提醒和上课勿扰、刷新小组件, 并告知使用者。 */
     private fun restoreRealTime(app: Application) {
         CoroutineScope(Dispatchers.IO).launch {
             runCatching { CourseNotificationScheduler(app).scheduleAll() }
                 .onFailure { AppLog.e(TAG, "reschedule after clock reset failed: ${it.message}") }
+            runCatching { ClassDndScheduler(app).reconcileReminderRules() }
+                .onFailure { AppLog.e(TAG, "class dnd resync after clock reset failed: ${it.message}") }
             runCatching { WidgetUpdater.notifyDataChanged(app) }
                 .onFailure { AppLog.e(TAG, "widget refresh after clock reset failed: ${it.message}") }
         }
