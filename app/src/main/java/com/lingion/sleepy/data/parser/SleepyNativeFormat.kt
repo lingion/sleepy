@@ -46,9 +46,11 @@ object SleepyNativeFormat {
 
     /** 导出端转义 8 字符: \ | " \n \t < { ( */
     fun escape(s: String): String {
-        if (s.none { it in RESERVED }) return s
-        val sb = StringBuilder(s.length + 8)
-        for (c in s) {
+        // 回车会被导入端当作换行切断整行; 归一为换行再转义, 不引入旧版本不认识的新转义
+        val text = if ('\r' in s) s.replace("\r\n", "\n").replace('\r', '\n') else s
+        if (text.none { it in RESERVED }) return text
+        val sb = StringBuilder(text.length + 8)
+        for (c in text) {
             when (c) {
                 '\\' -> sb.append("\\\\")
                 '|' -> sb.append("\\|")

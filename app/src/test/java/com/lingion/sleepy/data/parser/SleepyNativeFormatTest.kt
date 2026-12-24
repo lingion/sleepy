@@ -32,6 +32,9 @@ class SleepyNativeFormatTest {
         "\\|\"\n\t<{(".forEach { assertEquals("单独出现也要转义: $it", 4, SleepyNativeFormat.escape("a${it}b").length) }
         val escaped = SleepyNativeFormat.escape("\"courseDetailJson\" <<<SLEEPY-END>>> <frameset | { ( \\ \n")
         assertFalse(escaped, Regex("""(?<!\\)["<{(|]|\n""").containsMatchIn(escaped))
+        // 回车按换行处理, 否则导入端会在此处把行切断。
+        assertEquals("a\nb\nc", SleepyNativeFormat.unescape(SleepyNativeFormat.escape("a\r\nb\rc")))
+        assertFalse('\r' in SleepyNativeFormat.escape("a\rb"))
         // 未知转义取字面值,尾部孤立反斜杠保留。
         assertEquals("aXb", SleepyNativeFormat.unescape("a\\Xb"))
         assertEquals("a\\", SleepyNativeFormat.unescape("a\\"))
