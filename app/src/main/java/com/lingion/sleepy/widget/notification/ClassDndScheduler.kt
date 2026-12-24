@@ -20,7 +20,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.ZoneId
 import com.lingion.sleepy.util.AppClock
 
 /**
@@ -147,6 +146,11 @@ class ClassDndScheduler(private val context: Context) {
         }
     }
 
+    /** [syncFromPrefs] 的挂起版本, 供需要等重排完成的广播接收器使用。 */
+    suspend fun syncNow() {
+        if (AppPrefs.isClassDndEnabled(context)) rebuildAlarms() else disableAndRestore()
+    }
+
     /** 关闭开关: 取消闹钟并恢复勿扰现场。 */
     fun disableAndRestore() {
         cancelAndRestore()
@@ -186,7 +190,7 @@ class ClassDndScheduler(private val context: Context) {
             context, rc, Intent(context, ClassDndReceiver::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val epoch = at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val epoch = at.atZone(AppClock.zone).toInstant().toEpochMilli()
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !am.canScheduleExactAlarms()) {
                 am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, epoch, pi)

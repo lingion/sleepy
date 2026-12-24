@@ -105,6 +105,10 @@ object WidgetBoundaryScheduler {
                 val capacity = WeekGridWideRenderer.capacity(context, (height * context.resources.displayMetrics.density).toInt())
                 nextWidePeriodBoundary(periods, now, capacity)?.let { candidates += wideBoundaryEpoch(it) }
             }
+            // 跨天: 只要桌面上有小组件就把下一个零点也排进同一颗闹钟, 休眠时不靠可推迟的后台任务。
+            if (ALL_WIDGET_VARIANTS.any { awm.getAppWidgetIds(ComponentName(context, it.receiverClass)).isNotEmpty() }) {
+                candidates += wideBoundaryEpoch(now.toLocalDate().plusDays(1).atStartOfDay())
+            }
             val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
             val pending = buildPendingIntent(context)
             am.cancel(pending)

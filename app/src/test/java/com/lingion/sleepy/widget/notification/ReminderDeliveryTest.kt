@@ -3,11 +3,13 @@ package com.lingion.sleepy.widget.notification
 import android.Manifest
 import android.app.AlarmManager
 import android.app.NotificationManager
+import android.content.BroadcastReceiver
 import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
 import com.lingion.sleepy.SleepyApp
 import com.lingion.sleepy.util.AppPrefs
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -55,5 +57,38 @@ class ReminderDeliveryTest {
         val saved = alarms.scheduledAlarms.map { shadowOf(it.operation).savedIntent }
             .single { it.component?.className == BeforeClassNotifyReceiver::class.java.name }
         assertEquals(3, saved.getIntExtra("startNode", 0))
+    }
+
+    @Test
+    fun `摘要与开机接收器在协程结束前保持广播存活`() {
+        val cases: List<Pair<BroadcastReceiver, Intent>> = listOf(
+            DailyNotifyReceiver() to Intent(),
+            TomorrowNotifyReceiver() to Intent(),
+            BootReceiver() to Intent(Intent.ACTION_BOOT_COMPLETED),
+            BootReceiver() to Intent(Intent.ACTION_TIME_CHANGED),
+            BootReceiver() to Intent(Intent.ACTION_TIMEZONE_CHANGED),
+        )
+        for ((receiver, intent) in cases) {
+            receiver.onReceive(app, intent)
+            assertTrue("${receiver.javaClass.simpleName} ${intent.action}", shadowOf(receiver).wentAsync())
+        }
+    }
+
+    @Test
+    fun `每日摘要触发后续排下一天的单次闹钟`() {
+        DailyNotifyReceiver().onReceive(app, Intent())
+
+        val next = alarms.scheduledAlarms.single {
+            shadowOf(it.operation).savedIntent.component?.className == DailyNotifyReceiver::class.java.name
+        }
+        assertEquals(0L, next.intervalMs)
+    }
+
+    @Test
+    fun `清单订阅了时间与时区变更`() {
+        for (action in listOf(Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED)) {
+            val matches = app.packageManager.queryBroadcastReceivers(Intent(action).setPackage(app.packageName), 0)
+            assertTrue(action, matches.any { it.activityInfo.name == BootReceiver::class.java.name })
+        }
     }
 }
