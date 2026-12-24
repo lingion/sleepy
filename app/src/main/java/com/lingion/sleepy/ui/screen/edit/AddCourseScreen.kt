@@ -1362,7 +1362,7 @@ private fun CardSection(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(SleepyTheme.shapes.extraLarge)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
             .background(colors.surfaceContainer)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -1442,7 +1442,7 @@ internal fun MeetingBlockEditor(
             .fillMaxWidth()
             .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
             // 错误态: errorContainer 色块底替代 error 描边 (2026-08-25 色块统一)
-            .background(if (issues.isNotEmpty()) colors.errorContainer else colors.surfaceContainerHigh)
+            .background(if (issues.isNotEmpty()) colors.errorContainer else colors.surfaceContainer)
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -2127,7 +2127,7 @@ private fun GroupColorSection(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (hasCustom) {
-                    androidx.compose.material3.OutlinedButton(
+                    FilledTonalButton(
                         onClick = onResetGroupColor,
                         shape = SleepyTheme.shapes.medium,
                     ) {
