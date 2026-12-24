@@ -85,6 +85,15 @@ class RepositoryWriteSafetyTest {
         assertEquals(emptyList<HolidayTransferEntry>(), AppPrefs.getHolidayTransfers(room.app, 1))
     }
 
+    @Test fun deletingTheDefaultTableHandsDefaultAndCurrentToTheNewestRemaining() = runBlocking {
+        room.db.timeTableDao().insert(table.copy(id = 2, name = "Older", createdAt = 1, isDefault = false))
+        room.db.timeTableDao().insert(table.copy(id = 3, name = "Newer", createdAt = 2, isDefault = false))
+        AppPrefs.setCurrentTableId(room.app, 1)
+        repo.deleteTable(1)
+        assertEquals(listOf(3L), room.db.timeTableDao().getAll().filter { it.isDefault }.map { it.id })
+        assertEquals(3L, AppPrefs.getCurrentTableId(room.app))
+    }
+
     @Test fun deletingNothingLeavesNoUndoStep() = runBlocking {
         repo.deleteCourse(999)
         repo.deleteCourseGroup(1, "")

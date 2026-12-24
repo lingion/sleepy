@@ -539,8 +539,19 @@ class ScheduleRepository(private val db: AppDatabase) {
         val orphanCourseIds = db.withTransaction {
             captureForUndo()
             val ids = courseDao.getByTable(id).map { it.id }
+            val wasDefault = tableDao.getDefault()?.id == id
             tableDao.deleteById(id)
+            // 默认表被删时在同一事务里指定继任者(与界面兜底同序: 最新创建的一张),
+            // 否则库里没有默认表, 界面、小组件、提醒各自回落到不同的表。
+            val successor = if (wasDefault) tableDao.getAll().firstOrNull()?.id else null
+            if (successor != null) tableDao.setDefault(successor)
             ids
+        }
+        val app = SleepyApp.get()
+        if (AppPrefs.getCurrentTableId(app) == id) {
+            val defaultId = tableDao.getDefault()?.id
+            if (defaultId != null) AppPrefs.setCurrentTableId(app, defaultId)
+            else AppPrefs.clearCurrentTableId(app)
         }
         // issue#44: 同步清该表调休映射(SharedPreferences 孤儿 key 防残留)
         try { AppPrefs.clearHolidayTransfers(SleepyApp.get(), id) } catch (_: Exception) {}
