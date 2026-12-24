@@ -360,6 +360,10 @@
     <string name="settings_migration_export_fail">匯出失敗</string>
     <string name="settings_migration_import_done">匯入完成：%1$d 張課表、%2$d 門課程</string>
     <string name="settings_migration_import_fail">匯入失敗：備份檔案無法讀取</string>
+    <string name="settings_migration_import_not_backup">匯入失敗：所選檔案不是 Sleepy 備份</string>
+    <string name="settings_migration_import_newer">匯入失敗：備份來自更新版本的 Sleepy，請先更新應用程式</string>
+    <string name="settings_migration_import_damaged">匯入失敗：備份檔案已損壞</string>
+    <string name="settings_migration_import_skipped">已略過無法辨識的內容：%1$s</string>
     <string name="settings_migration_import_dialog_title">匯入遷移備份</string>
     <string name="settings_migration_import_dialog_text">覆蓋匯入會清空本機全部課表與設定後依備份還原；合併匯入保留本機資料，僅追加備份中的內容。</string>
     <string name="settings_migration_import_overwrite">覆蓋匯入</string>

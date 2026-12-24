@@ -410,6 +410,10 @@
     <string name="settings_migration_export_fail">导出失败</string>
     <string name="settings_migration_import_done">导入完成：%1$d 张课表、%2$d 门课程</string>
     <string name="settings_migration_import_fail">导入失败：备份文件无法读取</string>
+    <string name="settings_migration_import_not_backup">导入失败：所选文件不是 Sleepy 备份</string>
+    <string name="settings_migration_import_newer">导入失败：备份来自更新版本的 Sleepy，请先升级应用</string>
+    <string name="settings_migration_import_damaged">导入失败：备份文件已损坏</string>
+    <string name="settings_migration_import_skipped">已忽略无法识别的内容：%1$s</string>
     <string name="settings_migration_import_dialog_title">导入迁移备份</string>
     <string name="settings_migration_import_dialog_text">覆盖导入会清空本机全部课表与设置后按备份还原；合并导入保留本机数据，仅追加备份中的内容。</string>
     <string name="settings_migration_import_overwrite">覆盖导入</string>

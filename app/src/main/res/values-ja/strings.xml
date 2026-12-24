@@ -360,6 +360,10 @@
     <string name="settings_migration_export_fail">書き出しに失敗しました</string>
     <string name="settings_migration_import_done">取り込み完了：時間割 %1$d 件・科目 %2$d 件</string>
     <string name="settings_migration_import_fail">取り込み失敗：バックアップを読み込めません</string>
+    <string name="settings_migration_import_not_backup">取り込み失敗：Sleepy のバックアップではありません</string>
+    <string name="settings_migration_import_newer">取り込み失敗：新しいバージョンのバックアップです。アプリを更新してください</string>
+    <string name="settings_migration_import_damaged">取り込み失敗：バックアップが破損しています</string>
+    <string name="settings_migration_import_skipped">認識できない内容をスキップしました：%1$s</string>
     <string name="settings_migration_import_dialog_title">移行バックアップを取り込む</string>
     <string name="settings_migration_import_dialog_text">上書きは端末の全時間割と設定を消してからバックアップから復元します。統合は端末のデータを残し、バックアップの内容を追加するだけです。</string>
     <string name="settings_migration_import_overwrite">上書き</string>

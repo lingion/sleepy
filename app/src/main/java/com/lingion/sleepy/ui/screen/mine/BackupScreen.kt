@@ -46,6 +46,7 @@ import com.lingion.sleepy.data.backup.WebDavCredentialStore
 import com.lingion.sleepy.data.backup.WebDavFailure
 import com.lingion.sleepy.data.backup.WebDavFailureKind
 import com.lingion.sleepy.data.backup.WebDavRemoteBackup
+import com.lingion.sleepy.data.migration.MigrationPackageException
 import com.lingion.sleepy.data.migration.MigrationExecutor
 import com.lingion.sleepy.data.migration.MigrationModule
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
@@ -131,12 +132,16 @@ fun BackupScreen(onBack: () -> Unit) {
                         migrationDb.periodTableDao(), migrationDb.importDraftDao(),
                     )
                 }
-                messages.show(context.getString(R.string.settings_migration_import_done, report.counts.timeTables, report.counts.courses))
+                val done = context.getString(R.string.settings_migration_import_done, report.counts.timeTables, report.counts.courses)
+                val skipped = report.unknownModules.takeIf { it.isNotEmpty() }?.let {
+                    context.getString(R.string.settings_migration_import_skipped, it.joinToString(", "))
+                }
+                messages.show(listOfNotNull(done, skipped).joinToString("\n"))
                 // 偏好与小组件配置可能被替换, 迁移后统一刷新小组件
                 refreshWidgets()
             } catch (e: Exception) {
                 Log.e("SleepyMigration", "import failed", e)
-                messages.show(context.getString(R.string.settings_migration_import_fail))
+                messages.show(context.getString(migrationImportErrorRes(e)))
             } finally {
                 migrationBusy = false
                 pendingImportBytes = null
@@ -493,3 +498,12 @@ fun BackupScreen(onBack: () -> Unit) {
         )
     }
 }
+
+/** 备份恢复失败原因到提示文案的映射。 */
+internal fun migrationImportErrorRes(error: Throwable): Int =
+    when ((error as? MigrationPackageException)?.reason) {
+        MigrationPackageException.Reason.NOT_BACKUP -> R.string.settings_migration_import_not_backup
+        MigrationPackageException.Reason.NEWER_VERSION -> R.string.settings_migration_import_newer
+        MigrationPackageException.Reason.DAMAGED -> R.string.settings_migration_import_damaged
+        null -> R.string.settings_migration_import_fail
+    }
