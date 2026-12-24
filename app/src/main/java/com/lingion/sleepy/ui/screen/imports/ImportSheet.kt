@@ -483,7 +483,7 @@ fun AddTableScreen(
                 }
             }
 
-            // AI 截图转换: 复制提示词 → 用户自选识图 AI 连同截图发送 → 把回复粘贴到上方「粘贴课表文本」
+            // AI 转换课表: 复制提示词 → 用户连同课表发给自选的 AI → 把回复粘贴到上方「粘贴课表文本」
             ImportMethodRow(
                 icon = if (isLiquidGlass) Icons.Rounded.AutoAwesome else Icons.Outlined.AutoAwesome,
                 label = stringResource(R.string.import_ai_title),
@@ -1086,7 +1086,7 @@ private fun ImportMethodIcon(icon: ImageVector) {
     }
 }
 
-/** 把 AI 截图转换提示词放进系统剪贴板。转义已在 strings.xml 原文中处理, 这里不做二次替换。 */
+/** 把 AI 转换课表提示词放进系统剪贴板。转义已在 strings.xml 原文中处理, 这里不做二次替换。 */
 internal fun copyAiPrompt(context: Context, prompt: String) {
     val cm = context.getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
     cm.setPrimaryClip(ClipData.newPlainText("prompt", prompt))
@@ -1189,7 +1189,7 @@ private enum class ImportFormat {
  *  - 什么时候用: format_*_when
  *  - 识别要求:   format_*_spec (string-array, 逐条)
  *  - 示例:       format_*_example (monospace 块)
- * 纯文本格式额外带 "AI 截图转换" 区: 可复制 Prompt, 让豆包等识图生成纯文本。
+ * 纯文本格式额外带 "AI 转换课表" 区: 可复制 Prompt, 让豆包等 AI 生成纯文本。
  */
 @Composable
 private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
@@ -1284,7 +1284,7 @@ private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
                         .background(colors.surfaceContainer)
                         .padding(12.dp)
                 )
-                // 纯文本独有: AI 截图转换 Prompt (可复制)
+                // 纯文本独有: AI 转换课表 Prompt (可复制)
                 if (format == ImportFormat.PLAIN) {
                     Column(
                         modifier = Modifier

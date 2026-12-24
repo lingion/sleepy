@@ -158,17 +158,17 @@ Entry: bottom bar "Timetables" → "Import". Import paths preview first and only
 | **From file** | Pick `.json` / `.ics` / `.csv` / `.html` → preview → import |
 
 | **Paste text** | Paste any format → auto-detect → preview → import |
-| **AI screenshot conversion** | Copy a prompt, send it with your timetable screenshot to an image-capable AI of your choice, paste the reply under "Paste Text", then preview and import |
+| **AI timetable conversion** | Copy a prompt, send it with your timetable, in any form, to an AI of your choice, paste the reply under "Paste Text", then preview and import |
 
-### AI screenshot conversion
+### AI timetable conversion
 
-If you would rather not type the timetable by hand and have no JW entry to use, an AI can turn a timetable screenshot into sleepy-v1 text:
+If you would rather not type the timetable by hand and have no JW entry to use, an AI can turn your timetable into sleepy-v1 text. Images, PDF, HTML, Excel, CSV, ICS and pasted text all work:
 
-1. In the import sheet, tap "AI screenshot conversion". The prompt is copied to the clipboard. You can also copy it from the info icon on the "Plain text" row.
-2. Send the prompt together with your timetable screenshot or file contents to an image-capable AI of your choice.
+1. In the import sheet, tap "AI timetable conversion". The prompt is copied to the clipboard. You can also copy it from the info icon on the "Plain text" row.
+2. Send the prompt together with your timetable to an AI of your choice. If you send an image, pick an AI that can read images.
 3. Paste the reply, whose first line is `#sleepy-v1`, into "Paste Text", tap Preview, then import after checking.
 
-Sleepy does not upload screenshots or call any AI service. Whichever AI you send the screenshot to processes it under that service's terms. AI can misread content, so check courses, weeks and periods in the preview before importing.
+Sleepy does not upload your timetable or call any AI service. Whichever AI you send it to processes it under that service's terms. AI can misread content, so check courses, weeks and periods in the preview before importing.
 
 ### JW Protocol Examples
 
@@ -212,7 +212,7 @@ If URL detection or parsing does not work, file an adaptation request with the J
 | **ICS calendar** | Standard iCalendar, often exportable from university systems |
 | **CSV file** | `.csv` with header row, comma-separated |
 | **HTML table** | `<table>` markup, parsed header-first |
-| **Plain text** | One course per line, pipe-separated (legacy tab-separated text still imports); AI can generate it from a screenshot, see "AI screenshot conversion" above |
+| **Plain text** | One course per line, pipe-separated (legacy tab-separated text still imports); AI can generate it from a timetable in any form, see "AI timetable conversion" above |
 | **sleepy-v1** | Sleepy's native plain-text format with a `chk` integrity field and deterministic records |
 
 ---
@@ -227,7 +227,7 @@ The preview shows courses and conflicts. Choose replacement, a new timetable, ap
 
 An interrupted JW import can be saved as a draft, resumed from management, or discarded. School selection supports search, a custom JW URL, and a Locate action for same-city suggestions.
 
-The import sheet includes format instructions and examples. The plain-text guide offers a copyable prompt for converting screenshots with an image-capable AI tool of your choice; paste its output back into Sleepy for preview. Sleepy does not upload the screenshot or call an AI service itself.
+The import sheet includes format instructions and examples. The plain-text guide offers a copyable prompt for converting a timetable in any form with an AI of your choice; paste its output back into Sleepy for preview. Sleepy does not upload the timetable or call an AI service itself.
 
 <p align="left">
   <img src="docs/screenshots/34-import-guide.png" width="280" alt="Plain-text example and instructions for an external image-to-text tool">

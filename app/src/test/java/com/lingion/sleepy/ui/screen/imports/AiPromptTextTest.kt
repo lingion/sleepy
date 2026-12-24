@@ -55,7 +55,7 @@ class AiPromptTextTest {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         val copied = clipboard.primaryClip!!.getItemAt(0).text.toString()
         assertReadable(language.qualifiers, copied)
-        for (text in listOf("\\|", language.phrase)) assertTrue("${language.qualifiers}: $text", copied.contains(text))
+        for (text in listOf("\\|", language.phrase, "PDF", "HTML", "Excel", "CSV", "ICS")) assertTrue("${language.qualifiers}: $text", copied.contains(text))
         // 列说明靠行首两个空格缩进,打包时容易被折叠。
         assertTrue("${language.qualifiers}: 缩进", copied.contains("\n  "))
         assertImportsCleanly(language, copied.substring(copied.lastIndexOf("#sleepy-v1")))
