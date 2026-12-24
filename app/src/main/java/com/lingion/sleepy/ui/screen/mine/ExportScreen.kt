@@ -1,5 +1,7 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
+import com.lingion.sleepy.ui.component.DialogActionButtons
 import com.lingion.sleepy.ui.theme.noRippleGlassClickable
 import android.Manifest
 import android.content.Intent
@@ -458,6 +460,14 @@ fun ExportScreen(
     // 2026-09-16 展开框重构: 上半 = 全部课表展开, 横向分隔线, 下半 = 全部作息表。
     // 用户指定顺序 — 课表优先展开完, 再作息表; 行样式对齐 TableSwitcherDialog(用户定版视觉)。
     if (showTablePicker) {
+        val nativeActions = LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
+        val actions: @Composable () -> Unit = {
+            DialogActionButtons(
+                confirmText = stringResource(R.string.cancel),
+                onConfirm = { showTablePicker = false },
+                confirmSecondary = true,
+            )
+        }
         AlertDialog(
             onDismissRequest = { showTablePicker = false },
             matchMaterialLayout = true,
@@ -465,52 +475,56 @@ fun ExportScreen(
             textContentColor = colors.onSurfaceVariant,
             title = { Text(stringResource(R.string.export_pick_table)) },
             text = {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 360.dp)
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    // ---- 上半: 全部课表 ----
-                    tables.forEach { t ->
-                        val isSelected = exportPeriodTableId == null && t.id == effectiveId
-                        PickerRow(
-                            title = t.name,
-                            subtitle = if (t.id == state.selectedTableId) stringResource(R.string.export_current_table_badge) else null,
-                            isSelected = isSelected,
-                            onClick = {
-                                exportPeriodTableId = null
-                                exportTableId = t.id
-                                showTablePicker = false
-                            }
-                        )
+                Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .fillMaxWidth()
+                            .heightIn(max = 360.dp)
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        // ---- 上半: 全部课表 ----
+                        tables.forEach { t ->
+                            val isSelected = exportPeriodTableId == null && t.id == effectiveId
+                            PickerRow(
+                                title = t.name,
+                                subtitle = if (t.id == state.selectedTableId) stringResource(R.string.export_current_table_badge) else null,
+                                isSelected = isSelected,
+                                onClick = {
+                                    exportPeriodTableId = null
+                                    exportTableId = t.id
+                                    showTablePicker = false
+                                }
+                            )
+                        }
+                        // ---- 横向分隔线 ----
+                        if (allPeriodTables.isNotEmpty()) {
+                            HorizontalDivider(
+                                modifier = Modifier.padding(vertical = 8.dp),
+                                thickness = 0.5.dp,
+                                color = colors.outlineVariant
+                            )
+                        }
+                        // ---- 下半: 全部作息表 ----
+                        allPeriodTables.forEach { pt ->
+                            val isSelected = exportPeriodTableId == pt.id
+                            PickerRow(
+                                title = pt.name,
+                                subtitle = stringResource(R.string.period_tables_title),
+                                isSelected = isSelected,
+                                onClick = {
+                                    exportPeriodTableId = pt.id
+                                    exportTableId = null
+                                    showTablePicker = false
+                                }
+                            )
+                        }
                     }
-                    // ---- 横向分隔线 ----
-                    if (allPeriodTables.isNotEmpty()) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(vertical = 8.dp),
-                            thickness = 0.5.dp,
-                            color = colors.outlineVariant
-                        )
-                    }
-                    // ---- 下半: 全部作息表 ----
-                    allPeriodTables.forEach { pt ->
-                        val isSelected = exportPeriodTableId == pt.id
-                        PickerRow(
-                            title = pt.name,
-                            subtitle = stringResource(R.string.period_tables_title),
-                            isSelected = isSelected,
-                            onClick = {
-                                exportPeriodTableId = pt.id
-                                exportTableId = null
-                                showTablePicker = false
-                            }
-                        )
-                    }
+                    if (!nativeActions) actions()
                 }
             },
-            confirmButton = {},
+            confirmButton = { if (nativeActions) actions() },
             dismissButton = {}
         )
     }

@@ -32,7 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -42,11 +41,12 @@ import com.lingion.sleepy.R
 import com.lingion.sleepy.data.backup.SavedWebDavSettings
 import com.lingion.sleepy.data.backup.WebDavConfig
 import com.lingion.sleepy.data.backup.WebDavRemoteBackup
+import com.lingion.sleepy.ui.component.DialogActionButtons
+import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SettingsGroupedList
 import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDialog
-import com.lingion.sleepy.ui.component.liquidglass.GlassButton as Button
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
 import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton as TextButton
 import com.lingion.sleepy.ui.theme.SleepyTheme
@@ -170,6 +170,15 @@ internal fun WebDavUploadConfirmationDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
+    val nativeActions = LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
+    val actions: @Composable () -> Unit = {
+        DialogActionButtons(
+            confirmText = stringResource(R.string.webdav_confirm_upload),
+            onConfirm = onConfirm,
+            dismissText = stringResource(R.string.cancel),
+            onDismiss = onDismiss,
+        )
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.webdav_upload_confirm_title)) },
@@ -177,14 +186,11 @@ internal fun WebDavUploadConfirmationDialog(
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.webdav_upload_confirm_target, serverUrl, directory))
                 Text(stringResource(R.string.webdav_privacy_notice), style = MaterialTheme.typography.bodySmall)
+                if (!nativeActions) actions()
             }
         },
-        confirmButton = {
-            Button(onClick = onConfirm) { Text(stringResource(R.string.webdav_confirm_upload)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-        },
+        confirmButton = { if (nativeActions) actions() },
+        dismissButton = {},
     )
 }
 
@@ -205,6 +211,30 @@ internal fun WebDavSettingsDialog(
     var showForgetConfirmation by remember { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
 
+    val nativeActions = LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
+    val actions: @Composable () -> Unit = {
+        DialogActionButtons(
+            confirmText = stringResource(if (busy) R.string.webdav_testing else R.string.webdav_test_and_save),
+            confirmEnabled = !busy,
+            onConfirm = {
+                val config = WebDavConfig(serverUrl, directory, username)
+                val passwordForTest = when {
+                    password.isNotEmpty() -> password
+                    initial?.hasStoredPassword == true -> initial.password
+                    else -> ""
+                }
+                val passwordToSave = when {
+                    password.isNotEmpty() -> password
+                    initial?.hasStoredPassword == true -> null
+                    else -> ""
+                }
+                onTestAndSave(config, passwordForTest, passwordToSave)
+            },
+            dismissText = stringResource(R.string.cancel),
+            onDismiss = onDismiss,
+            dismissEnabled = !busy,
+        )
+    }
     AlertDialog(
         onDismissRequest = { if (!busy) onDismiss() },
         title = { Text(stringResource(R.string.webdav_config_title)) },
@@ -312,112 +342,103 @@ internal fun WebDavSettingsDialog(
                         Text(stringResource(R.string.webdav_forget_configuration), color = colors.error)
                     }
                 }
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = {
-                    val config = WebDavConfig(serverUrl, directory, username)
-                    val passwordForTest = when {
-                        password.isNotEmpty() -> password
-                        initial?.hasStoredPassword == true -> initial.password
-                        else -> ""
-                    }
-                    val passwordToSave = when {
-                        password.isNotEmpty() -> password
-                        initial?.hasStoredPassword == true -> null
-                        else -> ""
-                    }
-                    onTestAndSave(config, passwordForTest, passwordToSave)
-                },
-                enabled = !busy,
-            ) {
                 if (busy) {
                     CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                    Spacer(Modifier.size(8.dp))
-                    Text(stringResource(R.string.webdav_testing))
-                } else {
-                    Text(stringResource(R.string.webdav_test_and_save))
                 }
+                if (!nativeActions) actions()
             }
         },
-        dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.cancel)) }
-        },
+        confirmButton = { if (nativeActions) actions() },
+        dismissButton = {},
     )
 
     if (showForgetConfirmation) {
+        val forgetActions: @Composable () -> Unit = {
+            DialogActionButtons(
+                confirmText = stringResource(R.string.webdav_forget_configuration),
+                onConfirm = {
+                    showForgetConfirmation = false
+                    onForget()
+                },
+                destructive = true,
+                dismissText = stringResource(R.string.cancel),
+                onDismiss = { showForgetConfirmation = false },
+            )
+        }
         AlertDialog(
             onDismissRequest = { showForgetConfirmation = false },
             title = { Text(stringResource(R.string.webdav_forget_title)) },
-            text = { Text(stringResource(R.string.webdav_forget_warning)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    showForgetConfirmation = false
-                    onForget()
-                }) { Text(stringResource(R.string.webdav_forget_configuration), color = colors.error) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showForgetConfirmation = false }) { Text(stringResource(R.string.cancel)) }
-            },
-        )
+            text = {
+                  Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                        Text(stringResource(R.string.webdav_forget_warning))
+                        if (!nativeActions) forgetActions()
+                    }
+                },
+                confirmButton = { if (nativeActions) forgetActions() },
+                dismissButton = {},
+            )
+        }
     }
-}
 
-@Composable
-internal fun WebDavRemoteBackupDialog(
-    backups: List<WebDavRemoteBackup>,
-    busy: Boolean,
-    onDismiss: () -> Unit,
-    onSelect: (WebDavRemoteBackup) -> Unit,
-) {
-    val colors = MaterialTheme.colorScheme
-    AlertDialog(
-        onDismissRequest = { if (!busy) onDismiss() },
-        shape = webDavDialogShape(),
-        title = { Text(stringResource(R.string.webdav_remote_title)) },
-        text = {
-            if (backups.isEmpty()) {
-                Text(stringResource(R.string.webdav_remote_empty))
-            } else {
-                LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 400.dp)) {
-                    items(backups, key = WebDavRemoteBackup::fileName) { backup ->
-                        TextButton(
-                            onClick = { onSelect(backup) },
-                            enabled = !busy,
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = SleepyTheme.shapes.small,
-                        ) {
-                            Column(
+    @Composable
+    internal fun WebDavRemoteBackupDialog(
+        backups: List<WebDavRemoteBackup>,
+        busy: Boolean,
+        onDismiss: () -> Unit,
+        onSelect: (WebDavRemoteBackup) -> Unit,
+    ) {
+        val colors = MaterialTheme.colorScheme
+        val nativeActions = LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
+        val actions: @Composable () -> Unit = {
+            DialogActionButtons(
+                confirmText = stringResource(R.string.cancel),
+                onConfirm = onDismiss,
+                confirmEnabled = !busy,
+                confirmSecondary = true,
+            )
+        }
+        AlertDialog(
+            onDismissRequest = { if (!busy) onDismiss() },
+            title = { Text(stringResource(R.string.webdav_remote_title)) },
+            text = {
+              Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                if (backups.isEmpty()) {
+                    Text(stringResource(R.string.webdav_remote_empty))
+                } else {
+                    LazyColumn(modifier = Modifier.weight(1f, fill = false).fillMaxWidth().heightIn(max = 400.dp)) {
+                        items(backups, key = WebDavRemoteBackup::fileName) { backup ->
+                            TextButton(
+                                onClick = { onSelect(backup) },
+                                enabled = !busy,
                                 modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                                shape = SleepyTheme.shapes.small,
                             ) {
-                                Text(backup.fileName, color = colors.onSurface)
-                                val modified = backup.lastModified.ifBlank {
-                                    stringResource(R.string.webdav_date_unknown)
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Text(backup.fileName, color = colors.onSurface)
+                                    val modified = backup.lastModified.ifBlank {
+                                        stringResource(R.string.webdav_date_unknown)
+                                    }
+                                    Text(
+                                        stringResource(
+                                            R.string.webdav_remote_file_detail,
+                                            modified,
+                                            android.text.format.Formatter.formatShortFileSize(LocalContext.current, backup.sizeBytes),
+                                        ),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = colors.onSurfaceVariant,
+                                    )
                                 }
-                                Text(
-                                    stringResource(
-                                        R.string.webdav_remote_file_detail,
-                                        modified,
-                                        android.text.format.Formatter.formatShortFileSize(LocalContext.current, backup.sizeBytes),
-                                    ),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = colors.onSurfaceVariant,
-                                )
                             }
                         }
                     }
                 }
+                if (!nativeActions) actions()
             }
         },
-        confirmButton = {
-            TextButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.cancel)) }
-        },
+        confirmButton = { if (nativeActions) actions() },
+        dismissButton = {},
     )
 }
-
-@Composable
-private fun webDavDialogShape(): Shape =
-    if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape
-    else SleepyTheme.shapes.extraLarge

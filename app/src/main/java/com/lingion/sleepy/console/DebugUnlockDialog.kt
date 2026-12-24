@@ -9,7 +9,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton as TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -21,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.lingion.sleepy.R
 import com.lingion.sleepy.console.handlers.EnableFlow
+import com.lingion.sleepy.ui.component.DialogActionButtons
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
@@ -54,6 +54,39 @@ fun DebugUnlockDialog(
         ready = withContext(Dispatchers.IO) { prepare(app) }
         if (!ready) error = R.string.debug_unlock_service_failed
     }
+    val actions: @Composable () -> Unit = {
+        DialogActionButtons(
+            confirmText = stringResource(R.string.debug_unlock_action),
+            confirmEnabled = ready && !busy && passphrase.isNotEmpty(),
+            onConfirm = {
+                busy = true
+                scope.launch {
+                    try {
+                        when (withContext(Dispatchers.IO) { unlock(passphrase) }) {
+                            EnableFlow.Result.OK, EnableFlow.Result.ALREADY_ACTIVE -> {
+                                passphrase = ""
+                                onUnlocked()
+                            }
+                            EnableFlow.Result.WRONG_PASSPHRASE -> error = R.string.debug_unlock_wrong_key
+                            EnableFlow.Result.BACKOFF -> error = R.string.debug_unlock_backoff
+                            EnableFlow.Result.NOT_ARMED -> error = R.string.debug_unlock_expired
+                        }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        error = R.string.debug_unlock_service_failed
+                    } finally {
+                        busy = false
+                    }
+                }
+            },
+            dismissText = stringResource(R.string.cancel),
+            onDismiss = onDismiss,
+            dismissEnabled = !busy,
+            confirmDbgTag = "debug_unlock_confirm",
+            dismissDbgTag = "debug_unlock_cancel",
+        )
+    }
     AlertDialog(
         // 由 Compose 约束宽度，避免平台 Dialog 和输入框最小宽度互相触发重新测量。
         modifier = Modifier.testTag("debug_unlock_dialog").widthIn(max = 560.dp)
@@ -81,34 +114,10 @@ fun DebugUnlockDialog(
                     colors = com.lingion.sleepy.ui.theme.SleepyTheme.fieldColors(),
                 )
                 error?.let { Text(stringResource(it), Modifier.testTag("debug_unlock_error"), color = androidx.compose.material3.MaterialTheme.colorScheme.error) }
+                if (!nativeActions) actions()
             }
         },
-        confirmButton = {
-            TextButton(modifier = Modifier.testTag("debug_unlock_confirm"), enabled = ready && !busy && passphrase.isNotEmpty(), onClick = {
-                busy = true
-                scope.launch {
-                    try {
-                        when (withContext(Dispatchers.IO) { unlock(passphrase) }) {
-                            EnableFlow.Result.OK, EnableFlow.Result.ALREADY_ACTIVE -> {
-                                passphrase = ""
-                                onUnlocked()
-                            }
-                            EnableFlow.Result.WRONG_PASSPHRASE -> error = R.string.debug_unlock_wrong_key
-                            EnableFlow.Result.BACKOFF -> error = R.string.debug_unlock_backoff
-                            EnableFlow.Result.NOT_ARMED -> error = R.string.debug_unlock_expired
-                        }
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (_: Exception) {
-                        error = R.string.debug_unlock_service_failed
-                    } finally {
-                        busy = false
-                    }
-                }
-            }) { Text(stringResource(R.string.debug_unlock_action)) }
-        },
-        dismissButton = {
-            TextButton(modifier = Modifier.testTag("debug_unlock_cancel"), enabled = !busy, onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-        },
+        confirmButton = { if (nativeActions) actions() },
+        dismissButton = {},
     )
 }

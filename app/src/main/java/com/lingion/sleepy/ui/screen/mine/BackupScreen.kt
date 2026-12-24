@@ -20,7 +20,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton as TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
@@ -35,6 +34,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.console.ui.dbgTag
+import com.lingion.sleepy.ui.component.DialogActionButtons
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SettingsGroupedList
 import com.lingion.sleepy.ui.component.SettingsListRow
@@ -49,7 +49,6 @@ import com.lingion.sleepy.data.backup.WebDavRemoteBackup
 import com.lingion.sleepy.data.migration.MigrationExecutor
 import com.lingion.sleepy.data.migration.MigrationModule
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
-import com.lingion.sleepy.ui.component.liquidglass.NativeGlassAlertActionGroup
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.UiStyle
@@ -460,54 +459,37 @@ fun BackupScreen(onBack: () -> Unit) {
     }
 
     if (showImportDialog) {
+        val dismissImport = { showImportDialog = false; pendingImportBytes = null }
+        fun confirmImport(mode: MigrationExecutor.ImportMode) {
+            showImportDialog = false
+            runMigrationImport(mode)
+        }
+        // 覆盖会清空现有数据, 走危险样式并固定在末位; 两种风格同一顺序
+        val importActions: @Composable () -> Unit = {
+            DialogActionButtons(
+                confirmText = stringResource(R.string.settings_migration_import_overwrite),
+                onConfirm = { confirmImport(MigrationExecutor.ImportMode.OVERWRITE) },
+                destructive = true,
+                thirdText = stringResource(R.string.settings_migration_import_merge),
+                onThird = { confirmImport(MigrationExecutor.ImportMode.MERGE) },
+                dismissText = stringResource(R.string.cancel),
+                onDismiss = dismissImport,
+                confirmDbgTag = "general_import_overwrite",
+                thirdDbgTag = "general_import_merge",
+                dismissDbgTag = "general_import_cancel",
+            )
+        }
         AlertDialog(
-            onDismissRequest = { showImportDialog = false; pendingImportBytes = null },
+            onDismissRequest = dismissImport,
             title = { Text(stringResource(R.string.settings_migration_import_dialog_title)) },
-            text = { Text(stringResource(R.string.settings_migration_import_dialog_text)) },
-            confirmButton = {
-                if (nativeDialogActions) {
-                    NativeGlassAlertActionGroup(
-                        stacked = true,
-                        dismissButton = {
-                            TextButton(onClick = { showImportDialog = false; pendingImportBytes = null },
-                                modifier = Modifier.dbgTag("general_import_cancel", role = "button")) {
-                                Text(stringResource(R.string.cancel))
-                            }
-                        },
-                        thirdButton = {
-                            TextButton(onClick = { showImportDialog = false; runMigrationImport(MigrationExecutor.ImportMode.MERGE) },
-                                modifier = Modifier.dbgTag("general_import_merge", role = "button")) {
-                                Text(stringResource(R.string.settings_migration_import_merge))
-                            }
-                        },
-                        confirmButton = {
-                            TextButton(onClick = { showImportDialog = false; runMigrationImport(MigrationExecutor.ImportMode.OVERWRITE) },
-                                modifier = Modifier.dbgTag("general_import_overwrite", role = "button")) {
-                                Text(stringResource(R.string.settings_migration_import_overwrite))
-                            }
-                        },
-                    )
-                } else {
-                    Row {
-                        TextButton(onClick = { showImportDialog = false; runMigrationImport(MigrationExecutor.ImportMode.OVERWRITE) },
-                            modifier = Modifier.dbgTag("general_import_overwrite", role = "button")) {
-                            Text(stringResource(R.string.settings_migration_import_overwrite))
-                        }
-                        TextButton(onClick = { showImportDialog = false; runMigrationImport(MigrationExecutor.ImportMode.MERGE) },
-                            modifier = Modifier.dbgTag("general_import_merge", role = "button")) {
-                            Text(stringResource(R.string.settings_migration_import_merge))
-                        }
-                    }
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                    Text(stringResource(R.string.settings_migration_import_dialog_text))
+                    if (!nativeDialogActions) importActions()
                 }
             },
-            dismissButton = if (nativeDialogActions) null else {
-                {
-                    TextButton(onClick = { showImportDialog = false; pendingImportBytes = null },
-                        modifier = Modifier.dbgTag("general_import_cancel", role = "button")) {
-                        Text(stringResource(R.string.cancel))
-                    }
-                }
-            }
+            confirmButton = { if (nativeDialogActions) importActions() },
+            dismissButton = {},
         )
     }
 }

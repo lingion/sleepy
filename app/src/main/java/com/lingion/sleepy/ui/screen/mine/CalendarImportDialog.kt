@@ -115,11 +115,11 @@ fun CalendarImportDialog(
     }
 
     val actions: @Composable () -> Unit = {
+            // 导入动作在正文里, 底部只负责关闭弹窗
             DialogActionButtons(
-                confirmText = stringResource(R.string.ok),
+                confirmText = stringResource(R.string.action_close),
                 onConfirm = onDismiss,
-                dismissText = stringResource(R.string.cancel),
-                onDismiss = onDismiss
+                confirmSecondary = true,
             )
     }
     AlertDialog(
