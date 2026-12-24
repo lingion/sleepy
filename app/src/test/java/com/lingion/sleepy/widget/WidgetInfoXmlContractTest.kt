@@ -42,7 +42,7 @@ class WidgetInfoXmlContractTest {
             // 横竖两款固定网格缩到四行以下会截断，其余可自由缩放。
             val fixedGrid = name in setOf("week_grid_vertical_widget_info", "week_grid_horizontal_widget_info")
             mapOf(
-                "description" to "@string/${stringNames[variant.displayNameRes]}",
+                "description" to "@string/${stringNames.getValue(variant.displayNameRes).removeSuffix("_label")}_description",
                 "minWidth" to "${variant.widthDp}dp",
                 "minHeight" to "${variant.heightDp}dp",
                 "minResizeWidth" to if (fixedGrid) "300dp" else "40dp",
