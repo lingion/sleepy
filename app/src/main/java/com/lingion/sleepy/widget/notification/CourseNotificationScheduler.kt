@@ -845,7 +845,7 @@ class BeforeClassNotifyReceiver : BroadcastReceiver() {
             == PackageManager.PERMISSION_GRANTED
         ) {
             NotificationManagerCompat.from(context)
-                .notify(beforeClassNotificationId(intent.getLongExtra("courseId", 0L)), notif)
+                .notify(CourseNotificationScheduler.beforeClassNotificationId(intent.getLongExtra("courseId", 0L)), notif)
         }
     }
 }
