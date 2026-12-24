@@ -40,6 +40,10 @@ object ScheduleExporter {
                     if (c.selectedWeeks.isNotBlank()) put("selectedWeeks", c.selectedWeeks)
                     c.fixedDate?.let { put("fixedDate", it) }
                     put("color", c.color)
+                    if (c.colorMode != 0) put("colorMode", c.colorMode)
+                    if (c.note.isNotBlank()) put("note", c.note)
+                    if (c.alias.isNotBlank()) put("alias", c.alias)
+                    if (c.isIrregularNode) put("isIrregularNode", true)
                     // issue#55: 非标准时间课程往返保真 — startTime/endTime 为该卡覆盖值,
                     // 丢了导入端会退化成按节次定位(用户实测 20:50-22:00 变 11-12 节)
                     if (c.ownTime && c.startTime.isNotBlank() && c.endTime.isNotBlank()) {
@@ -85,6 +89,10 @@ object ScheduleExporter {
                     if (c.selectedWeeks.isNotBlank()) put("selectedWeeks", c.selectedWeeks)
                     c.fixedDate?.let { put("fixedDate", it) }
                     put("color", c.color)
+                    if (c.colorMode != 0) put("colorMode", c.colorMode)
+                    if (c.note.isNotBlank()) put("note", c.note)
+                    if (c.alias.isNotBlank()) put("alias", c.alias)
+                    if (c.isIrregularNode) put("isIrregularNode", true)
                     // issue#55: 非标准时间课程往返保真, 同 exportWakeUpJson
                     if (c.ownTime && c.startTime.isNotBlank() && c.endTime.isNotBlank()) {
                         put("startTime", c.startTime)

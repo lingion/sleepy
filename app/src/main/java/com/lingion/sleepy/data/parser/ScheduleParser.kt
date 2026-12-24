@@ -252,32 +252,32 @@ object ScheduleParser {
         val jsonStr = text.substring(jsonStart)
 
         val root = json.parseToJsonElement(jsonStr).jsonObject
-        val name = root["name"]?.jsonPrimitive?.content ?: "导入的课表"
-        val startDate = root["startDate"]?.jsonPrimitive?.content
-            ?: root["tableInfo"]?.jsonObject?.get("startDate")?.jsonPrimitive?.content
+        val name = root["name"]?.jsonPrimitive?.contentOrNull ?: "导入的课表"
+        val startDate = root["startDate"]?.jsonPrimitive?.contentOrNull
+            ?: root["tableInfo"]?.jsonObject?.get("startDate")?.jsonPrimitive?.contentOrNull
             ?: java.time.LocalDate.now(AppClock).toString()
 
-        val courseDetailJsonStr = root["courseDetailJson"]?.jsonPrimitive?.content
-        val courses: List<CourseEntity> = if (courseDetailJsonStr != null) {
+        val courseDetailJsonStr = root["courseDetailJson"]?.jsonPrimitive?.contentOrNull
+        val arr = if (courseDetailJsonStr != null) {
             // courseDetailJson 是 URL-encoded JSON 字符串
-            val decoded = java.net.URLDecoder.decode(courseDetailJsonStr, "UTF-8")
-            parseCourseJsonArray(decoded, defaultTableId)
+            json.parseToJsonElement(java.net.URLDecoder.decode(courseDetailJsonStr, "UTF-8")).jsonArray
         } else {
-            val arr = root["courses"]?.jsonArray
+            root["courses"]?.jsonArray
                 ?: root["tableInfo"]?.jsonObject?.get("courses")?.jsonArray
                 ?: throw IllegalArgumentException("找不到 courses 字段")
-            parseCourseJsonArrayRaw(arr, defaultTableId)
         }
 
         // 节次时间表: Sleepy 自家导出把 timeJson 放在 tableInfo.time — 之前丢弃, 现在往返保真
         // v1.0.56 T10: 同时收割独立作息表(混合导入自动建表+绑定)
         val harvested = harvestTimeFromTableInfo(root, name)
+        val (courses, dropped) = coursesFromJson(arr, defaultTableId, "#FF6750A4", harvested.timeJson)
 
         return lossless(name, startDate, courses, harvested.timeJson, harvested.nodesPerDay, harvested.periodTable)
             .copy(
                 maxWeek = root["tableInfo"]?.jsonObject?.get("maxWeek")?.jsonPrimitive?.intOrNull ?: 0,
                 importSourceJson = originalImportSource(sourceText),
                 jwSchoolSourceJson = originalJwSchoolSource(sourceText),
+                droppedLines = dropped,
             )
     }
 
@@ -379,8 +379,8 @@ object ScheduleParser {
 
     private fun parseWakeUpJson(text: String, defaultTableId: Long, defaultColor: String, sourceText: String = text): ParseResult {
         val root = json.parseToJsonElement(text).jsonObject
-        val name = root["name"]?.jsonPrimitive?.content ?: "导入的课表"
-        val startDate = root["startDate"]?.jsonPrimitive?.content
+        val name = root["name"]?.jsonPrimitive?.contentOrNull ?: "导入的课表"
+        val startDate = root["startDate"]?.jsonPrimitive?.contentOrNull
             ?: java.time.LocalDate.now(AppClock).toString()
         // v1.0.56 T11: 纯作息 JSON(只有 tableInfo.timeList, 无 courses)是合法形态 —
         // 空课程 + periodTable 非空 → 导入端 T9 纯作息路径只建作息表
@@ -391,91 +391,79 @@ object ScheduleParser {
                 throw IllegalArgumentException("找不到 courses 数组")
             }
 
-        val courses = arr.map { el ->
-            val obj = el.jsonObject
-            // issue#55: 与 parseCourseJsonArrayRaw 同规 — 带 startTime/endTime 恢复 ownTime
-            val ownStart = obj["startTime"]?.jsonPrimitive?.contentOrNull
-            val ownEnd = obj["endTime"]?.jsonPrimitive?.contentOrNull
-            val ownTime = !ownStart.isNullOrBlank() && !ownEnd.isNullOrBlank()
-            CourseEntity(
-                id = 0,
-                groupId = "",
-                tableId = defaultTableId,
-                courseName = obj["name"]?.jsonPrimitive?.content
-                    ?: obj["courseName"]?.jsonPrimitive?.content
-                    ?: "未命名",
-                fixedDate = obj["fixedDate"]?.jsonPrimitive?.contentOrNull?.let { value ->
-                    runCatching { java.time.LocalDate.parse(value).toString() }.getOrNull()
-                },
-                teacher = obj["teacher"]?.jsonPrimitive?.content ?: "",
-                room = obj["position"]?.jsonPrimitive?.content
-                    ?: obj["room"]?.jsonPrimitive?.content
-                    ?: "",
-                note = obj["note"]?.jsonPrimitive?.content ?: "",
-                day = obj["day"]?.jsonPrimitive?.intOrZero() ?: 1,
-                startNode = obj["startNode"]?.jsonPrimitive?.intOrZero() ?: 1,
-                step = obj["step"]?.jsonPrimitive?.intOrZero() ?: 1,
-                startWeek = obj["startWeek"]?.jsonPrimitive?.intOrZero() ?: 1,
-                endWeek = obj["endWeek"]?.jsonPrimitive?.intOrZero() ?: 16,
-                type = obj["type"]?.jsonPrimitive?.intOrZero() ?: 0,
-                selectedWeeks = encodeSelectedWeeks(decodeSelectedWeeks(obj["selectedWeeks"]?.jsonPrimitive?.contentOrNull ?: "") ?: emptySet()),
-                color = obj["color"]?.jsonPrimitive?.content ?: defaultColor,
-                ownTime = ownTime,
-                startTime = if (ownTime) ownStart else "",
-                endTime = if (ownTime) ownEnd else ""
-            )
-        }
-
         // 节次时间表: tableInfo.time(Sleepy 导出) / timeList(WakeUp 原生)
         // v1.0.56 T10: 同时收割独立作息表(混合导入自动建表+绑定)
         val harvested = harvestTimeFromTableInfo(root, name)
+        val (courses, dropped) = coursesFromJson(arr, defaultTableId, defaultColor, harvested.timeJson)
         return lossless(name, startDate, courses, harvested.timeJson, harvested.nodesPerDay, harvested.periodTable)
             .copy(
                 maxWeek = root["tableInfo"]?.jsonObject?.get("maxWeek")?.jsonPrimitive?.intOrNull ?: 0,
                 importSourceJson = originalImportSource(sourceText),
                 jwSchoolSourceJson = originalJwSchoolSource(sourceText),
+                droppedLines = dropped,
             )
     }
 
-    private fun parseCourseJsonArray(jsonStr: String, tableId: Long): List<CourseEntity> {
-        val arr = json.parseToJsonElement(jsonStr).jsonArray
-        return parseCourseJsonArrayRaw(arr, tableId)
-    }
-
-    private fun parseCourseJsonArrayRaw(arr: kotlinx.serialization.json.JsonArray, tableId: Long): List<CourseEntity> {
-        return arr.map { el ->
+    /**
+     * JSON 课程数组 → 课程与未导入条目。JSON 的 null 按缺省处理;
+     * 星期须在 1..7、步长须为正; 节次小于 1 只接受边缘节次(带标记、自定义时间或作息表里声明过)。
+     */
+    private fun coursesFromJson(
+        arr: kotlinx.serialization.json.JsonArray,
+        tableId: Long,
+        defaultColor: String,
+        timeJson: String,
+    ): Pair<List<CourseEntity>, List<String>> {
+        val declaredNodes = TimeTableUtils.parseNodes(timeJson).map { it.node }.toSet()
+        val courses = mutableListOf<CourseEntity>()
+        val dropped = mutableListOf<String>()
+        for (el in arr) {
             val obj = el.jsonObject
+            fun text(key: String): String? = obj[key]?.jsonPrimitive?.contentOrNull
+            fun number(key: String, default: Int): Int = text(key)?.let { it.toIntOrNull() ?: 0 } ?: default
+
             // issue#55: Sleepy 导出的非标准时间课程带 startTime/endTime — 读完恢复 ownTime,
             // 缺字段(原生 WakeUp 分享常态)保持 ownTime=false 兼容
-            val ownStart = obj["startTime"]?.jsonPrimitive?.contentOrNull
-            val ownEnd = obj["endTime"]?.jsonPrimitive?.contentOrNull
+            val ownStart = text("startTime")
+            val ownEnd = text("endTime")
             val ownTime = !ownStart.isNullOrBlank() && !ownEnd.isNullOrBlank()
-            CourseEntity(
+            val irregularNode = text("isIrregularNode") == "true"
+            val day = number("day", 1)
+            val startNode = number("startNode", 1)
+            val step = number("step", 1)
+            val nodeOk = startNode >= 1 || irregularNode || ownTime || startNode in declaredNodes
+            if (day !in 1..7 || step < 1 || !nodeOk) {
+                dropped += obj.toString()
+                continue
+            }
+            courses += CourseEntity(
                 id = 0,
                 groupId = "",
                 tableId = tableId,
-                fixedDate = obj["fixedDate"]?.jsonPrimitive?.contentOrNull?.let { value ->
+                courseName = text("name") ?: text("courseName") ?: "未命名",
+                fixedDate = text("fixedDate")?.let { value ->
                     runCatching { java.time.LocalDate.parse(value).toString() }.getOrNull()
                 },
-                courseName = obj["name"]?.jsonPrimitive?.content
-                    ?: obj["courseName"]?.jsonPrimitive?.content
-                    ?: "未命名",
-                teacher = obj["teacher"]?.jsonPrimitive?.content ?: "",
-                room = obj["position"]?.jsonPrimitive?.content ?: "",
-                note = "",
-                day = obj["day"]?.jsonPrimitive?.intOrZero() ?: 1,
-                startNode = obj["startNode"]?.jsonPrimitive?.intOrZero() ?: 1,
-                step = obj["step"]?.jsonPrimitive?.intOrZero() ?: 1,
-                startWeek = obj["startWeek"]?.jsonPrimitive?.intOrZero() ?: 1,
-                endWeek = obj["endWeek"]?.jsonPrimitive?.intOrZero() ?: 16,
-                type = obj["type"]?.jsonPrimitive?.intOrZero() ?: 0,
-                selectedWeeks = encodeSelectedWeeks(decodeSelectedWeeks(obj["selectedWeeks"]?.jsonPrimitive?.contentOrNull ?: "") ?: emptySet()),
-                color = obj["color"]?.jsonPrimitive?.content ?: "#FF6750A4",
+                teacher = text("teacher") ?: "",
+                room = text("position") ?: text("room") ?: "",
+                note = text("note") ?: "",
+                alias = text("alias") ?: "",
+                day = day,
+                startNode = startNode,
+                step = step,
+                startWeek = number("startWeek", 1),
+                endWeek = number("endWeek", 16),
+                type = number("type", 0),
+                selectedWeeks = encodeSelectedWeeks(decodeSelectedWeeks(text("selectedWeeks") ?: "") ?: emptySet()),
+                color = text("color") ?: defaultColor,
+                colorMode = number("colorMode", 0).takeIf { it in 0..2 } ?: 0,
+                isIrregularNode = irregularNode,
                 ownTime = ownTime,
-                startTime = if (ownTime) ownStart else "",
-                endTime = if (ownTime) ownEnd else ""
+                startTime = if (ownTime) ownStart.orEmpty() else "",
+                endTime = if (ownTime) ownEnd.orEmpty() else ""
             )
         }
+        return courses to dropped
     }
 
     /**
