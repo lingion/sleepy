@@ -35,6 +35,13 @@ class HolidayManagerTest {
         assertEquals(false, HolidayManager.decideSkipPublicHoliday(saturday, setOf(holiday), false))
     }
 
+    @Test
+    fun failedFetch_isNotRetriedWithinCooldown() {
+        assertEquals(false, HolidayManager.inFailureCooldown(null, 1_000))
+        assertEquals(true, HolidayManager.inFailureCooldown(1_000, 1_000 + 60_000))
+        assertEquals(false, HolidayManager.inFailureCooldown(1_000, 1_000 + 5 * 60_000))
+    }
+
     /** 拉取失败与当年确实没有数据必须能区分，失败时不能丢掉已有缓存。 */
     @Test
     fun refresh_keepsCacheOnFailureAndReportsAvailability() {
