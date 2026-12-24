@@ -46,7 +46,7 @@
 | POST /v1/data/catalog | 按 name 查/改 schools.json 运行时行的 status/type/url (仅 debug 实例可写; release 隐藏模式只读) |
 | POST /v1/trigger | `{type:"before_class_alarm"|"fluid_cloud"|"live_card"|"notification"|"sync", ...payload}` 复用并系统化现有 DebugImportReceiver 六个能力 |
 | POST /v1/jw/mock | `{school, url_pattern, respond_with: file|b64|html, headers?}` WebView 层拦截回放; 响应体从 app files 目录或 inline 读取 |
-| GET /v1/log?since=ms | 应用 Logcat 尾部(仅 Sleepy tag) JSON |
+| GET /v1/log?limit=N | 应用 Logcat 尾部(仅 Sleepy tag) JSON |
 | POST /v1/session/reset | 清全部测试表/草稿/偏移/mock, 一键回到干净态 |
 
 ## 4. 技术选型（已实测确认，非猜测）
