@@ -28,6 +28,7 @@ import com.lingion.sleepy.ui.component.liquidglass.GlassHost
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -81,7 +82,18 @@ data class WakeUpColorScheme(
     val error: Color,
     val onError: Color,
     val errorContainer: Color,
-    val onErrorContainer: Color
+    val onErrorContainer: Color,
+
+    // 反色与色调角色: 默认从上面的角色推出, 预设与自定义主题无需逐套补值;
+    // 系统动态取色时传系统原值。primaryContainer 在两种明暗下都与 inverseSurface 反差足够。
+    val inverseSurface: Color = onSurface,
+    val inverseOnSurface: Color = surface,
+    val inversePrimary: Color = primaryContainer,
+    val surfaceTint: Color = primary,
+    val surfaceBright: Color =
+        if (surface.luminance() > surfaceContainerHighest.luminance()) surface else surfaceContainerHighest,
+    val surfaceDim: Color =
+        if (surface.luminance() > surfaceContainerHighest.luminance()) surfaceContainerHighest else surface
 )
 
 
@@ -89,7 +101,7 @@ data class WakeUpColorScheme(
  * WakeUpColorScheme → M3 ColorScheme: 阶段 9 收敛, 三分支共用一份角色映射,
  * 角色名与 M3 ColorScheme 完全同名同值, 视觉零差。
  */
-private fun wakeToM3Scheme(wc: WakeUpColorScheme, dark: Boolean): androidx.compose.material3.ColorScheme =
+internal fun wakeToM3Scheme(wc: WakeUpColorScheme, dark: Boolean): androidx.compose.material3.ColorScheme =
     if (dark) {
         darkColorScheme(
             primary = wc.primary, onPrimary = wc.onPrimary, primaryContainer = wc.primaryContainer, onPrimaryContainer = wc.onPrimaryContainer,
@@ -100,7 +112,9 @@ private fun wakeToM3Scheme(wc: WakeUpColorScheme, dark: Boolean): androidx.compo
             surfaceContainerLowest = wc.surfaceContainerLowest, surfaceContainerLow = wc.surfaceContainerLow,
             surfaceContainer = wc.surfaceContainer, surfaceContainerHigh = wc.surfaceContainerHigh, surfaceContainerHighest = wc.surfaceContainerHighest,
             outline = wc.outline, outlineVariant = wc.outlineVariant, scrim = wc.scrim,
-            error = wc.error, onError = wc.onError, errorContainer = wc.errorContainer, onErrorContainer = wc.onErrorContainer
+            error = wc.error, onError = wc.onError, errorContainer = wc.errorContainer, onErrorContainer = wc.onErrorContainer,
+            inverseSurface = wc.inverseSurface, inverseOnSurface = wc.inverseOnSurface, inversePrimary = wc.inversePrimary,
+            surfaceTint = wc.surfaceTint, surfaceBright = wc.surfaceBright, surfaceDim = wc.surfaceDim
         )
     } else {
         lightColorScheme(
@@ -112,7 +126,9 @@ private fun wakeToM3Scheme(wc: WakeUpColorScheme, dark: Boolean): androidx.compo
             surfaceContainerLowest = wc.surfaceContainerLowest, surfaceContainerLow = wc.surfaceContainerLow,
             surfaceContainer = wc.surfaceContainer, surfaceContainerHigh = wc.surfaceContainerHigh, surfaceContainerHighest = wc.surfaceContainerHighest,
             outline = wc.outline, outlineVariant = wc.outlineVariant, scrim = wc.scrim,
-            error = wc.error, onError = wc.onError, errorContainer = wc.errorContainer, onErrorContainer = wc.onErrorContainer
+            error = wc.error, onError = wc.onError, errorContainer = wc.errorContainer, onErrorContainer = wc.onErrorContainer,
+            inverseSurface = wc.inverseSurface, inverseOnSurface = wc.inverseOnSurface, inversePrimary = wc.inversePrimary,
+            surfaceTint = wc.surfaceTint, surfaceBright = wc.surfaceBright, surfaceDim = wc.surfaceDim
         )
     }
 
@@ -130,7 +146,9 @@ private fun m3SchemeToWake(s: androidx.compose.material3.ColorScheme): WakeUpCol
         surfaceContainerLowest = s.surfaceContainerLowest, surfaceContainerLow = s.surfaceContainerLow,
         surfaceContainer = s.surfaceContainer, surfaceContainerHigh = s.surfaceContainerHigh, surfaceContainerHighest = s.surfaceContainerHighest,
         outline = s.outline, outlineVariant = s.outlineVariant, scrim = s.scrim,
-        error = s.error, onError = s.onError, errorContainer = s.errorContainer, onErrorContainer = s.onErrorContainer
+        error = s.error, onError = s.onError, errorContainer = s.errorContainer, onErrorContainer = s.onErrorContainer,
+        inverseSurface = s.inverseSurface, inverseOnSurface = s.inverseOnSurface, inversePrimary = s.inversePrimary,
+        surfaceTint = s.surfaceTint, surfaceBright = s.surfaceBright, surfaceDim = s.surfaceDim
     )
 
 val LightScheme = WakeUpColorScheme(
