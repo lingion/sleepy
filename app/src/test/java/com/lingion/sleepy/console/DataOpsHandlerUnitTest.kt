@@ -17,6 +17,7 @@ import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.data.entity.PeriodTableEntity
 import com.lingion.sleepy.data.entity.TimeTableEntity
 import com.lingion.sleepy.data.jw.JwSchoolInfo
+import com.lingion.sleepy.util.AppClock
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.After
@@ -29,6 +30,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.temporal.TemporalAdjusters
 
 /** 六个数据端点的处理逻辑：参数校验一律返回错误应答且不落库，成功路径写入正确内容。 */
 class DataOpsHandlerUnitTest {
@@ -277,7 +281,9 @@ class DataOpsHandlerUnitTest {
         val data = ok(handleCourse(store, courseDeps(), JSONObject().put("text", late).put("name", "mine").toString()))
         val t = store.tables.getValue(data.getLong("tableId"))
         assertEquals(Triple("mine", 24, 14), Triple(t.name, t.maxWeek, t.nodesPerDay))
-        assertEquals("2026-08-31", t.startDate)
+        // 文本没有日期时, 解析器按应用时钟填当天, 建表再归到当周周一
+        val monday = LocalDate.now(AppClock).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+        assertEquals(monday.toString(), t.startDate)
     }
 
     @Test
