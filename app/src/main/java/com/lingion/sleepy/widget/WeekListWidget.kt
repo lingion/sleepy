@@ -90,7 +90,8 @@ open class WeekListWidgetReceiver : AppWidgetProvider() {
                 layoutRes = com.lingion.sleepy.R.layout.widget_scroll_weeklist,
                 shellBitmap = shell,
                 scopeExtra = ScrollStripService.StripFactory.SCOPE_WEEKLIST,
-                pushGen = gen
+                pushGen = gen,
+                stripVariant = variant
             )
         }
     }

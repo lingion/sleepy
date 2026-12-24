@@ -44,12 +44,31 @@ class ScrollStripService : RemoteViewsService() {
             const val SCOPE_TWODAY = "twoday"
             const val SCOPE_WEEKLIST = "weeklist"
             const val SCOPE_WEEKVIEW = "weekview"
+            const val EXTRA_VARIANT = "variant"
+
+            /**
+             * 条带长图要按哪些日列定高 — 与壳图同一判据: 最小档且容器 <150dp 走三天紧凑列集,
+             * 否则整周。绘制仍传原数据 + variant, 由渲染器自己选列。
+             */
+            internal fun stripHeightData(
+                data: WeekData,
+                variant: WidgetVariant,
+                wDp: Int,
+                visibleDays: Set<Int>,
+                todayDow: Int
+            ): WeekData =
+                if (variant == WidgetVariant.SMALL && wDp < 150) {
+                    data.copy(days = WidgetBitmapRenderers.compactShownDays(data, visibleDays, todayDow))
+                } else data
         }
 
         private val widgetId = intent.getIntExtra(EXTRA_WIDGET_ID, -1)
         private val scope = intent.getStringExtra(EXTRA_SCOPE) ?: SCOPE_TODAY
         // 长图是否去头 (今日导航版 true: 真实视图顶栏覆盖 ListView 之上, 长图再画标题=双重标题)
         private val emptyHeader = intent.getBooleanExtra(EXTRA_EMPTY_HEADER, false)
+        private val variant = WidgetVariant.entries.firstOrNull {
+            it.name == intent.getStringExtra(EXTRA_VARIANT)
+        } ?: WidgetVariant.REGULAR
 
         /**
          * 条带页位图 — onDataSetChanged (binder 线程 A) 整表重赋值, getViewAt
@@ -133,17 +152,21 @@ class ScrollStripService : RemoteViewsService() {
                 }
                 SCOPE_WEEKLIST -> {
                     val d = WeekListWidgetReceiver.loadDataSync(context, widgetId)
-                    contentHdp = WidgetBitmapRenderers.weekListContentHeightDp(context, d)
+                    contentHdp = WidgetBitmapRenderers.weekListContentHeightDp(
+                        context, stripHeightData(d, variant, wDp, visibleDays(), todayDow())
+                    )
                     val renderH = ceil(contentHdp)
-                    full = WidgetBitmapRenderers.renderWeekList(context, d, wDp.toFloat(), renderH)
+                    full = WidgetBitmapRenderers.renderWeekList(context, d, wDp.toFloat(), renderH, variant)
                 }
                 SCOPE_WEEKVIEW -> {
                     // issue#31 荣耀 4×5: 周视图内容超出 → 条带全展开长图 (课程数不裁 5)
                     val d = WeekViewWidgetReceiver.loadDataSync(context, widgetId)
-                    contentHdp = WidgetBitmapRenderers.weekViewContentHeightDp(context, d, wDp.toFloat())
+                    contentHdp = WidgetBitmapRenderers.weekViewContentHeightDp(
+                        context, stripHeightData(d, variant, wDp, visibleDays(), todayDow()), wDp.toFloat()
+                    )
                     val renderH = ceil(contentHdp)
                     full = WidgetBitmapRenderers.renderWeekView(
-                        context, d, wDp.toFloat(), renderH,
+                        context, d, wDp.toFloat(), renderH, variant,
                         maxCoursesPerDay = Int.MAX_VALUE
                     )
                 }
@@ -160,6 +183,11 @@ class ScrollStripService : RemoteViewsService() {
             android.util.Log.d("ScrollStrip",
                 "scope=$scope id=$widgetId ${wDp}x${hDp}dp content=${contentHdp}dp render=${full!!.height / density}dp rows=$rowCount wholeImage=1")
         }
+
+        private fun visibleDays(): Set<Int> = com.lingion.sleepy.util.AppPrefs.getVisibleDays(context)
+
+        private fun todayDow(): Int =
+            java.time.LocalDate.now(com.lingion.sleepy.util.AppClock).dayOfWeek.value
 
         /**
          * count 恒等 strips.size — stale/异常路径空 adapter (count=0) 绝不触
