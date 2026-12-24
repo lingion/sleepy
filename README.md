@@ -275,9 +275,9 @@ Sleepy 不会自动上传截图，也不调用任何 AI 服务。截图发给了
 | 格式 | 用途 |
 |---|---|
 | **WakeUp 兼容 JSON** | 完整课表结构，可被 WakeUp 课表等同类 App 直接导入 |
-| **分享文本** | 短文本格式（URL 编码 JSON），可粘贴到任何聊天工具 |
+| **分享文本** | sleepy-v1 正文，不带校验行，可粘贴到任何聊天工具 |
 | **ICS 日历** | 标准 iCalendar 格式，可导入系统日历 / Google / Apple Calendar |
-| **sleepy-v1** | Sleepy 原生纯文本格式，可再次导入或编辑 |
+| **sleepy-v1** | Sleepy 原生纯文本格式，可再次导入或编辑，见[格式规范](docs/sleepy-v1.md) |
 
 文件型导出保存为 `Download/Sleepy/sleepy_<表名>_<时间戳>.{json|ics|sleepy}`，随后打开系统分享面板；分享文本直接通过分享面板发送。
 

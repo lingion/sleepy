@@ -269,9 +269,9 @@ The export screen first picks a course table or a period table (all course table
 | Format | Use |
 |---|---|
 | **WakeUp-compatible JSON** | Full timetable structure; importable by WakeUp and similar apps |
-| **Share text** | Compact text format (URL-encoded JSON); paste anywhere |
+| **Share text** | The sleepy-v1 body without the checksum line; paste anywhere |
 | **ICS calendar** | Standard iCalendar; import into system / Google / Apple Calendar |
-| **sleepy-v1** | Sleepy's native plain-text format for re-import or editing |
+| **sleepy-v1** | Sleepy's native plain-text format for re-import or editing; see the [format specification](docs/sleepy-v1.md) (Chinese) |
 
 File names use `sleepy_<name>_<timestamp>.json`, `.ics`, or `.sleepy`; share text opens the system text-sharing sheet directly.
 
