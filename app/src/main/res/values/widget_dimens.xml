@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 小组件外圆角; 安卓 12 以下的固定值。 -->
+    <dimen name="widget_corner_radius">20dp</dimen>
+</resources>

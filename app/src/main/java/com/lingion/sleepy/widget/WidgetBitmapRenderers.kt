@@ -409,7 +409,7 @@ object WidgetBitmapRenderers {
         // 背景圆角
         p.color = s.bg
         canvas.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()),
-            20f * density, 20f * density, p)
+            widgetCornerPx(context), widgetCornerPx(context), p)
 
         if (s.minimal) p.setShadowLayer(1.25f * density, 0f, density, 0x80000000.toInt())
 
@@ -920,7 +920,7 @@ object WidgetBitmapRenderers {
         // 背景
         p.color = s.bg
         canvas.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()),
-            20f * density, 20f * density, p)
+            widgetCornerPx(context), widgetCornerPx(context), p)
 
         val outerPad = 6f * density
         val innerW = w - outerPad * 2
@@ -1244,7 +1244,7 @@ object WidgetBitmapRenderers {
         // 背景
         p.color = s.bg
         canvas.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()),
-            20f * density, 20f * density, p)
+            widgetCornerPx(context), widgetCornerPx(context), p)
 
         val outerPad = 6f * density
         val innerW = w - outerPad * 2
@@ -1420,7 +1420,7 @@ object WidgetBitmapRenderers {
         // 背景
         p.color = s.bg
         canvas.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()),
-            20f * density, 20f * density, p)
+            widgetCornerPx(context), widgetCornerPx(context), p)
 
         if (s.minimal) p.setShadowLayer(1.25f * density, 0f, density, 0x80000000.toInt())
 

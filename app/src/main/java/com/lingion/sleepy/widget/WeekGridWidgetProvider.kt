@@ -317,7 +317,7 @@ open class WeekGridWidgetProvider : AppWidgetProvider() {
             // 背景: 圆角容器
             p.color = bgContainer
             val containerRect = RectF(0f, 0f, wPx.toFloat(), hPx.toFloat())
-            c.drawRoundRect(containerRect, dp(18f).toFloat(), dp(18f).toFloat(), p)
+            c.drawRoundRect(containerRect, widgetCornerPx(context), widgetCornerPx(context), p)
 
             // 空状态: 无课表时显示占位提示, 不渲染空白网格
             // 学期后课程被清空 → 落到这分支; 学期状态文案优先于"去创建课表"

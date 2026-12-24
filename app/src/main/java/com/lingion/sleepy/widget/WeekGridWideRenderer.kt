@@ -158,7 +158,7 @@ internal object WeekGridWideRenderer {
         val scheme = resolveSchemePublic(context, data.themeKey, data.isDark)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         paint.color = appearanceScheme.bg
-        canvas.drawRoundRect(RectF(0f, 0f, widthPx.toFloat(), heightPx.toFloat()), 16f * d, 16f * d, paint)
+        canvas.drawRoundRect(RectF(0f, 0f, widthPx.toFloat(), heightPx.toFloat()), widgetCornerPx(context), widgetCornerPx(context), paint)
         val vertical = settings.mode == WeekGridWideMode.VERTICAL
         paint.color = appearanceScheme.onSurfaceVariant
         paint.textAlign = Paint.Align.CENTER
