@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.imports
 
+import com.lingion.sleepy.ui.component.SleepySubpageScaffold
 import com.lingion.sleepy.ui.component.DialogActionButtons
 import androidx.compose.foundation.clickable
 import android.content.Context
@@ -34,7 +35,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -49,10 +49,6 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.QrCode2
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material3.Scaffold
-import com.lingion.sleepy.ui.component.liquidglass.GlassTopAppBar as TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDialog
 import com.lingion.sleepy.ui.component.liquidglass.GlassButton as Button
 import androidx.compose.material3.ButtonDefaults
@@ -107,7 +103,6 @@ import com.lingion.sleepy.ui.component.liquidglass.GlassAlertActionScope
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.component.liquidglass.NativeGlassAlertActionMetrics
 import com.lingion.sleepy.ui.component.liquidglass.nativeGlassAlertActionGroupLayout
-import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
 import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
 import com.lingion.sleepy.ui.component.liquidglass.glassButtonShape
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
@@ -307,32 +302,11 @@ fun AddTableScreen(
         )
     }
 
-    Scaffold(
+    SleepySubpageScaffold(
+        title = stringResource(if (addingCourses) R.string.add_course_title else R.string.create_table_title),
+        onBack = onBack,
+        backDbgTag = "import_back",
         modifier = Modifier.fillMaxSize().imePadding(),
-        containerColor = colors.background,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(if (addingCourses) R.string.add_course_title else R.string.create_table_title)) },
-                navigationIcon = {
-                    if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(
-                            icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = stringResource(R.string.back),
-                            onClick = onBack,
-                            modifier = Modifier.dbgTag("import_back", role = "button"),
-                        )
-                    } else {
-                        IconButton(
-                            onClick = onBack,
-                            modifier = Modifier.dbgTag("import_back", role = "button")
-                        ) {
-                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.background)
-            )
-        },
         snackbarHost = { SnackbarHost(hostState = snackbar) }
     ) { padding ->
         Column(
