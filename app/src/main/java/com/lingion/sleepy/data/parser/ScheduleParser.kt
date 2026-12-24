@@ -386,7 +386,7 @@ object ScheduleParser {
         // 空课程 + periodTable 非空 → 导入端 T9 纯作息路径只建作息表
         val arr = root["courses"]?.jsonArray
             ?: if (root["tableInfo"]?.jsonObject?.get("timeList")?.jsonArray?.isNotEmpty() == true) {
-                emptyList()
+                kotlinx.serialization.json.JsonArray(emptyList())
             } else {
                 throw IllegalArgumentException("找不到 courses 数组")
             }
