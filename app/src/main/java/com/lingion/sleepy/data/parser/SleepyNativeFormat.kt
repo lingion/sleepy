@@ -157,20 +157,18 @@ object SleepyNativeFormat {
         return d.with(DayOfWeek.MONDAY).toString()
     }
 
-    /** `S` / `S-E`(短横线 – 等同 -) → (startNode, endNode); 形状非法 → null */
+    /** 课前时段节号的下界(0, -1, ... 为课前); 更小的值按坏数据处理 */
+    const val MIN_EDGE_NODE = -30
+
+    private val NODE_SPAN = Regex("""^(-?\d+)\s*(?:[-–]\s*(-?\d+))?$""")
+
+    /** `S` / `S-E`(短横线 – 等同 -, 节号可为 0 或负数) → (startNode, endNode); 形状非法 → null */
     fun parseNodeSpan(s: String): Pair<Int, Int>? {
-        val t = s.trim()
-        if (t.isEmpty()) return null
-        val parts = t.split('-', '–')
-        return when (parts.size) {
-            1 -> parts[0].toIntOrNull()?.let { it to it }
-            2 -> {
-                val a = parts[0].toIntOrNull() ?: return null
-                val b = parts[1].toIntOrNull() ?: return null
-                a to b
-            }
-            else -> null
-        }
+        val m = NODE_SPAN.find(s.trim()) ?: return null
+        val start = m.groupValues[1].toIntOrNull() ?: return null
+        val endRaw = m.groupValues[2]
+        val end = if (endRaw.isEmpty()) start else endRaw.toIntOrNull() ?: return null
+        return start to end
     }
 
     /** 周次五形态 + 容忍后缀 → WeekSpec; 形状非法 → null。反写区间 (E<S) 交调用方钳制。 */

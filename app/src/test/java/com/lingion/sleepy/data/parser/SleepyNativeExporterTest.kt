@@ -115,6 +115,33 @@ class SleepyNativeExporterTest {
     }
 
     @Test
+    fun beforeEdgePeriodsSurviveRoundTrip() {
+        val json = """[{"node":-1,"start":"06:30","end":"07:10","edge":"before"},{"node":0,"start":"07:20","end":"08:00","edge":"before"},{"node":1,"start":"08:20","end":"09:05"}]"""
+        val courses = listOf(
+            course("晨跑", 1, -1, 1),
+            course("早读", 2, 0, 1),
+            course("高数", 3, 1, 1),
+        )
+        val parsed = parse(export(courses, json))
+        assertEquals(listOf(-1, 0, 1), parsed.courses.map { it.startNode })
+        assertEquals(listOf(1, 1, 1), parsed.courses.map { it.step })
+        assertEquals(listOf(true, true, false), parsed.courses.map { it.isIrregularNode })
+        val rows = TimeTableUtils.parseTimeSlotRows(parsed.timeJson)
+        assertEquals(listOf(-1, 0, 1), rows.map { it.node })
+        assertEquals(
+            listOf(TimeTableUtils.EdgeClass.Before, TimeTableUtils.EdgeClass.Before, null), rows.map { it.edgeClass },
+        )
+        // 导入确认页的合并也不能丢掉课前时段。
+        val merged = TimeTableUtils.parseTimeSlotRows(TimeTableUtils.mergeMostComplete("", parsed.timeJson, 2))
+        assertEquals(listOf(-1, 0, 1, 2), merged.map { it.node })
+        assertEquals(rows.map { it.edgeClass }, merged.take(3).map { it.edgeClass })
+        // 没有声明时间行的 0 节仍按第 1 节处理并上报。
+        val undeclared = parse("#sleepy-v1\nC早读|1|0|1-16")
+        assertEquals(listOf(1, 1), listOf(undeclared.courses[0].startNode, undeclared.courses[0].step))
+        assertEquals(1, undeclared.droppedLines.size)
+    }
+
+    @Test
     fun standalonePeriodTableExportsImportWithoutCourses() {
         val table = PeriodTableEntity(id = 7L, name = "春季作息", nodesPerDay = 2, timeJson = timeJson)
         val text = SleepyNativeExporter.exportPeriodTableShareText(table)

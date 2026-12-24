@@ -528,24 +528,31 @@ object TimeTableUtils {
             parsePeriodClock(raw)?.let { sourceStarts[node] = it }
         }
         val rows = mutableListOf<TimeSlotRow>()
+        // 课前时段(节号 <=0)不在 1..count 内, 原样带过来, 否则导入确认页会丢掉它们
+        (cur.keys + inc.keys).filter { it < 1 }.sorted().forEach { node ->
+            val row = inc[node]?.takeIf { it.start.isNotBlank() && it.end.isNotBlank() }
+                ?: cur[node] ?: inc.getValue(node)
+            rows += TimeSlotRow(node, row.start, row.end, row.edgeClass)
+        }
         for (node in 1..count) {
             val i = inc[node]
             val c = cur[node]
             val start = i?.start?.takeIf { it.isNotBlank() } ?: c?.start?.takeIf { it.isNotBlank() }
             val end = i?.end?.takeIf { it.isNotBlank() } ?: c?.end?.takeIf { it.isNotBlank() }
-            val previous = rows.lastOrNull()
+            val previous = rows.lastOrNull { it.node >= 1 }
             val nextStart = sourceStarts.higherEntry(node)?.value
             val fallback = importedDefault(node, previous, defaultRows[node], nextStart)
             val candidate = TimeSlotRow(
                 node = node,
                 start = start ?: fallback.start,
-                end = end ?: fallback.end
+                end = end ?: fallback.end,
+                edgeClass = i?.edgeClass ?: c?.edgeClass
             )
             // Preserve explicit source clocks, including errors for the confirmation validator.
             // A generated field must not turn a partial source row into an impossible interval.
             rows += if ((start != null && end != null) || fitsImportedGap(candidate, previous, nextStart)) {
                 candidate
-            } else TimeSlotRow(node, start.orEmpty(), end.orEmpty())
+            } else TimeSlotRow(node, start.orEmpty(), end.orEmpty(), candidate.edgeClass)
         }
         return buildTimeJsonFromRows(rows)
     }

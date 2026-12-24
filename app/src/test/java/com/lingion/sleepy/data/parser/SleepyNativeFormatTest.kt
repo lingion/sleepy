@@ -66,6 +66,7 @@ class SleepyNativeFormatTest {
         mapOf("1" to 1, "周一" to 1, "周三" to 3, "日" to 7, "天" to 7, "星期5" to 5, "礼拜二" to 2, "张三" to null, "13" to null)
             .forEach { (text, day) -> assertEquals(text, day, SleepyNativeFormat.parseDay(text)) }
         mapOf("1" to (1 to 1), "3-4" to (3 to 4), "5–6" to (5 to 6),
+            "0-0" to (0 to 0), "-1" to (-1 to -1), "-1--1" to (-1 to -1), "-1-2" to (-1 to 2),
             "abc" to null, "1-2-3" to null, "1–2-3" to null, "5,6" to null, "3x" to null)
             .forEach { (text, span) -> assertEquals(text, span, SleepyNativeFormat.parseNodeSpan(text)) }
     }
