@@ -1,5 +1,7 @@
 package com.lingion.sleepy.ui.component
 
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.selection.toggleable
 import com.lingion.sleepy.ui.theme.noRippleGlassClickable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -348,6 +350,7 @@ fun DisplayModeOption(
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "displayModeOptionLabel",
     )
+    if (showTopSeparator) MaterialRowSeparator()
     Row(
         modifier = Modifier.fillMaxWidth().noRippleGlassClickable(onClick)
             .then(dbg?.let { Modifier.dbgTag(it, text = label, role = "radio") } ?: Modifier)
@@ -407,9 +410,11 @@ fun SettingToggleRow(
     }
     val colors = MaterialTheme.colorScheme
     val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
+    if (showTopSeparator) MaterialRowSeparator()
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
             .heightIn(min = SettingsLayout.minRowHeight)
             .padding(horizontal = LocalMaterialOptionRowInset.current, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap),
@@ -424,4 +429,13 @@ fun SettingToggleRow(
         Switch(checked = checked, onCheckedChange = onCheckedChange,
             modifier = Modifier.then(dbg?.let { Modifier.dbgTag(it, text = label, role = "switch") } ?: Modifier))
     }
+}
+
+/** 经典样式下设置行之间的分隔线, 与 SettingsListRow 同一画法。 */
+@Composable
+private fun MaterialRowSeparator() {
+    HorizontalDivider(
+        modifier = Modifier.padding(horizontal = SettingsLayout.dividerInset),
+        color = SettingsLayout.separatorColor(),
+    )
 }

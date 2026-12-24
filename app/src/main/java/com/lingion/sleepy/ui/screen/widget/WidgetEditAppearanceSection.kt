@@ -342,13 +342,6 @@ object WidgetEditAppearanceSection : WidgetEditSection {
                 }
 
                 if (standardPreview) {
-                if (!SettingsLayout.isGlasmioSettings) {
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = SettingsLayout.dividerInset),
-                        color = SettingsLayout.separatorColor()
-                    )
-                }
-
                 SettingToggleRow(
                     label = stringResource(R.string.widget_course_color_marker),
                     checked = appearance.courseColorMarker,
@@ -357,13 +350,6 @@ object WidgetEditAppearanceSection : WidgetEditSection {
                     },
                     dbg = "widget_course_marker"
                 )
-
-                if (!SettingsLayout.isGlasmioSettings) {
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = SettingsLayout.dividerInset),
-                        color = SettingsLayout.separatorColor()
-                    )
-                }
 
                 SettingToggleRow(
                     label = stringResource(R.string.widget_show_remaining_course_capsule),
