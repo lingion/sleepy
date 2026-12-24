@@ -1,5 +1,7 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import androidx.compose.foundation.layout.navigationBarsPadding
+import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SleepySubpageScaffold
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -89,20 +91,32 @@ fun AllTablesScreen(
 
     SleepySubpageScaffold(
         title = stringResource(R.string.all_tables),
-        onBack = onBack
+        onBack = onBack,
+        bottomBar = {
+            SleepyGlassActionButton(
+                onClick = onCreateNewTable,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = SettingsLayout.pageInset, vertical = SleepyTheme.Spacing.sm),
+                shape = glassButtonShape(SleepyTheme.Buttons.shape)
+            ) {
+                Icon(if (glasmioChromeEnabled()) Icons.Rounded.Add else Icons.Outlined.Add, contentDescription = null)
+                Spacer(modifier = Modifier.width(SleepyTheme.Spacing.xs))
+                Text(stringResource(R.string.all_tables_new))
+            }
+        }
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = padding.calculateTopPadding(),
-                bottom = padding.calculateBottomPadding(),
+                start = SettingsLayout.pageInset,
+                end = SettingsLayout.pageInset,
+                top = padding.calculateTopPadding() + SettingsLayout.pageInset,
+                bottom = padding.calculateBottomPadding() + SettingsLayout.pageInset,
             ),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)
         ) {
-            item { Spacer(modifier = Modifier.height(4.dp)) }
-
             itemsIndexed(state.tables, key = { _, table -> table.id }) { _, table ->
                 val isCurrent = table.id == state.selectedTableId
                 val jwSourceSchool = remember(table.jwSchoolSourceJson, table.jwSchoolSourceVerified, jwSchools) {
@@ -113,7 +127,7 @@ fun AllTablesScreen(
                 BoxWithConstraints(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
+                        .clip(SettingsLayout.groupShape())
                         .background(if (isCurrent) colors.primaryContainer else colors.surfaceContainer)
                         .noRippleClickable {
                             if (!isCurrent) {
@@ -122,7 +136,7 @@ fun AllTablesScreen(
                                 viewModel.selectTable(table.id)
                             }
                         }
-                        .padding(14.dp),
+                        .padding(SettingsLayout.cardInset),
                 ) {
                     val titleStyle = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)
                     val minimumTitleWidth = with(density) {
@@ -260,21 +274,6 @@ fun AllTablesScreen(
                     }
                 }
             }
-
-            item {
-                SleepyGlassActionButton(
-                    onClick = onCreateNewTable,
-                    tonal = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = glassButtonShape(SleepyTheme.Buttons.shape)
-                ) {
-                    Icon(if (glasmioChromeEnabled()) Icons.Rounded.Add else Icons.Outlined.Add, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.all_tables_new))
-                }
-            }
-
-            item { Spacer(modifier = Modifier.height(16.dp)) }
         }
     }
 

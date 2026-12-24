@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.SettingsLayout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,8 +38,6 @@ import com.lingion.sleepy.R
 import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.ui.screen.schedule.ScheduleViewModel
 import com.lingion.sleepy.ui.theme.SleepyTheme
-import com.lingion.sleepy.ui.theme.LocalUiStyle
-import com.lingion.sleepy.ui.theme.UiStyle
 
 /**
  * 2026-09-21 用户令: 我的页「课程数」卡 → 新页, 列出当前课表所有课程(按课程名聚合)。
@@ -76,12 +75,12 @@ fun CourseListScreen(
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
-                    start = 16.dp,
-                    end = 16.dp,
-                    top = padding.calculateTopPadding() + 8.dp,
-                    bottom = padding.calculateBottomPadding() + 24.dp,
+                    start = SettingsLayout.pageInset,
+                    end = SettingsLayout.pageInset,
+                    top = padding.calculateTopPadding() + SettingsLayout.pageInset,
+                    bottom = padding.calculateBottomPadding() + SettingsLayout.pageInset,
                 ),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)
             ) {
                 // 2026-10-26 用户定令: 删除「当前课表的全部课程」副标题行。
                 // course_list_subtitle 键保留(六 locale 契约锁), 仅 UI 不再渲染。
@@ -97,9 +96,9 @@ private fun CourseGroupCard(group: CourseGroup) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
+            .clip(SettingsLayout.groupShape())
             .background(colors.surfaceContainer)
-            .padding(16.dp),
+            .padding(SettingsLayout.cardInset),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
