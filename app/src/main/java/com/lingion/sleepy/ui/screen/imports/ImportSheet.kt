@@ -1363,9 +1363,13 @@ internal data class ImportPreview(
     val multiLocationWarnings: List<String> = emptyList(),
     val effectiveTimeJson: String = "",
 ) {
-    val incomingCount: Int get() = parseResult.courses.size
-    val conflictCount: Int get() = conflicts.size
-    val cleanCount: Int get() = incomingCount - conflictCount
+    // 三项指标按课程门数计; 部分时段冲突的课程同时计入冲突和可追加
+    val incomingCount: Int get() = courseCount(parseResult.courses)
+    val conflictCount: Int get() = courseCount(conflicts.map { it.incoming })
+    val cleanCount: Int get() = courseCount(parseResult.courses - conflicts.map { it.incoming }.toSet())
+
+    private fun courseCount(rows: List<CourseEntity>): Int =
+        com.lingion.sleepy.ui.screen.mine.groupCoursesForList(rows).size
 }
 
 internal data class ImportDecision(
