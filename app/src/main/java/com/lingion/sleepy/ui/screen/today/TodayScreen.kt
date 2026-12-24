@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -542,9 +543,9 @@ private fun TodayCourseCard(
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // 时间槽 — 固定宽度避免 "10:20-12:45" 被截断
+        // 时间槽 — 最小宽度保证对齐, 大字号下随内容加宽
         Column(
-            modifier = Modifier.width(76.dp),
+            modifier = Modifier.widthIn(min = 76.dp),
             horizontalAlignment = Alignment.Start
         ) {
             Text(
@@ -568,7 +569,8 @@ private fun TodayCourseCard(
                 text = course.courseName,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = fg,
-                maxLines = 2
+                maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
             if (course.teacher.isNotBlank() || course.room.isNotBlank()) {
                 Spacer(modifier = Modifier.height(4.dp))

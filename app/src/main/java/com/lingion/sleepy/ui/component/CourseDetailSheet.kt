@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
@@ -116,7 +117,7 @@ fun CourseDetailSheet(
                         TimeChip(text = timeString)
                     }
 
-                    DetailRow(key = stringResource(R.string.course_field_name), value = course.courseName.ifBlank { "—" })
+                    DetailRow(key = stringResource(R.string.course_field_name), value = course.courseName.ifBlank { stringResource(R.string.course_detail_blank) })
                     if (course.teacher.isNotBlank()) {
                         DetailRow(key = stringResource(R.string.course_field_teacher), value = course.teacher)
                     }
@@ -195,10 +196,12 @@ private fun DefaultTopPickerSection(
             modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)
         )
 
+        val blankName = stringResource(R.string.course_detail_blank)
+        val nameSeparator = stringResource(R.string.course_detail_name_separator)
         for (layer in layers) {
             val layerRepId = layer.first().id
             // 行文本 = 该图层全部课程名("工科数学分析、大学物理")
-            val label = layer.joinToString("、") { it.courseName.ifBlank { "—" } }
+            val label = layer.joinToString(nameSeparator) { it.courseName.ifBlank { blankName } }
             // 当前是否已存:已存 = 该 repId 即上次所选;未存 = 系统默认 = 无勾选
             val selected = savedRepId == layerRepId
 
@@ -271,7 +274,7 @@ private fun DetailRow(key: String, value: String) {
             text = key,
             style = MaterialTheme.typography.bodyMedium,
             color = colors.onSurfaceVariant,
-            modifier = Modifier.width(54.dp)
+            modifier = Modifier.widthIn(min = 54.dp)
         )
         Text(
             text = value,

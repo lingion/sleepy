@@ -258,6 +258,8 @@
     <string name="course_detail_delete">Delete</string>
     <string name="course_detail_edit_course">Edit this class</string>
     <string name="course_field_name">Course</string>
+    <string name="course_detail_blank">—</string>
+    <string name="course_detail_name_separator">", "</string>
     <string name="course_field_teacher">Teacher</string>
     <string name="course_field_room">Room</string>
     <string name="course_field_note">Note</string>

@@ -253,6 +253,8 @@
     <string name="course_detail_delete">刪除</string>
     <string name="course_detail_edit_course">編輯這節課</string>
     <string name="course_field_name">課程</string>
+    <string name="course_detail_blank">—</string>
+    <string name="course_detail_name_separator">、</string>
     <string name="course_field_teacher">老師</string>
     <string name="course_field_room">地點</string>
     <string name="course_field_note">備註</string>

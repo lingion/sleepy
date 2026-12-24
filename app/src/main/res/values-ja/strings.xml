@@ -253,6 +253,8 @@
     <string name="course_detail_delete">削除</string>
     <string name="course_detail_edit_course">この授業を編集</string>
     <string name="course_field_name">授業</string>
+    <string name="course_detail_blank">—</string>
+    <string name="course_detail_name_separator">、</string>
     <string name="course_field_teacher">教員</string>
     <string name="course_field_room">教室</string>
     <string name="course_field_note">メモ</string>
