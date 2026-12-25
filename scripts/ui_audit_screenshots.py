@@ -28,6 +28,78 @@ def dump_ui_with_retry(*args, **kwargs):
 
 base.dump_ui = dump_ui_with_retry
 
+_tap_text_once = base.tap_text
+missed: list[str] = []
+
+
+def tap_text_recorded(text: str, *args, **kwargs) -> bool:
+    """记下没点到的入口：base.run_screen 会照常截图，不记就会把错页当成对的。"""
+    ok = _tap_text_once(text, *args, **kwargs)
+    if not ok and text != "今日":  # go_home 的兜底点击不算
+        missed.append(text)
+    return ok
+
+
+base.tap_text = tap_text_recorded
+
+
+def page(name: str, *steps) -> base.Screen:
+    """字符串是要点的文字，SCROLL 是上滑一屏。"""
+    return base.Screen(name, f"x-{name}.png",
+                       steps=[s if isinstance(s, tuple) else ("tap_text", s) for s in steps])
+
+
+SCROLL = ("swipe", 540, 1800, 540, 600)
+
+# 原脚本没有覆盖、但界面有改动的页面；长页另截下半部分。
+EXTRA_SCREENS = [
+    page("schedule-display", "我的", "课表设置"),
+    page("schedule-display-bottom", "我的", "课表设置", SCROLL, SCROLL),
+    page("backup", "我的", "备份与恢复"),
+    page("about-middle", "我的", "关于", SCROLL),
+    page("about-bottom", "我的", "关于", SCROLL, SCROLL, SCROLL),
+    page("general-bottom", "我的", "通用", SCROLL, SCROLL),
+    page("reminder-bottom", "我的", "提醒", SCROLL, SCROLL),
+    page("reminder-tables", "我的", "提醒", "需要提醒的课表"),
+    page("widget-bottom", "我的", "小组件", SCROLL, SCROLL),
+    page("widget-gallery", "我的", "小组件", "添加或管理桌面小组件", "添加小组件"),
+    page("theme-bottom", "我的", "外观与主题", SCROLL, SCROLL),
+    page("theme-editor", "我的", "外观与主题", "新建主题"),
+    page("period-tables", "我的", "作息表数"),
+    page("edit-table-manual-bottom", "我的", "作息表数", "新建作息表", SCROLL),
+    page("edit-schedule", "课表管理", "当前课表"),
+    page("add-table", "课表管理", "添加课表"),
+    page("add-course-manual", "课表管理", "添加课程", "手动添加课程"),
+    page("add-course-existing", "课表管理", "添加课程", "从现有课表"),
+    page("share-schedule", "课表", "分享课表"),
+    page("switch-schedule", "课表", "切换课表"),
+    page("edit-course", "课表", "大学英语", "编辑这节课"),
+    page("export-bottom", "课表管理", "备份与导出", SCROLL, SCROLL),
+]
+
+
+def device_online() -> bool:
+    return base.adb("get-state", check=False).stdout.strip() == "device"
+
+
+def capture(screen) -> bool:
+    """截一页，入口没点到就重来一次；仍不对则改名留作排查，不混进正常结果。"""
+    target = base.SCREENSHOTS_DIR / screen.file
+    for attempt in range(2):
+        missed.clear()
+        try:
+            base.run_screen(screen)
+            if not missed:
+                return True
+            print(f"[!!] {screen.name}: 没点到 {missed}")
+        except Exception as exc:  # 单页失败不影响其余页面，最后统一报错
+            print(f"[!!] {screen.name}: {exc}")
+        if target.exists():
+            target.replace(target.with_name("failed-" + target.name))
+        if not device_online():
+            break
+    return False
+
 
 def launch() -> None:
     base.adb("shell", "monkey", "-p", base.RELEASE_PACKAGE, "-c", "android.intent.category.LAUNCHER", "1")
@@ -69,14 +141,18 @@ def main() -> int:
             raise RuntimeError(f"主题没有生效: {key} 应为 {value}")
 
     failed = []
-    for screen in base.SCREENS:
-        if screen.name == "theme-dark":  # 它会改主题，深色已由本脚本整体覆盖
+    # theme-dark 会改主题，深色已由本脚本整体覆盖。
+    screens = [s for s in base.SCREENS if s.name != "theme-dark"] + EXTRA_SCREENS
+    for screen in screens:
+        if (base.SCREENSHOTS_DIR / screen.file).exists():  # 续跑时只补缺的
             continue
-        try:
-            base.run_screen(screen)
-        except Exception as exc:  # 单页失败不影响其余页面，最后统一报错
-            print(f"[!!] {screen.name}: {exc}")
-            failed.append(screen.name)
+        if capture(screen):
+            (base.SCREENSHOTS_DIR / f"failed-{screen.file}").unlink(missing_ok=True)
+            continue
+        failed.append(screen.name)
+        if not device_online():
+            print("[!!] 模拟器已掉线，剩余页面留给下一台补截")
+            return 1
     if failed:
         print("失败页面: " + ", ".join(failed))
     return 1 if failed else 0

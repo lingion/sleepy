@@ -35,7 +35,7 @@ jobs:
   capture:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 100
     strategy:
       fail-fast: false
       matrix:
@@ -61,7 +61,26 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
+      - name: Capture
+        id: first
+        continue-on-error: true
+        timeout-minutes: 45
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          disk-size: 6000M
+          heap-size: 1024M
+          ram-size: 4096M
+          script: python3 scripts/ui_audit_screenshots.py --style ${{ matrix.style }} --mode ${{ matrix.mode }} --apk "$GITHUB_WORKSPACE/apk/app-x86_64-debug.apk"
+      # 模拟器偶尔中途掉线，换一台只补缺的页面。
+      - name: Capture missing pages
+        if: steps.first.outcome == 'failure'
+        timeout-minutes: 45
+        uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           arch: x86_64
