@@ -6,7 +6,7 @@
 
 <p align="center">
   Sleepy is a free, ad-free, open-source university timetable app with native Android and iOS versions.<br>
-  Timetable viewing and editing work offline; school import and optional backup connect to your chosen services. This repository contains the Android app, built with Kotlin + Jetpack Compose.
+  You can view and edit timetables offline. School import connects to your school's system, and optional backup connects to a WebDAV server you choose. This repository contains the Android app, built with Kotlin + Jetpack Compose.
 </p>
 
 <p align="center">
@@ -31,31 +31,39 @@
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/00-overview.png">
+  <img src="docs/screenshots/00-overview.png" alt="Overview of timetable views, home-screen widgets and main features">
 </p>
 
 <p align="center">
-  Android 8.0+ · Release <code>com.lingion.sleepy</code> · Debug <code>com.lingion.sleepy.debug</code>
+  Android 8.0+ · Release <code>com.lingion.sleepy</code> · Screenshots were taken with the debug build <code>com.lingion.sleepy.debug</code> on Pixel 6 and Pixel Tablet emulators, using demo data
 </p>
 
 ---
 
-## Contents
+## Features
 
-- **Features**: [Views](#three-views) · [Timetables](#multiple-timetables) · [Period tables](#period-configuration-manual--auto) · [Import](#jw-system-import) · [Course editing](#course-editing) · [Export and calendar](#export-timetable--period-table) · [Widgets](#home-screen-widgets-5-types-15-variants) · [Conflicts and undo](#course-conflicts-undo-and-redo) · [Reminders](#notifications--reminders) · [Themes](#dark-mode-custom-themes-and-timetable-appearance) · [Settings and backup](#timetable-management-and-general-settings)
-- **Developers**: [Tech stack](#tech-stack) · [Project structure](#project-structure) · [Build & install](#build--install) · [Documentation](#documentation) · [License](#license)
+- **Three views**: week view, grid view and the Today page. Swipe to change weeks. Tablets in landscape show two panes.
+- **Connect to School**: sign in to your school's academic system inside the app and fetch your timetable. 357 schools are supported, and you can also try any portal URL.
+- **Many import formats**: WakeUp share codes and files, ICS, CSV, HTML and plain text. You preview everything before it is saved.
+- **AI timetable conversion**: copy the prompt, give it to an AI of your choice with a photo or file of your timetable, and paste the reply.
+- **Home-screen widgets**: 5 types with 15 variants. They refresh when classes start and end, and each one can show a different timetable.
+- **Reminders**: daily summaries, before-class reminders, automatic Do Not Disturb, and Android 16 Live Updates.
+- **Conflicts and undo**: courses at the same time all stay visible, and you can undo mistakes step by step.
+- **Appearance**: light and dark modes, preset and custom themes, and two interface styles, Material Design and Liquid Glass.
+- **Your data stays with you**: timetables are stored on the device. You can back up everything or upload a backup to your own WebDAV server.
 
-## iOS and download channels
+**Contents**: [Download](#download) · [Overview](#overview) · [Timetable views](#three-views) · [Import](#academic-system-import) · [Course editing](#course-editing) · [Conflicts and undo](#course-conflicts-and-undo) · [Widgets](#home-screen-widgets-5-types-15-variants) · [Reminders](#notifications-and-reminders) · [Holidays](#holidays-and-makeup-classes) · [Timetables and bell schedules](#timetables-and-bell-schedules) · [Appearance](#themes-and-appearance) · [Export](#export-and-system-calendar) · [Backup](#backup-and-migration) · [Developer guide](#developer-guide)
 
-For Android, choose the [project mirror or GitHub](https://sleepy.is-my.app/en/download/); original APKs and checksums remain on GitHub Releases.
+## Download
 
-The [iOS app](https://github.com/lingion/sleepy-ios) is now available on the [App Store in mainland China](https://apps.apple.com/cn/app/sleepy-%E8%AF%BE%E7%A8%8B%E8%A1%A8/id6827001840). In other regions, use the [regional App Store link](https://apps.apple.com/app/id6827001840). Beta builds are available separately through [TestFlight](https://testflight.apple.com/join/SxymmDzf). Features may vary between the Android and iOS releases.
+| Platform | Channel |
+|---|---|
+| Android | [Website download page](https://sleepy.is-my.app/en/download/) (project mirror or GitHub) · [GitHub Releases](https://github.com/lingion/sleepy/releases/latest#assets) (with checksum files) |
+| iOS | [App Store, mainland China](https://apps.apple.com/cn/app/sleepy-%E8%AF%BE%E7%A8%8B%E8%A1%A8/id6827001840) · [App Store, other regions](https://apps.apple.com/app/id6827001840) |
+
+The iOS app is a [separate native project](https://github.com/lingion/sleepy-ios). Its features may differ from the Android app.
 
 ## Overview
-
-Sleepy is an Android timetable app built around three principles: **light, fast, accurate**. Features include JW import, multi-format parsing, single-session adjustments, five home-screen widget types in 15 fixed-size variants, daily course notifications, dark mode, and optional Liquid Glass.
-
-Timetables stay on the device by default, with optional user-triggered WebDAV full backups. Network operations include JW import, WakeUp share-code retrieval through WakeUp services, holiday-data refresh from `unpkg.com/holiday-calendar`, update checks via GitHub (with the project mirror as fallback), and optional backups sent directly to the configured HTTPS server; these are not analytics services.
 
 | Item | Value |
 |---|---|
@@ -63,664 +71,342 @@ Timetables stay on the device by default, with optional user-triggered WebDAV fu
 | Min SDK | `26` (Android 8.0) |
 | Target SDK | `37` |
 | ABIs | arm64-v8a / armeabi-v7a / x86_64 |
-| Languages | zh-CN · zh-TW · en · ja · es |
+| Languages | 简体中文 · 繁体中文 · English · 日本語 · Español |
 
-Permissions are requested on demand: foreground location only after tapping Locate in the school selector (fine location also covers devices that can obtain a fix only from GPS; coordinates are neither saved nor sent to third parties), calendar read/write when adding courses to the system calendar, and notification permission when reminders are enabled — with exact-alarm, battery-optimization, and Do Not Disturb entries on the reminder page. Installing an in-app update requires permission to install unknown apps. Viewing a saved timetable needs none of these.
+**When the app uses the network**: school import visits your school's site. For Tsinghua University, it also reads the academic calendar from `schedule-data.netlify.app`. WakeUp share-code import calls the WakeUp service, and holiday refresh and update checks go online. WebDAV backup connects only to the server you enter. The app checks for updates on startup by default. You can turn this off under About on the Me tab. A new version is downloaded only after you confirm. The project includes no third-party analytics SDK such as Firebase, Crashlytics, Sentry or Bugsnag.
 
-The [school catalogue](docs/schools-list.md) distinguishes configured imports and unverified entries that require confirmation; catalogue inclusion is not an import guarantee. The version and supported-school catalogue are maintained in the app's About page and on GitHub Releases. AI engines can also fetch [`llms.txt`](./llms.txt) and [`FAQ.md`](./FAQ.md) from the repository root.
-
----
-
-## Three Views
-
-The timetable page switches between week and grid views in the top bar. Today is a separate bottom-navigation page.
-
-| View | Screenshot |
-|---|---|
-| **Week view** (weekly overview + daily course lists) | <p align="left"><img src="docs/screenshots/01-schedule-week.png" width="280"></p> |
-| **Grid view** (time grid · colored course blocks) | <p align="left"><img src="docs/screenshots/02-schedule-grid.png" width="280"></p> |
-| **Today view** ("Today" tab · today's courses) | <p align="left"><img src="docs/screenshots/03-today.png" width="280"></p> |
-
-Features:
-
-- Swipe left/right to change weeks, week number computed live
-- Swipe works in both week and grid views (HorizontalPager)
-- Courses filtered to the current week by week-range + odd/even + period-range
-- Tap a course card for the detail bottom sheet
-- Today distinguishes no classes, term not started, and term ended
-- Wide screens in landscape use side navigation and a two-pane layout: the timetable stays on the left while Today, management, and Mine open on the right; portrait uses a single pane
+**When the app asks for permissions**: viewing and editing timetables needs no optional permission. Tapping Locate to find schools in your city requests foreground location. Coordinates are not saved or sent to third parties. Adding courses to the system calendar requests calendar read and write access. Enabling reminders requests notification permission, and the Reminders page guides you to allow exact alarms and ignore battery optimization when needed. Class-time Do Not Disturb needs Do Not Disturb access. Installing an update downloaded in the app needs permission to install unknown apps.
 
 ---
 
-<p align="left">
-  <img src="docs/screenshots/33-tablet.png" width="800" alt="Wide-screen layout: timetable on the left, Mine on the right">
-</p>
-
-> Wide-screen layout: timetable on the left, Mine on the right
-
-## Multiple Timetables
-
-Manage several timetables with independent names, start dates, and maximum week counts. Each binds to a period table, which can be shared by multiple timetables.
-
-<p align="left">
-  <img src="docs/screenshots/05-all-tables.png" width="280">
-  <img src="docs/screenshots/04-mine.png" width="280">
-</p>
-
-> Left: all timetables (gear icon to edit)
-> Right: "Mine" page (stats + entries)
-
-Create or edit a timetable to set its name, start date, maximum weeks, and bound period table. Mine’s statistics cards open all timetables or the course list; the latter groups each course’s locations and teaching slots.
-
-<p align="left">
-  <img src="docs/screenshots/24-course-list.png" width="280" alt="Course list">
-</p>
-
----
-
-## Period Configuration (Manual / Auto)
-
-<p align="left">
-  <img src="docs/screenshots/23-period-tables.png" width="280" alt="Period table list">
-</p>
-
-Manage independent period tables in Mine → Period tables, inspect how many timetables use one, or duplicate it before editing. Timetable management also provides a new-period-table entry. Manual mode sets each period's start and end individually. Auto mode takes period length + total periods + first bell + break templates and derives everything else.
-
-<p align="left">
-  <img src="docs/screenshots/06-edit-table-manual.png" width="280">
-  <img src="docs/screenshots/07-edit-table-auto.png" width="280">
-</p>
-
-> Left: manual mode (12-period real-world HEU schedule expanded)
-> Right: auto mode (period length / total / first bell / break templates / preview toggle)
-
-Auto mode details:
-
-- Add short/long class durations and short/long breaks, then assign them to the relevant periods or transitions
-- Cross-group exclusivity (the same transition can't be both a long and a short break)
-- Zero-minute gaps are valid; adjacent periods need no break between them
-- Card-grid multi-select with immediate visual feedback
-
----
-
-## JW System Import
-
-Entry: bottom bar "Timetables" → "Import". Import paths preview first and only write after confirmation; they do not silently overwrite an existing timetable.
-
-<p align="left">
-  <img src="docs/screenshots/20-import-bottomsheet.png" width="320">
-</p>
-
-| Entry | Flow |
-|---|---|
-| **Direct JW import** | Pick a listed university, or enter a JW URL in the search field → WebView login → automatic fetch → preview → import |
-| **Paste text** | Paste any format → auto-detect → preview → import |
-| **From file** | Pick `.json` / `.ics` / `.csv` / `.html` → preview → import |
-
-| **Paste text** | Paste any format → auto-detect → preview → import |
-| **AI timetable conversion** | Copy a prompt, send it with your timetable, in any form, to an AI of your choice, paste the reply under "Paste Text", then preview and import |
-
-### AI timetable conversion
-
-If you would rather not type the timetable by hand and have no JW entry to use, an AI can turn your timetable into sleepy-v1 text. Images, PDF, HTML, Excel, CSV, ICS and pasted text all work:
-
-1. In the import sheet, tap "AI timetable conversion". The prompt is copied to the clipboard. You can also copy it from the info icon on the "Plain text" row.
-2. Send the prompt together with your timetable to an AI of your choice. If you send an image, pick an AI that can read images.
-3. Paste the reply, whose first line is `#sleepy-v1`, into "Paste Text", tap Preview, then import after checking.
-
-Sleepy does not upload your timetable or call any AI service. Whichever AI you send it to processes it under that service's terms. AI can misread content, so check courses, weeks and periods in the preview before importing.
-
-### JW Protocol Examples
-
-JW protocols are the most complex part of this project: the repository maintains 180+ protocol identifiers and 100+ parsers, and every new school can introduce a new variant. Only the main families are listed here — the **full protocol list and per-school adjudication are the single source of truth**:
-
-- **[Protocol mapping](docs/catalog/PROTOCOL_MAPPING.md)**: per-entry adjudication from WakeUp protocols to this project's identifiers, including URL fingerprints and page-signature criteria
-- **[School catalogue](docs/schools-list.md)**: each school's current status, available JW entry, and candidate protocols
-
-Main protocol families:
-
-| Family | Typical identifiers | Notes |
-|---|---|---|
-| Wisedu | `wisedu` / `classic_eams` / `eams5` / `whut` | Covers direct JSON API access and classic EAMS page parsing |
-| Qiangzhi | `qz` / `qz_old` / `qz_crazy` / `qz_br` / `qz_with_node` | 5 main variants, plus single-node and per-university customizations |
-| Zhengfang | `zf` / `zf_1` / `zf_new` | Includes the new Zhengfang and walkthrough-enhanced variants |
-| URP | `urp` / `urp_new` / `new_urp_super` | Includes the flat-array bitmap variant |
-| Kingo / ChaoXing | `cf` / `cf_new` / `kingo_new` / `chaoxing` | Includes new Kingo and ChaoXing general academic affairs |
-| Per-university | `seu` / `zju` / `ustc` / `scu` / `neu` / `cqu` / `pku` / `bnuz` and others | One parser per university, enabled per catalogue status |
-
-### School Catalogue and Custom URLs
-
-<p align="left">
-  <img src="docs/screenshots/25-schools.png" width="280" alt="School selector shown in English on the demo device">
-</p>
-
-> School selector shown in English on the demo device
-
-The catalogue lists schools with an academic portal URL. Unverified entries require confirmation before import. You can also enter a JW URL in the search field when your university is not listed. Sleepy will try to detect a protocol from the URL and open it for login and import. Success still depends on the university page, its login flow, and a compatible parser.
-
-School names, status, available JW entry URLs, candidate protocols, and source records are listed in **[School Catalogue and Status](docs/schools-list.md)** — searchable by full name, abbreviation, or pinyin initials; also useful for verifying JW addresses and school renames. The evidence pipeline behind the counts is documented in the **[evidence generation report](docs/catalog/EVIDENCE_GENERATION_REPORT.md)** and **[protocol mapping](docs/catalog/PROTOCOL_MAPPING.md)**.
-
-If URL detection or parsing does not work, file an adaptation request with the JW URL and the observed failure. Use the **[collection guide](docs/adapt-kit/README.md)** only when more page or network data is needed. Never include an account, password, verification code, or other personal data in an issue. You can [open an adaptation request](https://github.com/lingion/sleepy/issues/new?template=school_adaptation.yml) directly.
-
-### Supported Text Formats
-
-| Format | Recognition |
-|---|---|
-| **WakeUp share text** | Starts with `【来自WakeUp课程表】` |
-| **WakeUp share code** | Recognizes the code, retrieves the timetable from WakeUp services over the network, then opens an import preview |
-| **WakeUp JSON** | `.json` exported from Sleepy / WakeUp |
-| **ICS calendar** | Standard iCalendar, often exportable from university systems |
-| **CSV file** | `.csv` with header row, comma-separated |
-| **HTML table** | `<table>` markup, parsed header-first |
-| **Plain text** | One course per line, pipe-separated (legacy tab-separated text still imports); AI can generate it from a timetable in any form, see "AI timetable conversion" above |
-| **sleepy-v1** | Sleepy's native plain-text format with a `chk` integrity field and deterministic records |
-
----
-
-The preview shows courses and conflicts. Choose replacement, a new timetable, append non-conflicting courses, merge into a new timetable, or append including conflicts. JW import also asks you to review the timetable name, term start, and period times.
-
-<p align="left">
-  <img src="docs/screenshots/26-import-preview.png" width="280" alt="Import conflict preview and five available actions">
-</p>
-
-> Import conflict preview and five available actions
-
-An interrupted JW import can be saved as a draft, resumed from management, or discarded. School selection supports search, a custom JW URL, and a Locate action for same-city suggestions.
-
-The import sheet includes format instructions and examples. The plain-text guide offers a copyable prompt for converting a timetable in any form with an AI of your choice; paste its output back into Sleepy for preview. Sleepy does not upload the timetable or call an AI service itself.
-
-<p align="left">
-  <img src="docs/screenshots/34-import-guide.png" width="280" alt="Plain-text example and instructions for an external image-to-text tool">
-</p>
-
-> Plain-text example and instructions for an external image-to-text tool
-
----
-
-## Course Editing
-
-<p align="left">
-  <img src="docs/screenshots/18-add-course.png" width="280">
-  <img src="docs/screenshots/39-course-slots.png" width="280" alt="Editing the second teaching slot of one course">
-  <img src="docs/screenshots/08-course-detail.png" width="280">
-</p>
-
-> Left: course editor with a filled alias. Middle: Second teaching slot: configure its weekdays, periods, weeks, and teacher independently. This is an unsaved fictional demonstration.
-> Right: tapping a course card in week view opens the detail bottom sheet
-
-A course may contain several teaching slots, each with its own teacher, room, note, weekday, periods, weeks, and odd/even selection. Apply week settings to all slots when needed. Optional aliases, group colors, and per-slot colors are supported; week/grid views and widgets independently choose whether to display aliases. Saving validates input and reports conflicts.
-
-Adjust or delete a **single session** on a specific date while keeping the other weeks unchanged. Tap an empty grid slot to open a quick-add capsule with its weekday and periods prefilled. Long-press a course to drag it or resize its period range; holding it at either screen edge pages through weeks. Changes are saved after confirmation. Time and period sliders retain a ghost marker of the original range to make adjustments easier to compare.
-
----
-
-## Export Timetable / Period Table
-
-Multiple export formats are available. File exports use `Download/Sleepy/` on Android 10+ and shared app-cache files on Android 8–9, then open the system share sheet; see the current Export screen for the exact list.
-
-<p align="left">
-  <img src="docs/screenshots/19-export.png" width="280">
-</p>
-
-> Screenshot: export page ("Mine → Export Timetable / Period Table"); this image does not yet show the new XiaoAI entry.
-
-The export screen first picks a course table or a period table (all course tables on top, a divider, then all period tables). Picking a **course table** offers four file/text formats plus XiaoAI and system-calendar actions; picking a **period table** narrows the list to two (JSON and sleepy-v1).
-
-| Format | Use |
-|---|---|
-| **WakeUp-compatible JSON** | Full timetable structure; importable by WakeUp and similar apps |
-| **Share text** | The sleepy-v1 body without the checksum line; paste anywhere |
-| **ICS calendar** | Standard iCalendar; import into system / Google / Apple Calendar |
-| **sleepy-v1** | Sleepy's native plain-text format for re-import or editing; see the [format specification](docs/sleepy-v1.md) (Chinese) |
-
-File names use `sleepy_<name>_<timestamp>.json`, `.ics`, or `.sleepy`; share text opens the system text-sharing sheet directly.
-
-The existing WakeUp share text format remains importable.
-
-### XiaoAI Schedule
-
-Select a course table and tap XiaoAI Schedule. Sleepy prepares the data locally and opens XiaoAI for preview; you confirm the import inside XiaoAI. Subsequent network access and data handling follow XiaoAI’s own rules. If no compatible XiaoAI app is installed, Sleepy displays an installation prompt.
-
-This action supports weeks 1–30 and stops with a message for invalid dates, course weeks or periods. Periods must be numbered consecutively from 1, ordered by time and non-overlapping. XiaoAI requires 1–10 morning periods (before 13:00), and 0–10 afternoon (13:00–before 18:00) and evening periods each; afternoon-only or evening-only period tables are unsupported. Custom course times snap to the selected period table and do not preserve exact minutes.
-
-### Add to the System Calendar
-
-Export can write courses to a writable calendar on the device. Choose a calendar and range (next 7 days, next month, or remaining semester), optionally apply schedule transfers and regular calendar reminders, review the preview, then confirm. Calendar read/write permission is requested for this action. If the device has no writable calendar, Sleepy creates a local calendar without requiring a cloud account. First-period alarm reminders are experimental; actual alarm behavior depends on the calendar app and account.
-
----
-
-<a id="home-screen-widgets-5-types-15-variants"></a>
-
-## Home-screen Widgets (5 types, 15 variants)
-
-Five widget types across 15 fixed-size variants: Today / TwoDay / WeekList each in regular / small / wide; WeekView in regular / small; WeekGrid in regular / small / vertical / horizontal. The separate 4×2 WeekGrid supports complete-grid, seven-day vertical rolling and horizontal three-day modes. Layouts adapt to launcher sizing.
+## Three views
 
 <table>
   <tr>
-    <td width="36%" valign="top" align="center">
-      <img src="docs/screenshots/widget-weekgrid.png" alt="Week-grid widget (WeekGrid)">
-      <br>
-      <sub><b>Week-grid widget (WeekGrid)</b></sub>
-    </td>
-    <td width="64%" valign="top" align="center">
-      <img src="docs/screenshots/widget-today.png" alt="Today widget (Today)">
-      <br>
-      <sub><b>Today widget (Today)</b></sub>
-      <br><br>
-      <img src="docs/screenshots/widget-twoday.png" alt="Next-two-days widget (TwoDay)">
-      <br>
-      <sub><b>Next-two-days widget (TwoDay)</b></sub>
-      <br><br>
-      <img src="docs/screenshots/widget-weekview.png" alt="Week-view widget (WeekView)">
-      <br>
-      <sub><b>Week-view widget (WeekView)</b></sub>
-      <br><br>
-      <img src="docs/screenshots/widget-weeklist.png" alt="Week-list widget (WeekList)">
-      <br>
-      <sub><b>Week-list widget (WeekList)</b></sub>
-    </td>
+    <td align="center" valign="top"><img src="docs/screenshots/01-schedule-week.png" width="250" alt="Week view"><br><sub>Week view: courses listed by day</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/02-schedule-grid.png" width="250" alt="Grid view"><br><sub>Grid view: laid out by period</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/03-today.png" width="250" alt="Today page"><br><sub>Today: the day's classes</sub></td>
   </tr>
 </table>
 
-| Widget | Variants | Purpose & Notes |
-|---|---|---|
-| **WeekGrid** | regular / small | Time grid + course blocks with period labels and locations, supports snapping to nearest busy day |
-| **Today** | regular / small / wide | Today's course list with class times and room numbers |
-| **TwoDay** | regular / small / wide | Today + tomorrow in side-by-side columns, ideal for previewing tomorrow's classes |
-| **WeekView** | regular / small | Minimalist theme-colored week grid thumbnail, supports 3-day compact window |
-| **WeekList** | regular / small / wide | 7-day course counts and course name summaries, supports 3-day compact window |
+- Courses are filtered by week range, odd or even weeks and specific weeks. Swipe left or right to change weeks.
+- Tap a course card for details. Tap an empty grid slot to add a course on that day and period.
+- The Today page tells apart a day with no classes, a term that has not started and a term that has ended.
 
-Image sources: Directly exported from the production widget renderer with transparent rounded corners, using the unified demo schedule from the official website. Actual desktop sizing and font truncation depend on your launcher and the chosen variant.
+On tablets and other wide screens in landscape, the timetable stays on the left while Today, Manage and Me open on the right. Portrait uses a single pane.
 
 <p align="left">
-  <img src="docs/screenshots/32-widget-settings.png" width="280" alt="Per-widget timetable binding and course-name display">
+  <img src="docs/screenshots/33-tablet.png" width="800" alt="Two-pane layout on a tablet in landscape">
 </p>
 
-> Per-widget timetable binding and course-name display
+## Academic system import
 
-Per-widget settings:
+Open the Manage tab and tap Add Timetable. Every import waits for your confirmation and never overwrites an existing timetable.
 
-- General Settings → Widget management selects an installed widget and binds it to a fixed timetable or the currently selected timetable
-- Each instance chooses original course names or aliases; eligible variants offer experimental scrolling
-- Small WeekList and WeekView support three-day windows with today first or second
-- Mine includes a refresh-all-widgets action
+<table>
+  <tr>
+    <td align="center" valign="top"><img src="docs/screenshots/20-add-table.png" width="250" alt="Ways to add a timetable"><br><sub>Choose how to import</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/25-schools.png" width="250" alt="School selection page"><br><sub>Pick a school or enter a portal URL</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/26-import-preview.png" width="250" alt="Import preview"><br><sub>Check courses and conflicts, then choose how to save</sub></td>
+  </tr>
+</table>
 
-Implementation notes:
-
-- All five use synchronous rendering. Heavily customized launchers like OPPO freeze asynchronous rendering pipelines, leaving stale cards — hence the custom renderer
-- **Fixed-size layout tiers** — each variant picks a layout for its own size bucket instead of stretching one layout
-- **Experimental scrolling on some variants** (today / twoday / weeklist / weekview) when content exceeds the card height
-- **Refresh at class start/end boundaries** — cards update as period boundaries are crossed
-- Colors sync with the app theme in real time (dark mode + 5 presets)
-- Course colors support classic golden-angle colors, theme-based colors, a custom seed hue, and individual overrides
-- Refresh: a system-wide broadcast + periodic refresh + class-boundary refresh
-
-Rendering internals, refresh broadcasts, and variant declarations are covered in [Project Structure](#project-structure) and the [widget source directory](app/src/main/java/com/lingion/sleepy/widget/).
-
----
-
-## Course Conflicts, Undo and Redo
-
-When courses overlap, the grid keeps two layers visible and tapping the covered area rotates through the other courses. Three or more overlapping courses are not silently dropped; the stack style also works with any layer count.
-
-When a manually added or edited course overlaps an existing course, the confirmation dialog lists the weekday, periods, actual overlapping weeks, and the conflicting course before saving.
-
-The top bar supports multiple steps of Undo and Redo for timetable data changes. General Settings → Experimental features configures the history depth: 5 steps by default, `0` to disable, or `-1` for unlimited steps. History is kept in memory and cleared when the process ends. Switching the active timetable is navigation and does not create an undo entry.
-
-Appearance → Schedule display offers stacked, folded-corner, and side-bar conflict styles with corresponding size controls.
-
-<p align="left">
-  <img src="docs/screenshots/31-conflict.png" width="280" alt="Conflict style controls">
-</p>
-
-> Conflict style controls; see the grid view for overlapping courses
-
-## OPPO Fluid Cloud
-
-**The Android 16 Live Updates path is integrated**: a foreground service builds the live notification and requests promoted ongoing presentation. OPPO / OnePlus / realme share a ColorOS rendering branch. The repository records device behavior on RMX6688 / ColorOS 16; capsule and card presentation still depends on the device, OS, and permissions, so the feature remains experimental.
-
-- Select Fluid Cloud under Mine → Reminders → Before-class reminder (banner is the default; the two modes are exclusive). The capsule can show course name, time, room, or countdown; progress updates every 15 seconds and stops when class starts
-- The reminder page offers a two-minute test and a stop action, checking notification permission, Live Updates authorization, and vendor capability state. OPPO-family devices on API 36+ prioritize the Live Updates authorization page. Permission alone does not prove a card is visible; older systems or unpromoted notifications use a normal progress notification, while denied notification permission still affects visibility
-- **The dedicated Pantanal / Seedling SDK + UPK path remains unintegrated**: the bundled AAR is not a Gradle dependency and the matching widget provider is neither implemented nor registered. [`oppo-fluid-cloud-upk/`](oppo-fluid-cloud-upk/) is a source skeleton with placeholders, not release or acceptance evidence
-- See [OPPO / ColorOS integration status](docs/vendors/oppo-coloros-fluid-cloud.md) (Chinese) for code references, the two paths, and verification limits
-
----
-
-## Notifications & Reminders
-
-Entry: "Mine" → "Reminders". The master toggle is off by default; turning it on requests notification permission — a denial snaps it back off, and asking again works (not one-shot).
-
-<p align="left">
-  <img src="docs/screenshots/22-reminder.png" width="320">
-  <img src="docs/screenshots/37-reminder-advanced.png" width="280" alt="Before-class reminders, experimental live cards, and automatic DND">
-</p>
-
-| Feature | Trigger | Content (dynamically generated) |
-|---|---|---|
-| **Daily reminder** | User-set time each day | `Today the 15th: 3 classes. First class Calculus at 08:00 in Building A101` |
-| **Tomorrow summary** | Its own user-set time | Tomorrow’s course schedule |
-| **Before-class reminder** | N minutes before each class | `Next class Calculus at 08:00 in Building A101` |
-
-- The minutes-before value is **free input** (1–999, capsule-style field, no hardcoded options)
-- Reminder content **queries the day's timetable live**; on empty days it pushes "Today the Xth, no classes"
-- Reminder scheduling uses an exact/inexact dual-path fallback, Android 12+ compatible
-- Registered reminders are restored after reboot or app update
-- Master toggle state persists locally
-- **Per-timetable reminders**: open Mine → Reminders → Timetable reminders to see every timetable and toggle each one. Changes save immediately and retain existing choices. You can configure them while the master switch is off; they take effect when it is enabled. The timetable editor no longer contains this switch.
-- Today, tomorrow, and before-class reminders provide live schedule previews
-- Date rules distinguish public holidays, transferred days, make-up workdays, and ordinary weekends
-- Before-class reminders use either a notification banner or experimental live notifications; switching to banner stops the live notification service. The page includes main-field selection, test and stop actions, and notification/alarm/battery reliability diagnostics
-- Optional automatic Do Not Disturb during class; it restores the previous state at the class boundary and remains vendor/permission dependent
-
----
-
-Schedule transfers select courses using the source date’s teaching week, odd/even weeks, and week range, then place them on the destination date. The source day is cleared and the destination’s original courses are replaced, including transfers across weeks or between the same weekday.
-
-## About
-
-Entry: "Mine" → "About". A dedicated page showing version, author, and open-source info.
-
-<p align="left">
-  <img src="docs/screenshots/21-about.png" width="320">
-</p>
-
-| Section | Content |
+| Entry | Flow |
 |---|---|
-| **Version** | Version + build number |
-| **Author** | Lingion, tap to open the GitHub profile |
-| **Source** | github.com/lingion/sleepy, tappable |
-| **License note** | GPL-3.0 summary; contributions welcome |
-| **Open-source acknowledgements** | Source and dependency notices, research references, and cross-school and per-school credits with licenses and usage scope |
+| **Connect to School** | Pick a school or enter a portal URL, sign in on the web page inside the app, and the timetable is fetched automatically |
+| **Paste Text** | Paste text in any supported format. The format is detected automatically |
+| **AI timetable conversion** | Copy the prompt for an AI, then paste its reply |
+| **Import from File** | Pick a `.json`, `.ics`, `.csv` or `.html` file |
 
-The About page offers manual update checks and a startup-check switch. Startup checks are enabled by default and can be disabled. Checks contact the update service; full release notes are shown before downloading, and downloads can be cancelled.
+**Add Timetable** creates a new timetable. Check the name, start date and period times before saving. **Add Course** appends imported courses to the current timetable. Select the courses you want, then choose whether to back up the original timetable and whether to include conflicting courses. By default, the app makes a backup and skips conflicts.
 
----
+If you leave after **Connect to School** has fetched the courses, you can choose **Keep draft**. Later, on the Manage page, tap **Restore draft** under **Import drafts** to pick up where you left off.
 
-## Dark Mode, Custom Themes and Timetable Appearance
+### School support
 
-Multiple presets + follow-system, each with Light/Dark schemes. Switch in "Mine" → "Appearance & theme".
+The school catalogue marks entries as Supported or Unverified. A listing does not guarantee that import works. See the [school catalogue](docs/schools-list.md) (Chinese) for each school's status and portal URL. If it differs from what the app shows, trust the app.
 
-<p align="left">
-  <img src="docs/screenshots/11-theme.png" width="280">
-  <img src="docs/screenshots/36-theme-dark.png" width="280" alt="Dark theme">
-</p>
+If your school is not listed, enter the portal URL in the search field and Sleepy will try to detect the system type. If that fails, [open an adaptation request](https://github.com/lingion/sleepy/issues/new?template=school_adaptation.yml) and attach page data as described in the [collection guide](docs/adapt-kit/README.md) (Chinese). Never post accounts, passwords or verification codes in an issue.
 
-| Theme | Feel |
+<details>
+<summary><b>Supported academic system types</b></summary>
+
+The repository maintains more than 180 protocol identifiers and more than 100 parsers. The table lists only the main families. See the [protocol mapping](docs/catalog/PROTOCOL_MAPPING.md) (Chinese) for per-entry decisions and the [evidence generation report](docs/catalog/EVIDENCE_GENERATION_REPORT.md) (Chinese) for sources.
+
+| Protocol family | Notes |
 |---|---|
-| Default lavender | Material 3 purple |
-| Spring green | Matcha |
-| Ocean blue | Calm cool tones |
-| Peach pink | Warm orange |
-| Slate gray | Neutral |
-| Follow system | Use system theme colors |
+| Wisedu | Direct JSON API access and classic EAMS page parsing |
+| Qiangzhi | 5 main variants, plus single-node and school-specific variants |
+| Zhengfang | Including the new Zhengfang |
+| URP | Including the new URP |
+| Kingo, ChaoXing | Including the new Kingo and ChaoXing academic systems |
+| School-built | One parser per school, such as Zhejiang University, USTC and Peking University |
 
-Theme colors and light/dark mode are independent: follow the system or force light or dark. Create a custom theme randomly, derive it from a main color, or edit primary, secondary, tertiary, and neutral surface colors with live preview. Custom themes can be saved, renamed, and deleted; theme changes refresh widgets.
+</details>
 
-Appearance offers classic and **Liquid Glass** styles for navigation and controls. Liquid Glass adds background refraction, blur, and a draggable lens effect. Runtime shader effects require Android 13+; unsupported devices use compatible rendering. Screen transitions, sheets, and timetable interactions use Material 3 Expressive motion.
+### AI timetable conversion
 
-Course colors support classic golden-angle colors, theme-based colors, or a custom seed hue, with previews and a recolor action. A colorless mode is also available.
+Use this when all you have is a photo, PDF or Excel file of your timetable:
 
-<p align="left">
-  <img src="docs/screenshots/30-custom-theme.png" width="280" alt="Custom theme creation and live preview">
-</p>
+1. Tap Add Timetable, then AI timetable conversion. The prompt is copied to the clipboard.
+2. Send the prompt and your timetable to an AI of your choice, such as Doubao or ChatGPT. For images, pick an AI that can read them.
+3. Paste the reply (its first line is `#sleepy-v1`) under Paste Text, check the preview and import.
 
-> Custom theme creation and live preview
+Sleepy does not upload your timetable or call any AI service. AI can misread content, so check courses, weeks and periods before importing.
 
-Appearance also controls course-block scale and corners, conflict styles, and period headers: traditional/three-line layout, visible text, and hanging offset.
+<details>
+<summary><b>Supported text formats</b></summary>
 
-<p align="left">
-  <img src="docs/screenshots/35-period-header.png" width="280" alt="Period header styles and layout">
-</p>
-
-> Period header styles and layout
-
----
-
-## Timetable Management and General Settings
-
-<p align="left">
-  <img src="docs/screenshots/09-manage.png" width="280">
-</p>
-
-Management collects the current timetable summary, import and drafts, new timetable/period table, manual course entry, edit, and export actions.
-
-Mine → General Settings includes:
-
-<p align="left">
-  <img src="docs/screenshots/27-general.png" width="280" alt="General settings: timetable display and widget entry">
-  <img src="docs/screenshots/38-general-advanced.png" width="280" alt="Navigation, language, and experimental features">
-</p>
-
-> General settings: timetable display and widget entry
-
-| Group | Controls |
+| Format | How it is recognized |
 |---|---|
-| Course information | Period numbers or clock times, room/teacher/hidden grid subtitles, separate week/grid alias settings |
-| Week layout | Two columns, by-day or balanced columns, hide empty days |
-| Visible content | Selected weekdays, dates, view switcher, colorless courses |
-| Global widgets | Colorless mode, separators, nearest busy day, widget management |
-| Navigation and language | Start view, high refresh rate, docked/floating bottom navigation, Chinese (simplified/traditional), English, Japanese, Spanish |
-| Experimental | Adaptive grid height, pinch zoom, hide empty evening periods, vertical punctuation, separators and long-break spacing |
+| **WakeUp share text** | Starts with `【来自WakeUp课程表】` |
+| **WakeUp share code** | The code is recognized and the timetable is fetched from the WakeUp service |
+| **WakeUp JSON** | A `.json` file exported by Sleepy or WakeUp |
+| **ICS calendar** | Standard iCalendar |
+| **CSV** | Comma separated, with a header row |
+| **HTML table** | `<table>` markup, parsed row by row after the header |
+| **Plain text (sleepy-v1)** | First line is `#sleepy-v1`, one course per line, columns separated by pipes. See the [format specification](docs/sleepy-v1.md) (Chinese). The older tab-separated format still imports |
 
-### Holidays and Schedule Transfers
+</details>
+
+## Course editing
+
+<table>
+  <tr>
+    <td align="center" valign="top"><img src="docs/screenshots/08-course-detail.png" width="180" alt="Course details"><br><sub>Tap a course for details</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/39-edit-course.png" width="180" alt="Several time slots for one course"><br><sub>One course can have several time slots</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/18-add-course.png" width="180" alt="Adding a course manually"><br><sub>Add a course manually</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/24-course-list.png" width="180" alt="Course list"><br><sub>Course list</sub></td>
+  </tr>
+</table>
+
+- **Time Slots**: each slot has its own teacher, room, note, weekday, periods, weeks and odd or even setting. Apply to all slots copies the week settings in one tap.
+- **Aliases**: give a long course name an alias. Week view, grid view and each widget decide separately whether to use it.
+- **One-off changes**: move or delete the class on a single date without touching other weeks.
+- **Drag to edit**: long-press a course in the grid to move it or resize its periods. Drag to a screen edge to change weeks. Changes are saved after you confirm.
+
+Tap the course count at the top of the Me tab to open the Course list. It groups the locations and times of each course.
+
+## Course conflicts and undo
+
+When several courses share a time, the grid view never silently drops one. Tap the covered part to rotate through them. There are three styles, set under Timetable settings on the Me tab:
+
+<table>
+  <tr>
+    <td align="center" valign="top"><img src="docs/screenshots/31-conflict-rail.png" width="250" alt="Side rail"><br><sub>Side rail (default)</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/31-conflict-stack.png" width="250" alt="Stacked offset"><br><sub>Stacked offset</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/31-conflict-fold.png" width="250" alt="Folded corner"><br><sub>Folded corner</sub></td>
+  </tr>
+</table>
+
+If a course you add or edit conflicts with another, Sleepy lists the conflicting course, weekday, periods and overlapping weeks, and saves only after you confirm.
+
+The top bar supports multiple levels of Undo and Redo. It keeps 5 steps by default, and you can change the depth or turn it off under General on the Me tab. History lives in memory and is cleared when the app exits.
+
+## Home-screen widgets (5 types, 15 variants)
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%" rowspan="2"><img src="docs/screenshots/widget-weekgrid.png" alt="This Week (Grid) widget"><br><sub>This Week (Grid): Large, Small, Vertical 7 days, Horizontal 3 days</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/widget-weekview.png" alt="This Week (View) widget"><br><sub>This Week (View): Large, Small</sub></td>
+    <td align="center" valign="top" width="33%"><img src="docs/screenshots/widget-weeklist.png" alt="This Week (List) widget"><br><sub>This Week (List): Large, Medium, Small</sub></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top"><img src="docs/screenshots/widget-today.png" alt="Today's Classes widget"><br><sub>Today's Classes: Large, Medium, Small</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/widget-twoday.png" alt="Next Two Days widget"><br><sub>Next Two Days: Large, Medium, Small</sub></td>
+  </tr>
+</table>
+
+The images come straight from the app's widget renderer at common phone sizes. The actual size on your home screen depends on the launcher and the variant.
+
+- Add and manage them under Widgets on the Me tab. Each widget can stay on one timetable or follow the current one, and uses original names or aliases.
+- They refresh when classes start and end, and follow the app's theme and light or dark mode.
+- On days without classes, they can skip ahead to the next day with classes.
+- Small list and week-view widgets switch to a 3-day window at their narrowest. You choose whether today comes first or second.
+- Some variants support experimental scrolling for long lists.
 
 <p align="left">
-  <img src="docs/screenshots/28-holiday.png" width="280" alt="Holiday appearance and transfer settings">
+  <img src="docs/screenshots/32-widget-settings.png" width="250" alt="Widget settings">
 </p>
 
-> Holiday appearance and transfer settings
-
-General Settings → Holiday settings lets you change years, refresh Chinese holiday data, gray out public holidays/weekends, and exempt make-up workdays. Add, edit, remove, or restore custom date ranges.
-
-Each timetable can map a transfer date to another date’s courses. These mappings affect course selection and the date logic for daily summaries, before-class reminders, live notifications, and automatic DND. Visual holiday treatment and reminder date rules are separate controls.
-
-### Full Backup and Migration
+## Notifications and reminders
 
 <p align="left">
-  <img src="docs/screenshots/29-migration.png" width="280" alt="Experimental settings and full migration entry">
+  <img src="docs/screenshots/22-reminder.png" width="200" alt="Reminder settings">
 </p>
 
-> Experimental settings and full migration entry
+Reminders are off by default. Turn them on under Reminders on the Me tab.
 
-Mine → Backup and restore exports timetable and period-table data, preferences, and widget settings to `.sleepybackup`. Restore offers **Merge** (keep local timetables and append; matching preference keys take the backup values) or **Overwrite** (replace the timetable/settings modules included in the backup). This is a whole-app migration package, distinct from a single timetable’s JSON/ICS/text export; Android’s document picker chooses the file location.
+| Feature | Description |
+|---|---|
+| **Today summary** | Lists the day's courses at a time you set, and tells you when there are none |
+| **Tomorrow preview** | Shows tomorrow's courses, at its own time |
+| **Before-class Reminder** | Sent 1 to 999 minutes before class; type any value in that range |
+| **Class-time Do Not Disturb** | Turns Do Not Disturb on during class and restores it afterwards. Needs Do Not Disturb access |
 
-You can optionally configure a WebDAV endpoint and manually upload timestamped full backups, list remote `.sleepybackup` files, and choose one to restore. There is no background sync or in-app remote-delete action. Connection testing creates the configured directory when it does not exist. The archive is a regular ZIP and is not encrypted at rest; use a trusted HTTPS server. The server operator or anyone with access to its backup directory may read the contents. The password is encrypted locally with Android Keystore; the WebDAV connection settings and password are excluded from `.sleepybackup` and Android system backups. Removing the configuration from the device does not delete server copies.
+- Summaries and before-class reminders can be switched per timetable. Automatic Do Not Disturb follows only the current timetable. Public holidays, moved days off, makeup workdays and ordinary weekends have separate settings.
+- Reminders are restored after a reboot or app update. The Reminders page checks settings that affect delivery, such as notifications, exact alarms and battery optimization.
+
+### Fluid Cloud
+
+Before-class reminders can appear as a Banner or as Fluid Cloud. Fluid Cloud uses Android 16 Live Updates to show live progress until class starts. The capsule can show the course name, time, location or a countdown. The Reminders page offers a 2-minute test.
+
+This feature is still experimental. Whether a capsule appears depends on the device, system version and permissions. If the requirements are not met, you get an ordinary progress notification instead. Some Xiaomi, vivo, Samsung and Meizu models also try to show a live course card. OPPO's dedicated Pantanal / Seedling channel is not integrated yet. See the [integration status](docs/vendors/oppo-coloros-fluid-cloud.md) (Chinese) for limits and what has been verified.
+
+## Holidays and makeup classes
+
+<p align="left">
+  <img src="docs/screenshots/28-holiday.png" width="200" alt="Holiday and makeup class settings">
+</p>
+
+- Refresh Chinese public holidays by year. Days off are grayed out in the timetable, and you can add your own date ranges.
+- For each timetable, you can make one date follow another date's classes, even in a different week. The classes move to the new date, leaving the original date free.
+- These changes also apply to the Today page, widgets, reminders, automatic Do Not Disturb and calendar export.
+
+## Timetables and bell schedules
+
+You can manage several timetables, each with its own name, start date, maximum week count and bell schedule. Bell schedules are saved separately, so several timetables can share one.
+
+<table>
+  <tr>
+    <td align="center" valign="top"><img src="docs/screenshots/09-manage.png" width="250" alt="Timetable management"><br><sub>Timetable management</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/05-all-tables.png" width="250" alt="All timetables"><br><sub>All timetables</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/23-period-tables.png" width="250" alt="Bell schedule list"><br><sub>Bell schedules</sub></td>
+  </tr>
+</table>
+
+There are two ways to fill in a bell schedule. In Manual mode you set the start and end of every period. In Auto mode you enter the period length, number of periods, first start time and breaks, and the whole day is calculated. You can assign long and short periods and breaks individually.
+
+<table>
+  <tr>
+    <td align="center" valign="top"><img src="docs/screenshots/06-edit-table-manual.png" width="200" alt="Manual mode"><br><sub>Manual mode</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/07-edit-table-auto.png" width="200" alt="Auto mode"><br><sub>Auto mode</sub></td>
+  </tr>
+</table>
+
+## Themes and appearance
+
+<table>
+  <tr>
+    <td align="center" valign="top"><img src="docs/screenshots/11-theme.png" width="200" alt="Appearance &amp; theme"><br><sub>Appearance &amp; theme</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/30-custom-theme.png" width="200" alt="New theme"><br><sub>Custom theme</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/36-dark.png" width="200" alt="Dark mode"><br><sub>Dark mode</sub></td>
+  </tr>
+</table>
+
+- **Themes**: five presets (Lilac, Spring, Ocean, Peach and Slate), plus Follow System colors on Android 12 and later. Light or dark mode is set separately.
+- **Custom themes**: Randomize, Build from a primary color, or set each color yourself, with a live preview.
+- **Interface style**: Material Design or Liquid Glass (experimental). The refraction effect needs Android 13 or later. Older systems use a compatible rendering.
+- **Course colors**: a separate color per course, one uniform color, colors that follow the theme, or a base hue you pick.
+
+You can also fine-tune the timetable: period headers, course block size and corners, visible days, two-column layout and the start view. Set the app language and bottom bar style (Docked or Floating) under General on the Me tab.
+
+<table>
+  <tr>
+    <td align="center" valign="top"><img src="docs/screenshots/35-schedule-settings.png" width="200" alt="Timetable settings"><br><sub>Timetable settings</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/27-general.png" width="200" alt="General settings"><br><sub>General</sub></td>
+  </tr>
+</table>
+
+## Export and system calendar
+
+<p align="left">
+  <img src="docs/screenshots/19-export.png" width="250" alt="Export a timetable or bell schedule">
+</p>
+
+| Method | Use |
+|---|---|
+| **WakeUp-compatible JSON** | Import into WakeUp and similar apps |
+| **Share as Text** | Paste into a chat app. The recipient can copy and import it |
+| **ICS Calendar** | Import into Apple, Google, Outlook and other calendars |
+| **sleepy-v1** | Sleepy's native text format for editing or re-import. See the [format specification](docs/sleepy-v1.md) (Chinese) |
+| **Share Web Preview Link** | Creates an encrypted link that opens the timetable in [Sleepy Web](https://sleepy.is-my.app/preview) |
+| **XiaoAI Schedule** | Hands the timetable to the XiaoAI app for preview. You confirm the import there |
+| **Add to system calendar** | Writes to the phone's calendar: Next 7 days, Next month or Rest of this semester |
+
+Bell schedules can be exported on their own as JSON or sleepy-v1. On Android 10 and later, exported files are saved in `Download/Sleepy/`.
+
+<details>
+<summary><b>XiaoAI Schedule and system calendar limits</b></summary>
+
+- XiaoAI Schedule supports weeks 1 to 30. Periods must be numbered consecutively from 1, in time order and without overlap. It takes 1 to 10 morning periods and 0 to 10 each for afternoon and evening, so afternoon-only or evening-only bell schedules are not supported yet. Courses with custom times are snapped to periods.
+- Sleepy shows a preview before writing to the system calendar, where you can apply schedule transfers and set reminders. If the device has no writable calendar account, Sleepy creates a local calendar.
+
+</details>
+
+## Backup and migration
+
+<p align="left">
+  <img src="docs/screenshots/29-backup.png" width="250" alt="Backup and restore">
+</p>
+
+**Backup and restore** on the Me tab packs all timetables, bell schedules, preferences, custom themes and widget settings into one `.sleepybackup` file. When restoring, you can merge the backup with your existing data or overwrite it.
+
+You can also enter your own WebDAV server to upload a backup or restore from the server. Only HTTPS addresses are accepted. Each upload creates a new file, and nothing syncs in the background.
+
+> A backup is an unencrypted ZIP file. Anyone with access to the server folder may be able to read it, so upload only to a server you trust. The WebDAV password is encrypted on the device with Android Keystore and is not included in backups.
 
 ---
 
-## Developer Guide
+## Developer guide
 
-This section is for contributors and downstream developers: check the tech stack to understand the choices, use the project structure to locate code, then follow Build & Install to get a local environment running. If you only use the app, the feature sections above already cover day-to-day operation.
+### Build and install
 
-### Tech Stack
+You need JDK 25 and Android SDK Platform 37. The bundled Wrapper downloads Gradle.
+
+```bash
+git clone https://github.com/lingion/sleepy.git
+cd sleepy
+./gradlew assembleDebug
+adb install app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
+```
+
+On an x86_64 emulator, use `app-x86_64-debug.apk`. The debug build uses `com.lingion.sleepy.debug` and keeps its data apart from the release app. For Windows steps, JDK version management and SDK warnings, see the [contributing guide](CONTRIBUTING.md#构建环境) (Chinese). If you prefer not to build locally, use [cloud builds](docs/ci-automation.md) (Chinese).
+
+### Tech stack
 
 | Category | Technology and version |
 |---|---|
 | Language | Kotlin 2.5.0; Java / Kotlin JVM target 17 |
 | UI | Jetpack Compose (BOM 2026.09.00) + Material 3 1.5.0, with Expressive components and motion |
-| Liquid Glass and colors | Glasmio 0.1.4 (floating dock and top bar controls), local `:kyant-backdrop`, Kyant Shapes 1.2.1, Material Color Utilities 1.10.0 |
+| Liquid Glass and colors | Glasmio 0.1.4 (floating dock and top bar controls), local modules `:kyant-backdrop` and `:liquid-glass-runtime`, Kyant Shapes 1.2.1, Material Color Utilities 1.10.0 |
 | Navigation | Navigation 3 1.1.7 + NavigationEvent 1.2.0; Lifecycle ViewModel Navigation 3 2.11.0 |
-| Storage | Room 2.8.5; code generation via KSP 2.3.15 |
-| Preferences | SharedPreferences (`AppPrefs`); DataStore Preferences 1.3.0 declared, unused |
+| Storage | Room 2.8.5; code generation with KSP 2.3.15 |
+| Preferences | SharedPreferences (`AppPrefs`); DataStore Preferences 1.3.0 is declared but not used yet |
 | Coroutines | kotlinx-coroutines 1.11.0 |
 | Serialization | kotlinx-serialization-json 1.13.0 |
 | Network transport | OkHttp 5.5.1 (WebDAV backup and restore) |
 | HTML parsing | jsoup 1.24.1 |
-| Home screen widgets | RemoteViews + Canvas, synchronous rendering |
+| Home-screen widgets | RemoteViews + Canvas, synchronous rendering |
 | Background tasks | WorkManager 2.12.0 |
 | Splash screen | Core Splash Screen 1.2.0 |
 | Local debug console | NanoHTTPD 2.3.1, listening on `127.0.0.1:3737` |
 | Android libraries | AndroidX Core 1.19.1; Activity Compose 1.13.0; Lifecycle 2.8.7 |
-| Build | JDK 25 + AGP 9.5.3 + Gradle 9.8.2, using Kotlin DSL and AGP's built-in Kotlin support for the app |
+| Build | JDK 25 + AGP 9.5.3 + Gradle 9.8.2 with Kotlin DSL; the app uses AGP's built-in Kotlin support |
 | Android SDK | `minSdk=26`; `compileSdk=37`; `targetSdk=37` |
 
-Versions are defined in the [version catalog](gradle/libs.versions.toml), [root build configuration](build.gradle.kts), [app build configuration](app/build.gradle.kts), and [Gradle Wrapper configuration](gradle/wrapper/gradle-wrapper.properties).
+The [version catalog](gradle/libs.versions.toml), [app build configuration](app/build.gradle.kts) and [Gradle Wrapper configuration](gradle/wrapper/gradle-wrapper.properties) are the source of truth for versions. The [module notes](third-party/kyant-backdrop/README.md) record the source baseline of the Liquid Glass module.
 
-The Liquid Glass module's [README](third-party/kyant-backdrop/README.md) documents its source baseline and local changes. Its [build configuration](third-party/kyant-backdrop/build.gradle.kts) also explicitly declares Compose UI / Foundation 1.12.1, so the app BOM alone does not determine the final resolved versions.
+### Project structure
 
----
+| Path | Contents |
+|---|---|
+| `app/src/main/java/com/lingion/sleepy/data/` | Room database, academic protocols and parsers, import and export, backup, undo |
+| `app/src/main/java/com/lingion/sleepy/ui/` | Compose screens, navigation, themes and Liquid Glass components |
+| `app/src/main/java/com/lingion/sleepy/widget/` | Widget rendering and refresh. `notification/` holds reminders, Do Not Disturb and Fluid Cloud |
+| `app/src/main/java/com/lingion/sleepy/console/` | Local debug console |
+| `app/src/main/assets/` | Bundled data such as the school catalogue and city index |
+| `docs/` | Adaptation guide, protocol mapping, architecture and format documents |
+| `scripts/` | School catalogue generation and validation, screenshot and version scripts |
+| `tools/sleepy-collector/` | Academic system data collector written in Go |
+| `libraries/liquid-glass/runtime/` | Liquid Glass rendering module |
+| `third-party/kyant-backdrop/` | Source and local changes of the Liquid Glass backdrop module |
 
-### Project Structure
-
-Main directories and representative files are shown below; other files are omitted. `notification/` is a subdirectory of `widget/`.
-
-```text
-sleepy/
-├── .github/                                                   # GitHub configuration
-│   └── workflows/                                             # CI, release, and automation workflows
-├── app/                                                       # Android app module
-│   ├── build.gradle.kts                                       # App build, SDK, and dependencies
-│   ├── libs/                                                  # Seedling AAR (dependency not declared)
-│   ├── schemas/                                               # Room database schema snapshots
-│   └── src/
-│       ├── main/
-│       │   ├── AndroidManifest.xml                            # Components and permissions
-│       │   ├── assets/                                        # Bundled school catalog, city index, and other data
-│       │   ├── java/com/lingion/sleepy/
-│       │   │   ├── MainActivity.kt                            # Main UI entry
-│       │   │   ├── SleepyApp.kt                               # Application initialization
-│       │   │   ├── console/                                   # Local HTTP debug console, authentication, and semantic operations
-│       │   │   ├── data/
-│       │   │   │   ├── AppDatabase.kt                         # Room database
-│       │   │   │   ├── Migrations.kt                          # Database version migrations
-│       │   │   │   ├── CustomThemeStore.kt                    # Custom theme storage
-│       │   │   │   ├── calendar/                              # System calendar import and local calendar
-│       │   │   │   ├── backup/                                # User-triggered WebDAV transport and local credentials
-│       │   │   │   ├── dao/                                   # Data access for courses, timetables, and period tables
-│       │   │   │   ├── diff/                                  # Timetable record comparison
-│       │   │   │   ├── entity/                                # Room entities and period configuration
-│       │   │   │   ├── jw/                                    # Academic protocols, parsers, school search, and import state
-│       │   │   │   ├── migration/                             # Full backup, restore, and preference migration
-│       │   │   │   ├── parser/                                # Timetable format parsing and export
-│       │   │   │   ├── repository/                            # Timetable and import draft repositories
-│       │   │   │   └── undo/                                  # Undo and redo
-│       │   │   ├── ui/
-│       │   │   │   ├── component/                             # Shared Compose components for timetables and period editing
-│       │   │   │   │   └── liquidglass/                        # Liquid Glass navigation, shaders, geometry, and gestures
-│       │   │   │   ├── nav/                                   # Routes, navigation stack, and transitions
-│       │   │   │   ├── screen/
-│       │   │   │   │   ├── edit/                              # Course editing
-│       │   │   │   │   ├── imports/                           # Academic login, school selection, and import
-│       │   │   │   │   ├── manage/                            # Timetable management
-│       │   │   │   │   ├── mine/                              # Settings, themes, period tables, export, and About
-│       │   │   │   │   ├── schedule/                          # Week and grid views
-│       │   │   │   │   ├── today/                             # Today's courses and daily agenda
-│       │   │   │   │   └── widget/                            # Widget gallery, management, and editing screens
-│       │   │   │   └── theme/                                 # Themes, presets, and custom color scheme generation
-│       │   │   ├── util/                                      # Preferences, dates, colors, conflict layout, and update utilities
-│       │   │   └── widget/                                    # Widget providers, rendering, configuration, and refresh
-│       │   │       └── notification/                          # Reminders, DND, and live notifications (selected files below)
-│       │   │           ├── CourseNotificationScheduler.kt     # Course reminder and summary scheduling
-│       │   │           ├── ClassDndScheduler.kt               # Automatic class-time DND
-│       │   │           ├── DailyScheduleSummary.kt            # Daily course summaries
-│       │   │           ├── ReminderRescheduler.kt             # Reminder rescheduling
-│       │   │           ├── FluidCloudService.kt               # Fluid Cloud foreground service
-│       │   │           └── VendorLiveNotificationAdapters.kt  # Vendor live notification adapters
-│       │   └── res/                                           # Icons, RemoteViews layouts, themes, translations, and XML configuration
-│       ├── debug/                                             # Debug components, resources, and rendering helpers
-│       ├── test/                                              # JVM unit tests, fixtures, and pixel baselines
-│       └── androidTest/                                       # Instrumented and rendering tests
-├── docs/                                                      # Design, adaptation verification, and release documentation
-│   ├── adapt-kit/                                             # School adaptation capture guide
-│   ├── architecture/                                          # Architecture documentation
-│   ├── catalog/                                               # School catalog sources and protocol mapping
-│   ├── screenshots/                                           # README screenshots
-│   ├── sop/                                                   # Operating procedure index
-│   └── logo.png                                               # README logo
-├── assets/                                                    # Original logo asset
-├── oppo-fluid-cloud-upk/                                      # Pantanal/Seedling UPK skeleton (dedicated path not integrated)
-├── artifacts/                                                 # Archived build outputs
-├── scripts/                                                   # School catalog generation, validation, and version maintenance
-├── third-party/
-│   └── kyant-backdrop/                                         # AndroidLiquidGlass source dependency and local patches
-├── tools/                                                     # Widget previews, device verification, and academic capture tools
-│   └── sleepy-collector/                                      # Go academic adaptation collector
-├── tasks/                                                     # Plans and task records
-├── gradle/
-│   ├── gradle-daemon-jvm.properties                           # Build JVM pinned to JDK 25
-│   ├── libs.versions.toml                                     # Dependency version catalog
-│   └── wrapper/                                               # Gradle Wrapper configuration and JAR
-├── build.gradle.kts                                           # Root build plugin configuration
-├── settings.gradle.kts                                        # Repositories and module configuration
-├── gradle.properties                                          # Gradle and Kotlin build options
-├── gradlew                                                    # Unix Gradle Wrapper entry
-├── gradlew.bat                                                # Windows Gradle Wrapper entry
-└── LICENSE                                                    # GPL-3.0
-```
-
----
-
-### Build & Install
-
-#### Prerequisites
-
-Build with **JDK 25 + the bundled Gradle 9.8.2 Wrapper + Android Gradle Plugin (AGP) 9.5.3**. Android Studio must support AGP 9.5; see the [official AGP 9.5 compatibility requirements](https://developer.android.com/build/releases/agp-9-5-0-release-notes). Local compilation, unit tests, and CI use JDK 25. Java and Kotlin still compile to JVM target 17, and the minimum Android version remains Android 8.0 (API 26).
-
-The complete Temurin JDK version is recorded in [`.tool-versions`](.tool-versions); CI, Nightly, and Release install from this file. Install the specified JDK, point `JAVA_HOME` to its root directory, and add its `bin` directory to `PATH`. Select the same Gradle JDK in Android Studio. Developers using asdf can run `asdf install` with the Java plugin.
-
-[`gradle/gradle-daemon-jvm.properties`](gradle/gradle-daemon-jvm.properties) requires Java 25 and downloads the version from `.tool-versions` on Linux x64/ARM64, macOS Intel/Apple Silicon, and Windows x64 if no JDK 25 is installed. Gradle's major-version criterion does not upgrade an existing local JDK's patch version; use `.tool-versions` to align local builds. Check `Daemon JVM` in `./gradlew --version`, not just `java -version`. Renovate checks daily for Java 25 GA updates and updates the version file and download URL in one PR, with consistency enforced by CI. See [JDK updates](docs/ci-automation.md#23-jdk-补丁更新-renovatejson).
-
-```bash
-java -version           # JDK 25
-./gradlew --version     # Daemon JVM: Java 25
-
-sdkmanager "platforms;android-37.0" "build-tools;36.0.0"
-```
-
-The project sets `compileSdk=37` and `targetSdk=37`; the platform package identifier is `platforms;android-37.0`. It does not explicitly pin `buildToolsVersion`; AGP 9.5 defaults to Build Tools 36.0.0.
-
-If you see `SDK XML versions up to 3` / `SDK XML file of version 4`, build through this repository's `gradlew` / `gradlew.bat` and update **Android SDK Command-line Tools (latest)** under Android Studio's SDK Manager → SDK Tools. The IDE, `ANDROID_HOME`, and `sdk.dir` in `local.properties` should use the same SDK. Run its `cmdline-tools/latest/bin/sdkmanager` (`sdkmanager.bat` on Windows), and check that `PATH` does not select an older `tools/bin/sdkmanager`. See the [official sdkmanager documentation](https://developer.android.com/tools/sdkmanager).
-
-#### Build
-
-Linux / macOS:
-
-```bash
-git clone https://github.com/lingion/sleepy.git
-cd sleepy
-
-# Debug (x86_64 emulator / arm64 device)
-./gradlew assembleDebug
-```
-
-Native Windows (PowerShell / CMD; no WSL or Git Bash required):
-
-1. Install the Temurin JDK 25 version specified in `.tool-versions`. Set `JAVA_HOME` to the JDK root directory (not `bin`), and add that JDK's `bin` directory to `PATH`.
-2. Install Android SDK Platform 37 and the required Build Tools using Android Studio's SDK Manager or the command-line tools. Set `ANDROID_HOME` to the SDK root directory, or add `sdk.dir=C:/Users/your-name/AppData/Local/Android/Sdk` to `local.properties` in the project root (use forward slashes and your actual SDK path; this file is ignored by Git).
-3. Run these commands from the project root:
-
-```powershell
-java -version
-.\gradlew.bat --version
-.\gradlew.bat assembleDebug
-# Optional: run unit tests or remove build outputs
-.\gradlew.bat testDebugUnitTest
-.\gradlew.bat clean
-```
-
-The wrapper downloads the Gradle version specified in `gradle/wrapper/gradle-wrapper.properties`, so a separate Gradle installation is unnecessary. The first build requires internet access to download Gradle and dependencies. Debug APKs are written to `app/build/outputs/apk/debug/`.
-
-> Debug APKs build automatically for non-draft pull requests targeting `main` and for pushes to the upstream `main` branch. After signing succeeds, the bot comments on the PR with download links for each ABI; you can also open **Debug APK Build → Run workflow** to choose a source ref and ABI manually. Sign in to GitHub to download the officially signed APKs from the run page for seven days. Branch pushes in Actions-enabled forks produce temporary-signed APKs. See the [build and download guide](docs/ci-automation.md).
-
-#### Install
-
-```bash
-adb install app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
-# or x86_64 emulator
-adb install app/build/outputs/apk/debug/app-x86_64-debug.apk
-```
-
-> ABI splits: arm64-v8a (mainstream devices), armeabi-v7a (32-bit legacy), x86_64 (emulators). Choose the APK matching your device ABI, or use the universal APK.
-
----
-
-Debug builds use `com.lingion.sleepy.debug` and a separate data sandbox from the release app. Releases also provide a universal APK. See [GitHub Releases](https://github.com/lingion/sleepy/releases/latest) for installable release files and checksums.
-
-CI runs on pull requests to `main`, pushes to `main`, and manual dispatch. Checks include commit lint, school catalogue validation, Go collector checks, WebView fetch-script contracts, Android unit tests and Room schema checks, Android lint, and Release APK assembly. Tagged `v*.*.*` pushes trigger the release workflow. Use Debug APK Build for manual debug builds. Source: [CI](.github/workflows/ci.yml) and [Release](.github/workflows/release.yml).
+The [Wiki](https://github.com/lingion/sleepy/wiki/Codebase-Map) has a fuller code map.
 
 ## Community
 
-Bug reports and new-school adaptation requests belong in [Issues](https://github.com/lingion/sleepy/issues). To chat, suggest features, or hear about new releases first, join the QQ group:
+Bug reports and new-school adaptation requests belong in [Issues](https://github.com/lingion/sleepy/issues). To chat, suggest features or hear about new releases first, join the QQ group:
 
 **QQ group: `1063407652`** (search the number in QQ and request to join)
 
@@ -728,13 +414,14 @@ Prefer to stay on GitHub? [Discussions](https://github.com/lingion/sleepy/discus
 
 ## Documentation
 
-- **[Official Website](https://sleepy.is-my.app)** — product overview, school catalog, downloads, FAQ
-- **[Official User Guides](https://sleepy.is-my.app/en/guides/)** — WakeUp migration, backup and restore, and manual WebDAV; each guide states its reviewed release and source evidence
-- **[Try Online](https://sleepy.is-my.app/preview)** — Web timetable, opens in the browser with no install; supports multi-format import (WakeUp share text / ICS / CSV / Excel), data stays local
-- **[iOS Repository](https://github.com/lingion/sleepy-ios)** — Sleepy’s independent native iOS app, built with SwiftUI + WidgetKit; install through App Store or TestFlight, with requirements and features determined by that channel’s release
-- **[Wiki](https://github.com/lingion/sleepy/wiki)** — per-screen guides, all import/export formats, widget families, reminder internals, architecture and codebase map, all cross-linked from the sidebar
-- **[Operation Guide](https://blog.qdp.qzz.io/docs/sleepy/overview)** — step-by-step user manual covering installation, import, widgets, themes, and troubleshooting
-- **[Technical Write-up](https://blog.qdp.qzz.io/sleepy-material-you-schedule)** — architecture deep-dive: schedule parser engine, gold-angle HSL, Wisedu reverse-engineering, widget rendering pipeline
+- **[FAQ](FAQ.md)** (Chinese): network and privacy, import and export, backup and restore, reminder and widget troubleshooting. AI tools can read [`llms.txt`](llms.txt)
+- **[Official website](https://sleepy.is-my.app)**: features, school catalogue, downloads and FAQ
+- **[Official user guides](https://sleepy.is-my.app/en/guides/)**: WakeUp migration, backup and restore, and manual WebDAV. Each guide states the release and source it was checked against
+- **[Try online](https://sleepy.is-my.app/preview)**: the web timetable runs in the browser with nothing to install. It imports WakeUp share text, ICS, CSV and Excel, and keeps data on your device
+- **[iOS repository](https://github.com/lingion/sleepy-ios)**: the separate native iOS app built with SwiftUI + WidgetKit. Install it from the App Store; see the store page for system requirements and features
+- **[Wiki](https://github.com/lingion/sleepy/wiki)**: screen guides, import and export formats, widget types, reminder internals, architecture and code map, linked from the sidebar
+- **[User manual](https://blog.qdp.qzz.io/docs/sleepy/overview)**: step-by-step help with installation, import, widgets, themes and troubleshooting
+- **[Technical write-up](https://blog.qdp.qzz.io/sleepy-material-you-schedule)**: the timetable parser, golden-angle HSL colors, the Wisedu protocol and the widget rendering pipeline
 
 ---
 
@@ -742,9 +429,15 @@ Prefer to stay on GitHub? [Discussions](https://github.com/lingion/sleepy/discus
 
 [GPL-3.0](LICENSE)
 
-The liquid glass source module is modified from [SleepDown Schedule](https://github.com/xiaomanjun233/SleepDown-Schedule), by **xiaomanjun233**. Sleepy is maintained by this project; changes include Android build wiring, Compose version adaptation and FLClash dock integration. SleepDown-owned content uses its source-available non-commercial license 1.1; original Kyant code retains Apache-2.0. FLClash ports retain GPL-3.0 and the Flutter superellipse port retains BSD-3-Clause. [Original notices and usage boundaries](ACKNOWLEDGEMENTS.md) are included in the repository and app.
+Sleepy's own code is released under GPL-3.0. Third-party material keeps its own licenses and notices. [Sources and acknowledgements](ACKNOWLEDGEMENTS.md) (Chinese) lists source ports, dependencies, data, design references, research repositories and contributors. In the app, **Me → About → Open Source License** links to the [full notices on the website](https://sleepy.is-my.app/en/licenses/), including every entry and license text.
 
-Sleepy-owned code is released under GPL-3.0; third-party material retains its own notices. See [Sources and acknowledgements](ACKNOWLEDGEMENTS.md) for source ports, dependencies, data, design references, research repositories and contributors. The app’s Mine / About / Open-source licenses entry opens the [website’s full notices](https://sleepy.is-my.app/en/licenses/).
+Liquid Glass in this project comes from three source chains:
+
+- The backdrop source module (`:kyant-backdrop`) is modified from [SleepDown Schedule](https://github.com/xiaomanjun233/SleepDown-Schedule) by **xiaomanjun233**. SleepDown's own content uses its source-available non-commercial license 1.1. The original Kyant code (2.0.0 baseline `bebb11a9`) stays under Apache-2.0. Local changes include Android build wiring and Compose version adaptation.
+- The production rendering runtime (`:liquid-glass-runtime`) ports the shaders, optics, geometry and dock interaction of FLClash. The Kotlin and AGSL ports stay under GPL-3.0, and the port of Flutter's superellipse algorithm stays under BSD-3-Clause.
+- Since December 2026, the floating dock, top bar and glass controls have run on [NEORUAA/Glasmio](https://github.com/NEORUAA/Glasmio) 0.1.4 (Apache-2.0). Glasmio is integrated through GlasmioChromeBridge and still uses the backdrop module and runtime described above.
+
+The [original notices and source scope](ACKNOWLEDGEMENTS.md#源码来源声明) ship with the repository and the app.
 
 ---
 
