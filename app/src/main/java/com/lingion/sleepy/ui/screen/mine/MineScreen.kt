@@ -245,7 +245,7 @@ private fun StatsCard(
             .fillMaxWidth()
             .clip(cardShape)
             .background(colors.surfaceContainer)
-            .padding(vertical = SleepyTheme.Spacing.md, horizontal = SleepyTheme.Spacing.xs),
+            .padding(vertical = SleepyTheme.Spacing.sm, horizontal = SleepyTheme.Spacing.xs),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -316,8 +316,8 @@ private fun SettingsItem(
             } else {
                 Box(
                     modifier = Modifier
-                        .size(36.dp)
-                        .clip(SleepyTheme.shapes.medium)
+                        .size(28.dp)
+                        .clip(SleepyTheme.shapes.small)
                         .background(colors.primaryContainer),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -325,7 +325,7 @@ private fun SettingsItem(
                         imageVector = icon,
                         contentDescription = null,
                         tint = colors.onPrimaryContainer,
-                        modifier = Modifier.size(20.dp).testTag("mine-entry-icon"),
+                        modifier = Modifier.size(18.dp).testTag("mine-entry-icon"),
                     )
                 }
             }

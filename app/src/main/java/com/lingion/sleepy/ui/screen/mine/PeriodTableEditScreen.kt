@@ -217,7 +217,7 @@ fun PeriodTableEditScreen(
                         .fillMaxWidth()
                         .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.extraLarge)
                         .background(colors.surfaceContainer)
-                        .padding(16.dp),
+                        .padding(horizontal = SettingsLayout.cardInset, vertical = SettingsLayout.rowInset),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     androidx.compose.material3.TextField(
@@ -244,7 +244,7 @@ fun PeriodTableEditScreen(
                         expanded = timeSlotsExpanded,
                         onToggle = { timeSlotsExpanded = !timeSlotsExpanded },
                     ) {
-                        Column {
+                        Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                             Text(
                                 text = stringResource(R.string.edit_table_time_slots),
                                 style = SettingsLayout.itemStyle,
@@ -389,7 +389,7 @@ fun PeriodTableEditScreen(
             onDismissRequest = { pendingPreview = null; pendingSave = null },
             title = { Text(stringResource(R.string.period_table_save_preview_title), color = colors.onSurface) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                     Text(
                         stringResource(
                             R.string.period_table_preview_summary,
@@ -423,7 +423,7 @@ fun PeriodTableEditScreen(
                         )
                     }
                     if (!nativeDialogActions) {
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(SettingsLayout.descriptionGap))
                         // 2026-09-16 用户: 裸 TextButton 无边界无色块 — 统一色块按钮行
                         actions()
                     }
@@ -457,7 +457,7 @@ fun PeriodTableEditScreen(
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text(stringResource(R.string.period_table_delete_confirm), color = colors.onSurface) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                     Text(stringResource(R.string.period_table_delete_msg_body, periodTable.name), color = colors.onSurfaceVariant)
                     if (boundCount > 0) {
                         Text(
@@ -466,7 +466,7 @@ fun PeriodTableEditScreen(
                         )
                     }
                     if (!nativeDialogActions) {
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(SettingsLayout.descriptionGap))
                         actions()
                     }
                 }

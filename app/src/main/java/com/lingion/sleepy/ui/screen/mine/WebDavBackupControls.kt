@@ -112,7 +112,8 @@ internal fun WebDavBackupCard(
         Row(
             modifier = Modifier.fillMaxWidth()
                 .noRippleClickable(onConfigure)
-                .padding(16.dp),
+                .heightIn(min = SettingsLayout.minRowHeight)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap)
         ) {
@@ -128,7 +129,7 @@ internal fun WebDavBackupCard(
                 Text(
                     text = if (settings == null) stringResource(R.string.webdav_section_sub)
                     else stringResource(R.string.webdav_configured_sub, settings.config.serverUrl),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = SettingsLayout.descriptionStyle,
                     color = colors.onSurfaceVariant,
                 )
             }
@@ -137,13 +138,13 @@ internal fun WebDavBackupCard(
         if (settings != null) {
             HorizontalDivider(color = colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
             Column(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (settings.passwordNeedsReentry) {
                     Text(
                         stringResource(R.string.webdav_password_reentry_notice),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = SettingsLayout.descriptionStyle,
                         color = colors.error,
                     )
                 }
@@ -185,7 +186,7 @@ internal fun WebDavUploadConfirmationDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.webdav_upload_confirm_target, serverUrl, directory))
-                Text(stringResource(R.string.webdav_privacy_notice), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.webdav_privacy_notice), style = SettingsLayout.descriptionStyle)
                 if (!nativeActions) actions()
             }
         },
@@ -318,25 +319,25 @@ internal fun WebDavSettingsDialog(
                     )
                     Text(
                         text = stringResource(R.string.webdav_privacy_notice),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = SettingsLayout.descriptionStyle,
                         color = colors.onSurfaceVariant,
                     )
                     Text(
                         text = stringResource(R.string.webdav_directory_create_notice),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = SettingsLayout.descriptionStyle,
                         color = colors.onSurfaceVariant,
                     )
                     if (initial?.passwordNeedsReentry == true) {
                         Text(
                             text = stringResource(R.string.webdav_password_reentry_notice),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = SettingsLayout.descriptionStyle,
                             color = colors.error,
                         )
                     }
                     if (errorMessage != null) {
                         Text(
                             text = errorMessage,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = SettingsLayout.descriptionStyle,
                             color = colors.error,
                         )
                     }
@@ -373,7 +374,7 @@ internal fun WebDavSettingsDialog(
             onDismissRequest = { showForgetConfirmation = false },
             title = { Text(stringResource(R.string.webdav_forget_title)) },
             text = {
-                  Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                  Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(stringResource(R.string.webdav_forget_warning))
                         if (!nativeActions) forgetActions()
                     }
@@ -405,7 +406,7 @@ internal fun WebDavSettingsDialog(
             onDismissRequest = { if (!busy) onDismiss() },
             title = { Text(stringResource(R.string.webdav_remote_title)) },
             text = {
-              Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+              Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (backups.isEmpty()) {
                     Text(stringResource(R.string.webdav_remote_empty))
                 } else {
@@ -431,7 +432,7 @@ internal fun WebDavSettingsDialog(
                                             modified,
                                             android.text.format.Formatter.formatShortFileSize(LocalContext.current, backup.sizeBytes),
                                         ),
-                                        style = MaterialTheme.typography.bodySmall,
+                                        style = SettingsLayout.descriptionStyle,
                                         color = colors.onSurfaceVariant,
                                     )
                                 }

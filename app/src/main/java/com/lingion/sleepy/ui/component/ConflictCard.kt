@@ -26,7 +26,6 @@ import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDial
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -1224,7 +1223,8 @@ private fun ConflictCoursePickerDialog(
                             .clip(SleepyTheme.shapes.small)
                             .background(if (isTopLayer) colors.primaryContainer else controlFill(colors.surfaceContainer))
                             .noRippleGlassClickable { onPick(course.id) }
-                            .padding(vertical = 10.dp, horizontal = 8.dp),
+                            .heightIn(min = 48.dp)
+                            .padding(vertical = 12.dp, horizontal = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(

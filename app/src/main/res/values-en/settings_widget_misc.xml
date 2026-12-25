@@ -2,7 +2,7 @@
 <resources>
     <string name="settings_widget_global_appearance">Global appearance</string>
     <string name="settings_widget_shared_display">Shared timetable display</string>
-    <string name="settings_widget_shared_display_sub">Choose which days to show and whether to show the next day with classes. These settings affect the app and supported widgets.</string>
+    <string name="settings_widget_shared_display_sub">Days shown and what appears on free days, for the app and widgets</string>
     <string name="settings_widget_advanced">Advanced options</string>
     <string name="settings_widget_vert_punct_experimental">Vertical punctuation in widgets (experimental)</string>
     <string name="settings_export_sharing">Sharing</string>

@@ -114,7 +114,7 @@ fun WidgetSettingsScreen(
                 top = padding.calculateTopPadding() + SettingsLayout.pageInset,
                 bottom = padding.calculateBottomPadding() + SettingsLayout.pageInset + navExtra,
             ),
-            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
+            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(SettingsLayout.cardGap)
         ) {
             // 添加或管理桌面小组件: 跳「添加或管理」页(右上 ＋ 进画廊)
             item {

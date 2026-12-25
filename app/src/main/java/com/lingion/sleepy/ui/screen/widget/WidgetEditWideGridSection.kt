@@ -108,7 +108,10 @@ internal fun WideGridPreviewContent(
             shape = com.lingion.sleepy.ui.component.SettingsLayout.groupShape(),
             modifier = Modifier.fillMaxWidth().testTag("wide-fixed-layout-${mode.name}")
         ) {
-            Column(Modifier.padding(com.lingion.sleepy.ui.component.SettingsLayout.cardInset)) {
+            Column(
+                Modifier.padding(com.lingion.sleepy.ui.component.SettingsLayout.cardInset),
+                verticalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap),
+            ) {
                 Text(label, style = SettingsLayout.cardTitleStyle)
                 val frame = previews.frames.firstOrNull { it.mode == mode }
                 if (frame != null) {

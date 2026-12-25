@@ -76,7 +76,7 @@ fun PendingPolicyBanner(
         GlassTextButton(
             onClick = onModify,
             modifier = Modifier.defaultMinSize(minHeight = GlassControlLayout.touchTarget),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
         ) {
             Text(
                 text = stringResource(R.string.schedule_conflict_banner_modify),

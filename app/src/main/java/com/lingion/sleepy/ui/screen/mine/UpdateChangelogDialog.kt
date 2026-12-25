@@ -15,7 +15,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -231,7 +230,7 @@ fun UpdateChangelogDialog(
 private fun MarkdownChangelog(markdown: String, textColor: androidx.compose.ui.graphics.Color, accentColor: androidx.compose.ui.graphics.Color) {
     val body = MaterialTheme.typography.bodySmall
     Column {
-        for (block in MarkdownBlocks.parse(markdown)) {
+        MarkdownBlocks.parse(markdown).forEachIndexed { index, block ->
             when (block) {
                 is MarkdownBlocks.Block.Heading -> Text(
                     text = block.text,
@@ -241,11 +240,12 @@ private fun MarkdownChangelog(markdown: String, textColor: androidx.compose.ui.g
                         3 -> MaterialTheme.typography.titleSmall
                         else -> MaterialTheme.typography.titleSmall
                     }.copy(fontWeight = FontWeight.Bold, color = textColor),
-                    modifier = Modifier.padding(top = 10.dp, bottom = 2.dp)
+                    // 首个标题紧跟弹窗标题, 不再额外顶部留白
+                    modifier = Modifier.padding(top = if (index == 0) 0.dp else 12.dp, bottom = 4.dp)
                 )
                 is MarkdownBlocks.Block.Bullet -> Column {
                     for (item in block.items) {
-                        Row(modifier = Modifier.padding(start = 6.dp, top = 2.dp, bottom = 2.dp)) {
+                        Row(modifier = Modifier.padding(start = 4.dp, top = 2.dp, bottom = 2.dp)) {
                             Text("•", style = body.copy(color = accentColor))
                             Spacer(Modifier.width(8.dp))
                             Text(

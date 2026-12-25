@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.imports
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -242,11 +243,11 @@ private fun DeleteDraftDialog(draft: ImportDraftItem, onDismiss: () -> Unit, onC
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.import_draft_delete)) },
         text = {
-            Column {
+            Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                 Text(draft.schoolName)
                 Text(savedAtText(draft.savedAt))
                 if (!nativeActions) {
-                    Spacer(Modifier.height(20.dp))
+                    Spacer(Modifier.height(SettingsLayout.descriptionGap))
                     actions()
                 }
             }

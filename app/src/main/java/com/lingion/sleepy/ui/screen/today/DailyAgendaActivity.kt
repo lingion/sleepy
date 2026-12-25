@@ -109,7 +109,7 @@ private fun DailyAgendaScreen(date: LocalDate, agenda: DailyAgenda?, failed: Boo
                 start = 16.dp,
                 end = 16.dp,
                 top = padding.calculateTopPadding(),
-                bottom = padding.calculateBottomPadding(),
+                bottom = padding.calculateBottomPadding() + 16.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -132,7 +132,7 @@ private fun DailyAgendaScreen(date: LocalDate, agenda: DailyAgenda?, failed: Boo
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Column(
-                                Modifier.padding(com.lingion.sleepy.ui.component.SettingsLayout.cardInset),
+                                Modifier.padding(horizontal = com.lingion.sleepy.ui.component.SettingsLayout.cardInset, vertical = 12.dp),
                                 verticalArrangement = Arrangement.spacedBy(com.lingion.sleepy.ui.theme.SleepyTheme.Spacing.xxs),
                             ) {
                                 Text(item.timeText(stringResource(R.string.agenda_time_unknown)), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
@@ -144,7 +144,6 @@ private fun DailyAgendaScreen(date: LocalDate, agenda: DailyAgenda?, failed: Boo
                     }
                 }
             }
-            item { androidx.compose.foundation.layout.Spacer(Modifier.padding(bottom = 16.dp)) }
         }
     }
 }

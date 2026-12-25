@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.Icons
@@ -45,7 +46,8 @@ internal fun AppearanceNavigationRow(
             .background(colors.surfaceContainer, SleepyTheme.shapes.medium)
             .noRippleClickable(onClick)
             .dbgTag(tag, text = title, role = "button")
-            .padding(horizontal = 16.dp, vertical = 16.dp),
+            .heightIn(min = SettingsLayout.minRowHeight)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap),
     ) {

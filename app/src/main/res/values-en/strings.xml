@@ -96,7 +96,7 @@
     <string name="import_paste">Paste Text</string>
     <string name="import_paste_hint">Paste schedule text…</string>
     <string name="import_ai_title">AI timetable conversion</string>
-    <string name="import_ai_subtitle">Copy a prompt and let AI turn a timetable in any form into sleepy-v1 text</string>
+    <string name="import_ai_subtitle">Copy a prompt so AI can turn your timetable into sleepy-v1 text</string>
     <string name="import_ai_copied">Prompt copied. Send it to an AI with your timetable (image, PDF, HTML, CSV, ICS and so on), then paste the reply under \"Paste Text\" to preview.</string>
     <string name="import_file">Import from File</string>
     <string name="import_jw">Connect to School</string>
@@ -219,7 +219,7 @@
     <string name="import_dropped_hint">These lines were skipped. Check their format and re-import:</string>
     <string name="import_warnings_title">Notes</string>
     <string name="export_web_link_title">Share Web Preview Link</string>
-    <string name="export_web_link_subtitle">Create an encrypted link to preview this schedule in Sleepy Web</string>
+    <string name="export_web_link_subtitle">Encrypted link to preview on the web</string>
     <string name="import_start_date_required">Please enter semester start date</string>
     <string name="start_date_format">Date format must be YYYY-MM-DD</string>
     <string name="slot_time_required">Period %1$d time is required</string>
@@ -590,7 +590,7 @@
     <string name="theme_editor_from_seed">Build from a primary color</string>
     <string name="theme_editor_from_seed_desc">Pick one primary color and get a coordinated full set</string>
     <string name="theme_editor_manual">Pick roles manually</string>
-    <string name="theme_editor_manual_desc">Set primary, secondary, tertiary and surface colors one by one</string>
+    <string name="theme_editor_manual_desc">Set primary, accent and surface colors</string>
     <string name="theme_role_primary">Primary</string>
     <string name="theme_role_primary_desc">Buttons, selection, current-week pill, links</string>
     <string name="theme_role_secondary">Secondary</string>
@@ -645,7 +645,7 @@
     <string name="about_author_name">Lingion</string>
     <string name="about_license_detail">View licenses, contributors and sources on the website</string>
     <string name="about_update_check">Check for updates automatically</string>
-    <string name="about_update_check_detail">Checks GitHub Releases on app start; a banner appears on the About page when a new version is found</string>
+    <string name="about_update_check_detail">Checks on start and shows new versions here</string>
     <string name="about_update_available">Version %1$s is available — tap to view</string>
     <string name="about_license_title">Open Source License</string>
     <string name="about_source">Source Code</string>
@@ -653,7 +653,7 @@
     <string name="about_privacy">Privacy Policy</string>
     <string name="about_privacy_url">sleepy.qdp.qzz.io/privacy</string>
     <string name="about_feedback">Feedback &amp; Suggestions</string>
-    <string name="about_feedback_detail">Report bugs or share ideas via GitHub Issue, or contact the author by email</string>
+    <string name="about_feedback_detail">Report on GitHub or by email</string>
     <string name="about_feedback_github">GitHub Issue</string>
     <string name="about_feedback_email">Email</string>
     <string name="about_qq_title">QQ Group</string>
@@ -676,7 +676,7 @@
     <string name="export_course_count">%1$d courses</string>
     <string name="export_failed">Export failed, please retry</string>
     <string name="export_link_too_large">This timetable is too large for a link. Share it as a file instead.</string>
-    <string name="export_ics_subtitle">Standard iCalendar format, importable to system calendar / Google / Apple Calendar</string>
+    <string name="export_ics_subtitle">For system, Google or Apple Calendar</string>
     <string name="export_ics_title">ICS Calendar</string>
     <string name="calendar_import_title">Add to system calendar</string>
     <string name="calendar_import_subtitle">Choose a calendar and range, review before adding</string>
@@ -712,7 +712,7 @@
     <string name="calendar_delete_confirm_body">Sleepy will verify and delete imported events for this timetable. Events you edited will be kept.</string>
     <string name="calendar_delete_action">Delete imported events</string>
     <string name="calendar_delete_result">Deleted %1$d, kept after edits %2$d, already missing %3$d</string>
-    <string name="export_json_subtitle">Full schedule structure, directly importable by WakeUp and similar apps</string>
+    <string name="export_json_subtitle">Full schedule, importable by WakeUp and similar</string>
     <string name="export_json_title">WakeUp-compatible JSON</string>
     <string name="export_no_table">No schedule available to export</string>
     <string name="export_pick_table">Choose a timetable to export</string>
@@ -847,21 +847,19 @@
     <string name="reminder_pick_time">Pick Reminder Time</string>
     <string name="reminder_title">Reminders</string>
     <string name="reminder_date_rules_title">Date-based reminders</string>
-    <string name="reminder_date_rules_subtitle">When off, every date still sends reminders. When on, configure date types separately. This affects daily summaries, before-class reminders, Fluid Cloud, and class DND.</string>
-    <string name="reminder_date_rules_inactive">Not active. Every date still sends reminders while this is off; child choices are kept.</string>
+    <string name="reminder_date_rules_subtitle">Set each date type separately. Applies to all reminders and class DND</string>
     <string name="reminder_date_rules_public_holiday">Legal holiday reminders</string>
     <string name="reminder_date_rules_transfer_holiday">Mapped holiday reminders</string>
     <string name="reminder_date_rules_makeup_workday">Makeup workday reminders</string>
     <string name="reminder_date_rules_ordinary_weekend">Ordinary weekend reminders</string>
     <string name="reminder_date_rules_advanced_button">Open holiday settings</string>
-    <string name="reminder_date_rules_advanced_subtitle">These options apply only when enabled. Mappings are timetable-specific, weekends are distinct from legal holidays, and all four reminder paths are affected.</string>
     <string name="school_pinyin_hint">Supports pinyin initials / school abbreviations (e.g. hrbeu)</string>
     <string name="semester_not_started">Semester hasn\'t started</string>
     <string name="semester_ended">Semester is over</string>
     <string name="schedule_week_prefix">Week %1$d</string>
     <string name="today_semester_out_hint">Outside the semester range — classes shown for reference</string>
     <string name="settings_nearest_busy_day">Show nearest class day when free</string>
-    <string name="settings_nearest_busy_day_sub">Show the nearest day with classes in the app and widgets when no classes remain today</string>
+    <string name="settings_nearest_busy_day_sub">Jump to the next class day when none remain today</string>
     <string name="today_nearest_busy_day_banner">Next class day · %1$d/%2$d</string>
     <string name="today_back_to_today">Back to today</string>
     <string name="settings_nearest_busy_day_trigger">When to switch</string>
@@ -875,7 +873,7 @@
     <string name="settings_nearest_busy_day_scope_widget_weekgrid">Week grid widgets</string>
     <string name="settings_nearest_busy_day_scope_widget_weekgrid_sub">Includes standard, small, and 4×2 horizontal/vertical grids</string>
     <string name="settings_nearest_busy_day_scope_widget_weeklist">Week list &amp; week view widgets</string>
-    <string name="settings_vert_punct_sub">When course names render vertically in widgets, swap ( ) 《 》 for vertical forms</string>
+    <string name="settings_vert_punct_sub">Use vertical forms of ( ) 《 》 in vertical course names</string>
     <string name="settings_widget_colorless">Uniform widget course colors</string>
     <string name="settings_widget_colorless_sub">Neutralize only widget course colors; in-app and custom colors are not affected</string>
     <string name="settings_widget_separator">Week-widget separator</string>
@@ -891,7 +889,7 @@
     <string name="holiday_year_next">Next year</string>
     <string name="holiday_makeup_title">Make-up day class source</string>
     <string name="holiday_makeup_subtitle">Set per timetable. Unmapped make-up days keep their own schedule — nothing is guessed.</string>
-    <string name="holiday_mapping_explanation">An unconfigured public holiday remains a legal holiday. Mappings are scoped to the current timetable, and make-up workdays come from the data. A mapping affects the course source and all four reminder paths: daily summary, before-class reminder, Fluid Cloud, and automatic DND. Ordinary users do not need a mapping unless their school has a special arrangement.</string>
+    <string name="holiday_mapping_explanation">Public holidays without a mapping stay days off. A mapping applies only to the current timetable and affects its classes and reminders. You only need one if your school has a special arrangement.</string>
     <string name="holiday_makeup_unset">None</string>
     <string name="holiday_transfer_pick_other">Other date…</string>
     <string name="holiday_transfer_edit_segment">Edit this holiday segment</string>

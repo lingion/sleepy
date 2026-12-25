@@ -236,7 +236,7 @@ private fun JwImportSession.ReportDialog(school: JwSchoolInfo, nativeActions: Bo
                         )
                     }
                 }
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(12.dp))
                 // 报告正文: 等宽感用 surfaceVariant 底色块(全app纯色块禁描线 2026-08-25)
                 Box(
                     modifier = Modifier
@@ -253,13 +253,13 @@ private fun JwImportSession.ReportDialog(school: JwSchoolInfo, nativeActions: Bo
                     ) {
                         Text(
                             text = reportText,
-                            modifier = Modifier.padding(12.dp),
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
                 }
                 if (!nativeActions) {
-                    Spacer(modifier = Modifier.height(20.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
                     actions()
                 }
             }
@@ -313,7 +313,7 @@ private fun JwImportSession.ErrorDialog(msg: String, nativeActions: Boolean) {
                             containerColor = colors.surfaceVariant
                         )
                     ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
+                        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                             Text(
                                 text = activity.getString(
                                     R.string.jw_diag_progress_step,
@@ -357,7 +357,7 @@ private fun JwImportSession.ErrorDialog(msg: String, nativeActions: Boolean) {
                     )
                 }
                 if (!nativeActions) {
-                    Spacer(Modifier.height(20.dp))
+                    Spacer(Modifier.height(16.dp))
                     actions()
                 }
             }

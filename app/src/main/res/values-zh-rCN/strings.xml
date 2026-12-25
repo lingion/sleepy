@@ -94,7 +94,7 @@
     <string name="import_paste">粘贴课表文本</string>
     <string name="import_paste_hint">粘贴课表文本…</string>
     <string name="import_ai_title">AI 转换课表</string>
-    <string name="import_ai_subtitle">复制提示词，让 AI 把任意形式的课表转成 sleepy-v1 文本</string>
+    <string name="import_ai_subtitle">复制提示词，让 AI 把课表转成 sleepy-v1 文本</string>
     <string name="import_ai_copied">提示词已复制。把它和课表一起发给 AI（图片、PDF、HTML、CSV、ICS 等都可以），再把 AI 的回复粘贴到「粘贴课表文本」即可预览</string>
     <string name="import_file">从文件导入</string>
     <string name="import_jw">教务直连</string>
@@ -218,7 +218,7 @@
     <string name="import_dropped_hint">这些行被跳过了，检查格式后可以重新导入：</string>
     <string name="import_warnings_title">提示</string>
     <string name="export_web_link_title">分享网页预览链接</string>
-    <string name="export_web_link_subtitle">生成加密链接，打开即在 Sleepy Web 预览课表</string>
+    <string name="export_web_link_subtitle">加密链接，打开即可在网页预览课表</string>
     <string name="import_start_date_required">请填写学期开始日期</string>
     <string name="start_date_format">日期格式应为YYYY-MM-DD</string>
     <string name="slot_time_required">第 %1$d 节时间不能为空</string>
@@ -314,7 +314,7 @@
     <string name="export_course_count">%1$d 门课程</string>
     <string name="export_start_date">开学 %1$s</string>
     <string name="export_json_title">WakeUp 兼容 JSON</string>
-    <string name="export_json_subtitle">完整课表结构，可被 WakeUp 课表等同类 App 直接导入</string>
+    <string name="export_json_subtitle">完整课表，可导入 WakeUp 等同类 App</string>
     <string name="export_share_title">分享文本</string>
     <string name="export_xiaoai_title">小爱课程表</string>
     <string name="export_xiaoai_subtitle">本地准备课表后交给小爱 App 预览并导入</string>
@@ -325,7 +325,7 @@
     <string name="export_xiaoai_launched">已跳转小爱课程表，请在预览页确认导入</string>
     <string name="export_share_subtitle">短文本格式，可粘贴到任何聊天工具</string>
     <string name="export_ics_title">ICS 日历</string>
-    <string name="export_ics_subtitle">标准 iCalendar 格式，可导入系统日历 / Google / Apple Calendar</string>
+    <string name="export_ics_subtitle">可导入系统、Google、Apple 日历</string>
     <string name="export_share_chooser">分享课表</string>
     <string name="export_saved_to">已保存到 Download/Sleepy/%1$s</string>
     <string name="export_copied_hint">已调起分享面板</string>
@@ -439,7 +439,7 @@
     <string name="settings_visible_days">显示星期</string>
     <string name="settings_visible_days_sub">取消勾选的星期将在课表页和小组件中隐藏</string>
     <string name="settings_nearest_busy_day">没课时显示最近有课的一天</string>
-    <string name="settings_nearest_busy_day_sub">今天没有剩余课程时，主界面和小组件自动显示最近一个还有课的日子</string>
+    <string name="settings_nearest_busy_day_sub">今天没有剩余课程时，显示下一个有课日</string>
     <string name="today_nearest_busy_day_banner">最近有课的一天 · %1$d月%2$d日</string>
     <string name="today_back_to_today">回到今天</string>
     <string name="settings_nearest_busy_day_trigger">跳转时机</string>
@@ -453,7 +453,7 @@
     <string name="settings_nearest_busy_day_scope_widget_weekgrid">周网格小组件</string>
     <string name="settings_nearest_busy_day_scope_widget_weekgrid_sub">包含标准、小号与 4×2 横/竖周网格</string>
     <string name="settings_nearest_busy_day_scope_widget_weeklist">周列表与周视图小组件</string>
-    <string name="settings_vert_punct_sub">小组件课名竖排时，将（）《》等横排符号替换为竖排形态</string>
+    <string name="settings_vert_punct_sub">课名竖排时，（）《》等符号改用竖排字形</string>
     <string name="settings_widget_colorless">小组件统一课程底色</string>
     <string name="settings_widget_colorless_sub">仅将小组件课程底色统一为中性底色，不影响 App 内和自定义颜色课程</string>
     <string name="settings_widget_separator">周视图小组件分隔线</string>
@@ -468,8 +468,8 @@
     <string name="holiday_year_prev">上一年</string>
     <string name="holiday_year_next">下一年</string>
     <string name="holiday_makeup_title">调休日按哪天上课</string>
-    <string name="holiday_makeup_subtitle">每张课表单独设置。未设置的放假日按当天星期取课，不会替你猜。</string>
-    <string name="holiday_mapping_explanation">未配置的法定节假日仍按法定节假日处理；映射仅对当前课表生效，补班日以数据为准。映射会影响课程来源和四种提醒路径（每日摘要、课前提醒、流体云、自动勿扰）。普通用户无需设置，除非学校有特殊安排。</string>
+    <string name="holiday_makeup_subtitle">每张课表单独设置。未设置的放假日按当天星期取课，不会猜测。</string>
+    <string name="holiday_mapping_explanation">未配置的法定节假日仍按放假处理。映射只对当前课表生效，会影响课程和各类提醒。一般无需设置，学校有特殊安排时除外。</string>
     <string name="holiday_makeup_unset">无</string>
     <string name="holiday_transfer_pick_other">其他日期…</string>
     <string name="holiday_transfer_edit_segment">编辑本假期段</string>
@@ -657,14 +657,12 @@
     <!-- v1.0.20 提醒功能 -->
     <string name="reminder_title">提醒</string>
     <string name="reminder_date_rules_title">按日期设置提醒</string>
-    <string name="reminder_date_rules_subtitle">关闭时所有日期照常发送提醒；开启后可分别设置日期类型，同时影响每日摘要、课前提醒、流体云提醒和上课自动勿扰。</string>
-    <string name="reminder_date_rules_inactive">当前未生效。关闭时所有日期照常提醒，子选项会保留。</string>
+    <string name="reminder_date_rules_subtitle">开启后可按日期类型分别设置，对所有提醒和上课自动勿扰生效</string>
     <string name="reminder_date_rules_public_holiday">法定节假日提醒</string>
     <string name="reminder_date_rules_transfer_holiday">调休放假日提醒</string>
     <string name="reminder_date_rules_makeup_workday">补班日提醒</string>
     <string name="reminder_date_rules_ordinary_weekend">普通周末提醒</string>
     <string name="reminder_date_rules_advanced_button">打开节假日调休设置</string>
-    <string name="reminder_date_rules_advanced_subtitle">仅在开启时生效。映射按当前课表区分，周末不等于法定节假日，并影响四类提醒。</string>
     <string name="reminder_master_title">开启提醒</string>
     <string name="reminder_master_sub">允许 Sleepy 发送课程通知</string>
     <string name="reminder_daily_title">每日提醒</string>
@@ -802,7 +800,7 @@
     <string name="about_license_title">开源声明</string>
     <string name="about_license_detail">在官网查看许可、贡献者与完整来源清单</string>
     <string name="about_update_check">自动检查更新</string>
-    <string name="about_update_check_detail">启动时自动检查 GitHub Releases, 发现新版本会在「关于」页顶部提示</string>
+    <string name="about_update_check_detail">启动时检查，有新版本在本页提示</string>
     <string name="about_update_available">新版 %1$s 可用,点此查看</string>
     <string name="about_update_dismiss">关闭更新提示</string>
     <string name="theme_name_default">淡紫</string>
@@ -838,7 +836,7 @@
     <string name="theme_editor_from_seed">选主色生成整套</string>
     <string name="theme_editor_from_seed_desc">选一个主色,自动配出全套协调配色</string>
     <string name="theme_editor_manual">逐角色手选</string>
-    <string name="theme_editor_manual_desc">分别指定主交互色、次级强调、第三强调与表面中性色</string>
+    <string name="theme_editor_manual_desc">指定主色、强调色与表面中性色</string>
     <string name="theme_role_primary">主交互色</string>
     <string name="theme_role_primary_desc">按钮、选中态、当前周胶囊、链接色</string>
     <string name="theme_role_secondary">次级强调</string>

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,14 +24,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.R
 import com.lingion.sleepy.ui.component.DisplayModeOption
+import com.lingion.sleepy.ui.component.LocalMaterialOptionRowInset
 import com.lingion.sleepy.ui.component.SettingsChoiceControl
 import com.lingion.sleepy.ui.component.SettingToggleRow
 import com.lingion.sleepy.ui.component.SettingsCard
 import com.lingion.sleepy.ui.component.SettingsFlatCard
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SettingsGroupedList
-import com.lingion.sleepy.ui.component.SettingsGroupedContent
-import com.lingion.sleepy.ui.component.SettingsFooter
 import com.lingion.sleepy.ui.component.TimePickerField
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.util.AppPrefs
@@ -42,32 +40,22 @@ import kotlinx.coroutines.launch
 
 /** A settings group only supplies the existing surface treatment, never another navigation layer. */
 @Composable
-internal fun DisplaySettingsGroup(
-    richContent: Boolean = false,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    if (SettingsLayout.isGlasmioSettings) {
-        SettingsGroupedList {
-            if (richContent) {
-                SettingsGroupedContent(
-                    horizontalInset = SettingsLayout.cardInset,
-                    verticalInset = 16.dp,
-                    content = content,
-                )
-            } else {
-                content()
-            }
-        }
-    } else {
-        Surface(shape = SleepyTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                content = content,
-            )
-        }
-    }
+internal fun DisplaySettingsGroup(content: @Composable ColumnScope.() -> Unit) = SettingsGroupedList(content)
+
+/** 组内非标准行内容的内距; 标准设置行自带内距, 不能再套这一层。折叠卡内经典样式的左右内距由卡片提供。 */
+@Composable
+internal fun DisplayBlock(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth()
+            .padding(horizontal = displayBlockInset(), vertical = SettingsLayout.rowInset),
+        verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap),
+        content = content,
+    )
 }
+
+@Composable
+private fun displayBlockInset() =
+    if (SettingsLayout.isGlasmioSettings) SettingsLayout.cardInset else LocalMaterialOptionRowInset.current
 
 /** 卡片内的多选一：标题、说明、控件，顺序固定。 */
 @Composable
@@ -77,7 +65,7 @@ private fun DisplayChoiceBlock(
     control: @Composable () -> Unit,
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth().padding(vertical = SettingsLayout.descriptionGap),
+        modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
@@ -109,7 +97,7 @@ internal fun CommonDisplaySettings() {
     var nearestWidgetTwoDay by remember { mutableStateOf(AppPrefs.isNearestBusyDayWidgetTwoDay(context)) }
     var nearestWidgetWeekGrid by remember { mutableStateOf(AppPrefs.isNearestBusyDayWidgetWeekGrid(context)) }
     var nearestWidgetWeekList by remember { mutableStateOf(AppPrefs.isNearestBusyDayWidgetWeekList(context)) }
-    Column(verticalArrangement = Arrangement.spacedBy(if (SettingsLayout.isGlasmioSettings) 12.dp else 12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)) {
         SettingsFlatCard(
             title = stringResource(R.string.settings_appearance_default_view),
             subtitle = stringResource(R.string.settings_appearance_default_view_sub),
@@ -133,7 +121,7 @@ internal fun CommonDisplaySettings() {
                 AppPrefs.setStartView(context, startView)
             },
         )
-        DisplaySettingsGroup(richContent = true) {
+        DisplaySettingsGroup {
             SettingToggleRow(
                 label = stringResource(R.string.settings_show_view_switcher),
                 checked = showViewSwitcher,
@@ -146,8 +134,12 @@ internal fun CommonDisplaySettings() {
             expanded = daysExpanded,
             onToggle = { daysExpanded = !daysExpanded },
         ) {
-            if (SettingsLayout.isGlasmioSettings) SettingsFooter(stringResource(R.string.settings_visible_days_sub))
-            else Text(stringResource(R.string.settings_visible_days_sub), style = SettingsLayout.descriptionStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                stringResource(R.string.settings_visible_days_sub),
+                modifier = Modifier.padding(horizontal = displayBlockInset()),
+                style = SettingsLayout.descriptionStyle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             (1..7).forEach { day ->
                 SettingToggleRow(
                     label = DateUtils.localizedDay(day, context),
@@ -164,7 +156,7 @@ internal fun CommonDisplaySettings() {
                 )
             }
         }
-        DisplaySettingsGroup(richContent = true) {
+        DisplaySettingsGroup {
             SettingToggleRow(
                 label = stringResource(R.string.settings_appearance_header_date),
                 subtitle = stringResource(R.string.settings_appearance_header_date_sub),
@@ -184,7 +176,7 @@ internal fun CommonDisplaySettings() {
                 refreshWidgets()
             },
         )
-        DisplaySettingsGroup(richContent = true) {
+        DisplaySettingsGroup {
             SettingToggleRow(
                 label = stringResource(R.string.settings_nearest_busy_day),
                 subtitle = stringResource(R.string.settings_nearest_busy_day_sub),
@@ -193,29 +185,37 @@ internal fun CommonDisplaySettings() {
                 onCheckedChange = { nearestBusyDay = it; AppPrefs.setNearestBusyDay(context, it); refreshWidgets() },
             )
             if (nearestBusyDay) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
-                DisplayChoiceBlock(
-                    title = stringResource(R.string.settings_nearest_busy_day_trigger),
-                    description = stringResource(R.string.settings_nearest_busy_day_trigger_sub),
-                ) {
-                    SettingsChoiceControl(
-                        options = listOf(
-                            AppPrefs.NEAREST_BUSY_DAY_TRIGGER_AFTER_CLASSES to stringResource(R.string.settings_nearest_busy_day_trigger_after_classes),
-                            AppPrefs.NEAREST_BUSY_DAY_TRIGGER_EMPTY_DAY to stringResource(R.string.settings_nearest_busy_day_trigger_empty_day),
-                        ),
-                        selected = if (nearestTrigger == AppPrefs.NEAREST_BUSY_DAY_TRIGGER_EMPTY_DAY) {
-                            AppPrefs.NEAREST_BUSY_DAY_TRIGGER_EMPTY_DAY
-                        } else {
-                            AppPrefs.NEAREST_BUSY_DAY_TRIGGER_AFTER_CLASSES
-                        },
-                        onSelect = { next ->
-                            nearestTrigger = next
-                            AppPrefs.setNearestBusyDayTrigger(context, next)
-                            refreshWidgets()
-                        },
-                    )
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = SettingsLayout.dividerInset),
+                    color = SettingsLayout.separatorColor(),
+                )
+                DisplayBlock {
+                    DisplayChoiceBlock(
+                        title = stringResource(R.string.settings_nearest_busy_day_trigger),
+                        description = stringResource(R.string.settings_nearest_busy_day_trigger_sub),
+                    ) {
+                        SettingsChoiceControl(
+                            options = listOf(
+                                AppPrefs.NEAREST_BUSY_DAY_TRIGGER_AFTER_CLASSES to stringResource(R.string.settings_nearest_busy_day_trigger_after_classes),
+                                AppPrefs.NEAREST_BUSY_DAY_TRIGGER_EMPTY_DAY to stringResource(R.string.settings_nearest_busy_day_trigger_empty_day),
+                            ),
+                            selected = if (nearestTrigger == AppPrefs.NEAREST_BUSY_DAY_TRIGGER_EMPTY_DAY) {
+                                AppPrefs.NEAREST_BUSY_DAY_TRIGGER_EMPTY_DAY
+                            } else {
+                                AppPrefs.NEAREST_BUSY_DAY_TRIGGER_AFTER_CLASSES
+                            },
+                            onSelect = { next ->
+                                nearestTrigger = next
+                                AppPrefs.setNearestBusyDayTrigger(context, next)
+                                refreshWidgets()
+                            },
+                        )
+                    }
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = SettingsLayout.dividerInset),
+                    color = SettingsLayout.separatorColor(),
+                )
                 SettingToggleRow(
                     label = stringResource(R.string.settings_nearest_busy_day_scope_schedule),
                     checked = nearestSchedule,
@@ -265,39 +265,37 @@ internal fun WeekDisplaySettings() {
     var twoColumnMode by remember { mutableStateOf(AppPrefs.getWeekTwoColumnMode(context)) }
     var hideEmpty by remember { mutableStateOf(AppPrefs.isWeekHideEmptyDays(context)) }
     var useAlias by remember { mutableStateOf(AppPrefs.isWeekUseAlias(context)) }
-    DisplaySettingsGroup(richContent = true) {
-        ScheduleDisplayContent(
-            section = DisplayStyleSection.WEEK,
-        )
-        SettingToggleRow(
-            label = stringResource(R.string.settings_week_two_column),
-            checked = twoColumn,
+    DisplayBlock {
+        ScheduleDisplayContent(section = DisplayStyleSection.WEEK)
+    }
+    SettingToggleRow(
+        label = stringResource(R.string.settings_week_two_column),
+        checked = twoColumn,
+        showTopSeparator = false,
+        onCheckedChange = { twoColumn = it; AppPrefs.setWeekTwoColumn(context, it) },
+    )
+    if (twoColumn) {
+        DisplayModeOption(
+            label = stringResource(R.string.settings_week_two_column_days), subtitle = "",
+            selected = twoColumnMode == "days",
             showTopSeparator = false,
-            onCheckedChange = { twoColumn = it; AppPrefs.setWeekTwoColumn(context, it) },
+            onClick = { twoColumnMode = "days"; AppPrefs.setWeekTwoColumnMode(context, "days") },
         )
-        if (twoColumn) {
-            DisplayModeOption(
-                label = stringResource(R.string.settings_week_two_column_days), subtitle = "",
-                selected = twoColumnMode == "days",
-                showTopSeparator = false,
-                onClick = { twoColumnMode = "days"; AppPrefs.setWeekTwoColumnMode(context, "days") },
-            )
-            DisplayModeOption(
-                label = stringResource(R.string.settings_week_two_column_balance), subtitle = "",
-                selected = twoColumnMode == "balance",
-                showTopSeparator = true,
-                onClick = { twoColumnMode = "balance"; AppPrefs.setWeekTwoColumnMode(context, "balance") },
-            )
-        }
-        SettingToggleRow(
-            label = stringResource(R.string.settings_week_hide_empty), checked = hideEmpty,
-            onCheckedChange = { hideEmpty = it; AppPrefs.setWeekHideEmptyDays(context, it) },
-        )
-        SettingToggleRow(
-            label = stringResource(R.string.settings_week_alias), checked = useAlias,
-            onCheckedChange = { useAlias = it; AppPrefs.setWeekUseAlias(context, it) },
+        DisplayModeOption(
+            label = stringResource(R.string.settings_week_two_column_balance), subtitle = "",
+            selected = twoColumnMode == "balance",
+            showTopSeparator = true,
+            onClick = { twoColumnMode = "balance"; AppPrefs.setWeekTwoColumnMode(context, "balance") },
         )
     }
+    SettingToggleRow(
+        label = stringResource(R.string.settings_week_hide_empty), checked = hideEmpty,
+        onCheckedChange = { hideEmpty = it; AppPrefs.setWeekHideEmptyDays(context, it) },
+    )
+    SettingToggleRow(
+        label = stringResource(R.string.settings_week_alias), checked = useAlias,
+        onCheckedChange = { useAlias = it; AppPrefs.setWeekUseAlias(context, it) },
+    )
 }
 
 @Composable
@@ -313,10 +311,8 @@ internal fun GridDisplaySettings() {
     var eveningStart by remember { mutableStateOf(AppPrefs.getGridEveningStart(context)) }
     var separators by remember { mutableStateOf(AppPrefs.isGridShowSeparators(context)) }
     var longBreakSpacing by remember { mutableStateOf(AppPrefs.isGridLongBreakSpacing(context)) }
-    DisplaySettingsGroup(richContent = true) {
-        ScheduleDisplayContent(
-            section = DisplayStyleSection.GRID,
-        )
+    DisplayBlock {
+        ScheduleDisplayContent(section = DisplayStyleSection.GRID)
         DisplayChoiceBlock(title = stringResource(R.string.settings_grid_sub_info)) {
             SettingsChoiceControl(
                 options = listOf(
@@ -328,66 +324,65 @@ internal fun GridDisplaySettings() {
                 onSelect = { subInfo = it; AppPrefs.setGridSubInfo(context, it); refreshWidgets() },
             )
         }
-        SettingToggleRow(
-            label = stringResource(R.string.settings_grid_alias), checked = useAlias,
-            showTopSeparator = false,
-            onCheckedChange = { useAlias = it; AppPrefs.setGridUseAlias(context, it) },
-        )
-        if (SettingsLayout.isGlasmioSettings) {
-            SettingsFooter(stringResource(R.string.settings_appearance_advanced_experimental))
-        } else {
-            HorizontalDivider(color = SettingsLayout.separatorColor())
-            Text(
-                stringResource(R.string.settings_appearance_advanced_experimental),
-                modifier = Modifier.padding(top = SettingsLayout.headerGap),
-                style = SettingsLayout.descriptionStyle,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+    }
+    SettingToggleRow(
+        label = stringResource(R.string.settings_grid_alias), checked = useAlias,
+        showTopSeparator = false,
+        onCheckedChange = { useAlias = it; AppPrefs.setGridUseAlias(context, it) },
+    )
+    HorizontalDivider(color = SettingsLayout.separatorColor())
+    Text(
+        stringResource(R.string.settings_appearance_advanced_experimental),
+        modifier = Modifier
+            .padding(horizontal = displayBlockInset())
+            .padding(top = SettingsLayout.rowInset),
+        style = SettingsLayout.descriptionStyle,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    SettingToggleRow(
+        label = stringResource(R.string.settings_grid_adaptive_height),
+        subtitle = stringResource(R.string.settings_grid_adaptive_height_sub),
+        checked = adaptiveHeight,
+        // 这一行紧跟实验功能说明, 不能用线把两者隔开
+        showTopSeparator = false,
+        onCheckedChange = { adaptiveHeight = it; AppPrefs.setGridAdaptiveHeight(context, it) },
+    )
+    SettingToggleRow(
+        label = stringResource(R.string.settings_grid_pinch_zoom),
+        subtitle = stringResource(R.string.settings_grid_pinch_zoom_sub),
+        checked = pinchZoom,
+        onCheckedChange = { pinchZoom = it; AppPrefs.setGridPinchZoom(context, it) },
+    )
+    SettingToggleRow(
+        label = stringResource(R.string.settings_grid_auto_hide_evening),
+        subtitle = stringResource(R.string.settings_grid_auto_hide_evening_sub),
+        checked = autoHideEvening,
+        onCheckedChange = { autoHideEvening = it; AppPrefs.setGridAutoHideEmptyEvening(context, it) },
+    )
+    if (autoHideEvening) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap),
+            modifier = Modifier.fillMaxWidth()
+                .padding(horizontal = displayBlockInset(), vertical = SleepyTheme.Spacing.xs)) {
+            Text(stringResource(R.string.settings_grid_evening_start), modifier = Modifier.weight(1f), style = SettingsLayout.itemStyle)
+            TimePickerField(
+                value = eveningStart,
+                onValueChange = { eveningStart = it; AppPrefs.setGridEveningStart(context, it) },
+                label = "", modifier = Modifier.width(150.dp),
             )
         }
-        SettingToggleRow(
-            label = stringResource(R.string.settings_grid_adaptive_height),
-            subtitle = stringResource(R.string.settings_grid_adaptive_height_sub),
-            checked = adaptiveHeight,
-            // 经典样式下这一行紧跟实验功能小标题, 不能用线把两者隔开
-            showTopSeparator = SettingsLayout.isGlasmioSettings,
-            onCheckedChange = { adaptiveHeight = it; AppPrefs.setGridAdaptiveHeight(context, it) },
-        )
-        SettingToggleRow(
-            label = stringResource(R.string.settings_grid_pinch_zoom),
-            subtitle = stringResource(R.string.settings_grid_pinch_zoom_sub),
-            checked = pinchZoom,
-            onCheckedChange = { pinchZoom = it; AppPrefs.setGridPinchZoom(context, it) },
-        )
-        SettingToggleRow(
-            label = stringResource(R.string.settings_grid_auto_hide_evening),
-            subtitle = stringResource(R.string.settings_grid_auto_hide_evening_sub),
-            checked = autoHideEvening,
-            onCheckedChange = { autoHideEvening = it; AppPrefs.setGridAutoHideEmptyEvening(context, it) },
-        )
-        if (autoHideEvening) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                Text(stringResource(R.string.settings_grid_evening_start), modifier = Modifier.weight(1f), style = SettingsLayout.itemStyle)
-                TimePickerField(
-                    value = eveningStart,
-                    onValueChange = { eveningStart = it; AppPrefs.setGridEveningStart(context, it) },
-                    label = "", modifier = Modifier.width(150.dp),
-                )
-            }
-        }
-        SettingToggleRow(
-            label = stringResource(R.string.settings_grid_show_separators),
-            subtitle = stringResource(R.string.settings_appearance_separator_scope),
-            checked = separators,
-            onCheckedChange = { separators = it; AppPrefs.setGridShowSeparators(context, it); refreshWidgets() },
-        )
-        SettingToggleRow(
-            label = stringResource(R.string.settings_grid_long_break_spacing),
-            subtitle = stringResource(R.string.settings_appearance_break_scope),
-            checked = longBreakSpacing,
-            onCheckedChange = { longBreakSpacing = it; AppPrefs.setGridLongBreakSpacing(context, it); refreshWidgets() },
-        )
     }
+    SettingToggleRow(
+        label = stringResource(R.string.settings_grid_show_separators),
+        subtitle = stringResource(R.string.settings_appearance_separator_scope),
+        checked = separators,
+        onCheckedChange = { separators = it; AppPrefs.setGridShowSeparators(context, it); refreshWidgets() },
+    )
+    SettingToggleRow(
+        label = stringResource(R.string.settings_grid_long_break_spacing),
+        subtitle = stringResource(R.string.settings_appearance_break_scope),
+        checked = longBreakSpacing,
+        onCheckedChange = { longBreakSpacing = it; AppPrefs.setGridLongBreakSpacing(context, it); refreshWidgets() },
+    )
 }
 
 @Composable
@@ -397,25 +392,25 @@ internal fun HolidayDisplaySettings() {
     var weekendGrey by remember { mutableStateOf(AppPrefs.isHolidayGreyWeekend(context)) }
     var ignoreWorkday by remember { mutableStateOf(AppPrefs.isHolidayIgnoreWorkday(context)) }
     var style by remember { mutableStateOf(AppPrefs.getHolidayStyle(context)) }
-    DisplaySettingsGroup(richContent = true) {
+    SettingToggleRow(
+        label = stringResource(R.string.settings_holiday_holiday),
+        subtitle = stringResource(R.string.settings_holiday_holiday_sub), checked = holidayGrey,
+        showTopSeparator = false,
+        onCheckedChange = { holidayGrey = it; AppPrefs.setHolidayGreyHoliday(context, it) },
+    )
+    SettingToggleRow(
+        label = stringResource(R.string.settings_holiday_weekend),
+        subtitle = stringResource(R.string.settings_holiday_weekend_sub), checked = weekendGrey,
+        onCheckedChange = { weekendGrey = it; AppPrefs.setHolidayGreyWeekend(context, it) },
+    )
+    if (weekendGrey) {
         SettingToggleRow(
-            label = stringResource(R.string.settings_holiday_holiday),
-            subtitle = stringResource(R.string.settings_holiday_holiday_sub), checked = holidayGrey,
-            showTopSeparator = false,
-            onCheckedChange = { holidayGrey = it; AppPrefs.setHolidayGreyHoliday(context, it) },
+            label = stringResource(R.string.settings_appearance_workday_visible),
+            subtitle = stringResource(R.string.settings_holiday_workday_sub), checked = ignoreWorkday,
+            onCheckedChange = { ignoreWorkday = it; AppPrefs.setHolidayIgnoreWorkday(context, it) },
         )
-        SettingToggleRow(
-            label = stringResource(R.string.settings_holiday_weekend),
-            subtitle = stringResource(R.string.settings_holiday_weekend_sub), checked = weekendGrey,
-            onCheckedChange = { weekendGrey = it; AppPrefs.setHolidayGreyWeekend(context, it) },
-        )
-        if (weekendGrey) {
-            SettingToggleRow(
-                label = stringResource(R.string.settings_appearance_workday_visible),
-                subtitle = stringResource(R.string.settings_holiday_workday_sub), checked = ignoreWorkday,
-                onCheckedChange = { ignoreWorkday = it; AppPrefs.setHolidayIgnoreWorkday(context, it) },
-            )
-        }
+    }
+    DisplayBlock {
         DisplayChoiceBlock(title = stringResource(R.string.settings_holiday_style)) {
             SettingsChoiceControl(
                 options = listOf(

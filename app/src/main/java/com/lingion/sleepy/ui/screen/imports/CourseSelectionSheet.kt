@@ -199,7 +199,7 @@ private fun MetaLine(icon: androidx.compose.ui.graphics.vector.ImageVector, text
             text = text,
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant,
-            modifier = Modifier.padding(start = 6.dp)
+            modifier = Modifier.padding(start = 8.dp)
         )
     }
 }

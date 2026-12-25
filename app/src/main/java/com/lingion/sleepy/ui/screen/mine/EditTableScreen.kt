@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -293,7 +294,7 @@ fun EditTableScreen(
                         expanded = timeSlotsExpanded,
                         onToggle = { timeSlotsExpanded = !timeSlotsExpanded },
                     ) {
-                        Column {
+                        Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                             Text(
                                 text = stringResource(R.string.edit_table_time_slots),
                                 style = SettingsLayout.itemStyle,
@@ -507,7 +508,7 @@ fun EditTableScreen(
                 SleepyGlassActionButton(
                     onClick = onSaveClick,
                     enabled = !saving,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = SleepyTheme.Buttons.regularHeight),
                     shape = glassButtonShape(SleepyTheme.Buttons.shape)
                 ) {
                     Icon(if (glasmioChromeEnabled()) Icons.Rounded.Check else Icons.Outlined.Check, contentDescription = null)
@@ -524,7 +525,7 @@ fun EditTableScreen(
                     // 色块 = Sleepy 视觉语言(同 AddCourseScreen 删除键)。
                     SleepyGlassActionButton(
                         onClick = { showDeleteConfirm = true },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = SleepyTheme.Buttons.regularHeight),
                         tintColor = colors.error,
                         shape = glassButtonShape(SleepyTheme.Buttons.shape),
                         colors = ButtonDefaults.buttonColors(containerColor = colors.errorContainer)
@@ -564,7 +565,7 @@ fun EditTableScreen(
             // 2026-09-16 用户: 裸 TextButton 无边界无色块 — 统一色块按钮行
             title = { Text(stringResource(R.string.edit_table_delete_confirm), color = colors.onSurface) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                     Text(
                         stringResource(
                             if (loadedContent.courseCount > 0) R.string.edit_table_delete_msg_count
@@ -575,7 +576,7 @@ fun EditTableScreen(
                         color = colors.onSurfaceVariant
                     )
                     if (!nativeDialogActions) {
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(SettingsLayout.descriptionGap))
                         actions()
                     }
                 }
@@ -614,13 +615,13 @@ fun EditTableScreen(
             onDismissRequest = { pendingRebind = null },
             title = { Text(stringResource(R.string.period_table_bind_preview_title), color = colors.onSurface) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                     Text(
                         text = stringResource(R.string.period_table_bind_preview_body),
                         color = colors.onSurfaceVariant
                     )
                     if (!nativeDialogActions) {
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(SettingsLayout.descriptionGap))
                         actions()
                     }
                 }
