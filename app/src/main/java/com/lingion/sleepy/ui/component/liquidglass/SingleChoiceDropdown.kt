@@ -146,7 +146,7 @@ private fun MaterialSingleChoiceDropdown(
 
     val label = selectedLabel ?: options.firstOrNull { it.first == selectedId }?.second ?: selectedId
     val buttonHeight = ButtonDefaults.MediumContainerHeight
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap)) {
         if (title.isNotEmpty()) {
             Text(title, style = SettingsLayout.itemStyle, color = MaterialTheme.colorScheme.onSurface)
         }

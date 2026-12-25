@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -21,6 +22,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -94,7 +96,8 @@ fun SleepySubpageScaffold(
                             icon = Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = backLabel,
                             onClick = { if (backEnabled) onBack() },
-                            modifier = backModifier,
+                            // 与页面左右 16dp 的内容对齐; 顶栏自带 4dp。
+                            modifier = Modifier.padding(start = 12.dp, end = 8.dp).then(backModifier),
                         )
                     } else {
                         GlassIconButton(onClick = onBack, modifier = backModifier, enabled = backEnabled) {

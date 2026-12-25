@@ -154,6 +154,9 @@ fun <T> SegmentedSwitcher(
     dbgTagPrefix: String? = null,
     // Home may opt into its compact track height; other screens keep 48dp seats.
     occupiedHeight: Dp? = null,
+    // A settings control draws the glass track at its full layout height, so no invisible band
+    // widens the gap to the text above and below. Null keeps the measured 32dp track.
+    trackHeight: Dp? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val selectionColors = colors.selectionColors()
@@ -253,7 +256,7 @@ fun <T> SegmentedSwitcher(
     }
     // Keep the measured 32 pt / 28 pt geometry at ordinary font sizes. Larger
     // text expands the actual track and both lens passes together.
-    val visualHeight = if (glassActive) maxOf(32.dp, with(density) { (requiredLabelHeightPx + verticalInset.roundToPx() * 2).toDp() })
+    val visualHeight = if (glassActive) maxOf(trackHeight ?: 32.dp, with(density) { (requiredLabelHeightPx + verticalInset.roundToPx() * 2).toDp() })
         else 44.dp
     // Native seats span the whole track. Each resting lens is inset 2 pt
     // inside its own seat; an outer 4 pt inset shifts the end seats inward.
@@ -262,7 +265,7 @@ fun <T> SegmentedSwitcher(
 
     Box(
         modifier = modifier
-            .height(if (glassActive) maxOf(occupiedHeight ?: 48.dp, visualHeight) else 44.dp)
+            .height(if (glassActive) maxOf(occupiedHeight ?: trackHeight ?: 48.dp, visualHeight) else 44.dp)
             .zIndex(if (glassActive && thumbLift > 0f) 1f else 0f)
             .onGloballyPositioned { coords ->
                 trackWidthPx = (coords.size.width - with(density) { horizontalInset.toPx() * 2 }).toInt().coerceAtLeast(0)

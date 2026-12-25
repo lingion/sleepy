@@ -11,13 +11,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.ui.theme.SleepyTheme
 
-/** 底部弹层统一标题: 同一字号, 不加底色带。外层已带内边距时传零内边距。 */
+/** 底部弹层统一标题: 同一字号, 不加底色带; 上方留白由拖动条提供。外层已带内边距时传零内边距。 */
 @Composable
 internal fun SleepySheetTitle(
     title: String,
     modifier: Modifier = Modifier,
     padding: PaddingValues = PaddingValues(
-        start = SleepyTheme.Spacing.md, top = SleepyTheme.Spacing.md,
+        start = SleepyTheme.Spacing.md, top = 0.dp,
         end = SleepyTheme.Spacing.md, bottom = SleepyTheme.Spacing.sm,
     ),
 ) {
