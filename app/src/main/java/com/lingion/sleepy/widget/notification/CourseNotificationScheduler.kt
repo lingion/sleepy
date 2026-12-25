@@ -30,7 +30,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.LocalDate
 import java.time.LocalTime
-import java.time.ZoneId
 import com.lingion.sleepy.util.AppClock
 
 /**
@@ -73,7 +72,6 @@ class CourseNotificationScheduler private constructor(
 
     companion object {
         fun ensureNotificationChannels(context: Context) {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
             val appContext = context.applicationContext
             val nm = appContext.getSystemService(NotificationManager::class.java)
             nm.createNotificationChannel(NotificationChannel(
@@ -112,39 +110,45 @@ class CourseNotificationScheduler private constructor(
         const val NOTIFY_BEFORE_CLASS_BASE = 2000 // + courseId offset
         // 进程级: 各 Receiver 会 new 自己的实例, 锁必须跨实例; Mutex 不可重入, 持锁路径只调 *Locked
         private val scheduleLock = Mutex()
+
+        /** 横幅按课程分配通知编号, 同时段的两门课互不覆盖。 */
+        internal fun beforeClassNotificationId(courseId: Long): Int = NOTIFY_BEFORE_CLASS_BASE + courseId.toInt()
     }
 
     fun scheduleAll() {
-        ensureNotificationChannels(context)
-        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            val prefs = context.applicationContext
-            cleanupLegacyDailySummaryNotifications(prefs)
-            val beforeClassOn = scheduleLock.withLock {
-                cancelRecurringLocked()
-                if (!AppPrefs.isReminderEnabled(prefs)) {
-                    cancelBeforeClassLocked()
-                    return@withLock false
-                }
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch { rescheduleAll() }
+    }
 
-                if (AppPrefs.isDailyReminderEnabled(prefs)) {
-                    if (AppPrefs.isTodayReminderEnabled(prefs)) {
-                        scheduleDaily()
-                    }
-                    if (AppPrefs.isTomorrowReminderEnabled(prefs)) {
-                        scheduleTomorrowReminder()
-                    }
-                }
-                if (!AppPrefs.isBeforeClassEnabled(prefs)) {
-                    cancelBeforeClassLocked()
-                    return@withLock false
-                }
-                scheduleBeforeClassDaily()
-                resyncBeforeClassLocked()
-                true
+    /** [scheduleAll] 的挂起版本: 广播接收器需要等重排做完才能结束本次广播。 */
+    suspend fun rescheduleAll() {
+        ensureNotificationChannels(context)
+        val prefs = context.applicationContext
+        cleanupLegacyDailySummaryNotifications(prefs)
+        val beforeClassOn = scheduleLock.withLock {
+            cancelRecurringLocked()
+            if (!AppPrefs.isReminderEnabled(prefs)) {
+                cancelBeforeClassLocked()
+                return@withLock false
             }
-            // Reconcile current Fluid Cloud state against the latest policy and preferences.
-            if (beforeClassOn) reconcileActiveFluidCloud()
+
+            if (AppPrefs.isDailyReminderEnabled(prefs)) {
+                if (AppPrefs.isTodayReminderEnabled(prefs)) {
+                    scheduleDaily()
+                }
+                if (AppPrefs.isTomorrowReminderEnabled(prefs)) {
+                    scheduleTomorrowReminder()
+                }
+            }
+            if (!AppPrefs.isBeforeClassEnabled(prefs)) {
+                cancelBeforeClassLocked()
+                return@withLock false
+            }
+            scheduleBeforeClassDaily()
+            resyncBeforeClassLocked()
+            true
         }
+        // Reconcile current Fluid Cloud state against the latest policy and preferences.
+        if (beforeClassOn) reconcileActiveFluidCloud()
     }
 
     suspend fun cancelAll() = scheduleLock.withLock { cancelAllLocked() }
@@ -182,11 +186,15 @@ class CourseNotificationScheduler private constructor(
      */
     fun cancelCourseAlarms(courseIds: List<Long>) {
         courseIds.forEach { alarmPort.cancel(RC_BEFORE_CLASS_BASE + it.toInt()) }
+        rawContext?.let { ctx ->
+            val nm = NotificationManagerCompat.from(ctx)
+            courseIds.forEach { nm.cancel(beforeClassNotificationId(it)) }
+        }
     }
 
     // ==================== Daily ====================
 
-    private fun scheduleDaily() {
+    internal fun scheduleDaily() {
         scheduleDailyAlarm(
             timeStr = AppPrefs.getDailyReminderTime(context),
             fallbackHour = 7,
@@ -195,7 +203,7 @@ class CourseNotificationScheduler private constructor(
         )
     }
 
-    private fun scheduleTomorrowReminder() {
+    internal fun scheduleTomorrowReminder() {
         scheduleDailyAlarm(
             timeStr = AppPrefs.getTomorrowReminderTime(context),
             fallbackHour = 22,
@@ -220,24 +228,24 @@ class CourseNotificationScheduler private constructor(
         val target = LocalTime.of(hour, minute)
         var next = LocalDate.now(AppClock).atTime(target)
         if (!LocalTime.now(AppClock).isBefore(target)) next = next.plusDays(1)
-        val epoch = next.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val epoch = next.atZone(AppClock.zone).toInstant().toEpochMilli()
 
-        setRepeatingAlarm(alarmManager, epoch, AlarmManager.INTERVAL_DAY, pending)
+        setSingleAlarm(alarmManager, epoch, pending)
     }
 
     // ==================== Before-class scheduler ====================
 
-    private fun scheduleBeforeClassDaily() {
+    internal fun scheduleBeforeClassDaily() {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val pending = buildPendingIntent(RC_BEFORE_CLASS_SCHEDULER, BeforeClassScheduleReceiver::class.java)
 
         // Schedule at 00:05 every day — 每日全窗口重同步(幂等)
         val target = LocalTime.of(0, 5)
         var next = LocalDate.now(AppClock).atTime(target)
-        if (LocalTime.now(AppClock).isAfter(target)) next = next.plusDays(1)
-        val epoch = next.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        if (!LocalTime.now(AppClock).isBefore(target)) next = next.plusDays(1)
+        val epoch = next.atZone(AppClock.zone).toInstant().toEpochMilli()
 
-        setRepeatingAlarm(alarmManager, epoch, AlarmManager.INTERVAL_DAY, pending)
+        setSingleAlarm(alarmManager, epoch, pending)
     }
 
     /**
@@ -321,7 +329,7 @@ class CourseNotificationScheduler private constructor(
 
                 val classStart = date.atTime(h, m)
                 val notifyTime = classStart.minusMinutes(minutes.toLong())
-                val epoch = notifyTime.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                val epoch = notifyTime.atZone(AppClock.zone).toInstant().toEpochMilli()
                 if (epoch <= nowEpoch) return@forEach // 已过触发点(或恰好到点, 由当日接收器兜底)
 
                 val rc = RC_BEFORE_CLASS_BASE + course.id.toInt()
@@ -339,8 +347,9 @@ class CourseNotificationScheduler private constructor(
                             ?.let { String.format("%02d:%02d", it.end.hour, it.end.minute) }
                     }.orEmpty()),
                     "startNode" to course.startNode,
+                    "courseId" to course.id,
                     "notifyEpoch" to epoch,
-                    "classEpoch" to classStart.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(),
+                    "classEpoch" to classStart.atZone(AppClock.zone).toInstant().toEpochMilli(),
                     "tableId" to table.id,
                     "reminderDate" to date.toString()
                 )
@@ -390,7 +399,7 @@ class CourseNotificationScheduler private constructor(
                 val p = st?.split(":")
                 val h = p?.getOrNull(0)?.toIntOrNull(); val m = p?.getOrNull(1)?.toIntOrNull()
                 if (h == null || m == null || h !in 0..23 || m !in 0..59) return@mapNotNull null
-                val classStart = today.atTime(h, m).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                val classStart = today.atTime(h, m).atZone(AppClock.zone).toInstant().toEpochMilli()
                 val notifyEpoch = classStart - minutes * 60_000L
                 if (now in notifyEpoch..classStart) {
                     c to (classStart to notifyEpoch)
@@ -438,11 +447,12 @@ class CourseNotificationScheduler private constructor(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-    private fun setRepeatingAlarm(am: AlarmManager, epoch: Long, interval: Long, pi: PendingIntent) {
+    /** 单次闹钟: 触发后由接收器再排下一天, 时刻按当时的挂钟重新换算。 */
+    private fun setSingleAlarm(am: AlarmManager, epoch: Long, pi: PendingIntent) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !am.canScheduleExactAlarms()) {
-            am.setInexactRepeating(AlarmManager.RTC_WAKEUP, epoch, interval, pi)
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, epoch, pi)
         } else {
-            am.setRepeating(AlarmManager.RTC_WAKEUP, epoch, interval, pi)
+            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, epoch, pi)
         }
     }
 
@@ -557,6 +567,7 @@ internal class AndroidBeforeClassAlarmPort(private val ctx: Context) : BeforeCla
             extras.forEach { (key, value) ->
                 when (value) {
                     is String -> putExtra(key, value)
+                    is Int -> putExtra(key, value)
                     is Long -> putExtra(key, value)
                 }
             }
@@ -589,18 +600,25 @@ internal class AndroidBeforeClassAlarmPort(private val ctx: Context) : BeforeCla
 /** Same-day schedule summary — fires at the user-chosen morning/daytime time. */
 class DailyNotifyReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (!hasNotifPermission(context)) return
         if (!AppPrefs.isReminderEnabled(context) ||
             !AppPrefs.isDailyReminderEnabled(context) ||
             !AppPrefs.isTodayReminderEnabled(context)
         ) return
+        CourseNotificationScheduler(context).scheduleDaily()
+        if (!hasNotifPermission(context)) return
 
+        // goAsync: 读库和发通知完成前不让进程被冻结
+        val pending: BroadcastReceiver.PendingResult? = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            sendScheduleSummary(
-                context = context,
-                targetDate = LocalDate.now(AppClock),
-                isTomorrowPreview = false
-            )
+            try {
+                sendScheduleSummary(
+                    context = context,
+                    targetDate = LocalDate.now(AppClock),
+                    isTomorrowPreview = false
+                )
+            } finally {
+                pending?.finish()
+            }
         }
     }
 }
@@ -608,18 +626,25 @@ class DailyNotifyReceiver : BroadcastReceiver() {
 /** Previous-evening schedule preview — follows the same no-course behavior as the same-day summary. */
 class TomorrowNotifyReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (!hasNotifPermission(context)) return
         if (!AppPrefs.isReminderEnabled(context) ||
             !AppPrefs.isDailyReminderEnabled(context) ||
             !AppPrefs.isTomorrowReminderEnabled(context)
         ) return
+        CourseNotificationScheduler(context).scheduleTomorrowReminder()
+        if (!hasNotifPermission(context)) return
 
+        // goAsync: 读库和发通知完成前不让进程被冻结
+        val pending: BroadcastReceiver.PendingResult? = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            sendScheduleSummary(
-                context = context,
-                targetDate = LocalDate.now(AppClock).plusDays(1),
-                isTomorrowPreview = true
-            )
+            try {
+                sendScheduleSummary(
+                    context = context,
+                    targetDate = LocalDate.now(AppClock).plusDays(1),
+                    isTomorrowPreview = true
+                )
+            } finally {
+                pending?.finish()
+            }
         }
     }
 }
@@ -635,7 +660,7 @@ private suspend fun sendScheduleSummary(
     val loaded = loadDailyAgenda(context, targetDate)
     if (loaded.suppressed) return
     val agenda = loaded.agenda
-    val notificationNow = java.time.ZonedDateTime.now()
+    val notificationNow = java.time.ZonedDateTime.now(AppClock)
     val relativeDay = java.time.temporal.ChronoUnit.DAYS.between(notificationNow.toLocalDate(), targetDate)
 
     val permissionGranted = ContextCompat.checkSelfPermission(
@@ -708,13 +733,14 @@ private suspend fun sendScheduleSummary(
 class BeforeClassScheduleReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (!AppPrefs.isReminderEnabled(context) || !AppPrefs.isBeforeClassEnabled(context)) return
+        CourseNotificationScheduler(context).scheduleBeforeClassDaily()
         // goAsync: onReceive 返回后缓存进程可能被立即冻结, 重同步协程会停在半路
         val pending = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
                 CourseNotificationScheduler(context.applicationContext).scheduleTodayBeforeClassAlarms()
             } finally {
-                pending.finish()
+                pending?.finish()
             }
         }
     }
@@ -746,21 +772,21 @@ class BeforeClassNotifyReceiver : BroadcastReceiver() {
                         .allowReminder
                 ) return@launch
                 val currentTableId = com.lingion.sleepy.widget.WidgetTableResolver.resolveCurrentTable()?.id
-                val isFluid = AppPrefs.isBeforeClassFluidEnabled(context)
-                // 流体云只能显示一门课，且必须严格遵循当前页面选中的课表（首页呈现的课表）
-                if (isFluid && currentTableId != null && resolvedTableId != currentTableId) {
-                    android.util.Log.d("BeforeClassNotify", "skip fluid cloud: alarm table $resolvedTableId != current $currentTableId")
-                    return@launch
-                }
                 val sources = notificationSourceLabels(tables.filter { it.reminderEnabled }, context.getString(R.string.agenda_table_unknown))
-                handle(context, intent, sources[resolvedTableId])
+                handle(context, intent, sources[resolvedTableId], resolvedTableId, currentTableId)
             } finally {
                 pending.finish()
             }
         }
     }
 
-    private fun handle(context: Context, intent: Intent, source: String?) {
+    internal fun handle(
+        context: Context,
+        intent: Intent,
+        source: String?,
+        ownerTableId: Long,
+        currentTableId: Long?
+    ) {
         if (!hasNotifPermission(context)) {
             android.util.Log.w("BeforeClassNotify", "POST_NOTIFICATIONS denied")
             return
@@ -775,32 +801,17 @@ class BeforeClassNotifyReceiver : BroadcastReceiver() {
         val startTime = intent.getStringExtra("startTime") ?: ""
         val roomStr = room.ifBlank { context.getString(R.string.notif_room_unknown) }
         val teacher = intent.getStringExtra("teacher") ?: ""
-        // 形态互斥 (横幅 ⇄ 流体云, 单一 mode 真值)
-        val fluid = AppPrefs.isBeforeClassFluidEnabled(context)
-        if (!fluid && !AppPrefs.isBeforeClassBannerEnabled(context)) return
-        val fields = AppPrefs.getBeforeClassFluidFields(context)
-        val fluidText = buildList {
-            if ("name" in fields) add(courseName)
-            if ("time" in fields) add(startTime)
-            if ("room" in fields && room.isNotBlank()) add(roomStr)
-            if ("teacher" in fields && teacher.isNotBlank()) add(teacher)
-        }.ifEmpty { listOf(courseName) }.joinToString("  ·  ")
-        // primaryText / roomTeacherText / timeTeacherText 三个死变量已删
-        // (计算后从未被使用——SDK>=26 路径直接交给 FluidCloudService, fallback 用上面的 fluidText/text)
+        // 流体云只能显示一门课, 只跟随首页选中的课表; 其余课表的提醒退回普通横幅。
+        val fluid = AppPrefs.isBeforeClassFluidEnabled(context) &&
+            (currentTableId == null || ownerTableId == currentTableId)
 
         // Keep the course title readable even for long names; table attribution follows the room.
         val text = context.getString(R.string.notif_before_class_compact,
             startTime.ifBlank { context.getString(R.string.agenda_time_unknown) }, roomStr) +
             source?.let { "〔$it〕" }.orEmpty()
 
-        // == 流体云 / Live Update ==
-        // 所有 SDK>=26 统一走 FluidCloudService：service 的 Handler 每 15s 循环
-        //   re-post ProgressStyle 通知推进 progress，进度条才会持续动。
-        //   旧代码在 SDK>=36 单独静态 post 一次就 return，导致进度条停在 0 不更新。
-
         // FluidCloudService 接管流体云：前台服务每 15s 循环 re-post ProgressStyle 通知推进进度条。
-        // SDK>=26（含 Android 16）统一走此路径。
-        if (fluid && Build.VERSION.SDK_INT >= 26) {
+        if (fluid) {
             val serviceIntent = Intent(context, FluidCloudService::class.java).apply {
                 putExtra("courseName", courseName)
                 putExtra("room", roomStr)
@@ -815,17 +826,14 @@ class BeforeClassNotifyReceiver : BroadcastReceiver() {
             return
         }
 
-        // == Fallback: standard notification ==
-        val notif = NotificationCompat.Builder(context, if (fluid) CourseNotificationScheduler.CHANNEL_FLUID else CourseNotificationScheduler.CHANNEL_BEFORE_CLASS)
+        val notif = NotificationCompat.Builder(context, CourseNotificationScheduler.CHANNEL_BEFORE_CLASS)
             .setSmallIcon(R.drawable.ic_notification_time)
             .setContentTitle(courseName)
-            .setContentText(if (fluid) fluidText else text)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(if (fluid) fluidText else text))
-            .setTicker(if (fluid) fluidText else text)
-            .setSubText(if (fluid) fluidText else null)
-            .setOngoing(fluid)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setTicker(text)
             .setOnlyAlertOnce(false)
-            .setPriority(if (fluid) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_HIGH)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(openAppIntent(context))
             .setAutoCancel(true)
             .build()
@@ -836,7 +844,7 @@ class BeforeClassNotifyReceiver : BroadcastReceiver() {
             == PackageManager.PERMISSION_GRANTED
         ) {
             NotificationManagerCompat.from(context)
-                .notify(CourseNotificationScheduler.NOTIFY_BEFORE_CLASS_BASE, notif)
+                .notify(CourseNotificationScheduler.beforeClassNotificationId(intent.getLongExtra("courseId", 0L)), notif)
         }
     }
 }
@@ -846,17 +854,29 @@ class BeforeClassNotifyReceiver : BroadcastReceiver() {
  */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED
-            || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
-            if (AppPrefs.isReminderEnabled(context)) {
-                SleepyApp.get().notificationScheduler.scheduleAll()
-            }
-            // 上课自动勿扰无条件重排: 开则校准+排闹钟, 关则恢复现场 (独立协程, syncFromPrefs 内部转 IO)
-            SleepyApp.get().classDndScheduler.syncFromPrefs()
-            // 课程边界闹钟无条件重排 (设计 §5): 与通知开关无关, armNext 阻塞读库 → IO
-            val appContext = context.applicationContext
-            CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-                com.lingion.sleepy.widget.WidgetBoundaryScheduler.armNext(appContext)
+        // 改时间/改时区后, 已排闹钟的绝对时刻与小组件内容都要重算。
+        val timeChanged = intent.action == Intent.ACTION_TIME_CHANGED ||
+            intent.action == Intent.ACTION_TIMEZONE_CHANGED
+        if (!timeChanged && intent.action != Intent.ACTION_BOOT_COMPLETED &&
+            intent.action != Intent.ACTION_MY_PACKAGE_REPLACED
+        ) return
+        val appContext = context.applicationContext
+        val pending: PendingResult? = goAsync()
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            try {
+                // 三个子系统相互隔离, 一个失败不挡另外两个
+                if (AppPrefs.isReminderEnabled(appContext)) {
+                    runCatching { SleepyApp.get().notificationScheduler.rescheduleAll() }
+                }
+                // 上课自动勿扰无条件重排: 开则校准+排闹钟, 关则恢复现场
+                runCatching { SleepyApp.get().classDndScheduler.syncNow() }
+                // 课程边界闹钟无条件重排 (设计 §5): 与通知开关无关; 时间变化时连内容一起刷新
+                runCatching {
+                    if (timeChanged) com.lingion.sleepy.widget.WidgetUpdater.notifyDataChanged(appContext)
+                    else com.lingion.sleepy.widget.WidgetBoundaryScheduler.armNext(appContext)
+                }
+            } finally {
+                pending?.finish()
             }
         }
     }

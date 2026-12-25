@@ -59,8 +59,6 @@ import androidx.compose.material3.ProvideTextStyle
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
 import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton as TextButton
 import androidx.compose.material3.TextField
-import com.lingion.sleepy.ui.component.liquidglass.GlassButton as Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
@@ -112,7 +110,6 @@ import java.text.NumberFormat
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.drop
 import androidx.compose.material3.R as MaterialR
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /** Preserve Material behavior while managing input focus and the glass carrier. */
@@ -444,9 +441,7 @@ fun DatePickerField(
     dbgTag: String? = null,
 ) {
     val colors = MaterialTheme.colorScheme
-    val nativeDialogActions = LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
     var showPicker by remember { mutableStateOf(false) }
-    val datePickerState = rememberDatePickerState()
     val fieldColors = SleepyTheme.fieldColors()
 
     Row(
@@ -480,34 +475,31 @@ fun DatePickerField(
     }
 
     if (showPicker) {
+        // 每次打开都定位到字段现值; Material 日期选择器以 UTC 零点表示日历日
+        val datePickerState = rememberDatePickerState(
+            initialSelectedDateMillis = runCatching { LocalDate.parse(value.trim()) }.getOrNull()
+                ?.takeIf { it.year in DatePickerDefaults.YearRange }
+                ?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli()
+        )
+        val nativeActions = LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
         DatePickerDialog(
             onDismissRequest = { showPicker = false },
             confirmButton = {
-                // Material Design 保留原色块；玻璃动作采用日期弹窗的统一默认样式。
-                Button(
-                    onClick = {
+                DialogActionButtons(
+                    confirmText = stringResource(R.string.ok),
+                    confirmEnabled = datePickerState.selectedDateMillis != null,
+                    onConfirm = {
                         datePickerState.selectedDateMillis?.let { millis ->
-                            val date = Instant.ofEpochMilli(millis)
-                                .atZone(ZoneId.of("Asia/Shanghai"))
-                                .toLocalDate()
+                            val date = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
                             onValueChange(date.format(DateTimeFormatter.ISO_LOCAL_DATE))
                         }
                         showPicker = false
                     },
-                    modifier = dbgTag?.let { Modifier.dbgTag("${it}_pick_confirm", role = "button") } ?: Modifier,
-                    shape = if (nativeDialogActions) null else SleepyTheme.shapes.medium
-                ) { Text(stringResource(R.string.ok), maxLines = if (nativeDialogActions) Int.MAX_VALUE else 1) }
-            },
-            dismissButton = {
-                Button(
-                    onClick = { showPicker = false },
-                    modifier = dbgTag?.let { Modifier.dbgTag("${it}_pick_dismiss", role = "button") } ?: Modifier,
-                    shape = if (nativeDialogActions) null else SleepyTheme.shapes.medium,
-                    colors = if (nativeDialogActions) null else ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                ) { Text(stringResource(R.string.cancel), maxLines = if (nativeDialogActions) Int.MAX_VALUE else 1) }
+                    dismissText = stringResource(R.string.cancel),
+                    onDismiss = { showPicker = false },
+                    dbgTagPrefix = dbgTag?.let { "${it}_pick" },
+                    modifier = if (nativeActions) Modifier else Modifier.padding(horizontal = 12.dp),
+                )
             }
         ) {
             SleepyDatePicker(state = datePickerState)

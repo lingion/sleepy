@@ -3,7 +3,6 @@ package com.lingion.sleepy.ui.nav
 import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import com.lingion.sleepy.R
 import com.lingion.sleepy.SleepyApp
 import com.lingion.sleepy.awaitOnMainLooper
 import com.lingion.sleepy.data.AppDatabase
@@ -14,6 +13,7 @@ import com.lingion.sleepy.ui.screen.schedule.ScheduleViewModel
 import com.lingion.sleepy.util.AppPrefs
 import com.lingion.sleepy.util.TimeTableUtils
 import com.lingion.sleepy.widget.notification.ReminderRescheduler
+import java.util.Locale
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
@@ -125,13 +125,23 @@ class EditorCreationRoomTest {
     }
 
     @Test fun periodReadyAndDiscardUseTheRealRowAndWaitForListCleanup() {
+        // 默认名称按应用内语言生成, 这里系统语言是 en
+        val previousLocale = Locale.getDefault()
+        val previousLanguage = AppPrefs.getLanguage(app)
+        AppPrefs.setLanguage(app, "zh-CN")
         lateinit var creation: EditorCreation
-        creation = model.newPeriodEditorCreation("new-period", restoredId = null)
-        creation.start()
-        val id = readyId(creation)
+        val id: Long
+        try {
+            creation = model.newPeriodEditorCreation("new-period", restoredId = null)
+            creation.start()
+            id = readyId(creation)
+        } finally {
+            AppPrefs.setLanguage(app, previousLanguage)
+            Locale.setDefault(previousLocale)
+        }
         val row = runBlocking { db.periodTableDao().getById(id) }
         assertNotNull(row)
-        assertEquals(app.getString(R.string.period_table_new), row!!.name)
+        assertEquals("新建作息表", row!!.name)
         assertEquals(TimeTableUtils.DEFAULT_TIME_JSON, row.timeJson)
         assertTrue(model.allPeriodTables.value.any { it.id == id })
         assertEquals(1L, model.state.value.selectedTableId)

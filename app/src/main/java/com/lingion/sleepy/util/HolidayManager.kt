@@ -47,6 +47,15 @@ object HolidayManager {
     /** 各年数据是否拉取成功过(空结果+成功=false => 网络失败) */
     private val yearFetchFailed = java.util.concurrent.ConcurrentHashMap<Int, Boolean>()
 
+    /** 拉取失败的单调时刻 (毫秒), 冷却期内不再发请求。 */
+    private val yearFailedAt = java.util.concurrent.ConcurrentHashMap<Int, Long>()
+    private const val FAILURE_COOLDOWN_MS = 5 * 60_000L
+
+    internal fun inFailureCooldown(failedAtMs: Long?, nowMs: Long): Boolean =
+        failedAtMs != null && nowMs - failedAtMs < FAILURE_COOLDOWN_MS
+
+    private fun monotonicMs(): Long = System.nanoTime() / 1_000_000
+
     /**
      * 磁盘缓存 — 拉成功一次即落盘, 进程重启后仍有效。
      * 刷新走 [refreshYearEntries] 强制绕过内存+磁盘。
@@ -210,7 +219,14 @@ object HolidayManager {
             entriesCache[year] = it
             return it
         }
+        // 离线时提醒与勿扰重排会逐日逐表调用, 刚失败过就直接按不可用返回
+        if (inFailureCooldown(yearFailedAt[year], monotonicMs())) return emptyList()
         val entries = fetchEntries(year)
+        if (entries.isEmpty() && isYearFetchFailed(year)) {
+            yearFailedAt[year] = monotonicMs()
+        } else {
+            yearFailedAt.remove(year)
+        }
         if (entries.isNotEmpty() || !isYearFetchFailed(year)) {
             // 成功(含空年份, loaded 标记保证空数据也算已缓存)才落盘; 网络失败不缓存失败态
             entriesCache[year] = entries

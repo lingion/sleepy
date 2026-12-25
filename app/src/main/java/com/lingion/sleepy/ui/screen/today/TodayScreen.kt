@@ -1,5 +1,7 @@
 package com.lingion.sleepy.ui.screen.today
 
+import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.SleepyEmptyState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -23,7 +26,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -150,7 +152,7 @@ fun TodayScreen(
         } else {
             item {
                 SectionHead(
-                    title = stringResource(if (showingNearestBusyDay) R.string.schedule_nearest_busy_day else R.string.widget_today_label),
+                    title = stringResource(if (showingNearestBusyDay) R.string.schedule_nearest_busy_day else R.string.today_section_title),
                     action = stringResource(R.string.n_periods, todayCourses.size)
                 )
             }
@@ -299,7 +301,7 @@ fun CompactTodayPane(
             EmptyToday(semesterStatus = semesterStatus)
         } else {
             SectionHead(
-                title = stringResource(if (showingNearestBusyDay) R.string.schedule_nearest_busy_day else R.string.widget_today_label),
+                title = stringResource(if (showingNearestBusyDay) R.string.schedule_nearest_busy_day else R.string.today_section_title),
                 action = stringResource(R.string.n_periods, todayCourses.size)
             )
             laneRows.forEach { row ->
@@ -384,7 +386,7 @@ private fun TodayHeader(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(SleepyTheme.shapes.large)
+            .clip(SettingsLayout.groupShape())
             .background(colors.surfaceContainer)
             .padding(16.dp)
     ) {
@@ -494,61 +496,12 @@ private fun Stat(label: String, bg: Color, fg: Color) {
 
 @Composable
 private fun EmptyToday(semesterStatus: DateUtils.SemesterStatus = DateUtils.SemesterStatus.IN_RANGE) {
-    val colors = MaterialTheme.colorScheme
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(SleepyTheme.shapes.large)
-            .background(colors.surfaceContainer)
-            .padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Icon(
-            imageVector = Icons.Outlined.Schedule,
-            contentDescription = null,
-            tint = colors.onSurfaceVariant,
-            modifier = Modifier.size(48.dp)
-        )
-        when (semesterStatus) {
-            DateUtils.SemesterStatus.BEFORE_START -> {
-                Text(
-                    text = stringResource(R.string.semester_not_started),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = colors.onSurface
-                )
-                Text(
-                    text = stringResource(R.string.today_semester_out_hint),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant
-                )
-            }
-            DateUtils.SemesterStatus.AFTER_END -> {
-                Text(
-                    text = stringResource(R.string.semester_ended),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = colors.onSurface
-                )
-                Text(
-                    text = stringResource(R.string.today_semester_out_hint),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant
-                )
-            }
-            else -> {
-                Text(
-                    text = stringResource(R.string.schedule_no_course_today),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = colors.onSurface
-                )
-                Text(
-                    text = stringResource(R.string.today_no_course),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant
-                )
-            }
-        }
+    val (title, hint) = when (semesterStatus) {
+        DateUtils.SemesterStatus.BEFORE_START -> R.string.semester_not_started to R.string.today_semester_out_hint
+        DateUtils.SemesterStatus.AFTER_END -> R.string.semester_ended to R.string.today_semester_out_hint
+        else -> R.string.schedule_no_course_today to R.string.today_no_course
     }
+    SleepyEmptyState(title = stringResource(title), description = stringResource(hint))
 }
 
 @Composable
@@ -586,16 +539,16 @@ private fun TodayCourseCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(SleepyTheme.shapes.large)
+            .clip(SettingsLayout.groupShape())
             .background(bg)
             .then(if (onClick != null) Modifier.noRippleClickable(onClick = onClick) else Modifier)
             .padding(12.dp),
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // 时间槽 — 固定宽度避免 "10:20-12:45" 被截断
+        // 时间槽 — 最小宽度保证对齐, 大字号下随内容加宽
         Column(
-            modifier = Modifier.width(76.dp),
+            modifier = Modifier.widthIn(min = 76.dp),
             horizontalAlignment = Alignment.Start
         ) {
             Text(
@@ -619,7 +572,8 @@ private fun TodayCourseCard(
                 text = course.courseName,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = fg,
-                maxLines = 2
+                maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
             if (course.teacher.isNotBlank() || course.room.isNotBlank()) {
                 Spacer(modifier = Modifier.height(4.dp))
@@ -646,7 +600,7 @@ private fun PeriodConflictBanner(message: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(SleepyTheme.shapes.large)
+            .clip(SettingsLayout.groupShape())
             .background(colors.errorContainer)
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,

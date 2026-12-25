@@ -1,5 +1,8 @@
 package com.lingion.sleepy.ui.screen.today
 
+import com.lingion.sleepy.ui.component.SleepyEmptyAction
+import com.lingion.sleepy.ui.component.SleepyEmptyState
+import com.lingion.sleepy.ui.component.SleepySubpageScaffold
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -17,11 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
-import com.lingion.sleepy.ui.component.liquidglass.GlassTopAppBar as TopAppBar
-import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
-import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton as TextButton
 import com.lingion.sleepy.ui.component.liquidglass.SleepyGlasmioPageHost
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -100,11 +99,10 @@ class DailyAgendaActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DailyAgendaScreen(date: LocalDate, agenda: DailyAgenda?, failed: Boolean, retry: () -> Unit, back: () -> Unit) {
-    Scaffold(topBar = {
-        TopAppBar(title = { Text(stringResource(R.string.agenda_title)) }, navigationIcon = {
-            IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
-        })
-    }) { padding ->
+    SleepySubpageScaffold(
+        title = stringResource(R.string.agenda_title),
+        onBack = back
+    ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
@@ -118,11 +116,13 @@ private fun DailyAgendaScreen(date: LocalDate, agenda: DailyAgenda?, failed: Boo
             item { Text(date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)), style = MaterialTheme.typography.titleMedium) }
             when {
                 failed -> item {
-                    Text(stringResource(R.string.agenda_load_error))
-                    TextButton(onClick = retry) { Text(stringResource(R.string.holiday_data_retry)) }
+                    SleepyEmptyState(
+                        title = stringResource(R.string.agenda_load_error),
+                        primaryAction = SleepyEmptyAction(stringResource(R.string.holiday_data_retry), onClick = retry),
+                    )
                 }
-                agenda == null -> item { Text(stringResource(R.string.loading)) }
-                agenda.items.isEmpty() -> item { Text(stringResource(R.string.agenda_empty)) }
+                agenda == null -> item { SleepyEmptyState(title = stringResource(R.string.loading)) }
+                agenda.items.isEmpty() -> item { SleepyEmptyState(title = stringResource(R.string.agenda_empty)) }
                 else -> {
                     item { Text(stringResource(R.string.agenda_count, agenda.items.size, agenda.tableCount)) }
                     items(agenda.items) { item ->

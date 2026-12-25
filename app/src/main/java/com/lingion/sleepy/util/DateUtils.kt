@@ -4,7 +4,6 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
-import java.time.temporal.WeekFields
 import java.util.Locale
 import com.lingion.sleepy.util.AppClock
 
@@ -14,7 +13,6 @@ import com.lingion.sleepy.util.AppClock
 object DateUtils {
 
     private val dateFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd")
-    private val isoWeekFields = WeekFields.of(DayOfWeek.MONDAY, 1)
 
     enum class SemesterStatus { BEFORE_START, IN_RANGE, AFTER_END }
 
@@ -79,9 +77,6 @@ object DateUtils {
 
     /** 比较具体日历日期，不把 weekday 当作跨周的“今天”标记。 */
     fun isDateToday(date: LocalDate, today: LocalDate = LocalDate.now(AppClock)): Boolean = date == today
-
-    /** ISO 周编号 */
-    fun isoWeekNumber(date: LocalDate): Int = date.get(isoWeekFields.weekOfWeekBasedYear())
 
     /** 短日期 (MM-dd) */
     fun shortDate(date: LocalDate): String =

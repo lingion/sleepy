@@ -1,11 +1,11 @@
 package com.lingion.sleepy.ui.component.liquidglass
 
+import com.lingion.sleepy.ui.theme.SleepyTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,7 +43,7 @@ internal fun GlassSliderThumb(
     val glass = LocalUiStyle.current == UiStyle.LiquidGlass && host != null
     val restingWidth = GlassSliderThumbMetrics.width(range)
     val restingHeight = GlassSliderThumbMetrics.height(range)
-    val shape = RoundedCornerShape(50)
+    val shape = SleepyTheme.pillShape
     if (!glass) {
         Box(modifier.size(restingWidth.dp, restingHeight.dp)
             .shadow(2.dp, shape, clip = false)

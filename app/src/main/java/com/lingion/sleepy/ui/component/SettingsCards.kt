@@ -1,5 +1,7 @@
 package com.lingion.sleepy.ui.component
 
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.selection.toggleable
 import com.lingion.sleepy.ui.theme.noRippleGlassClickable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -43,7 +45,6 @@ import com.lingion.sleepy.R
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
-import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 import com.lingion.sleepy.ui.component.liquidglass.glassSurfaceBackground
 import com.lingion.sleepy.ui.component.liquidglass.GlassMaterialContent
 import com.lingion.sleepy.ui.component.liquidglass.rememberGlassMaterialScope
@@ -120,7 +121,7 @@ fun SettingsCard(
     }
     val colors = MaterialTheme.colorScheme
     val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
-    val cardShape = if (isLiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large
+    val cardShape = if (isLiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large
     val backing = rememberGlassMaterialScope(cardShape)
     Column(
         modifier = Modifier.fillMaxWidth().clip(cardShape)
@@ -200,7 +201,7 @@ fun SettingsFlatCard(
                                             if (index > 0) {
                                                 androidx.compose.foundation.layout.Box(
                                                     Modifier.fillMaxWidth().height(1.dp)
-                                                        .background(LocalGlassColors.current.separator.copy(alpha = .65f)),
+                                                        .background(LocalGlassColors.current.separator.copy(alpha = SleepyTheme.Alpha.inactive)),
                                                 )
                                             }
                                             Row(
@@ -238,7 +239,7 @@ fun SettingsFlatCard(
     }
     val colors = MaterialTheme.colorScheme
     val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
-    val cardShape = if (isLiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large
+    val cardShape = if (isLiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large
     val backing = rememberGlassMaterialScope(cardShape)
     Column(
         // The backing owns its rounded shape; a lifted glass lens may overflow it.
@@ -348,6 +349,7 @@ fun DisplayModeOption(
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "displayModeOptionLabel",
     )
+    if (showTopSeparator) MaterialRowSeparator()
     Row(
         modifier = Modifier.fillMaxWidth().noRippleGlassClickable(onClick)
             .then(dbg?.let { Modifier.dbgTag(it, text = label, role = "radio") } ?: Modifier)
@@ -407,9 +409,11 @@ fun SettingToggleRow(
     }
     val colors = MaterialTheme.colorScheme
     val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
+    if (showTopSeparator) MaterialRowSeparator()
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
             .heightIn(min = SettingsLayout.minRowHeight)
             .padding(horizontal = LocalMaterialOptionRowInset.current, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap),
@@ -424,4 +428,13 @@ fun SettingToggleRow(
         Switch(checked = checked, onCheckedChange = onCheckedChange,
             modifier = Modifier.then(dbg?.let { Modifier.dbgTag(it, text = label, role = "switch") } ?: Modifier))
     }
+}
+
+/** 经典样式下设置行之间的分隔线, 与 SettingsListRow 同一画法。 */
+@Composable
+private fun MaterialRowSeparator() {
+    HorizontalDivider(
+        modifier = Modifier.padding(horizontal = SettingsLayout.dividerInset),
+        color = SettingsLayout.separatorColor(),
+    )
 }

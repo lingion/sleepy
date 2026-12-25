@@ -1,16 +1,16 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Sleepy Horario</string>
-    <string name="widget_today_label">Clases de hoy</string>
-    <string name="widget_today_wide_label">Hoy · Mediano</string>
-    <string name="widget_twoday_wide_label">Dos días · Mediano</string>
-    <string name="widget_week_list_wide_label">Lista semanal · Mediano</string>
-    <string name="widget_week_list_label">Esta semana (lista)</string>
-    <string name="widget_week_grid_label">Esta semana (cuadrícula)</string>
-    <string name="widget_twoday_label">Próximos dos días</string>
+    <string name="widget_today_label">Clases de hoy · Grande</string>
+    <string name="widget_today_wide_label">Clases de hoy · Mediano</string>
+    <string name="widget_twoday_wide_label">Próximos dos días · Mediano</string>
+    <string name="widget_week_list_wide_label">Esta semana (lista) · Mediano</string>
+    <string name="widget_week_list_label">Esta semana (lista) · Grande</string>
+    <string name="widget_week_grid_label">Esta semana (cuadrícula) · Grande</string>
+    <string name="widget_twoday_label">Próximos dos días · Grande</string>
     <string name="widget_twoday_small_label">Próximos dos días · Pequeño</string>
-    <string name="widget_week_view_label">Esta semana (vista)</string>
+    <string name="widget_week_view_label">Esta semana (vista) · Grande</string>
     <string name="widget_week_view_small_label">Esta semana (vista) · Pequeño</string>
-    <string name="widget_today_small_label">Hoy · Pequeño</string>
+    <string name="widget_today_small_label">Clases de hoy · Pequeño</string>
     <string name="widget_week_grid_small_label">Esta semana (cuadrícula) · Pequeño</string>
     <string name="widget_week_list_small_label">Esta semana (lista) · Pequeño</string>
 
@@ -50,16 +50,7 @@
     <string name="schedule_nearest_busy_day">Próximo día con clases</string>
     <string name="schedule_no_course_today">No hay clases hoy</string>
 
-    <string name="import_title">Importar horario/períodos</string>
     <string name="manage_current_table">Horario actual</string>
-    <string name="manage_import">Importar horario/períodos</string>
-    <string name="manage_import_sub">Importar horario o períodos desde archivo / texto / web</string>
-    <string name="manage_new_table">Nuevo horario de períodos</string>
-    <string name="manage_new_table_sub">Crear un horario vacío, añadir cursos manualmente</string>
-    <string name="manage_new_period_table">Nuevo horario de períodos</string>
-    <string name="manage_new_period_table_sub">Crea un horario de períodos vacío para compartir entre horarios</string>
-    <string name="manage_edit_current">Editar actual</string>
-    <string name="manage_edit_current_sub">Editar nombre, fechas y horarios</string>
     <string name="manage_export">Copia de seguridad y exportación</string>
     <string name="manage_export_sub">Exportar horarios o períodos</string>
     <string name="manage_manual_add">Añadir curso</string>
@@ -67,7 +58,6 @@
     <string name="table_info">Inicio: %1$s  |  Semana %2$d  |  %3$d clases</string>
     <string name="manage_view_all_tables">Ver todos</string>
     <string name="course_list_title">Lista de cursos</string>
-    <string name="course_list_subtitle">Todos los cursos del horario actual</string>
     <string name="course_list_empty">No hay cursos en el horario actual</string>
     <string name="course_list_arrangements">%1$d clases</string>
     <string name="current_table_week">Actual · Semana %1$d</string>
@@ -86,11 +76,8 @@
     <string name="edit_table_basic_info">Información básica</string>
     <string name="edit_table_name">Nombre del horario de períodos</string>
     <string name="edit_table_start_date">Fecha de inicio</string>
-    <string name="edit_table_start_date_hint">Ej. 2026-02-24</string>
     <string name="edit_table_max_week">Semanas totales</string>
     <string name="edit_table_max_week_error">El total de semanas debe ser un número entero positivo</string>
-    <string name="edit_table_reminder_enable">Recordatorios de este horario</string>
-    <string name="edit_table_reminder_desc">Al desactivarlo, este horario deja de enviar avisos previos, resúmenes diarios y nube fluida</string>
     <string name="edit_table_time_slots">Horario de períodos</string>
     <string name="edit_table_delete">Eliminar horario de períodos</string>
     <string name="edit_table_save">Guardar ajustes</string>
@@ -107,9 +94,7 @@
     <string name="import_ai_subtitle">Copia el prompt y deja que la IA convierta tu horario, en cualquier formato, en texto sleepy-v1</string>
     <string name="import_ai_copied">Prompt copiado. Envíalo a una IA junto con tu horario (imagen, PDF, HTML, CSV, ICS, etc.) y pega la respuesta en \"Pegar texto\" para previsualizar.</string>
     <string name="import_file">Importar archivo</string>
-    <string name="import_qr">Escanear QR</string>
     <string name="import_jw">Conectar escuela</string>
-    <string name="import_manual">Añadir manualmente</string>
     <string name="import_success">Importación exitosa</string>
     <string name="import_failed">Importación fallida: %1$s</string>
     <string name="import_preview">Vista previa</string>
@@ -126,20 +111,14 @@
     <string name="import_no_conflict">Sin conflictos — seguro añadir o sobrescribir</string>
     <string name="import_conflict_count">Se encontraron %1$d conflicto(s). Considera importar como nuevo horario o añadir solo cursos sin conflicto.</string>
     <string name="import_conflict_more">%1$d conflicto(s) más…</string>
-    <string name="import_append_only">Añadir sin conflictos</string>
-    <string name="import_as_new">Importar como nuevo horario</string>
-    <string name="import_overwrite">⚠ Sobrescribir actual (precaución)</string>
-    <string name="import_append_as_new">Fusionar en horario nuevo</string>
-    <string name="import_append_conflict">Añadir con conflictos</string>
     <string name="import_confirm_title">Confirmar antes de importar</string>
     <string name="import_confirm_body">Verifica la fecha de inicio y los horarios — de lo contrario la semana actual será incorrecta.</string>
     <string name="import_week_start">La primera semana empieza el</string>
-    <string name="import_confirm">Confirmar</string>
     <string name="import_all_conflict">Todos los cursos tienen conflictos — nada que añadir</string>
     <string name="import_content_empty">El contenido está vacío</string>
-    <string name="import_select_table">Selecciona un horario primero</string>
     <string name="read_failed">Error de lectura: %1$s</string>
     <string name="cannot_read_file">No se puede leer el archivo</string>
+    <string name="import_file_too_large">El archivo supera %1$d MB y no se puede importar</string>
     <string name="format_wakeup_share">Texto compartido de WakeUp</string>
     <string name="format_wakeup_desc">Texto compartido o código de compartir</string>
     <string name="format_wakeup_json">WakeUp JSON</string>
@@ -156,10 +135,10 @@
     <!-- Diálogos de detalle de formato: el texto debe coincidir con el comportamiento real de ScheduleParser -->
     <string name="format_help_spec">Requisitos de reconocimiento</string>
     <string name="format_help_example">Ejemplo</string>
-    <string name="format_help_close">Entendido</string>
     <string name="format_detail_content_desc">Ver detalles del formato</string>
     <string name="copy_prompt">Copiar prompt</string>
     <string name="copied">Copiado</string>
+    <string name="import_applying">Importando…</string>
     <string name="ai_prompt_title">Deja que la IA convierta tu horario (formato nativo de Sleepy)</string>
     <string name="ai_prompt_hint">Copia el prompt de abajo a cualquier IA (Doubao, ChatGPT…) junto con tu horario (imagen, PDF, HTML, CSV, ICS, etc.). La IA devolvera texto #sleepy-v1 - pegalo en el campo de arriba para importarlo.</string>
     <string name="ai_prompt_text">"Tarea: convierte el horario que te enviaré en texto sin formato sleepy-v1. Puede tener cualquier forma: imagen, PDF, página web o HTML, Excel, CSV, calendario ICS, JSON o texto pegado.\nPon el resultado completo en un único bloque de código y no escribas explicaciones ni saludos fuera de él. La primera línea del bloque debe ser #sleepy-v1 y cada registro va en su propia línea.\n\n========== 1. Tipos de línea ==========\n\nDespués de la primera línea, cada línea es un registro, con las columnas separadas por una barra vertical |. La columna 1 va justo después de la letra inicial, sin barra en medio.\n\n1. Línea T (datos de la tabla, opcional, como máximo una):\nTnombre|fechaInicio|semanasTotales|clasesPorDía\n· El nombre es el título del horario; déjalo vacío si no hay. El título va solo en la columna del nombre, nunca en la de la fecha\n· La fecha de inicio es el lunes de la semana 1, con formato YYYY-MM-DD\n· Rellena solo lo que indique el horario y deja vacío lo demás; las columnas vacías del final se pueden omitir. Solo título: TMi horario. Solo fecha: T|2026-03-02\n· Un curso académico o un semestre no es una fecha: no calcules con ellos la fecha de inicio. Si no aparece ninguno de los cuatro datos, no escribas la línea T\n\n2. Línea N (horas de cada clase, opcional, una por clase):\nNnúmero|inicio|fin\n· Ejemplo: N3|10:00|10:45. Usa el formato de 24 horas con dos cifras para la hora\n· Escríbelas solo si el horario indica las horas de cada clase. No las adivines\n\n3. Línea C (cursos, una línea por cada sesión semanal):\nCnombre|día|clases|semanas|profesor|aula|color|nota|hora|grupo\nSiempre 10 columnas y 9 barras. Deja vacías las columnas sin contenido, pero conserva todas las barras.\n  Columna 1 nombre: cópialo tal cual; obligatorio\n  Columna 2 día: de lunes a domingo, de 1 a 7; obligatorio\n  Columna 3 clases: de la 3 a la 4 es 3-4, solo la 6 es 6; obligatorio\n  Columna 4 semanas: consulta la parte 2\n  Columna 5 profesor: cópialo o déjalo vacío\n  Columna 6 aula: cópiala o déjala vacía\n  Columna 7 color: vacío\n  Columna 8 nota: solo observaciones del horario sobre este curso; si no hay, vacío\n  Columna 9 hora: solo si el horario da a este curso una hora propia, con formato 19:00-21:30; si no, vacío\n  Columna 10 grupo: vacío\n\n4. Línea # (comentarios, opcional): las líneas que empiezan por # no se importan. Úsalas para enumerar los cursos que no pudiste convertir; consulta la regla 7 de la parte 3.\n\n========== 2. Cómo escribir las semanas ==========\n\n· Todas las semanas de un intervalo: 1-16\n· Solo semanas impares: 1-15单\n· Solo semanas pares: 2-16双\n· Una sola semana: 10定\n· Cualquier otro patrón va en una sola línea, separado por comas y con 定 al final: las semanas 3, 5 y de la 7 a la 9 son 3,5,7-9定; de la 1 a la 8 y la 10 son 1-8,10定; las impares de la 1 a la 5 más la 8 son 1,3,5,8定\n· Si no se indican las semanas de un curso: escribe 1-semanasTotales si conoces el total; si no, 1-16\nLos caracteres 单, 双 y 定 son códigos fijos. No los traduzcas ni los sustituyas.\n\n========== 3. Cómo leer el horario ==========\n\n1. Si un curso se imparte en días o clases distintos, o si su profesor o aula cambia según la semana, escribe una línea C para cada caso.\n2. Si una celda contiene varios cursos, escribe una línea C para cada uno. Si contiene clases no consecutivas, como 1-2 y 5-6, escribe dos líneas; une las consecutivas: 5-6 y 7-8 se escriben 5-8.\n3. Si las clases escritas dentro de la celda no coinciden con las de la fila, usa las de la celda. Si la celda abarca varias filas, usa todas las clases que cubre.\n4. Si las filas son bloques de varias clases, usa las clases indicadas para cada bloque. Si no se indican, cuenta dos por bloque: el bloque 1 es 1-2, el bloque 2 es 3-4, etc.\n5. Si un curso tiene hora pero no número de clase, como una clase nocturna, escribe la hora en la columna 9 y rellena también la columna 3. Si la hora coincide con clases del horario, usa esas. Si es posterior a todas, usa los dos números que siguen al más alto, por ejemplo 9-10 si el número de clase más alto en las filas o celdas es 8. En los demás casos, usa la clase más cercana.\n6. Si todo el horario tiene horas pero no números de clase, numera las franjas distintas como 1, 2, 3 de la mañana a la noche y escribe las líneas N correspondientes.\n7. Si un curso no tiene día, o no tiene ni clase ni hora, como un curso en línea o unas prácticas, no escribas una línea C ni lo adivines. Al final, añade una línea #No incluido: nombre (motivo). Una línea por curso, sin omitir ninguno.\n8. Los avisos sobre todo el horario, como recuperaciones o festivos, no son cursos y no deben cambiar ningún día ni semana. Al final, añade una línea #Nota: el aviso.\n9. Copia los nombres, profesores y aulas tal cual, sin traducir ni abreviar. Deja vacío lo que no se lea o no aparezca. No inventes nada.\n10. Si el texto contiene una barra vertical |, pon una barra invertida delante: \\|. Sustituye los saltos de línea dentro del texto por un espacio.\n11. Si el horario es un archivo HTML, CSV, Excel, JSON o similar, lee solo los datos de los cursos e ignora estilos, scripts y cualquier otro contenido de la página. En las celdas combinadas, usa las filas y columnas que cubren para determinar las clases y el día.\n12. Si el horario es un calendario ICS, toma el día y la hora del inicio y el fin de cada evento. Las horas que terminan en Z son UTC: conviértelas primero a la hora local del centro. Calcula las semanas con la regla de repetición, las fechas excluidas y las fechas reales, y une en una sola línea C los eventos de un mismo curso que solo cambien de fecha. Si un evento no indica clases, sigue las reglas 5 y 6. Si el archivo no indica la fecha de inicio, toma la semana de la primera sesión como semana 1, escribe el lunes de esa semana en la línea T y añade al final una línea #Nota: fecha de inicio calculada a partir de la primera sesión, compruébala. Solo en este caso puedes calcular la fecha de inicio.\n\n========== 4. Comprueba antes de responder (no lo escribas) ==========\n\n· La primera línea es #sleepy-v1 y cada registro está en su propia línea\n· Cada línea C tiene exactamente 10 columnas y 9 barras separadoras, sin contar las \\|\n· El nombre, el día y las clases de cada línea C están rellenos\n· Cada curso del horario tiene una línea C o una línea #No incluido\n\n========== 5. Ejemplo ==========\n\n#sleepy-v1\nTMi horario|2026-03-02|18|10\nN1|08:00|08:45\nN2|08:55|09:40\nCCálculo A|1|1-2|1-16|García|A101||||\nCCálculo A|3|3-4|1-16|García|A101||||\nCInglés|2|3-4|1-15单|López|C301||||\nCEstructuras de datos|4|3-4|3,5,7-9,12定|Ruiz|C302||||\nCActualidad|5|7-8|10定||||||\nCTaller de Java|3|9-10|1-16||Laboratorio|||19:00-21:30|\n#No incluido: Teoría militar (en línea, sin día ni clase)"</string>
@@ -234,10 +213,8 @@
     <string name="import_dropped_title">%1$d líneas no se pudieron analizar</string>
     <string name="import_dropped_hint">Estas líneas se omitieron. Revisa su formato y vuelve a importar:</string>
     <string name="import_warnings_title">Avisos</string>
-    <string name="export_native_title">Nativo de Sleepy</string>
     <string name="export_web_link_title">Compartir enlace web</string>
     <string name="export_web_link_subtitle">Genera un enlace cifrado para ver el horario en Sleepy Web</string>
-    <string name="export_native_subtitle">Copia completa · tamaño mínimo · ideal para migrar</string>
     <string name="import_start_date_required">Por favor ingrese la fecha de inicio del semestre</string>
     <string name="start_date_format">El formato de fecha debe ser YYYY-MM-DD</string>
     <string name="slot_time_required">El tiempo del período %1$d es requerido</string>
@@ -249,18 +226,16 @@
     <string name="n_periods">%1$d períodos</string>
 
     <string name="course_detail_title">Detalles del curso</string>
-    <string name="course_detail_edit">Editar</string>
-    <string name="course_detail_delete">Eliminar</string>
     <string name="course_detail_edit_course">Editar esta clase</string>
     <string name="course_field_name">Curso</string>
+    <string name="course_detail_blank">—</string>
+    <string name="course_detail_name_separator">", "</string>
     <string name="course_field_teacher">Profesor</string>
     <string name="course_field_room">Aula</string>
     <string name="course_field_note">Nota</string>
     <string name="course_field_week">Hora</string>
-    <string name="course_field_color">Color</string>
 
     <string name="edit_course">Editar curso</string>
-    <string name="create_course">Crear curso</string>
     <string name="course_basic_info">Información básica</string>
     <string name="course_basic_info_sub">Profesor y aula son compartidos; un curso puede tener múltiples horarios</string>
     <string name="course_name_required">Nombre del curso *</string>
@@ -289,15 +264,13 @@
     <string name="week_pick_summary">%1$d semanas seleccionadas</string>
     <string name="slot_weeks_required">La franja %1$d necesita al menos una semana</string>
     <string name="add_slot">Añadir horario</string>
-    <string name="save_course">Guardar curso</string>
+    <string name="save_course">Guardar</string>
     <string name="delete_course">Eliminar curso</string>
     <string name="delete_course_confirm">¿Eliminar curso \"%1$s\"? Esta acción no se puede deshacer.</string>
     <string name="select_at_least_one_day">Selecciona al menos un día</string>
     <string name="delete_slot">Eliminar horario de períodos</string>
     <string name="start_time">Hora de inicio</string>
     <string name="end_time">Hora de fin</string>
-    <string name="mode_by_node">Por período</string>
-    <string name="mode_by_time">Por hora</string>
     <string name="course_name_empty">Nombre del curso requerido</string>
     <string name="course_name_exists">Ya existe un curso con este nombre. ¿Qué quieres hacer?</string>
     <string name="course_name_rename">Cambiar el nombre</string>
@@ -311,13 +284,10 @@
     <string name="conflict_detail_save_anyway">Guardar igualmente</string>
     <string name="conflict_detail_go_back">Volver</string>
     <string name="conflict_detail_line">Conflicto con "%4$s": %1$s, períodos %2$s, %3$s</string>
-    <string name="slot_time_overlap">El horario %1$d y el horario %2$d se superponen en %3$s</string>
     <string name="fix_issues_first">Por favor corrija estos problemas primero</string>
     <string name="more_unexpanded">%1$d más sin expandir</string>
-    <string name="create_course_btn">Crear curso</string>
-    <string name="time_format_hint">Formato HH:mm</string>
+    <string name="create_course_btn">Añadir curso</string>
 
-    <string name="mine_title">Ajustes</string>
     <string name="mine_subtitle">Gestiona horarios y configuración</string>
     <string name="mine_stat_tables">Horarios</string>
     <string name="mine_stat_courses">Cursos</string>
@@ -330,19 +300,14 @@
     <string name="settings_language">Idioma / Language</string>
     <string name="settings_display_mode">Visualización de hora</string>
     <string name="settings_display_node">Períodos</string>
-    <string name="settings_display_node_sub">Todos los cursos muestran \"Período N\"</string>
     <string name="settings_display_time">Horas</string>
-    <string name="settings_display_time_sub">Todos los cursos muestran \"HH:mm–HH:mm\"</string>
     <string name="settings_start_view_full">Vista semanal</string>
     <string name="settings_start_view_cards">Cuadrícula</string>
     <string name="settings_show_view_switcher">Mostrar barra de cambio de vista</string>
     <string name="settings_grid_sub_info">Detalles de la tarjeta</string>
     <string name="settings_grid_sub_room">Aula</string>
-    <string name="settings_grid_sub_room_sub">Muestra el aula bajo el nombre del curso (oculta si no hay)</string>
     <string name="settings_grid_sub_teacher">Profesor</string>
-    <string name="settings_grid_sub_teacher_sub">Muestra el profesor bajo el nombre del curso (oculto si no hay)</string>
     <string name="settings_grid_sub_none">Ninguno</string>
-    <string name="settings_grid_sub_none_sub">Las tarjetas solo muestran el nombre</string>
     <string name="settings_pill_scale">Zoom de la vista de cuadrícula</string>
     <string name="settings_grid_auto_hide_evening">Ocultar periodos nocturnos vacíos</string>
     <string name="settings_grid_auto_hide_evening_sub">Oculta los periodos nocturnos si no hay clases nocturnas en todo el semestre</string>
@@ -360,6 +325,10 @@
     <string name="settings_migration_export_fail">Error al exportar</string>
     <string name="settings_migration_import_done">Importados %1$d horarios y %2$d cursos</string>
     <string name="settings_migration_import_fail">Error al importar: no se pudo leer la copia</string>
+    <string name="settings_migration_import_not_backup">Error al importar: el archivo no es una copia de Sleepy</string>
+    <string name="settings_migration_import_newer">Error al importar: la copia es de una versión más reciente. Actualiza la app</string>
+    <string name="settings_migration_import_damaged">Error al importar: la copia está dañada</string>
+    <string name="settings_migration_import_skipped">Se omitió contenido no reconocido: %1$s</string>
     <string name="settings_migration_import_dialog_title">Importar copia de migración</string>
     <string name="settings_migration_import_dialog_text">Sobrescribir borra todos los horarios y ajustes locales y restaura desde la copia. Fusionar conserva los datos locales y solo añade el contenido de la copia.</string>
     <string name="settings_migration_import_overwrite">Sobrescribir</string>
@@ -421,15 +390,11 @@
     <string name="settings_name_alias">Alias</string>
     <string name="settings_conflict_style">Estilo de clases en conflicto</string>
     <string name="settings_conflict_stack">Apilado con desplazamiento</string>
-    <string name="settings_conflict_stack_sub">Las clases se apilan desplazadas y la inferior asoma por el borde</string>
     <string name="settings_conflict_fold">Esquina doblada</string>
-    <string name="settings_conflict_fold_sub">Una esquina doblada en la tarjeta indica que hay más clases debajo</string>
     <string name="settings_conflict_rail">Raíl lateral</string>
-    <string name="settings_conflict_rail_sub">Una barra de color a la derecha lista las clases con nombre vertical</string>
     <string name="settings_conflict_stack_inset">Distancia de desfase</string>
     <string name="settings_conflict_rail_inset">Margen derecho</string>
     <string name="settings_conflict_fold_size">Tamaño de la esquina doblada</string>
-    <string name="settings_conflict_fold_size_sub">Tamaño de la marca doblada; ajusta el aspecto y su zona táctil</string>
     <string name="settings_visible_days">Días visibles</string>
     <string name="settings_visible_days_sub">Los días desmarcados se ocultan en la página del horario y en los widgets</string>
 
@@ -442,11 +407,14 @@
     <string name="today_today">Hoy</string>
     <string name="today_nav_prev_day">Día anterior</string>
     <string name="today_nav_next_day">Día siguiente</string>
+    <string name="today_section_title">Clases de hoy</string>
+    <string name="schedule_prev_week">Semana anterior</string>
+    <string name="schedule_next_week">Semana siguiente</string>
     <string name="today_nav_back_to_today">Volver a hoy</string>
     <string name="today_no_course">No hay clases hoy</string>
     <string name="today_rest">Día libre</string>
+    <string name="widget_hidden_courses_description">Clases no mostradas: %1$d</string>
     <string name="widget_footer_more">+%1$d más</string>
-    <string name="widget_status_all_done">Clases de hoy terminadas</string>
     <string name="widget_footer_more_short">+%1$d</string>
 
     <string name="ok">Aceptar</string>
@@ -458,15 +426,14 @@
     <string name="selected">Seleccionado</string>
     <string name="confirm_delete">Confirmar eliminación</string>
     <string name="no_course">Libre</string>
-    <string name="n_courses">%1$d</string>
     <string name="action_close">Cerrar</string>
 
     <!-- Widget / Common UI -->
+    <string name="widget_week_no_course">No hay clases esta semana</string>
     <string name="widget_create_schedule">Por favor cree un horario primero</string>
     <string name="widget_open_sleepy">Abre Sleepy para agregar</string>
     <string name="widget_edit_section_schedule">Horario mostrado</string>
     <string name="widget_edit_section_alias">Visualización del nombre</string>
-    <string name="widget_edit_section_scroll">Desplazamiento</string>
     <string name="widget_edit_scroll_subtitle">Ventana fija de forma predeterminada, compatible con todos los launchers. Al activarla, el contenido excedente se puede desplazar (experimental).</string>
     <string name="widget_scroll_dialog_title">¿Activar el desplazamiento forzado (experimental)?</string>
     <string name="widget_scroll_dialog_body">El desplazamiento depende del servicio de widgets del sistema. En algunas ROM de fabricantes (Xiaomi, vivo, etc.) puede mostrar un espacio en blanco, ir con retardo o no actualizarse. Si algo va mal, desactiva este interruptor para volver a la ventana fija.</string>
@@ -475,7 +442,6 @@
     <string name="widget_edit_default_label">Predeterminado (sigue el horario actual)</string>
     <string name="widget_manage_title">Añadir o administrar widgets</string>
     <string name="widget_edit_title">Editar widget</string>
-    <string name="widget_manage_empty">Aún no se ha añadido ningún widget de Sleepy al escritorio. Mantén pulsado un espacio vacío → Widgets → elige Sleepy para añadir.</string>
     <string name="widget_edit_compact_title">Ventana de 3 días</string>
     <string name="widget_edit_compact_today_first">Hoy primero</string>
     <string name="widget_edit_compact_today_second">Hoy segundo</string>
@@ -483,14 +449,12 @@
     <string name="widget_manage_empty_v2">Toca + arriba a la derecha para añadir un widget. Si tu lanzador no admite el añadido rápido, mantén pulsado el inicio → Widgets → elige Sleepy.</string>
     <string name="widget_gallery_title">Añadir widget</string>
     <string name="widget_add_unsupported_hint">Este lanzador no admite el añadido rápido. Mantén pulsado el inicio → Widgets → elige Sleepy.</string>
-    <string name="more_sections">%1$d más...</string>
     <string name="tomorrow">Mañana</string>
     <string name="n_course_periods">%1$d períodos de curso</string>
     <string name="course_node_format">Período %1$s</string>
     <string name="course_period_range">%1$d-%2$d</string>
 
     <!-- JW Import -->
-    <string name="jw_no_url">URL de registro no configurada para esta escuela</string>
     <string name="jw_parse_empty">Resultado de análisis vacío. Asegúrate de estar en la página "Mi horario" (no inicio de sesión)</string>
     <!-- T7 — frame 抓取/渲染时序错误分类 -->
     <string name="jw_err_cross_domain_iframe">Se detectó un marco de origen cruzado; no se puede leer el horario (%1$s). Abra la página del horario directamente en la red campus/VPN e inténtelo de nuevo</string>
@@ -501,7 +465,6 @@
     <string name="jw_err_session_expired">Sesión caducada. Inicie sesión de nuevo en la página y vuelva a tocar «Importar esta página»</string>
     <string name="jw_err_dismiss">Entendido</string>
     <string name="jw_err_empty_semester">No hay cursos este semestre. Confirme que seleccionó el semestre correcto; los horarios en imagen no se pueden importar</string>
-    <string name="jw_import_success">%1$d cursos importados exitosamente</string>
     <string name="jw_parse_failed">Error de análisis: %1$s</string>
     <string name="jw_combo_schedule_skipped">Se omitió el horario por temporadas porque su formato no es reconocido. Los cursos se importaron normalmente.</string>
     <string name="jw_combo_schedule_bind_conflict">Esta importación incluye un horario por temporadas según la fecha y no se puede vincular a un horario compartido existente. Crea un horario nuevo para esta importación.</string>
@@ -511,6 +474,19 @@
     <string name="jw_fetch_failed_no_response">Error: la página no responde (puede estar cargando)</string>
     <string name="jw_fetch_format_error">Formato de datos recibido inválido</string>
     <string name="jw_fetch_failed">Error de obtención: %1$s</string>
+    <string name="jw_capture_page_changed">La página cambió durante la captura. Vuelve a importar desde el horario del semestre elegido</string>
+    <string name="jw_capture_term_changed">El semestre o la página cambiaron durante la captura. Vuelve a importar</string>
+    <string name="jw_page_reloading">Recargando la página. Vuelve a importar cuando termine de cargar</string>
+    <string name="jw_no_sg_adapter">Todavía no hay un script de ShiGuang para esta escuela</string>
+    <string name="jw_hint_webview_no_response">WebView no respondió</string>
+    <string name="jw_hint_capture_parse_failed">No se pudo analizar el resultado capturado: %1$s</string>
+    <string name="jw_hint_frame_not_loaded">El marco del horario no ha empezado a cargar (reintentos: %1$d). Espera a que el horario se muestre por completo y pulsa importar</string>
+    <string name="jw_hint_frame_empty">El contenedor del horario sigue vacío (reintentos: %1$d). Espera a que la página termine de cargar y pulsa importar</string>
+    <string name="jw_combo_schedule_invalid">Horario de períodos combinado no válido: %1$s</string>
+    <string name="jw_retry_import">Vuelve a importar</string>
+    <string name="jw_no_capture_record">Aún no se ha capturado nada</string>
+    <string name="jw_no_school_selected">No se ha elegido ninguna escuela</string>
+    <string name="custom_school_name">Sistema personalizado</string>
     <string name="jw_page_not_loaded">Página no completamente cargada</string>
     <string name="jw_after_login">Después de iniciar sesión</string>
     <string name="jw_nav_hint">Navega a "Mi horario", luego toca el botón derecho</string>
@@ -518,7 +494,6 @@
     <string name="jw_import_page">Importar esta página</string>
     <string name="jw_fetch_timeout">Tiempo de espera agotado: el servidor no respondió durante mucho tiempo. Verifique su red y reintente</string>
     <string name="jw_fetch_fallback_periods">El portal no devolvió las horas de las franjas; se han rellenado automáticamente con el horario estándar de SWJTU</string>
-    <string name="jw_fetch_no_periods">No se pudieron obtener las horas de las franjas del portal; se han rellenado con el horario estándar de SWJTU (ajustable en la configuración del horario)</string>
     <string name="jw_fetch_no_courses">Se obtuvo correctamente pero no se encontraron cursos: asegúrese de que la página muestre el horario del semestre actual y que el semestre sea correcto</string>
     <string name="jw_edit_url">Editar la URL actual</string>
     <string name="jw_url_submit">Abrir URL</string>
@@ -530,8 +505,8 @@
 
     <!-- School Select -->
     <string name="select_school">Seleccionar escuela</string>
-    <string name="search_school">Buscar escuelas…</string>
     <string name="search_school_url">Buscar escuelas o introducir URL…</string>
+    <string name="search_school_url_short">Buscar o pegar URL…</string>
     <string name="custom_url_entry">URL personalizada</string>
     <string name="custom_url_entry_hint">¿No está tu escuela? Pega la URL de tu sistema académico</string>
     <string name="loading">Cargando…</string>
@@ -556,12 +531,9 @@
     <string name="timeslot_longpress_to_reorder">Mantén pulsada una fila para arrastrarla y reordenarla</string>
     <string name="timeslot_row_blank_hint">Las filas en blanco pueden moverse a cualquier lugar</string>
     <string name="timeslot_drop_invalid">Soltar inválido: rompe el orden horario</string>
-    <string name="timeslot_drop_success">Período %1$d movido a la posición %2$d</string>
     <string name="timeslot_reorder_in_progress">Reordenando</string>
     <string name="timeslot_row_drop_target">Insertar aquí</string>
 
-    <string name="mine_about">Acerca de</string>
-    <string name="mine_about_body">Sleepy Horario v%1$s\n\nUna aplicación de horario minimalista, limpia y local.\nTodos los datos se guardan en tu dispositivo — nada se sube a servidores.\n\n· Sin anuncios\n· Sin rastreo\n· Compatible con WakeUp / ICS / CSV / HTML / texto plano</string>
 
     <string-array name="day_names">
         <item>Lun</item>
@@ -575,8 +547,6 @@
 
     <!-- Localized date / theme display -->
     <string name="date_long_format">%1$d/%2$d</string>
-    <string name="notif_title">Clases de hoy — %1$s %2$s</string>
-    <string name="notif_text">Toca para ver el horario de hoy</string>
     <string name="theme_name_default">Lila</string>
     <string name="theme_name_spring">Primavera</string>
     <string name="theme_name_ocean">Océano</string>
@@ -585,8 +555,6 @@
 <string name="default_table_with_num">Predeterminado %1$d</string>
     <string name="new_course">Nueva materia</string>
     <string name="jw_import_title">Importar - %1$s</string>
-    <string name="month_day_format">%1$d/%2$d</string>
-    <string name="section_short">%1$d</string>
     <string name="day_short_1">L</string>
     <string name="day_short_2">M</string>
     <string name="day_short_3">X</string>
@@ -594,8 +562,6 @@
     <string name="day_short_5">V</string>
     <string name="day_short_6">S</string>
     <string name="day_short_7">D</string>
-    <string name="section_node_format">Período %1$d–%2$d</string>
-    <string name="section_single">Período %1$d</string>
     <string name="mine_appearance">Apariencia y tema</string>
     <string name="mine_general">General</string>
     <string name="mine_widget">Widgets</string>
@@ -626,6 +592,9 @@
     <string name="theme_editor_preview_card_room">Edif. 1 · 302</string>
     <string name="theme_editor_delete_confirm">¿Eliminar este tema personalizado?</string>
     <string name="theme_editor_delete_confirm_body">Las páginas y widgets que lo usen volverán al tema predeterminado «Lila».</string>
+    <string name="theme_editor_discard_title">¿Descartar los cambios?</string>
+    <string name="theme_editor_discard_body">Los cambios de este tema no se han guardado.</string>
+    <string name="theme_editor_discard_action">Descartar</string>
 <string name="appearance_section_theme">Colores del tema</string>
     <string name="appearance_section_dock_theme">Estilo de interfaz</string>
     <string name="dock_theme_classic">Material Design</string>
@@ -640,17 +609,11 @@
     <string name="course_color_preview">Vista previa</string>
     <string name="course_color_recalc">Reorganizar todos los colores</string>
     <string name="course_color_recalc_done">Se reorganizaron los colores de %1$d asignaturas</string>
-    <string name="appearance_section_schedule_display">Visualización del horario</string>
     <string name="appearance_period_header">Encabezados de período</string>
-    <string name="appearance_home_style">Estilo de inicio</string>
     <string name="appearance_header_layout">Diseño</string>
-    <string name="appearance_layout_horizontal">Horizontal</string>
     <string name="appearance_layout_legacy">Encabezado clásico</string>
-    <string name="appearance_layout_legacy_sub">Mantener la vista original de periodos y horas</string>
-    <string name="appearance_layout_vertical">Vertical</string>
     <string name="appearance_layout_three_line">Encabezado de tres líneas</string>
     <string name="appearance_header_preview">Vista previa en vivo</string>
-    <string name="appearance_header_style">Estilo de período</string>
     <string name="appearance_header_show_x">Mostrar «Período X»</string>
     <string name="appearance_header_hide_time">Ocultar fila de hora</string>
     <string name="appearance_header_hide_time_sub">Solo el número de periodo en el encabezado clásico (experimental, desactivado)</string>
@@ -658,7 +621,6 @@
     <string name="appearance_header_alignment_dash">Alinear guion</string>
     <string name="appearance_header_alignment_center">Centrar hora completa</string>
     <string name="appearance_header_hanging">Mover a izquierda/derecha %1$s anchos de hora de inicio</string>
-    <string name="appearance_section_widget">Widget</string>
     <string name="about_update_latest">Ya tienes la última versión v%1$s</string>
     <string name="update_found_title">Nueva versión v%1$s disponible</string>
     <string name="update_download">Descargar</string>
@@ -698,21 +660,18 @@
     <string name="about_update_dismiss">Descartar el aviso de actualización</string>
     <string name="about_version_detail">Versión %1$s (Compilación %2$d)</string>
     <string name="action_cancel">Cancelar</string>
-    <string name="action_confirm">Aceptar</string>
     <string name="course_color">Color</string>
     <string name="color_custom_switch">Color personalizado</string>
     <string name="course_group_color">Color del grupo</string>
     <string name="export_copied_hint">Panel de compartir abierto</string>
     <string name="export_course_count">%1$d cursos</string>
     <string name="export_failed">Error al exportar, reintenta</string>
+    <string name="export_link_too_large">El horario es demasiado grande para un enlace. Compártelo como archivo.</string>
     <string name="export_ics_subtitle">Formato iCalendar estándar, importable al calendario del sistema / Google / Apple Calendar</string>
     <string name="export_ics_title">Calendario ICS</string>
     <string name="calendar_import_title">Añadir al calendario del sistema</string>
     <string name="calendar_import_subtitle">Elige calendario y fechas, revisa antes de añadir</string>
     <string name="calendar_import_loading">Cargando el horario seleccionado…</string>
-    <string name="calendar_permission_explanation">Sleepy necesita acceso al calendario para mostrar calendarios editables y añadir las clases que elijas. El permiso solo se solicita al usar esta función.</string>
-    <string name="calendar_permission_denied">No se concedió el permiso del calendario.</string>
-    <string name="calendar_permission_action">Conceder y continuar</string>
     <string name="calendar_no_writable_calendar">No se encontró ningún calendario editable. Activa una cuenta o un calendario local en la app de calendario.</string>
     <string name="calendar_target_label">Calendario de destino</string>
     <string name="calendar_choose_target">Elegir calendario</string>
@@ -763,33 +722,19 @@
     <string name="export_start_date">Inicio del semestre %1$s</string>
     <string name="export_title">Exportar horario/períodos</string>
     <string name="import_new_table_hint">(se creará como un horario nuevo)</string>
-    <string name="jw_config_confirm">Confirmar importación</string>
     <string name="jw_config_title">Confirmar antes de importar</string>
-    <string name="jw_table_name_label">Nombre del horario de períodos</string>
-    <string name="jw_pending_apply">Solicitar soporte</string>
     <string name="jw_pending_close">Cerrar</string>
     <string name="jw_pending_grad">Posgrado</string>
-    <string name="jw_pending_input_url">Introducir URL manualmente</string>
     <string name="jw_pending_legacy">Versión antigua</string>
-    <string name="jw_pending_manual">Añadir curso manualmente</string>
-    <string name="jw_pending_msg">El sistema de matrícula de %1$s aún no es compatible con Sleepy.\n\nPuedes:\n1. Pulsar \"Solicitar soporte\" para enviarlo al desarrollador\n2. Pulsar \"Introducir URL manualmente\" para abrir e iniciar sesión en WebView\n3. Importar temporalmente vía archivo HTML / CSV, o añadir cursos manualmente</string>
     <string name="jw_pending_pending">Pendiente</string>
-    <string name="jw_pending_supported">Compatible</string>
-    <string name="jw_pending_title">La importación de matrícula de esta escuela aún no está disponible</string>
-    <string name="jw_pending_use_csv">Importar vía archivo CSV</string>
-    <string name="jw_pending_use_html">Importar vía archivo HTML</string>
     <string name="mine_refresh_widgets">Actualizar todos los widgets</string>
     <string name="mine_refresh_widgets_done">Todos los widgets actualizados</string>
-    <string name="notif_before_class_text">Próxima clase: %1$s a las %2$s en %3$s</string>
-    <string name="notif_before_class_text_with_teacher">Próxima clase: %1$s a las %2$s en %3$s, Profesor: %4$s</string>
-    <string name="notif_before_class_title">Recordatorio de clase</string>
     <string name="notif_channel_before_class">Recordatorio antes de clase</string>
     <string name="notif_channel_before_class_desc">Te notifica sobre la próxima clase antes de que comience cada una</string>
     <string name="notif_channel_daily">Recordatorio diario de horario</string>
     <string name="notif_channel_daily_desc">Envía un resumen de cursos del mismo día o del siguiente a una hora especificada</string>
     <string name="notif_channel_fluid">Nube Fluida / Súper Isla</string>
     <string name="notif_channel_fluid_desc">Muestra una tarjeta expandible de curso en tiempo real antes de clase</string>
-    <string name="notif_daily_text_first">Primera clase: %1$s a las %2$s en %3$s</string>
     <string name="notif_daily_text_no_course">¡Descansa y disfruta el día!</string>
     <string name="notif_daily_title">Hoy · Clases: %1$d</string>
     <string name="notif_tomorrow_title">Mañana · Clases: %1$d</string>
@@ -800,7 +745,6 @@
     <string name="jw_error_dialog_title">Problema de importación</string>
     <string name="jw_diag_export_btn">Exportar paquete de diagnóstico</string>
     <string name="jw_diag_success_expand">¿La importación terminó, pero el análisis parece incorrecto?</string>
-    <string name="jw_diag_exporting">Generando paquete de diagnóstico…</string>
     <string name="jw_diag_export_saved">Guardado en Download/Sleepy/教务日志/%1$s</string>
     <string name="jw_diag_export_failed">Error al generar el paquete: %1$s</string>
     <string name="jw_diag_export_chooser">Compartir paquete de diagnóstico</string>
@@ -847,18 +791,13 @@
     <string name="reminder_tomorrow_toggle_sub">Envía el resumen de mañana la noche anterior</string>
     <string name="reminder_fluid_field_name">Nombre del curso</string>
     <string name="reminder_fluid_field_room">Ubicación</string>
-    <string name="reminder_fluid_field_teacher">Profesor</string>
     <string name="reminder_fluid_field_time">Hora</string>
     <string name="reminder_fluid_fields">Contenido principal de la cápsula</string>
     <string name="reminder_fluid_fields_hint">Elige un campo de visualización principal</string>
     <string name="reminder_fluid_note">Toca la notificación para expandir los detalles del curso. Si se muestra como Nube Fluida / Súper Isla depende del sistema del teléfono, los permisos de notificación y la elegibilidad del servicio del fabricante.</string>
     <string name="reminder_experimental_tag">Experimental</string>
-    <string name="reminder_fluid_status_title">Estado de Nube Fluida / Súper Isla</string>
     <string name="reminder_fluid_status_notification_required">Se requiere permiso de notificación para activar esta función.</string>
     <string name="reminder_fluid_status_unknown">No se puede leer directamente el estado de autorización de Nube Fluida / Súper Isla. Use el botón para abrir la configuración de notificaciones y confirmar el permiso del sistema.</string>
-    <string name="reminder_fluid_status_enabled">Nube Fluida / Súper Isla está autorizada.</string>
-    <string name="reminder_fluid_status_settings_required">Abra la configuración del sistema para habilitar Nube Fluida / Súper Isla.</string>
-    <string name="reminder_fluid_status_not_supported">El sistema actual no admite Nube Fluida / Súper Isla.</string>
     <string name="reminder_fluid_go_to_settings">Ir a ajustes</string>
     <string name="reminder_fluid_test_button">Prueba de tarjeta en vivo</string>
     <string name="reminder_fluid_test_started">Tarjeta de prueba enviada; revisa la parte superior del panel de notificaciones</string>
@@ -876,7 +815,6 @@
     <string name="reminder_fluid_gate_cast_anyway">Enviar de todos modos</string>
     <string name="reminder_fluid_gate_go_settings">Ir a configuración</string>
     <string name="reminder_fluid_test_permission_denied">Permiso de notificaciones no concedido — la tarjeta en vivo no será visible</string>
-    <string name="reminder_reliability_title">Fiabilidad en segundo plano</string>
     <string name="reminder_reliability_notification">Notificaciones: %1$s</string>
     <string name="reminder_reliability_exact_alarm">Alarmas exactas: %1$s</string>
     <string name="reminder_reliability_battery">Optimización de batería: %1$s</string>
@@ -905,13 +843,9 @@
     <string name="reminder_date_rules_transfer_holiday">Recordatorios de festivos asignados</string>
     <string name="reminder_date_rules_makeup_workday">Recordatorios de días de recuperación</string>
     <string name="reminder_date_rules_ordinary_weekend">Recordatorios de fines de semana normales</string>
-    <string name="reminder_date_rules_advanced_title">Ajustes avanzados de festivos</string>
     <string name="reminder_date_rules_advanced_button">Abrir ajustes de festivos</string>
     <string name="reminder_date_rules_advanced_subtitle">Solo se aplican al activarlos. Las asignaciones son por horario, el fin de semana no equivale a festivo oficial y afectan las cuatro vías de recordatorio.</string>
-    <string name="school_count_supported">%1$d compatibles</string>
-    <string name="school_count_total">%1$d en total</string>
     <string name="school_pinyin_hint">Admite iniciales de pinyin / abreviaturas de escuela (ej. hrbeu)</string>
-    <string name="semester_out_of_range">La fecha actual está fuera del rango del semestre</string>
     <string name="semester_not_started">El semestre aún no comienza</string>
     <string name="semester_ended">El semestre terminó</string>
     <string name="schedule_week_prefix">Semana %1$d</string>
@@ -934,12 +868,9 @@
     <string name="settings_vert_punct_sub">Cuando los nombres se muestren en vertical en los widgets, cambia ( ) 《 》 por sus formas verticales</string>
     <string name="settings_widget_colorless">Colores uniformes de cursos en widgets</string>
     <string name="settings_widget_colorless_sub">Neutraliza solo los colores de fondo en widgets; no afecta a la app ni colores personalizados</string>
-    <string name="settings_course_colorless_sub">Neutraliza solo los colores de las cápsulas en la app; no afecta a widgets ni colores personalizados</string>
     <string name="settings_widget_separator">Separador del widget semanal</string>
     <string name="settings_holiday_holiday">Atenuar festivos oficiales</string>
     <string name="settings_holiday_holiday_sub">Los cursos en festivos oficiales (p. ej., Día Nacional, Año Nuevo Chino) se muestran en gris</string>
-    <string name="settings_holiday_entry_sub">Configurar reglas de atenuación y ver datos de festivos y días de recuperación</string>
-    <string name="holiday_page_title">Festivos y días de recuperación</string>
     <string name="holiday_data_source">Fuente de datos</string>
     <string name="holiday_source_label">unpkg.com/holiday-calendar · CN</string>
     <string name="holiday_data_failed">No se pudieron obtener los datos de festivos y días de recuperación. Comprueba la red y reintenta</string>
@@ -948,9 +879,6 @@
     <string name="holiday_data_retry">Reintentar</string>
     <string name="holiday_year_prev">Año anterior</string>
     <string name="holiday_year_next">Año siguiente</string>
-    <string name="holiday_list_holidays">Festivos oficiales</string>
-    <string name="holiday_list_workdays">Días de recuperación</string>
-    <string name="holiday_workday_badge">Laborable</string>
     <string name="holiday_makeup_title">Asignación de días de recuperación</string>
     <string name="holiday_makeup_subtitle">Se configura por horario. Los días de recuperación sin asignar conservan su propio horario; no se hacen suposiciones.</string>
     <string name="holiday_mapping_explanation">Un festivo oficial sin configurar sigue siendo festivo legal. Las asignaciones solo se aplican al horario actual y los días de recuperación proceden de los datos. Una asignación afecta al origen de los cursos y a las cuatro vías de recordatorio: resumen diario, aviso previo, Fluid Cloud y DND automático. Los usuarios normales no necesitan asignarla salvo que su centro tenga una disposición especial.</string>
@@ -960,7 +888,6 @@
     <string name="holiday_transfer_orphan_title">Asignaciones caducadas</string>
     <string name="holiday_transfer_orphan_hint">El día festivo ya no existe (residuo tras cambiar de año o eliminar un tramo). Borra manualmente.</string>
     <string name="holiday_transfer_clear">Borrar</string>
-    <string name="holiday_transfer_editable_segments_title">Tramos editables</string>
     <string name="holiday_makeup_no_table">Crea un horario antes de configurar días de recuperación</string>
     <string name="settings_holiday_weekend">Atenuar cursos del fin de semana</string>
     <string name="settings_holiday_weekend_sub">Mostrar automáticamente en gris los cursos del sábado y domingo</string>
@@ -979,7 +906,6 @@
     <string name="holiday_delete_range">Eliminar</string>
     <string name="holiday_type_holiday">Festivo</string>
     <string name="holiday_type_workday">Día de recuperación</string>
-    <string name="holiday_custom_badge">Personalizado</string>
     <string name="holiday_add_entry">Añadir fechas personalizadas</string>
     <string name="settings_widget_separator_sub">Mostrar líneas entre los nombres de curso en el widget de lista semanal</string>
     <!-- i18n: hardcoded string extraction -->
@@ -995,7 +921,6 @@
     <string name="preview">Vista previa</string>
     <string name="break_min_two_periods">Necesitas al menos 2 períodos para asignar pausas</string>
     <string name="empty_placeholder">(Vacío)</string>
-    <string name="period_format_node">Período %1$s</string>
     <string name="period_time_range">Período %1$s  %2$s ~ %3$s</string>
     <string name="break_continuous_0">  ↓ 0 min continuo</string>
     <string name="break_continuous_n">  ↓ %1$d min %2$s</string>
@@ -1039,6 +964,7 @@
     <string name="period_tables_title">Horario de períodos</string>
     <string name="period_table_edit_title">Editar horario de períodos</string>
     <string name="all_period_tables">Todos los horarios de períodos</string>
+    <string name="period_tables_empty">Aún no hay horarios de periodos</string>
     <string name="period_table_bound_count">Vinculado a %1$d horario(s)</string>
     <string name="period_table_new">Nuevo horario de períodos</string>
     <string name="period_table_copy">Duplicar horario de períodos</string>
@@ -1056,7 +982,6 @@
     <string name="period_table_delete_confirm">Eliminar horario de períodos</string>
     <string name="period_table_delete_msg_body">¿Eliminar el horario de períodos «%1$s»?</string>
     <string name="period_table_delete_bound_hint">Este horario de períodos sigue vinculado a %1$d horario(s). Al eliminarlo, cada horario usará un horario de períodos integrado idéntico.</string>
-    <string name="period_table_bind_label">Horario de períodos</string>
     <string name="period_table_unbound">Sin vincular (usa los períodos de este horario)</string>
     <string name="period_tables_tab">Horario de períodos</string>
     <string name="period_table_nodes_count">%1$d períodos/día</string>
@@ -1079,33 +1004,20 @@
     <string name="schedule_conflict_option_sync_sub_only">Solo este horario usa esta pauta</string>
     <string name="schedule_conflict_banner_format">Pendiente: %1$s · se aplicará al próximo guardado</string>
     <string name="schedule_conflict_banner_modify">Cambiar</string>
-    <string name="import_drafts">Borradores de importación</string>
     <string name="import_drafts_empty">No hay borradores de importación guardados</string>
-    <string name="import_draft_restore">Restaurar borrador</string>
-    <string name="import_draft_delete">Eliminar borrador</string>
-    <string name="import_draft_saved_at">Guardado %1$s</string>
     <string name="jw_import_exit_title">¿Salir de la importación?</string>
     <string name="jw_import_exit_message">La importación no ha terminado. Puedes conservar un borrador para continuar más tarde.</string>
     <string name="jw_import_exit_continue">Continuar</string>
     <string name="jw_import_exit_keep_draft">Conservar</string>
     <string name="jw_import_exit_delete_draft">Eliminar</string>
-    <string name="import_three_layers_dropped">Se omitieron cursos de estas fechas por solaparse en más de dos niveles: %1$s</string>
-    <string name="import_three_layers_kept">Aviso: %1$s tiene cursos superpuestos en más de dos niveles; se conservaron</string>
     <string name="conflict_default_top_title">Elegir curso fijado predeterminado</string>
-    <string name="color_use_different">Usar un color diferente</string>
-    <string name="color_follow_group">Seguir el color del grupo</string>
     <string name="change_group_color">Cambiar color del grupo</string>
     <string name="reset_group_color">Restablecer</string>
     <string name="color_group_auto">Automático (ángulo dorado)</string>
     <string name="group_color_confirm_title">Confirmar cambio de color del grupo</string>
     <string name="group_color_confirm_msg">El color del grupo afecta a todos los periodos que lo siguen.</string>
-    <string name="color_auto">Automático</string>
-    <string name="color_custom">Personalizado</string>
-    <string name="color_refresh">Cambiar color automático</string>
-    <string name="color_toast_last_group">El último periodo seguirá el color del grupo</string>
     <string name="import_multi_location_warning">Algunos cursos tienen varias ubicaciones</string>
     <string name="import_multi_location_warning_detail">%1$s tiene %2$d ubicaciones distintas; se mostrarán como periodos separados</string>
-    <string name="today_nav_today_short">Hoy</string>
     <string name="jw_diag_session_expired">La sesión de %1$s ha caducado o no has iniciado sesión. Vuelve a iniciar sesión y abre tu horario</string>
     <string name="jw_diag_no_container">No se encontró el contenedor del horario de %1$s. Puede que aún cargue o que el sistema haya cambiado</string>
     <string name="jw_diag_header_no_node">El horario de %1$s no tiene encabezados por periodo</string>
@@ -1115,17 +1027,12 @@
     <string name="jw_diag_unknown_empty">%1$s no devolvió cursos por un motivo desconocido. Reintenta o informa del problema: %2$s</string>
     <string name="jw_diag_campus_vpn_hint">El sistema puede requerir la red del campus o una VPN</string>
     <string name="jw_diag_qz_vpn_hint">Si QiangZhi no carga, la sesión puede haber caducado o la red estar restringida</string>
-    <string name="jw_fetch_session_expired">La sesión ha caducado. Vuelve a iniciar sesión y pulsa importar</string>
-    <string name="jw_fetch_parse_failed">Se obtuvieron datos, pero no se encontraron cursos. Abre tu horario personal</string>
-    <string name="jw_fetch_network">Error de red. Comprueba la conexión y reintenta</string>
-    <string name="jw_fetch_empty">No hay cursos este semestre. Comprueba el semestre elegido</string>
     <string name="irregular_time_format">La hora irregular debe tener formato HH:mm</string>
     <string name="irregular_time_order">La hora inicial debe ser anterior a la final</string>
 
     <string name="reminder_fluid_field_countdown">Cuenta atrás</string>
     <string name="fluid_coloros_countdown">En %1$d min</string>
     <string name="fluid_coloros_capsule">%1$d min</string>
-    <string name="fluid_coloros_capsule_compact">%1$s·%2$d′</string>
     <string name="recent_import_schools">Centros importados recientemente</string>
     <string name="recent_import_schools_hint">Guardados tras una importación correcta · hasta 3 centros</string>
     <string name="possible_schools">Posibles centros</string>
@@ -1184,7 +1091,6 @@
     <string name="import_append_conflicts_option_sub">Desactivado: se omiten los cursos que entren en conflicto</string>
     <string name="add_course_no_source">No hay otros horarios. Añade un horario primero.</string>
     <string name="import_backup_name">%1$s - Copia</string>
-    <string name="table_reminder_title">Avisos por horario</string>
     <string name="table_reminder_subtitle">Elige qué horarios reciben avisos</string>
     <string name="table_reminder_master_off">Los avisos están desactivados. Tu selección se aplicará al activar el interruptor principal.</string>
     <string name="table_reminder_empty">No hay horarios. Añade o importa uno primero.</string>
@@ -1216,13 +1122,13 @@
     <string name="jw_import_report_join_qq">Unirse al grupo</string>
     <string name="jw_import_report_done">Listo</string>
     <string name="period_conflict_detected_banner">Revisa el horario: %1$s. Corrígelo en el editor; las horas originales no se han cambiado automáticamente.</string>
-    <string name="period_conflict_detected_title">Aviso de conflicto de horarios</string>
     <string name="period_validation_duplicate_node">El identificador %1$d está duplicado. Corrige el horario primero.</string>
 <string name="period_validation_empty">La lista de períodos no puede estar vacía</string>
     <string name="period_validation_end_before_start">La hora de fin del período %1$d debe ser posterior a la de inicio (%2$s–%3$s)</string>
     <string name="period_validation_invalid_data">El horario está incompleto o no se puede leer. Comprueba los identificadores y las horas de inicio y fin.</string>
     <string name="period_validation_invalid_format">Formato de hora incorrecto en el período %1$d, debe ser HH:mm</string>
     <string name="period_validation_overlap">Conflicto entre el período %1$d y el %3$d: el período %1$d termina a las %2$s, después del inicio del período %3$d a las %4$s</string>
+    <string name="widget_wide_grid_no_course">No hay clases estos días</string>
     <string name="widget_wide_grid_empty">No hay clases en las fechas de vista previa</string>
     <string name="widget_wide_grid_horizontal">Tres días horizontales, avance diario</string>
     <string name="widget_wide_grid_left">Etiquetas de días a la izquierda</string>
@@ -1254,4 +1160,7 @@
     <string name="widget_background_color_custom">Color de fondo personalizado</string>
     <string name="widget_add_custom_color">Añadir color personalizado</string>
     <string name="widget_remove_custom_color">Quitar color personalizado</string>
+    <string name="import_confirm_with_count">Confirmar (%1$d)</string>
+    <string name="widget_week_grid_vertical_description">Muestra los siete días de la semana en vertical</string>
+    <string name="widget_week_grid_horizontal_description">Muestra tres días de clases en horizontal</string>
 </resources>

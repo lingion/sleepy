@@ -136,6 +136,18 @@ internal object WeekGridWideRenderer {
         return WideText(lines.joinToString("\n"), bounds, baseline, paint.textSize)
     }
 
+    /** 空网格中央的状态说明; null = 有课可画。 */
+    internal fun emptyMessageRes(data: WeekData, mode: WeekGridWideMode): Int? = when {
+        !data.hasTable -> com.lingion.sleepy.R.string.widget_create_schedule
+        data.days.any { it.courses.isNotEmpty() } -> null
+        data.semesterStatus == com.lingion.sleepy.util.DateUtils.SemesterStatus.BEFORE_START ->
+            com.lingion.sleepy.R.string.semester_not_started
+        data.semesterStatus == com.lingion.sleepy.util.DateUtils.SemesterStatus.AFTER_END ->
+            com.lingion.sleepy.R.string.semester_ended
+        mode == WeekGridWideMode.VERTICAL -> com.lingion.sleepy.R.string.widget_week_no_course
+        else -> com.lingion.sleepy.R.string.widget_wide_grid_no_course
+    }
+
     fun renderBitmap(context: Context, data: WeekData, settings: WeekGridWideSettings, now: LocalDateTime, widthPx: Int, heightPx: Int): Bitmap {
         val geometry = layout(context, data, settings, now, widthPx, heightPx)
         val bitmap = Bitmap.createBitmap(widthPx.coerceAtLeast(1), heightPx.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
@@ -146,7 +158,7 @@ internal object WeekGridWideRenderer {
         val scheme = resolveSchemePublic(context, data.themeKey, data.isDark)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         paint.color = appearanceScheme.bg
-        canvas.drawRoundRect(RectF(0f, 0f, widthPx.toFloat(), heightPx.toFloat()), 16f * d, 16f * d, paint)
+        canvas.drawRoundRect(RectF(0f, 0f, widthPx.toFloat(), heightPx.toFloat()), widgetCornerPx(context), widgetCornerPx(context), paint)
         val vertical = settings.mode == WeekGridWideMode.VERTICAL
         paint.color = appearanceScheme.onSurfaceVariant
         paint.textAlign = Paint.Align.CENTER
@@ -216,9 +228,9 @@ internal object WeekGridWideRenderer {
             }
             paint.flags = paint.flags and Paint.STRIKE_THRU_TEXT_FLAG.inv(); paint.alpha = 255
         }
-        if (!data.hasTable) {
+        emptyMessageRes(data, settings.mode)?.let { message ->
             paint.color = appearanceScheme.onSurface; paint.textSize = 12f * d
-            canvas.drawText(context.getString(com.lingion.sleepy.R.string.widget_create_schedule), widthPx / 2f, heightPx / 2f, paint)
+            canvas.drawText(context.getString(message), widthPx / 2f, heightPx / 2f, paint)
         }
         return bitmap
     }

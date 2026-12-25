@@ -3,30 +3,28 @@ package com.lingion.sleepy.ui.screen.imports
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack as OutlinedArrowBack
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack as RoundedArrowBack
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import com.lingion.sleepy.ui.component.SleepySubpageScaffold
+import com.lingion.sleepy.ui.component.liquidglass.GlassCheckbox as Checkbox
 import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton as TextButton
-import com.lingion.sleepy.ui.component.liquidglass.GlassTopAppBar as TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,18 +44,15 @@ import com.lingion.sleepy.console.ui.dbgTag
 import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.data.parser.ScheduleParser
 import com.lingion.sleepy.ui.theme.SleepyTheme
-import com.lingion.sleepy.ui.component.liquidglass.GlassAlertActionScope
-import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
-import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 
 /**
  * 2026-10-26 用户定令: 添加课程/创建课表的每条导入路径(从现有课表、教务导入、
  * 文本粘贴、文件导入)解析后先进入逐组勾选界面, 用户挑出要添加的课程再确认。
  *
- * 卡片复用课程清单(CourseListScreen)的聚合样式: 按课程组一张卡, 前置复选框;
- * 默认全选; 顶部「全选/取消全选」为开关(全部选中时点击 → 全不选, 否则 → 全选)。
+ * 卡片复用课程清单(CourseListScreen)的聚合样式: 按课程组一张卡, 整行可点、前置勾选;
+ * 默认全选; 底部主按钮确认; 顶部「全选/取消全选」为开关(全部选中时点击 → 全不选, 否则 → 全选)。
  * 手动添加课程是现场填表新增一门课, 无批量可挑, 不走本页。
  */
 
@@ -105,70 +100,36 @@ fun CourseSelectionSheet(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            containerColor = colors.background,
-            topBar = {
-                TopAppBar(
-                    navigationIcon = {
-                        if (com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled()) {
-                            com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton(
-                                icon = Icons.AutoMirrored.Rounded.RoundedArrowBack,
-                                contentDescription = stringResource(R.string.back),
-                                onClick = onDismiss,
-                            )
-                        } else {
-                            com.lingion.sleepy.ui.component.liquidglass.GlassIconButton(onClick = onDismiss) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Outlined.OutlinedArrowBack,
-                                    contentDescription = stringResource(R.string.back),
-                                )
-                            }
-                        }
-                    },
-                    title = {
-                        Column {
-                            Text(stringResource(R.string.select_courses_title))
-                            Text(
-                                text = stringResource(
-                                    R.string.select_courses_count,
-                                    selectedSet.size, groups.size
-                                ),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = colors.onSurfaceVariant
-                            )
-                        }
-                    },
-                    actions = {
-                        // 全选开关: 当前已全选 → 一键取消全选; 否则 → 一键全选。
-                        val toggleLabel = stringResource(
-                            if (selectedSet.size == allIds.size) R.string.select_courses_none
-                            else R.string.select_courses_all
-                        )
-                        TextButton(
-                            onClick = {
-                                selected = if (selectedSet.size == allIds.size) emptyList() else allIds
-                            },
-                            modifier = Modifier.dbgTag("import_select_all", text = toggleLabel, role = "button")
-                        ) {
-                            Text(toggleLabel)
-                        }
-                        GlassAlertActionScope {
-                            TextButton(
-                                enabled = selectedSet.isNotEmpty(),
-                                onClick = { onConfirm(selectedSet) },
-                                modifier = Modifier
-                                    .then(if (LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null)
-                                        Modifier.width(IntrinsicSize.Max) else Modifier)
-                                    .dbgTag("import_select_confirm", text = stringResource(R.string.import_confirm), role = "button")
-                            ) { Text(stringResource(R.string.import_confirm)) }
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = colors.background,
-                        titleContentColor = colors.onBackground
-                    )
+        val confirmLabel = stringResource(R.string.import_confirm_with_count, selectedSet.size)
+        SleepySubpageScaffold(
+            title = stringResource(R.string.select_courses_title),
+            subtitle = stringResource(R.string.select_courses_count, selectedSet.size, groups.size),
+            onBack = onDismiss,
+            actions = {
+                // 全选开关: 当前已全选 → 一键取消全选; 否则 → 一键全选。
+                val toggleLabel = stringResource(
+                    if (selectedSet.size == allIds.size) R.string.select_courses_none
+                    else R.string.select_courses_all
                 )
+                TextButton(
+                    onClick = {
+                        selected = if (selectedSet.size == allIds.size) emptyList() else allIds
+                    },
+                    modifier = Modifier.dbgTag("import_select_all", text = toggleLabel, role = "button")
+                ) {
+                    Text(toggleLabel)
+                }
+            },
+            bottomBar = {
+                SleepyGlassActionButton(
+                    onClick = { onConfirm(selectedSet) },
+                    enabled = selectedSet.isNotEmpty(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                        .dbgTag("import_select_confirm", text = confirmLabel, role = "button")
+                ) { Text(confirmLabel) }
             }
         ) { padding ->
             LazyColumn(
@@ -187,18 +148,17 @@ fun CourseSelectionSheet(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                             .background(colors.surfaceContainer)
-                            .padding(start = 4.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Checkbox(
-                            checked = checked,
-                            onCheckedChange = { on ->
+                            .toggleable(value = checked, role = Role.Checkbox) { on ->
                                 selected = if (on) selected + group.id else selected - group.id
-                            },
-                            modifier = Modifier.dbgTag("select_course#$index", text = courseLabel, role = "checkbox")
-                        )
+                            }
+                            .dbgTag("select_course#$index", text = courseLabel, role = "checkbox")
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Checkbox(checked = checked, onCheckedChange = null)
                         Column(
                             modifier = Modifier.fillMaxWidth(),
                             verticalArrangement = Arrangement.spacedBy(4.dp)

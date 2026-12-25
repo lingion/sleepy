@@ -85,12 +85,15 @@ fun DialogActionButtons(
     thirdEnabled: Boolean = true,
     confirmDbgTag: String? = null,
     dismissDbgTag: String? = null,
+    // 弹窗里只有「取消」一个按钮时, 用次级底色而不是强调色
+    confirmSecondary: Boolean = false,
+    thirdDbgTag: String? = null,
 ) {
     if (LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null) {
         NativeDialogActionButtons(
             confirmText, onConfirm, dismissText, onDismiss, thirdText, onThird,
             destructive, thirdDestructive, confirmEnabled, dismissEnabled, thirdEnabled, dbgTagPrefix, modifier,
-            confirmDbgTag, dismissDbgTag,
+            confirmDbgTag, dismissDbgTag, thirdDbgTag,
         )
         return
     }
@@ -132,7 +135,7 @@ fun DialogActionButtons(
                         enabled = thirdEnabled,
                         container = if (thirdDestructive) colors.errorContainer else colors.secondaryContainer,
                         content = if (thirdDestructive) colors.onErrorContainer else colors.onSecondaryContainer,
-                        dbgTag = dbgTagPrefix?.let { "${it}_third" },
+                        dbgTag = thirdDbgTag ?: dbgTagPrefix?.let { "${it}_third" },
                         growWithContent = growWithContent,
                         modifier = Modifier.weight(weights[wi++])
                     )
@@ -141,8 +144,16 @@ fun DialogActionButtons(
                     text = confirmText,
                     onClick = onConfirm,
                     enabled = confirmEnabled,
-                    container = if (destructive) colors.errorContainer else colors.primary,
-                    content = if (destructive) colors.onErrorContainer else colors.onPrimary,
+                    container = when {
+                        destructive -> colors.errorContainer
+                        confirmSecondary -> colors.secondaryContainer
+                        else -> colors.primary
+                    },
+                    content = when {
+                        destructive -> colors.onErrorContainer
+                        confirmSecondary -> colors.onSecondaryContainer
+                        else -> colors.onPrimary
+                    },
                     dbgTag = confirmDbgTag ?: dbgTagPrefix?.let { "${it}_confirm" },
                     growWithContent = growWithContent,
                     modifier = Modifier.weight(weights[wi++])
@@ -173,7 +184,7 @@ fun DialogActionButtons(
                         enabled = thirdEnabled,
                         container = if (thirdDestructive) colors.errorContainer else colors.secondaryContainer,
                         content = if (thirdDestructive) colors.onErrorContainer else colors.onSecondaryContainer,
-                        dbgTag = dbgTagPrefix?.let { "${it}_third" },
+                        dbgTag = thirdDbgTag ?: dbgTagPrefix?.let { "${it}_third" },
                         growWithContent = growWithContent,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -182,8 +193,16 @@ fun DialogActionButtons(
                     text = confirmText,
                     onClick = onConfirm,
                     enabled = confirmEnabled,
-                    container = if (destructive) colors.errorContainer else colors.primary,
-                    content = if (destructive) colors.onErrorContainer else colors.onPrimary,
+                    container = when {
+                        destructive -> colors.errorContainer
+                        confirmSecondary -> colors.secondaryContainer
+                        else -> colors.primary
+                    },
+                    content = when {
+                        destructive -> colors.onErrorContainer
+                        confirmSecondary -> colors.onSecondaryContainer
+                        else -> colors.onPrimary
+                    },
                     dbgTag = confirmDbgTag ?: dbgTagPrefix?.let { "${it}_confirm" },
                     growWithContent = growWithContent,
                     modifier = Modifier.fillMaxWidth()
@@ -210,6 +229,7 @@ private fun NativeDialogActionButtons(
     modifier: Modifier,
     confirmDbgTag: String?,
     dismissDbgTag: String?,
+    thirdDbgTag: String?,
 ) {
     val textMeasurer = rememberTextMeasurer()
     val textStyle = nativeGlassAlertActionTextStyle()
@@ -237,7 +257,7 @@ private fun NativeDialogActionButtons(
             thirdButton = thirdText?.let { label -> {
                 NativeDialogActionButton(
                     label, onThird, enabled = thirdEnabled, destructive = thirdDestructive,
-                    dbgTag = dbgTagPrefix?.let { "${it}_third" },
+                    dbgTag = thirdDbgTag ?: dbgTagPrefix?.let { "${it}_third" },
                 )
             } },
             confirmButton = {

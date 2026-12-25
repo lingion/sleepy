@@ -145,7 +145,7 @@ private fun SettingsGlassColors() = LocalGlassColors.current.copy(
     // Grouped settings retain Glasmio's own hairline color, while their surfaces
     // continue to use Sleepy's theme hierarchy below.
     separator = LocalGlassColors.current.separator,
-    tertiaryContent = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .72f),
+    tertiaryContent = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = SleepyTheme.Alpha.highContent),
     destructive = MaterialTheme.colorScheme.error,
 )
 
@@ -403,7 +403,7 @@ fun SettingsListRow(
                     } else Modifier)
                     .then(if (onClick != null) Modifier.clickable(enabled = enabled, role = onClickRole, onClick = onClick) else Modifier)
                     .heightIn(min = SettingsLayout.minRowHeight)
-                    .alpha(if (enabled) 1f else 0.38f)
+                    .alpha(if (enabled) 1f else SleepyTheme.Alpha.disabled)
                     .padding(horizontal = SettingsLayout.cardInset, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap),
@@ -482,7 +482,7 @@ fun SettingsPreferenceEntry(
                 .padding(horizontal = if (LocalSettingsRowsAlreadyInset.current) 0.dp else 16.dp),
         ) {
             if (leading != null) {
-                Box(Modifier.alpha(if (enabled) 1f else .5f).padding(horizontal = 4.dp)) { leading() }
+                Box(Modifier.alpha(if (enabled) 1f else SleepyTheme.Alpha.disabled).padding(horizontal = 4.dp)) { leading() }
                 Spacer(Modifier.width(12.dp))
             }
             Row(
@@ -490,7 +490,7 @@ fun SettingsPreferenceEntry(
                     .weight(1f)
                     .heightIn(min = minimumHeight)
                     .glasmioGroupedListSeparator(colors.separator, visible = showTopSeparator)
-                    .alpha(if (enabled) 1f else .5f)
+                    .alpha(if (enabled) 1f else SleepyTheme.Alpha.disabled)
                     .padding(vertical = if (content != null || hasDescription) 12.dp else 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

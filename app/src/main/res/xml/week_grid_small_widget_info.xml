@@ -9,10 +9,10 @@
     android:targetCellWidth="2"
     android:targetCellHeight="2"
     android:updatePeriodMillis="0"
-    android:initialLayout="@layout/widget_bitmap_container"
+    android:initialLayout="@layout/widget_initial_loading"
     android:previewLayout="@layout/widget_preview_weekgrid_small"
     android:previewImage="@drawable/widget_preview_weekgrid_small"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
-    android:description="@string/widget_week_grid_small_label"
+    android:description="@string/widget_week_grid_small_description"
     android:widgetFeatures="reconfigurable" />

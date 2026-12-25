@@ -37,6 +37,7 @@ open class TwoDayWidgetReceiver : AppWidgetProvider() {
         // 世代闸 (设计 §9.4, 与 Today 同构): resize 连发时旧渲染结果不得覆盖新内容
         val gen = WidgetResizeCore.bump(id)
         val data = loadDataSync(context, id)
+        if (data.loadFailed) return
         val opts = awm.getAppWidgetOptions(id)
         val (wDp, hDp) = RemoteViewsWidgetHelper.computeSizeDp(opts)
         val contentH = WidgetBitmapRenderers.twoDayContentHeightDp(data)
@@ -123,11 +124,7 @@ open class TwoDayWidgetReceiver : AppWidgetProvider() {
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         super.onDeleted(context, appWidgetIds)
-        for (id in appWidgetIds) {
-            WidgetBindingStore.remove(context, id)
-            WidgetScrollStore.remove(context, id)
-            TodayWidgetAppearanceStore.remove(context, id)
-        }
+        for (id in appWidgetIds) WidgetInstanceCleanup.clear(context, id)
     }
 
     companion object {
@@ -266,8 +263,9 @@ open class TwoDayWidgetReceiver : AppWidgetProvider() {
                         )
                     }
                 }
-            } catch (_: Throwable) {
-                TwoDayData(days = emptyList(), hasTable = false, isDark = isDark, themeKey = themeKey)
+            } catch (e: Throwable) {
+                android.util.Log.e("TwoDayWidget", "load widget data failed id=$appWidgetId", e)
+                TwoDayData(days = emptyList(), hasTable = false, loadFailed = true, isDark = isDark, themeKey = themeKey)
             }
             return data.copy(appearance = TodayWidgetAppearanceStore.read(context, appWidgetId))
         }

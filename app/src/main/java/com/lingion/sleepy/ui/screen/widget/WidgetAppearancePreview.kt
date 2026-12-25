@@ -1,8 +1,10 @@
 package com.lingion.sleepy.ui.screen.widget
 
+import android.appwidget.AppWidgetManager
 import android.content.Context
+import com.lingion.sleepy.widget.RemoteViewsWidgetHelper
+import com.lingion.sleepy.util.AppPrefs
 import com.lingion.sleepy.data.entity.CourseEntity
-import com.lingion.sleepy.ui.theme.ThemePresets
 import com.lingion.sleepy.util.AppClock
 import com.lingion.sleepy.util.TimeTableUtils
 import com.lingion.sleepy.util.WeekDisplayResolver
@@ -37,8 +39,30 @@ internal object WidgetAppearancePreview {
 
     internal fun todaySample(context: Context, today: LocalDate, appearance: com.lingion.sleepy.widget.TodayWidgetAppearance) = WidgetData(
         date = today, courses = sampleCourses(context, today), timeJson = TimeTableUtils.DEFAULT_TIME_JSON,
-        hasTable = true, themeKey = ThemePresets.KEY_DEFAULT, appearance = appearance
+        hasTable = true, isDark = isDark(context), themeKey = AppPrefs.getThemeKey(context), appearance = appearance
     )
+
+    /** 与各小组件装载器同口径的明暗判定。 */
+    private fun isDark(context: Context): Boolean {
+        val night = context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK
+        return AppPrefs.isDarkMode(context, night == android.content.res.Configuration.UI_MODE_NIGHT_YES)
+    }
+
+    /** 桌面上该实例的真实尺寸(dp); 启动器还没给尺寸时返回 null。 */
+    private fun instanceSizeDp(context: Context, widgetId: Int): Pair<Int, Int>? {
+        val options = runCatching { AppWidgetManager.getInstance(context).getAppWidgetOptions(widgetId) }.getOrNull()
+            ?: return null
+        if (options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) <= 0 ||
+            options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT) <= 0
+        ) return null
+        return RemoteViewsWidgetHelper.computeSizeDp(options)
+    }
+
+    /** 预览渲染尺寸: 优先真实实例尺寸, 否则用调用方给的默认档。 */
+    internal fun previewSizeDp(context: Context, widgetId: Int, fallbackW: Int, fallbackH: Int): Pair<Float, Float> {
+        val (w, h) = instanceSizeDp(context, widgetId) ?: (fallbackW to fallbackH)
+        return w.toFloat() to h.toFloat()
+    }
 
     /**
      * Week-family (WeekGrid/WeekList/WeekView, including the wide grid) edit-preview
@@ -85,20 +109,25 @@ internal object WidgetAppearancePreview {
             .withSampleFallback(context, LocalDate.now(AppClock))
         val small = receiverName.startsWith("WeekListSmall") || receiverName.startsWith("WeekViewSmall")
         val variant = if (small) com.lingion.sleepy.widget.WidgetVariant.SMALL else com.lingion.sleepy.widget.WidgetVariant.REGULAR
-        val width = if (small) 140f else 280f
+        val (width, height) = previewSizeDp(context, widgetId, if (small) 140 else 280, 160)
         if (receiverName.startsWith("WeekList")) {
-            return com.lingion.sleepy.widget.WidgetBitmapRenderers.renderWeekList(context, data, width, 160f, variant)
+            return com.lingion.sleepy.widget.WidgetBitmapRenderers.renderWeekList(context, data, width, height, variant)
         }
         if (receiverName.startsWith("WeekView")) {
-            return com.lingion.sleepy.widget.WidgetBitmapRenderers.renderWeekView(context, data, width, 160f, variant)
+            return com.lingion.sleepy.widget.WidgetBitmapRenderers.renderWeekView(context, data, width, height, variant)
         }
         if (receiverName.startsWith("WeekGridSmall")) {
-            val today = com.lingion.sleepy.widget.WidgetBitmapRenderers.weekGridMinimumTodayData(data, LocalDate.now(AppClock))
-            return com.lingion.sleepy.widget.WidgetBitmapRenderers.renderToday(
-                context, today.copy(appearance = appearance), 160f, 160f, showBackToToday = false)
+            val (w, h) = previewSizeDp(context, widgetId, 140, 160)
+            // 与 WeekGridWidgetProvider 同一分档: 小尺寸实例拉宽后画完整周网格
+            if (w < 150f) {
+                val today = com.lingion.sleepy.widget.WidgetBitmapRenderers.weekGridMinimumTodayData(data, LocalDate.now(AppClock))
+                return com.lingion.sleepy.widget.WidgetBitmapRenderers.renderToday(
+                    context, today.copy(appearance = appearance), w, h, showBackToToday = false)
+            }
         }
+        val (gridW, gridH) = previewSizeDp(context, widgetId, 280, 250)
         return com.lingion.sleepy.widget.WeekGridWidgetProvider.renderBitmap(
-            context, data, (280f * density).toInt(), (250f * density).toInt())
+            context, data, (gridW * density).toInt(), (gridH * density).toInt())
     }
 
     suspend fun loadToday(context: Context, widgetId: Int): WidgetData {
@@ -134,6 +163,6 @@ internal object WidgetAppearancePreview {
         return TwoDayData(days = listOf(
             DayData(today, today.dayOfWeek.value, courses, TimeTableUtils.DEFAULT_TIME_JSON),
             DayData(today.plusDays(1), today.plusDays(1).dayOfWeek.value, emptyList(), TimeTableUtils.DEFAULT_TIME_JSON)
-        ), hasTable = true, themeKey = data.themeKey, appearance = appearance)
+        ), hasTable = true, isDark = data.isDark, themeKey = data.themeKey, appearance = appearance)
     }
 }

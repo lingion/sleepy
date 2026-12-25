@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDialog
@@ -16,7 +17,7 @@ import com.lingion.sleepy.ui.component.liquidglass.GlassButton as Button
 import androidx.compose.material3.CircularProgressIndicator
 import com.lingion.sleepy.ui.component.liquidglass.SingleChoiceDropdown
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
+import com.lingion.sleepy.ui.component.liquidglass.GlassRadioButton as RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton as TextButton
@@ -114,11 +115,11 @@ fun CalendarImportDialog(
     }
 
     val actions: @Composable () -> Unit = {
+            // 导入动作在正文里, 底部只负责关闭弹窗
             DialogActionButtons(
-                confirmText = stringResource(R.string.ok),
+                confirmText = stringResource(R.string.action_close),
                 onConfirm = onDismiss,
-                dismissText = stringResource(R.string.cancel),
-                onDismiss = onDismiss
+                confirmSecondary = true,
             )
     }
     AlertDialog(
@@ -285,7 +286,7 @@ fun CalendarImportDialog(
                     }
 
                     preview?.let { p ->
-                        Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = MaterialTheme.shapes.medium) {
+                        Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = SleepyTheme.shapes.medium) {
                             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Text(stringResource(R.string.calendar_preview_count, p.rows.size), fontWeight = FontWeight.SemiBold)
                                 if (p.skippedInvalidTime > 0) Text(stringResource(R.string.calendar_invalid_skipped, p.skippedInvalidTime))
@@ -347,7 +348,12 @@ fun CalendarImportDialog(
                         }
                     }
                 }
-                if (busy) CircularProgressIndicator()
+                if (busy) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.align(Alignment.CenterHorizontally).size(20.dp),
+                        strokeWidth = 2.dp,
+                    )
+                }
                 if (!nativeActions) {
                     Spacer(Modifier.height(4.dp))
                     actions()
@@ -364,17 +370,22 @@ fun CalendarImportDialog(
             title = { Text(stringResource(R.string.calendar_final_confirm_title)) },
             text = { Text(stringResource(R.string.calendar_final_confirm_body, preview!!.rows.size)) },
             confirmButton = {
-                TextButton(enabled = !busy, onClick = {
-                    showFinalConfirm = false
-                    scope.launch {
-                        busy = true
-                        result = SystemCalendarManager.import(context, table, courses, currentOptions(), UUID.randomUUID().toString())
-                        managedCount = withContext(Dispatchers.IO) { AppDatabase.get(context).calendarImportRecordDao().forTable(table.id).size }
-                        busy = false
-                    }
-                }) { Text(stringResource(R.string.calendar_final_import_action)) }
+                DialogActionButtons(
+                    confirmText = stringResource(R.string.calendar_final_import_action),
+                    confirmEnabled = !busy,
+                    onConfirm = {
+                        showFinalConfirm = false
+                        scope.launch {
+                            busy = true
+                            result = SystemCalendarManager.import(context, table, courses, currentOptions(), UUID.randomUUID().toString())
+                            managedCount = withContext(Dispatchers.IO) { AppDatabase.get(context).calendarImportRecordDao().forTable(table.id).size }
+                            busy = false
+                        }
+                    },
+                    dismissText = stringResource(R.string.cancel),
+                    onDismiss = { showFinalConfirm = false },
+                )
             },
-            dismissButton = { TextButton(onClick = { showFinalConfirm = false }) { Text(stringResource(R.string.cancel)) } }
         )
     }
 
@@ -384,30 +395,24 @@ fun CalendarImportDialog(
             title = { Text(stringResource(R.string.calendar_delete_confirm_title)) },
             text = { Text(stringResource(R.string.calendar_delete_confirm_body, managedCount)) },
             confirmButton = {
-                val deleteManaged: () -> Unit = {
-                    showDeleteConfirm = false
-                    scope.launch {
-                        busy = true
-                        val deleted = SystemCalendarManager.deleteManagedForTable(context, table.id)
-                        deleteResult = context.getString(R.string.calendar_delete_result, deleted.deleted, deleted.skippedEdited, deleted.missing)
-                        managedCount = withContext(Dispatchers.IO) { AppDatabase.get(context).calendarImportRecordDao().forTable(table.id).size }
-                        busy = false
-                    }
-                }
-                if (nativeActions) {
-                    NativeGlassAlertActionButton(
-                        onClick = deleteManaged,
-                        modifier = Modifier,
-                        enabled = !busy,
-                        destructive = true,
-                    ) { Text(stringResource(R.string.calendar_delete_action)) }
-                } else {
-                    TextButton(enabled = !busy, onClick = deleteManaged) {
-                        Text(stringResource(R.string.calendar_delete_action))
-                    }
-                }
+                DialogActionButtons(
+                    confirmText = stringResource(R.string.calendar_delete_action),
+                    confirmEnabled = !busy,
+                    destructive = true,
+                    onConfirm = {
+                        showDeleteConfirm = false
+                        scope.launch {
+                            busy = true
+                            val deleted = SystemCalendarManager.deleteManagedForTable(context, table.id)
+                            deleteResult = context.getString(R.string.calendar_delete_result, deleted.deleted, deleted.skippedEdited, deleted.missing)
+                            managedCount = withContext(Dispatchers.IO) { AppDatabase.get(context).calendarImportRecordDao().forTable(table.id).size }
+                            busy = false
+                        }
+                    },
+                    dismissText = stringResource(R.string.cancel),
+                    onDismiss = { showDeleteConfirm = false },
+                )
             },
-            dismissButton = { TextButton(onClick = { showDeleteConfirm = false }) { Text(stringResource(R.string.cancel)) } }
         )
     }
 }

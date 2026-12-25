@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.ui.draw.clip
@@ -402,6 +401,14 @@ internal fun SleepyNavHost(
                 onThemeModeChange = onThemeModeChange,
                 navDock = navDock,
                 onNavDockChange = onNavDockChange,
+                onOpenThemeEditor = { navigator.openCustomThemeEditor(it) },
+            )
+        }
+
+        entry<SleepyRoute.CustomThemeEditor> { key ->
+            com.lingion.sleepy.ui.screen.mine.CustomThemeEditorDestination(
+                themeId = key.themeId,
+                onClose = { navigator.pop() },
             )
         }
 
@@ -772,7 +779,7 @@ private fun MainRoute(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxSize()
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(SleepyTheme.shapes.large)
                         .background(colors.surfaceContainerLow)
                 ) {
                     ScheduleScreen(
@@ -798,7 +805,7 @@ private fun MainRoute(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxSize()
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(SleepyTheme.shapes.large)
                         .background(colors.surfaceContainerLow)
                 ) {
                     RightHalfContent(
@@ -1006,8 +1013,8 @@ private fun GlassNavigationIcon(
     if (LocalUiStyle.current == UiStyle.LiquidGlass) {
         Box(
             Modifier.size(width = 64.dp, height = 32.dp)
-                .glassControl(shape = RoundedCornerShape(percent = 50))
-                .then(if (selected) Modifier.background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(percent = 50)) else Modifier),
+                .glassControl(shape = SleepyTheme.pillShape)
+                .then(if (selected) Modifier.background(MaterialTheme.colorScheme.secondaryContainer, SleepyTheme.pillShape) else Modifier),
             contentAlignment = Alignment.Center,
         ) { NavigationTabIcon(tab, showUpdateDot, motion) }
     } else {
@@ -1075,8 +1082,8 @@ private fun CombinedRailItem(
         Column(
             modifier = Modifier
                 .width(56.dp)
-                .glassControl(shape = RoundedCornerShape(percent = 50), tint = containerColor)
-                .clip(RoundedCornerShape(percent = 50))
+                .glassControl(shape = SleepyTheme.pillShape, tint = containerColor)
+                .clip(SleepyTheme.pillShape)
                 .background(containerColor)
                 .padding(vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -1085,7 +1092,7 @@ private fun CombinedRailItem(
                 modifier = Modifier.size(28.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(scheduleIcon, contentDescription = "课表", tint = iconColor, modifier = Modifier.size(22.dp))
+                Icon(scheduleIcon, contentDescription = stringResource(Tab.Schedule.labelRes), tint = iconColor, modifier = Modifier.size(22.dp))
             }
             HorizontalDivider(
                 modifier = Modifier.padding(horizontal = 10.dp),
@@ -1096,7 +1103,7 @@ private fun CombinedRailItem(
                 modifier = Modifier.size(28.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                NavPartIcon(driver = tabDriver, fallback = tabIcon, iconSize = 22.dp, tint = iconColor, contentDescription = "从 tab")
+                NavPartIcon(driver = tabDriver, fallback = tabIcon, iconSize = 22.dp, tint = iconColor, contentDescription = tab?.let { stringResource(it.labelRes) })
                 if (tabShowUpdateDot) {
                     Box(
                         modifier = Modifier

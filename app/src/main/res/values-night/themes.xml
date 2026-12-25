@@ -1,10 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- 暗色侧: 换深色父主题 (NIA: NightAdjusted.Theme.Nia night 变体同法),
-         状态栏图标浅色; 其余属性 (含启动底衬色) 继承 values/ 侧, 不重声明。 -->
-    <style name="NightAdjusted.Theme.Sleepy" parent="android:Theme.Material.NoActionBar" />
+         状态栏图标浅色。同名 style 在 night 下整体替换 values/ 侧, 不做属性合并,
+         所以每个属性都要在这里写全。 -->
+    <style name="NightAdjusted.Theme.Sleepy" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
 
     <style name="NightAdjusted.Theme.Sleepy.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/splash_background</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>

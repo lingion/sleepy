@@ -1,20 +1,17 @@
 package com.lingion.sleepy.ui.screen.imports
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.app.Application
 import android.os.Looper
 import android.webkit.ValueCallback
 import android.webkit.WebView
-import android.widget.EditText
-import android.widget.TextView
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotSame
-import org.junit.Assert.assertSame
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -24,9 +21,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.LooperMode
-import org.robolectric.shadows.ShadowAlertDialog
 
-/** 适配脚本请求的原生弹窗:直接操作真实弹窗,核对回传给网页的内容。 */
+/** 适配脚本请求的弹窗状态:模拟用户操作,核对回传给网页的内容。 */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
 @LooperMode(LooperMode.Mode.PAUSED)
@@ -68,46 +64,43 @@ class JwSgAssetInteractionTest {
     @Test
     fun alertWaitsForUserAndMatchingAcknowledgement() {
         request(1, "alert", "content" to "导入所选学期？", "confirmText" to "开始")
-        val dialog = dialog()
-        assertTrue(dialog.isShowing)
+        assertEquals("导入所选学期？", dialog().message)
+        assertEquals("开始", dialog().confirmText)
         assertEquals(listOf(true), waiting)
         assertTrue(webView.scripts.isEmpty())
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        host.confirm()
         assertEquals(true, response().getBoolean(3))
-        assertTrue("提交后必须等 ack", dialog.isShowing)
+        assertTrue("提交后必须等 ack", host.dialog != null)
         assertEquals(listOf(true, false), waiting)
         acknowledge(1, 1, true, session = "old")
-        assertTrue(dialog.isShowing)
+        assertTrue(host.dialog != null)
         acknowledge(1, 2, true)
-        assertTrue(dialog.isShowing)
+        assertTrue(host.dialog != null)
         acknowledge(1, 1, true)
-        assertFalse(dialog.isShowing)
+        assertNull(host.dialog)
     }
 
     @Test
     fun promptRejectsThenRetainsInputAndUsesANewAttempt() {
         request(1, "prompt", "tip" to "起始学年", "defaultText" to "bad",
             "validatorName" to "validateYearInput")
-        val dialog = dialog()
-        val input = dialog.window!!.decorView.findViewWithTag<EditText>("sg_interaction_input")
-        assertEquals("bad", input.text.toString())
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        assertEquals("起始学年", dialog().message)
+        assertEquals("bad", dialog().input)
+        host.confirm()
         assertEquals("bad", response().getString(3))
-        assertFalse(dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled)
+        assertFalse(dialog().confirmEnabled)
         acknowledge(1, 1, false, "请输入正确学年")
-        assertTrue(dialog.isShowing)
-        assertEquals("bad", input.text.toString())
-        assertEquals("请输入正确学年", dialog.window!!.decorView
-            .findViewWithTag<TextView>("sg_interaction_error").text.toString())
-        assertTrue(dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled)
-        input.setText("2026")
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        assertEquals("bad", dialog().input)
+        assertEquals("请输入正确学年", dialog().error)
+        assertTrue(dialog().confirmEnabled)
+        host.updateInput("2026")
+        host.confirm()
         assertEquals(2L, response().getLong(2))
         assertEquals("2026", response().getString(3))
         acknowledge(1, 1, true)
-        assertTrue("旧尝试的 ack 不能关闭新输入", dialog.isShowing)
+        assertTrue("旧尝试的 ack 不能关闭新输入", host.dialog != null)
         acknowledge(1, 2, true)
-        assertFalse(dialog.isShowing)
+        assertNull(host.dialog)
         assertEquals(listOf(true, false, true, false), waiting)
         assertTrue("host 不执行来源函数", webView.scripts.none { it.contains("validateYearInput") })
     }
@@ -115,46 +108,44 @@ class JwSgAssetInteractionTest {
     @Test
     fun selectionNeedsAnExplicitOrValidDefaultItem() {
         request(1, "singleSelection", "items" to JSONArray(listOf("甲", "乙")), "defaultSelectedIndex" to -1)
-        val dialog = dialog()
-        assertEquals(-1, dialog.listView.checkedItemPosition)
-        assertFalse(dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled)
-        dialog.listView.performItemClick(dialog.listView.getChildAt(1), 1, 1)
-        assertTrue(dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled)
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        assertNull(dialog().selectedIndex)
+        assertFalse(dialog().confirmEnabled)
+        host.select(1)
+        assertTrue(dialog().confirmEnabled)
+        host.confirm()
         assertEquals(1, response().getInt(3))
         acknowledge(1, 1, true)
-        assertFalse(dialog.isShowing)
+        assertNull(host.dialog)
 
         // 有效的默认项会选中,但仍等用户确认;越界的默认项不能变成第一项。
         val answered = webView.scripts.size
         request(2, "singleSelection", "itemsJsonString" to "[\"甲\",\"乙\"]", "defaultSelectedIndex" to 1)
-        assertEquals(1, dialog().listView.checkedItemPosition)
+        assertEquals(1, dialog().selectedIndex)
         assertEquals(answered, webView.scripts.size)
-        dialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        host.confirm()
         acknowledge(2, 1, true)
         request(3, "singleSelection", "items" to JSONArray(listOf("甲", "乙")), "defaultSelectedIndex" to 20)
-        assertEquals(-1, dialog().listView.checkedItemPosition)
-        assertFalse(dialog().getButton(AlertDialog.BUTTON_POSITIVE).isEnabled)
+        assertNull(dialog().selectedIndex)
+        assertFalse(dialog().confirmEnabled)
     }
 
     @Test
     fun queuedDialogsKeepArrivalOrderAndDuplicateRequestDoesNotReopen() {
         request(1, "alert")
-        val first = dialog()
+        val first = dialog().token
         request(2, "prompt")
         request(1, "alert")
-        assertSame(first, dialog())
-        first.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        assertEquals(first, dialog().token)
+        host.confirm()
         acknowledge(2, 1, true)
-        assertSame(first, dialog())
+        assertEquals(first, dialog().token)
         acknowledge(1, 1, true)
-        val second = dialog()
-        assertNotSame(first, second)
-        second.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        assertNotEquals(first, dialog().token)
+        host.confirm()
         assertEquals(2L, response().getLong(1))
         acknowledge(2, 1, true)
         request(1, "alert")
-        assertFalse(second.isShowing)
+        assertNull(host.dialog)
         assertEquals(2, webView.scripts.size)
     }
 
@@ -163,16 +154,15 @@ class JwSgAssetInteractionTest {
         request(1, "alert")
         request(2, "prompt")
         request(3, "singleSelection", "items" to JSONArray(listOf("甲")))
-        val dialog = dialog()
-        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
-        assertFalse(dialog.isShowing)
+        host.cancel()
+        assertNull(host.dialog)
         assertEquals(3, webView.scripts.size)
         assertEquals(false, response(0).getBoolean(3))
         assertTrue(response(1).isNull(3))
         assertTrue(response(2).isNull(3))
         assertEquals(listOf(true, false), waiting)
         assertEquals(1, userCancellations)
-        dialog.dismiss()
+        host.cancel()
         host.cancelSession()
         assertEquals(1, userCancellations)
         assertEquals(3, webView.scripts.size)
@@ -181,27 +171,23 @@ class JwSgAssetInteractionTest {
     @Test
     fun backOrOutsideCancellationReturnsNullForPromptAndDropsOldAcknowledgement() {
         request(1, "prompt")
-        val old = dialog()
-        old.cancel()
-        idleMainLooper()
+        host.cancel()
         assertTrue(response().isNull(3))
-        assertFalse(old.isShowing)
+        assertNull(host.dialog)
         host.beginSession("new")
         request(1, "alert", session = "new")
-        val next = dialog()
         acknowledge(1, 1, true)
-        assertTrue(next.isShowing)
+        assertTrue(host.dialog != null)
         request(2, "prompt")
-        next.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        host.confirm()
         acknowledge(1, 1, true, session = "new")
-        assertFalse("旧会话请求不能加入新队列", next.isShowing)
+        assertNull("旧会话请求不能加入新队列", host.dialog)
 
         // 页面自己收尾时不算用户取消。
         val cancellations = userCancellations
         request(3, "singleSelection", "items" to JSONArray(listOf("甲")), session = "new")
-        val last = dialog()
         host.cancelSession()
-        assertFalse(last.isShowing)
+        assertNull(host.dialog)
         assertTrue(response().isNull(3))
         assertEquals(cancellations, userCancellations)
     }
@@ -214,9 +200,8 @@ class JwSgAssetInteractionTest {
         })
         host.beginSession("session")
         request(1, "prompt", "defaultText" to "2026")
-        val old = dialog()
-        old.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
-        assertFalse(old.isShowing)
+        host.confirm()
+        assertNull(host.dialog)
         assertEquals(1, webView.scripts.size)
         assertTrue(response().isNull(3))
         assertEquals(2L, response().getLong(2))
@@ -229,7 +214,7 @@ class JwSgAssetInteractionTest {
         val text = "\"\n</script>);unexpected();//\u2028"
         host.beginSession(session)
         request(1, "prompt", "defaultText" to text, session = session)
-        dialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        host.confirm()
         val args = response()
         assertEquals(session, args.getString(0))
         assertEquals(text, args.getString(3))
@@ -245,7 +230,7 @@ class JwSgAssetInteractionTest {
         assertTrue(webView.scripts.isEmpty())
         assertTrue(waiting.isEmpty())
         request(3, "alert")
-        assertTrue(dialog().isShowing)
+        assertTrue(host.dialog != null)
         assertEquals(listOf(true), waiting)
     }
 
@@ -253,7 +238,6 @@ class JwSgAssetInteractionTest {
         val obj = JSONObject().put("sessionId", session).put("requestId", id).put("kind", kind).put("title", "请求$id")
         fields.forEach { (key, value) -> obj.put(key, value) }
         host.handleRequest(obj.toString())
-        // Dialog.show 的 OnShowListener 通过主线程消息投递；先完成展示再模拟用户操作。
         idleMainLooper()
     }
 
@@ -265,7 +249,7 @@ class JwSgAssetInteractionTest {
 
     private fun idleMainLooper() = shadowOf(Looper.getMainLooper()).idle()
 
-    private fun dialog(): AlertDialog = ShadowAlertDialog.getLatestAlertDialog()
+    private fun dialog(): SgDialogState = requireNotNull(host.dialog)
 
     private fun response(index: Int = webView.scripts.lastIndex): JSONArray {
         val script = webView.scripts[index]

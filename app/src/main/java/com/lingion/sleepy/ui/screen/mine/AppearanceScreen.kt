@@ -1,9 +1,9 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.rememberSleepyMessages
 import com.lingion.sleepy.ui.component.liquidglass.glassControl
 import com.lingion.sleepy.ui.component.liquidglass.GlassControlLayout
 import com.lingion.sleepy.ui.component.liquidglass.liquidGlassControlsEnabled
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,7 +42,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -85,7 +84,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
-import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
 import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
@@ -105,18 +103,13 @@ fun AppearanceScreen(
     onThemeModeChange: (String) -> Unit = {},
     navDock: Boolean = false,
     onNavDockChange: (Boolean) -> Unit = {},
+    onOpenThemeEditor: (String?) -> Unit = {},
 ) {
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
     val currentKey by AppPrefs.themeKeyFlow(context).collectAsState(initial = AppPrefs.getThemeKey(context))
     val dockTheme by AppPrefs.dockThemeFlow(context).collectAsState(initial = AppPrefs.getDockTheme(context))
     val selectedMode = themeMode
-    // 自定义主题编辑器 overlay(创建时 editingTheme=null;微调时载入草稿)
-    var showEditor by remember { mutableStateOf(false) }
-    var editingTheme by remember { mutableStateOf<com.lingion.sleepy.data.CustomTheme?>(null) }
-    // 编辑器保存/删除后刷新网格列表
-    var customListVersion by remember { mutableIntStateOf(0) }
-
     // 选主题/模式后立即刷小组件: 之前只写 SP 不刷 widget → 小组件不跟主题变
     val widgetScope = remember { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
     fun refreshWidgets() {
@@ -163,18 +156,20 @@ fun AppearanceScreen(
         if (courseColorMode == AppPrefs.COURSE_COLOR_MODE_FOLLOW_THEME) recalcAllCourses()
     }
 
+    val messages = rememberSleepyMessages()
     com.lingion.sleepy.ui.component.SleepySubpageScaffold(
         title = stringResource(R.string.mine_appearance),
+        messages = messages,
         onBack = onBack,
         backDbgTag = "settings_back",
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = padding.calculateTopPadding() + 16.dp,
-                bottom = padding.calculateBottomPadding() + 16.dp,
+                start = SettingsLayout.pageInset,
+                end = SettingsLayout.pageInset,
+                top = padding.calculateTopPadding() + SettingsLayout.pageInset,
+                bottom = padding.calculateBottomPadding() + SettingsLayout.pageInset,
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -217,7 +212,7 @@ fun AppearanceScreen(
 
             // 2 列网格 5 套预设 + 新建卡 + 自定义主题卡(混排,奇数补空位)
             item {
-                val customThemes = remember(customListVersion) { CustomThemeStore.getAll(context) }
+                val customThemes = remember { CustomThemeStore.getAll(context) }
                 // 网格单元序列:5 预设卡 → 各自定义卡 → 加号永远最后(2026-09-11 用户定稿:
                 // 自定义卡与预设卡同列紧密堆积,加号只排在整个网格末尾)
                 val cells: List<ThemeGridCell> = buildList {
@@ -237,7 +232,7 @@ fun AppearanceScreen(
                                             onClick = { AppPrefs.setThemeKey(context, cell.preset.key); refreshWidgets() }
                                         )
                                         is ThemeGridCell.NewTheme -> NewThemeCard(
-                                            onClick = { showEditor = true; editingTheme = null }
+                                            onClick = { onOpenThemeEditor(null) }
                                         )
                                         is ThemeGridCell.Custom -> CustomThemeCard(
                                             theme = cell.theme,
@@ -246,7 +241,7 @@ fun AppearanceScreen(
                                                 AppPrefs.setThemeKey(context, ThemePresets.CUSTOM_KEY_PREFIX + cell.theme.id)
                                                 refreshWidgets()
                                             },
-                                            onEdit = { showEditor = true; editingTheme = cell.theme }
+                                            onEdit = { onOpenThemeEditor(cell.theme.id) }
                                         )
                                     }
                                 }
@@ -360,11 +355,7 @@ fun AppearanceScreen(
                             // spec §2.3 时机6: 手动重排 — Toast 报真实重算组数(0 写=表已一致), 回主线程弹
                             val n = CourseColorWriteGlue.recalcAll(context, app.database.courseColorDao(), gids)
                             withContext(Dispatchers.Main) {
-                                Toast.makeText(
-                                    context,
-                                    context.getString(R.string.course_color_recalc_done, n),
-                                    Toast.LENGTH_SHORT
-                                ).show()
+                                messages.show(context.getString(R.string.course_color_recalc_done, n))
                             }
                         }
                         refreshWidgets()
@@ -374,38 +365,6 @@ fun AppearanceScreen(
             }
 
         }
-    }
-
-    // 编辑器 overlay — 全屏覆盖在外观页之上(仿其他 overlay 页的层叠样式)
-    if (showEditor) {
-        CustomThemeEditorScreen(
-            editing = editingTheme,
-            nextThemeNumber = remember(customListVersion) { CustomThemeStore.getAll(context).size + 1 },
-            onBack = { showEditor = false; editingTheme = null },
-            onSaved = { saved ->
-                CustomThemeStore.save(context, saved)
-                AppPrefs.setThemeKey(context, ThemePresets.CUSTOM_KEY_PREFIX + saved.id)
-                customListVersion++
-                // 保存即应用(2026-09-21 用户反馈): 无条件把 theme_key 落到本次保存的主题 —
-                // themeKeyFlow 只听 sleepy_prefs 的 theme_key, 只写 custom_themes 文件
-                // 不会触发 SleepyThemeProvider 重组, app 配色纹丝不动。新建主题此前更是
-                // "保存了但从没被应用过"。
-                refreshWidgets()
-                showEditor = false
-                editingTheme = null
-            },
-            onDeleted = { id ->
-                CustomThemeStore.delete(context, id)
-                customListVersion++
-                // 删除的正是当前应用主题 → 写回 default(与 unknown-key 回落语义一致)
-                if (currentKey == ThemePresets.CUSTOM_KEY_PREFIX + id) {
-                    AppPrefs.setThemeKey(context, ThemePresets.KEY_DEFAULT)
-                    refreshWidgets()
-                }
-                showEditor = false
-                editingTheme = null
-            }
-        )
     }
 }
 
@@ -424,12 +383,12 @@ private fun SystemThemeCard(selected: Boolean, onClick: () -> Unit) {
     // 2026-08-25 用户指令: 全 app 纯色块禁描线 — 选中态只用色块层级+对勾表达
     val bgColor = if (selected) colors.primaryContainer else colors.surfaceContainer
     Surface(
-        modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large).noRippleClickable(onClick)
+        modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large).noRippleClickable(onClick)
             .dbgTag("settings_theme", text = "system", role = "button"),
         color = bgColor, shape = SleepyTheme.shapes.large
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(56.dp).clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large).background(colors.primaryContainer), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(56.dp).clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large).background(colors.primaryContainer), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.AutoAwesome, null, tint = colors.onPrimaryContainer, modifier = Modifier.size(28.dp))
             }
             Spacer(Modifier.width(16.dp))
@@ -450,7 +409,7 @@ internal fun PresetThemeCard(preset: ThemePreset, selected: Boolean, onClick: ()
     // 2026-08-25 用户指令: 全 app 纯色块禁描线 — 选中态只用色块层级+对勾表达
     val bgColor = if (selected) colors.primaryContainer else colors.surfaceContainer
     Surface(
-        modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large).noRippleClickable(onClick)
+        modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large).noRippleClickable(onClick)
             .dbgTag("settings_theme", text = stringResource(preset.nameRes), role = "button"),
         color = bgColor, shape = SleepyTheme.shapes.large
     ) {
@@ -553,7 +512,7 @@ internal fun CustomThemeCard(
     val bgColor = if (selected) colors.primaryContainer else colors.surfaceContainer
     val backing = rememberGlassMaterialScope(SleepyTheme.shapes.large)
     Surface(
-        modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large).noRippleClickable(onClick)
+        modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large).noRippleClickable(onClick)
             .then(if (backing == null) Modifier else Modifier.glassSurfaceBackground(bgColor, SleepyTheme.shapes.large, materialScope = backing))
             .dbgTag("settings_theme", text = theme.name, role = "button"),
         color = bgColor, shape = SleepyTheme.shapes.large

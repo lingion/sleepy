@@ -151,20 +151,8 @@ class FluidCloudService : Service() {
             vendor = vendor,
         )
 
-        if (android.os.Build.VERSION.SDK_INT >= 26) {
-            // 前台服务路径: startForeground 本身不需要 POST_NOTIFICATIONS 运行时权限
-            startForeground(CourseNotificationScheduler.NOTIFY_BEFORE_CLASS_BASE, notification)
-        } else {
-            // Lint MissingPermission: 前台服务由 startForegroundService 启动链路触发,
-            //   但 API<26 notify 分支仍需权限校验兜底(权限被拒时静默跳过, 不抛 SecurityException)
-            if (ContextCompat.checkSelfPermission(
-                    this, android.Manifest.permission.POST_NOTIFICATIONS
-                ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-            ) {
-                androidx.core.app.NotificationManagerCompat.from(this)
-                    .notify(CourseNotificationScheduler.NOTIFY_BEFORE_CLASS_BASE, notification)
-            }
-        }
+        // 前台服务路径: startForeground 本身不需要 POST_NOTIFICATIONS 运行时权限
+        startForeground(CourseNotificationScheduler.NOTIFY_BEFORE_CLASS_BASE, notification)
         android.util.Log.d(
             "FluidCloudService",
             "updated course progress=${state.progress} notify=$notifyEpoch class=$classEpoch"
@@ -175,16 +163,14 @@ class FluidCloudService : Service() {
         activeIdentity = null
         session.stop()
         FluidCastState.markStopped()
-        if (android.os.Build.VERSION.SDK_INT >= 26) {
-            try {
-                val placeholder = NotificationCompat.Builder(this, CourseNotificationScheduler.CHANNEL_FLUID)
-                    .setSmallIcon(R.drawable.ic_notification_time)
-                    .setContentTitle(getString(R.string.reminder_fluid_title))
-                    .setPriority(NotificationCompat.PRIORITY_LOW)
-                    .build()
-                startForeground(CourseNotificationScheduler.NOTIFY_BEFORE_CLASS_BASE, placeholder)
-            } catch (_: Throwable) {}
-        }
+        try {
+            val placeholder = NotificationCompat.Builder(this, CourseNotificationScheduler.CHANNEL_FLUID)
+                .setSmallIcon(R.drawable.ic_notification_time)
+                .setContentTitle(getString(R.string.reminder_fluid_title))
+                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .build()
+            startForeground(CourseNotificationScheduler.NOTIFY_BEFORE_CLASS_BASE, placeholder)
+        } catch (_: Throwable) {}
         androidx.core.app.NotificationManagerCompat.from(this)
             .cancel(CourseNotificationScheduler.NOTIFY_BEFORE_CLASS_BASE)
         cancelVivoCard(this)

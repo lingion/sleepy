@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.component
 
+import com.lingion.sleepy.ui.theme.SleepyTheme
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -104,7 +105,7 @@ internal fun FloatEdgePeek(
                 transformOrigin = TransformOrigin(if (onLeft) 0f else 1f, 0.5f)
             }
             .clip(shape)
-            .background(colors.surfaceContainerHigh.copy(alpha = 0.94f))
+            .background(colors.surfaceContainerHigh.copy(alpha = SleepyTheme.Alpha.floatingSurface))
             .testTag(if (onLeft) "float-peek-left" else "float-peek-right"),
         contentAlignment = Alignment.Center,
     ) {
@@ -127,7 +128,7 @@ internal fun FloatEdgePeek(
                     modifier = Modifier
                         .width((30 * scale * w).dp)
                         .height((4 * scale).dp)
-                        .background(colors.primary.copy(alpha = 0.25f), RoundedCornerShape((2 * scale).dp)),
+                        .background(colors.primary.copy(alpha = SleepyTheme.Alpha.hairline), RoundedCornerShape((2 * scale).dp)),
                 )
             }
         }

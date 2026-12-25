@@ -153,6 +153,13 @@ class SettingsLayoutTest {
         compose.onNodeWithText("显示日期").assertDoesNotExist()
     }
 
+    @Test fun classic_toggle_row_switches_when_its_label_is_tapped() {
+        var checked by mutableStateOf(false)
+        show { SettingToggleRow("整行开关", checked, { checked = it }) }
+        compose.onNodeWithText("整行开关").performClick()
+        compose.runOnIdle { assertTrue(checked) }
+    }
+
     @Test fun widget_settings_and_editor_sections_share_one_inset() {
         show { WidgetSettingsScreen() }
         for (label in listOf("高级选项", "小组件竖排标点优化（实验）", "小组件统一课程底色")) {

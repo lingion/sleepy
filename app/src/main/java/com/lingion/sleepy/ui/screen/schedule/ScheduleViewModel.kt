@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lingion.sleepy.R
 import com.lingion.sleepy.SleepyApp
+import com.lingion.sleepy.ui.screen.mine.groupCoursesForList
 import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.data.entity.PeriodTableEntity
 import com.lingion.sleepy.data.entity.TimeTableEntity
@@ -109,13 +110,6 @@ data class ScheduleState(
     /** issue#44: 给定日期实际应"按星期几取课"; 补班日=sourceDate 星期, 放假日=无课(null), 未命中=自然星期 */
     fun courseDateFor(date: LocalDate): LocalDate? =
         com.lingion.sleepy.util.HolidayRangeOps.HolidayTransferOps.courseDateForDate(date, transfers)
-
-    fun courseDayFor(date: LocalDate): Int? =
-        com.lingion.sleepy.util.HolidayRangeOps.HolidayTransferOps.courseDayForDate(date, transfers)
-
-    /** issue#44 正向查(仅课表页 daySwap 用): 放假日 → targetDate 星期; 未命中=自然星期 */
-    fun transferDayFor(date: LocalDate): Int =
-        com.lingion.sleepy.util.HolidayRangeOps.HolidayTransferOps.effectiveDayOfWeek(date, transfers)
 }
 
 class ScheduleViewModel : ViewModel() {
@@ -149,7 +143,7 @@ class ScheduleViewModel : ViewModel() {
             val content = combine(
                 repo.observeCourses(tableId),
                 repo.observeEffectivePeriodTable(tableId),
-            ) { courses, periodTable -> TableEditorContent(tableId, courses.size, periodTable) }
+            ) { courses, periodTable -> TableEditorContent(tableId, groupCoursesForList(courses).size, periodTable) }
                 .stateIn(CoroutineScope(viewModelScope.coroutineContext + job), SharingStarted.Eagerly, null)
             TableEditorSubscription(content, job)
         }.content
@@ -173,7 +167,7 @@ class ScheduleViewModel : ViewModel() {
         editorCreations.getOrPut(requestId) {
             com.lingion.sleepy.ui.nav.EditorCreation(viewModelScope, restoredId,
                 create = {
-                    val id = insertPeriodTable(name = SleepyApp.get().getString(R.string.period_table_new))
+                    val id = insertPeriodTable(name = com.lingion.sleepy.util.LocaleHelper.wrapDefault(SleepyApp.get()).getString(R.string.period_table_new))
                     allPeriodTables.first { tables -> tables.any { it.id == id } }
                     id
                 },
@@ -224,10 +218,6 @@ class ScheduleViewModel : ViewModel() {
         return state
     }
 
-    /** 该课表当前是否有已登记未执行的策略 (UI 待执行提醒 banner 依据)。 */
-    fun hasPendingPolicy(tableId: Long): Boolean =
-        editStates[tableId]?.let { it.pendingSchedulePolicy.value != SchedulePolicy.NONE } == true
-
     /** 表删除/退出编辑时清理会话状态, 防止跨会话残留策略。 */
     fun removeEditState(tableId: Long) {
         editStates.remove(tableId)
@@ -261,65 +251,70 @@ class ScheduleViewModel : ViewModel() {
         return viewModelScope.launch {
             com.lingion.sleepy.data.undo.UndoManager.beginBatch()
             try {
-                val current = repo.getTable(tableId) ?: return@launch
-                // Capture the schedule courses currently reference before either policy
-                // changes the binding. The compatibility snapshot can be a different day.
-                val previousTimeJson = current.hydratedWith(repo.effectivePeriodTable(tableId)).timeJson
-                when (policy) {
-                    SchedulePolicy.DETACH_COPY -> {
-                        // ① 写本表内置作息(兼容列) + 解绑; X 与其他绑定课表零改动
-                        // bindPeriodTable 内部走 restoredForUnbind 会把兼容列回滚到旧快照,
-                        // 所以先 updateTable 写入新内置作息, 再解绑会把快照值覆盖回去 —
-                        // 顺序必须反过来: 先解绑(恢复快照)再写内置列(草稿), 写入在最后保赢。
-                        repo.bindPeriodTable(tableId, null)
-                        repo.updateTableRemappingCourses(
-                            editedTable.copy(
-                                periodTableId = null,
-                                preBindSnapshotJson = "",
-                                timeJson = newTimeJson,
-                                smartConfigJson = smartConfigJson,
-                                nodesPerDay = nodesPerDay
-                            ),
-                            previousTimeJson = previousTimeJson
-                        )
-                    }
-                    SchedulePolicy.CREATE_NEW -> {
-                        // ② 按课表名新建独立作息表(全局唯一名顺延, §3.2) + 改绑; X 零改动
-                        val newId = insertPeriodTableWithUniqueName(
-                            name = current.name,
-                            defaultName = current.name,
-                            timeJson = newTimeJson,
-                            nodesPerDay = nodesPerDay,
-                            smartConfigJson = smartConfigJson
-                        )
-                        repo.bindPeriodTable(tableId, newId)
-                        repo.updateTableRemappingCourses(
-                            editedTable.copy(
-                                periodTableId = newId,
-                                timeJson = newTimeJson,
-                                smartConfigJson = smartConfigJson,
-                                nodesPerDay = nodesPerDay
-                            ),
-                            previousTimeJson = previousTimeJson
-                        )
-                    }
-                    SchedulePolicy.SYNC -> {
-                        // ③ 写回共享作息表 X, 保持绑定; 全部绑定课表读到新作息
-                        val boundId = current.periodTableId
-                        if (boundId != null) {
-                            repo.updatePeriodTable(
-                                draft.copy(
-                                    id = boundId,
+                // 解绑/改绑/写课程要么全部生效要么全部回滚
+                val saved = repo.atomically {
+                    val current = repo.getTable(tableId) ?: return@atomically false
+                    // Capture the schedule courses currently reference before either policy
+                    // changes the binding. The compatibility snapshot can be a different day.
+                    val previousTimeJson = current.hydratedWith(repo.effectivePeriodTable(tableId)).timeJson
+                    when (policy) {
+                        SchedulePolicy.DETACH_COPY -> {
+                            // ① 写本表内置作息(兼容列) + 解绑; X 与其他绑定课表零改动
+                            // bindPeriodTable 内部走 restoredForUnbind 会把兼容列回滚到旧快照,
+                            // 所以先 updateTable 写入新内置作息, 再解绑会把快照值覆盖回去 —
+                            // 顺序必须反过来: 先解绑(恢复快照)再写内置列(草稿), 写入在最后保赢。
+                            repo.bindPeriodTable(tableId, null)
+                            repo.updateTableRemappingCourses(
+                                editedTable.copy(
+                                    periodTableId = null,
+                                    preBindSnapshotJson = "",
                                     timeJson = newTimeJson,
                                     smartConfigJson = smartConfigJson,
                                     nodesPerDay = nodesPerDay
-                                )
+                                ),
+                                previousTimeJson = previousTimeJson
                             )
-                            repo.updateTable(editedTable)
                         }
+                        SchedulePolicy.CREATE_NEW -> {
+                            // ② 按课表名新建独立作息表(全局唯一名顺延, §3.2) + 改绑; X 零改动
+                            val newId = insertPeriodTableWithUniqueName(
+                                name = current.name,
+                                defaultName = current.name,
+                                timeJson = newTimeJson,
+                                nodesPerDay = nodesPerDay,
+                                smartConfigJson = smartConfigJson
+                            )
+                            repo.bindPeriodTable(tableId, newId)
+                            repo.updateTableRemappingCourses(
+                                editedTable.copy(
+                                    periodTableId = newId,
+                                    timeJson = newTimeJson,
+                                    smartConfigJson = smartConfigJson,
+                                    nodesPerDay = nodesPerDay
+                                ),
+                                previousTimeJson = previousTimeJson
+                            )
+                        }
+                        SchedulePolicy.SYNC -> {
+                            // ③ 写回共享作息表 X, 保持绑定; 全部绑定课表读到新作息
+                            val boundId = current.periodTableId
+                            if (boundId != null) {
+                                repo.updatePeriodTable(
+                                    draft.copy(
+                                        id = boundId,
+                                        timeJson = newTimeJson,
+                                        smartConfigJson = smartConfigJson,
+                                        nodesPerDay = nodesPerDay
+                                    )
+                                )
+                                repo.updateTable(editedTable)
+                            }
+                        }
+                        SchedulePolicy.NONE -> { /* unreachable */ }
                     }
-                    SchedulePolicy.NONE -> { /* unreachable */ }
+                    true
                 }
+                if (!saved) return@launch
                 editState.selectPolicy(SchedulePolicy.NONE)
                 onFinish()
             } finally {
@@ -545,8 +540,8 @@ class ScheduleViewModel : ViewModel() {
     suspend fun createEmptyTable(commitSelection: Boolean = true, notifyWidgets: Boolean = true): Long {
         val existingNames = _state.value.tables.map { it.name }
         var index = _state.value.tables.size + 1
-        var name = com.lingion.sleepy.SleepyApp.get().getString(R.string.default_table_with_num, index)
-        while (name in existingNames) { index++; name = com.lingion.sleepy.SleepyApp.get().getString(R.string.default_table_with_num, index) }
+        var name = com.lingion.sleepy.util.LocaleHelper.wrapDefault(com.lingion.sleepy.SleepyApp.get()).getString(R.string.default_table_with_num, index)
+        while (name in existingNames) { index++; name = com.lingion.sleepy.util.LocaleHelper.wrapDefault(com.lingion.sleepy.SleepyApp.get()).getString(R.string.default_table_with_num, index) }
         val now = LocalDate.now(AppClock)
         val lastWeekMonday = now.with(java.time.DayOfWeek.MONDAY).minusWeeks(1)
         // 没有任何表时，新表自动 isDefault = true，避免出现"无默认表"
@@ -820,7 +815,7 @@ class ScheduleViewModel : ViewModel() {
             val empty = CourseEntity(
                 groupId = java.util.UUID.randomUUID().toString(),
                 tableId = tableId,
-                courseName = com.lingion.sleepy.SleepyApp.get().getString(com.lingion.sleepy.R.string.new_course),
+                courseName = com.lingion.sleepy.util.LocaleHelper.wrapDefault(com.lingion.sleepy.SleepyApp.get()).getString(com.lingion.sleepy.R.string.new_course),
                 teacher = "",
                 room = "",
                 day = DateUtils.todayDayOfWeek(),

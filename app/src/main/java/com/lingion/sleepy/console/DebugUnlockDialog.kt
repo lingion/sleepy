@@ -116,6 +116,20 @@ fun DebugUnlockDialog(
         ready = withContext(Dispatchers.IO) { prepare(app) }
         if (!ready) error = R.string.debug_unlock_service_failed
     }
+    val actions: @Composable () -> Unit = {
+        DialogActionButtons(
+            confirmText = stringResource(
+                if (expired) R.string.debug_unlock_restart else R.string.debug_unlock_action
+            ),
+            onConfirm = { if (expired) restart() else submit() },
+            confirmEnabled = expired || canSubmit,
+            dismissText = stringResource(R.string.cancel),
+            onDismiss = onDismiss,
+            dismissEnabled = !busy,
+            confirmDbgTag = "debug_unlock_confirm",
+            dismissDbgTag = "debug_unlock_cancel",
+        )
+    }
     AlertDialog(
         // 由 Compose 约束宽度，避免平台 Dialog 和输入框最小宽度互相触发重新测量。
         modifier = Modifier.testTag("debug_unlock_dialog").widthIn(max = 560.dp)
@@ -179,22 +193,11 @@ fun DebugUnlockDialog(
                         color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                if (!nativeActions) actions()
             }
         },
-        confirmButton = {
-            DialogActionButtons(
-                confirmText = stringResource(
-                    if (expired) R.string.debug_unlock_restart else R.string.debug_unlock_action
-                ),
-                onConfirm = { if (expired) restart() else submit() },
-                confirmEnabled = expired || canSubmit,
-                dismissText = stringResource(R.string.cancel),
-                onDismiss = onDismiss,
-                dismissEnabled = !busy,
-                confirmDbgTag = "debug_unlock_confirm",
-                dismissDbgTag = "debug_unlock_cancel",
-            )
-        },
+        confirmButton = { if (nativeActions) actions() },
+        dismissButton = {},
     )
 }
 

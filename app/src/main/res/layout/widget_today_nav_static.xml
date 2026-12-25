@@ -20,7 +20,7 @@
         android:layout_height="match_parent"
         android:scaleType="fitXY"
         android:adjustViewBounds="false"
-        android:contentDescription="@string/widget_week_grid_label" />
+        android:contentDescription="@string/app_name" />
 
     <!-- 底部导航条 28dp = TodayRowGeometry.NAV_BAR_H_DP (2026-09-14d 密度二调 36→28)。
          左: 「+N」胶囊 (有隐藏课才显示, 点 → 配置页自救); 右: ◀ 回今天 ▶。

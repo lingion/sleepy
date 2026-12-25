@@ -121,6 +121,7 @@ class WidgetAppearanceRenderAndUiTest {
             val id = 600 + index
             WidgetBindingStore.put(app, id, 7L)
             TodayWidgetAppearanceStore.write(app, id, TodayWidgetAppearance(opacity = 65))
+            WidgetResizeCore.bump(id)
             // 宽版周视图没有滚动开关，三天窗口开关只有列表与周视图两族使用。
             val scrolls = WeekGridWideWidgetProvider.modeForReceiverName(name) == null
             val compact = name.startsWith("WeekList") || name.startsWith("WeekView")
@@ -130,6 +131,7 @@ class WidgetAppearanceRenderAndUiTest {
             variant.receiverClass.getDeclaredConstructor().newInstance().onDeleted(app, intArrayOf(id))
 
             assertNull(name, WidgetBindingStore.get(app, id))
+            assertEquals(name, 0L, WidgetResizeCore.current(id))
             assertEquals(name, TodayWidgetAppearance(), TodayWidgetAppearanceStore.read(app, id))
             assertEquals(name, defaultScroll, WidgetScrollStore.isScrollEnabled(app, id))
             assertEquals(name, defaultTodayFirst, WidgetCompactWindowStore.isTodayFirst(app, id))

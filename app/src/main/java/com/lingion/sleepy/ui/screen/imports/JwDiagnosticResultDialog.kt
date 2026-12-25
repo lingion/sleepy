@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.imports
 
+import com.lingion.sleepy.ui.component.DialogActionButtons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,7 +10,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -97,28 +97,18 @@ internal fun JwDiagnosticResultDialog(
             }
         },
         confirmButton = {
-            TextButton(
-                onClick = {
+            DialogActionButtons(
+                confirmText = stringResource(R.string.jw_diag_export_btn),
+                onConfirm = {
                     requested = true
                     onExport()
                 },
-                enabled = !exporting,
-                modifier = Modifier.dbgTag(
-                    "jw_diag_result_export",
-                    text = stringResource(R.string.jw_diag_export_btn),
-                    role = "button",
-                ),
-            ) { Text(stringResource(R.string.jw_diag_export_btn)) }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = onClose,
-                modifier = Modifier.dbgTag(
-                    "jw_diag_result_close",
-                    text = stringResource(R.string.jw_pending_close),
-                    role = "button",
-                ),
-            ) { Text(stringResource(R.string.jw_pending_close)) }
+                confirmEnabled = !exporting,
+                dismissText = stringResource(R.string.jw_pending_close),
+                onDismiss = onClose,
+                confirmDbgTag = "jw_diag_result_export",
+                dismissDbgTag = "jw_diag_result_close",
+            )
         },
     )
 }

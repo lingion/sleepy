@@ -89,6 +89,14 @@ class SmartPeriodLayoutTest {
         assertEquals(50, changed)
     }
 
+    @Test fun rejectedInputShowsAnInlineReasonWithoutAToast() {
+        show(400, UiStyle.Classic) { SmartPeriodEditor(SmartPeriodConfig(), {}, dbgTagPrefix = "smart") }
+        compose.onNodeWithTag("smart_duration").performTextReplacement("999")
+        val app = ApplicationProvider.getApplicationContext<android.content.Context>()
+        compose.onNodeWithText(app.getString(com.lingion.sleepy.R.string.smart_period_exceeds_day)).assertExists()
+        assertEquals(null, org.robolectric.shadows.ShadowToast.getLatestToast())
+    }
+
     @Test fun manualRowsShowWholeTimesAndTheLastRowCannotBeDeleted() {
         var rows by mutableStateOf(listOf(TimeSlotRow(1, "08:00", "08:45")))
         var width by mutableIntStateOf(216)
@@ -122,6 +130,18 @@ class SmartPeriodLayoutTest {
         compose.onAllNodesWithText(conflict, substring = true).assertCountEquals(0)
         compose.onNodeWithTag("slot_add").performClick()
         assertEquals(3, rows.size)
+    }
+
+    @Test fun initialManualRowsHaveFullHeightOnTheFirstFrame() {
+        compose.mainClock.autoAdvance = false
+        val rows = (1..3).map { TimeSlotRow(it, "", "") }
+        show(400) { TimeSlotEditor(rows = rows, onRowsChange = {}) }
+        val items = compose.onAllNodesWithTag("timeslot-row")
+        items.assertCountEquals(3)
+        repeat(3) {
+            val bounds = items[it].getUnclippedBoundsInRoot()
+            assertTrue("第 ${it + 1} 行首帧高度过小", bounds.bottom - bounds.top >= 40.dp)
+        }
     }
 
     private fun assertWhole(name: String, matcher: SemanticsMatcher) {

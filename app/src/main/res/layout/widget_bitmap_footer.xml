@@ -17,7 +17,7 @@
         android:layout_height="match_parent"
         android:scaleType="fitXY"
         android:adjustViewBounds="false"
-        android:contentDescription="@string/widget_week_grid_label" />
+        android:contentDescription="@string/app_name" />
 
     <!-- ImageView 而非 View: RemoteViews 只允许 @RemoteView 白名单类,
          android.view.View 不在其列 → launcher 端 InflateException「载入组件出错」 -->

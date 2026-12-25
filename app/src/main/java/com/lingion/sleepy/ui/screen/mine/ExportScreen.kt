@@ -1,9 +1,10 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
+import com.lingion.sleepy.ui.component.DialogActionButtons
 import com.lingion.sleepy.ui.theme.noRippleGlassClickable
 import android.Manifest
 import android.content.Intent
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -16,7 +17,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -65,9 +65,9 @@ import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SettingsGroupedList
 import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.R
+import com.lingion.sleepy.data.parser.ExportSource
 import com.lingion.sleepy.data.parser.ScheduleExporter
 import com.lingion.sleepy.data.parser.SleepyNativeExporter
-import com.lingion.sleepy.data.parser.SleepyShareLinkCodec
 import com.lingion.sleepy.data.parser.XiaoaiPresetData
 import com.lingion.sleepy.ui.screen.schedule.ScheduleViewModel
 import com.lingion.sleepy.ui.theme.SleepyTheme
@@ -113,9 +113,10 @@ fun ExportScreen(
     val table = state.tables.find { it.id == effectiveId } ?: state.currentTable
     val selectedPeriodTable = allPeriodTables.find { it.id == exportPeriodTableId }
     val tables = state.tables
-    val hydratedTable = table?.let { raw ->
-        raw.periodTableId?.let { id -> allPeriodTables.firstOrNull { it.id == id } }?.let(raw::hydratedWith) ?: raw
+    val exportSource = table?.let { raw ->
+        ExportSource.of(raw, raw.periodTableId?.let { id -> allPeriodTables.firstOrNull { it.id == id } })
     }
+    val hydratedTable = exportSource?.table
 
     // 选中表的课程: 当前表直接用 state.courses(已观察), 其他表选中时本地加载一次
     var loadedCourses by remember(effectiveId) { mutableStateOf<List<CourseEntity>?>(null) }
@@ -171,8 +172,11 @@ fun ExportScreen(
         // 空态只在课表与作息表都不存在时成立; 无课表但有作息表时正常渲染,
         // 用户经顶部展开框选作息表导出(原生 + JSON) — 用户反馈 bug, 见契约测试。
         if (table == null && selectedPeriodTable == null && allPeriodTables.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                Text(stringResource(R.string.export_no_table), color = colors.onSurfaceVariant)
+            Box(
+                modifier = Modifier.fillMaxSize().padding(padding).padding(SettingsLayout.pageInset),
+                contentAlignment = Alignment.Center,
+            ) {
+                com.lingion.sleepy.ui.component.SleepyEmptyState(title = stringResource(R.string.export_no_table))
             }
             return@SleepySubpageScaffold
         }
@@ -180,64 +184,39 @@ fun ExportScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = padding.calculateTopPadding() + 16.dp,
-                bottom = padding.calculateBottomPadding() + 16.dp,
+                start = SettingsLayout.pageInset,
+                end = SettingsLayout.pageInset,
+                top = padding.calculateTopPadding() + SettingsLayout.pageInset,
+                bottom = padding.calculateBottomPadding() + SettingsLayout.pageInset,
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // 顶部信息卡 — 点击拉出「课表/作息表」展开框(上半课表+分隔线+下半作息表)
             item {
-                if (SettingsLayout.isGlasmioSettings) {
-                    SettingsGroupedList {
-                        SettingsListRow(
-                            title = selectedPeriodTable?.name ?: table?.name ?: "",
-                            subtitle = if (selectedPeriodTable != null) {
-                                periodTablesTitle + " · " +
-                                    periodTableNodesCount.format(selectedPeriodTable.nodesPerDay)
-                            } else {
-                                "${exportCourseCount.format(courses.size)} · ${exportStartDate.format(table?.startDate ?: "")}"
-                            },
-                            onClick = { showTablePicker = true },
-                            showTopSeparator = false,
-                        )
-                    }
-                } else {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
-                            .background(colors.primaryContainer)
-                            .noRippleGlassClickable { showTablePicker = true }
-                            .padding(20.dp)
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = selectedPeriodTable?.name ?: table?.name ?: "",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = colors.onPrimaryContainer,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Icon(
-                                imageVector = Icons.Outlined.ExpandMore,
-                                contentDescription = stringResource(R.string.export_pick_table),
-                                tint = colors.onPrimaryContainer
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = if (selectedPeriodTable != null) {
-                                periodTablesTitle + " · " +
-                                    periodTableNodesCount.format(selectedPeriodTable.nodesPerDay)
-                            } else {
-                                "${exportCourseCount.format(courses.size)} · ${exportStartDate.format(table?.startDate ?: "")}"
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = colors.onPrimaryContainer
-                        )
-                    }
+                val expandHint = stringResource(R.string.export_pick_table)
+                SettingsGroupedList {
+                    SettingsListRow(
+                        title = selectedPeriodTable?.name ?: table?.name ?: "",
+                        subtitle = if (selectedPeriodTable != null) {
+                            periodTablesTitle + " · " +
+                                periodTableNodesCount.format(selectedPeriodTable.nodesPerDay)
+                        } else {
+                            "${exportCourseCount.format(groupCoursesForList(courses).size)} · ${exportStartDate.format(table?.startDate ?: "")}"
+                        },
+                        onClick = { showTablePicker = true },
+                        showTopSeparator = false,
+                        // 经典样式沿用展开箭头, 提示这里弹出的是选择框
+                        trailing = if (SettingsLayout.isGlasmioSettings) null else {
+                            {
+                                Icon(
+                                    imageVector = Icons.Outlined.ExpandMore,
+                                    contentDescription = expandHint,
+                                    tint = colors.onSurfaceVariant,
+                                )
+                            }
+                        },
+                        showDisclosure = SettingsLayout.isGlasmioSettings,
+                    )
                 }
             }
 
@@ -282,7 +261,8 @@ fun ExportScreen(
                         )
                     }
                 }
-            } else if (table != null) {
+            } else if (table != null && exportSource != null) {
+                val source = exportSource
                 settingsSection(R.string.settings_export_sharing) {
                     ExportGroup {
                         ExportItem(
@@ -292,30 +272,15 @@ fun ExportScreen(
                             showTopSeparator = false,
                             onClick = {
                                 scope.launch {
-                                    val target = hydratedTable ?: table
-                                    val boundPeriod = state.tables
-                                        .firstOrNull { it.id == table.id }
-                                        ?.periodTableId
-                                        ?.let { boundId -> allPeriodTables.find { it.id == boundId } }
-                                        ?.let {
-                                            SleepyNativeExporter.PeriodTableExport(
-                                                id = it.id, name = it.name,
-                                                nodesPerDay = it.nodesPerDay, timeJson = it.timeJson
-                                            )
-                                        }
-                                    val link = SleepyShareLinkCodec.encodeScheduleLink(
-                                        tableName = target.name,
-                                        startDate = target.startDate,
-                                        maxWeek = target.maxWeek,
-                                        nodesPerDay = target.nodesPerDay,
-                                        timeJson = target.timeJson,
-                                        courses = courses,
-                                        periodTable = boundPeriod,
-                                    )
+                                    val link = source.webLink(courses)
+                                    if (link == null) {
+                                        snackbarHostState.showSnackbar(ctx.getString(R.string.export_link_too_large))
+                                        return@launch
+                                    }
                                     shareText(
                                         ctx = ctx,
                                         content = link,
-                                        subject = target.name,
+                                        subject = source.table.name,
                                         onResult = { msg -> snackbarHostState.showSnackbar(msg) }
                                     )
                                 }
@@ -333,21 +298,12 @@ fun ExportScreen(
                                         mime = "text/plain",
                                         // MIME 用 text/plain 规避 ImportReceiverActivity MIME 收窄问题(调查报告 P3)
                                         content = SleepyNativeExporter.exportFile(
-                                            table.name, table.startDate, table.maxWeek, table.nodesPerDay,
-                                            table.timeJson, courses,
-                                            importSourceJson = table.importSourceJson,
-                                            jwSchoolSourceJson = table.jwSchoolSourceJson,
+                                            source.table.name, source.table.startDate, source.table.maxWeek,
+                                            source.table.nodesPerDay, source.table.timeJson, courses,
+                                            importSourceJson = source.table.importSourceJson,
+                                            jwSchoolSourceJson = source.table.jwSchoolSourceJson,
                                             // issue#40 §6: 绑定了独立时间节次表时携带 P 区块(共享关系可往返)
-                                            periodTable = state.tables
-                                                .firstOrNull { it.id == table.id }
-                                                ?.periodTableId
-                                                ?.let { boundId -> allPeriodTables.find { it.id == boundId } }
-                                                ?.let {
-                                                    SleepyNativeExporter.PeriodTableExport(
-                                                        id = it.id, name = it.name,
-                                                        nodesPerDay = it.nodesPerDay, timeJson = it.timeJson
-                                                    )
-                                                }
+                                            periodTable = source.periodTable,
                                         ),
                                         displayName = table.name,
                                         onResult = { msg -> snackbarHostState.showSnackbar(msg) }
@@ -364,9 +320,11 @@ fun ExportScreen(
                                     shareText(
                                         ctx = ctx,
                                         content = SleepyNativeExporter.exportShareText(
-                                            table.name, table.startDate, table.maxWeek, table.nodesPerDay,
-                                            table.timeJson, courses, importSourceJson = table.importSourceJson,
-                                            jwSchoolSourceJson = table.jwSchoolSourceJson,
+                                            source.table.name, source.table.startDate, source.table.maxWeek,
+                                            source.table.nodesPerDay, source.table.timeJson, courses,
+                                            importSourceJson = source.table.importSourceJson,
+                                            jwSchoolSourceJson = source.table.jwSchoolSourceJson,
+                                            periodTable = source.periodTable,
                                         ),
                                         subject = table.name,
                                         onResult = { msg -> snackbarHostState.showSnackbar(msg) }
@@ -384,7 +342,7 @@ fun ExportScreen(
                                         ctx = ctx,
                                         fileName = "sleepy_${table.name}_${stamp()}.json",
                                         mime = "application/json",
-                                        content = ScheduleExporter.exportWakeUpJson(table, courses),
+                                        content = ScheduleExporter.exportWakeUpJson(source.table, courses),
                                         displayName = table.name,
                                         onResult = { msg -> snackbarHostState.showSnackbar(msg) }
                                     )
@@ -427,7 +385,7 @@ fun ExportScreen(
                                         ctx = ctx,
                                         fileName = "sleepy_${table.name}_${stamp()}.ics",
                                         mime = "text/calendar",
-                                        content = ScheduleExporter.exportIcs(table, courses, com.lingion.sleepy.util.AppPrefs.getHolidayTransfers(ctx, table.id)),
+                                        content = ScheduleExporter.exportIcs(source.table, courses, com.lingion.sleepy.util.AppPrefs.getHolidayTransfers(ctx, table.id)),
                                         displayName = table.name,
                                         onResult = { msg -> snackbarHostState.showSnackbar(msg) }
                                     )
@@ -459,6 +417,14 @@ fun ExportScreen(
     // 2026-09-16 展开框重构: 上半 = 全部课表展开, 横向分隔线, 下半 = 全部作息表。
     // 用户指定顺序 — 课表优先展开完, 再作息表; 行样式对齐 TableSwitcherDialog(用户定版视觉)。
     if (showTablePicker) {
+        val nativeActions = LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
+        val actions: @Composable () -> Unit = {
+            DialogActionButtons(
+                confirmText = stringResource(R.string.cancel),
+                onConfirm = { showTablePicker = false },
+                confirmSecondary = true,
+            )
+        }
         AlertDialog(
             onDismissRequest = { showTablePicker = false },
             matchMaterialLayout = true,
@@ -466,52 +432,56 @@ fun ExportScreen(
             textContentColor = colors.onSurfaceVariant,
             title = { Text(stringResource(R.string.export_pick_table)) },
             text = {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 360.dp)
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    // ---- 上半: 全部课表 ----
-                    tables.forEach { t ->
-                        val isSelected = exportPeriodTableId == null && t.id == effectiveId
-                        PickerRow(
-                            title = t.name,
-                            subtitle = if (t.id == state.selectedTableId) stringResource(R.string.export_current_table_badge) else null,
-                            isSelected = isSelected,
-                            onClick = {
-                                exportPeriodTableId = null
-                                exportTableId = t.id
-                                showTablePicker = false
-                            }
-                        )
+                Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .fillMaxWidth()
+                            .heightIn(max = 360.dp)
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        // ---- 上半: 全部课表 ----
+                        tables.forEach { t ->
+                            val isSelected = exportPeriodTableId == null && t.id == effectiveId
+                            PickerRow(
+                                title = t.name,
+                                subtitle = if (t.id == state.selectedTableId) stringResource(R.string.export_current_table_badge) else null,
+                                isSelected = isSelected,
+                                onClick = {
+                                    exportPeriodTableId = null
+                                    exportTableId = t.id
+                                    showTablePicker = false
+                                }
+                            )
+                        }
+                        // ---- 横向分隔线 ----
+                        if (allPeriodTables.isNotEmpty()) {
+                            HorizontalDivider(
+                                modifier = Modifier.padding(vertical = 8.dp),
+                                thickness = 0.5.dp,
+                                color = colors.outlineVariant
+                            )
+                        }
+                        // ---- 下半: 全部作息表 ----
+                        allPeriodTables.forEach { pt ->
+                            val isSelected = exportPeriodTableId == pt.id
+                            PickerRow(
+                                title = pt.name,
+                                subtitle = stringResource(R.string.period_tables_title),
+                                isSelected = isSelected,
+                                onClick = {
+                                    exportPeriodTableId = pt.id
+                                    exportTableId = null
+                                    showTablePicker = false
+                                }
+                            )
+                        }
                     }
-                    // ---- 横向分隔线 ----
-                    if (allPeriodTables.isNotEmpty()) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(vertical = 8.dp),
-                            thickness = 0.5.dp,
-                            color = colors.outlineVariant
-                        )
-                    }
-                    // ---- 下半: 全部作息表 ----
-                    allPeriodTables.forEach { pt ->
-                        val isSelected = exportPeriodTableId == pt.id
-                        PickerRow(
-                            title = pt.name,
-                            subtitle = stringResource(R.string.period_tables_title),
-                            isSelected = isSelected,
-                            onClick = {
-                                exportPeriodTableId = pt.id
-                                exportTableId = null
-                                showTablePicker = false
-                            }
-                        )
-                    }
+                    if (!nativeActions) actions()
                 }
             },
-            confirmButton = {},
+            confirmButton = { if (nativeActions) actions() },
             dismissButton = {}
         )
     }
@@ -572,7 +542,7 @@ private fun ExportGroup(content: @Composable ColumnScope.() -> Unit) {
     } else {
         Column(
             modifier = Modifier.fillMaxWidth()
-                .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26.dp.value) else SleepyTheme.shapes.large)
+                .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                 .background(MaterialTheme.colorScheme.surfaceContainer),
             content = content,
         )
@@ -604,12 +574,12 @@ internal fun ExportItem(
         modifier = Modifier
             .fillMaxWidth()
             .noRippleGlassClickable(onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = SettingsLayout.cardInset, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
-                .size(44.dp)
+                .size(36.dp)
                 .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
                 .background(colors.primaryContainer),
             contentAlignment = Alignment.Center
@@ -618,11 +588,12 @@ internal fun ExportItem(
                 imageVector = icon,
                 contentDescription = null,
                 tint = colors.onPrimaryContainer,
+                modifier = Modifier.size(20.dp),
             )
         }
         Spacer(modifier = Modifier.size(SettingsLayout.controlGap))
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
-            Text(text = title, style = SettingsLayout.headingStyle, color = colors.onSurface)
+            Text(text = title, style = SettingsLayout.itemStyle, color = colors.onSurface)
             Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         }
     }
@@ -642,12 +613,13 @@ internal suspend fun exportAndShare(
     displayName: String,
     onResult: suspend (String) -> Unit
 ) {
+    val safeName = sanitizeExportFileName(fileName)
     withContext(Dispatchers.IO) {
         val uri = withContext(Dispatchers.IO) {
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-                writeToDownloads(ctx, fileName, mime, content)
+                writeToDownloads(ctx, safeName, mime, content)
             } else {
-                writeToCacheViaFileProvider(ctx, fileName, content)
+                writeToCacheViaFileProvider(ctx, safeName, content)
             }
         }
         if (uri == null) {
@@ -664,9 +636,22 @@ internal suspend fun exportAndShare(
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             ctx.startActivity(Intent.createChooser(send, ctx.getString(R.string.export_share_chooser)))
-            onResult(ctx.getString(R.string.export_saved_to, fileName))
+            // API 29 以下只写了应用缓存供分享, 下载目录里没有文件, 不报"已保存"
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                onResult(ctx.getString(R.string.export_saved_to, safeName))
+            }
         }
     }
+}
+
+/** 课表名会拼进文件名: 路径分隔符、控制字符和文件系统保留字符换成下划线。 */
+internal fun sanitizeExportFileName(name: String): String =
+    name.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), "_")
+
+/** 拿不到输出流按失败处理, 否则会留下零字节文件并报成功。 */
+internal fun writeExportContent(stream: java.io.OutputStream?, content: String) {
+    val os = stream ?: throw java.io.IOException("openOutputStream returned null")
+    os.use { it.write(content.toByteArray(Charsets.UTF_8)) }
 }
 
 /** 仅在 Q(29)+ 被调用(API<29 由 exportAndShare 分流到 writeToCacheViaFileProvider):
@@ -678,6 +663,7 @@ private fun writeToDownloads(
     mime: String,
     content: String
 ): android.net.Uri? {
+    var pending: android.net.Uri? = null
     return try {
         val values = android.content.ContentValues().apply {
             put(android.provider.MediaStore.Downloads.DISPLAY_NAME, fileName)
@@ -690,13 +676,16 @@ private fun writeToDownloads(
             android.provider.MediaStore.VOLUME_EXTERNAL_PRIMARY
         )
         val uri = resolver.insert(collection, values) ?: return null
-        resolver.openOutputStream(uri)?.use { os -> os.write(content.toByteArray(Charsets.UTF_8)) }
+        pending = uri
+        writeExportContent(resolver.openOutputStream(uri), content)
         values.clear()
         values.put(android.provider.MediaStore.Downloads.IS_PENDING, 0)
         resolver.update(uri, values, null, null)
         uri
     } catch (e: Exception) {
         android.util.Log.e("ExportScreen", "writeToDownloads failed", e)
+        // 删掉已插入的待定条目, 不在下载目录留下空文件
+        pending?.let { runCatching { ctx.contentResolver.delete(it, null, null) } }
         null
     }
 }
@@ -741,7 +730,7 @@ internal suspend fun shareText(
  * H5 /import 路由读 presetData.importData 进预览, 用户确认后才写入小米云。
  * Sleepy 本地准备数据后发送 intent; 小爱接收后的联网和数据处理由其负责。
  *
- * 未安装小爱 → ActivityNotFoundException → Toast 提示安装。
+ * 未安装小爱 → ActivityNotFoundException → 经 onResult 提示安装。
  */
 internal suspend fun launchXiaoaiImport(
     table: com.lingion.sleepy.data.entity.TimeTableEntity,
@@ -749,7 +738,9 @@ internal suspend fun launchXiaoaiImport(
     boundPeriodTable: com.lingion.sleepy.data.entity.PeriodTableEntity?,
     onResult: suspend (String) -> Unit
 ) {
-    val ctx = SleepyApp.get()
+    val app = SleepyApp.get()
+    // 提示文字跟随应用内语言; 拉起外部应用仍用应用级 Context
+    val ctx = com.lingion.sleepy.util.LocaleHelper.wrapDefault(app)
     if (courses.isEmpty()) {
         onResult(ctx.getString(R.string.export_xiaoai_empty))
         return
@@ -762,19 +753,13 @@ internal suspend fun launchXiaoaiImport(
     }
     val link = XiaoaiPresetData.deepLink(presetData)
     try {
-        ctx.startActivity(
+        app.startActivity(
             Intent(Intent.ACTION_VIEW, link.toUri()).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
         )
     } catch (e: android.content.ActivityNotFoundException) {
-        withContext(Dispatchers.Main) {
-            Toast.makeText(
-                ctx,
-                ctx.getString(R.string.export_xiaoai_not_installed),
-                Toast.LENGTH_LONG
-            ).show()
-        }
+        onResult(ctx.getString(R.string.export_xiaoai_not_installed))
         return
     } catch (e: SecurityException) {
         onResult(ctx.getString(R.string.export_failed))

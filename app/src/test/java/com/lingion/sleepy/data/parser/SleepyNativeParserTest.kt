@@ -176,6 +176,10 @@ C算法设计与分析 \(理论\)|5|5-6|1-12|王锐|三教337||||"""
             assertTrue("$warning: ${parsed.warnings}", parsed.warnings.any { warning in it })
             assertFalse(parsed.courses.isEmpty())
         }
+        val twoHeaders = parse("#sleepy-v1\nT甲表\nC高数|1|1-2|1-16\nT乙表")
+        assertEquals("甲表", twoHeaders.tableName)
+        assertEquals(listOf("T乙表"), twoHeaders.droppedLines)
+        assertTrue(twoHeaders.warnings.toString(), twoHeaders.warnings.any { "第 2 张" in it })
         val v2 = ScheduleParser.parse("#sleepy-v2\nC高数|1|1-2", 7L).exceptionOrNull()!!.message!!
         assertTrue(v2, v2.contains("升级") && v2.contains("v2"))
     }

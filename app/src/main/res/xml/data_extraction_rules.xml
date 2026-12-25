@@ -3,9 +3,11 @@
     <cloud-backup>
         <include domain="database" path="sleepy.db" />
         <include domain="sharedpref" path="sleepy_prefs.xml" />
+        <include domain="sharedpref" path="custom_themes.xml" />
     </cloud-backup>
     <device-transfer>
         <include domain="database" path="sleepy.db" />
         <include domain="sharedpref" path="sleepy_prefs.xml" />
+        <include domain="sharedpref" path="custom_themes.xml" />
     </device-transfer>
 </data-extraction-rules>

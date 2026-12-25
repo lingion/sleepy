@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.component.liquidglass
 
+import com.lingion.sleepy.ui.theme.SleepyTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -172,7 +173,7 @@ fun GlassSwitch(
     val thumbWidth = glassLensWidth(37f + 21f * geometryLift, stretch)
     val thumbHeight = glassLensHeight(24f + (43f / 3f) * geometryLift, stretch,
         minimum = 24f + 13f * geometryLift)
-    val thumbShape = androidx.compose.foundation.shape.RoundedCornerShape(50)
+    val thumbShape = SleepyTheme.pillShape
     val track = rememberLayerBackdrop()
     val scene = checkNotNull(rememberGlassSamplingBackdrop())
     val trackBackdrop = rememberCombinedBackdrop(scene, track)

@@ -96,6 +96,12 @@ class MainActivity : ComponentActivity() {
         var pendingImportText: String?
             get() = pendingImportTextState.value
             set(v) { pendingImportTextState.value = v }
+        private val pendingImportErrorState: androidx.compose.runtime.MutableState<String?> =
+            androidx.compose.runtime.mutableStateOf(null)
+        /** 外部文件导入失败的提示文案, 由添加课表页弹出后清空。 */
+        var pendingImportError: String?
+            get() = pendingImportErrorState.value
+            set(v) { pendingImportErrorState.value = v }
     }
 
     // systemDark 变化信号: configChanges="uiMode" 不重建 Activity, Compose 的
@@ -251,8 +257,9 @@ internal fun AppRoot(
     val pillBarState = remember { PillBarState() }
 
     // 外部导入与空态引导共用全屏添加课表页。
-    LaunchedEffect(pendingImportText) {
-        if (pendingImportText != null) {
+    val importError = MainActivity.pendingImportError
+    LaunchedEffect(pendingImportText, importError) {
+        if (pendingImportText != null || importError != null) {
             currentTab = Tab.Manage
             navigator.openAddTable()
         }

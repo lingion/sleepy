@@ -5,18 +5,18 @@
     <string name="update_from_jw_no_changes">No timetable changes found</string>
     <string name="update_from_jw_confirm">Update</string>
     <string name="app_name">Sleepy Schedule</string>
-    <string name="widget_today_label">Today\'s Classes</string>
-    <string name="widget_today_wide_label">Today · Medium</string>
-    <string name="widget_twoday_wide_label">Two Days · Medium</string>
-    <string name="widget_week_list_wide_label">Week List · Medium</string>
+    <string name="widget_today_label">Today\'s Classes · Large</string>
+    <string name="widget_today_wide_label">Today\'s Classes · Medium</string>
+    <string name="widget_twoday_wide_label">Next Two Days · Medium</string>
+    <string name="widget_week_list_wide_label">This Week (List) · Medium</string>
     <string name="widget_today_small_label">Today\'s Classes · Small</string>
-    <string name="widget_week_list_label">This Week (List)</string>
+    <string name="widget_week_list_label">This Week (List) · Large</string>
     <string name="widget_week_list_small_label">This Week (List) · Small</string>
-    <string name="widget_week_grid_label">This Week (Grid)</string>
+    <string name="widget_week_grid_label">This Week (Grid) · Large</string>
     <string name="widget_week_grid_small_label">This Week (Grid) · Small</string>
-    <string name="widget_twoday_label">Next Two Days</string>
+    <string name="widget_twoday_label">Next Two Days · Large</string>
     <string name="widget_twoday_small_label">Next Two Days · Small</string>
-    <string name="widget_week_view_label">This Week (View)</string>
+    <string name="widget_week_view_label">This Week (View) · Large</string>
     <string name="widget_week_view_small_label">This Week (View) · Small</string>
 
     <!-- Widget picker descriptions (also serves as the vivo atomic-component detail text). -->
@@ -55,16 +55,7 @@
     <string name="schedule_nearest_busy_day">Next class day</string>
     <string name="schedule_no_course_today">No classes today</string>
 
-    <string name="import_title">Import Timetable/Bell Schedule</string>
     <string name="manage_current_table">Current Schedule</string>
-    <string name="manage_import">Import Timetable/Bell Schedule</string>
-    <string name="manage_import_sub">Import timetable or bell schedule from file / text / web</string>
-    <string name="manage_new_table">New Schedule</string>
-    <string name="manage_new_table_sub">Create a blank schedule, add courses manually</string>
-    <string name="manage_new_period_table">New bell schedule</string>
-    <string name="manage_new_period_table_sub">Create an empty bell schedule to share across timetables</string>
-    <string name="manage_edit_current">Edit Current</string>
-    <string name="manage_edit_current_sub">Edit name, dates, and time slots</string>
     <string name="manage_export">Backup &amp; Export</string>
     <string name="manage_export_sub">Export timetables or bell schedules</string>
     <string name="manage_manual_add">Add Course</string>
@@ -72,7 +63,6 @@
     <string name="table_info">Start: %1$s  |  Week %2$d  |  %3$d arrangements</string>
     <string name="manage_view_all_tables">View all</string>
     <string name="course_list_title">Course list</string>
-    <string name="course_list_subtitle">All courses in the current schedule</string>
     <string name="course_list_empty">No courses in the current schedule</string>
     <string name="course_list_arrangements">Arrangements: %1$d</string>
     <string name="current_table_week">Current · Week %1$d</string>
@@ -91,11 +81,8 @@
     <string name="edit_table_basic_info">Basic Info</string>
     <string name="edit_table_name">Schedule Name</string>
     <string name="edit_table_start_date">Semester Start Date</string>
-    <string name="edit_table_start_date_hint">e.g. 2026-02-24</string>
     <string name="edit_table_max_week">Total Weeks</string>
     <string name="edit_table_max_week_error">Total weeks must be a positive whole number</string>
-    <string name="edit_table_reminder_enable">Reminders for this table</string>
-    <string name="edit_table_reminder_desc">When off, this table stops sending pre-class reminders, daily summaries and fluid cloud</string>
     <string name="edit_table_time_slots">Bell schedule</string>
     <string name="edit_table_delete">Delete Schedule</string>
     <string name="edit_table_save">Save Settings</string>
@@ -112,9 +99,7 @@
     <string name="import_ai_subtitle">Copy a prompt and let AI turn a timetable in any form into sleepy-v1 text</string>
     <string name="import_ai_copied">Prompt copied. Send it to an AI with your timetable (image, PDF, HTML, CSV, ICS and so on), then paste the reply under \"Paste Text\" to preview.</string>
     <string name="import_file">Import from File</string>
-    <string name="import_qr">Scan QR</string>
     <string name="import_jw">Connect to School</string>
-    <string name="import_manual">Manual Add</string>
     <string name="import_success">Import successful</string>
     <string name="import_failed">Import failed: %1$s</string>
     <string name="import_preview">Preview Import</string>
@@ -131,20 +116,14 @@
     <string name="import_no_conflict">No conflicts — safe to append or overwrite</string>
     <string name="import_conflict_count">Found %1$d conflict(s). Consider importing as new schedule or appending non-conflicting courses only.</string>
     <string name="import_conflict_more">%1$d more conflict(s)…</string>
-    <string name="import_append_only">Append non-conflicting</string>
-    <string name="import_as_new">Import as new schedule</string>
-    <string name="import_overwrite">⚠ Overwrite current (caution)</string>
-    <string name="import_append_as_new">Merge into new schedule</string>
-    <string name="import_append_conflict">Append with conflicts</string>
     <string name="import_confirm_title">Confirm Before Import</string>
     <string name="import_confirm_body">Verify the semester start date and class times — otherwise the current week will be inaccurate.</string>
     <string name="import_week_start">First week starts on</string>
-    <string name="import_confirm">Confirm</string>
     <string name="import_all_conflict">All courses conflict — nothing to append</string>
     <string name="import_content_empty">Content is empty</string>
-    <string name="import_select_table">Please select a schedule first</string>
     <string name="read_failed">Read failed: %1$s</string>
     <string name="cannot_read_file">Cannot read file</string>
+    <string name="import_file_too_large">The file is larger than %1$d MB and cannot be imported</string>
     <string name="format_wakeup_share">WakeUp share text</string>
     <string name="format_wakeup_desc">Share text or share code</string>
     <string name="format_wakeup_json">WakeUp JSON</string>
@@ -161,10 +140,10 @@
     <!-- Format detail dialogs: wording must match ScheduleParser behavior -->
     <string name="format_help_spec">Recognition requirements</string>
     <string name="format_help_example">Example</string>
-    <string name="format_help_close">Got it</string>
     <string name="format_detail_content_desc">View format details</string>
     <string name="copy_prompt">Copy prompt</string>
     <string name="copied">Copied</string>
+    <string name="import_applying">Importing…</string>
     <string name="ai_prompt_title">Let AI convert your timetable (Sleepy native format)</string>
     <string name="ai_prompt_hint">Copy the prompt below to any AI assistant (Doubao, ChatGPT…) together with your timetable (image, PDF, HTML, CSV, ICS and so on). The AI outputs #sleepy-v1 text - paste it back into the field above to import.</string>
     <string name="ai_prompt_text">"Task: convert the timetable I send you into sleepy-v1 plain text. It can be in any form, such as an image, a PDF, a web page or HTML, Excel, CSV, an ICS calendar, JSON or pasted text.\nPut the complete result in a single code block, and write no explanation or greeting outside it. The first line inside the block must be #sleepy-v1, and every record goes on its own line.\n\n========== 1. Line types ==========\n\nAfter the first line, each line is one record, with columns separated by a vertical bar |. Column 1 follows the leading letter directly, with no bar in between.\n\n1. T line (table info, optional, at most one):\nTname|startDate|totalWeeks|periodsPerDay\n· The name is the timetable title; leave it empty if there is none. The title belongs in the name column only, never in the date column\n· The start date is the Monday of week 1, written YYYY-MM-DD\n· Fill in only what the timetable states and leave the rest empty; trailing empty columns may be omitted. Title only: TMy timetable. Date only: T|2026-03-02\n· An academic year or term is not a date, so do not work out a start date from it. If none of the four is given, write no T line\n\n2. N line (period times, optional, one per period):\nNnumber|start|end\n· Example: N3|10:00|10:45. Use the 24-hour clock with two-digit hours\n· Write these only if the timetable gives clock times for its periods. Do not guess\n\n3. C line (courses, one line for each weekly meeting):\nCname|day|periods|weeks|teacher|room|color|note|time|group\nAlways 10 columns and 9 bars. Leave empty columns empty, but keep every bar.\n  Column 1 name: copy exactly; required\n  Column 2 day: Monday to Sunday is 1 to 7; required\n  Column 3 periods: periods 3 to 4 is 3-4, period 6 alone is 6; required\n  Column 4 weeks: see part 2\n  Column 5 teacher: copy, or leave empty\n  Column 6 room: copy, or leave empty\n  Column 7 color: leave empty\n  Column 8 note: only remarks the timetable makes about this course, otherwise empty\n  Column 9 time: only if the timetable gives this course its own clock time, written 19:00-21:30, otherwise empty\n  Column 10 group: leave empty\n\n4. # line (remarks, optional): lines starting with # are not imported. Use them to list courses you could not convert; see part 3, rule 7.\n\n========== 2. Writing weeks ==========\n\n· Every week in a range: 1-16\n· Odd weeks only: 1-15单\n· Even weeks only: 2-16双\n· One single week: 10定\n· Any other pattern goes on one line, separated by commas, with 定 at the end: weeks 3, 5 and 7 to 9 is 3,5,7-9定; weeks 1 to 8 and 10 is 1-8,10定; the odd weeks of 1 to 5 plus week 8 is 1,3,5,8定\n· No weeks given for a course: write 1-totalWeeks if the total is known, otherwise 1-16\nThe characters 单, 双 and 定 are fixed codes. Do not translate or replace them.\n\n========== 3. Reading the timetable ==========\n\n1. If a course meets on different days or in different periods, or its teacher or room changes between weeks, write a separate C line for each.\n2. If a cell holds several courses, write one C line for each. If a cell lists periods that are not adjacent, such as 1-2 and 5-6, write two lines; join adjacent ones, so 5-6 and 7-8 become 5-8.\n3. If the periods written inside a cell differ from the row label, use the ones inside the cell. For a cell merged across rows, use all the periods it covers.\n4. If rows are labelled as double periods or blocks, use the periods stated for each block. If none are stated, count two periods per block: block 1 is 1-2, block 2 is 3-4, and so on.\n5. If a course has a clock time but no period, such as an evening class, write the time in column 9 and still fill in column 3. If the time overlaps listed periods, use those. If it is later than every period, use the two numbers after the highest one, for example 9-10 when the highest period number in any row label or cell is 8. Otherwise use the closest period.\n6. If the whole timetable has clock times but no periods, number the separate time slots 1, 2, 3 from morning to night and write matching N lines.\n7. If a course has no day, or has neither periods nor a clock time, such as an online course or internship, do not write a C line and do not guess. At the end, add a line #Not included: name (reason). One line per course; do not leave any out.\n8. Notices about the whole timetable, such as make-up days or holidays, are not courses, and must not change any day or week. At the end, add a line #Note: the notice.\n9. Copy names, teachers and rooms exactly, without translating or shortening. Leave anything unreadable or missing empty. Do not invent anything.\n10. If the text itself contains a vertical bar |, put a backslash before it: \\|. Replace line breaks inside text with a space.\n11. If the timetable is a file such as HTML, CSV, Excel or JSON, read only the course data and ignore styles, scripts and anything else on the page. For merged table cells, use the rows and columns they cover to find the periods and day.\n12. If the timetable is an ICS calendar, take the day and clock time from the start and end of each event. Times ending in Z are UTC, so convert them to local time at the school first. Work out the weeks from the repeat rule, excluded dates and actual class dates, and merge events of one course that differ only in date into one C line. If an event gives no periods, follow rules 5 and 6. If the file gives no start date, treat the week of the earliest class as week 1, write the Monday of that week in the T line, and add a line at the end: #Note: start date worked out from the earliest class, please check. This is the only case where you may work out a start date.\n\n========== 4. Check before answering (do not print) ==========\n\n· The first line is #sleepy-v1 and every record is on its own line\n· Every C line has exactly 10 columns and 9 separating bars, not counting any \\|\n· The name, day and periods of every C line are filled in\n· Every course in the timetable has a C line or a #Not included line\n\n========== 5. Example ==========\n\n#sleepy-v1\nTMy timetable|2026-03-02|18|10\nN1|08:00|08:45\nN2|08:55|09:40\nCCalculus A|1|1-2|1-16|Smith|A101||||\nCCalculus A|3|3-4|1-16|Smith|A101||||\nCEnglish|2|3-4|1-15单|Jones|C301||||\nCData Structures|4|3-4|3,5,7-9,12定|Brown|C302||||\nCCurrent Affairs|5|7-8|10定||||||\nCJava Workshop|3|9-10|1-16||Lab|||19:00-21:30|\n#Not included: Military Theory (online, no day or period)"</string>
@@ -239,10 +218,8 @@
     <string name="import_dropped_title">%1$d lines could not be parsed</string>
     <string name="import_dropped_hint">These lines were skipped. Check their format and re-import:</string>
     <string name="import_warnings_title">Notes</string>
-    <string name="export_native_title">Sleepy Native</string>
     <string name="export_web_link_title">Share Web Preview Link</string>
     <string name="export_web_link_subtitle">Create an encrypted link to preview this schedule in Sleepy Web</string>
-    <string name="export_native_subtitle">Full backup · smallest size · recommended for migration</string>
     <string name="import_start_date_required">Please enter semester start date</string>
     <string name="start_date_format">Date format must be YYYY-MM-DD</string>
     <string name="slot_time_required">Period %1$d time is required</string>
@@ -254,18 +231,16 @@
     <string name="n_periods">%1$d periods</string>
 
     <string name="course_detail_title">Course Details</string>
-    <string name="course_detail_edit">Edit</string>
-    <string name="course_detail_delete">Delete</string>
     <string name="course_detail_edit_course">Edit this class</string>
     <string name="course_field_name">Course</string>
+    <string name="course_detail_blank">—</string>
+    <string name="course_detail_name_separator">", "</string>
     <string name="course_field_teacher">Teacher</string>
     <string name="course_field_room">Room</string>
     <string name="course_field_note">Note</string>
     <string name="course_field_week">Time</string>
-    <string name="course_field_color">Color</string>
 
     <string name="edit_course">Edit Course</string>
-    <string name="create_course">Create Course</string>
     <string name="course_basic_info">Basic Info</string>
     <string name="course_basic_info_sub">Teacher and room are shared; one course can have multiple time slots</string>
     <string name="course_name_required">Course Name *</string>
@@ -274,18 +249,13 @@
     <string name="course_room">Room</string>
     <string name="course_note">Note (optional)</string>
     <string name="course_color">Color</string>
-    <string name="color_use_different">Use different colors</string>
-    <string name="color_follow_group">Follow group color</string>
     <string name="change_group_color">Change group color</string>
     <string name="reset_group_color">Reset to auto</string>
     <string name="color_group_auto">Auto (golden angle)</string>
     <string name="group_color_confirm_title">Change group color</string>
     <string name="group_color_confirm_msg">The group color applies to every slot in this course that follows the group color.</string>
-    <string name="color_auto">Auto</string>
-    <string name="color_custom">Custom</string>
     <string name="color_custom_switch">Custom color</string>
     <string name="course_group_color">Group color</string>
-    <string name="color_refresh">Shuffle auto color</string>
     <string name="week_range">Week Range</string>
     <string name="week_range_sub">Default week range for the course; use \"Apply to all slots\" to overwrite every slot</string>
     <string name="meeting_slots">Time Slots</string>
@@ -307,15 +277,13 @@
     <string name="week_pick_summary">%1$d weeks selected</string>
     <string name="slot_weeks_required">Slot %1$d needs at least one week</string>
     <string name="add_slot">Add time slot</string>
-    <string name="save_course">Save Course</string>
+    <string name="save_course">Save</string>
     <string name="delete_course">Delete Course</string>
     <string name="delete_course_confirm">Delete course \"%1$s\"? This cannot be undone.</string>
     <string name="select_at_least_one_day">Select at least one day</string>
     <string name="delete_slot">Remove slot</string>
     <string name="start_time">Start Time</string>
     <string name="end_time">End Time</string>
-    <string name="mode_by_node">By Period</string>
-    <string name="mode_by_time">By Time</string>
     <string name="course_name_empty">Course name is required</string>
     <string name="course_name_exists">A course with this name already exists. What would you like to do?</string>
     <string name="course_name_rename">Rename</string>
@@ -329,13 +297,10 @@
     <string name="conflict_detail_save_anyway">Save anyway</string>
     <string name="conflict_detail_go_back">Go back</string>
     <string name="conflict_detail_line">Conflicts with "%4$s" — %1$s, period %2$s, %3$s</string>
-    <string name="slot_time_overlap">Slot %1$d and slot %2$d overlap on %3$s</string>
     <string name="fix_issues_first">Please fix these issues first</string>
     <string name="more_unexpanded">%1$d more unexpanded</string>
-    <string name="create_course_btn">Create</string>
-    <string name="time_format_hint">Format HH:mm</string>
+    <string name="create_course_btn">Add Course</string>
 
-    <string name="mine_title">Me</string>
     <string name="mine_subtitle">Manage schedules and settings</string>
     <string name="mine_stat_tables">Schedules</string>
     <string name="mine_stat_courses">Courses</string>
@@ -348,19 +313,14 @@
     <string name="settings_language">Language</string>
     <string name="settings_display_mode">Time Display</string>
     <string name="settings_display_node">Periods</string>
-    <string name="settings_display_node_sub">All courses show as \"Period N\"</string>
     <string name="settings_display_time">Times</string>
-    <string name="settings_display_time_sub">All courses show as \"HH:mm–HH:mm\"</string>
     <string name="settings_start_view_full">Week view</string>
     <string name="settings_start_view_cards">Grid</string>
     <string name="settings_show_view_switcher">Show view switcher</string>
     <string name="settings_grid_sub_info">Grid card details</string>
     <string name="settings_grid_sub_room">Room</string>
-    <string name="settings_grid_sub_room_sub">Show the room under the course name (hidden if none)</string>
     <string name="settings_grid_sub_teacher">Teacher</string>
-    <string name="settings_grid_sub_teacher_sub">Show the teacher under the course name (hidden if none)</string>
     <string name="settings_grid_sub_none">None</string>
-    <string name="settings_grid_sub_none_sub">Grid cards show course name only</string>
     <string name="settings_pill_scale">Grid view zoom</string>
     <string name="settings_grid_auto_hide_evening">Hide empty evening periods</string>
     <string name="settings_grid_auto_hide_evening_sub">Hide evening periods when there are no evening classes all term</string>
@@ -378,6 +338,10 @@
     <string name="settings_migration_export_fail">Export failed</string>
     <string name="settings_migration_import_done">Imported %1$d timetables and %2$d courses</string>
     <string name="settings_migration_import_fail">Import failed: backup file could not be read</string>
+    <string name="settings_migration_import_not_backup">Import failed: this file is not a Sleepy backup</string>
+    <string name="settings_migration_import_newer">Import failed: the backup was made by a newer Sleepy. Update the app first</string>
+    <string name="settings_migration_import_damaged">Import failed: the backup file is damaged</string>
+    <string name="settings_migration_import_skipped">Unrecognized content was skipped: %1$s</string>
     <string name="settings_migration_import_dialog_title">Import migration backup</string>
     <string name="settings_migration_import_dialog_text">Overwrite clears all local timetables and settings, then restores from the backup. Merge keeps local data and only appends backup content.</string>
     <string name="settings_migration_import_overwrite">Overwrite</string>
@@ -439,15 +403,11 @@
     <string name="settings_name_alias">Alias</string>
     <string name="settings_conflict_style">Conflicting course style</string>
     <string name="settings_conflict_stack">Stacked offset</string>
-    <string name="settings_conflict_stack_sub">Overlapping courses with the lower one peeking out at the edge</string>
     <string name="settings_conflict_fold">Folded corner</string>
-    <string name="settings_conflict_fold_sub">A folded corner marks cards that hide more courses beneath</string>
     <string name="settings_conflict_rail">Side rail</string>
-    <string name="settings_conflict_rail_sub">A color rail on the right lists conflicting courses with vertical names</string>
     <string name="settings_conflict_stack_inset">Stack offset distance</string>
     <string name="settings_conflict_rail_inset">Right-edge inset</string>
     <string name="settings_conflict_fold_size">Fold corner size</string>
-    <string name="settings_conflict_fold_size_sub">Size of the folded-corner mark; adjusts both the visual and its tap area</string>
     <string name="settings_visible_days">Visible Days</string>
     <string name="settings_visible_days_sub">Unchecked days are hidden on the schedule page and in widgets</string>
 
@@ -460,11 +420,14 @@
     <string name="today_today">Today</string>
     <string name="today_nav_prev_day">Previous day</string>
     <string name="today_nav_next_day">Next day</string>
+    <string name="today_section_title">Today\'s Classes</string>
+    <string name="schedule_prev_week">Previous week</string>
+    <string name="schedule_next_week">Next week</string>
     <string name="today_nav_back_to_today">Back to today</string>
     <string name="today_no_course">No classes today</string>
     <string name="today_rest">Free day</string>
+    <string name="widget_hidden_courses_description">Classes not shown: %1$d</string>
     <string name="widget_footer_more">+%1$d more</string>
-    <string name="widget_status_all_done">All classes done today</string>
     <string name="widget_footer_more_short">+%1$d</string>
 
     <string name="ok">OK</string>
@@ -476,15 +439,14 @@
     <string name="action_settings">Settings</string>
     <string name="confirm_delete">Confirm Delete</string>
     <string name="no_course">Free</string>
-    <string name="n_courses">%1$d</string>
     <string name="action_close">Close</string>
 
     <!-- Widget / Common UI -->
+    <string name="widget_week_no_course">No classes this week</string>
     <string name="widget_create_schedule">Please create a schedule first</string>
     <string name="widget_open_sleepy">Open Sleepy to add</string>
     <string name="widget_edit_section_schedule">Schedule</string>
     <string name="widget_edit_section_alias">Course name display</string>
-    <string name="widget_edit_section_scroll">Scrolling</string>
     <string name="widget_edit_scroll_subtitle">Fixed window by default, works on every launcher. When on, overflowing lists become scrollable (experimental, this widget only).</string>
     <string name="widget_scroll_dialog_title">Enable forced scrolling (experimental)?</string>
     <string name="widget_scroll_dialog_body">Scrolling relies on the system widget service. On some vendor ROMs (Xiaomi, vivo, etc.) it may render blank, lag, or fail to refresh. If anything looks wrong, turn this off to return to the fixed window.</string>
@@ -493,7 +455,6 @@
     <string name="widget_edit_default_label">Default (follow current schedule)</string>
     <string name="widget_manage_title">Add or Manage Widgets</string>
     <string name="widget_edit_title">Edit Widget</string>
-    <string name="widget_manage_empty">No Sleepy widget added to home screen yet. Long-press empty space → Widgets → pick Sleepy to add.</string>
     <string name="widget_edit_compact_title">3-day window</string>
     <string name="widget_edit_compact_today_first">Today first</string>
     <string name="widget_edit_compact_today_second">Today second</string>
@@ -501,14 +462,12 @@
     <string name="widget_manage_empty_v2">Tap + at the top right to add a widget. If your launcher does not support quick add, long-press the home screen → Widgets → pick Sleepy.</string>
     <string name="widget_gallery_title">Add Widget</string>
     <string name="widget_add_unsupported_hint">This launcher does not support quick add. Long-press the home screen → Widgets → pick Sleepy.</string>
-    <string name="more_sections">%1$d more...</string>
     <string name="tomorrow">Tomorrow</string>
     <string name="n_course_periods">%1$d course periods</string>
     <string name="course_node_format">Period %1$s</string>
     <string name="course_period_range">%1$d-%2$d</string>
 
     <!-- JW Import -->
-    <string name="jw_no_url">No registry URL configured for this school</string>
     <string name="jw_parse_empty">Parse result is empty. Please make sure you are on the "My Schedule" page (not home/login page)</string>
     <!-- T7 — frame 抓取/渲染时序错误分类 -->
     <string name="jw_err_cross_domain_iframe">Cross-origin embedded frame detected, unable to read the timetable (%1$s). Please open the timetable page directly on campus network/VPN and try again</string>
@@ -517,9 +476,8 @@
     <string name="jw_err_wrong_page">This page is not the timetable page. Please log in and open your personal timetable first</string>
     <string name="jw_err_ucas_sep_portal">You are still on the UCAS SEP portal page. After signing in, open "Course Selection System" from the app list, then import on the timetable page</string>
     <string name="jw_err_session_expired">Session expired. Please log in again on the page, then tap "Import this page"</string>
-    <string name="jw_err_dismiss">Dismiss</string>
+    <string name="jw_err_dismiss">Got it</string>
     <string name="jw_err_empty_semester">No courses this semester. Please confirm the correct semester is selected; image-based timetables cannot be imported</string>
-    <string name="jw_import_success">Successfully imported %1$d courses</string>
     <string name="jw_parse_failed">Parse failed: %1$s</string>
     <string name="jw_combo_schedule_skipped">The seasonal period schedule was skipped because its format is not recognized. Courses were imported normally.</string>
     <string name="jw_combo_schedule_bind_conflict">This import includes a date-based seasonal schedule and cannot be bound to an existing shared period table. Create a new period table for this import instead.</string>
@@ -529,6 +487,19 @@
     <string name="jw_fetch_failed_no_response">Fetch failed: No response from page (may still be loading)</string>
     <string name="jw_fetch_format_error">Fetch returned invalid format</string>
     <string name="jw_fetch_failed">Fetch failed: %1$s</string>
+    <string name="jw_capture_page_changed">The page changed during capture. Import again from the timetable of the selected term</string>
+    <string name="jw_capture_term_changed">The term or page changed during capture. Please import again</string>
+    <string name="jw_page_reloading">Reloading the page. Import again once it has loaded</string>
+    <string name="jw_no_sg_adapter">There is no ShiGuang adapter script for this school yet</string>
+    <string name="jw_hint_webview_no_response">WebView did not respond</string>
+    <string name="jw_hint_capture_parse_failed">Could not parse the captured result: %1$s</string>
+    <string name="jw_hint_frame_not_loaded">The timetable frame has not started loading (retries: %1$d). Wait until the timetable is fully shown, then tap import</string>
+    <string name="jw_hint_frame_empty">The timetable container is still empty (retries: %1$d). Wait for the page to finish loading, then tap import</string>
+    <string name="jw_combo_schedule_invalid">Invalid combined period schedule: %1$s</string>
+    <string name="jw_retry_import">Please import again</string>
+    <string name="jw_no_capture_record">Nothing has been captured yet</string>
+    <string name="jw_no_school_selected">No school selected</string>
+    <string name="custom_school_name">Custom system</string>
     <string name="jw_page_not_loaded">Page not fully loaded</string>
     <string name="jw_after_login">After logging in</string>
     <string name="jw_nav_hint">Navigate to "My Schedule" page, then tap the button on the right</string>
@@ -536,7 +507,6 @@
     <string name="jw_import_page">Import This Page</string>
     <string name="jw_fetch_timeout">Fetch timed out: the server did not respond for a long time. Check your network and retry</string>
     <string name="jw_fetch_fallback_periods">Period times were not returned by the portal; filled in automatically with the SWJTU standard timetable</string>
-    <string name="jw_fetch_no_periods">Period times could not be fetched from the portal; filled in with the SWJTU standard timetable (adjustable in timetable settings)</string>
     <string name="jw_fetch_no_courses">Fetched successfully but no courses were parsed: make sure the page shows this semester\'s timetable and the semester is correct</string>
     <string name="jw_edit_url">Edit current URL</string>
     <string name="jw_url_submit">Open URL</string>
@@ -548,8 +518,8 @@
 
     <!-- School Select -->
     <string name="select_school">Select School</string>
-    <string name="search_school">Search schools…</string>
     <string name="search_school_url">Search schools or enter URL…</string>
+    <string name="search_school_url_short">Search or enter URL…</string>
     <string name="custom_url_entry">Custom academic URL</string>
     <string name="custom_url_entry_hint">School not listed? Paste your academic system URL to import</string>
     <string name="loading">Loading…</string>
@@ -574,12 +544,9 @@
     <string name="timeslot_longpress_to_reorder">Long-press a row to drag and reorder</string>
     <string name="timeslot_row_blank_hint">Blank rows can move anywhere</string>
     <string name="timeslot_drop_invalid">Invalid drop: breaks time order</string>
-    <string name="timeslot_drop_success">Period %1$d moved to position %2$d</string>
     <string name="timeslot_reorder_in_progress">Reordering</string>
     <string name="timeslot_row_drop_target">Insert here</string>
 
-    <string name="mine_about">About</string>
-    <string name="mine_about_body">Sleepy Schedule v%1$s\n\nA minimal, clean, local-first schedule app.\nAll data stays on your device — nothing is uploaded.\n\n· No ads\n· No tracking\n· Supports WakeUp / ICS / CSV / HTML / plain text import</string>
 
     <string-array name="day_names">
         <item>Mon</item>
@@ -593,8 +560,6 @@
 
     <!-- Localized date / theme display -->
     <string name="date_long_format">%1$d/%2$d</string>
-    <string name="notif_title">Today\'s Classes — %1$s %2$s</string>
-    <string name="notif_text">Tap to view today\'s schedule</string>
     <string name="theme_name_default">Lilac</string>
     <string name="theme_name_spring">Spring</string>
     <string name="theme_name_ocean">Ocean</string>
@@ -603,8 +568,6 @@
 <string name="default_table_with_num">Default %1$d</string>
     <string name="new_course">New Course</string>
     <string name="jw_import_title">Import - %1$s</string>
-    <string name="month_day_format">%1$d/%2$d</string>
-    <string name="section_short">%1$d</string>
     <string name="day_short_1">M</string>
     <string name="day_short_2">T</string>
     <string name="day_short_3">W</string>
@@ -612,8 +575,6 @@
     <string name="day_short_5">F</string>
     <string name="day_short_6">S</string>
     <string name="day_short_7">S</string>
-    <string name="section_node_format">Period %1$d–%2$d</string>
-    <string name="section_single">Period %1$d</string>
     <string name="mine_appearance">Appearance &amp; theme</string>
     <string name="mine_general">General</string>
     <string name="mine_widget">Widgets</string>
@@ -644,6 +605,9 @@
     <string name="theme_editor_preview_card_room">Bldg 1 · 302</string>
     <string name="theme_editor_delete_confirm">Delete this custom theme?</string>
     <string name="theme_editor_delete_confirm_body">Pages and widgets using it will fall back to the default "Lilac" theme.</string>
+    <string name="theme_editor_discard_title">Discard changes?</string>
+    <string name="theme_editor_discard_body">Your changes to this theme have not been saved.</string>
+    <string name="theme_editor_discard_action">Discard</string>
 <string name="appearance_section_theme">Theme colors</string>
     <string name="appearance_section_dock_theme">Interface style</string>
     <string name="dock_theme_classic">Material Design</string>
@@ -658,17 +622,11 @@
     <string name="course_color_preview">Preview</string>
     <string name="course_color_recalc">Re-arrange all course colors</string>
     <string name="course_color_recalc_done">Re-arranged colors for %1$d courses</string>
-    <string name="appearance_section_schedule_display">Schedule display</string>
     <string name="appearance_period_header">Period headers</string>
-    <string name="appearance_home_style">Home style</string>
     <string name="appearance_header_layout">Layout</string>
-    <string name="appearance_layout_horizontal">Horizontal</string>
     <string name="appearance_layout_legacy">Legacy header</string>
-    <string name="appearance_layout_legacy_sub">Keep the original period and time display</string>
-    <string name="appearance_layout_vertical">Vertical</string>
     <string name="appearance_layout_three_line">Three-line header</string>
     <string name="appearance_header_preview">Live preview</string>
-    <string name="appearance_header_style">Period style</string>
     <string name="appearance_header_show_x">Show “Period X”</string>
     <string name="appearance_header_hide_time">Hide time row</string>
     <string name="appearance_header_hide_time_sub">Show only period numbers in the legacy header (experimental, off by default)</string>
@@ -676,7 +634,6 @@
     <string name="appearance_header_alignment_dash">Align dash</string>
     <string name="appearance_header_alignment_center">Center full time</string>
     <string name="appearance_header_hanging">Move left/right by %1$s start-time widths</string>
-    <string name="appearance_section_widget">Widget</string>
     <string name="about_update_latest">You\'re on the latest version v%1$s</string>
     <string name="update_found_title">New version v%1$s available</string>
     <string name="update_download">Download</string>
@@ -716,18 +673,15 @@
     <string name="about_update_dismiss">Dismiss update banner</string>
     <string name="about_version_detail">Version %1$s (Build %2$d)</string>
     <string name="action_cancel">Cancel</string>
-    <string name="action_confirm">OK</string>
     <string name="export_copied_hint">Share sheet opened</string>
     <string name="export_course_count">%1$d courses</string>
     <string name="export_failed">Export failed, please retry</string>
+    <string name="export_link_too_large">This timetable is too large for a link. Share it as a file instead.</string>
     <string name="export_ics_subtitle">Standard iCalendar format, importable to system calendar / Google / Apple Calendar</string>
     <string name="export_ics_title">ICS Calendar</string>
     <string name="calendar_import_title">Add to system calendar</string>
     <string name="calendar_import_subtitle">Choose a calendar and range, review before adding</string>
     <string name="calendar_import_loading">Loading the selected timetable…</string>
-    <string name="calendar_permission_explanation">Sleepy needs calendar access to list writable calendars and add the courses you select. Permission is requested only when you use this feature.</string>
-    <string name="calendar_permission_denied">Calendar permission was not granted.</string>
-    <string name="calendar_permission_action">Grant and continue</string>
     <string name="calendar_no_writable_calendar">No writable calendar was found. Enable an account or local calendar in your calendar app first.</string>
     <string name="calendar_target_label">Destination calendar</string>
     <string name="calendar_choose_target">Choose calendar</string>
@@ -778,33 +732,19 @@
     <string name="export_start_date">Term starts %1$s</string>
     <string name="export_title">Export Timetable/Bell Schedule</string>
     <string name="import_new_table_hint">(will be created as a new schedule)</string>
-    <string name="jw_config_confirm">Confirm Import</string>
     <string name="jw_config_title">Confirm Before Import</string>
-    <string name="jw_table_name_label">Schedule name</string>
-    <string name="jw_pending_apply">Request Support</string>
     <string name="jw_pending_close">Close</string>
     <string name="jw_pending_grad">Graduate</string>
-    <string name="jw_pending_input_url">Enter URL Manually</string>
     <string name="jw_pending_legacy">Legacy</string>
-    <string name="jw_pending_manual">Add Course Manually</string>
-    <string name="jw_pending_msg">The course registration system for %1$s is not yet supported by Sleepy.\n\nYou can:\n1. Tap \"Request Support\" to submit to the developer\n2. Tap \"Enter URL Manually\" to open and log in via WebView\n3. Temporarily import via HTML / CSV file, or add courses manually</string>
     <string name="jw_pending_pending">Pending</string>
-    <string name="jw_pending_supported">Supported</string>
-    <string name="jw_pending_title">This school\'s course registration import is not yet available</string>
-    <string name="jw_pending_use_csv">Import via CSV File</string>
-    <string name="jw_pending_use_html">Import via HTML File</string>
     <string name="mine_refresh_widgets">Refresh All Widgets</string>
     <string name="mine_refresh_widgets_done">All widgets refreshed</string>
-    <string name="notif_before_class_text">Next class: %1$s at %2$s in %3$s</string>
-    <string name="notif_before_class_text_with_teacher">Next class: %1$s at %2$s in %3$s, Teacher: %4$s</string>
-    <string name="notif_before_class_title">Class Reminder</string>
     <string name="notif_channel_before_class">Before-class Reminder</string>
     <string name="notif_channel_before_class_desc">Notifies you about the next class before each one starts</string>
     <string name="notif_channel_daily">Daily Schedule Reminder</string>
     <string name="notif_channel_daily_desc">Pushes a same-day or next-day course summary at a specified time</string>
     <string name="notif_channel_fluid">Fluid Cloud / Super Island</string>
     <string name="notif_channel_fluid_desc">Shows an expandable real-time course card before class</string>
-    <string name="notif_daily_text_first">First class: %1$s at %2$s in %3$s</string>
     <string name="notif_daily_text_no_course">Take a break and enjoy the day!</string>
     <!-- 无序数句式: 英语序数后缀仅 1st/21st/31st 匹配 st, 硬编码 %1$dst 在其余日期全错 -->
     <string name="notif_daily_title">Today · Classes: %1$d</string>
@@ -816,7 +756,6 @@
     <string name="jw_error_dialog_title">Import Problem</string>
     <string name="jw_diag_export_btn">Export Diagnostic Package</string>
     <string name="jw_diag_success_expand">Import succeeded but parsing looks wrong?</string>
-    <string name="jw_diag_exporting">Generating diagnostic package…</string>
     <string name="jw_diag_export_saved">Saved to Download/Sleepy/教务日志/%1$s</string>
     <string name="jw_diag_export_failed">Failed to generate package: %1$s</string>
     <string name="jw_diag_export_chooser">Share Diagnostic Package</string>
@@ -863,18 +802,13 @@
     <string name="reminder_tomorrow_toggle_sub">Send tomorrow\'s summary the previous evening</string>
     <string name="reminder_fluid_field_name">Course Name</string>
     <string name="reminder_fluid_field_room">Location</string>
-    <string name="reminder_fluid_field_teacher">Teacher</string>
     <string name="reminder_fluid_field_time">Time</string>
     <string name="reminder_fluid_fields">Capsule Primary Content</string>
     <string name="reminder_fluid_fields_hint">Choose a primary display field</string>
     <string name="reminder_fluid_note">Tap the notification to expand course details. Whether it appears as Fluid Cloud / Super Island depends on the phone system, notification permissions, and manufacturer service eligibility.</string>
     <string name="reminder_experimental_tag">Experimental</string>
-    <string name="reminder_fluid_status_title">Fluid Cloud / Super Island status</string>
     <string name="reminder_fluid_status_notification_required">Notification permission is required to enable this feature.</string>
     <string name="reminder_fluid_status_unknown">The Fluid Cloud / Super Island authorization status cannot be read directly. Use the button below to open notification settings and confirm the system permission.</string>
-    <string name="reminder_fluid_status_enabled">Fluid Cloud / Super Island is authorized.</string>
-    <string name="reminder_fluid_status_settings_required">Open system settings to enable Fluid Cloud / Super Island first.</string>
-    <string name="reminder_fluid_status_not_supported">The current device system does not support Fluid Cloud / Super Island.</string>
     <string name="reminder_fluid_go_to_settings">Go to settings</string>
     <string name="reminder_fluid_test_button">Live update test</string>
     <string name="reminder_fluid_test_started">Test card posted — check the top of your notification shade</string>
@@ -892,7 +826,6 @@
     <string name="reminder_fluid_gate_cast_anyway">Cast anyway</string>
     <string name="reminder_fluid_gate_go_settings">Go to settings</string>
     <string name="reminder_fluid_test_permission_denied">Notification permission not granted — the live card will be invisible</string>
-    <string name="reminder_reliability_title">Background reliability</string>
     <string name="reminder_reliability_notification">Notifications: %1$s</string>
     <string name="reminder_reliability_exact_alarm">Exact alarms: %1$s</string>
     <string name="reminder_reliability_battery">Battery optimization: %1$s</string>
@@ -921,13 +854,9 @@
     <string name="reminder_date_rules_transfer_holiday">Mapped holiday reminders</string>
     <string name="reminder_date_rules_makeup_workday">Makeup workday reminders</string>
     <string name="reminder_date_rules_ordinary_weekend">Ordinary weekend reminders</string>
-    <string name="reminder_date_rules_advanced_title">Advanced holiday settings</string>
     <string name="reminder_date_rules_advanced_button">Open holiday settings</string>
     <string name="reminder_date_rules_advanced_subtitle">These options apply only when enabled. Mappings are timetable-specific, weekends are distinct from legal holidays, and all four reminder paths are affected.</string>
-    <string name="school_count_supported">%1$d supported</string>
-    <string name="school_count_total">%1$d total</string>
     <string name="school_pinyin_hint">Supports pinyin initials / school abbreviations (e.g. hrbeu)</string>
-    <string name="semester_out_of_range">Current date is outside the semester range</string>
     <string name="semester_not_started">Semester hasn\'t started</string>
     <string name="semester_ended">Semester is over</string>
     <string name="schedule_week_prefix">Week %1$d</string>
@@ -950,12 +879,9 @@
     <string name="settings_vert_punct_sub">When course names render vertically in widgets, swap ( ) 《 》 for vertical forms</string>
     <string name="settings_widget_colorless">Uniform widget course colors</string>
     <string name="settings_widget_colorless_sub">Neutralize only widget course colors; in-app and custom colors are not affected</string>
-    <string name="settings_course_colorless_sub">Neutralize only in-app course pill colors; widget and custom colors are not affected</string>
     <string name="settings_widget_separator">Week-widget separator</string>
     <string name="settings_holiday_holiday">Gray out public holidays</string>
     <string name="settings_holiday_holiday_sub">Courses on public holidays (e.g. National Day, Spring Festival) appear gray</string>
-    <string name="settings_holiday_entry_sub">Configure dimming rules and make-up day schedules</string>
-    <string name="holiday_page_title">Holiday &amp; Make-up Schedule</string>
     <string name="holiday_data_source">Data source</string>
     <string name="holiday_source_label">unpkg.com/holiday-calendar · CN</string>
     <string name="holiday_data_failed">Failed to fetch holiday data. Check your network and retry</string>
@@ -964,9 +890,6 @@
     <string name="holiday_data_retry">Retry</string>
     <string name="holiday_year_prev">Previous year</string>
     <string name="holiday_year_next">Next year</string>
-    <string name="holiday_list_holidays">Public holidays</string>
-    <string name="holiday_list_workdays">Make-up workdays</string>
-    <string name="holiday_workday_badge">Workday</string>
     <string name="holiday_makeup_title">Make-up day class source</string>
     <string name="holiday_makeup_subtitle">Set per timetable. Unmapped make-up days keep their own schedule — nothing is guessed.</string>
     <string name="holiday_mapping_explanation">An unconfigured public holiday remains a legal holiday. Mappings are scoped to the current timetable, and make-up workdays come from the data. A mapping affects the course source and all four reminder paths: daily summary, before-class reminder, Fluid Cloud, and automatic DND. Ordinary users do not need a mapping unless their school has a special arrangement.</string>
@@ -976,7 +899,6 @@
     <string name="holiday_transfer_orphan_title">Expired mappings</string>
     <string name="holiday_transfer_orphan_hint">The holiday day no longer exists (left over after a year switch or segment deletion). Clear manually.</string>
     <string name="holiday_transfer_clear">Clear</string>
-    <string name="holiday_transfer_editable_segments_title">Editable holiday segments</string>
     <string name="holiday_makeup_no_table">Create a timetable before setting make-up days</string>
     <string name="settings_holiday_weekend">Dim weekend courses</string>
     <string name="settings_holiday_weekend_sub">Automatically show Saturday and Sunday courses in gray</string>
@@ -995,7 +917,6 @@
     <string name="holiday_delete_range">Delete</string>
     <string name="holiday_type_holiday">Public holiday</string>
     <string name="holiday_type_workday">Make-up workday</string>
-    <string name="holiday_custom_badge">Custom</string>
     <string name="holiday_add_entry">Add custom dates</string>
     <string name="settings_widget_separator_sub">Show dividers between course names in the week-list widget</string>
     <!-- i18n: hardcoded string extraction -->
@@ -1011,7 +932,6 @@
     <string name="preview">Preview</string>
     <string name="break_min_two_periods">Need at least 2 periods to assign breaks</string>
     <string name="empty_placeholder">(Empty)</string>
-    <string name="period_format_node">Period %1$s</string>
     <string name="period_time_range">Period %1$s  %2$s ~ %3$s</string>
     <string name="break_continuous_0">  ↓ 0 min continuous</string>
     <string name="break_continuous_n">  ↓ %1$d min %2$s</string>
@@ -1058,6 +978,7 @@
     <string name="period_tables_title">Bell schedule</string>
     <string name="period_table_edit_title">Edit bell schedule</string>
     <string name="all_period_tables">All bell schedules</string>
+    <string name="period_tables_empty">No period tables yet</string>
     <string name="period_table_bound_count">Bound to %1$d timetable(s)</string>
     <string name="period_table_new">New bell schedule</string>
     <string name="period_table_copy">Duplicate bell schedule</string>
@@ -1075,7 +996,6 @@
     <string name="period_table_delete_confirm">Delete bell schedule</string>
     <string name="period_table_delete_msg_body">Delete bell schedule "%1$s"?</string>
     <string name="period_table_delete_bound_hint">This bell schedule is still linked to %1$d timetable(s). After deletion, each timetable will use an identical built-in bell schedule.</string>
-    <string name="period_table_bind_label">Bell schedule</string>
     <string name="period_table_unbound">Not bound (use this table\'s periods)</string>
     <string name="period_tables_tab">Bell schedule</string>
     <string name="period_table_nodes_count">%1$d periods/day</string>
@@ -1098,23 +1018,15 @@
     <string name="schedule_conflict_option_sync_sub_only">Only this timetable uses this schedule</string>
     <string name="schedule_conflict_banner_format">Pending: %1$s · takes effect on next save</string>
     <string name="schedule_conflict_banner_modify">Change</string>
-    <string name="import_drafts">Import drafts</string>
     <string name="import_drafts_empty">No saved import drafts</string>
-    <string name="import_draft_restore">Restore draft</string>
-    <string name="import_draft_delete">Delete draft</string>
-    <string name="import_draft_saved_at">Saved %1$s</string>
     <string name="jw_import_exit_title">Exit import?</string>
     <string name="jw_import_exit_message">This import is not finished. You can keep a draft and continue later.</string>
     <string name="jw_import_exit_continue">Continue</string>
     <string name="jw_import_exit_keep_draft">Keep draft</string>
     <string name="jw_import_exit_delete_draft">Delete draft</string>
-    <string name="import_three_layers_dropped">Courses on these dates overlap more than two layers and were skipped: %1$s</string>
-    <string name="import_three_layers_kept">Notice: %1$s has courses overlapping more than two layers; they were kept (the schedule does not support column display)</string>
     <string name="conflict_default_top_title">Choose default pinned course</string>
-    <string name="color_toast_last_group">The last period will follow the group color</string>
     <string name="import_multi_location_warning">Some courses have multiple locations</string>
     <string name="import_multi_location_warning_detail">%1$s has %2$d different locations; they will appear as separate periods after import</string>
-    <string name="today_nav_today_short">Today</string>
     <string name="jw_diag_session_expired">%1$s session expired or is not logged in. Log in again, stay on the personal schedule page, then fetch</string>
     <string name="jw_diag_no_container">No schedule container was found on %1$s. The page may still be loading, use an image schedule, contain a cross-origin frame, or use an upgraded system</string>
     <string name="jw_diag_header_no_node">%1$s schedule has no per-period row headers. It may be an image schedule or have merged headers</string>
@@ -1124,15 +1036,10 @@
     <string name="jw_diag_unknown_empty">%1$s returned no courses for an unknown reason. Retry or report it. Features: %2$s</string>
     <string name="jw_diag_campus_vpn_hint">This school system may only be reachable on campus. Connect to campus network or VPN</string>
     <string name="jw_diag_qz_vpn_hint">If QiangZhi does not load, the session may have expired or the network may be restricted</string>
-    <string name="jw_fetch_session_expired">Session expired. Log in again and tap import</string>
-    <string name="jw_fetch_parse_failed">Data was fetched but no courses could be parsed. Open the personal schedule page</string>
-    <string name="jw_fetch_network">Network error. Check your connection and retry</string>
-    <string name="jw_fetch_empty">No courses this semester. Check the selected semester</string>
 
     <string name="reminder_fluid_field_countdown">Countdown</string>
     <string name="fluid_coloros_countdown">Starts in %1$d min</string>
     <string name="fluid_coloros_capsule">%1$d min</string>
-    <string name="fluid_coloros_capsule_compact">%1$s·%2$d′</string>
     <string name="recent_import_schools">Recently imported schools</string>
     <string name="recent_import_schools_hint">Saved after a successful timetable import · up to 3 schools</string>
     <string name="possible_schools">Possible schools</string>
@@ -1191,7 +1098,6 @@
     <string name="import_append_conflicts_option_sub">When off, courses conflicting with existing ones are skipped</string>
     <string name="add_course_no_source">No other timetables available. Add a timetable first.</string>
     <string name="import_backup_name">%1$s - Backup</string>
-    <string name="table_reminder_title">Timetable reminders</string>
     <string name="table_reminder_subtitle">Choose which timetables receive reminders</string>
     <string name="table_reminder_master_off">Reminders are off. Your timetable choices will take effect when you turn on the master switch.</string>
     <string name="table_reminder_empty">No timetables yet. Add or import a timetable first.</string>
@@ -1223,13 +1129,13 @@
     <string name="jw_import_report_join_qq">Join QQ group</string>
     <string name="jw_import_report_done">Done</string>
     <string name="period_conflict_detected_banner">Check the bell schedule: %1$s. Correct it in the schedule editor; original times have not been changed automatically.</string>
-    <string name="period_conflict_detected_title">Bell schedule conflict</string>
     <string name="period_validation_duplicate_node">Period ID %1$d is duplicated. Correct the bell schedule first.</string>
 <string name="period_validation_empty">Period list cannot be empty</string>
     <string name="period_validation_end_before_start">Period %1$d end time must be after start time (currently %2$s–%3$s)</string>
     <string name="period_validation_invalid_data">The bell schedule is incomplete or unreadable. Check period IDs and start/end times.</string>
     <string name="period_validation_invalid_format">Period %1$d time format is invalid, must be HH:mm</string>
     <string name="period_validation_overlap">Period %1$d conflicts with period %3$d: period %1$d ends at %2$s, later than period %3$d start time %4$s</string>
+    <string name="widget_wide_grid_no_course">No classes on these days</string>
     <string name="widget_wide_grid_empty">No courses in the preview dates</string>
     <string name="widget_wide_grid_horizontal">Horizontal three days, advance daily</string>
     <string name="widget_wide_grid_left">Day labels on the left</string>
@@ -1261,4 +1167,7 @@
     <string name="widget_background_color_custom">Custom background color</string>
     <string name="widget_add_custom_color">Add custom color</string>
     <string name="widget_remove_custom_color">Remove custom color</string>
+    <string name="import_confirm_with_count">Confirm (%1$d)</string>
+    <string name="widget_week_grid_vertical_description">Shows all seven days of this week vertically</string>
+    <string name="widget_week_grid_horizontal_description">Shows three days of classes horizontally</string>
 </resources>

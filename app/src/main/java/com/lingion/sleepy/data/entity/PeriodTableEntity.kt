@@ -4,9 +4,9 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import com.lingion.sleepy.util.TimeTableUtils
 import com.lingion.sleepy.util.AppClock
 import com.lingion.sleepy.util.EffectivePeriodResolver
+import com.lingion.sleepy.util.TimeTableUtils
 import android.util.Log
 import java.time.LocalDate
 
@@ -47,10 +47,20 @@ data class PeriodTableEntity(
 ) {
     fun effectiveTimeJson(date: LocalDate = LocalDate.now(AppClock)): String =
         comboScheduleJson.takeIf { it.isNotBlank() }?.let {
-            runCatching { EffectivePeriodResolver.resolve(timeJson, it, date) }.getOrElse { error ->
+            runCatching { resolveKeepingBeforeEdges(it, date) }.getOrElse { error ->
                 // 导入时已校验, 这里只会遇到损坏的存量数据; 回退到单一作息, 但留下记录便于排查。
                 Log.w("PeriodTable", "combo schedule ignored for period table $id", error)
                 timeJson
             }
         } ?: timeJson
+
+    /** 组合作息只描述第 1 节起的节次; 课前时段(节号 <=0)先摘出来, 解析后原样放回。 */
+    private fun resolveKeepingBeforeEdges(combo: String, date: LocalDate): String {
+        val rows = TimeTableUtils.parseTimeSlotRows(timeJson)
+        val before = rows.filter { it.node < 1 }
+        if (before.isEmpty()) return EffectivePeriodResolver.resolve(timeJson, combo, date)
+        val standard = TimeTableUtils.buildTimeJsonFromRows(rows.filter { it.node >= 1 })
+        val resolved = EffectivePeriodResolver.resolve(standard, combo, date)
+        return TimeTableUtils.buildTimeJsonFromRows(before + TimeTableUtils.parseTimeSlotRows(resolved))
+    }
 }

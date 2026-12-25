@@ -1,6 +1,7 @@
 package com.lingion.sleepy.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import com.lingion.sleepy.data.CustomTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -41,6 +42,33 @@ class CustomSchemeDeriverTest {
         with(dark()) { assertTrue("浅底深字", primary.luma() > 0.5f && onPrimary.luma() < 0.5f) }
         for (achromatic in listOf("#000000", "#FFFFFF")) {
             assertEquals(achromatic, LightScheme.primary.luma(), light(theme(primary = achromatic)).primary.luma(), 0.2f)
+        }
+    }
+
+    @Test
+    fun everyHueStaysReadableInBothModes() {
+        fun contrast(a: Color, b: Color): Float {
+            val x = a.luminance()
+            val y = b.luminance()
+            return (maxOf(x, y) + 0.05f) / (minOf(x, y) + 0.05f)
+        }
+        for (hue in 0 until 360 step 30) {
+            val rgb = CustomSchemeDeriver.hsvToColor(hue.toFloat(), 1f, 1f)
+            val hex = "#%02X%02X%02X".format(
+                (rgb.red * 255).toInt(), (rgb.green * 255).toInt(), (rgb.blue * 255).toInt()
+            )
+            val theme = theme(primary = hex, secondary = hex, tertiary = hex)
+            with(light(theme)) {
+                for (role in listOf(primary, secondary, tertiary)) {
+                    assertTrue("$hex 亮色 surface", contrast(role, surface) >= 4.5f)
+                    assertTrue("$hex 亮色 surfaceContainer", contrast(role, surfaceContainer) >= 4.5f)
+                }
+            }
+            with(dark(theme)) {
+                assertTrue("$hex 暗色主色容器", contrast(onPrimaryContainer, primaryContainer) >= 4.5f)
+                assertTrue("$hex 暗色次色容器", contrast(onSecondaryContainer, secondaryContainer) >= 4.5f)
+                assertTrue("$hex 暗色第三色容器", contrast(onTertiaryContainer, tertiaryContainer) >= 4.5f)
+            }
         }
     }
 

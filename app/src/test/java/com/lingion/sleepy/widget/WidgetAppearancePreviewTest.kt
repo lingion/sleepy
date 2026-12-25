@@ -85,6 +85,18 @@ class WidgetAppearancePreviewTest {
         assertTrue(repo.getAllCourses().isEmpty())
     }
 
+    @Test fun samplePreviewsFollowTheUsersThemeAndDarkMode() = runBlocking {
+        AppPrefs.setThemeKey(app, "ocean")
+        AppPrefs.setThemeMode(app, AppPrefs.THEME_MODE_DARK)
+        val noTable = WidgetAppearancePreview.loadToday(app, 81)
+        assertEquals("ocean", noTable.themeKey)
+        assertTrue(noTable.isDark)
+        repo.insertTable(TimeTableEntity(name = "Empty", startDate = "2026-12-07", isDefault = true))
+        val twoDay = WidgetAppearancePreview.loadTwoDay(app, 81)
+        assertEquals("ocean", twoDay.themeKey)
+        assertTrue(twoDay.isDark)
+    }
+
     /** 自动落在最近有课日时，按钮在“今天”与“最近有课日”间往返；明确选择次日零点失效。 */
     @Test fun nearestDayToggleRoundTripsAndExpiresAtMidnight() = runBlocking {
         val busy = today.plusDays(2)

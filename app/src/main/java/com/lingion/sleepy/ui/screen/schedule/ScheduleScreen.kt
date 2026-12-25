@@ -1,5 +1,7 @@
 package com.lingion.sleepy.ui.screen.schedule
 
+import com.lingion.sleepy.ui.component.SleepyMessagesPopup
+import com.lingion.sleepy.ui.component.rememberSleepyMessages
 import com.lingion.sleepy.ui.theme.noRippleGlassClickable
 import com.lingion.sleepy.ui.component.liquidglass.glassControl
 import com.lingion.sleepy.ui.component.liquidglass.glassSurfaceBackground
@@ -7,7 +9,6 @@ import com.lingion.sleepy.ui.component.liquidglass.rememberGlassMaterialScope
 import com.lingion.sleepy.ui.component.liquidglass.controlFill
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioScheduleCapsule
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioScheduleIconButton
-import com.lingion.sleepy.ui.component.liquidglass.GlasmioProminentActionButton
 import com.lingion.sleepy.ui.component.liquidglass.SleepyGlasmioTopBarHost
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 import androidx.compose.animation.core.MutableTransitionState
@@ -53,14 +54,11 @@ import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDial
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import com.lingion.sleepy.ui.component.liquidglass.GlassButton as Button
-import com.lingion.sleepy.ui.component.liquidglass.glassButtonShape
-import com.lingion.sleepy.ui.component.liquidglass.GlassTonalButton as FilledTonalButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -83,6 +81,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lingion.sleepy.R
 import com.lingion.sleepy.console.ui.dbgTag
+import com.lingion.sleepy.ui.component.SleepyEmptyAction
+import com.lingion.sleepy.ui.component.SleepyEmptyState
 import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.data.entity.TimeTableEntity
 import com.lingion.sleepy.ui.component.CardsGridView
@@ -188,6 +188,8 @@ fun ScheduleScreen(
     val floatDialogs = remember(context) { com.lingion.sleepy.ui.screen.edit.OccurrenceSaveDialogs(context) }
     com.lingion.sleepy.ui.screen.edit.OccurrenceSaveDialogHost(floatDialogs)
     val floatScope = androidx.compose.runtime.rememberCoroutineScope()
+    val messages = rememberSleepyMessages()
+    SleepyMessagesPopup(messages)
     var floatBusy by remember { mutableStateOf(false) }
     // 浮层写路径共用一把屏内闸: 弹窗审批挂起期间禁止叠第二个移动/删除(与 OccurrenceEditor
     // 的 busy 同语义)。快照/预期表在协程内现读, STALE/NOT_FOUND 只提示不落库。
@@ -206,7 +208,7 @@ fun ScheduleScreen(
                 )
                 when (val outcome = work(handler)) {
                     FloatOccurrenceHandler.Outcome.STALE, FloatOccurrenceHandler.Outcome.NOT_FOUND -> {
-                        android.widget.Toast.makeText(context, R.string.occurrence_stale, android.widget.Toast.LENGTH_SHORT).show()
+                        messages.show(context.getString(R.string.occurrence_stale))
                         onResult(false)
                     }
                     FloatOccurrenceHandler.Outcome.SAVED -> onResult(true)
@@ -250,19 +252,6 @@ fun ScheduleScreen(
                     onCreateTable = onCreateTable
                 )
             }
-        } else if (!hasCourses) {
-            // 有表无课：直接打开加课弹窗（addEmptyCourse 内部若 selectedTableId 为空会自动建表）
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
-            ) {
-                NoCourseState(
-                    tableName = state.currentTable?.name ?: "",
-                    onAddCourse = onManualAdd,
-                    onImport = onGoImport
-                )
-            }
         } else {
             // v7.10.7 顶栏分享 → 底部弹窗(格式选择)
             var showShareSheet by remember { mutableStateOf(false) }
@@ -278,18 +267,14 @@ fun ScheduleScreen(
                 onUndo = {
                     undoScope.launch {
                         if (!viewModel.undoLastChange()) {
-                            android.widget.Toast.makeText(
-                                context, R.string.schedule_undo_none, android.widget.Toast.LENGTH_SHORT
-                            ).show()
+                            messages.show(context.getString(R.string.schedule_undo_none))
                         }
                     }
                 },
                 onRedo = {
                     undoScope.launch {
                         if (!viewModel.redoLastUndo()) {
-                            android.widget.Toast.makeText(
-                                context, R.string.schedule_redo_none, android.widget.Toast.LENGTH_SHORT
-                            ).show()
+                            messages.show(context.getString(R.string.schedule_redo_none))
                         }
                     }
                 },
@@ -331,176 +316,192 @@ fun ScheduleScreen(
                 )
             }
 
-            // Segmented Switcher — 选中态由调用方注入(会话级存活), 切换经回调上抛。
-            // 隐藏时只释放这根 Bar 的空间, Pager 与当前 viewMode 不变。
-            if (showViewSwitcher) {
-                ScheduleViewSwitcher(viewMode, onViewModeChange)
-            }
-
-            // 主体视图 — 左右滑动切换周次
-            val pagerMaxWeek = state.displayMaxWeek
-            val pagerState = rememberPagerState(
-                initialPage = (state.selectedWeek - 1).coerceIn(0, (pagerMaxWeek - 1).coerceAtLeast(0)),
-                pageCount = { pagerMaxWeek.coerceAtLeast(1) }
-            )
-
-            ScheduleWeekSelectionEffect(
-                pager = pagerState,
-                selectedWeek = state.selectedWeek,
-                draggingCourse = floatState.dragging,
-                onWeekSettled = viewModel::changeWeek,
-            )
-
-            ScheduleFloatWeekEffect(pagerState, state.selectedWeek, floatState)
-
-            ScheduleWeekPager(
-                state = pagerState,
-                draggingCourse = floatState.dragging,
-                modifier = Modifier.fillMaxSize()
-            ) { page ->
-                if (viewMode == ViewMode.Cards &&
-                    !com.lingion.sleepy.ui.component.shouldComposeFloatDragPage(page + 1, pagerState.currentPage + 1, floatState)) {
-                    return@ScheduleWeekPager
-                }
-                // 拖拽坐标、缩放和弹窗变化不改变课程投影，只有数据/周次/调休/作息变化才重算。
-                val renderCourses = viewModel.presentationCache.weekCourses(state, page + 1)
-                // 组合季节作息按周内的实际日期解析。FullWeekView 的详情卡按天显示时间，
-                // 因此不能只传当前日期的单一 timeJson；旧课表仍自然回退到同一份作息。
-                val timeJsonByDay = remember(
-                    page,
-                    viewMode,
-                    state.selectedTableId,
-                    state.currentTable?.startDate,
-                    state.currentTable?.timeJson,
-                    state.effectivePeriodTable,
+            // 有表无课只替换主体区: 顶栏仍在, 切表/撤回/加课入口不能跟着消失。
+            if (!hasCourses) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    val table = state.currentTable
-                    if (viewMode != ViewMode.Full || table == null || table.startDate.isBlank()) emptyMap()
-                    else (1..7).associateWith { day ->
-                        runCatching {
-                            val date = DateUtils.dateOfWeek(table.startDate, page + 1, day)
-                            state.effectiveTableFor(date)?.timeJson
-                                ?: state.effectiveCurrentTable?.timeJson.orEmpty()
-                        }.getOrElse { state.effectiveCurrentTable?.timeJson.orEmpty() }
+                    NoCourseState(
+                        tableName = state.currentTable?.name ?: "",
+                        onAddCourse = onManualAdd,
+                        onImport = onGoImport
+                    )
+                }
+            } else {
+                // Segmented Switcher — 选中态由调用方注入(会话级存活), 切换经回调上抛。
+                // 隐藏时只释放这根 Bar 的空间, Pager 与当前 viewMode 不变。
+                if (showViewSwitcher) {
+                    ScheduleViewSwitcher(viewMode, onViewModeChange)
+                }
+
+                // 主体视图 — 左右滑动切换周次
+                val pagerMaxWeek = state.displayMaxWeek
+                val pagerState = rememberPagerState(
+                    initialPage = (state.selectedWeek - 1).coerceIn(0, (pagerMaxWeek - 1).coerceAtLeast(0)),
+                    pageCount = { pagerMaxWeek.coerceAtLeast(1) }
+                )
+
+                ScheduleWeekSelectionEffect(
+                    pager = pagerState,
+                    selectedWeek = state.selectedWeek,
+                    draggingCourse = floatState.dragging,
+                    onWeekSettled = viewModel::changeWeek,
+                )
+
+                ScheduleFloatWeekEffect(pagerState, state.selectedWeek, floatState)
+
+                ScheduleWeekPager(
+                    state = pagerState,
+                    draggingCourse = floatState.dragging,
+                    modifier = Modifier.fillMaxSize()
+                ) { page ->
+                    if (viewMode == ViewMode.Cards &&
+                        !com.lingion.sleepy.ui.component.shouldComposeFloatDragPage(page + 1, pagerState.currentPage + 1, floatState)) {
+                        return@ScheduleWeekPager
                     }
-                }
-                // 计算本周哪些天是节假日/周末(灰显用); 纯内存快速计算 + 缓存, 避免首帧异步跳变导致转场中途重组
-                val greyDays = remember(
-                    page, state.selectedTableId, state.currentTable?.startDate, state.transfers, holidayPrefVersion
-                ) {
-                    viewModel.presentationCache.weekGreyDays(context, state, page + 1)
-                }
-                when (viewMode) {
-                    ViewMode.Full -> FullWeekView(
-                        courses = renderCourses,
-                        visibleDays = visibleDays,
-                        displayMode = displayMode,
-                        timeJson = state.effectiveCurrentTable?.timeJson ?: "",
-                        timeJsonByDay = timeJsonByDay,
-                        startDate = state.currentTable?.startDate ?: "",
-                        currentWeek = page + 1,
-                        onCourseClick = { selectedCourse = it },
-                        onCourseLongClick = { projected ->
-                            occurrenceEditDirect = false
-                            val table = state.currentTable
-                            val original = state.courses.firstOrNull { it.id == projected.id }
-                            if (table != null && original != null) {
-                                selectedOccurrence = com.lingion.sleepy.util.CourseOccurrences.resolve(
-                                    original, DateUtils.dateOfWeek(table.startDate, page + 1, projected.day), state.transfers
-                                )
-                            }
-                        },
-                        greyDays = greyDays,
-                        showDate = showDate
-                    )
-                    ViewMode.Cards -> CardsGridView(
-                        courses = renderCourses,
-                        allCourses = state.courses,
-                        onQuickAdd = { day, node, step -> state.currentTable?.let { onAddAt(it.id, page + 1, day, node, step) } },
-                        quickAddState = quickAddState,
-                        quickAddEnabled = page == pagerState.currentPage && !pagerState.isScrollInProgress,
-                        timeSlots = TimeTableUtils.timeSlotsFor(state.effectiveCurrentTable),
-                        visibleDays = visibleDays,
-                        showDate = showDate,
-                        startDate = state.currentTable?.startDate ?: "",
-                        currentWeek = page + 1,
-                        onCourseClick = { selectedCourse = it },
-                        onCourseLongClick = { projected ->
-                            occurrenceEditDirect = false
-                            val table = state.currentTable
-                            val original = state.courses.firstOrNull { it.id == projected.id }
-                            if (table != null && original != null) {
-                                selectedOccurrence = com.lingion.sleepy.util.CourseOccurrences.resolve(
-                                    original, DateUtils.dateOfWeek(table.startDate, page + 1, projected.day), state.transfers
-                                )
-                            }
-                        },
-                        greyDays = greyDays,
-                        topOverrides = topOverrides,
-                        onSetTopOverride = ::setTopOverride,
-                        rotationSteps = rotationSteps,
-                        onRotationStep = { key, step ->
-                            rotationSteps = if (step <= 0) rotationSteps - key
-                            else rotationSteps + (key to step)
-                        },
-                        // 用户反馈 2026-09-09: 非常规课跨节次空隙 → 渲染期合成占位节次,
-                        // 比例定位与聚簇都基于扩展后的槽位表(真实分钟语义)
-                        timeJson = state.effectiveCurrentTable?.timeJson,
-                        rowHeightScale = rowHeightScale,
-                        onRowHeightScaleChange = { rowHeightScale = it },
-                        // v1.0.56 T3: 实验室开关 — 默认关=手势不挂(顶栏 tick 按钮也随 scaleUncommitted 恒 false 不亮)
-                        pinchZoomEnabled = AppPrefs.isGridPinchZoom(context),
-                        // 长按浮起换格: 移动/删除走 FloatOccurrenceHandler 单格落库管线
-                        // (与 OccurrenceEditor.save 同口径); 落点周 = floatState.week(时间域真值 —
-                        // 起拖快照, 边缘翻页时由网格 bump; page+1 是闭包旧页, 翻页后不可信)。
-                        // resizeOnly=true = 把手拉伸后经网格空档确认 → 「调整持续节次」弹窗分型。
-                        floatState = floatState,
-                        onEdgeDrag = { dir ->
-                            // 驻留满 → 平滑翻页(300ms, PagerState 默认 spring 时长不符 →
-                            // tween 按用户裁决 300ms 与预测返回规格)。目标页与网格 bump 的 week 一致。
-                            floatScope.launch {
-                                pagerState.animateScrollToPage(
-                                    (floatState.week - 1).coerceIn(0, pagerMaxWeek - 1),
-                                    animationSpec = tween(
-                                        durationMillis = com.lingion.sleepy.ui.component.FLOAT_PAGE_ANIM_MS.toInt(),
-                                        easing = com.lingion.sleepy.ui.component.FLOAT_PAGE_EASING,
-                                    ),
-                                )
-                            }
-                        },
-                        floatMaxWeek = pagerMaxWeek,
-                        onOccurrenceMove = { projected, day, node, step, resizeOnly, onResult ->
-                            runFloatOccurrence(
-                                {
-                                    // 跨周拖拽: 被拖的一次课在 originWeek 页上(浮起快照),
-                                    // week = 松手页 — 从起拖周拆出、落到松手周的目标格。
-                                    // 同周时两值相等, 行为不变。
-                                    it.move(
-                                        projected, floatState.week, day, node, step,
-                                        if (resizeOnly) FloatEditIntent.SPAN_RESIZE else FloatEditIntent.MOVE,
-                                        sourceWeek = floatState.originWeek,
+                    // 拖拽坐标、缩放和弹窗变化不改变课程投影，只有数据/周次/调休/作息变化才重算。
+                    val renderCourses = viewModel.presentationCache.weekCourses(state, page + 1)
+                    // 组合季节作息按周内的实际日期解析。FullWeekView 的详情卡按天显示时间，
+                    // 因此不能只传当前日期的单一 timeJson；旧课表仍自然回退到同一份作息。
+                    val timeJsonByDay = remember(
+                        page,
+                        viewMode,
+                        state.selectedTableId,
+                        state.currentTable?.startDate,
+                        state.currentTable?.timeJson,
+                        state.effectivePeriodTable,
+                    ) {
+                        val table = state.currentTable
+                        if (viewMode != ViewMode.Full || table == null || table.startDate.isBlank()) emptyMap()
+                        else (1..7).associateWith { day ->
+                            runCatching {
+                                val date = DateUtils.dateOfWeek(table.startDate, page + 1, day)
+                                state.effectiveTableFor(date)?.timeJson
+                                    ?: state.effectiveCurrentTable?.timeJson.orEmpty()
+                            }.getOrElse { state.effectiveCurrentTable?.timeJson.orEmpty() }
+                        }
+                    }
+                    // 计算本周哪些天是节假日/周末(灰显用); 纯内存快速计算 + 缓存, 避免首帧异步跳变导致转场中途重组
+                    val greyDays = remember(
+                        page, state.selectedTableId, state.currentTable?.startDate, state.transfers, holidayPrefVersion
+                    ) {
+                        viewModel.presentationCache.weekGreyDays(context, state, page + 1)
+                    }
+                    when (viewMode) {
+                        ViewMode.Full -> FullWeekView(
+                            courses = renderCourses,
+                            visibleDays = visibleDays,
+                            displayMode = displayMode,
+                            timeJson = state.effectiveCurrentTable?.timeJson ?: "",
+                            timeJsonByDay = timeJsonByDay,
+                            startDate = state.currentTable?.startDate ?: "",
+                            currentWeek = page + 1,
+                            onCourseClick = { selectedCourse = it },
+                            onCourseLongClick = { projected ->
+                                occurrenceEditDirect = false
+                                val table = state.currentTable
+                                val original = state.courses.firstOrNull { it.id == projected.id }
+                                if (table != null && original != null) {
+                                    selectedOccurrence = com.lingion.sleepy.util.CourseOccurrences.resolve(
+                                        original, DateUtils.dateOfWeek(table.startDate, page + 1, projected.day), state.transfers
                                     )
-                                },
-                                onResult,
-                            )
-                        },
-                        // 浮框只在「仍浮起未落库」时可见 — 所操作的就是起拖那一格
-                        // (originWeek), 不是翻页后的宿主页。
-                        onOccurrenceDelete = { projected ->
-                            runFloatOccurrence(work = { it.delete(projected, floatState.originWeek) })
-                        },
-                        // 浮窗「调整本次」→ 解析当次 occurrence 并直达编辑表单(不再二次点击)。
-                        onOccurrenceEdit = { projected ->
-                            occurrenceEditDirect = true
-                            val table = state.currentTable
-                            val original = state.courses.firstOrNull { it.id == projected.id }
-                            if (table != null && original != null) {
-                                selectedOccurrence = com.lingion.sleepy.util.CourseOccurrences.resolve(
-                                    original, DateUtils.dateOfWeek(table.startDate, floatState.originWeek, projected.day), state.transfers
+                                }
+                            },
+                            greyDays = greyDays,
+                            showDate = showDate
+                        )
+                        ViewMode.Cards -> CardsGridView(
+                            courses = renderCourses,
+                            allCourses = state.courses,
+                            onQuickAdd = { day, node, step -> state.currentTable?.let { onAddAt(it.id, page + 1, day, node, step) } },
+                            quickAddState = quickAddState,
+                            quickAddEnabled = page == pagerState.currentPage && !pagerState.isScrollInProgress,
+                            timeSlots = TimeTableUtils.timeSlotsFor(state.effectiveCurrentTable),
+                            visibleDays = visibleDays,
+                            showDate = showDate,
+                            startDate = state.currentTable?.startDate ?: "",
+                            currentWeek = page + 1,
+                            onCourseClick = { selectedCourse = it },
+                            onCourseLongClick = { projected ->
+                                occurrenceEditDirect = false
+                                val table = state.currentTable
+                                val original = state.courses.firstOrNull { it.id == projected.id }
+                                if (table != null && original != null) {
+                                    selectedOccurrence = com.lingion.sleepy.util.CourseOccurrences.resolve(
+                                        original, DateUtils.dateOfWeek(table.startDate, page + 1, projected.day), state.transfers
+                                    )
+                                }
+                            },
+                            greyDays = greyDays,
+                            topOverrides = topOverrides,
+                            onSetTopOverride = ::setTopOverride,
+                            rotationSteps = rotationSteps,
+                            onRotationStep = { key, step ->
+                                rotationSteps = if (step <= 0) rotationSteps - key
+                                else rotationSteps + (key to step)
+                            },
+                            // 用户反馈 2026-09-09: 非常规课跨节次空隙 → 渲染期合成占位节次,
+                            // 比例定位与聚簇都基于扩展后的槽位表(真实分钟语义)
+                            timeJson = state.effectiveCurrentTable?.timeJson,
+                            rowHeightScale = rowHeightScale,
+                            onRowHeightScaleChange = { rowHeightScale = it },
+                            // v1.0.56 T3: 实验室开关 — 默认关=手势不挂(顶栏 tick 按钮也随 scaleUncommitted 恒 false 不亮)
+                            pinchZoomEnabled = AppPrefs.isGridPinchZoom(context),
+                            // 长按浮起换格: 移动/删除走 FloatOccurrenceHandler 单格落库管线
+                            // (与 OccurrenceEditor.save 同口径); 落点周 = floatState.week(时间域真值 —
+                            // 起拖快照, 边缘翻页时由网格 bump; page+1 是闭包旧页, 翻页后不可信)。
+                            // resizeOnly=true = 把手拉伸后经网格空档确认 → 「调整持续节次」弹窗分型。
+                            floatState = floatState,
+                            onEdgeDrag = { dir ->
+                                // 驻留满 → 平滑翻页(300ms, PagerState 默认 spring 时长不符 →
+                                // tween 按用户裁决 300ms 与预测返回规格)。目标页与网格 bump 的 week 一致。
+                                floatScope.launch {
+                                    pagerState.animateScrollToPage(
+                                        (floatState.week - 1).coerceIn(0, pagerMaxWeek - 1),
+                                        animationSpec = tween(
+                                            durationMillis = com.lingion.sleepy.ui.component.FLOAT_PAGE_ANIM_MS.toInt(),
+                                            easing = com.lingion.sleepy.ui.component.FLOAT_PAGE_EASING,
+                                        ),
+                                    )
+                                }
+                            },
+                            floatMaxWeek = pagerMaxWeek,
+                            onOccurrenceMove = { projected, day, node, step, resizeOnly, onResult ->
+                                runFloatOccurrence(
+                                    {
+                                        // 跨周拖拽: 被拖的一次课在 originWeek 页上(浮起快照),
+                                        // week = 松手页 — 从起拖周拆出、落到松手周的目标格。
+                                        // 同周时两值相等, 行为不变。
+                                        it.move(
+                                            projected, floatState.week, day, node, step,
+                                            if (resizeOnly) FloatEditIntent.SPAN_RESIZE else FloatEditIntent.MOVE,
+                                            sourceWeek = floatState.originWeek,
+                                        )
+                                    },
+                                    onResult,
                                 )
-                            }
-                        },
-                    )
+                            },
+                            // 浮框只在「仍浮起未落库」时可见 — 所操作的就是起拖那一格
+                            // (originWeek), 不是翻页后的宿主页。
+                            onOccurrenceDelete = { projected ->
+                                runFloatOccurrence(work = { it.delete(projected, floatState.originWeek) })
+                            },
+                            // 浮窗「调整本次」→ 解析当次 occurrence 并直达编辑表单(不再二次点击)。
+                            onOccurrenceEdit = { projected ->
+                                occurrenceEditDirect = true
+                                val table = state.currentTable
+                                val original = state.courses.firstOrNull { it.id == projected.id }
+                                if (table != null && original != null) {
+                                    selectedOccurrence = com.lingion.sleepy.util.CourseOccurrences.resolve(
+                                        original, DateUtils.dateOfWeek(table.startDate, floatState.originWeek, projected.day), state.transfers
+                                    )
+                                }
+                            },
+                        )
+                    }
                 }
             }
         }
@@ -712,7 +713,7 @@ internal fun TopBar(
         materialScope = toolbarBacking,
         centerWidths = mapOf(
             WeekControlDensity.Full to with(density) {
-                (2 * actionSize.roundToPx() + 2 * 8.dp.roundToPx() + 2 * 14.dp.roundToPx() + fullTextWidth.roundToPx()).toDp()
+                (2 * actionSize.roundToPx() + 2 * 8.dp.roundToPx() + 2 * SleepyTheme.Spacing.sm.roundToPx() + fullTextWidth.roundToPx()).toDp()
             },
             WeekControlDensity.Grouped to with(density) {
                 (2 * 32.dp.roundToPx() + 2 * 1.dp.roundToPx() + groupedLabelWidth.roundToPx()).toDp()
@@ -767,10 +768,10 @@ internal fun TopBar(
                 val weekRowContent: @Composable () -> Unit = {
                 Row(if (grouped && useGlasmioTopBar) Modifier.height(32.dp) else groupModifier, verticalAlignment = Alignment.CenterVertically) {
                     if (grouped) {
-                        GroupedWeekArrow(Icons.Outlined.ChevronLeft, "schedule_prev_week", interaction, onPrevWeek)
+                        GroupedWeekArrow(Icons.Outlined.ChevronLeft, "schedule_prev_week", interaction, R.string.schedule_prev_week, onPrevWeek)
                         WeekGroupDivider()
                     } else {
-                        WeekNavButton(Icons.Outlined.ChevronLeft, "schedule_prev_week", onPrevWeek)
+                        WeekNavButton(Icons.Outlined.ChevronLeft, "schedule_prev_week", onPrevWeek, R.string.schedule_prev_week)
                         Spacer(Modifier.width(gap))
                     }
                     Box(Modifier.widthIn(max = if (grouped) groupedLabelWidth else labelMaxWidth)) {
@@ -783,7 +784,7 @@ internal fun TopBar(
                                 onClick = openWeek,
                             ) {
                                 Box(
-                                    Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
+                                    Modifier.padding(horizontal = SleepyTheme.Spacing.sm, vertical = 4.dp),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Text(
@@ -806,7 +807,7 @@ internal fun TopBar(
                                 labelModifier
                                     .semantics { contentDescription = weekDescription }
                                     .dbgTag("schedule_week_label", text = weekLabel, role = "button")
-                                    .then(if (grouped) Modifier else Modifier.padding(horizontal = 14.dp, vertical = 4.dp)),
+                                    .then(if (grouped) Modifier else Modifier.padding(horizontal = SleepyTheme.Spacing.sm, vertical = 4.dp)),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(
@@ -819,10 +820,10 @@ internal fun TopBar(
                     }
                     if (grouped) {
                         WeekGroupDivider()
-                        GroupedWeekArrow(Icons.Outlined.ChevronRight, "schedule_next_week", interaction, onNextWeek)
+                        GroupedWeekArrow(Icons.Outlined.ChevronRight, "schedule_next_week", interaction, R.string.schedule_next_week, onNextWeek)
                     } else {
                         Spacer(Modifier.width(gap))
-                        WeekNavButton(Icons.Outlined.ChevronRight, "schedule_next_week", onNextWeek)
+                        WeekNavButton(Icons.Outlined.ChevronRight, "schedule_next_week", onNextWeek, R.string.schedule_next_week)
                     }
                 }
                 }
@@ -930,6 +931,7 @@ private fun GroupedWeekArrow(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     tag: String,
     interaction: MutableInteractionSource,
+    contentDescriptionRes: Int,
     onClick: () -> Unit,
 ) {
     Box(
@@ -937,7 +939,7 @@ private fun GroupedWeekArrow(
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(icon, stringResource(contentDescriptionRes), Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -998,7 +1000,7 @@ private fun UndoRedoCapsule(
             Icon(
                 imageVector = Icons.AutoMirrored.Outlined.Undo,
                 contentDescription = stringResource(R.string.schedule_undo),
-                tint = colors.onSurfaceVariant.copy(alpha = if (showUndo) 1f else 0.38f),
+                tint = colors.onSurfaceVariant.copy(alpha = if (showUndo) 1f else SleepyTheme.Alpha.disabled),
                 modifier = Modifier.size(20.dp * scale)
             )
         }
@@ -1022,7 +1024,7 @@ private fun UndoRedoCapsule(
             Icon(
                 imageVector = Icons.AutoMirrored.Outlined.Redo,
                 contentDescription = stringResource(R.string.schedule_redo),
-                tint = colors.onSurfaceVariant.copy(alpha = if (showRedo) 1f else 0.38f),
+                tint = colors.onSurfaceVariant.copy(alpha = if (showRedo) 1f else SleepyTheme.Alpha.disabled),
                 modifier = Modifier.size(20.dp * scale)
             )
         }
@@ -1044,61 +1046,12 @@ private fun NoCourseState(
     onAddCourse: () -> Unit,
     onImport: () -> Unit
 ) {
-    val colors = MaterialTheme.colorScheme
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(com.lingion.sleepy.ui.component.SettingsLayout.groupShape())
-            .background(colors.surfaceContainer)
-            .padding(horizontal = SleepyTheme.Spacing.lg, vertical = SleepyTheme.Spacing.lg),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(SleepyTheme.Spacing.sm)
-    ) {
-        Text(
-            text = stringResource(R.string.schedule_empty_name, tableName),
-            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
-            color = colors.onSurface
-        )
-        Text(
-            text = stringResource(R.string.schedule_empty_name_hint),
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.onSurfaceVariant
-        )
-        if (glasmioChromeEnabled()) {
-            SleepyGlasmioTopBarHost(surfaceColor = colors.surfaceContainer) {
-                Column(verticalArrangement = Arrangement.spacedBy(SleepyTheme.Spacing.sm)) {
-                    GlasmioProminentActionButton(
-                        onClick = onAddCourse,
-                        modifier = Modifier.fillMaxWidth().dbgTag("schedule_add", role = "button"),
-                    ) {
-                        Text(stringResource(R.string.schedule_manual_first))
-                    }
-                    GlasmioProminentActionButton(
-                        onClick = onImport,
-                        emphasis = io.github.neoruaa.glasmio.glass.GlassEmphasis.Regular,
-                        modifier = Modifier.fillMaxWidth().dbgTag("schedule_import", role = "button"),
-                    ) {
-                        Text(stringResource(R.string.schedule_go_manage))
-                    }
-                }
-            }
-        } else {
-            Button(
-                onClick = onAddCourse,
-                modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.ctaHeight).dbgTag("schedule_add", role = "button"),
-                shape = glassButtonShape(SleepyTheme.Buttons.shape),
-            ) {
-                Text(stringResource(R.string.schedule_manual_first))
-            }
-            FilledTonalButton(
-                onClick = onImport,
-                modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.ctaHeight).dbgTag("schedule_import", role = "button"),
-                shape = glassButtonShape(SleepyTheme.Buttons.shape),
-            ) {
-                Text(stringResource(R.string.schedule_go_manage))
-            }
-        }
-    }
+    SleepyEmptyState(
+        title = stringResource(R.string.schedule_empty_name, tableName),
+        description = stringResource(R.string.schedule_empty_name_hint),
+        primaryAction = SleepyEmptyAction(stringResource(R.string.schedule_manual_first), "schedule_add", onAddCourse),
+        secondaryAction = SleepyEmptyAction(stringResource(R.string.schedule_go_manage), "schedule_import", onImport),
+    )
 }
 
 @Composable
@@ -1107,60 +1060,12 @@ private fun EmptyState(
     onGoImport: () -> Unit = {},
     onCreateTable: () -> Unit = {}
 ) {
-    val colors = MaterialTheme.colorScheme
-    Column(
-        modifier = modifier
-            .padding(horizontal = SleepyTheme.Spacing.md)
-            .clip(com.lingion.sleepy.ui.component.SettingsLayout.groupShape())
-            .background(colors.surfaceContainer)
-            .padding(horizontal = SleepyTheme.Spacing.lg, vertical = SleepyTheme.Spacing.lg),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(SleepyTheme.Spacing.sm)
-    ) {
-        Text(
-            text = stringResource(R.string.schedule_empty),
-            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
-            color = colors.onSurface
-        )
-        Text(
-            text = stringResource(R.string.schedule_empty_hint),
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.onSurfaceVariant
-        )
-        // 主按钮 = 导入第一张课表，副按钮 = 手动创建第一张课表（Glasmio 区分 Prominent 与 Regular 主次层级）
-        if (glasmioChromeEnabled()) {
-            SleepyGlasmioTopBarHost(surfaceColor = colors.surfaceContainer) {
-                Column(verticalArrangement = Arrangement.spacedBy(SleepyTheme.Spacing.sm)) {
-                    GlasmioProminentActionButton(
-                        onClick = onGoImport,
-                        modifier = Modifier.fillMaxWidth().dbgTag("schedule_go_import", role = "button"),
-                    ) {
-                        Text(stringResource(R.string.schedule_empty_import))
-                    }
-                    GlasmioProminentActionButton(
-                        onClick = onCreateTable,
-                        emphasis = io.github.neoruaa.glasmio.glass.GlassEmphasis.Regular,
-                        modifier = Modifier.fillMaxWidth().dbgTag("schedule_create_table", role = "button"),
-                    ) {
-                        Text(stringResource(R.string.schedule_empty_create_table))
-                    }
-                }
-            }
-        } else {
-            Button(
-                onClick = onGoImport,
-                modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.ctaHeight).dbgTag("schedule_go_import", role = "button"),
-                shape = glassButtonShape(SleepyTheme.Buttons.shape),
-            ) {
-                Text(stringResource(R.string.schedule_empty_import))
-            }
-            FilledTonalButton(
-                onClick = onCreateTable,
-                modifier = Modifier.fillMaxWidth().height(SleepyTheme.Buttons.ctaHeight).dbgTag("schedule_create_table", role = "button"),
-                shape = glassButtonShape(SleepyTheme.Buttons.shape),
-            ) {
-                Text(stringResource(R.string.schedule_empty_create_table))
-            }
-        }
-    }
+    // 主按钮 = 导入第一张课表, 副按钮 = 手动创建第一张课表
+    SleepyEmptyState(
+        modifier = modifier,
+        title = stringResource(R.string.schedule_empty),
+        description = stringResource(R.string.schedule_empty_hint),
+        primaryAction = SleepyEmptyAction(stringResource(R.string.schedule_empty_import), "schedule_go_import", onGoImport),
+        secondaryAction = SleepyEmptyAction(stringResource(R.string.schedule_empty_create_table), "schedule_create_table", onCreateTable),
+    )
 }

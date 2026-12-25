@@ -214,7 +214,7 @@ object ThemePresets {
 
         secondary = Color(0xFF765848),
         onSecondary = Color.White,
-        secondaryContainer = Color(0xFFFFDBC8),
+        secondaryContainer = Color(0xFFF5E2BE),
         onSecondaryContainer = Color(0xFF2B160A),
 
         tertiary = Color(0xFF636032),
@@ -289,7 +289,7 @@ object ThemePresets {
 
     /** 石板灰 — 中性冷淡 */
     val SlateLight = WakeUpColorScheme(
-        primary = Color(0xFF3F4945),
+        primary = Color(0xFF1F5C4F),
         onPrimary = Color.White,
         primaryContainer = Color(0xFFC3D2CD),
         onPrimaryContainer = Color(0xFF00201C),

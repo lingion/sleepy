@@ -39,23 +39,38 @@ class ScheduleRepository(private val db: AppDatabase) {
      */
     private suspend fun captureForUndo() {
         if (currentCoroutineContext()[SkipUndoCapture] != null) return
+        val tables = tableDao.getAll()
         UndoManager.capture(
-            tables = tableDao.getAll(),
+            tables = tables,
             courses = courseDao.getAll(),
             defaultTableId = tableDao.getDefault()?.id,
-            periodTables = periodTableDao.getAll()
+            periodTables = periodTableDao.getAll(),
+            holidayTransfers = holidayTransfersOf(tables),
+            currentTableId = AppPrefs.getCurrentTableId(SleepyApp.get())
         )
     }
 
+    private fun holidayTransfersOf(tables: List<TimeTableEntity>) =
+        tables.associate { it.id to AppPrefs.getHolidayTransfers(SleepyApp.get(), it.id) }
+            .filterValues { it.isNotEmpty() }
+
     /** 取一份当前库态 — 内部用: 给 undo / redo 的反向槽用。 */
-    private suspend fun snapshotCurrent(): UndoSnapshot = UndoSnapshot(
-        periodTables = periodTableDao.getAll(),
-        tables = tableDao.getAll(),
-        courses = courseDao.getAll(),
-        defaultTableId = tableDao.getDefault()?.id
-    )
+    private suspend fun snapshotCurrent(): UndoSnapshot {
+        val tables = tableDao.getAll()
+        return UndoSnapshot(
+            periodTables = periodTableDao.getAll(),
+            tables = tables,
+            courses = courseDao.getAll(),
+            defaultTableId = tableDao.getDefault()?.id,
+            holidayTransfers = holidayTransfersOf(tables),
+            currentTableId = AppPrefs.getCurrentTableId(SleepyApp.get())
+        )
+    }
 
     private suspend fun applySnapshot(snap: UndoSnapshot) {
+        val presentIds = tableDao.getAll().map { it.id }.toSet()
+        val restoredIds = snap.tables.map { it.id }.toSet()
+        val context = SleepyApp.get()
         db.withTransaction {
             courseDao.deleteAll()
             tableDao.deleteAll()
@@ -67,6 +82,18 @@ class ScheduleRepository(private val db: AppDatabase) {
             tableDao.insertAll(snap.tables)
             courseDao.insertAll(snap.courses)
             snap.defaultTableId?.let { tableDao.setDefault(it) }
+            // 当时的当前表因本次恢复重新出现, 或现在的当前表因恢复消失时, 偏好跟随快照;
+            // 否则保留用户之后的切表。写在提交前, 界面收到新表列表时读到的已是新值。
+            snap.currentTableId?.takeIf { it in restoredIds }?.let { previous ->
+                if (previous !in presentIds || AppPrefs.getCurrentTableId(context) !in restoredIds) {
+                    AppPrefs.setCurrentTableId(context, previous)
+                }
+            }
+        }
+        // 只处理因本次恢复而出现或消失的课表, 仍存在的课表保留当前调休设置。
+        (presentIds - restoredIds).forEach { AppPrefs.clearHolidayTransfers(context, it) }
+        (restoredIds - presentIds).forEach { id ->
+            snap.holidayTransfers[id]?.let { AppPrefs.setHolidayTransfers(context, id, it) }
         }
     }
 
@@ -74,10 +101,15 @@ class ScheduleRepository(private val db: AppDatabase) {
     suspend fun restoreLastSnapshot(): Boolean {
         val undoSnap = UndoManager.poll() ?: return false
         // 把"撤回前"库态(=当前库态)落入 redo 槽, 用户点 redo 时再恢复回去。
-        val redoSnap = snapshotCurrent()
+        val redoSnap: UndoSnapshot
         UndoManager.restoring = true
         try {
+            redoSnap = snapshotCurrent()
             applySnapshot(undoSnap)
+        } catch (error: Throwable) {
+            // 恢复事务回滚后库态未变, 把这一步放回去
+            UndoManager.reinsertForRedoSymmetry(undoSnap)
+            throw error
         } finally {
             UndoManager.restoring = false
         }
@@ -90,10 +122,14 @@ class ScheduleRepository(private val db: AppDatabase) {
     /** 取消最近一次撤回: redo 槽快照恢复回库, undo 槽收回当前库态。false = 无可取消。 */
     suspend fun redoLastUndo(): Boolean {
         val redoSnap = UndoManager.pollRedo() ?: return false
-        val undoSnap = snapshotCurrent()
+        val undoSnap: UndoSnapshot
         UndoManager.restoring = true
         try {
+            undoSnap = snapshotCurrent()
             applySnapshot(redoSnap)
+        } catch (error: Throwable) {
+            UndoManager.recordRedo(redoSnap)
+            throw error
         } finally {
             UndoManager.restoring = false
         }
@@ -103,6 +139,13 @@ class ScheduleRepository(private val db: AppDatabase) {
         onDataChanged()
         pruneDefaultTopPrefs()
         return true
+    }
+
+    /** 把多个写调用合成一次提交: 中途失败整体回滚, 提交后只通知一次。 */
+    suspend fun <T> atomically(block: suspend () -> T): T {
+        val result = db.withTransaction { block() }
+        onDataChanged()
+        return result
     }
 
     // ========== TimeTable ==========
@@ -130,7 +173,7 @@ class ScheduleRepository(private val db: AppDatabase) {
         val missingNode = com.lingion.sleepy.util.TimeTableUtils.firstMissingCourseNode(
             courses, com.lingion.sleepy.util.TimeTableUtils.parseTimeSlotRows(timeJson)
         ) ?: return
-        throw IllegalArgumentException(SleepyApp.get().getString(com.lingion.sleepy.R.string.slot_time_required, missingNode))
+        throw IllegalArgumentException(com.lingion.sleepy.util.LocaleHelper.wrapDefault(SleepyApp.get()).getString(com.lingion.sleepy.R.string.slot_time_required, missingNode))
     }
 
     /** Back up and append in one transaction; a failed write leaves no partial backup. */
@@ -212,10 +255,12 @@ class ScheduleRepository(private val db: AppDatabase) {
                 "Updated course IDs must be unique and belong to the target timetable"
             }
             val bound = table.periodTableId?.let { periodTableDao.getById(it) }
-            val effective = table.hydratedWith(bound)
+            // 写回的是作息表的基准时间, 不能用按今天季节覆盖后的有效时间
+            val baseJson = bound?.timeJson ?: table.timeJson
+            val baseNodes = bound?.nodesPerDay ?: table.nodesPerDay
             val extended = com.lingion.sleepy.util.CourseImportPolicy.mergeTimeJson(
-                effective.timeJson, incomingTimeJson,
-                maxOf(effective.nodesPerDay, courses.maxOfOrNull { it.startNode + it.step - 1 } ?: 0)
+                baseJson, incomingTimeJson,
+                maxOf(baseNodes, courses.maxOfOrNull { it.startNode + it.step - 1 } ?: 0)
             )
             captureForUndo()
             val generatedGroups = mutableMapOf<String, String>()
@@ -236,7 +281,7 @@ class ScheduleRepository(private val db: AppDatabase) {
                 SleepyApp.get(), db.courseColorDao(), inserts
             )
             val maxNode = com.lingion.sleepy.util.TimeTableUtils.parseTimeSlotRows(extended)
-                .maxOfOrNull { it.node } ?: effective.nodesPerDay
+                .maxOfOrNull { it.node } ?: baseNodes
             if (bound != null && (extended != bound.timeJson || maxNode != bound.nodesPerDay)) {
                 periodTableDao.update(bound.copy(
                     timeJson = extended, nodesPerDay = maxNode, updatedAt = AppClock.millis()
@@ -255,10 +300,13 @@ class ScheduleRepository(private val db: AppDatabase) {
 
     suspend fun insertTable(table: TimeTableEntity): Long {
         requirePositiveWeekCount(table)
-        captureForUndo()
-        val id = tableDao.insert(table)
-        if (table.isDefault || tableDao.count() == 1) {
-            tableDao.setDefault(id)
+        val id = db.withTransaction {
+            captureForUndo()
+            val inserted = tableDao.insert(table)
+            if (table.isDefault || tableDao.count() == 1) {
+                tableDao.setDefault(inserted)
+            }
+            inserted
         }
         return id
     }
@@ -330,8 +378,10 @@ class ScheduleRepository(private val db: AppDatabase) {
 
     suspend fun updateTable(table: TimeTableEntity) {
         requirePositiveWeekCount(table)
-        captureForUndo()
-        tableDao.update(table)
+        db.withTransaction {
+            captureForUndo()
+            tableDao.update(table)
+        }
         onDataChanged()
     }
 
@@ -352,17 +402,19 @@ class ScheduleRepository(private val db: AppDatabase) {
         writeTimeDomain: Boolean = false
     ) {
         requirePositiveWeekCount(table)
-        val current = tableDao.getById(table.id) ?: return
-        captureForUndo()
-        val merged = current.copy(
-            name = table.name,
-            startDate = table.startDate,
-            maxWeek = table.maxWeek,
-            timeJson = if (writeTimeDomain) table.timeJson else current.timeJson,
-            smartConfigJson = if (writeTimeDomain) table.smartConfigJson else current.smartConfigJson,
-            nodesPerDay = if (writeTimeDomain) table.nodesPerDay else current.nodesPerDay
-        )
-        if (merged != current) tableDao.update(merged)
+        db.withTransaction {
+            val current = tableDao.getById(table.id) ?: return@withTransaction
+            captureForUndo()
+            val merged = current.copy(
+                name = table.name,
+                startDate = table.startDate,
+                maxWeek = table.maxWeek,
+                timeJson = if (writeTimeDomain) table.timeJson else current.timeJson,
+                smartConfigJson = if (writeTimeDomain) table.smartConfigJson else current.smartConfigJson,
+                nodesPerDay = if (writeTimeDomain) table.nodesPerDay else current.nodesPerDay
+            )
+            if (merged != current) tableDao.update(merged)
+        }
         onDataChanged()
     }
 
@@ -378,10 +430,10 @@ class ScheduleRepository(private val db: AppDatabase) {
         periodTable: com.lingion.sleepy.data.entity.PeriodTableEntity
     ) {
         requirePositiveWeekCount(table)
-        val current = tableDao.getById(table.id) ?: return
-        if (periodTableDao.getById(periodTable.id) == null) return
-        captureForUndo()
         db.withTransaction {
+            val current = tableDao.getById(table.id) ?: return@withTransaction
+            if (periodTableDao.getById(periodTable.id) == null) return@withTransaction
+            captureForUndo()
             tableDao.update(
                 current.copy(
                     name = table.name,
@@ -408,16 +460,16 @@ class ScheduleRepository(private val db: AppDatabase) {
         periodContent: com.lingion.sleepy.data.entity.PeriodTableEntity? = null
     ) {
         requirePositiveWeekCount(table)
-        val current = tableDao.getById(table.id) ?: return
-        if (periodTableId != null && periodTableDao.getById(periodTableId) == null) return
-        if (periodContent != null && periodTableDao.getById(periodContent.id) == null) return
-        if (current.periodTableId == periodTableId && periodContent == null) {
-            // 绑定关系与目标内容都没变 — 退化为纯元数据写; 解绑态写时间域(兼容列即真值)
-            updateTableMetadata(table, writeTimeDomain = periodTableId == null)
-            return
-        }
-        captureForUndo()
         db.withTransaction {
+            val current = tableDao.getById(table.id) ?: return@withTransaction
+            if (periodTableId != null && periodTableDao.getById(periodTableId) == null) return@withTransaction
+            if (periodContent != null && periodTableDao.getById(periodContent.id) == null) return@withTransaction
+            if (current.periodTableId == periodTableId && periodContent == null) {
+                // 绑定关系与目标内容都没变 — 退化为纯元数据写; 解绑态写时间域(兼容列即真值)
+                updateTableMetadata(table, writeTimeDomain = periodTableId == null)
+                return@withTransaction
+            }
+            captureForUndo()
             val next = when {
                 current.periodTableId == null && periodTableId != null ->
                     TimeTableEntity.snapshotForBind(current, periodTableId)
@@ -458,8 +510,8 @@ class ScheduleRepository(private val db: AppDatabase) {
         previousTimeJson: String? = null
     ) {
         requirePositiveWeekCount(table)
-        captureForUndo()
         db.withTransaction {
+            captureForUndo()
             val current = tableDao.getById(table.id)
             val bound = current?.periodTableId?.let { periodTableDao.getById(it) }
             val oldJson = previousTimeJson ?: current?.hydratedWith(bound)?.timeJson.orEmpty()
@@ -492,13 +544,27 @@ class ScheduleRepository(private val db: AppDatabase) {
     }
 
     suspend fun deleteTable(id: Long) {
-        captureForUndo()
         // 删除前先取该表全部课程 id：tableDao.deleteById 靠外键 CASCADE 级联删课程，
         //   删完后这些 id 已不在库里，scheduleAll → cancelAll 按"现存课程"枚举 cancel 不到它们，
         //   当天已排的课程级课前闹钟（RC_BEFORE_CLASS_BASE+cid）会残留到点继续响。
         //   因此必须在删除前捕获 id 列表，删除后对这些"孤儿 id"显式取消闹钟。
-        val orphanCourseIds = courseDao.getByTable(id).map { it.id }
-        tableDao.deleteById(id)
+        val orphanCourseIds = db.withTransaction {
+            captureForUndo()
+            val ids = courseDao.getByTable(id).map { it.id }
+            val wasDefault = tableDao.getDefault()?.id == id
+            tableDao.deleteById(id)
+            // 默认表被删时在同一事务里指定继任者(与界面兜底同序: 最新创建的一张),
+            // 否则库里没有默认表, 界面、小组件、提醒各自回落到不同的表。
+            val successor = if (wasDefault) tableDao.getAll().firstOrNull()?.id else null
+            if (successor != null) tableDao.setDefault(successor)
+            ids
+        }
+        val app = SleepyApp.get()
+        if (AppPrefs.getCurrentTableId(app) == id) {
+            val defaultId = tableDao.getDefault()?.id
+            if (defaultId != null) AppPrefs.setCurrentTableId(app, defaultId)
+            else AppPrefs.clearCurrentTableId(app)
+        }
         // issue#44: 同步清该表调休映射(SharedPreferences 孤儿 key 防残留)
         try { AppPrefs.clearHolidayTransfers(SleepyApp.get(), id) } catch (_: Exception) {}
         if (orphanCourseIds.isNotEmpty()) {
@@ -560,25 +626,29 @@ class ScheduleRepository(private val db: AppDatabase) {
 
     /** 新建时间节次表, 返回新 id。独立写动作 = 独立撤回单元。 */
     suspend fun insertPeriodTable(table: com.lingion.sleepy.data.entity.PeriodTableEntity): Long {
-        captureForUndo()
-        val now = AppClock.millis()
-        val withStamp = if (table.createdAt == 0L) table.copy(createdAt = now, updatedAt = now) else table
-        return periodTableDao.insert(withStamp)
+        return db.withTransaction {
+            captureForUndo()
+            val now = AppClock.millis()
+            val withStamp = if (table.createdAt == 0L) table.copy(createdAt = now, updatedAt = now) else table
+            periodTableDao.insert(withStamp)
+        }
     }
 
     /**
      * 复制时间节次表(设计 §4.2): 生成新实体, 原表与原绑定关系零改动。返回新副本 id。
      */
     suspend fun copyPeriodTable(sourceId: Long): Long {
-        val src = periodTableDao.getById(sourceId) ?: return -1L
-        captureForUndo()
-        val copy = src.copy(
-            id = 0,
-            name = src.name,   // 名称原样保留, UI 层决定是否加"副本"后缀
-            createdAt = AppClock.millis(),
-            updatedAt = AppClock.millis()
-        )
-        return periodTableDao.insert(copy)
+        return db.withTransaction {
+            val src = periodTableDao.getById(sourceId) ?: return@withTransaction -1L
+            captureForUndo()
+            val copy = src.copy(
+                id = 0,
+                name = src.name,   // 名称原样保留, UI 层决定是否加"副本"后缀
+                createdAt = AppClock.millis(),
+                updatedAt = AppClock.millis()
+            )
+            periodTableDao.insert(copy)
+        }
     }
 
     /**
@@ -586,15 +656,17 @@ class ScheduleRepository(private val db: AppDatabase) {
      * 返回新副本 id, 源不存在返回 -1。
      */
     suspend fun copyPeriodTableAs(sourceId: Long, newName: String): Long {
-        val src = periodTableDao.getById(sourceId) ?: return -1L
-        captureForUndo()
-        val copy = src.copy(
-            id = 0,
-            name = newName,
-            createdAt = AppClock.millis(),
-            updatedAt = AppClock.millis()
-        )
-        return periodTableDao.insert(copy)
+        return db.withTransaction {
+            val src = periodTableDao.getById(sourceId) ?: return@withTransaction -1L
+            captureForUndo()
+            val copy = src.copy(
+                id = 0,
+                name = newName,
+                createdAt = AppClock.millis(),
+                updatedAt = AppClock.millis()
+            )
+            periodTableDao.insert(copy)
+        }
     }
 
     /**
@@ -606,11 +678,11 @@ class ScheduleRepository(private val db: AppDatabase) {
      * 悬空目标拒绝, 无效动作不拍撤回快照。
      */
     suspend fun bindPeriodTable(timeTableId: Long, periodTableId: Long?) {
-        val table = tableDao.getById(timeTableId) ?: return
-        if (periodTableId != null && periodTableDao.getById(periodTableId) == null) return
-        if (table.periodTableId == periodTableId) return
-        captureForUndo()
         db.withTransaction {
+            val table = tableDao.getById(timeTableId) ?: return@withTransaction
+            if (periodTableId != null && periodTableDao.getById(periodTableId) == null) return@withTransaction
+            if (table.periodTableId == periodTableId) return@withTransaction
+            captureForUndo()
             val next = when {
                 table.periodTableId == null && periodTableId != null ->
                     TimeTableEntity.snapshotForBind(table, periodTableId)
@@ -628,8 +700,10 @@ class ScheduleRepository(private val db: AppDatabase) {
      * 标准课程保持节次绑定；随标准上界顺延的边缘课程保留其边缘身份。
      */
     suspend fun updatePeriodTable(table: com.lingion.sleepy.data.entity.PeriodTableEntity) {
-        captureForUndo()
-        db.withTransaction { updateSharedPeriodPreservingEdgeCourses(table) }
+        db.withTransaction {
+            captureForUndo()
+            updateSharedPeriodPreservingEdgeCourses(table)
+        }
         onDataChanged()
     }
 
@@ -657,10 +731,13 @@ class ScheduleRepository(private val db: AppDatabase) {
     suspend fun savePeriodTable(
         table: com.lingion.sleepy.data.entity.PeriodTableEntity
     ): Int {
-        if (periodTableDao.getById(table.id) == null) return 0
-        captureForUndo()
-        val boundCount = periodTableDao.boundTableCount(table.id)
-        db.withTransaction { updateSharedPeriodPreservingEdgeCourses(table) }
+        val boundCount = db.withTransaction {
+            if (periodTableDao.getById(table.id) == null) return@withTransaction null
+            captureForUndo()
+            val count = periodTableDao.boundTableCount(table.id)
+            updateSharedPeriodPreservingEdgeCourses(table)
+            count
+        } ?: return 0
         onDataChanged()
         return boundCount
     }
@@ -697,21 +774,26 @@ class ScheduleRepository(private val db: AppDatabase) {
     suspend fun getCourse(id: Long): CourseEntity? = courseDao.getById(id)
 
     suspend fun insertCourse(course: CourseEntity): Long {
-        captureForUndo()
-        val id = courseDao.insert(course)
+        val id = db.withTransaction {
+            captureForUndo()
+            courseDao.insert(course)
+        }
         onDataChanged()
         return id
     }
 
     suspend fun insertCourses(courses: List<CourseEntity>): List<Long> {
-        captureForUndo()
-        // 导入时以规范化课程名为身份；时间、教师、教室只属于课程的一个时段。
-        // 认亲（spec §2.4）: 全库同名课 → 继承旧 groupId → 持久 hue 命中 → 颜色跨导入不变。
-        val withGroupIds = assignGroupIds(courses, knownNameToGroupId(courseDao.getAll()))
-        val ids = courseDao.insertAll(withGroupIds)
-        com.lingion.sleepy.util.CourseColorWriteGlue.persistNewGroupHues(
-            SleepyApp.get(), db.courseColorDao(), withGroupIds
-        )
+        val ids = db.withTransaction {
+            captureForUndo()
+            // 导入时以规范化课程名为身份；时间、教师、教室只属于课程的一个时段。
+            // 认亲（spec §2.4）: 全库同名课 → 继承旧 groupId → 持久 hue 命中 → 颜色跨导入不变。
+            val withGroupIds = assignGroupIds(courses, knownNameToGroupId(courseDao.getAll()))
+            val inserted = courseDao.insertAll(withGroupIds)
+            com.lingion.sleepy.util.CourseColorWriteGlue.persistNewGroupHues(
+                SleepyApp.get(), db.courseColorDao(), withGroupIds
+            )
+            inserted
+        }
         onDataChanged()
         return ids
     }
@@ -721,15 +803,19 @@ class ScheduleRepository(private val db: AppDatabase) {
      * 落库绕过 assignGroupIds — 否则同名不同 token 的分区会被静默合并, 分区往返被破坏。
      */
     suspend fun insertCoursesKeepingGroups(courses: List<CourseEntity>): List<Long> {
-        captureForUndo()
-        val ids = courseDao.insertAll(courses)
+        val ids = db.withTransaction {
+            captureForUndo()
+            courseDao.insertAll(courses)
+        }
         onDataChanged()
         return ids
     }
 
     suspend fun updateCourse(course: CourseEntity) {
-        captureForUndo()
-        courseDao.update(course)
+        db.withTransaction {
+            captureForUndo()
+            courseDao.update(course)
+        }
         onDataChanged()
     }
 
@@ -738,10 +824,14 @@ class ScheduleRepository(private val db: AppDatabase) {
         courseDao.getByGroupId(tableId, groupId)
 
     suspend fun deleteCourse(id: Long) {
-        captureForUndo()
-        val course = courseDao.getById(id) ?: return
-        courseDao.deleteById(id)
-        reclaimUnusedEdgeNodes(course.tableId)
+        val deleted = db.withTransaction {
+            val course = courseDao.getById(id) ?: return@withTransaction false
+            captureForUndo()
+            courseDao.deleteById(id)
+            reclaimUnusedEdgeNodes(course.tableId)
+            true
+        }
+        if (!deleted) return
         onDataChanged()
         pruneDefaultTopPrefs()
     }
@@ -764,8 +854,16 @@ class ScheduleRepository(private val db: AppDatabase) {
                 AppPrefs.getHolidayTransfers(SleepyApp.get(), table.id) != expectedTransfers) return@withTransaction false
             captureForUndo()
             if (timeJson != expectedTable.timeJson) {
-                if (period != null) periodTableDao.update(period.copy(timeJson = timeJson))
-                else tableDao.update(table.copy(timeJson = timeJson))
+                if (period != null) {
+                    // 编辑页拿到的是当季有效时间, 只把本次改动的节次写回基准时间。
+                    // 边缘节次的增改不重排既有节号, 其他绑定课表的课程无需迁移。
+                    val merged = applyPeriodRowChanges(period.timeJson, expectedTable.timeJson, timeJson)
+                    periodTableDao.update(period.copy(
+                        timeJson = merged,
+                        nodesPerDay = com.lingion.sleepy.util.TimeTableUtils.parseTimeSlotRows(merged).size,
+                        updatedAt = AppClock.millis(),
+                    ))
+                } else tableDao.update(table.copy(timeJson = timeJson))
             }
             if (editingGroup != null) {
                 val diff = com.lingion.sleepy.data.diff.RowKeyDiffer.diff(drafts, expectedCourses.filter { it.groupId == editingGroup })
@@ -783,6 +881,18 @@ class ScheduleRepository(private val db: AppDatabase) {
         }
         if (saved) { pruneDefaultTopPrefs(); onDataChanged() }
         return saved
+    }
+
+    /** 把 [before] 到 [after] 的节次增删改套到 [base] 上, 未改动的节次保留 base 的钟点。 */
+    private fun applyPeriodRowChanges(base: String, before: String, after: String): String {
+        if (base == before) return after
+        val utils = com.lingion.sleepy.util.TimeTableUtils
+        val old = utils.parseTimeSlotRows(before).associateBy { it.node }
+        val new = utils.parseTimeSlotRows(after).associateBy { it.node }
+        val rows = utils.parseTimeSlotRows(base).associateBy { it.node }.toMutableMap()
+        (old.keys - new.keys).forEach { rows.remove(it) }
+        new.values.filter { old[it.node] != it }.forEach { rows[it.node] = it }
+        return utils.buildTimeJsonFromRows(rows.values.sortedBy { it.node })
     }
 
     /** Compare the preview snapshot inside the write transaction; never overwrite a changed schedule. */
@@ -833,10 +943,14 @@ class ScheduleRepository(private val db: AppDatabase) {
 
     /** 删除同 groupId 全部记录。防呆: 空 groupId 拒删(否则整表空组课程全没了) */
     suspend fun deleteCourseGroup(tableId: Long, groupId: String) {
-        captureForUndo()
-        if (groupId.isBlank()) return
-        courseDao.deleteByGroupId(tableId, groupId)
-        reclaimUnusedEdgeNodes(tableId)
+        val deleted = db.withTransaction {
+            if (groupId.isBlank() || courseDao.getByGroupId(tableId, groupId).isEmpty()) return@withTransaction false
+            captureForUndo()
+            courseDao.deleteByGroupId(tableId, groupId)
+            reclaimUnusedEdgeNodes(tableId)
+            true
+        }
+        if (!deleted) return
         onDataChanged()
         pruneDefaultTopPrefs()
     }
@@ -872,7 +986,11 @@ class ScheduleRepository(private val db: AppDatabase) {
             timeJson, used
         )
         if (reclaimed != timeJson) {
-            if (period != null) periodTableDao.update(period.copy(timeJson = reclaimed))
+            if (period != null) periodTableDao.update(period.copy(
+                timeJson = reclaimed,
+                nodesPerDay = com.lingion.sleepy.util.TimeTableUtils.parseTimeSlotRows(reclaimed).size,
+                updatedAt = AppClock.millis(),
+            ))
             else tableDao.update(table.copy(timeJson = reclaimed))
         }
     }
@@ -902,6 +1020,8 @@ class ScheduleRepository(private val db: AppDatabase) {
      * 修复：之前只刷 widget 不重排通知，导致编辑课表后课前提醒/流体云仍按旧时间。
      */
     private suspend fun onDataChanged() {
+        // 处在外层事务内时不刷新, 由 [atomically] 在提交后统一通知
+        if (db.inTransaction()) return
         val app = SleepyApp.get()
         WidgetUpdater.notifyDataChanged(app)
         try {

@@ -94,6 +94,7 @@ object RemoteViewsWidgetHelper {
         val bmp = renderBitmap(data, wDp.toFloat(), hDp.toFloat())
         val views = RemoteViews(context.packageName, layoutRes)
         views.setImageViewBitmap(R.id.widget_bitmap, bmp)
+        views.setContentDescription(R.id.widget_bitmap, WidgetDescription.of(context, awm, widgetId, data))
         val pi = PendingIntent.getActivity(
             context, WidgetRoutes.tapRequestCode(widgetId),
             WidgetRoutes.tapIntent(context),
@@ -144,7 +145,8 @@ object RemoteViewsWidgetHelper {
         scopeExtra: String,
         configureViews: ((RemoteViews) -> Unit)? = null,
         stripHeaderless: Boolean = false,
-        pushGen: Long = 0L
+        pushGen: Long = 0L,
+        stripVariant: WidgetVariant = WidgetVariant.REGULAR
     ) {
         val views = RemoteViews(context.packageName, layoutRes)
         // null 壳 (v3 导航布局无壳层): 对不存在 id 的 action 会炸整次 apply, 必须跳过
@@ -156,6 +158,7 @@ object RemoteViewsWidgetHelper {
             putExtra(ScrollStripService.StripFactory.EXTRA_WIDGET_ID, widgetId)
             putExtra(ScrollStripService.StripFactory.EXTRA_SCOPE, scopeExtra)
             putExtra(ScrollStripService.StripFactory.EXTRA_EMPTY_HEADER, stripHeaderless)
+            putExtra(ScrollStripService.StripFactory.EXTRA_VARIANT, stripVariant.name)
             data = android.net.Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
         }
         views.setRemoteAdapter(R.id.widget_strip_list, svcIntent)

@@ -151,7 +151,10 @@ class WeekGridWidePreviewTest {
                 provider = ComponentName(app, WeekGridHorizontalWidgetProvider::class.java)
             })
             WidgetBoundaryScheduler.armNext(app)
-            assertTrue("horizontal components do not contribute rolling period boundaries", boundaries().isEmpty())
+            val midnight = now.toLocalDate().plusDays(1).atStartOfDay()
+                .atZone(com.lingion.sleepy.util.AppClock.zone).toInstant().toEpochMilli()
+            assertEquals("horizontal components only keep the next-midnight refresh",
+                listOf(midnight), boundaries().map { it.triggerAtMs })
         } finally { com.lingion.sleepy.util.AppClock.reset() }
     }
 }

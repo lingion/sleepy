@@ -35,6 +35,24 @@ object MigrationPrefsCodec {
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
+    /**
+     * 本机用 getInt / getLong 读取的键。iOS 端的旧备份把整型键标成 LONG,
+     * 原样写回后 getInt 抛 ClassCastException, 所以恢复时按键名还原宽度;
+     * 越界值与非整数信封一律跳过。新增此类偏好键时要同步本表。
+     */
+    private val INT_KEYS = setOf(
+        "before_class_minutes",
+        "undo_depth",
+        "calendar_import_reminder_minutes",
+        "calendar_import_first_alarm_minutes",
+        "course_color_mode",
+    )
+    private val LONG_KEYS = setOf("current_selected_table_id", "calendar_import_target_id")
+    private val LONG_KEY_PREFIXES = listOf("app_widget_", "today_nav_sel_", "today_nav_anchor_")
+    private val INT_RANGE = Int.MIN_VALUE.toLong()..Int.MAX_VALUE.toLong()
+
+    private fun PrefValue.isIntegral(): Boolean = type == PrefType.INT || type == PrefType.LONG
+
     fun encode(snapshot: PrefsSnapshot): String =
         json.encodeToString(PrefsSnapshot.serializer(), snapshot)
 
@@ -63,6 +81,32 @@ object MigrationPrefsCodec {
     }
 
     /**
+     * 合并导入时处理引用课表 ID 的键: 课表在本机换了新 ID, 按 [tableIdMap] 改写,
+     * 映射不到的丢弃; 当前课表与小组件绑定在本机已有值时保留本机。
+     */
+    fun remapTableIds(
+        snapshot: PrefsFileSnapshot,
+        local: SharedPreferences,
+        tableIdMap: Map<Long, Long>,
+    ): PrefsFileSnapshot {
+        val entries = LinkedHashMap<String, PrefValue>()
+        for ((key, value) in snapshot.entries) {
+            when {
+                key == "current_selected_table_id" || key.startsWith("app_widget_") -> {
+                    val newId = tableIdMap[value.number]
+                    if (newId != null && !local.contains(key)) entries[key] = value.copy(number = newId)
+                }
+                key.startsWith("holiday_transfer_") -> {
+                    val newId = tableIdMap[key.removePrefix("holiday_transfer_").toLongOrNull()]
+                    if (newId != null) entries["holiday_transfer_$newId"] = value
+                }
+                else -> entries[key] = value
+            }
+        }
+        return PrefsFileSnapshot(entries)
+    }
+
+    /**
      * 写回单个 SharedPreferences。
      * @param merge true=仅覆盖同名键; false=先 clear 再写入 (模块级全量替换)。
      */
@@ -70,6 +114,15 @@ object MigrationPrefsCodec {
         val editor = prefs.edit()
         if (!merge) editor.clear()
         for ((key, value) in snapshot.entries) {
+            // 读取端按固定类型取值的数值键以本机声明类型为准, 不信任信封类型
+            if (key in INT_KEYS) {
+                if (value.isIntegral() && value.number in INT_RANGE) editor.putInt(key, value.number.toInt())
+                continue
+            }
+            if (key in LONG_KEYS || LONG_KEY_PREFIXES.any { key.startsWith(it) }) {
+                if (value.isIntegral()) editor.putLong(key, value.number)
+                continue
+            }
             when (value.type) {
                 PrefType.BOOL -> editor.putBoolean(key, value.bool)
                 PrefType.INT -> editor.putInt(key, value.number.toInt())
@@ -94,6 +147,8 @@ object MigrationPrefsFileMap {
         "widget_scroll_prefs",
         "widget_compact_window_prefs",
         "widget_today_nav",
+        "widget_today_appearance",
+        "widget_wide_grid",
     )
     val PERSISTED_STATE: List<String> = emptyList() // Android 端当前无独立持久态; 预留给两端未来扩展
 

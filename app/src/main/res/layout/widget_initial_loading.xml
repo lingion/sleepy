@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 小组件刚添加、首次渲染推送到达前桌面显示的占位。自带底色, 文字可读性不依赖壁纸。 -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_loading_background"
+    android:gravity="center"
+    android:text="@string/loading"
+    android:textColor="@color/widget_loading_text"
+    android:textSize="14sp" />

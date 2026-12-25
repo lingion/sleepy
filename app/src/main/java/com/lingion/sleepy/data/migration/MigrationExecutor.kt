@@ -90,6 +90,9 @@ object MigrationExecutor {
         return MigrationPrefsCodec.PrefsSnapshot(files)
     }
 
+    /**
+     * @param inTransaction 数据库写入的事务包装, 正式调用方传 Room 的 withTransaction。
+     */
     suspend fun import(
         bytes: ByteArray,
         mode: ImportMode,
@@ -98,49 +101,52 @@ object MigrationExecutor {
         timeTableDao: TimeTableDao,
         periodTableDao: PeriodTableDao,
         importDraftDao: ImportDraftDao,
+        inTransaction: suspend (suspend () -> Unit) -> Unit = { it() },
     ): ImportReport {
-        // 先完整校验并解码, 任何坏包都在触碰本机数据之前失败
+        // 先完整校验并解码全部模块, 任何坏包都在触碰本机数据之前失败
         val content = MigrationPackageCodec.read(bytes)
+        val database = content.modules[MigrationModule.DATABASE]?.let(MigrationDatabaseCodec::decode)
+        val prefModules = content.modules.entries
+            .filter { it.key != MigrationModule.DATABASE && it.key != MigrationModule.CREDENTIALS }
+            .sortedBy { it.key.ordinal }
+            .map { it.key to MigrationPrefsCodec.decode(it.value) }
         var counts = ImportCounts()
         val applied = mutableListOf<MigrationModule>()
+        var tableIdMap: Map<Long, Long> = emptyMap()
 
-        for ((module, payload) in content.modules.entries.sortedBy { it.key.ordinal }) {
-            when (module) {
-                MigrationModule.DATABASE -> {
-                    val snapshot = MigrationDatabaseCodec.decode(payload)
-                    when (mode) {
-                        ImportMode.OVERWRITE ->
-                            MigrationDatabaseCodec.applyOverwrite(snapshot, courseDao, timeTableDao, periodTableDao, importDraftDao)
-                        ImportMode.MERGE ->
-                            MigrationDatabaseCodec.applyMerge(snapshot, courseDao, timeTableDao, periodTableDao, importDraftDao)
+        if (database != null) {
+            inTransaction {
+                tableIdMap = when (mode) {
+                    ImportMode.OVERWRITE -> {
+                        MigrationDatabaseCodec.applyOverwrite(database, courseDao, timeTableDao, periodTableDao, importDraftDao)
+                        emptyMap()
                     }
-                    counts = counts.copy(
-                        periodTables = snapshot.periodTables.size,
-                        timeTables = snapshot.timeTables.size,
-                        courses = snapshot.courses.size,
-                        importDrafts = snapshot.importDrafts.size,
-                    )
-                    applied += module
+                    ImportMode.MERGE ->
+                        MigrationDatabaseCodec.applyMerge(database, courseDao, timeTableDao, periodTableDao, importDraftDao)
                 }
-
-                MigrationModule.PREFERENCES,
-                MigrationModule.WIDGETS,
-                MigrationModule.PERSISTED_STATE,
-                -> {
-                    val snapshot = MigrationPrefsCodec.decode(payload)
-                    // 包内缺失的 prefs 文件不动本机; 包内文件按 mode 决定整文件替换或同名覆盖
-                    for ((fileName, fileSnapshot) in snapshot.files) {
-                        MigrationPrefsCodec.apply(prefsStore.open(fileName), fileSnapshot, merge = mode == ImportMode.MERGE)
-                    }
-                    counts = counts.copy(
-                        prefFiles = counts.prefFiles + snapshot.files.size,
-                        prefKeys = counts.prefKeys + snapshot.files.values.sumOf { it.entries.size },
-                    )
-                    applied += module
-                }
-
-                MigrationModule.CREDENTIALS -> continue // 未知历史内容, 忽略
             }
+            counts = counts.copy(
+                periodTables = database.periodTables.size,
+                timeTables = database.timeTables.size,
+                courses = with(MigrationDatabaseCodec) { database.restorableCourses().size },
+                importDrafts = database.importDrafts.size,
+            )
+            applied += MigrationModule.DATABASE
+        }
+
+        for ((module, snapshot) in prefModules) {
+            // 包内缺失的 prefs 文件不动本机; 包内文件按 mode 决定整文件替换或同名覆盖
+            for ((fileName, fileSnapshot) in snapshot.files) {
+                val prefs = prefsStore.open(fileName)
+                val merge = mode == ImportMode.MERGE
+                val effective = if (merge) MigrationPrefsCodec.remapTableIds(fileSnapshot, prefs, tableIdMap) else fileSnapshot
+                MigrationPrefsCodec.apply(prefs, effective, merge = merge)
+            }
+            counts = counts.copy(
+                prefFiles = counts.prefFiles + snapshot.files.size,
+                prefKeys = counts.prefKeys + snapshot.files.values.sumOf { it.entries.size },
+            )
+            applied += module
         }
         return ImportReport(
             mode = mode,

@@ -42,13 +42,13 @@ class WidgetInfoXmlContractTest {
             // 横竖两款固定网格缩到四行以下会截断，其余可自由缩放。
             val fixedGrid = name in setOf("week_grid_vertical_widget_info", "week_grid_horizontal_widget_info")
             mapOf(
-                "description" to "@string/${stringNames[variant.displayNameRes]}",
+                "description" to "@string/${stringNames.getValue(variant.displayNameRes).removeSuffix("_label")}_description",
                 "minWidth" to "${variant.widthDp}dp",
                 "minHeight" to "${variant.heightDp}dp",
                 "minResizeWidth" to if (fixedGrid) "300dp" else "40dp",
                 "minResizeHeight" to if (fixedGrid) "160dp" else "40dp",
                 "resizeMode" to "horizontal|vertical",
-                "initialLayout" to "@layout/widget_bitmap_container",
+                "initialLayout" to "@layout/widget_initial_loading",
                 // 声明 configure 会在添加时弹出白屏；声明 keyguard 会让部分厂商桌面无法拖放。
                 "configure" to "",
                 "widgetCategory" to "home_screen",
@@ -66,6 +66,14 @@ class WidgetInfoXmlContractTest {
     fun `manifest declares no unaudited vendor widget extensions`() {
         val names = (manifest.all("meta-data") + manifest.all("action")).map { it.attr("name") }
         assertFalse(names.toString(), names.any { it.startsWith("miui") || it.startsWith("vivo") })
+    }
+
+    /** 首次渲染到达前桌面只显示 initialLayout, 空白内容会让人以为添加失败。 */
+    @Test
+    fun `initial layout shows a loading hint on an opaque background`() {
+        val initial = parse("res/layout/widget_initial_loading.xml")
+        assertEquals("@string/loading", initial.attr("text"))
+        assertEquals("@drawable/widget_loading_background", initial.attr("background"))
     }
 
     /** RemoteViews 只能加载白名单内的控件，其余类型（包括裸 View）会让桌面显示加载失败。 */

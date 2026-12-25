@@ -2,4 +2,5 @@
 <full-backup-content>
     <include domain="database" path="sleepy.db" />
     <include domain="sharedpref" path="sleepy_prefs.xml" />
+    <include domain="sharedpref" path="custom_themes.xml" />
 </full-backup-content>

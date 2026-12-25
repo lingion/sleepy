@@ -1,5 +1,7 @@
 package com.lingion.sleepy.ui.screen.imports
 
+import com.lingion.sleepy.ui.theme.SleepyTextStyle
+import com.lingion.sleepy.ui.theme.SleepyTheme
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.clickable
@@ -25,7 +27,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.KeyboardActionHandler
@@ -580,7 +581,7 @@ private fun JwImportSchoolNameChip(
             emphasis = GlassEmphasis.Regular,
         ) {
             Box(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+                modifier = Modifier.padding(horizontal = SleepyTheme.Spacing.sm, vertical = 9.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 Text(
@@ -638,7 +639,7 @@ private fun JwImportGlassAddressField(
     val innerContent: @Composable () -> Unit = {
         if (editing) {
             if (state.text.isEmpty()) {
-                Text(hint, color = colors.onSurfaceVariant, fontSize = 15.sp, maxLines = 1)
+                Text(hint, color = colors.onSurfaceVariant, fontSize = SleepyTextStyle.sectionHead().fontSize, maxLines = 1)
             }
             BasicTextField(
                 state = state,
@@ -646,7 +647,7 @@ private fun JwImportGlassAddressField(
                     .dbgTag("jw_url_field", role = "textbox")
                     .semantics { contentDescription = hint },
                 enabled = enabled,
-                textStyle = TextStyle(color = colors.onSurface, fontSize = 15.sp, lineHeight = 20.sp),
+                textStyle = TextStyle(color = colors.onSurface, fontSize = SleepyTextStyle.sectionHead().fontSize, lineHeight = 20.sp),
                 cursorBrush = SolidColor(colors.primary),
                 lineLimits = TextFieldLineLimits.SingleLine,
                 scrollState = rememberScrollState(),
@@ -661,7 +662,7 @@ private fun JwImportGlassAddressField(
             Text(
                 text = currentUrl.ifBlank { hint },
                 color = colors.onSurface,
-                fontSize = 15.sp,
+                fontSize = SleepyTextStyle.sectionHead().fontSize,
                 lineHeight = 20.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -690,7 +691,7 @@ private fun JwImportGlassAddressField(
                 emphasis = GlassEmphasis.Regular,
             ) {
                 Box(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = SleepyTheme.Spacing.sm, vertical = 10.dp),
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     innerContent()
@@ -700,7 +701,7 @@ private fun JwImportGlassAddressField(
             Box(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
                     .glassControl(shape = CircleShape, interactionSource = interaction)
-                    .padding(horizontal = 14.dp, vertical = 11.dp),
+                    .padding(horizontal = SleepyTheme.Spacing.sm, vertical = 11.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 innerContent()
@@ -734,7 +735,7 @@ private fun JwImportGlassIconButton(
             modifier = modifier.size(44.dp).dbgTag(tag, text = label, role = "button"),
             size = 44.dp,
             iconSize = 20.dp,
-            tint = if (enabled) colors.onSurface else colors.onSurface.copy(alpha = .38f),
+            tint = if (enabled) colors.onSurface else colors.onSurface.copy(alpha = SleepyTheme.Alpha.disabled),
             iconModifier = rotationModifier,
         )
         return
@@ -764,7 +765,7 @@ private fun JwImportGlassIconButton(
                 imageVector = icon,
                 contentDescription = label,
                 modifier = rotationModifier.size(22.dp),
-                tint = if (enabled) colors.onSurface else colors.onSurface.copy(alpha = .38f),
+                tint = if (enabled) colors.onSurface else colors.onSurface.copy(alpha = SleepyTheme.Alpha.disabled),
             )
         }
     }
@@ -784,7 +785,7 @@ internal fun JwImportGlassCaptureBar(
     val captureLabel = stringResource(if (diagnosticOnly) R.string.jw_diag_capture else R.string.jw_import_page)
     val hintContent: @Composable () -> Unit = {
         Column(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = SleepyTheme.Spacing.sm, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
@@ -822,7 +823,7 @@ internal fun JwImportGlassCaptureBar(
         if (glasmioChromeEnabled()) {
             GlassSurface(
                 modifier = hintDragModifier,
-                shape = RoundedCornerShape(20.dp),
+                shape = SleepyTheme.shapes.large,
                 emphasis = GlassEmphasis.Regular,
             ) {
                 hintContent()
@@ -830,7 +831,7 @@ internal fun JwImportGlassCaptureBar(
         } else {
             Box(
                 modifier = hintDragModifier.glassControl(
-                    shape = RoundedCornerShape(20.dp),
+                    shape = SleepyTheme.shapes.large,
                     role = GlassMaterialRole.Menu,
                 ),
             ) {
