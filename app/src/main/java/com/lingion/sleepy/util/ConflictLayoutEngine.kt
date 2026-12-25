@@ -607,6 +607,22 @@ object ConflictLayoutEngine {
      */
     fun hiddenLayerCount(layerCount: Int): Int = (layerCount - 2).coerceAtLeast(0)
 
+    /** 至少有一周的重叠层数超过默认显示层数的星期, 升序。导入前用来提示, 课程可以还没有 id。 */
+    fun daysWithHiddenLayers(courses: List<CourseEntity>, timeJson: String?): List<Int> =
+        courses.mapIndexed { index, course -> course.copy(id = index + 1L) }
+            .groupBy { it.day }
+            .filterValues { dayCourses ->
+                // 同时上课的一组课, 必在其中某门课的首周、次周(单双周)或列出的周次里同时出现
+                val weeks = dayCourses.flatMapTo(sortedSetOf<Int>()) {
+                    it.explicitWeeks().orEmpty() + it.startWeek + (it.startWeek + 1)
+                }
+                weeks.any { week ->
+                    findClusters(dayCourses.filter { it.inWeek(week) }, timeJson)
+                        .any { hiddenLayerCount(chainGroups(it.courses).size) > 0 }
+                }
+            }
+            .keys.sorted()
+
     /**
      * 成员课 id → 其所在图层的代表 id(主课判定序最前课,maxWith)。
      * 气泡弹窗点选任意成员时反查该层在轮换序中的位置;与 overrideAwareLayerOrder/

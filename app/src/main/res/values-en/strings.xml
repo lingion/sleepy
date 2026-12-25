@@ -1099,6 +1099,14 @@
     <string name="import_backup_original_sub">Copy the original timetable before adding these courses</string>
     <string name="import_append_conflicts_option">Append conflicting courses</string>
     <string name="import_append_conflicts_option_sub">When off, courses conflicting with existing ones are skipped</string>
+    <string name="import_replace_current">Replace current timetable</string>
+    <string name="import_replace_current_sub">Removes the target timetable\'s courses and takes the imported name, start date and class times</string>
+    <string name="import_replace_body">Once confirmed, the courses in “%1$s” are deleted and its name, start date and class times become the values below. Check them first.</string>
+    <string name="import_external_title">Where should this go?</string>
+    <string name="import_external_body">Create a new timetable, or add these courses to “%1$s”.</string>
+    <string name="import_external_append">Add to current timetable</string>
+    <string name="import_overlap_title">More than two courses overlap</string>
+    <string name="import_overlap_body">%1$s: all of them are kept. The timetable shows two layers; tap “+N” to see the rest.</string>
     <string name="add_course_no_source">No other timetables available. Add a timetable first.</string>
     <string name="import_backup_name">%1$s - Backup</string>
     <string name="table_reminder_subtitle">Choose which timetables receive reminders</string>

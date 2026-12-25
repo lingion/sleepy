@@ -253,9 +253,9 @@ object ScheduleParser {
 
         val root = json.parseToJsonElement(jsonStr).jsonObject
         val name = root["name"]?.jsonPrimitive?.contentOrNull ?: "导入的课表"
-        val startDate = root["startDate"]?.jsonPrimitive?.contentOrNull
+        val declaredStart = root["startDate"]?.jsonPrimitive?.contentOrNull
             ?: root["tableInfo"]?.jsonObject?.get("startDate")?.jsonPrimitive?.contentOrNull
-            ?: java.time.LocalDate.now(AppClock).toString()
+        val startDate = declaredStart ?: java.time.LocalDate.now(AppClock).toString()
 
         val courseDetailJsonStr = root["courseDetailJson"]?.jsonPrimitive?.contentOrNull
         val arr = if (courseDetailJsonStr != null) {
@@ -274,6 +274,7 @@ object ScheduleParser {
 
         return lossless(name, startDate, courses, harvested.timeJson, harvested.nodesPerDay, harvested.periodTable)
             .copy(
+                undeclared = undeclaredFields(root["name"]?.jsonPrimitive?.contentOrNull, declaredStart),
                 maxWeek = root["tableInfo"]?.jsonObject?.get("maxWeek")?.jsonPrimitive?.intOrNull ?: 0,
                 importSourceJson = originalImportSource(sourceText),
                 jwSchoolSourceJson = originalJwSchoolSource(sourceText),
@@ -380,8 +381,8 @@ object ScheduleParser {
     private fun parseWakeUpJson(text: String, defaultTableId: Long, defaultColor: String, sourceText: String = text): ParseResult {
         val root = json.parseToJsonElement(text).jsonObject
         val name = root["name"]?.jsonPrimitive?.contentOrNull ?: "导入的课表"
-        val startDate = root["startDate"]?.jsonPrimitive?.contentOrNull
-            ?: java.time.LocalDate.now(AppClock).toString()
+        val declaredStart = root["startDate"]?.jsonPrimitive?.contentOrNull
+        val startDate = declaredStart ?: java.time.LocalDate.now(AppClock).toString()
         // v1.0.56 T11: 纯作息 JSON(只有 tableInfo.timeList, 无 courses)是合法形态 —
         // 空课程 + periodTable 非空 → 导入端 T9 纯作息路径只建作息表
         val arr = root["courses"]?.jsonArray
@@ -397,6 +398,7 @@ object ScheduleParser {
         val (courses, dropped) = coursesFromJson(arr, defaultTableId, defaultColor, harvested.timeJson)
         return lossless(name, startDate, courses, harvested.timeJson, harvested.nodesPerDay, harvested.periodTable)
             .copy(
+                undeclared = undeclaredFields(root["name"]?.jsonPrimitive?.contentOrNull, declaredStart),
                 maxWeek = root["tableInfo"]?.jsonObject?.get("maxWeek")?.jsonPrimitive?.intOrNull ?: 0,
                 importSourceJson = originalImportSource(sourceText),
                 jwSchoolSourceJson = originalJwSchoolSource(sourceText),
@@ -715,13 +717,14 @@ object ScheduleParser {
 
         // NEU: 整表由块模型重建(与事件写入顺序无关); 非 NEU: 逐事件收割结果。
         val timeMap = if (isNeuIcs) buildNeuTimetable(neuBlocks) else nodeTimes
+        val calendarName = textField(header, "X-WR-CALNAME")?.trim()?.takeIf { it.isNotEmpty() }
         val result = lossless(
-            textField(header, "X-WR-CALNAME")?.trim()?.takeIf { it.isNotEmpty() } ?: "导入的 ICS 课表",
+            calendarName ?: "导入的 ICS 课表",
             anchor.toString(),
             courses,
             buildTimeJson(timeMap),
             if (timeMap.isEmpty()) 0 else timeMap.lastKey()
-        )
+        ).copy(undeclared = undeclaredFields(calendarName, anchor.toString())) // 周次以 anchor 起算, 日期不能换
         val declaredWeeks = textField(header, "X-SLEEPY-MAX-WEEK")?.trim()?.toIntOrNull()?.takeIf { it > 0 }
         return if (declaredWeeks == null) result
         else result.copy(maxWeek = maxOf(declaredWeeks, courses.maxOfOrNull { it.endWeek } ?: 0))
@@ -1072,7 +1075,7 @@ object ScheduleParser {
             buildTimeJson(TreeMap(nodeTimes)),
             if (nodeTimes.isEmpty()) 0 else nodeTimes.lastKey()
         )
-        return result.copy(droppedLines = dropped + timeBlockDropped)
+        return result.copy(droppedLines = dropped + timeBlockDropped, undeclared = undeclaredFields(null, null))
     }
 
     /** 区间反写(16-1)自动排序为 (1,16) */
@@ -1247,7 +1250,7 @@ object ScheduleParser {
             courses,
             buildTimeJson(nodeTimes),
             if (nodeTimes.isEmpty()) 0 else nodeTimes.lastKey()
-        ).copy(droppedLines = dropped)
+        ).copy(droppedLines = dropped, undeclared = undeclaredFields(null, null))
     }
 
     /**
@@ -1359,7 +1362,7 @@ object ScheduleParser {
         if (courses.isEmpty()) throw IllegalArgumentException("HTML 中未能解析出任何课程")
 
         return lossless("导入的 HTML 课表", java.time.LocalDate.now(AppClock).toString(), courses, "", 0)
-            .copy(droppedLines = dropped)
+            .copy(droppedLines = dropped, undeclared = undeclaredFields(null, null))
     }
 
     /** 抽取所有 <table>...</table> 转为 List<List<String>> (按 <td>/<th>) */
@@ -1543,7 +1546,16 @@ object ScheduleParser {
         /** Optional source-provided date-aware timetable combination. */
         val comboScheduleJson: String = "",
         val jwSchoolSourceJson: String = "",
+        /** 输入没写、由解析端填了占位值的字段; 新建课表照用占位值, 覆盖已有课表时沿用原值 */
+        val undeclared: Set<TableField> = emptySet(),
     )
+
+    enum class TableField { NAME, START_DATE, MAX_WEEK }
+
+    private fun undeclaredFields(name: String?, startDate: String?): Set<TableField> = buildSet {
+        if (name.isNullOrBlank()) add(TableField.NAME)
+        if (startDate.isNullOrBlank()) add(TableField.START_DATE)
+    }
 
     /** P 区块解析产物: sourceId = 导出时的 period_tables.id(恢复共享关系的键) */
     data class ParsedPeriodTable(
