@@ -157,7 +157,7 @@ fun GeneralSettingsScreen(onBack: () -> Unit) {
                     }
                 }
                 if (SettingsLayout.isGlasmioSettings) SettingsGroupedList {
-                    SettingsGroupedContent(horizontalInset = 20.dp, verticalInset = 16.dp, content = editorContent)
+                    SettingsGroupedContent(horizontalInset = SettingsLayout.cardInset, verticalInset = 16.dp, content = editorContent)
                 }
                 else SettingsGroupedList {
                     SettingsGroupedContent(verticalArrangement = Arrangement.spacedBy(12.dp), content = editorContent)
