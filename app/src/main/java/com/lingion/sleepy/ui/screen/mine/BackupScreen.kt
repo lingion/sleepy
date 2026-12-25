@@ -306,7 +306,8 @@ fun BackupScreen(onBack: () -> Unit) {
                 Text(
                     text = stringResource(R.string.settings_migration_sub),
                     style = SettingsLayout.descriptionStyle,
-                    color = colors.onSurfaceVariant
+                    color = colors.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = SettingsLayout.cardInset),
                 )
             }
             item {
