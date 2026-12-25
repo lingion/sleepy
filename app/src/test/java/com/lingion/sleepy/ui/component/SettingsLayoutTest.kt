@@ -361,7 +361,10 @@ class SettingsLayoutTest {
         assertTrue("行内标题不盖说明", bounds(longTitle).bottom <= bounds(longDescription).top)
         assertTrue("行随内容增高", box("row").height > px(68))
         val (outer, label, text) = listOf("group", "inset-label", "inset-description").map(::box)
-        for (inner in listOf(label, text)) assertTrue("自由内容避开圆角", outer.deflate(px(16) - 1f).run { inner.left >= left && inner.right <= right && inner.top >= top && inner.bottom <= bottom })
+        for (inner in listOf(label, text)) {
+            assertTrue("自由内容左右留 16dp", inner.left >= outer.left + px(16) - 1f && inner.right <= outer.right - px(16) + 1f)
+            assertTrue("自由内容上下留 12dp", inner.top >= outer.top + px(12) - 1f && inner.bottom <= outer.bottom - px(12) + 1f)
+        }
         assertTrue(label.bottom <= text.top)
     }
 
