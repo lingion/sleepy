@@ -488,7 +488,6 @@ fun SettingsPreferenceEntry(
     if (SettingsLayout.isGlasmioSettings) {
         val colors = LocalGlassColors.current
         val hasDescription = !description.isNullOrBlank()
-        val minimumHeight = if (hasDescription || content != null) 68.dp else 52.dp
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = modifier
@@ -511,15 +510,15 @@ fun SettingsPreferenceEntry(
             Row(
                 modifier = Modifier
                     .weight(1f)
-                    .heightIn(min = minimumHeight)
+                    .heightIn(min = SettingsLayout.minRowHeight)
                     .glasmioGroupedListSeparator(colors.separator, visible = showTopSeparator)
-                    .alpha(if (enabled) 1f else SleepyTheme.Alpha.disabled)
-                    .padding(vertical = if (content != null || hasDescription) 12.dp else 8.dp),
+                    .alpha(if (enabled) 1f else SleepyTheme.Alpha.disabled),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap),
-                    modifier = Modifier.weight(1f),
+                    // Only the text owns vertical insets, so a 48dp switch never makes the row taller.
+                    modifier = Modifier.weight(1f).padding(vertical = SettingsLayout.rowInset),
                 ) {
                     Text(
                         text = title,
