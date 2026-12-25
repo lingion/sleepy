@@ -104,6 +104,23 @@ class ExternalImportTargetTest {
         assertEquals(emptyList<String>(), courseNames(1L))
     }
 
+    /** 给另一张课表导入后首页会切到它, 但保存的选择仍是旧课表 */
+    @Test fun appendTargetFollowsTheHomePageAfterAnImportSwitchedIt() {
+        insertTables()
+        val viewModel = ScheduleViewModel()
+        model = viewModel
+        await { viewModel.state.value.tables.size == 2 }
+        viewModel.selectTable(2L)
+        await { viewModel.state.value.tables.find { it.isDefault }?.id == 2L }
+        runBlocking { SleepyApp.get().repository.setDefault(1L) }
+        await { viewModel.state.value.selectedTableId == 1L }
+        assertEquals("保存的选择没有跟着变", 2L, AppPrefs.getCurrentTableId(app))
+
+        openSharedText(viewModel = viewModel)
+        await { isShown("import_external_third") }
+        compose.onNodeWithText(app.getString(R.string.import_external_body, "Default timetable")).assertExists()
+    }
+
     @Test fun newTableGoesToTheConfirmPageWithoutTouchingTheCurrentTable() {
         insertTables()
         AppPrefs.setCurrentTableId(app, 2L)
@@ -149,8 +166,10 @@ class ExternalImportTargetTest {
         Unit
     }
 
-    private fun openSharedText(targetTableId: Long = 0L, addingCourses: Boolean = false) {
-        val viewModel = ScheduleViewModel().also { model = it }
+    private fun openSharedText(
+        targetTableId: Long = 0L, addingCourses: Boolean = false, viewModel: ScheduleViewModel = ScheduleViewModel(),
+    ) {
+        model = viewModel
         MainActivity.pendingImportText = sharedText
         compose.setContent {
             MaterialTheme {

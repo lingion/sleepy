@@ -234,7 +234,7 @@ fun AddTableScreen(
 
     suspend fun acceptExternalPreview(value: ImportPreview?) {
         val current = if (value == null || value.parseResult.courses.isEmpty()) null
-            else externalAppendTarget(context)
+            else externalAppendTarget(context, viewModel.state.value.selectedTableId)
         if (value != null && current != null) externalImport = value to current else acceptPreview(value)
     }
 
@@ -2240,10 +2240,14 @@ internal fun createImportPreview(
     effectiveTimeJson = effectiveTimeJson,
 )
 
-/** The timetable shown on the home page; null when there is nothing to append to. */
-internal suspend fun externalAppendTarget(context: Context): TimeTableEntity? {
+/**
+ * The timetable shown on the home page; null when there is nothing to append to.
+ * The saved selection only covers a cold start: it goes stale when an import makes another timetable the default.
+ */
+internal suspend fun externalAppendTarget(context: Context, shownTableId: Long? = null): TimeTableEntity? {
     val repo = SleepyApp.get().repository
-    return com.lingion.sleepy.util.AppPrefs.getCurrentTableId(context)?.let { repo.getTable(it) }
+    return shownTableId?.let { repo.getTable(it) }
+        ?: com.lingion.sleepy.util.AppPrefs.getCurrentTableId(context)?.let { repo.getTable(it) }
         ?: repo.getDefaultTable()
 }
 
