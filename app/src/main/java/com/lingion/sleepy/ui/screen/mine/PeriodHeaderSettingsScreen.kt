@@ -1,8 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
 import com.lingion.sleepy.ui.theme.noRippleGlassClickable
-import com.lingion.sleepy.ui.component.liquidglass.glassControl
-import com.lingion.sleepy.ui.component.liquidglass.controlFill
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -30,17 +27,18 @@ import androidx.compose.runtime.setValue
 import kotlin.math.roundToInt
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.rememberTextMeasurer
+import com.lingion.sleepy.ui.component.rememberTimetableTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.R
 import com.lingion.sleepy.ui.component.PERIOD_HEADER_CARD_PAD_DP
 import com.lingion.sleepy.ui.component.PeriodHeaderAdaptiveFont
 import com.lingion.sleepy.ui.component.PeriodHeaderCellContent
+import com.lingion.sleepy.ui.component.PeriodHeaderColumnSize
 import com.lingion.sleepy.ui.component.SettingsFlatCard
 import com.lingion.sleepy.ui.component.SettingsFooter
 import com.lingion.sleepy.ui.component.SettingToggleRow
@@ -48,13 +46,9 @@ import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.TimeSlot
 import com.lingion.sleepy.ui.component.legacyHeaderAxis
 import com.lingion.sleepy.ui.component.periodHeaderColumnSize
-import com.lingion.sleepy.ui.component.threeLineWidthDp
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.util.AppPrefs
 import com.lingion.sleepy.util.TimetableViewportPolicy
-import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
-import com.lingion.sleepy.ui.theme.LocalUiStyle
-import com.lingion.sleepy.ui.theme.UiStyle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -237,13 +231,9 @@ private fun HeaderStylePreviews(
     )
     val colors = MaterialTheme.colorScheme
     val density = LocalDensity.current
-    val measurer = rememberTextMeasurer()
-    // 每种样式按自己的文字包络定宽; 最长样式有最长卡片, 禁截断.
-    // legacy 布局同样按实测 (标签/时间串取大) — 与三行式同一精神, 禁硬钉 68dp。
-    // 列宽与字号系数走网格同一入口 [periodHeaderColumnSize]。
-    // 字号统一 = 同一算法、同一输入 (网格当前行高的卡片内容高 → 高度驱动, 可读区间钳制):
-    // 预览与网格共用 forPreview/forColumn 的同一 compute 核心, 圈圈/罗马/汉字全同字号。
-    // 谁的内容更长谁的卡片变宽 (contentWidths 已按样式实测), 禁止缩字号迁就。
+    val measurer = rememberTimetableTextMeasurer()
+    // 列宽与字号走网格同一入口 [periodHeaderColumnSize]; 五个选项统一取最宽样式的列宽和
+    // 最小的字号系数, 大小完全一致, 最长的样式也放得下。
     val context = LocalContext.current
     val cardHeight = remember {
         TimetableViewportPolicy.previewCardHeightDp(1, AppPrefs.getGridRowScale(context), contentScale = 1f)
@@ -251,18 +241,8 @@ private fun HeaderStylePreviews(
     val contentHeight = cardHeight - 2f * PERIOD_HEADER_CARD_PAD_DP
     val previewFont = if (layout == "three_line") {
         PeriodHeaderAdaptiveFont.forPreview(
-            cardWidthSp = styles.maxOf { (style, _) ->
-                threeLineWidthDp(
-                    slots = listOf(previewSlot),
-                    headerStyle = style,
-                    scale = 1f,
-                    measurer = measurer,
-                    density = density,
-                    hangingUnits = hangingUnits,
-                    showX = showX,
-                ).value
-            },
-            cardHeightSp = contentHeight,
+            cardWidthSp = 0f,
+            cardHeightSp = PeriodHeaderAdaptiveFont.heightForFont(contentHeight, 1f, density.fontScale),
         )
     } else null
     val columnSizes = styles.map { (style, _) ->
@@ -283,12 +263,20 @@ private fun HeaderStylePreviews(
             widthScale = widthScale,
         )
     }
+    val columnSize = PeriodHeaderColumnSize(
+        width = columnSizes.maxOf { it.width },
+        textScale = columnSizes.minOf { it.textScale },
+    )
     // 与网格同一条轴线: 栏宽大于内容时整组文字居中。时间居中模式由单元格自己居中。
     val legacyAxes = if (layout == "three_line" || timeAlignment == "center") null else {
-        styles.mapIndexed { index, (style, _) ->
-            legacyHeaderAxis(listOf(previewSlot), style, 1f, measurer, density, showX, columnSizes[index])
+        styles.map { (style, _) ->
+            legacyHeaderAxis(listOf(previewSlot), style, 1f, measurer, density, showX, columnSize)
         }
     }
+    val labelStyle = MaterialTheme.typography.labelSmall
+    val labelSizes = styles.map { (_, label) -> measurer.measure(label, labelStyle, maxLines = 1).size }
+    val labelHeight = with(density) { labelSizes.maxOf { it.height }.toDp() }
+    val tileContentWidth = maxOf(64.dp, columnSize.width, with(density) { labelSizes.maxOf { it.width }.toDp() })
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.appearance_header_preview), style = SettingsLayout.cardTitleStyle)
         FlowRow(
@@ -297,27 +285,24 @@ private fun HeaderStylePreviews(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             styles.forEachIndexed { styleIndex, (value, label) ->
+                // 选项用实底, 液态玻璃主题下也不叠玻璃材质: 预览要看清文字和卡片边界
                 Surface(
                     modifier = Modifier
-                        .widthIn(min = 76.dp)
-                        .glassControl(shape = SleepyTheme.shapes.medium, tint = if (value == selectedStyle) colors.primaryContainer else null)
-                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
+                        .testTag("header-style-$value")
                         .noRippleGlassClickable { onStyleSelected(value) },
-                    color = if (value == selectedStyle) colors.primaryContainer else controlFill(colors.surfaceContainer),
+                    color = if (value == selectedStyle) colors.primaryContainer else colors.surfaceContainer,
                     shape = SleepyTheme.shapes.medium,
                 ) {
                     Column(
-                        modifier = Modifier.padding(6.dp),
+                        modifier = Modifier.padding(6.dp).width(tileContentWidth),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
                         Surface(
-                            modifier = Modifier.width(columnSizes[styleIndex].width).height(cardHeight.dp),
+                            modifier = Modifier.testTag("header-style-card-$value").width(columnSize.width).height(cardHeight.dp),
                             shape = SleepyTheme.shapes.small,
                             color = colors.surfaceContainerLow,
                         ) {
-                            // 与 SingleTimeHeadCell 的 3dp 内边距对齐 — 三行模式的
-                            // padding 只由卡片层负责, 两条链必须逐层相等。
                             // 与 SingleTimeHeadCell 的内边距对齐 — 三行模式的
                             // padding 只由卡片层负责, 两条链必须逐层相等 (2026-09-28 令)。
                             Box(modifier = Modifier.padding(PERIOD_HEADER_CARD_PAD_DP.dp)) {
@@ -328,8 +313,8 @@ private fun HeaderStylePreviews(
                                 scale = 1f,
                                 hangingUnitsOverride = hangingUnits,
                                 showXOverride = showX,
-                                sharedFont = previewFont?.scaledBy(columnSizes[styleIndex].textScale),
-                                textScale = columnSizes[styleIndex].textScale,
+                                sharedFont = previewFont?.scaledBy(columnSize.textScale),
+                                textScale = columnSize.textScale,
                                 hideTimeOverride = hideTime,
                                 sharedLegacyAxis = legacyAxes?.get(styleIndex),
                             )
@@ -337,7 +322,9 @@ private fun HeaderStylePreviews(
                         }
                         Text(
                             text = label,
-                            style = MaterialTheme.typography.labelSmall,
+                            modifier = Modifier.height(labelHeight),
+                            style = labelStyle,
+                            maxLines = 1,
                             color = if (value == selectedStyle) colors.onPrimaryContainer else colors.onSurfaceVariant,
                         )
                     }

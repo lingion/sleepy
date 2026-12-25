@@ -6,10 +6,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
@@ -23,8 +28,10 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.lingion.sleepy.ui.component.GridCardText
+import com.lingion.sleepy.ui.component.assertHeaderTextInside
 import com.lingion.sleepy.ui.component.liquidglass.LocalDockInputTimeNanos
 import com.lingion.sleepy.ui.theme.SleepyThemeProvider
+import com.lingion.sleepy.ui.theme.UiStyle
 import com.lingion.sleepy.util.AppPrefs
 import com.lingion.sleepy.util.GridCardTextSpec
 import com.lingion.sleepy.util.GridTextSpec
@@ -100,6 +107,38 @@ class GridAppearanceSettingsTest {
         compose.waitForIdle()
         assertEquals(1f, AppPrefs.getPeriodHeaderFontScale(context), 0f)
         assertEquals(1f, AppPrefs.getPeriodHeaderWidthScale(context), 0f)
+    }
+
+    @Test
+    fun header_style_options_share_one_size_and_stay_solid_under_liquid_glass() {
+        AppPrefs.setUiStyle(context, UiStyle.LiquidGlass)
+        val variant = mutableStateOf(0)
+        var solid = Color.Unspecified
+        show {
+            solid = MaterialTheme.colorScheme.surfaceContainer
+            key(variant.value) { PeriodHeaderSettingsScreen(onBack = {}) }
+        }
+        val styles = listOf("arabic", "chinese", "financial", "circled", "roman")
+        listOf("legacy", "three_line").forEachIndexed { index, layout ->
+            AppPrefs.setPeriodHeaderLayout(context, layout)
+            AppPrefs.setPeriodHeaderShowX(context, true)
+            compose.runOnIdle { variant.value = index + 1 }
+            compose.waitForIdle()
+            compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag("header-style-roman"))
+            for (prefix in listOf("header-style-", "header-style-card-")) {
+                val sizes = styles.map { compose.onNodeWithTag(prefix + it, useUnmergedTree = true).fetchSemanticsNode().size }
+                assertEquals("$layout $prefix $sizes", 1, sizes.toSet().size)
+            }
+            for (style in styles) {
+                assertHeaderTextInside(
+                    compose.onNodeWithTag("header-style-card-$style", useUnmergedTree = true).fetchSemanticsNode(),
+                    "$layout $style",
+                )
+            }
+            // 未选中项的底色就是主题实色, 没有叠玻璃材质
+            val image = compose.onNodeWithTag("header-style-roman").captureToImage().toPixelMap()
+            assertEquals(layout, solid.toArgb(), image[6, image.height / 2].toArgb())
+        }
     }
 
     @Test
