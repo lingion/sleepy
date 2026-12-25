@@ -974,6 +974,10 @@
     <string name="schedule_conflict_option_sync_sub_only">仅此课表使用该作息</string>
     <string name="schedule_conflict_banner_format">待执行：%1$s · 再次保存后生效</string>
     <string name="schedule_conflict_banner_modify">修改</string>
+    <string name="import_drafts">导入草稿</string>
+    <string name="import_draft_restore">恢复草稿</string>
+    <string name="import_draft_delete">删除草稿</string>
+    <string name="import_draft_saved_at">保存于 %1$s</string>
     <string name="import_drafts_empty">暂无保存的导入草稿</string>
     <string name="jw_import_exit_title">退出导入？</string>
     <string name="jw_import_exit_message">当前导入尚未完成，退出后可以保留草稿供稍后继续。</string>

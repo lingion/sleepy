@@ -1017,6 +1017,10 @@
     <string name="schedule_conflict_option_sync_sub_only">Only this timetable uses this schedule</string>
     <string name="schedule_conflict_banner_format">Pending: %1$s · takes effect on next save</string>
     <string name="schedule_conflict_banner_modify">Change</string>
+    <string name="import_drafts">Import drafts</string>
+    <string name="import_draft_restore">Restore draft</string>
+    <string name="import_draft_delete">Delete draft</string>
+    <string name="import_draft_saved_at">Saved %1$s</string>
     <string name="import_drafts_empty">No saved import drafts</string>
     <string name="jw_import_exit_title">Exit import?</string>
     <string name="jw_import_exit_message">This import is not finished. You can keep a draft and continue later.</string>

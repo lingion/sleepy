@@ -1003,6 +1003,10 @@
     <string name="schedule_conflict_option_sync_sub_only">この時程はこの時間割のみが使用</string>
     <string name="schedule_conflict_banner_format">実行待ち：%1$s · 次回保存時に反映</string>
     <string name="schedule_conflict_banner_modify">変更</string>
+    <string name="import_drafts">インポート下書き</string>
+    <string name="import_draft_restore">下書きを復元</string>
+    <string name="import_draft_delete">下書きを削除</string>
+    <string name="import_draft_saved_at">保存日時: %1$s</string>
     <string name="import_drafts_empty">保存されたインポート下書きはありません</string>
     <string name="jw_import_exit_title">インポートを終了しますか？</string>
     <string name="jw_import_exit_message">インポートはまだ完了していません。下書きを保存して後で続行できます。</string>
