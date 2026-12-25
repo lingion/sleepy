@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""在一次性模拟器上拍 README 用的截图，供 .github/workflows/readme-screenshots.yml 调用。
+"""在一次性模拟器上拍 README 和官网用的截图，供 .github/workflows/readme-screenshots.yml 调用。
 
     python3 scripts/readme_shots.py phone  --apk app-x86_64-debug.apk
-    python3 scripts/readme_shots.py tablet --apk app-x86_64-debug.apk
+    python3 scripts/readme_shots.py tablet --apk app-x86_64-debug.apk --theme dark
 
+浅色图放在输出目录，深色图同名放在它的 dark/ 子目录。
 演示数据和虚拟时钟都通过 debug 包的本地控制台写入，结果可重复。
 会清空 debug 包的数据，所以只操作 SERIAL 指定的模拟器，不碰真机。
-已有的图不重拍，换一台模拟器可以接着补；任何一页没拍到或出现重复图，
+已有的图不重拍，换一台模拟器可以接着补；任何一页没拍到、出现重复图或深浅不对，
 退出码为 1，该页存为 failed-*.png。
 """
 import argparse
@@ -189,11 +190,11 @@ def restart(prefs: dict):
     open_app()
 
 
-def install(apk: Path):
+def install(apk: Path, theme: str):
     adb("wait-for-device")
     shell("settings put global hide_error_dialogs 1")
     shell("settings put global heads_up_notifications_enabled 0")
-    shell("cmd uimode night no")
+    shell(f"cmd uimode night {'yes' if theme == 'dark' else 'no'}")
     adb("uninstall", PKG, check=False)
     adb("install", "-r", str(apk), timeout=300)
     shell(f"cmd package compile -m speed -f {PKG}", timeout=300)
@@ -251,6 +252,7 @@ PHONE = [
     Page("01-schedule-week.png", ["课表", "周视图"], "操作系统"),
     Page("02-schedule-grid.png", ["课表", "网格"], "操作系统"),
     Page("03-today.png", ["今日"], "操作系统"),
+    Page("04-mine.png", ["我的"], "外观与主题"),
     Page("05-all-tables.png", ["我的", "课表数"], "考研自习"),
     Page("23-period-tables.png", ["我的", "作息表数"], "夏季作息"),
     Page("06-edit-table-manual.png", ["我的", "作息表数", "新建作息表"], "手动模式", 5),
@@ -363,7 +365,7 @@ class Session:
             text = (FIXTURES / "readme_demo.txt").read_text().replace("大三上学期", "教务导出")
             xml = ("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n"
                    f'<map>\n<string name="pending_text">{text}</string>\n</map>\n')
-            restart(BASE_PREFS)  # 上一页可能是深色
+            restart(BASE_PREFS)
             shell(f"am force-stop {PKG}")
             shell(f"run-as {PKG} sh -c 'cat > shared_prefs/debug_import.xml'", data=xml.encode())
             self.prefs = None
@@ -421,29 +423,42 @@ class Session:
             seen.setdefault(digest, png.name)
         return repeated
 
+    def wrong_theme(self) -> list[str]:
+        """深色套应当整体偏暗，浅色套应当整体偏亮。"""
+        wrong = []
+        for png in sorted(self.out.glob("[!f]*.png")):
+            dark = BASE_PREFS["theme_mode"] == "dark" or png.name == "36-dark.png"
+            if (np.median(np.asarray(Image.open(png).convert("L"))) < 128) != dark:
+                wrong.append(f"{png.name} 应为{'深' if dark else '浅'}色")
+        return wrong
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("target", choices=["phone", "tablet"])
     parser.add_argument("--apk", type=Path, required=True)
+    parser.add_argument("--theme", choices=["light", "dark"], default="light")
     parser.add_argument("--out", type=Path, default=Path("artifacts/readme-shots"))
     args = parser.parse_args()
-    args.out.mkdir(parents=True, exist_ok=True)
+    out = args.out / "dark" if args.theme == "dark" else args.out
+    out.mkdir(parents=True, exist_ok=True)
+    BASE_PREFS["theme_mode"] = args.theme
 
-    install(args.apk)
+    install(args.apk, args.theme)
     seed()
-    session = Session(args.out)
+    session = Session(out)
     if args.target == "tablet":
         for page in TABLET:
             session.page(page)
     else:
         for page in PHONE:
-            session.page(page)
+            if args.theme == "light" or "theme_mode" not in page.prefs:  # 深色套里 36-dark 与网格视图重复
+                session.page(page)
         session.import_preview()
         session.conflicts()
         session.widgets()
 
-    problems = session.failed + session.duplicates()
+    problems = session.failed + session.duplicates() + session.wrong_theme()
     if problems:
         print("未通过: " + "；".join(problems))
     return 1 if problems else 0

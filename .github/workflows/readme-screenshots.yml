@@ -1,8 +1,9 @@
 name: README Screenshots
 
-# 用当前代码的 debug 包在云端模拟器上重拍 README 的全部截图。
+# 用当前代码的 debug 包在云端模拟器上重拍 README 和官网的全部截图，深浅色各一套。
 # 三种用法: Actions 页手动运行; 给 PR 加 screenshots 标签拍一次; release.yml 发布前调用。
-# 产物 readme-screenshots 人工核对后放进 docs/screenshots/。
+# 产物 readme-screenshots 里浅色图在根目录, 深色图同名在 dark/。
+# 人工核对后, 浅色图放进 docs/screenshots/, 两套一起同步到官网仓库 sleepy-site。
 on:
   workflow_dispatch:
   workflow_call:
@@ -29,7 +30,10 @@ jobs:
           distribution: temurin
           java-version-file: .tool-versions
       - uses: gradle/actions/setup-gradle@v6
-      - run: ./gradlew :app:assembleDebug -x lint -x test --stacktrace
+      # 「我的」页会显示版本号, 截图里不要 -debug 后缀。
+      - run: |
+          sed -i '/versionNameSuffix = "-debug"/d' app/build.gradle.kts
+          ./gradlew :app:assembleDebug -x lint -x test --stacktrace
       - uses: actions/upload-artifact@v7
         with:
           name: readme-apk
@@ -44,9 +48,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { target: phone, profile: pixel_6 }
-          - { target: tablet, profile: pixel_tablet }
+        target: [phone, tablet]
+        theme: [light, dark]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -72,12 +75,12 @@ jobs:
           api-level: 34
           arch: x86_64
           target: google_apis
-          profile: ${{ matrix.profile }}
+          profile: ${{ matrix.target == 'phone' && 'pixel_6' || 'pixel_tablet' }}
           disable-animations: true
           disk-size: 6000M
           heap-size: 1024M
           ram-size: 4096M
-          script: python3 scripts/readme_shots.py ${{ matrix.target }} --apk "$GITHUB_WORKSPACE/apk/app-x86_64-debug.apk"
+          script: python3 scripts/readme_shots.py ${{ matrix.target }} --theme ${{ matrix.theme }} --apk "$GITHUB_WORKSPACE/apk/app-x86_64-debug.apk"
       # 模拟器偶尔中途掉线，换一台只补缺的页面。
       - name: Capture missing pages
         if: steps.first.outcome == 'failure'
@@ -87,7 +90,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: shots-${{ matrix.target }}
+          name: shots-${{ matrix.target }}-${{ matrix.theme }}
           path: artifacts/readme-shots/
           retention-days: 14
           if-no-files-found: warn
