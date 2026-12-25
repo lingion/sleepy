@@ -100,13 +100,13 @@ fun SmartPeriodEditor(
             stringResource(R.string.edit_period_input),
             style = SettingsLayout.cardTitleStyle,
             color = colors.onSurface,
-            modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
+            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
         )
 
         // 每节时长 + 总节数
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)
+            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
         ) {
             val durationLabel = stringResource(R.string.edit_period_duration_label)
             val totalLabel = stringResource(R.string.edit_period_total_label)
@@ -144,7 +144,7 @@ fun SmartPeriodEditor(
                 text = stringResource(error.messageResId()),
                 color = colors.error,
                 style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
+                modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 12.dp)
             )
         }
 
@@ -175,7 +175,7 @@ fun SmartPeriodEditor(
                 stringResource(R.string.duration_assign_hint),
                 style = SettingsLayout.cardTitleStyle,
                 color = colors.onSurface,
-                modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
+                modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
             )
 
             config.durations.forEachIndexed { groupIdx, dur ->
@@ -238,7 +238,7 @@ fun SmartPeriodEditor(
                 stringResource(R.string.break_assign_hint),
                 style = SettingsLayout.cardTitleStyle,
                 color = colors.onSurface,
-                modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
+                modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
             )
 
             config.breaks.forEachIndexed { groupIdx, br ->
@@ -285,12 +285,12 @@ fun SmartPeriodEditor(
         }
 
         // ===== 预览 =====
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(12.dp))
         Text(
             stringResource(R.string.preview),
             style = SettingsLayout.cardTitleStyle,
             color = colors.onSurface,
-            modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
+            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
         )
         PreviewList(config = config, assigns = breakAssigns)
     }
@@ -383,7 +383,7 @@ private fun AssignmentGroupSection(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 6.dp)
+            .padding(bottom = 12.dp)
             .background(colors.surfaceContainerLow, SleepyTheme.shapes.medium)
             .padding(12.dp)
     ) {
@@ -391,7 +391,7 @@ private fun AssignmentGroupSection(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(GlassControlLayout.controlGap),
-            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
         ) {
             // 颜色 chip
             Box(
@@ -525,7 +525,7 @@ private fun PreviewList(
             .fillMaxWidth()
             .background(colors.surfaceContainerLow, SleepyTheme.shapes.medium)
             .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp)
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         rows.forEachIndexed { i, slot ->
             val durationLabel = periodMins.getOrNull(i)?.let { mins ->

@@ -291,7 +291,7 @@ private fun PeriodTableBindTab(
             .fillMaxWidth()
             .heightIn(max = 240.dp)
             .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         // 未绑定 = 不绑, 用解析出的/本表内置节次
         BindChoiceRow(
@@ -323,7 +323,8 @@ private fun BindChoiceRow(title: String, selected: Boolean, onClick: () -> Unit,
             .background(if (selected) colors.primaryContainer else colors.surface)
             .noRippleGlassClickable(onClick)
             .then(tag?.let { Modifier.dbgTag(it, text = title, role = "radio") } ?: Modifier)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -393,7 +394,7 @@ private fun ManualTimeSlotEditor(
         Column(modifier = Modifier.fillMaxWidth()) {
             // Header
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = if (compactRows) 4.dp else 12.dp).padding(bottom = 6.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = if (compactRows) 4.dp else 16.dp).padding(bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -426,9 +427,9 @@ private fun ManualTimeSlotEditor(
             if (reorderEnabled) {
                 Text(
                     text = stringResource(R.string.timeslot_longpress_to_reorder),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurface,
-                    modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 6.dp)
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
                 )
             }
 
@@ -439,7 +440,7 @@ private fun ManualTimeSlotEditor(
                     .fillMaxWidth()
                     .animateContentSize(rowHostSpec)
                     .background(colors.surfaceContainerLow, SleepyTheme.shapes.large)
-                    .padding(if (compactRows) 4.dp else 10.dp),
+                    .padding(if (compactRows) 4.dp else 8.dp),
                 verticalArrangement = Arrangement.spacedBy(ROW_GAP_DP)
             ) rowsColumn@{
                 displayRows.forEachIndexed { index, row ->
@@ -684,7 +685,7 @@ private fun TimeSlotRowItem(
                         )
                     } ?: Modifier
                 )
-                .padding(horizontal = if (compact) 4.dp else 10.dp, vertical = 8.dp),
+                .padding(horizontal = if (compact) 4.dp else 8.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -736,7 +737,7 @@ private fun TimeSlotRowItem(
                 text = blankHint,
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
-                modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 4.dp)
+                modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 4.dp)
             )
         }
         if (conflictMsg != null) {
@@ -744,7 +745,7 @@ private fun TimeSlotRowItem(
                 text = conflictMsg,
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.error,
-                modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 4.dp)
+                modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 4.dp)
             )
         }
         if (isDropTarget) {
@@ -752,10 +753,10 @@ private fun TimeSlotRowItem(
                 text = stringResource(R.string.timeslot_row_drop_target),
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.primary,
-                modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 4.dp)
+                modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 4.dp)
             )
         }
     }
 }
 
-private val ROW_GAP_DP = 10.dp
+private val ROW_GAP_DP = 8.dp

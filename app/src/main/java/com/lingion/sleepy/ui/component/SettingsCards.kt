@@ -116,15 +116,19 @@ fun SettingsCard(
                 onToggle = onToggle,
                 modifier = dbg?.let { Modifier.dbgTag(it, text = title, role = "button") } ?: Modifier,
             ) {
-                Text(text = title, style = SettingsLayout.itemStyle, color = colors.onSurface)
+                Text(
+                    text = title,
+                    modifier = Modifier.padding(vertical = 8.dp),
+                    style = SettingsLayout.itemStyle,
+                    color = colors.onSurface,
+                )
             }
             AccordionContent(expanded) {
                 Column(
                     Modifier.padding(
                         start = SettingsLayout.cardInset,
                         end = SettingsLayout.cardInset,
-                        top = SettingsLayout.headerGap,
-                        bottom = SettingsLayout.cardInset,
+                        bottom = SettingsLayout.rowInset,
                     )
                 ) {
                     content()

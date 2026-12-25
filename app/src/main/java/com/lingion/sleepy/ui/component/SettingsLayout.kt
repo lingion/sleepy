@@ -314,7 +314,7 @@ fun SettingsFooter(text: String) {
             if (LocalSettingsRowsAlreadyInset.current) {
                 Text(
                     text = text,
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 6.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp),
                     style = LocalGlasmioTextStyles.current.footnote,
                     color = LocalGlassColors.current.secondaryContent,
                 )
@@ -336,7 +336,7 @@ fun SettingsFooter(text: String) {
 @Composable
 fun SettingsGroupedContent(
     horizontalInset: androidx.compose.ui.unit.Dp = SettingsLayout.cardInset,
-    verticalInset: androidx.compose.ui.unit.Dp = SettingsLayout.cardInset,
+    verticalInset: androidx.compose.ui.unit.Dp = SettingsLayout.rowInset,
     verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(SettingsLayout.cardGap),
     content: @Composable ColumnScope.() -> Unit,
 ) {
