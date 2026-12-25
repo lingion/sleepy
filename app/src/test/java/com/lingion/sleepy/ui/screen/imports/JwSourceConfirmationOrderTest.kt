@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.imports
 
+import android.app.Activity
 import android.app.Application
 import android.content.Context
 import android.content.ContextWrapper
@@ -379,6 +380,9 @@ class JwSourceConfirmationOrderTest {
         awaitState { isShown("jw_report_confirm") }
         assertTrue(storedDrafts().isEmpty())
         assertEquals(1, runBlocking { database.timeTableDao().count() })
+        activity!!.onActivity {
+            assertEquals("写入后要告诉添加页可以关闭", Activity.RESULT_OK, shadowOf(it).resultCode)
+        }
     }
 
     /** 正常导入一门课，停在配置确认页。 */
@@ -475,7 +479,7 @@ class JwSourceConfirmationOrderTest {
         return id
     }
 
-    /** 与课表管理页的继续入口相同：只带草稿编号启动导入页，等到 [awaitTag] 出现。 */
+    /** 与添加课表页的草稿入口相同：只带草稿编号启动导入页，等到 [awaitTag] 出现。 */
     private fun launchDraft(id: String, awaitTag: String) {
         activity = ActivityScenario.launch<JwImportActivity>(
             Intent(context, JwImportActivity::class.java).putExtra(JwImportActivity.EXTRA_DRAFT_ID, id)

@@ -4,7 +4,9 @@ import com.lingion.sleepy.ui.component.SettingsSectionTitle
 import com.lingion.sleepy.ui.component.SleepySubpageScaffold
 import com.lingion.sleepy.ui.component.DialogActionButtons
 import androidx.compose.foundation.clickable
+import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context.CLIPBOARD_SERVICE
@@ -192,6 +194,10 @@ fun AddTableScreen(
             }
         }
     }
+    // 草稿可能写进另一张课表或新课表，不能靠当前课表的数量判断，以导入页返回的结果为准
+    val draftImport = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == Activity.RESULT_OK) onImported()
+    }
 
     fun commitPreview(value: ImportPreview) {
         confirmedStartDate = value.parseResult.startDate.ifBlank { java.time.LocalDate.now(AppClock).toString() }
@@ -349,9 +355,13 @@ fun AddTableScreen(
     if (showDrafts) {
         ImportDraftSheet(
             onDismiss = { showDrafts = false },
-            onRestored = {
+            onRestore = { id ->
                 showDrafts = false
-                jwImportLaunched = true
+                // 只由返回结果关闭页面，避免与上面的数量判断重复关闭
+                jwImportLaunched = false
+                draftImport.launch(
+                    Intent(context, JwImportActivity::class.java).putExtra(JwImportActivity.EXTRA_DRAFT_ID, id),
+                )
             },
         )
     }

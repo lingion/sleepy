@@ -1,7 +1,12 @@
 package com.lingion.sleepy.ui.screen.imports
 
+import android.app.Activity
 import android.content.Intent
 import android.os.Looper
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -17,6 +22,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityOptionsCompat
 import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -45,7 +51,6 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -68,6 +73,15 @@ class ImportDraftSheetTest {
     private lateinit var app: SleepyApp
     private lateinit var db: AppDatabase
     private lateinit var model: ScheduleViewModel
+    private var importedCalls = 0
+    private val launches = mutableListOf<Pair<Int, Intent>>()
+    private val results = object : ActivityResultRegistry() {
+        override fun <I, O> onLaunch(
+            requestCode: Int, contract: ActivityResultContract<I, O>, input: I, options: ActivityOptionsCompat?,
+        ) {
+            launches += requestCode to contract.createIntent(app, input)
+        }
+    }
 
     @Before fun setup() {
         app = ApplicationProvider.getApplicationContext()
@@ -140,6 +154,22 @@ class ImportDraftSheetTest {
         assertEquals("只打开导入页，草稿要等写入后才删", setOf("older", "newer"), draftIds())
     }
 
+    /** 草稿可能写进另一张课表，当前课表的数量不变，添加页要按导入页返回的结果关闭。 */
+    @Test fun addPageClosesOnlyAfterTheDraftIsWritten() {
+        insertDraft("draft-1", payload = payload("Harbin Engineering University"))
+        var addingCourses by mutableStateOf(false)
+        show { AddTable(addingCourses) }
+        for (adding in listOf(false, true)) {
+            addingCourses = adding
+            compose.waitForIdle()
+            importedCalls = 0
+            restoreFirstDraftAndReturn(Activity.RESULT_CANCELED)
+            assertEquals("没有写入时留在添加页", 0, importedCalls)
+            restoreFirstDraftAndReturn(Activity.RESULT_OK)
+            assertEquals("写入后关闭一次", 1, importedCalls)
+        }
+    }
+
     @Test fun deleteRemovesOnlyTheConfirmedDraft() {
         insertDraft("older", payload = payload("Older School"), updatedAt = savedAt - 60_000)
         insertDraft("newer", payload = payload("Newer School"))
@@ -157,21 +187,24 @@ class ImportDraftSheetTest {
         compose.onNodeWithTag("import_draft_delete_confirm").performClick()
         await { draftIds() == setOf("newer") && !isShown("import_draft_delete#1") }
         compose.onNodeWithText("Newer School").assertExists()
-        assertNull(shadowOf(app).nextStartedActivity)
+        assertTrue("删除草稿不能打开导入页", launches.isEmpty())
     }
 
     @Composable
     private fun AddTable(addingCourses: Boolean = false) = AddTableScreen(
-        onBack = {}, onCreateNewTable = {}, onJwImportRequested = {}, onImported = {},
+        onBack = {}, onCreateNewTable = {}, onJwImportRequested = {}, onImported = { importedCalls++ },
         targetTableId = if (addingCourses) 1L else 0L, addingCourses = addingCourses, viewModel = model,
     )
 
     private fun show(content: @Composable () -> Unit) {
-        // 桌面启动等无关的启动记录先清掉
-        while (shadowOf(app).nextStartedActivity != null) Unit
+        val owner = object : ActivityResultRegistryOwner { override val activityResultRegistry = results }
         compose.setContent {
             MaterialTheme {
-                CompositionLocalProvider(LocalUiStyle provides UiStyle.Classic, content = content)
+                CompositionLocalProvider(
+                    LocalUiStyle provides UiStyle.Classic,
+                    LocalActivityResultRegistryOwner provides owner,
+                    content = content,
+                )
             }
         }
     }
@@ -188,10 +221,22 @@ class ImportDraftSheetTest {
     }
 
     private fun assertOpened(id: String) {
-        var started: Intent? = null
-        await { started = started ?: shadowOf(app).nextStartedActivity; started != null }
-        assertEquals(JwImportActivity::class.java.name, started!!.component?.className)
-        assertEquals(id, started!!.getStringExtra(JwImportActivity.EXTRA_DRAFT_ID))
+        await { launches.isNotEmpty() }
+        val intent = launches.single().second
+        launches.clear()
+        assertEquals(JwImportActivity::class.java.name, intent.component?.className)
+        assertEquals(id, intent.getStringExtra(JwImportActivity.EXTRA_DRAFT_ID))
+    }
+
+    private fun restoreFirstDraftAndReturn(resultCode: Int) {
+        openDrafts()
+        await { isShown("import_draft_restore#0") }
+        compose.onNodeWithTag("import_draft_restore#0").performClick()
+        await { launches.isNotEmpty() && !isShown("import_draft_restore#0") }
+        val requestCode = launches.single().first
+        launches.clear()
+        compose.runOnUiThread { results.dispatchResult(requestCode, resultCode, null) }
+        compose.waitForIdle()
     }
 
     private val savedAt = LocalDateTime.of(2026, 12, 24, 10, 37, 5)

@@ -1,6 +1,5 @@
 package com.lingion.sleepy.ui.screen.imports
 
-import android.content.Intent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -39,7 +38,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -105,11 +103,10 @@ internal fun ImportDraftsButton(onClick: () -> Unit) {
     )
 }
 
-/** 草稿列表。[onRestored] 在导入页已带着所选草稿打开后调用。 */
+/** 草稿列表。[onRestore] 收到要继续的草稿编号，由调用方打开导入页。 */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun ImportDraftSheet(onDismiss: () -> Unit, onRestored: () -> Unit) {
-    val context = LocalContext.current
+internal fun ImportDraftSheet(onDismiss: () -> Unit, onRestore: (String) -> Unit) {
     val scope = rememberCoroutineScope()
     val drafts by rememberImportDrafts()
     var pendingDeleteId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -117,12 +114,6 @@ internal fun ImportDraftSheet(onDismiss: () -> Unit, onRestored: () -> Unit) {
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
     )
-    fun restore(id: String) {
-        context.startActivity(
-            Intent(context, JwImportActivity::class.java).putExtra(JwImportActivity.EXTRA_DRAFT_ID, id),
-        )
-        onRestored()
-    }
 
     GlassModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(Modifier.fillMaxWidth().heightIn(min = 160.dp).padding(bottom = 24.dp)) {
@@ -143,7 +134,7 @@ internal fun ImportDraftSheet(onDismiss: () -> Unit, onRestored: () -> Unit) {
                         DraftRow(
                             draft = draft,
                             index = index,
-                            onRestore = { restore(draft.id) },
+                            onRestore = { onRestore(draft.id) },
                             onDelete = { pendingDeleteId = draft.id },
                         )
                     }
