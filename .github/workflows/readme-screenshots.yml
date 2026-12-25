@@ -1,19 +1,25 @@
 name: README Screenshots
 
 # 用当前代码的 debug 包在云端模拟器上重拍 README 的全部截图。
+# 三种用法: Actions 页手动运行; 给 PR 加 screenshots 标签拍一次; release.yml 发布前调用。
 # 产物 readme-screenshots 人工核对后放进 docs/screenshots/。
 on:
   workflow_dispatch:
+  workflow_call:
+  pull_request:
+    types: [labeled]
 
 permissions:
   contents: read
 
 concurrency:
-  group: readme-screenshots-${{ github.ref }}
+  # 给 PR 加别的标签也会触发本流程, 单独分组, 免得取消正在拍的那次。
+  group: readme-screenshots-${{ github.event_name == 'pull_request' && github.event.label.name != 'screenshots' && github.run_id || github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
+    if: github.event_name != 'pull_request' || github.event.label.name == 'screenshots'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -104,8 +110,10 @@ jobs:
           merge-multiple: true
       - run: python3 scripts/build_overview.py shots
       - uses: actions/upload-artifact@v7
+        id: upload
         with:
           name: readme-screenshots
           path: shots/
           retention-days: 14
           if-no-files-found: error
+      - run: echo "[下载全部截图](${{ steps.upload.outputs.artifact-url }})，共 $(find shots -name '*.png' | wc -l) 张" >> "$GITHUB_STEP_SUMMARY"

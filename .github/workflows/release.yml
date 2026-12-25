@@ -1,6 +1,6 @@
 name: Release
 
-# tag 触发发布 (治理阶段4): 跑测试 → assembleRelease → 以 docs/release-notes-v<ver>.md
+# tag 触发发布 (治理阶段4): 重拍全部截图 → 跑测试 → assembleRelease → 以 docs/release-notes-v<ver>.md
 # 为 body 建 GitHub Release (notes 手写双语, 自动化只搬运不生成) → 上传 APK 附件。
 # Gitee 镜像由 sync-to-gitee.yml 以 GitHub Release 为真源自动接管 (release 事件)。
 
@@ -16,7 +16,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # 任何一页拍不出来就不发布; 模拟器偶发故障用 Re-run failed jobs 补跑。
+  screenshots:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/readme-screenshots.yml
+
   release:
+    needs: screenshots
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
