@@ -658,13 +658,11 @@
     <string name="reminder_title">提醒</string>
     <string name="reminder_date_rules_title">按日期设置提醒</string>
     <string name="reminder_date_rules_subtitle">关闭时所有日期照常发送提醒；开启后可分别设置日期类型，同时影响每日摘要、课前提醒、流体云提醒和上课自动勿扰。</string>
-    <string name="reminder_date_rules_inactive">当前未生效。关闭时所有日期照常提醒，子选项会保留。</string>
     <string name="reminder_date_rules_public_holiday">法定节假日提醒</string>
     <string name="reminder_date_rules_transfer_holiday">调休放假日提醒</string>
     <string name="reminder_date_rules_makeup_workday">补班日提醒</string>
     <string name="reminder_date_rules_ordinary_weekend">普通周末提醒</string>
     <string name="reminder_date_rules_advanced_button">打开节假日调休设置</string>
-    <string name="reminder_date_rules_advanced_subtitle">仅在开启时生效。映射按当前课表区分，周末不等于法定节假日，并影响四类提醒。</string>
     <string name="reminder_master_title">开启提醒</string>
     <string name="reminder_master_sub">允许 Sleepy 发送课程通知</string>
     <string name="reminder_daily_title">每日提醒</string>
