@@ -20,12 +20,13 @@ internal fun SleepySheetTitle(
         start = SleepyTheme.Spacing.md, top = 0.dp,
         end = SleepyTheme.Spacing.md, bottom = SleepyTheme.Spacing.sm,
     ),
+    maxLines: Int = 3,
 ) {
     Text(
         text = title,
         style = MaterialTheme.typography.titleLarge,
         color = MaterialTheme.colorScheme.onSurface,
-        maxLines = 3,
+        maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier.fillMaxWidth().padding(padding),
     )

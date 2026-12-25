@@ -97,7 +97,9 @@ fun CourseDetailSheet(
             Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
                 // Header
                 SleepySheetTitle(
-                    title = course.courseName.ifBlank { stringResource(R.string.course_detail_title) }
+                    title = course.courseName.ifBlank { stringResource(R.string.course_detail_title) },
+                    // 弹层里只有标题显示课名, 必须能读全
+                    maxLines = Int.MAX_VALUE,
                 )
 
                 // Body
