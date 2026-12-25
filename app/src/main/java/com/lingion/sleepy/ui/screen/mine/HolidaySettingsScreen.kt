@@ -71,7 +71,7 @@ import com.lingion.sleepy.console.ui.dbgTag
 import com.lingion.sleepy.R
 import com.lingion.sleepy.ui.component.DatePickerField
 import com.lingion.sleepy.ui.component.DialogActionButtons
-import com.lingion.sleepy.ui.component.SectionHeader
+import com.lingion.sleepy.ui.component.SettingsSectionTitle
 import com.lingion.sleepy.ui.component.liquidglass.SingleChoiceDropdown
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.theme.LocalUiStyle
@@ -282,7 +282,7 @@ fun HolidaySettingsScreen(
                     }
                     Text(
                         text = year.toString(),
-                        style = SettingsLayout.headingStyle,
+                        style = SettingsLayout.cardTitleStyle,
                         color = colors.onSurface,
                         modifier = Modifier.padding(horizontal = 16.dp)
                     )
@@ -312,7 +312,7 @@ fun HolidaySettingsScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             text = stringResource(R.string.holiday_data_source),
-                            style = SettingsLayout.headingStyle,
+                            style = SettingsLayout.cardTitleStyle,
                             color = colors.onSurface
                         )
                         Spacer(Modifier.width(10.dp))
@@ -360,7 +360,7 @@ fun HolidaySettingsScreen(
                 ) {
                     Text(
                         text = stringResource(R.string.holiday_makeup_title),
-                        style = SettingsLayout.headingStyle,
+                        style = SettingsLayout.cardTitleStyle,
                         color = colors.onSurface
                     )
                     Text(
@@ -484,8 +484,8 @@ fun HolidaySettingsScreen(
                                         )
                                     }
                                     if (merged.removed.isNotEmpty()) {
-                                        Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.headerGap)) {
-                                            SectionHeader(stringResource(R.string.holiday_removed_section))
+                                        Column {
+                                            SettingsSectionTitle(stringResource(R.string.holiday_removed_section))
                                             HolidayRemovedCard(
                                                 segments = merged.removed,
                                                 onRestore = { restoreRange(it) },
@@ -592,7 +592,7 @@ private fun HolidayDateManagementRow(segment: HolidayRange, onEdit: () -> Unit) 
         Column(Modifier.weight(1f), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
             Text(
                 segment.name.ifBlank { segmentDateLabel(segment) },
-                style = SettingsLayout.headingStyle,
+                style = SettingsLayout.itemStyle,
                 color = colors.onSurface
             )
             Text(segmentDateLabel(segment), style = MaterialTheme.typography.bodySmall,
@@ -716,7 +716,7 @@ private fun HolidayGroupHeader(
     val colors = MaterialTheme.colorScheme
     AccordionHeader(expanded = expanded, onToggle = onToggle, modifier = modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
-            Text(title, style = SettingsLayout.headingStyle, color = colors.onSurface)
+            Text(title, style = SettingsLayout.itemStyle, color = colors.onSurface)
             if (subtitle != null) {
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             }
@@ -745,7 +745,7 @@ private fun HolidayOrphanCard(
     ) {
         Text(
             text = stringResource(R.string.holiday_transfer_orphan_title),
-            style = SettingsLayout.headingStyle,
+            style = SettingsLayout.cardTitleStyle,
             color = colors.onSurfaceVariant
         )
         Text(
@@ -810,7 +810,7 @@ private fun HolidayTransferRow(
     ) {
         Text(
             text = leftLabel,
-            style = MaterialTheme.typography.bodyLarge,
+            style = SettingsLayout.itemStyle,
             color = colors.onSurface,
             modifier = Modifier.weight(1f)
         )
@@ -891,7 +891,7 @@ private fun HolidayRemovedCard(
             ) {
                 Text(
                     text = segment.name.ifBlank { DateUtils.shortDateSlash(segment.startDate) },
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = SettingsLayout.itemStyle,
                     color = colors.onSurfaceVariant,
                     modifier = Modifier.weight(1f)
                 )

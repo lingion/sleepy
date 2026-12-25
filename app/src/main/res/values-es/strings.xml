@@ -288,7 +288,6 @@
     <string name="more_unexpanded">%1$d más sin expandir</string>
     <string name="create_course_btn">Añadir curso</string>
 
-    <string name="mine_subtitle">Gestiona horarios y configuración</string>
     <string name="mine_stat_tables">Horarios</string>
     <string name="mine_stat_courses">Cursos</string>
     <string name="mine_stat_period_tables">Horarios de períodos</string>

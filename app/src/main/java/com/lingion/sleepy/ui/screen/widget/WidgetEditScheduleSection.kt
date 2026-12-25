@@ -70,7 +70,7 @@ object WidgetEditScheduleSection : WidgetEditSection {
         ) {
             Text(
                 text = stringResource(R.string.widget_edit_default_label),
-                style = MaterialTheme.typography.bodyLarge,
+                style = SettingsLayout.itemStyle,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
             )
@@ -100,7 +100,7 @@ object WidgetEditScheduleSection : WidgetEditSection {
         ) {
             Text(
                 text = tableName,
-                style = MaterialTheme.typography.bodyLarge,
+                style = SettingsLayout.itemStyle,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
             )

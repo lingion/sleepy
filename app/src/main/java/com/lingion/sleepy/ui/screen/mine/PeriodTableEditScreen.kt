@@ -247,7 +247,7 @@ fun PeriodTableEditScreen(
                         Column {
                             Text(
                                 text = stringResource(R.string.edit_table_time_slots),
-                                style = SettingsLayout.headingStyle,
+                                style = SettingsLayout.itemStyle,
                                 color = colors.onSurface
                             )
                             Text(

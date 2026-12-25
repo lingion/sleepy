@@ -265,7 +265,7 @@ fun CustomThemeEditorScreen(
                     shape = glassButtonShape(SleepyTheme.Buttons.shape),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(stringResource(R.string.save), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.save), style = MaterialTheme.typography.labelLarge)
                 }
             }
 
@@ -445,7 +445,7 @@ private fun ActionEntry(
                 Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { icon() }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
-                    Text(title, style = SettingsLayout.headingStyle, color = colors.onSurface)
+                    Text(title, style = SettingsLayout.itemStyle, color = colors.onSurface)
                     Text(desc, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                 }
             }
@@ -489,7 +489,7 @@ private fun RoleRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
-            Text(title, style = SettingsLayout.headingStyle, color = colors.onSurface)
+            Text(title, style = SettingsLayout.itemStyle, color = colors.onSurface)
             Text(desc, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         }
         Spacer(Modifier.width(12.dp))
@@ -540,7 +540,7 @@ private fun DraftPreview(draft: CustomTheme) {
             ) {
                 Text(
                     stringResource(R.string.theme_editor_preview_card_title),
-                    style = MaterialTheme.typography.titleSmall,
+                    style = SettingsLayout.cardTitleStyle,
                     color = scheme.onSecondaryContainer
                 )
                 Spacer(Modifier.height(2.dp))

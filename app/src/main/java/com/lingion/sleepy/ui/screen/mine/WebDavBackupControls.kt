@@ -122,7 +122,7 @@ internal fun WebDavBackupCard(
             ) {
                 Text(
                     text = stringResource(R.string.webdav_section_title),
-                    style = SettingsLayout.headingStyle,
+                    style = SettingsLayout.itemStyle,
                     color = colors.onSurface,
                 )
                 Text(

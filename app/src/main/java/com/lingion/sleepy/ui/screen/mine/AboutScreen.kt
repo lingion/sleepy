@@ -358,7 +358,7 @@ fun AboutScreen(
                         Column {
                             Text(
                                 text = stringResource(R.string.about_update),
-                                style = SettingsLayout.headingStyle,
+                                style = SettingsLayout.itemStyle,
                                 color = colors.onSurface
                             )
                             Text(
@@ -394,7 +394,7 @@ fun AboutScreen(
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                         Text(
                             text = stringResource(R.string.about_update_check),
-                            style = SettingsLayout.headingStyle,
+                            style = SettingsLayout.itemStyle,
                             color = colors.onSurface
                         )
                         Text(
@@ -429,7 +429,7 @@ fun AboutScreen(
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                         Text(
                             text = stringResource(R.string.about_feedback),
-                            style = SettingsLayout.headingStyle,
+                            style = SettingsLayout.itemStyle,
                             color = colors.onSurface
                         )
                         Text(
@@ -490,7 +490,7 @@ fun AboutScreen(
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                         Text(
                             text = stringResource(R.string.about_qq_title),
-                            style = SettingsLayout.headingStyle,
+                            style = SettingsLayout.itemStyle,
                             color = colors.onSurface
                         )
                         Text(
@@ -531,7 +531,7 @@ fun AboutScreen(
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                         Text(
                             text = stringResource(R.string.about_author),
-                            style = SettingsLayout.headingStyle,
+                            style = SettingsLayout.itemStyle,
                             color = colors.onSurface
                         )
                         Text(
@@ -670,7 +670,7 @@ internal fun AboutExternalLinks(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap),
                     ) {
-                        Text(stringResource(R.string.about_license_title), style = SettingsLayout.headingStyle, color = colors.onSurface)
+                        Text(stringResource(R.string.about_license_title), style = SettingsLayout.itemStyle, color = colors.onSurface)
                         Text(stringResource(R.string.about_license_detail), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                     }
                     Icon(
@@ -715,7 +715,7 @@ private fun AboutExternalLinkCard(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap),
             ) {
-                Text(title, style = SettingsLayout.headingStyle, color = colors.onSurface)
+                Text(title, style = SettingsLayout.itemStyle, color = colors.onSurface)
                 Text(
                     text = buildAnnotatedString {
                         withLink(LinkAnnotation.Url(destination, linkInteractionListener = { onOpen() })) {

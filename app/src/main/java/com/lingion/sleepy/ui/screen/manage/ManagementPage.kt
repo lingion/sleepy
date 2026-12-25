@@ -1,6 +1,7 @@
 package com.lingion.sleepy.ui.screen.manage
 
 import android.content.Intent
+import com.lingion.sleepy.ui.component.MainTabTitle
 import com.lingion.sleepy.ui.component.SettingsLayout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -87,15 +88,11 @@ fun ManagementPage(
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
                 start = SettingsLayout.pageInset, end = SettingsLayout.pageInset, top = SettingsLayout.pageInset, bottom = SettingsLayout.pageInset + navExtra
             ),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(SettingsLayout.sectionGap)
         ) {
             // 页首大标题(2026-10-26 用户定令恢复): 底部导航短标签 "Manage" 不动, 页面用全称
             item {
-                Text(
-                    text = stringResource(R.string.manage_title),
-                    style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                    color = colors.onBackground
-                )
+                MainTabTitle(stringResource(R.string.manage_title))
             }
             item {
                 Row(
@@ -110,11 +107,11 @@ fun ManagementPage(
                             .weight(1f)
                             .noRippleClickable(enabled = table != null, onClick = onEditCurrentTable)
                             .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)
                     ) {
                         Text(
                             text = stringResource(R.string.manage_current_table),
-                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                            style = MaterialTheme.typography.labelMedium,
                             color = colors.primary
                         )
                         Text(
@@ -216,7 +213,7 @@ private fun ManageCard(
             .clip(cardShape)
             .background(colors.surfaceContainer)
             .noRippleClickable(onClick)
-            .padding(horizontal = 16.dp, vertical = if (isLiquidGlass) 14.dp else 16.dp),
+            .padding(horizontal = 16.dp, vertical = SettingsLayout.rowInset),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (isLiquidGlass) {
@@ -238,9 +235,9 @@ private fun ManageCard(
             }
         }
         Column(modifier = Modifier.weight(1f).padding(start = SleepyTheme.Spacing.sm)) {
-            Text(title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold), color = colors.onSurface)
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            Text(title, style = SettingsLayout.itemStyle, color = colors.onSurface)
+            Spacer(modifier = Modifier.height(SettingsLayout.descriptionGap))
+            Text(subtitle, style = SettingsLayout.descriptionStyle, color = colors.onSurfaceVariant)
         }
         Spacer(modifier = Modifier.width(8.dp))
         Icon(
