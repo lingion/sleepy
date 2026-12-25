@@ -177,7 +177,9 @@ fun AccordionHeader(
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+    // 48dp chevron target centres a 24dp icon: 4dp here puts the icon's edge on the 16dp card inset,
+    // and 2dp above and below makes a one-line header the same 52dp as any other row.
+    contentPadding: PaddingValues = PaddingValues(start = 16.dp, top = 2.dp, end = 4.dp, bottom = 2.dp),
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable () -> Unit,
 ) {

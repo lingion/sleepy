@@ -204,7 +204,7 @@ internal fun NativeGlassAlertContent(
                     Box(Modifier.weight(1f, fill = false).fillMaxWidth(), contentAlignment = Alignment.TopStart) {
                         CompositionLocalProvider(LocalContentColor provides textContentColor) {
                             ProvideTextStyle(MaterialTheme.typography.bodyMedium.copy(
-                                fontSize = 16.sp, lineHeight = 19.sp, textAlign = TextAlign.Start,
+                                fontSize = 14.sp, lineHeight = 20.sp, textAlign = TextAlign.Start,
                             )) { text() }
                         }
                     }
