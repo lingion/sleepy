@@ -253,7 +253,9 @@ internal fun TableReminderContent(
             if (embeddedInGroup) {
                 Text(
                     description,
-                    modifier = Modifier.padding(horizontal = SettingsLayout.cardInset),
+                    modifier = Modifier
+                        .padding(horizontal = SettingsLayout.cardInset)
+                        .padding(bottom = SettingsLayout.controlGap),
                     style = SettingsLayout.descriptionStyle,
                     color = colors.onSurfaceVariant,
                 )

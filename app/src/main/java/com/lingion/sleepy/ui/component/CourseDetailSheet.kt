@@ -134,6 +134,7 @@ fun CourseDetailSheet(
                         SleepyGlassActionButton(
                             onClick = { onEdit(course) },
                             modifier = Modifier
+                                .padding(top = 4.dp)
                                 .fillMaxWidth()
                                 .heightIn(min = SleepyTheme.Buttons.regularHeight),
                         ) {

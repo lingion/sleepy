@@ -150,7 +150,8 @@ fun SmartPeriodEditor(
 
         // 添加 duration
         Row(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+            // 按钮的触控占位已经给上下留了空, 这里不再加间距。
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             AddBreakChip(
@@ -213,7 +214,8 @@ fun SmartPeriodEditor(
 
         // 添加 break
         Row(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+            // 按钮的触控占位已经给上下留了空, 这里不再加间距。
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             AddBreakChip(
