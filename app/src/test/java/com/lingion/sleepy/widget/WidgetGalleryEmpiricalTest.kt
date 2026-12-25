@@ -27,6 +27,7 @@ class WidgetGalleryEmpiricalTest {
     private val groups = WidgetGalleryData.buildGroups()
     private val suffix = "（多尺寸）"
 
+    // 标题不显示尺寸后缀；收起的多尺寸组只在读屏描述里带后缀。
     /** 组标题与界面一致: 取标签里 " · " 之前的基础名, 尺寸后缀只出现在变体卡片上。 */
     private fun title(group: WidgetGalleryGroup) =
         app.getString(group.primaryVariant.displayNameRes).substringBefore(" · ")
@@ -36,12 +37,12 @@ class WidgetGalleryEmpiricalTest {
 
     private fun toggle(group: WidgetGalleryGroup) {
         val name = title(group)
-        compose.onNode(hasText(name + suffix) or (hasText(name) and hasContentDescription(name).not()))
+        compose.onNode(hasText(name) and hasContentDescription(name).not())
             .performScrollTo().performClick()
     }
 
     private fun assertExpanded(expanded: WidgetGalleryGroup?) {
-        compose.onAllNodesWithText(suffix, substring = true).assertCountEquals(groups.size - if (expanded == null) 0 else 1)
+        compose.onAllNodesWithContentDescription(suffix, substring = true).assertCountEquals(groups.size - if (expanded == null) 0 else 1)
         groups.forEach { group ->
             group.allVariants.forEach { variant ->
                 val name = app.getString(variant.displayNameRes)

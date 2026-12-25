@@ -78,7 +78,9 @@ fun GeneralSettingsScreen(onBack: () -> Unit) {
             item {
                 SettingsGroupedList {
                     com.lingion.sleepy.ui.component.liquidglass.GlassLanguageMenu(
-                        modifier = Modifier.padding(horizontal = SettingsLayout.cardInset, vertical = SettingsLayout.controlGap),
+                        // 玻璃版的选择卡自带左右与上下内距, 外面不再叠一层。
+                        modifier = if (SettingsLayout.isGlasmioSettings) Modifier
+                            else Modifier.padding(horizontal = SettingsLayout.cardInset, vertical = SettingsLayout.controlGap),
                         title = stringResource(R.string.settings_language),
                         selectedCode = language,
                         languages = languages,

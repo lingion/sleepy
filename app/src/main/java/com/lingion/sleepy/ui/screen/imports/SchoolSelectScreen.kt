@@ -502,7 +502,7 @@ fun SchoolSelectScreen(
                         if (isGlasmio) {
                             sections.forEach { section ->
                                 item(key = "section_${section.letter}") {
-                                    SettingsSectionTitle(section.letter)
+                                    SectionHeader(letter = section.letter)
                                 }
                                 itemsIndexed(
                                     items = section.schools,
@@ -589,6 +589,7 @@ private fun RecentSchoolsCard(
                     SettingsListRow(
                         title = school.name,
                         subtitle = schoolSubtitle(school),
+                        subtitleMaxLines = 1,
                         leading = { Icon(Icons.Rounded.School, null, tint = colors.primary, modifier = Modifier.size(24.dp)) },
                         onClick = { onSchoolSelected(school) },
                         trailing = diagnoseTrailing(school) { onDiagnoseSchool(school) },
@@ -848,6 +849,7 @@ private fun ColumnScope.PossibleSchoolsContent(
                     SettingsListRow(
                         title = school.name,
                         subtitle = schoolSubtitle(school),
+                        subtitleMaxLines = 1,
                         leading = { Icon(Icons.Rounded.School, null, tint = colors.primary, modifier = Modifier.size(24.dp)) },
                         onClick = { onSchoolSelected(school) },
                         trailing = diagnoseTrailing(school) { onDiagnoseSchool(school) },
@@ -913,6 +915,7 @@ private fun SettingsVirtualizedSchoolRow(
         SettingsListRow(
             title = school.name,
             subtitle = schoolSubtitle(school),
+            subtitleMaxLines = 1,
             leading = { Icon(Icons.Rounded.School, null, tint = colors.primary, modifier = Modifier.size(24.dp)) },
             onClick = onClick,
             trailing = diagnoseTrailing(school, onDiagnose),
@@ -1006,7 +1009,7 @@ private fun schoolSubtitle(school: JwSchoolInfo): String? {
 /** 首字母分组标题，与设置页分组标题同一样式。 */
 @Composable
 private fun SectionHeader(letter: String) {
-    Box(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+    Box(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
         SettingsSectionTitle(letter)
     }
 }
@@ -1108,6 +1111,7 @@ private fun SchoolRow(school: JwSchoolInfo, onClick: () -> Unit, onDiagnose: () 
         SettingsListRow(
             title = school.name,
             subtitle = schoolSubtitle(school),
+            subtitleMaxLines = 1,
             leading = {
                 Icon(
                     imageVector = Icons.Rounded.School,

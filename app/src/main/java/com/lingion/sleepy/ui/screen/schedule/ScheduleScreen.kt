@@ -625,8 +625,9 @@ internal fun TableSwitcherDialog(
             }
         },
         // 选中即切换；底部只留一个取消按钮，避免空按钮区留下整块空白。
+        // 两种主题的弹窗共用 Material 版面，按钮也用同一个，保证弹窗等高。
         confirmButton = {
-            com.lingion.sleepy.ui.component.liquidglass.GlassTextButton(onClick = onDismiss) {
+            androidx.compose.material3.TextButton(onClick = onDismiss) {
                 Text(stringResource(R.string.cancel))
             }
         },

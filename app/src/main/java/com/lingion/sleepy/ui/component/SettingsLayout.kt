@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.neoruaa.glasmio.glass.GlassSurface
@@ -322,11 +323,13 @@ fun SettingsListRow(
     onClickRole: Role = Role.Button,
     toggleableState: ToggleableState? = null,
     modifier: Modifier = Modifier,
+    subtitleMaxLines: Int = Int.MAX_VALUE,
 ) {
     if (SettingsLayout.isGlasmioSettings) {
         SettingsPreferenceEntry(
             title = title,
             description = subtitle?.takeIf { it.isNotBlank() },
+            descriptionMaxLines = subtitleMaxLines,
             leading = leading,
             onClick = onClick,
             enabled = enabled,
@@ -343,7 +346,7 @@ fun SettingsListRow(
                         }
                         trailing?.invoke()
                         if (showDisclosure) {
-                            Box(Modifier.width(8.dp).heightIn(min = 22.dp), contentAlignment = Alignment.Center) {
+                            Box(Modifier.width(16.dp).heightIn(min = 22.dp), contentAlignment = Alignment.Center) {
                                 io.github.neoruaa.glasmio.icons.SfIcon(
                                     "chevron.forward",
                                     contentDescription = null,
@@ -400,6 +403,8 @@ fun SettingsListRow(
                             text = subtitle,
                             style = SettingsLayout.descriptionStyle,
                             color = SettingsLayout.secondaryContentColor(),
+                            maxLines = subtitleMaxLines,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -439,6 +444,7 @@ fun SettingsPreferenceEntry(
     onClickRole: Role = Role.Button,
     toggleableState: ToggleableState? = null,
     modifier: Modifier = Modifier,
+    descriptionMaxLines: Int = Int.MAX_VALUE,
 ) {
     if (SettingsLayout.isGlasmioSettings) {
         val colors = LocalGlassColors.current
@@ -485,6 +491,8 @@ fun SettingsPreferenceEntry(
                             text = description.orEmpty(),
                             style = SettingsLayout.descriptionStyle,
                             color = colors.secondaryContent,
+                            maxLines = descriptionMaxLines,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                     content?.invoke()
@@ -499,6 +507,7 @@ fun SettingsPreferenceEntry(
         SettingsListRow(
             title = title,
             subtitle = description,
+            subtitleMaxLines = descriptionMaxLines,
             leading = leading,
             trailing = trailing,
             onClick = onClick,

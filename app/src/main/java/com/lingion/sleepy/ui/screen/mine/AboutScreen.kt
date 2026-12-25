@@ -402,6 +402,7 @@ fun AboutScreen(
                             color = colors.onSurfaceVariant
                         )
                     }
+                    Spacer(modifier = Modifier.width(12.dp))
                     Switch(
                         checked = updateCheckEnabled,
                         onCheckedChange = { v ->
@@ -437,6 +438,7 @@ fun AboutScreen(
                             color = colors.onSurfaceVariant
                         )
                     }
+                    Spacer(modifier = Modifier.width(12.dp))
                     if (glasmioChromeEnabled()) {
                         GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = stringResource(R.string.about_feedback_github), onClick = { openGitHubFeedback() }, modifier = Modifier.dbgTag("about_feedback_github", role = "button"), tint = colors.primary)
                     } else {

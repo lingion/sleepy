@@ -731,7 +731,13 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                             }
                             if (fluidEnabled) {
                                 SubDivider(beforeListRow = false)
-                                Column(modifier = Modifier.fillMaxWidth().padding(vertical = SettingsLayout.rowInset)) {
+                                Column(
+                                    // 末尾是文字按钮时, 按钮的触控占位已经留出下边距。
+                                    modifier = Modifier.fillMaxWidth().padding(
+                                        top = SettingsLayout.rowInset,
+                                        bottom = if (liveCardCapability != null) 0.dp else SettingsLayout.rowInset,
+                                    )
+                                ) {
                                     Text(
                                         text = stringResource(R.string.reminder_fluid_fields),
                                         style = SettingsLayout.itemStyle,

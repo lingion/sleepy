@@ -764,6 +764,7 @@ fun AddTableScreen(
         val sources = state.tables.filter { it.id != targetTableId }
         AlertDialog(
             onDismissRequest = { showExistingTables = false },
+            matchMaterialLayout = true,
             title = { Text(stringResource(R.string.add_course_from_existing)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {

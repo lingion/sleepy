@@ -214,7 +214,7 @@
     <string name="import_dropped_hint">Estas líneas se omitieron. Revisa su formato y vuelve a importar:</string>
     <string name="import_warnings_title">Avisos</string>
     <string name="export_web_link_title">Compartir enlace web</string>
-    <string name="export_web_link_subtitle">Genera un enlace cifrado para ver el horario en Sleepy Web</string>
+    <string name="export_web_link_subtitle">Enlace cifrado para verlo en la web</string>
     <string name="import_start_date_required">Por favor ingrese la fecha de inicio del semestre</string>
     <string name="start_date_format">El formato de fecha debe ser YYYY-MM-DD</string>
     <string name="slot_time_required">El tiempo del período %1$d es requerido</string>
@@ -632,7 +632,7 @@
     <string name="about_author_name">Lingion</string>
     <string name="about_license_detail">Ver licencias, colaboradores y fuentes en el sitio web</string>
     <string name="about_update_check">Buscar actualizaciones automáticamente</string>
-    <string name="about_update_check_detail">Comprueba GitHub Releases al iniciar y avisa en la parte superior de esta página</string>
+    <string name="about_update_check_detail">Comprueba al iniciar y avisa en esta página</string>
     <string name="about_update_available">Versión %1$s disponible — toca para ver</string>
     <string name="about_license_title">Declaración de código abierto</string>
     <string name="about_source">Código fuente</string>
@@ -640,7 +640,7 @@
     <string name="about_privacy">Política de privacidad</string>
     <string name="about_privacy_url">sleepy.qdp.qzz.io/privacy</string>
     <string name="about_feedback">Comentarios y sugerencias</string>
-    <string name="about_feedback_detail">Informa de errores o ideas en GitHub, o envía un correo</string>
+    <string name="about_feedback_detail">Informa en GitHub o por correo</string>
     <string name="about_feedback_github">Issue de GitHub</string>
     <string name="about_feedback_email">Correo</string>
     <string name="about_qq_title">Grupo de QQ</string>
@@ -666,7 +666,7 @@
     <string name="export_course_count">%1$d cursos</string>
     <string name="export_failed">Error al exportar, reintenta</string>
     <string name="export_link_too_large">El horario es demasiado grande para un enlace. Compártelo como archivo.</string>
-    <string name="export_ics_subtitle">Formato iCalendar estándar para calendarios del sistema, Google o Apple</string>
+    <string name="export_ics_subtitle">Para calendarios del sistema, Google o Apple</string>
     <string name="export_ics_title">Calendario ICS</string>
     <string name="calendar_import_title">Añadir al calendario del sistema</string>
     <string name="calendar_import_subtitle">Elige calendario y fechas, revisa antes de añadir</string>
@@ -702,7 +702,7 @@
     <string name="calendar_delete_confirm_body">Sleepy comprobará y eliminará los eventos importados de este horario. Se conservarán los que hayas editado.</string>
     <string name="calendar_delete_action">Eliminar eventos importados</string>
     <string name="calendar_delete_result">Eliminados %1$d, conservados por edición %2$d, ya no existían %3$d</string>
-    <string name="export_json_subtitle">Estructura completa del horario, importable directamente por WakeUp y apps similares</string>
+    <string name="export_json_subtitle">Horario completo, compatible con WakeUp</string>
     <string name="export_json_title">JSON compatible con WakeUp</string>
     <string name="export_no_table">No hay horario disponible para exportar</string>
     <string name="export_pick_table">Elige un horario para exportar</string>
@@ -836,7 +836,7 @@
     <string name="reminder_pick_time">Elegir hora de recordatorio</string>
     <string name="reminder_title">Recordatorios</string>
     <string name="reminder_date_rules_title">Recordatorios por fecha</string>
-    <string name="reminder_date_rules_subtitle">Desactivado, todas las fechas siguen enviando recordatorios. Activado, puedes configurar cada tipo. Afecta resúmenes diarios, avisos antes de clase, Nube Fluida y No molestar en clase.</string>
+    <string name="reminder_date_rules_subtitle">Configura cada tipo de fecha. Se aplica a todos los recordatorios y a No molestar en clase</string>
     <string name="reminder_date_rules_public_holiday">Recordatorios de festivos oficiales</string>
     <string name="reminder_date_rules_transfer_holiday">Recordatorios de festivos asignados</string>
     <string name="reminder_date_rules_makeup_workday">Recordatorios de días de recuperación</string>
@@ -848,7 +848,7 @@
     <string name="schedule_week_prefix">Semana %1$d</string>
     <string name="today_semester_out_hint">Fuera del rango del semestre: las clases son solo de referencia</string>
     <string name="settings_nearest_busy_day">Mostrar el próximo día con clases si no hay clase</string>
-    <string name="settings_nearest_busy_day_sub">Muestra el día más cercano con clases en la app y los widgets cuando no queden clases hoy</string>
+    <string name="settings_nearest_busy_day_sub">Salta al próximo día con clases si hoy no quedan</string>
     <string name="today_nearest_busy_day_banner">Próximo día con clases · %2$d/%1$d</string>
     <string name="today_back_to_today">Volver a hoy</string>
     <string name="settings_nearest_busy_day_trigger">Cuándo cambiar</string>
@@ -878,7 +878,7 @@
     <string name="holiday_year_next">Año siguiente</string>
     <string name="holiday_makeup_title">Asignación de días de recuperación</string>
     <string name="holiday_makeup_subtitle">Se configura por horario. Los días de recuperación sin asignar conservan su propio horario; no se hacen suposiciones.</string>
-    <string name="holiday_mapping_explanation">Un festivo oficial sin configurar sigue siendo festivo legal. Las asignaciones solo se aplican al horario actual y los días de recuperación proceden de los datos. Una asignación afecta al origen de los cursos y a las cuatro vías de recordatorio: resumen diario, aviso previo, Fluid Cloud y DND automático. Los usuarios normales no necesitan asignarla salvo que su centro tenga una disposición especial.</string>
+    <string name="holiday_mapping_explanation">Los festivos sin asignación siguen siendo días libres. Una asignación solo afecta a las clases y los recordatorios del horario actual. Solo la necesitas si tu centro tiene una disposición especial.</string>
     <string name="holiday_makeup_unset">Ninguno</string>
     <string name="holiday_transfer_pick_other">Otra fecha…</string>
     <string name="holiday_transfer_edit_segment">Editar este periodo</string>

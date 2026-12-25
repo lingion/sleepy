@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -507,7 +508,7 @@ fun EditTableScreen(
                 SleepyGlassActionButton(
                     onClick = onSaveClick,
                     enabled = !saving,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = SleepyTheme.Buttons.regularHeight),
                     shape = glassButtonShape(SleepyTheme.Buttons.shape)
                 ) {
                     Icon(if (glasmioChromeEnabled()) Icons.Rounded.Check else Icons.Outlined.Check, contentDescription = null)
@@ -524,7 +525,7 @@ fun EditTableScreen(
                     // 色块 = Sleepy 视觉语言(同 AddCourseScreen 删除键)。
                     SleepyGlassActionButton(
                         onClick = { showDeleteConfirm = true },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = SleepyTheme.Buttons.regularHeight),
                         tintColor = colors.error,
                         shape = glassButtonShape(SleepyTheme.Buttons.shape),
                         colors = ButtonDefaults.buttonColors(containerColor = colors.errorContainer)
