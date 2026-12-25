@@ -234,7 +234,7 @@ private fun HeaderStylePreviews(
         it.coerceAtLeast(46.dp)
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.appearance_header_preview), style = SettingsLayout.headingStyle)
+        Text(stringResource(R.string.appearance_header_preview), style = SettingsLayout.cardTitleStyle)
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),

@@ -596,7 +596,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                             Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                                 Text(
                                     text = stringResource(R.string.reminder_master_title),
-                                    style = SettingsLayout.headingStyle,
+                                    style = SettingsLayout.itemStyle,
                                     color = colors.onSurface
                                 )
                                 Text(
@@ -646,7 +646,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                                 Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                                     Text(
                                         text = stringResource(R.string.reminder_before_class_title),
-                                        style = SettingsLayout.headingStyle,
+                                        style = SettingsLayout.itemStyle,
                                         color = colors.onSurface
                                     )
                                     Text(
@@ -817,7 +817,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                                     // 授权 launcher 回调 (composable 作用域) 也要置它。
                                     Text(
                                         stringResource(R.string.settings_reminder_test_compatibility),
-                                        style = MaterialTheme.typography.titleSmall,
+                                        style = SettingsLayout.itemStyle,
                                         modifier = Modifier.padding(top = 12.dp),
                                     )
                                     if (fluidTesting) {
@@ -1000,7 +1000,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                                 Text(
                                     text = stringResource(R.string.reminder_daily_title),
-                                    style = SettingsLayout.headingStyle,
+                                    style = SettingsLayout.itemStyle,
                                     color = colors.onSurface
                                 )
                                 Text(
@@ -1080,7 +1080,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                                 Text(
                                     text = stringResource(R.string.reminder_date_rules_title),
-                                    style = SettingsLayout.headingStyle,
+                                    style = SettingsLayout.itemStyle,
                                     color = colors.onSurface
                                 )
                                 Text(
@@ -1349,7 +1349,7 @@ private fun ReminderTimeRow(label: String, time: String, onClick: () -> Unit) {
         Text(label, modifier = Modifier.weight(1f), style = SettingsLayout.itemStyle, color = colors.onSurface)
         Text(
             text = time,
-            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+            style = MaterialTheme.typography.labelLarge,
             color = colors.primary
         )
     }
@@ -1490,7 +1490,7 @@ private fun ReminderReliabilityCard(
 ) {
     val colors = MaterialTheme.colorScheme
     ReminderCard {
-        Text(stringResource(R.string.settings_reminder_permissions), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.settings_reminder_permissions), style = SettingsLayout.cardTitleStyle)
         if (snapshot == null) {
             Text(stringResource(R.string.loading), style = MaterialTheme.typography.bodySmall)
         } else {

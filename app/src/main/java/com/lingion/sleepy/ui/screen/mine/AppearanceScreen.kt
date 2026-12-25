@@ -291,8 +291,8 @@ fun AppearanceScreen(
                             )
                         }
                     }
-                } else Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.headerGap)) {
-                    Text(text = stringResource(R.string.appearance_section_dock_theme), style = SettingsLayout.headingStyle, color = colors.onSurface)
+                } else Column {
+                    SettingsSectionTitle(stringResource(R.string.appearance_section_dock_theme))
                     val dockOptions = listOf(
                         SegmentOption(
                             value = AppPrefs.DOCK_THEME_CLASSIC,
@@ -393,7 +393,7 @@ private fun SystemThemeCard(selected: Boolean, onClick: () -> Unit) {
             }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.theme_system), style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
+                Text(stringResource(R.string.theme_system), style = SettingsLayout.itemStyle, color = colors.onSurface)
                 Spacer(Modifier.height(2.dp))
                 Text(stringResource(R.string.theme_system_desc), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             }
@@ -432,7 +432,7 @@ internal fun PresetThemeCard(preset: ThemePreset, selected: Boolean, onClick: ()
             // =选中卡比未选中卡高(2026-09-22 用户实测)。禁改回 raw `if (selected) Icon(...)`。
             // 不用 alpha(0f) 隐藏:读屏会照常播报"已选中",占位 Box 才是布局+a11y 双正确。
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(preset.nameRes), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium), color = colors.onSurface, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text(stringResource(preset.nameRes), style = SettingsLayout.itemStyle, color = colors.onSurface, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
                     if (selected) Icon(Icons.Outlined.Check, stringResource(R.string.selected), tint = colors.primary, modifier = Modifier.size(20.dp))
                 }
@@ -558,7 +558,7 @@ internal fun CustomThemeCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         theme.name.ifBlank { stringResource(R.string.theme_new) },
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
+                        style = SettingsLayout.itemStyle,
                         color = colors.onSurface,
                         maxLines = 1,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,

@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.widget
 
+import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SleepySubpageScaffold
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -50,7 +51,6 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -379,7 +379,7 @@ private fun CollapsedGroupItem(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = displayName,
-                style = MaterialTheme.typography.titleSmall,
+                style = SettingsLayout.itemStyle,
                 color = colors.onSurface,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
@@ -424,7 +424,7 @@ private fun ExpandedGroupItem(
         ) {
             Text(
                 text = displayName,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                style = SettingsLayout.cardTitleStyle,
                 color = colors.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -504,7 +504,7 @@ private fun VariantItem(
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = stringResource(variant.displayNameRes),
-            style = MaterialTheme.typography.titleSmall,
+            style = SettingsLayout.itemStyle,
             color = colors.onSurface,
             textAlign = TextAlign.Center,
             maxLines = 2

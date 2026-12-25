@@ -270,7 +270,8 @@ private fun ModeTabSwitch(
         selected = current,
         onSelect = onChange,
         dbgTagPrefix = dbgTagPrefix?.let { "${it}_mode" },
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
     )
 }
 

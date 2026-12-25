@@ -66,7 +66,7 @@ object WidgetEditWideGridSection : WidgetEditSection {
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = stringResource(titleRes),
-                style = SettingsLayout.headingStyle,
+                style = SettingsLayout.cardTitleStyle,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.padding(top = SettingsLayout.headerGap))
@@ -114,7 +114,7 @@ internal fun WideGridPreviewContent(
             modifier = Modifier.fillMaxWidth().testTag("wide-fixed-layout-${mode.name}")
         ) {
             Column(Modifier.padding(com.lingion.sleepy.ui.component.SettingsLayout.cardInset)) {
-                Text(label, style = MaterialTheme.typography.titleSmall)
+                Text(label, style = SettingsLayout.cardTitleStyle)
                 val frame = previews.frames.firstOrNull { it.mode == mode }
                 if (frame != null) {
                     Image(

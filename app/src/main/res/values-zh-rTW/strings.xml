@@ -288,7 +288,6 @@
     <string name="more_unexpanded">還有 %1$d 條未展開</string>
     <string name="create_course_btn">新增課程</string>
 
-    <string name="mine_subtitle">管理你的課表與設定</string>
     <string name="mine_stat_tables">課表數</string>
     <string name="mine_stat_courses">課程數</string>
     <string name="mine_stat_period_tables">作息表數</string>

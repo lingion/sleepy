@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.liquidglass.GlassModalBottomSheet as ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.SheetValue
@@ -78,7 +79,7 @@ fun ScheduleConflictBottomSheet(
         ) {
             Text(
                 text = stringResource(R.string.schedule_conflict_dialog_title),
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.titleLarge,
                 color = colors.onSurface
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -161,7 +162,7 @@ private fun ConflictOption(
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.bodyLarge,
+            style = SettingsLayout.itemStyle,
             color = colors.onSurface
         )
         Spacer(modifier = Modifier.height(2.dp))

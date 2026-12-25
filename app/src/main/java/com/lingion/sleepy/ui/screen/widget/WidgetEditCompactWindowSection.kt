@@ -67,7 +67,7 @@ object WidgetEditCompactWindowSection : WidgetEditSection {
             RadioButton(selected = selected, onClick = onSelect)
             Text(
                 text = label,
-                style = MaterialTheme.typography.bodyLarge,
+                style = SettingsLayout.itemStyle,
                 color = MaterialTheme.colorScheme.onSurface
             )
         }
