@@ -1,6 +1,7 @@
 package com.lingion.sleepy.ui.screen.mine
 
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SleepySubpageScaffold
@@ -98,7 +99,8 @@ fun AllTablesScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
-                    .padding(horizontal = SettingsLayout.pageInset, vertical = SleepyTheme.Spacing.sm),
+                    .padding(horizontal = SettingsLayout.pageInset, vertical = SleepyTheme.Spacing.sm)
+                    .heightIn(min = SleepyTheme.Buttons.regularHeight),
                 shape = glassButtonShape(SleepyTheme.Buttons.shape)
             ) {
                 Icon(if (glasmioChromeEnabled()) Icons.Rounded.Add else Icons.Outlined.Add, contentDescription = null)
@@ -190,6 +192,22 @@ fun AllTablesScreen(
                                     style = MaterialTheme.typography.bodySmall,
                                     color = subtitleColor
                                 )
+                                if (table.createdAt > 0) {
+                                    Text(
+                                        text = stringResource(
+                                            R.string.table_created_at,
+                                            java.time.Instant.ofEpochMilli(table.createdAt)
+                                                .atZone(java.time.ZoneId.systemDefault())
+                                                .format(
+                                                    java.time.format.DateTimeFormatter
+                                                        .ofLocalizedDateTime(java.time.format.FormatStyle.MEDIUM)
+                                                        .withLocale(LocalConfiguration.current.locales[0]),
+                                                ),
+                                        ),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = subtitleColor,
+                                    )
+                                }
                             }
                         }
                     }
@@ -259,24 +277,6 @@ fun AllTablesScreen(
                                 tableIdentity(Modifier.weight(1f))
                                 tableActions(Modifier)
                             }
-                        }
-                        // The timestamp uses the card width instead of competing with three actions.
-                        if (table.createdAt > 0) {
-                            Text(
-                                text = stringResource(
-                                    R.string.table_created_at,
-                                    java.time.Instant.ofEpochMilli(table.createdAt)
-                                        .atZone(java.time.ZoneId.systemDefault())
-                                        .format(
-                                            java.time.format.DateTimeFormatter
-                                                .ofLocalizedDateTime(java.time.format.FormatStyle.MEDIUM)
-                                                .withLocale(LocalConfiguration.current.locales[0]),
-                                        ),
-                                ),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (isCurrent) colors.onPrimaryContainer.copy(alpha = SleepyTheme.Alpha.highContent) else colors.onSurfaceVariant,
-                                modifier = Modifier.padding(start = markerSize + titleGap, top = 4.dp),
-                            )
                         }
                     }
                 }

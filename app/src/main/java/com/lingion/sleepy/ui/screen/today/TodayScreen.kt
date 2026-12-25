@@ -153,7 +153,8 @@ fun TodayScreen(
             item {
                 SectionHead(
                     title = stringResource(if (showingNearestBusyDay) R.string.schedule_nearest_busy_day else R.string.today_section_title),
-                    action = stringResource(R.string.n_periods, todayCourses.size)
+                    action = stringResource(R.string.n_periods, todayCourses.size),
+                modifier = Modifier.padding(top = 12.dp),
                 )
             }
             // v7.10.10 今日页冲突分栏 — 分组已提至 LazyColumn 外
@@ -302,7 +303,8 @@ fun CompactTodayPane(
         } else {
             SectionHead(
                 title = stringResource(if (showingNearestBusyDay) R.string.schedule_nearest_busy_day else R.string.today_section_title),
-                action = stringResource(R.string.n_periods, todayCourses.size)
+                action = stringResource(R.string.n_periods, todayCourses.size),
+                modifier = Modifier.padding(top = 12.dp),
             )
             laneRows.forEach { row ->
                 if (row.laneCount == 1) {

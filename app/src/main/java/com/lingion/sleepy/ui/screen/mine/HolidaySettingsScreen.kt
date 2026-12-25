@@ -720,7 +720,7 @@ private fun HolidayGroupHeader(
 ) {
     val colors = MaterialTheme.colorScheme
     AccordionHeader(expanded = expanded, onToggle = onToggle, modifier = modifier) {
-        Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
+        Column(Modifier.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
             Text(title, style = SettingsLayout.itemStyle, color = colors.onSurface)
             if (subtitle != null) {
                 Text(subtitle, style = SettingsLayout.descriptionStyle, color = colors.onSurfaceVariant)

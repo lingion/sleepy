@@ -816,7 +816,8 @@ private fun CourseEditor(
                         initialEnd = editingCourse?.endWeek,
                     )
                     // 显式应用 — 不再隐式下发，由用户一键覆盖所有时段
-                    FilledTonalButton(
+                    SleepyGlassActionButton(
+                        tonal = true,
                         onClick = {
                             meetingBlocks.forEach { b ->
                                 b.startWeek = startWeek
@@ -2079,6 +2080,7 @@ private fun GroupColorSection(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             Row(Modifier.padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 GroupColorSwatch(hex = groupSourceColorHex)

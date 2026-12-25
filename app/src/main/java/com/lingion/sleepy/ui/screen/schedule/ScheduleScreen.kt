@@ -624,8 +624,12 @@ internal fun TableSwitcherDialog(
                 }
             }
         },
-        confirmButton = {},
-        dismissButton = {}
+        // 选中即切换；底部只留一个取消按钮，避免空按钮区留下整块空白。
+        confirmButton = {
+            com.lingion.sleepy.ui.component.liquidglass.GlassTextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+        },
     )
 }
 

@@ -91,7 +91,7 @@
     <string name="import_paste">貼上課表文字</string>
     <string name="import_paste_hint">貼上課表文字…</string>
     <string name="import_ai_title">AI 轉換課表</string>
-    <string name="import_ai_subtitle">複製提示詞，讓 AI 把任意形式的課表轉成 sleepy-v1 文字</string>
+    <string name="import_ai_subtitle">複製提示詞，讓 AI 把課表轉成 sleepy-v1 文字</string>
     <string name="import_ai_copied">提示詞已複製。把它和課表一起傳給 AI（圖片、PDF、HTML、CSV、ICS 等都可以），再把 AI 的回覆貼到「貼上課表文字」即可預覽</string>
     <string name="import_file">從檔案匯入</string>
     <string name="import_jw">教務直連</string>
@@ -577,7 +577,7 @@
     <string name="theme_editor_from_seed">選主色產生整套</string>
     <string name="theme_editor_from_seed_desc">選一個主色,自動配出全套協調配色</string>
     <string name="theme_editor_manual">逐角色手選</string>
-    <string name="theme_editor_manual_desc">分別指定主互動色、次級強調、第三強調與表面中性色</string>
+    <string name="theme_editor_manual_desc">指定主色、強調色與表面中性色</string>
     <string name="theme_role_primary">主互動色</string>
     <string name="theme_role_primary_desc">按鈕、選中狀態、當前週膠囊、連結色</string>
     <string name="theme_role_secondary">次級強調</string>
@@ -630,7 +630,7 @@
     <string name="about_author_name">Lingion</string>
     <string name="about_license_detail">在官網查看授權、貢獻者與完整來源清單</string>
     <string name="about_update_check">自動檢查更新</string>
-    <string name="about_update_check_detail">啟動時自動檢查 GitHub Releases, 發現新版本會在「關於」頁頂部提示</string>
+    <string name="about_update_check_detail">啟動時檢查 GitHub Releases，有新版本時在本頁頂部提示</string>
     <string name="about_update_available">新版 %1$s 可用,點此查看</string>
     <string name="about_license_title">開源聲明</string>
     <string name="about_source">開源網址</string>
@@ -638,7 +638,7 @@
     <string name="about_privacy">隱私政策</string>
     <string name="about_privacy_url">sleepy.qdp.qzz.io/privacy</string>
     <string name="about_feedback">回饋與建議</string>
-    <string name="about_feedback_detail">透過 GitHub Issue 回報問題或提出想法，或以電子郵件聯絡作者</string>
+    <string name="about_feedback_detail">到 GitHub Issue 回報問題或建議，也可寄電子郵件</string>
     <string name="about_feedback_github">GitHub Issue</string>
     <string name="about_feedback_email">電子郵件</string>
     <string name="about_qq_title">QQ 交流群</string>
@@ -665,7 +665,7 @@
     <string name="export_course_count">%1$d 門課程</string>
     <string name="export_failed">匯出失敗，請重試</string>
     <string name="export_link_too_large">課表過大，超出連結容量，請改用檔案分享</string>
-    <string name="export_ics_subtitle">標準 iCalendar 格式，可匯入系統日曆 / Google / Apple Calendar</string>
+    <string name="export_ics_subtitle">標準 iCalendar 格式，可匯入系統、Google、Apple 日曆</string>
     <string name="export_ics_title">ICS 日曆</string>
     <string name="calendar_import_title">新增至系統日曆</string>
     <string name="calendar_import_subtitle">選擇日曆與範圍，預覽後新增</string>
@@ -870,7 +870,7 @@
     <string name="settings_nearest_busy_day_scope_widget_weekgrid">週網格小工具</string>
     <string name="settings_nearest_busy_day_scope_widget_weekgrid_sub">包含標準、小號與 4×2 橫/直週網格</string>
     <string name="settings_nearest_busy_day_scope_widget_weeklist">週列表與週檢視小工具</string>
-    <string name="settings_vert_punct_sub">小工具課名直排時，將（）《》等橫排符號替換為直排形態</string>
+    <string name="settings_vert_punct_sub">課名直排時，（）《》等符號改用直排字形</string>
     <string name="settings_widget_colorless">小工具統一課程底色</string>
     <string name="settings_widget_colorless_sub">僅將小工具課程底色統一為中性底色，不影響 App 內和自訂顏色課程</string>
     <string name="settings_widget_separator">週檢視小工具分隔線</string>

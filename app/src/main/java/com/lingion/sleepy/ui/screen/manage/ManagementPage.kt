@@ -209,7 +209,6 @@ private fun ManageCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (isLiquidGlass) Modifier.heightIn(min = 68.dp) else Modifier)
             .clip(cardShape)
             .background(colors.surfaceContainer)
             .noRippleClickable(onClick)

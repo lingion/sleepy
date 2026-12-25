@@ -111,7 +111,6 @@ fun CourseDetailSheet(
                         TimeChip(text = timeString)
                     }
 
-                    DetailRow(key = stringResource(R.string.course_field_name), value = course.courseName.ifBlank { stringResource(R.string.course_detail_blank) })
                     if (course.teacher.isNotBlank()) {
                         DetailRow(key = stringResource(R.string.course_field_teacher), value = course.teacher)
                     }

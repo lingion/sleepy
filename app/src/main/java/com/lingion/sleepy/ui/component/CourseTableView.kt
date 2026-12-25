@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -102,7 +101,6 @@ import kotlinx.coroutines.flow.filter
 import java.time.LocalTime
 import kotlin.math.abs
 import kotlin.math.max
-import kotlin.math.min
 import kotlin.math.floor
 import kotlin.math.roundToInt
 
@@ -1958,7 +1956,7 @@ fun FullWeekView(
             scale = scale,
             cornerRatio = cornerRatio,
             // 顶部间距由课表页头部统一提供
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp)
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
         )
         DetailPanel(
             byDay = byDay,
@@ -2076,7 +2074,6 @@ private fun DaySummaryCell(
 
     Column(
         modifier = modifier
-            .heightIn(min = (132 * scale).dp)
             .clip(RoundedCornerShape((12 * scale * cornerRatio).dp))
             .background(bg)
             .padding(horizontal = sd(6f), vertical = sd(8f))
@@ -2198,7 +2195,7 @@ private fun DetailPanel(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(sd(12f)),
-            horizontalArrangement = Arrangement.spacedBy(sd(10f)),
+            horizontalArrangement = Arrangement.spacedBy(sd(12f)),
             verticalAlignment = Alignment.Top
         ) {
             DayColumn(
@@ -2229,8 +2226,8 @@ private fun DetailPanel(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape((16 * scale * cornerRatio).dp))
                 .background(colors.surfaceContainerHigh)
-                .padding(sd(12f)),
-            verticalArrangement = Arrangement.spacedBy(sd(10f))
+                .padding(horizontal = sd(16f), vertical = sd(12f)),
+            verticalArrangement = Arrangement.spacedBy(sd(12f))
         ) {
             for (day in sortedDays) {
                 val dayCourses = byDay[day].orEmpty().sortedBy { it.startNode }
@@ -2280,8 +2277,8 @@ private fun DayColumn(
         modifier = modifier
             .clip(RoundedCornerShape((16 * scale * cornerRatio).dp))
             .background(colors.surfaceContainerHigh)
-            .padding(sd(10f)),
-        verticalArrangement = Arrangement.spacedBy(sd(10f))
+            .padding(sd(12f)),
+        verticalArrangement = Arrangement.spacedBy(sd(12f))
     ) {
         for (day in days) {
             val dayCourses = remember(byDay, day) { byDay[day].orEmpty().sortedBy { it.startNode } }
@@ -2326,7 +2323,7 @@ private fun DetailDayCard(
             .fillMaxWidth()
             .clip(RoundedCornerShape((12 * scale * cornerRatio).dp))
             .background(if (courses.isEmpty()) colors.surfaceContainerLow else colors.surface)
-            .padding(sd(10f)),
+            .padding(sd(12f)),
         verticalArrangement = Arrangement.spacedBy(sd(8f))
     ) {
         // 头部：星期 + 今天标记
@@ -2573,10 +2570,10 @@ private fun LessonRow(
 // =====================================================================================
 
 @Composable
-fun SectionHead(title: String, action: String? = null) {
+fun SectionHead(title: String, action: String? = null, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = SettingsLayout.cardInset),
+        modifier = modifier.fillMaxWidth().padding(horizontal = SettingsLayout.cardInset),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {

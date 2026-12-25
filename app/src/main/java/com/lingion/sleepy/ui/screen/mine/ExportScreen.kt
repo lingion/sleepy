@@ -77,7 +77,6 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
 
@@ -579,8 +578,8 @@ internal fun ExportItem(
     ) {
         Box(
             modifier = Modifier
-                .size(36.dp)
-                .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
+                .size(28.dp)
+                .clip(SleepyTheme.shapes.small)
                 .background(colors.primaryContainer),
             contentAlignment = Alignment.Center
         ) {
@@ -588,7 +587,7 @@ internal fun ExportItem(
                 imageVector = icon,
                 contentDescription = null,
                 tint = colors.onPrimaryContainer,
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(18.dp),
             )
         }
         Spacer(modifier = Modifier.size(SettingsLayout.controlGap))

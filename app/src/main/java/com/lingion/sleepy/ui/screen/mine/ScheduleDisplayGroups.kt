@@ -31,7 +31,6 @@ import com.lingion.sleepy.ui.component.SettingsCard
 import com.lingion.sleepy.ui.component.SettingsFlatCard
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SettingsGroupedList
-import com.lingion.sleepy.ui.component.SettingsFooter
 import com.lingion.sleepy.ui.component.TimePickerField
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.util.AppPrefs
@@ -135,8 +134,12 @@ internal fun CommonDisplaySettings() {
             expanded = daysExpanded,
             onToggle = { daysExpanded = !daysExpanded },
         ) {
-            if (SettingsLayout.isGlasmioSettings) SettingsFooter(stringResource(R.string.settings_visible_days_sub))
-            else Text(stringResource(R.string.settings_visible_days_sub), style = SettingsLayout.descriptionStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                stringResource(R.string.settings_visible_days_sub),
+                modifier = Modifier.padding(horizontal = displayBlockInset()),
+                style = SettingsLayout.descriptionStyle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             (1..7).forEach { day ->
                 SettingToggleRow(
                     label = DateUtils.localizedDay(day, context),
@@ -327,23 +330,21 @@ internal fun GridDisplaySettings() {
         showTopSeparator = false,
         onCheckedChange = { useAlias = it; AppPrefs.setGridUseAlias(context, it) },
     )
-    if (SettingsLayout.isGlasmioSettings) {
-        SettingsFooter(stringResource(R.string.settings_appearance_advanced_experimental))
-    } else {
-        HorizontalDivider(color = SettingsLayout.separatorColor())
-        Text(
-            stringResource(R.string.settings_appearance_advanced_experimental),
-            modifier = Modifier.padding(top = SettingsLayout.headerGap),
-            style = SettingsLayout.descriptionStyle,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+    HorizontalDivider(color = SettingsLayout.separatorColor())
+    Text(
+        stringResource(R.string.settings_appearance_advanced_experimental),
+        modifier = Modifier
+            .padding(horizontal = displayBlockInset())
+            .padding(top = SettingsLayout.rowInset),
+        style = SettingsLayout.descriptionStyle,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
     SettingToggleRow(
         label = stringResource(R.string.settings_grid_adaptive_height),
         subtitle = stringResource(R.string.settings_grid_adaptive_height_sub),
         checked = adaptiveHeight,
-        // 经典样式下这一行紧跟实验功能小标题, 不能用线把两者隔开
-        showTopSeparator = SettingsLayout.isGlasmioSettings,
+        // 这一行紧跟实验功能说明, 不能用线把两者隔开
+        showTopSeparator = false,
         onCheckedChange = { adaptiveHeight = it; AppPrefs.setGridAdaptiveHeight(context, it) },
     )
     SettingToggleRow(
