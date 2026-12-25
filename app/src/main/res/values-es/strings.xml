@@ -1092,6 +1092,9 @@
     <string name="import_backup_original_sub">Copia el horario original antes de añadir estos cursos</string>
     <string name="import_append_conflicts_option">Añadir cursos en conflicto</string>
     <string name="import_append_conflicts_option_sub">Desactivado: se omiten los cursos que entren en conflicto</string>
+    <string name="import_replace_current">Reemplazar horario actual</string>
+    <string name="import_replace_current_sub">Elimina los cursos del horario de destino y usa el nombre, la fecha de inicio y las horas importadas</string>
+    <string name="import_replace_body">Al confirmar, se eliminarán los cursos de «%1$s» y su nombre, fecha de inicio y horas pasarán a ser los siguientes. Revísalos antes.</string>
     <string name="add_course_no_source">No hay otros horarios. Añade un horario primero.</string>
     <string name="import_backup_name">%1$s - Copia</string>
     <string name="table_reminder_subtitle">Elige qué horarios reciben avisos</string>

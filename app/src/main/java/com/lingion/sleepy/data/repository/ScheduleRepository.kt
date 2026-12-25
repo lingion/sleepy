@@ -202,18 +202,7 @@ class ScheduleRepository(private val db: AppDatabase) {
             if (accepted.isEmpty()) return@withTransaction 0
             requireImportPeriodCoverage(accepted, extended)
             captureForUndo()
-            if (backupOriginal) {
-                val names = tableDao.getAll().map { it.name }
-                val periods = periodTableDao.getAll().map { it.name }
-                val name = com.lingion.sleepy.util.TimeTableUtils.suggestUniqueName(backupName, names, periods)
-                // Freeze the effective bell schedule so a later shared-schedule update cannot change the backup.
-                val backupId = tableDao.insert(effective.copy(
-                    id = 0, name = name, isDefault = false, periodTableId = null,
-                    preBindSnapshotJson = "", createdAt = AppClock.millis(), reminderEnabled = false, reminderOverride = null,
-                    jwSchoolSourceJson = "", jwSchoolSourceVerified = false,
-                ))
-                courseDao.insertAll(existing.map { it.copy(id = 0, tableId = backupId) })
-            }
+            if (backupOriginal) insertImportBackup(effective, existing, backupName)
             // Imported group IDs must not merge with a group already present in the target.
             val groups = mutableMapOf<String, String>()
             val prepared = (if (authoritativeGroups) accepted else assignGroupIds(accepted)).map {
@@ -238,6 +227,84 @@ class ScheduleRepository(private val db: AppDatabase) {
         }
         if (added > 0) onDataChanged()
         return added
+    }
+
+    /** Copy a timetable before an import changes it. Call inside the import transaction. */
+    private suspend fun insertImportBackup(
+        effective: TimeTableEntity, existing: List<CourseEntity>, backupName: String
+    ) {
+        val names = tableDao.getAll().map { it.name }
+        val periods = periodTableDao.getAll().map { it.name }
+        val name = com.lingion.sleepy.util.TimeTableUtils.suggestUniqueName(backupName, names, periods)
+        // Freeze the effective bell schedule so a later shared-schedule update cannot change the backup.
+        val backupId = tableDao.insert(effective.copy(
+            id = 0, name = name, isDefault = false, periodTableId = null,
+            preBindSnapshotJson = "", createdAt = AppClock.millis(), reminderEnabled = false, reminderOverride = null,
+            jwSchoolSourceJson = "", jwSchoolSourceVerified = false,
+        ))
+        courseDao.insertAll(existing.map { it.copy(id = 0, tableId = backupId) })
+    }
+
+    /**
+     * Replace a timetable's name, start date, bell schedule and courses with an import in one transaction.
+     * The row keeps its id, colour and reminder choice. A shared bell schedule is rebound, never edited.
+     */
+    internal suspend fun replaceTableWithImport(
+        tableId: Long,
+        imported: TimeTableEntity,
+        courses: List<CourseEntity>,
+        periodTable: com.lingion.sleepy.data.entity.PeriodTableEntity?,
+        bindPeriodTableId: Long?,
+        keepGroups: Boolean,
+        backupName: String?,
+    ) {
+        require(courses.isNotEmpty()) { "Replacing a timetable needs at least one course" }
+        requirePositiveWeekCount(imported)
+        db.withTransaction {
+            val table = tableDao.getById(tableId) ?: error("Target timetable no longer exists")
+            val bound = bindPeriodTableId?.let {
+                periodTableDao.getById(it) ?: error("Selected period table no longer exists")
+            }
+            requireImportPeriodCoverage(courses, bound?.timeJson ?: periodTable?.timeJson ?: imported.timeJson)
+            captureForUndo()
+            if (backupName != null) {
+                val current = table.periodTableId?.let { periodTableDao.getById(it) }
+                insertImportBackup(table.hydratedWith(current), courseDao.getByTable(tableId), backupName)
+            }
+            // Read before deleting: courses imported again under the same name keep their colour.
+            val roster = knownNameToGroupId(courseDao.getAll())
+            val otherNames = tableDao.getAll().filter { it.id != tableId }.map { it.name }
+            val name = if (imported.name == table.name) table.name
+                else com.lingion.sleepy.util.TimeTableUtils.suggestUniqueName(
+                    imported.name, otherNames, periodTableDao.getAll().map { it.name }
+                )
+            val periodId = bound?.id ?: periodTable?.let { period ->
+                periodTableDao.insert(period.copy(id = 0, name = com.lingion.sleepy.util.TimeTableUtils.suggestUniqueName(
+                    period.name, otherNames + name, periodTableDao.getAll().map { it.name }
+                )))
+            }
+            val rows = courses.map { it.copy(id = 0, tableId = tableId) }
+            val prepared = if (keepGroups) rows else assignGroupIds(rows, roster)
+            courseDao.replaceAll(tableId, prepared)
+            com.lingion.sleepy.util.CourseColorWriteGlue.persistNewGroupHues(
+                SleepyApp.get(), db.courseColorDao(), prepared
+            )
+            tableDao.update(table.copy(
+                name = name,
+                startDate = imported.startDate,
+                maxWeek = imported.maxWeek,
+                nodesPerDay = imported.nodesPerDay,
+                timeJson = imported.timeJson,
+                smartConfigJson = imported.smartConfigJson,
+                periodTableId = periodId,
+                preBindSnapshotJson = "",
+                importSourceJson = imported.importSourceJson,
+                jwSchoolSourceJson = imported.jwSchoolSourceJson,
+                jwSchoolSourceVerified = imported.jwSchoolSourceVerified,
+            ))
+            tableDao.setDefault(tableId)
+        }
+        onDataChanged()
     }
 
     /** Replace a timetable's course rows atomically while preserving its timetable settings. */

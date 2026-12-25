@@ -1,7 +1,10 @@
 package com.lingion.sleepy.ui.screen.imports
 
 import com.lingion.sleepy.data.entity.CourseEntity
+import com.lingion.sleepy.data.entity.PeriodTableEntity
+import com.lingion.sleepy.data.entity.TimeTableEntity
 import com.lingion.sleepy.data.parser.ScheduleParser
+import com.lingion.sleepy.util.TimeTableUtils
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Test
@@ -63,4 +66,72 @@ class ImportPreviewTest {
         assertEquals(1, preview.cleanCount)
     }
 
+
+    private val slots = TimeTableUtils.buildTimeJsonFromRows((1..14).map {
+        TimeTableUtils.TimeSlotRow(it, "%02d:00".format(it + 7), "%02d:45".format(it + 7))
+    })
+    private val otherSlots = TimeTableUtils.buildTimeJsonFromRows((1..14).map {
+        TimeTableUtils.TimeSlotRow(it, "%02d:05".format(it + 7), "%02d:50".format(it + 7))
+    })
+    private val current = TimeTableEntity(id = 42, name = "Mine", startDate = "2026-09-07", timeJson = slots)
+
+    @Test
+    fun `replacing keeps whatever the import does not declare`() {
+        val prefill = replacePrefill(parsed(course("New")), current, bound = null)
+
+        assertEquals(TimeTableUtils.parseTimeSlotRows(slots), TimeTableUtils.parseTimeSlotRows(prefill.timeJson))
+        assertEquals(null, prefill.bindPeriodTableId)
+    }
+
+    /** 解析端会给没写的名称和日期填占位值, 所以必须用真实解析结果来测 */
+    @Test
+    fun `placeholders filled in by the parser never replace the timetable's own values`() {
+        fun parse(text: String) = ScheduleParser.parse(text, 0L).getOrThrow()
+        val target = current.copy(startDate = "2020-02-17")
+        val row = """{"name":"高数","day":1,"startNode":1,"step":2,"startWeek":1,"endWeek":8}"""
+        mapOf(
+            "文本" to "高数\t张三\tA101\t1\t1-2\t1-8\t0",
+            "CSV" to "课程,教师,教室,星期,节次,周次\n高数,张三,A101,1,1-2,1-8",
+            "HTML" to "<table><tr><td>课程</td><td>教师</td><td>教室</td><td>星期</td><td>节次</td><td>周次</td></tr>" +
+                "<tr><td>高数</td><td>张三</td><td>A101</td><td>1</td><td>1-2</td><td>1-8</td></tr></table>",
+            "JSON" to """{"courses":[$row]}""",
+            "sleepy-v1" to "#sleepy-v1\nC高数|1|0|1-8",
+        ).forEach { (format, text) ->
+            val incoming = parse(text)
+            assertEquals(format, 8, incoming.courses.single().endWeek)
+            val prefill = replacePrefill(incoming, target, bound = null)
+            assertEquals(format, "Mine" to "2020-02-17", prefill.tableName to prefill.startDate)
+            assertEquals(format, 25, replacedMaxWeek(incoming, 25))
+            assertEquals("$format: 课程更长时仍要延长", 8, replacedMaxWeek(incoming, 5))
+        }
+
+        val declared = parse("""{"name":"新学期","startDate":"2027-03-01","tableInfo":{"maxWeek":18},"courses":[$row]}""")
+        val prefill = replacePrefill(declared, target, bound = null)
+        assertEquals("新学期" to "2027-03-01", prefill.tableName to prefill.startDate)
+        assertEquals(18, replacedMaxWeek(declared, 25))
+    }
+
+    @Test
+    fun `a calendar file keeps the start date its week numbers are counted from`() {
+        val ics = "BEGIN:VCALENDAR\nBEGIN:VEVENT\nSUMMARY:高数\nDTSTART;TZID=Asia/Shanghai:20260907T080000\n" +
+            "DTEND;TZID=Asia/Shanghai:20260907T094500\nRRULE:FREQ=WEEKLY;UNTIL=20261026T160000Z;INTERVAL=1\n" +
+            "LOCATION:A101 张三\nDESCRIPTION:第1-2节\\nA101\\n张三\nEND:VEVENT\nEND:VCALENDAR"
+        val incoming = ScheduleParser.parse(ics, 0L).getOrThrow()
+        val prefill = replacePrefill(incoming, current.copy(startDate = "2020-02-17"), bound = null)
+
+        assertEquals("Mine" to "2026-09-07", prefill.tableName to prefill.startDate)
+    }
+
+    @Test
+    fun `replacing unbinds the shared schedule only for different class times`() {
+        val shared = PeriodTableEntity(id = 7, name = "Shared", timeJson = slots, nodesPerDay = 14)
+        val incoming = parsed(course("New"))
+
+        assertEquals(7L, replacePrefill(incoming, current, shared).bindPeriodTableId)
+        assertEquals(7L, replacePrefill(incoming.copy(timeJson = slots), current, shared).bindPeriodTableId)
+        val changed = replacePrefill(incoming.copy(timeJson = otherSlots), current, shared)
+        assertEquals(null, changed.bindPeriodTableId)
+        assertEquals("08:05", TimeTableUtils.parseTimeSlotRows(changed.timeJson).first().start)
+        assertEquals("Imported", changed.tableName)
+    }
 }
