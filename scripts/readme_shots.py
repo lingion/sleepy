@@ -36,8 +36,8 @@ FIXTURES = Path(__file__).parent / "fixtures"
 # 第 7 周周三上午，正在上第 3 节
 NOW = datetime(2026, 10, 21, 10, 20, tzinfo=timezone(timedelta(hours=8)))
 # 名称与 dp 尺寸：周小组件取手机上占满四格的宽度，课名才放得下
-WIDGETS = {"today": (300, 200), "twoday": (300, 250), "weeklist": (380, 300),
-           "weekview": (380, 300), "weekgrid": (380, 400)}
+WIDGETS = {"today": (300, 176), "twoday": (300, 206), "weeklist": (380, 170),
+           "weekview": (380, 170), "weekgrid": (380, 540)}
 BASE_PREFS = {
     "ui_style": "classic", "theme_mode": "light", "show_view_switcher": True,
     "update_check_enabled": False, "conflict_style": "rail", "reminder_master": False,
@@ -117,10 +117,20 @@ class Screen:
         return image.crop((0, self.top, self.width, self.bottom))
 
     def scroll(self, up=0.35):
-        """慢速上滑屏高的 up 倍，松手时不带惯性。"""
-        x, y = self.width // 45, int(self.height * 0.75)  # 贴左边距起手，避开滑条和横向列表
+        """慢速上滑屏高的 up 倍（负数为下滑），松手时不带惯性。"""
+        # 落点在卡片左内边距里：再往左不在列表范围内，再往右会按住滑条
+        x, y = self.width // 18, int(self.height * (0.75 if up > 0 else 0.35))
         shell(f"input swipe {x} {y} {x} {int(y - self.height * up)} 1500")
         time.sleep(1.2)
+
+    def to_top(self):
+        before = self.shot()
+        for _ in range(8):
+            self.scroll(-0.4)
+            after = self.shot()
+            if same_frame(before, after):
+                return
+            before = after
 
     def long_shot(self, limit: int) -> Image.Image:
         frames = [self.shot()]
@@ -233,6 +243,7 @@ class Page:
     expect: str                      # 到达后必须出现的文字
     screens: int = 1                 # 大于 1 时上滑拼接，最多这么多屏
     prefs: dict = field(default_factory=dict)  # 与 BASE_PREFS 不同的偏好
+    rewind: bool = False             # 页面打开时会自动滚动，先回到顶部
 
 
 # 只拍 Material 风格：云端模拟器系统版本低，液态玻璃的阴影会画错
@@ -243,14 +254,14 @@ PHONE = [
     Page("05-all-tables.png", ["我的", "课表数"], "考研自习"),
     Page("23-period-tables.png", ["我的", "作息表数"], "夏季作息"),
     Page("06-edit-table-manual.png", ["我的", "作息表数", "新建作息表"], "手动模式", 5),
-    Page("07-edit-table-auto.png", ["我的", "作息表数", "新建作息表", "自动模式"], "自动模式", 5),
+    Page("07-edit-table-auto.png", ["我的", "作息表数", "新建作息表", "自动模式"], "自动模式", 9),
     Page("08-course-detail.png", ["课表", "周视图", "操作系统"], "编辑这节课"),
     Page("09-manage.png", ["课表管理"], "作息表管理"),
     Page("11-theme.png", ["我的", "外观与主题"], "主题", 4),
-    Page("18-add-course.png", ["课表管理", "添加课程", "手动添加课程"], "课程基础信息", 4),
+    Page("18-add-course.png", ["课表管理", "添加课程", "手动添加课程"], "课程基础信息", 8),
     Page("19-export.png", ["课表管理", "备份与导出"], "导出课表/作息表", 3),
     Page("20-add-table.png", ["课表管理", "添加课表"], "教务直连"),
-    Page("24-course-list.png", ["我的", "课程数"], "课程清单"),
+    Page("24-course-list.png", ["我的", "课程数"], "课程清单", 5),
     Page("25-schools.png", ["课表管理", "添加课表", "教务直连"], "已支持"),
     Page("27-general.png", ["我的", "通用"], "语言", 3),
     Page("28-holiday.png", ["我的", "节假日与调休"], "节假日与调休", 2),
@@ -258,7 +269,7 @@ PHONE = [
     Page("30-custom-theme.png", ["我的", "外观与主题", "新建主题"], "新建主题", 2),
     Page("32-widget-settings.png", ["我的", "小组件"], "全局外观", 3),
     Page("35-schedule-settings.png", ["我的", "课表设置"], "课表设置", 4),
-    Page("39-edit-course.png", ["课表", "周视图", "操作系统", "编辑这节课"], "编辑课程", 4),
+    Page("39-edit-course.png", ["课表", "周视图", "操作系统", "编辑这节课"], "编辑课程", 8, rewind=True),
     Page("22-reminder.png", ["我的", "提醒"], "需要提醒的课表", 4, REMINDER_PREFS),
     Page("36-dark.png", ["课表", "网格"], "操作系统", 1, {"theme_mode": "dark"}),
 ]
@@ -341,6 +352,8 @@ class Session:
                 tap(self.screen, text, is_tab=index == 0)
             wait_for(page.expect)
             time.sleep(1)
+            if page.rewind:
+                self.screen.to_top()
             return trim_blank(self.screen.long_shot(page.screens))
         self.attempt(page.file, take)
 
@@ -350,6 +363,7 @@ class Session:
             text = (FIXTURES / "readme_demo.txt").read_text().replace("大三上学期", "教务导出")
             xml = ("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n"
                    f'<map>\n<string name="pending_text">{text}</string>\n</map>\n')
+            restart(BASE_PREFS)  # 上一页可能是深色
             shell(f"am force-stop {PKG}")
             shell(f"run-as {PKG} sh -c 'cat > shared_prefs/debug_import.xml'", data=xml.encode())
             self.prefs = None
