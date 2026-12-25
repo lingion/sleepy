@@ -1014,6 +1014,10 @@
     <string name="edge_insert_start_label">起始时间</string>
     <string name="edge_insert_end_label">结束时间</string>
     <string name="edge_insert_ok">添加</string>
+    <string name="import_drafts">导入草稿</string>
+    <string name="import_draft_restore">恢复草稿</string>
+    <string name="import_draft_delete">删除草稿</string>
+    <string name="import_draft_saved_at">保存于 %1$s</string>
     <string name="import_drafts_empty">暂无保存的导入草稿</string>
     <string name="period_tables_title">作息表</string>
     <string name="period_table_edit_title">编辑作息表</string>

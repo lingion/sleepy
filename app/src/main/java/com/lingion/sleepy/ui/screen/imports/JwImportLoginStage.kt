@@ -167,7 +167,7 @@ private fun JwImportSession.onHtmlCaptured(
             configTableName = com.lingion.sleepy.data.jw.JwSourceTableName
                 .resolve(htmlForParse, effectiveType, sch.name)
                 ?: activity.getString(R.string.jw_import_title, sch.name)
-            exitDraftState = exitDraftState.copy(activeImport = incomingDraftId != null)
+            exitDraftState = exitDraftState.copy(activeImport = true)
             // 保留来源作息的全部节次；课程超出作息时留空行供用户填写。
             val maxNode = courses.maxOf { maxOf(it.startNode, it.endNode) }
             val sourcePeriods = com.lingion.sleepy.data.jw.JwSourcePeriods.resolve(

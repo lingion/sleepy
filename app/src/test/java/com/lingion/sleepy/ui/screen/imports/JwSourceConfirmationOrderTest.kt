@@ -10,12 +10,14 @@ import android.view.ViewGroup
 import android.webkit.WebView
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.lifecycle.Lifecycle
 import androidx.room.Room
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.lingion.sleepy.R
 import com.lingion.sleepy.SleepyApp
 import com.lingion.sleepy.data.AppDatabase
+import com.lingion.sleepy.data.entity.TimeTableEntity
 import com.lingion.sleepy.data.jw.JwCourse
 import com.lingion.sleepy.data.jw.JwImportDraftPeriod
 import com.lingion.sleepy.data.jw.JwImportDraftPhase
@@ -264,7 +266,7 @@ class JwSourceConfirmationOrderTest {
 
     @Test fun schoolRowDiagnosticsCapturesWithoutSavingAnything() {
         val recentBefore = AppPrefs.getRecentJwSchoolKeys(context)
-        startHeuDiagnosticCapture(
+        startHeuCapture(
             """[{"KCM":"复变函数","SKJS":"教师甲","SKXQ":2,"KSJC":3,"JSJC":4,"SKZC":"111110111111","JASMC":"A101"},
                 {"KCM":"大学物理","SKJS":"","SKXQ":5,"KSJC":1,"JSJC":2,"SKZC":"111100000000","JASMC":"B202"}]"""
         )
@@ -288,7 +290,7 @@ class JwSourceConfirmationOrderTest {
     }
 
     @Test fun leavingDiagnosticsDiscardsTheUnfinishedCapture() {
-        startHeuDiagnosticCapture("[]")
+        startHeuCapture("[]")
         awaitState { shadowOf(currentWebView()).lastEvaluatedJavascriptCallback != null }
         val pendingRead = shadowOf(currentWebView()).lastEvaluatedJavascriptCallback
         activity!!.onActivity { it.onBackPressedDispatcher.onBackPressed() }
@@ -305,8 +307,99 @@ class JwSourceConfirmationOrderTest {
         assertNoImportedRows()
     }
 
-    /** 从学校列表点哈工程的排错按钮，抓取后由教务接口返回 [rows]。 */
-    private fun startHeuDiagnosticCapture(rows: String) {
+    /** 抓到课程后退出并保留草稿，再用这份草稿启动，应当能接着确认并写入。 */
+    @Test fun keptDraftFromAFreshImportCanBeContinuedAndWritten() {
+        captureOneCourse()
+        assertTrue(storedDrafts().isEmpty())
+        compose.onNodeWithTag("jw_config_cancel").performClick()
+        awaitState { isShown("exit_draft_third") }
+        compose.onNodeWithTag("exit_draft_third").performClick()
+        awaitState { storedDrafts().size == 1 }
+        assertNoImportedRows()
+        val id = storedDrafts().single().id
+        val kept = requireNotNull(runBlocking { drafts.get(id) })
+        assertEquals("哈尔滨工程大学", kept.school.name)
+        assertEquals(listOf("大学物理"), kept.courses.map { it.name })
+        assertEquals(JwImportDraftPhase.CONFIGURE_CONFIRM, kept.phase)
+        activity!!.close()
+
+        launchDraft(id, "jw_config_confirm")
+        compose.onNodeWithTag("jw_config_confirm").assertIsEnabled().performClick()
+        awaitState { storedDrafts().isEmpty() }
+        val table = runBlocking { database.timeTableDao().getAll().single() }
+        assertEquals("2026-09-07", table.startDate)
+        assertEquals(listOf("大学物理"), courseNames(table.id))
+    }
+
+    @Test fun discardingAFreshImportLeavesNoDraft() {
+        captureOneCourse()
+        compose.onNodeWithTag("jw_config_cancel").performClick()
+        awaitState { isShown("exit_draft_confirm") }
+        compose.onNodeWithTag("exit_draft_confirm").performClick()
+        awaitState {
+            var closing = activity!!.state == Lifecycle.State.DESTROYED
+            if (!closing) activity!!.onActivity { closing = it.isFinishing }
+            closing
+        }
+        assertTrue(storedDrafts().isEmpty())
+        assertNoImportedRows()
+    }
+
+    @Test fun draftForAnExistingTimetableIsWrittenBackIntoIt() {
+        val target = runBlocking {
+            database.timeTableDao().insert(TimeTableEntity(name = "原有课表", startDate = "2026-09-07"))
+        }
+        val id = saveDraft(confirmationSnapshot().copy(targetTableId = target))
+        launchDraft(id, "import_select_confirm")
+        compose.onNodeWithTag("import_select_confirm").performClick()
+        awaitState { isShown("jw_preview_apply") }
+        compose.onNodeWithTag("jw_preview_apply").performClick()
+        awaitState { storedDrafts().isEmpty() }
+        assertEquals(listOf("离散数学"), courseNames(target))
+        assertTrue("继续导入不能另建一张课表",
+            runBlocking { database.timeTableDao().getAll() }.none { it.name == initialTableName })
+    }
+
+    @Test fun draftWhoseTimetableWasDeletedBecomesANewTimetable() {
+        val id = saveDraft(confirmationSnapshot().copy(targetTableId = 99))
+        launchDraft(id, "jw_config_confirm")
+        compose.onNodeWithTag("jw_config_confirm").assertIsEnabled().performClick()
+        awaitState { storedDrafts().isEmpty() }
+        val table = runBlocking { database.timeTableDao().getAll().single() }
+        assertEquals(initialTableName, table.name)
+        assertEquals(listOf("离散数学"), courseNames(table.id))
+    }
+
+    /** 未验证学校写入后会停在报告弹窗，这时草稿必须已经删掉，否则退出后还能再导入一遍。 */
+    @Test fun draftIsGoneBeforeTheUnverifiedSchoolReportCloses() {
+        val snapshot = confirmationSnapshot()
+        val id = saveDraft(snapshot.copy(school = snapshot.school.copy(status = JwSchoolInfo.STATUS_UNVERIFIED)))
+        launchDraft(id, "jw_config_confirm")
+        compose.onNodeWithTag("jw_config_confirm").assertIsEnabled().performClick()
+        awaitState { isShown("jw_report_confirm") }
+        assertTrue(storedDrafts().isEmpty())
+        assertEquals(1, runBlocking { database.timeTableDao().count() })
+    }
+
+    /** 正常导入一门课，停在配置确认页。 */
+    private fun captureOneCourse() {
+        startHeuCapture(
+            """[{"KCM":"大学物理","SKJS":"教师乙","SKXQ":5,"KSJC":1,"JSJC":2,"SKZC":"111100000000","JASMC":"B202"}]""",
+            diagnostic = false,
+        )
+        awaitState {
+            if (!isShown("jw_config_confirm")) {
+                currentWebViewOrNull()?.let { shadowOf(it).lastEvaluatedJavascriptCallback?.onReceiveValue("null") }
+            }
+            isShown("jw_config_confirm")
+        }
+    }
+
+    /**
+     * 从学校列表打开哈工程并抓取，由教务接口返回 [rows]。
+     * [diagnostic] 为真时点排错按钮，否则点学校走正常导入。
+     */
+    private fun startHeuCapture(rows: String, diagnostic: Boolean = true) {
         activity = ActivityScenario.launch(Intent(context, JwImportActivity::class.java))
         awaitState { compose.onAllNodesWithTag("school_index_bar").fetchSemanticsNodes().isNotEmpty() }
         if (compose.onAllNodes(hasTestTag("school_search") and hasSetTextAction()).fetchSemanticsNodes().isEmpty()) {
@@ -314,7 +407,11 @@ class JwSourceConfirmationOrderTest {
         }
         compose.onNode(hasTestTag("school_search") and hasSetTextAction()).performTextInput("哈尔滨工程大学")
         awaitState { compose.onAllNodesWithTag("school_diagnose").fetchSemanticsNodes().size == 1 }
-        compose.onNodeWithTag("school_diagnose").performClick()
+        if (diagnostic) {
+            compose.onNodeWithTag("school_diagnose").performClick()
+        } else {
+            compose.onNode(hasTestTag("school_item") and hasText("哈尔滨工程大学")).performScrollTo().performClick()
+        }
         awaitState { compose.onAllNodes(hasTestTag("jw_capture") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
 
         compose.onNodeWithTag("jw_capture").performClick()
@@ -323,17 +420,19 @@ class JwSourceConfirmationOrderTest {
         val captureId = Regex("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
             .find(shadowOf(web).lastEvaluatedJavascript)!!.value
         val payload = JSONObject()
-            .put("ok", true).put("captureId", captureId).put("xnxq", "2026-2027-1")
-            .put("data", """{"code":"0","datas":{"xskcb":{"totalSize":2,"rows":$rows}}}""")
+            .put("ok", true).put("captureId", captureId).put("xnxq", "2026-2027-1").put("startDate", "2026-09-07")
+            .put("data", """{"code":"0","datas":{"xskcb":{"totalSize":${JSONArray(rows).length()},"rows":$rows}}}""")
             .put("periods", JSONArray("""[{"node":1,"start":"08:00","end":"08:45"},{"node":2,"start":"08:50","end":"09:35"}]"""))
         val bridge = shadowOf(web).getJavascriptInterface("__sleepyBridge")
         bridge.javaClass.getMethod("onWiseduResult", String::class.java).apply { isAccessible = true }
             .invoke(bridge, payload.toString())
     }
 
-    private fun currentWebView(): WebView {
-        lateinit var web: WebView
-        activity!!.onActivity { web = requireNotNull(findWebView(it.window.decorView)) }
+    private fun currentWebView(): WebView = requireNotNull(currentWebViewOrNull())
+
+    private fun currentWebViewOrNull(): WebView? {
+        var web: WebView? = null
+        activity!!.onActivity { web = findWebView(it.window.decorView) }
         return web
     }
 
@@ -344,34 +443,52 @@ class JwSourceConfirmationOrderTest {
     }
 
     private fun openConfirmationDraft(): String {
-        val snapshot = JwImportDraftSnapshot(
-            school = JwSchoolInfo(
-                sortKey = "UJS", name = "P15 内存回归学校", url = "https://example.edu.cn/yjs",
-                type = JwProtocol.TYPE_SG_ASSET, status = JwSchoolInfo.STATUS_SUPPORTED,
-            ),
-            courses = listOf(JwCourse(
-                name = "离散数学", room = "A101", teacher = "甲", day = 1,
-                startNode = 1, endNode = 1, startWeek = 1, endWeek = 16, type = 0,
-                startTime = "08:00", endTime = "08:45",
-            )),
-            periods = listOf(JwImportDraftPeriod(1, "08:00", "08:45")),
-            termStartDate = "2026-09-07",
-            tableName = initialTableName,
-            phase = JwImportDraftPhase.CONFIGURE_CONFIRM,
-            termWeekCount = 24,
-            datedCourseOrigin = "",
-            importSourceJson = metadata,
-            selectedSgAdapterId = "UJS_02",
-        )
+        val id = saveDraft(confirmationSnapshot())
+        assertNoImportedRows()
+        launchDraft(id, "jw_config_confirm")
+        return id
+    }
+
+    private fun confirmationSnapshot() = JwImportDraftSnapshot(
+        school = JwSchoolInfo(
+            sortKey = "UJS", name = "P15 内存回归学校", url = "https://example.edu.cn/yjs",
+            type = JwProtocol.TYPE_SG_ASSET, status = JwSchoolInfo.STATUS_SUPPORTED,
+        ),
+        courses = listOf(JwCourse(
+            name = "离散数学", room = "A101", teacher = "甲", day = 1,
+            startNode = 1, endNode = 1, startWeek = 1, endWeek = 16, type = 0,
+            startTime = "08:00", endTime = "08:45",
+        )),
+        periods = listOf(JwImportDraftPeriod(1, "08:00", "08:45")),
+        termStartDate = "2026-09-07",
+        tableName = initialTableName,
+        phase = JwImportDraftPhase.CONFIGURE_CONFIRM,
+        termWeekCount = 24,
+        datedCourseOrigin = "",
+        importSourceJson = metadata,
+        selectedSgAdapterId = "UJS_02",
+    )
+
+    private fun saveDraft(snapshot: JwImportDraftSnapshot): String {
         val id = runBlocking { drafts.save(snapshot, sourceType = "jw", sourceUrl = snapshot.school.url) }
         assertEquals(snapshot, runBlocking { drafts.get(id) })
-        assertNoImportedRows()
+        return id
+    }
+
+    /** 与课表管理页的继续入口相同：只带草稿编号启动导入页，等到 [awaitTag] 出现。 */
+    private fun launchDraft(id: String, awaitTag: String) {
         activity = ActivityScenario.launch<JwImportActivity>(
             Intent(context, JwImportActivity::class.java).putExtra(JwImportActivity.EXTRA_DRAFT_ID, id)
         )
-        awaitState { compose.onAllNodesWithTag("jw_config_confirm").fetchSemanticsNodes().isNotEmpty() }
-        return id
+        awaitState { isShown(awaitTag) }
     }
+
+    private fun isShown(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+
+    private fun storedDrafts() = runBlocking { database.importDraftDao().getAll() }
+
+    private fun courseNames(tableId: Long) =
+        runBlocking { database.courseDao().getByTable(tableId) }.map { it.courseName }
 
     private fun replaceWeeks(value: String) {
         compose.onNodeWithTag("jw_weeks_field").performScrollTo().performTextReplacement(value)

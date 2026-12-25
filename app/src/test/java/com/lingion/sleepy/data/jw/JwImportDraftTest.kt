@@ -46,6 +46,25 @@ class JwImportDraftTest {
     }
 
     @Test
+    fun `target timetable survives and older drafts stay new imports`() {
+        assertEquals(7L, roundTrip(snapshot.copy(targetTableId = 7))!!.targetTableId)
+        assertFalse(edited { }.has("targetTableId"))
+        assertEquals(0L, restore(edited { })!!.targetTableId)
+        assertEquals(0L, restore(edited { put("targetTableId", -3) })!!.targetTableId)
+    }
+
+    @Test
+    fun `merged backups point drafts at the renumbered timetable`() {
+        fun remapped(target: Long) = JwImportDraftCodec.remapTargetTable(
+            JwImportDraftCodec.toJson(snapshot.copy(targetTableId = target)), mapOf(7L to 12L),
+        )
+        assertEquals(snapshot.copy(targetTableId = 12), restore(remapped(7)))
+        assertEquals("备份里没有这张课表,改为新建", snapshot, restore(remapped(8)))
+        assertEquals(snapshot, restore(remapped(0)))
+        assertEquals("not-json", JwImportDraftCodec.remapTargetTable("not-json", mapOf(7L to 12L)))
+    }
+
+    @Test
     fun `semester text keeps unfinished input but never relaxes the numeric bound`() {
         for (text in listOf("367", "", "abc", "00024")) {
             val restored = restore(edited(snapshot.copy(termWeekCount = 0)) { put("termWeekText", text) })!!
@@ -57,6 +76,17 @@ class JwImportDraftTest {
             assertNull("$value", restore(edited { put("termWeekText", value) }))
         }
         assertNull(restore(edited(snapshot.copy(termWeekCount = 367)) { put("termWeekText", "367") }))
+    }
+
+    @Test
+    fun `half filled and reversed period rows stay recoverable`() {
+        val unfinished = snapshot.copy(periods = listOf(
+            JwImportDraftPeriod(1, "08:00", ""),
+            JwImportDraftPeriod(2, "", "09:40"),
+            JwImportDraftPeriod(3, "11:00", "10:00"),
+            JwImportDraftPeriod(4, "", ""),
+        ))
+        assertEquals(unfinished, roundTrip(unfinished))
     }
 
     @Test

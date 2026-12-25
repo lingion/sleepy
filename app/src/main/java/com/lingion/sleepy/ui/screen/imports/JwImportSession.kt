@@ -38,7 +38,7 @@ internal class JwImportSession(
     val scope: CoroutineScope,
     val jwViewModel: JwImportViewModel,
     val incomingDraftId: String?,
-    val targetTableId: Long,
+    var targetTableId: Long,
     val updateMode: Boolean,
     initialSourceSchool: JwSchoolInfo?,
 ) {
@@ -114,6 +114,7 @@ internal class JwImportSession(
             comboScheduleJson = configComboScheduleJson,
             selectedSgAdapterId = selectedSgAdapterId,
             tableName = configTableName,
+            targetTableId = targetTableId.coerceAtLeast(0L),
             smartConfigJson = Json.encodeToString(configSmartConfig),
             phase = if (parsedCourses.isEmpty()) {
                 JwImportDraftPhase.WEBVIEW_LOGIN
@@ -131,16 +132,15 @@ internal class JwImportSession(
 
     fun requestExit() {
         if (isApplying) return
-        if (incomingDraftId == null) { activity.finish(); return }
+        // 更新已有课表可以随时重新发起，不为它留草稿
+        if (updateMode) { activity.finish(); return }
         val result = reduceExitDraftState(exitDraftState, ExitDraftEvent.RequestExit)
         exitDraftState = result.state
         if (result.outcome == ExitDraftOutcome.FinishDirectly) activity.finish()
     }
 
-    suspend fun completeImport() {
-        draftId?.let { draftRepository.delete(it) }
+    fun completeImport() {
         importFinished = true
-        exitDraftState = exitDraftState.copy(activeImport = false)
     }
 
     // 2026-10-18 离线回路: 项目无云端、不上传任何数据 — 导入失败用户会开 issue,
@@ -151,6 +151,10 @@ internal class JwImportSession(
         // 导入真正落库后才记「最近导入的学校」— 选校页/登录页的往返不算。
         // 两条成功路径(新建课表 / 更新已有课表)都从这里收口。
         if (school != null) AppPrefs.recordRecentJwSchool(activity, school.stableKey)
+        // 课程已经写入，先清掉草稿；停在报告弹窗时离开也不会留下能重复导入的草稿
+        draftId?.let { draftRepository.delete(it) }
+        draftId = null
+        exitDraftState = exitDraftState.copy(activeImport = false)
         if (school != null && school.isUnverified) {
             reportDialogSchool = school
         } else {
@@ -205,6 +209,10 @@ internal class JwImportSession(
             return
         }
         draftId = id
+        // 目标课表已被删除时改为新建课表，避免写进不存在的课表
+        targetTableId = snapshot.targetTableId.takeIf { tableId ->
+            tableId > 0L && SleepyApp.get().repository.getTable(tableId) != null
+        } ?: 0L
         parsedSchool = snapshot.school
         selectedSchool = snapshot.school
         parsedCourses = snapshot.courses
@@ -244,7 +252,8 @@ internal class JwImportSession(
                 catalogNotice = snapshot.school
                 JwImportStage.SelectSchool
             } else JwImportStage.WebViewLogin
-            JwImportDraftPhase.CONFIGURE_CONFIRM -> JwImportStage.ConfigureConfirm
+            JwImportDraftPhase.CONFIGURE_CONFIRM ->
+                if (targetTableId > 0L) JwImportStage.Preview else JwImportStage.ConfigureConfirm
         }
     }
 }

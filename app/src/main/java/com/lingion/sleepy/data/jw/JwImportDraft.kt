@@ -29,6 +29,8 @@ data class JwImportDraftSnapshot(
     val termWeekText: String? = null,
     /** Optional source-provided date-aware timetable combination. */
     val comboScheduleJson: String = "",
+    /** Existing timetable the courses were meant for; zero means a new timetable. */
+    val targetTableId: Long = 0L,
 ) {
     /** Reopening a login draft never skips the school admission confirmation. */
     val requiresSchoolConfirmation: Boolean get() = phase == JwImportDraftPhase.WEBVIEW_LOGIN &&
@@ -70,7 +72,18 @@ object JwImportDraftCodec {
         put("importSourceJson", snapshot.importSourceJson)
         put("selectedSgAdapterId", snapshot.selectedSgAdapterId)
         put("comboScheduleJson", snapshot.comboScheduleJson)
+        if (snapshot.targetTableId > 0L) put("targetTableId", snapshot.targetTableId)
     }.toString()
+
+    /** Points a stored draft at the new id of its timetable; a timetable without one becomes a new import. */
+    fun remapTargetTable(json: String, tableIds: Map<Long, Long>): String = runCatching {
+        val root = JSONObject(json)
+        val target = root.optLong("targetTableId", 0L)
+        if (target <= 0L) return json
+        val mapped = tableIds[target]
+        if (mapped != null) root.put("targetTableId", mapped) else root.remove("targetTableId")
+        root.toString()
+    }.getOrDefault(json)
 
     /** Returns null for an unsupported schema or any invalid/incomplete external payload. */
     fun fromJson(json: String): JwImportDraftSnapshot? = runCatching {
@@ -119,6 +132,7 @@ object JwImportDraftCodec {
             },
             selectedSgAdapterId = root.optString("selectedSgAdapterId", ""),
             comboScheduleJson = root.optString("comboScheduleJson", ""),
+            targetTableId = root.optLong("targetTableId", 0L).coerceAtLeast(0L),
         )
     }.getOrNull()
 
@@ -266,11 +280,7 @@ object JwImportDraftCodec {
             start = json.optString("start", ""),
             end = json.optString("end", ""),
         )
-        return period.takeIf {
-            it.node >= 1 &&
-                ((it.start.isBlank() && it.end.isBlank()) ||
-                    (it.start.matches(Regex("^\\d{2}:\\d{2}$")) &&
-                        it.end.matches(Regex("^\\d{2}:\\d{2}$")) && it.start < it.end))
-        }
+        // Unfinished or reversed clocks are editor input; the confirmation page validates them before writing.
+        return period.takeIf { it.node >= 1 }
     }
 }
