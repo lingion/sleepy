@@ -214,7 +214,7 @@
     <string name="import_dropped_hint">這些行被跳過了，檢查格式後可以重新匯入：</string>
     <string name="import_warnings_title">提示</string>
     <string name="export_web_link_title">分享網頁預覽連結</string>
-    <string name="export_web_link_subtitle">產生加密連結，開啟即可在 Sleepy Web 預覽課表</string>
+    <string name="export_web_link_subtitle">加密連結，開啟即可在網頁預覽課表</string>
     <string name="import_start_date_required">請填寫學期開始日期</string>
     <string name="start_date_format">日期格式應為YYYY-MM-DD</string>
     <string name="slot_time_required">第 %1$d 節時間不能為空</string>
@@ -665,7 +665,7 @@
     <string name="export_course_count">%1$d 門課程</string>
     <string name="export_failed">匯出失敗，請重試</string>
     <string name="export_link_too_large">課表過大，超出連結容量，請改用檔案分享</string>
-    <string name="export_ics_subtitle">標準 iCalendar 格式，可匯入系統、Google、Apple 日曆</string>
+    <string name="export_ics_subtitle">可匯入系統、Google、Apple 日曆</string>
     <string name="export_ics_title">ICS 日曆</string>
     <string name="calendar_import_title">新增至系統日曆</string>
     <string name="calendar_import_subtitle">選擇日曆與範圍，預覽後新增</string>
@@ -701,7 +701,7 @@
     <string name="calendar_delete_confirm_body">會核對並刪除目前課表對應的 Sleepy 匯入日程。你修改過的日程會保留。</string>
     <string name="calendar_delete_action">刪除匯入日程</string>
     <string name="calendar_delete_result">已刪除 %1$d 堂、因手動修改保留 %2$d 堂、已不存在 %3$d 堂</string>
-    <string name="export_json_subtitle">完整課表結構，可被 WakeUp 課表等同類 App 直接匯入</string>
+    <string name="export_json_subtitle">完整課表，可匯入 WakeUp 等同類 App</string>
     <string name="export_json_title">WakeUp 相容 JSON</string>
     <string name="export_no_table">暫無可匯出的課表</string>
     <string name="export_pick_table">選擇要匯出的課表</string>
@@ -856,7 +856,7 @@
     <string name="schedule_week_prefix">第 %1$d 週</string>
     <string name="today_semester_out_hint">學期範圍外，課程僅供參考</string>
     <string name="settings_nearest_busy_day">沒課時顯示最近有課的一天</string>
-    <string name="settings_nearest_busy_day_sub">今天沒有剩餘課程時，主介面和小工具自動顯示最近一個還有課的日子</string>
+    <string name="settings_nearest_busy_day_sub">今天沒有剩餘課程時，顯示下一個有課日</string>
     <string name="today_nearest_busy_day_banner">最近有課的一天 · %1$d月%2$d日</string>
     <string name="today_back_to_today">回到今天</string>
     <string name="settings_nearest_busy_day_trigger">跳轉時機</string>

@@ -214,7 +214,7 @@
     <string name="import_dropped_hint">これらの行はスキップされました。形式を確認して再インポートしてください：</string>
     <string name="import_warnings_title">ヒント</string>
     <string name="export_web_link_title">Webプレビューリンクを共有</string>
-    <string name="export_web_link_subtitle">暗号化リンクを作成し、Sleepy Webで時間割をすぐ表示</string>
+    <string name="export_web_link_subtitle">暗号化リンクで時間割をウェブ表示</string>
     <string name="import_start_date_required">学期開始日を入力してください</string>
     <string name="start_date_format">日付形式はYYYY-MM-DDで入力してください</string>
     <string name="slot_time_required">第%1$d時限の時間が必要です</string>
@@ -666,7 +666,7 @@
     <string name="export_course_count">%1$d 授業</string>
     <string name="export_failed">エクスポート失敗、再試行してください</string>
     <string name="export_link_too_large">時間割が大きすぎてリンクにできません。ファイルで共有してください</string>
-    <string name="export_ics_subtitle">標準 iCalendar 形式。各種カレンダーに取り込めます</string>
+    <string name="export_ics_subtitle">各種カレンダーに取り込めます</string>
     <string name="export_ics_title">ICS カレンダー</string>
     <string name="calendar_import_title">システムカレンダーに追加</string>
     <string name="calendar_import_subtitle">カレンダーと期間を選び、確認してから追加</string>
@@ -702,7 +702,7 @@
     <string name="calendar_delete_confirm_body">この時間割から追加された予定を確認して削除します。手動で編集された予定は残します。</string>
     <string name="calendar_delete_action">追加した予定を削除</string>
     <string name="calendar_delete_result">削除%1$d、編集済みで保持%2$d、既に存在せず%3$d</string>
-    <string name="export_json_subtitle">完全な時間割構造、WakeUp などの同種アプリから直接インポート可能</string>
+    <string name="export_json_subtitle">完全な時間割。WakeUp などに取り込み可能</string>
     <string name="export_json_title">WakeUp 互換 JSON</string>
     <string name="export_no_table">エクスポート可能な時間割がありません</string>
     <string name="export_pick_table">エクスポートする時間割を選択</string>
@@ -848,7 +848,7 @@
     <string name="schedule_week_prefix">第 %1$d 週</string>
     <string name="today_semester_out_hint">学期範囲外のため、授業は参考です</string>
     <string name="settings_nearest_busy_day">授業がないとき直近の授業日を表示</string>
-    <string name="settings_nearest_busy_day_sub">今日の授業が終わったとき、アプリとウィジェットに直近の授業日を表示します</string>
+    <string name="settings_nearest_busy_day_sub">残りの授業がないとき次の授業日を表示</string>
     <string name="today_nearest_busy_day_banner">直近の授業日 · %1$d月%2$d日</string>
     <string name="today_back_to_today">今日に戻る</string>
     <string name="settings_nearest_busy_day_trigger">切り替えタイミング</string>
