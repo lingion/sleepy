@@ -124,7 +124,7 @@ fun TodayScreen(
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
             start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + navExtra
         ),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
             TodayHeader(
@@ -171,7 +171,7 @@ fun TodayScreen(
                     }
                 } else {
                     item(key = "conflict-${row.courses.first().id}") {
-                        val laneGap = 6.dp
+                        val laneGap = 8.dp
                         Row(
                             modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                             horizontalArrangement = Arrangement.spacedBy(laneGap)
@@ -191,7 +191,7 @@ fun TodayScreen(
                                 val laneCourses = row.courses.filter { row.laneOf[it.id] == li }
                                 Column(
                                     modifier = Modifier.weight(1f),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     laneCourses.forEach { laneCourse ->
                                         TodayCourseCard(
@@ -316,7 +316,7 @@ fun CompactTodayPane(
                         )
                     }
                 } else {
-                    val laneGap = 6.dp
+                    val laneGap = 8.dp
                     val laneCoursesByLane = remember(row.courses, row.laneOf) {
                         row.courses.groupBy { row.laneOf[it.id] }
                     }
@@ -338,7 +338,7 @@ fun CompactTodayPane(
                             val laneCourses = laneCoursesByLane[li].orEmpty()
                             Column(
                                 modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 laneCourses.forEach { laneCourse ->
                                     TodayCourseCard(
@@ -490,7 +490,7 @@ private fun Stat(label: String, bg: Color, fg: Color) {
         modifier = Modifier
             .clip(SleepyTheme.shapes.medium)
             .background(bg)
-            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .padding(horizontal = 12.dp, vertical = 4.dp)
     )
 }
 
@@ -604,9 +604,9 @@ private fun PeriodConflictBanner(message: String) {
             .fillMaxWidth()
             .clip(SettingsLayout.groupShape())
             .background(colors.errorContainer)
-            .padding(14.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Icon(
             imageVector = Icons.Outlined.Notifications,

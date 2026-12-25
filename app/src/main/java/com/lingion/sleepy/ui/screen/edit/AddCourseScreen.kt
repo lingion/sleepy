@@ -53,7 +53,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextField
 import com.lingion.sleepy.ui.component.liquidglass.GlassSwitch as Switch
 import androidx.compose.material3.Text
-import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton as TextButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -621,8 +620,7 @@ private fun CourseEditor(
                     }
                     Text(stringResource(R.string.group_color_confirm_msg), style = MaterialTheme.typography.bodySmall)
                     if (!nativeActions) {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        groupColorActions()
+                        Box(Modifier.padding(top = 4.dp)) { groupColorActions() }
                     }
                 }
             }
@@ -738,7 +736,7 @@ private fun CourseEditor(
             },
             verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)
         ) {
-            item { Spacer(modifier = Modifier.height(2.dp)) }
+            item { Spacer(modifier = Modifier.height(4.dp)) }
 
             if (validationIssues.isNotEmpty()) {
                 item {
@@ -816,7 +814,6 @@ private fun CourseEditor(
                         // null) 无原值, initial 保持 null → 永不画幽灵
                         initialStart = editingCourse?.startWeek,
                         initialEnd = editingCourse?.endWeek,
-                        modifier = Modifier.padding(top = 8.dp),
                     )
                     // 显式应用 — 不再隐式下发，由用户一键覆盖所有时段
                     FilledTonalButton(
@@ -837,7 +834,9 @@ private fun CourseEditor(
             // 上课时段 — 标题（blocks 懒加载以支持大量时段）
             item {
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = SettingsLayout.cardInset),
+                    // 列表自带 cardGap, 这里只补到分组间距
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = SettingsLayout.cardInset)
+                        .padding(top = SettingsLayout.sectionGap - SettingsLayout.cardGap),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
@@ -847,7 +846,7 @@ private fun CourseEditor(
                     )
                     Text(
                         text = stringResource(R.string.meeting_slots_sub),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = SettingsLayout.descriptionStyle,
                         color = colors.onSurfaceVariant
                     )
                 }
@@ -966,8 +965,7 @@ private fun CourseEditor(
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Text(stringResource(R.string.delete_course_confirm, editingCourse.courseName), color = colors.onSurfaceVariant)
                                     if (!nativeActions) {
-                                        Spacer(modifier = Modifier.height(12.dp))
-                                        deleteActions()
+                                        Box(Modifier.padding(top = 4.dp)) { deleteActions() }
                                     }
                                 }
                             },
@@ -1329,8 +1327,8 @@ private fun ValidationCard(issues: List<ValidationIssue>) {
             .fillMaxWidth()
             .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
             .background(colors.errorContainer)
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Text(
             text = stringResource(R.string.fix_issues_first),
@@ -1372,16 +1370,16 @@ private fun SwitchRow(
             modifier = Modifier
                 .weight(1f)
                 .padding(end = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.bodyMedium,
+                style = SettingsLayout.itemStyle,
                 color = colors.onSurface
             )
             Text(
                 text = sub,
-                style = MaterialTheme.typography.labelSmall,
+                style = SettingsLayout.descriptionStyle,
                 color = colors.onSurfaceVariant
             )
         }
@@ -1414,7 +1412,7 @@ internal fun MeetingBlockEditor(
             .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
             // 错误态: errorContainer 色块底替代 error 描边 (2026-08-25 色块统一)
             .background(if (issues.isNotEmpty()) colors.errorContainer else colors.surfaceContainer)
-            .padding(14.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // 卡头 = 折叠开关 (用户定令 2026-11-09): 收起态只显示标题 + 两行摘要文字,
@@ -1447,7 +1445,7 @@ internal fun MeetingBlockEditor(
                 }
             },
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     text = title,
                     style = SettingsLayout.cardTitleStyle,
@@ -1496,7 +1494,6 @@ internal fun MeetingBlockEditor(
                         } else {
                             null
                         },
-                        modifier = Modifier.padding(top = 4.dp),
                     )
                 }
 
@@ -1532,7 +1529,6 @@ internal fun MeetingBlockEditor(
                     // 幽灵基线: 本卡打开页面时的周次 (新卡 null → 无幽灵)
                     initialStart = block.initialStartWeek,
                     initialEnd = block.initialEndWeek,
-                    modifier = Modifier.padding(top = 4.dp),
                 )
                 // 单双周 + 按周次 — 4 态 SegmentedSwitcher
                 // 0=每周 1=单周 2=双周 3=按周次列实际指定的周（导入 type=3 单次实验课时出现）
@@ -1733,7 +1729,7 @@ private fun IrregularOptionsSection(
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
         ) {
             Column(
-                verticalArrangement = Arrangement.spacedBy(2.dp)
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
                     text = stringResource(R.string.irregular_options_section),
@@ -1758,7 +1754,7 @@ private fun IrregularOptionsSection(
                             timeSwitchLabel = stringResource(R.string.irregular_time_switch)
                         ).ifBlank { stringResource(R.string.irregular_options_section_sub) }
                     },
-                    style = MaterialTheme.typography.labelSmall,
+                    style = SettingsLayout.descriptionStyle,
                     color = colors.onSurfaceVariant,
                     maxLines = 2
                 )
@@ -1793,7 +1789,7 @@ private fun IrregularOptionsSection(
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Text(
                             text = if (selected != null && selected.exists) {
@@ -2194,7 +2190,7 @@ internal fun ColorSection(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 // 自动 — 按块序号散色(渲染时由 hueForCourse 计算)
                 AutoColorDot(
@@ -2302,7 +2298,7 @@ private fun MultiWeekPicker(
         (1..maxWeek).toList().chunked(7).forEach { row ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 row.forEach { week ->
                     val selected = week in selectedWeeks

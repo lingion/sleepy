@@ -7,9 +7,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.*
-import com.lingion.sleepy.ui.component.liquidglass.GlassButton as Button
 import com.lingion.sleepy.ui.component.liquidglass.glassButtonShape
-import com.lingion.sleepy.ui.component.liquidglass.GlassTonalButton as FilledTonalButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -87,10 +85,12 @@ internal fun SingleOccurrenceCourseForm(
                 modifier = Modifier.fillMaxWidth()
                     .clip(SleepyTheme.shapes.extraLarge)
                     .background(colors.surfaceContainer)
-                    .padding(16.dp),
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text(scheduleSummary.ifBlank { " " }, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                if (scheduleSummary.isNotBlank()) {
+                    Text(scheduleSummary, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                }
                 if (validationMessages.isNotEmpty()) {
                     Text(validationMessages.joinToString("\n"), color = colors.error)
                 }

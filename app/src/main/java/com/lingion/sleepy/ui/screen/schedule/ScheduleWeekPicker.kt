@@ -54,7 +54,7 @@ internal fun ScheduleWeekPicker(
         modifier = Modifier.dbgTag("schedule_week_dialog"),
         title = { Text(stringResource(R.string.schedule_jump_week)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 FlowRow(
                     modifier = Modifier.weight(1f, fill = false).fillMaxWidth().heightIn(max = 400.dp)
                         .verticalScroll(rememberScrollState())
