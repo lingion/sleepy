@@ -138,10 +138,8 @@ internal class JwImportSession(
         if (result.outcome == ExitDraftOutcome.FinishDirectly) activity.finish()
     }
 
-    suspend fun completeImport() {
-        draftId?.let { draftRepository.delete(it) }
+    fun completeImport() {
         importFinished = true
-        exitDraftState = exitDraftState.copy(activeImport = false)
     }
 
     // 2026-10-18 离线回路: 项目无云端、不上传任何数据 — 导入失败用户会开 issue,
@@ -152,6 +150,10 @@ internal class JwImportSession(
         // 导入真正落库后才记「最近导入的学校」— 选校页/登录页的往返不算。
         // 两条成功路径(新建课表 / 更新已有课表)都从这里收口。
         if (school != null) AppPrefs.recordRecentJwSchool(activity, school.stableKey)
+        // 课程已经写入，先清掉草稿；停在报告弹窗时离开也不会留下能重复导入的草稿
+        draftId?.let { draftRepository.delete(it) }
+        draftId = null
+        exitDraftState = exitDraftState.copy(activeImport = false)
         if (school != null && school.isUnverified) {
             reportDialogSchool = school
         } else {

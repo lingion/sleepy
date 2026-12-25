@@ -36,7 +36,6 @@ import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
 import com.lingion.sleepy.util.QqJoin
-import kotlinx.coroutines.launch
 
 @Composable
 internal fun JwImportSession.ImportDialogs() {
@@ -145,10 +144,10 @@ private fun JwImportSession.ReportDialog(school: JwSchoolInfo, nativeActions: Bo
         versionName = com.lingion.sleepy.BuildConfig.VERSION_NAME,
         versionCode = com.lingion.sleepy.BuildConfig.VERSION_CODE,
     )
-    // 完成/点外 = 同一收口: 清弹窗 → scope 里跑 suspend completeImport → importFinished → activity.finish()
+    // 完成/点外 = 同一收口: 清弹窗 → completeImport → importFinished → activity.finish()
     val closeReportDialog: () -> Unit = {
         reportDialogSchool = null
-        scope.launch { completeImport() }
+        completeImport()
     }
     val actions: @Composable () -> Unit = {
         DialogActionButtons(
