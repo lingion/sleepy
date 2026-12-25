@@ -148,7 +148,7 @@ fun PeriodTablesScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = pt.name,
-                                style = SettingsLayout.itemStyle.copy(fontWeight = FontWeight.Medium),
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                                 color = colors.onSurface
                             )
                             Text(

@@ -159,56 +159,12 @@ fun SettingsFlatCard(
                 content = if (options.isNotEmpty()) {
                     {
                         Column(Modifier.fillMaxWidth().padding(top = SettingsLayout.controlGap)) {
-                            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                                val measurer = rememberTextMeasurer()
-                                val labelWidths = options.map { label ->
-                                    with(LocalDensity.current) {
-                                        measurer.measure(AnnotatedString(label), MaterialTheme.typography.labelLarge)
-                                            .size.width.toDp()
-                                    }
-                                }
-                                val requiredWidth = ((labelWidths.maxOrNull() ?: 0.dp) + 28.dp) * options.size
-                                if (requiredWidth <= maxWidth) {
-                                    SegmentedSwitcher(
-                                        options = options.mapIndexed { index, label -> index to label },
-                                        selected = selectedKey,
-                                        onSelect = onSelect,
-                                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                        dbgTagPrefix = dbg,
-                                    )
-                                } else {
-                                    Column(Modifier.fillMaxWidth()) {
-                                        options.forEachIndexed { index, label ->
-                                            if (index > 0) {
-                                                androidx.compose.foundation.layout.Box(
-                                                    Modifier.fillMaxWidth().height(1.dp)
-                                                        .background(LocalGlassColors.current.separator.copy(alpha = SleepyTheme.Alpha.inactive)),
-                                                )
-                                            }
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth()
-                                                    .heightIn(min = SettingsLayout.minRowHeight)
-                                                    .selectable(
-                                                        selected = selectedKey == index,
-                                                        role = Role.RadioButton,
-                                                        onClick = { onSelect(index) },
-                                                    )
-                                                    .then(dbg?.let { Modifier.dbgTag("$it#$index", text = label, role = "radio") } ?: Modifier)
-                                                    .padding(horizontal = 4.dp, vertical = 10.dp),
-                                                verticalAlignment = Alignment.CenterVertically,
-                                            ) {
-                                                Text(label, modifier = Modifier.weight(1f), style = SettingsLayout.itemStyle,
-                                                    color = if (selectedKey == index) LocalGlassColors.current.accent else MaterialTheme.colorScheme.onSurface)
-                                                if (selectedKey == index) {
-                                                    Icon(Icons.Outlined.Check, null, tint = LocalGlassColors.current.accent,
-                                                        modifier = Modifier.padding(start = SettingsLayout.controlGap).size(20.dp))
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
+                            SettingsChoiceControl(
+                                options = options.mapIndexed { index, label -> index to label },
+                                selected = selectedKey,
+                                onSelect = onSelect,
+                                dbgTagPrefix = dbg,
+                            )
                             content()
                         }
                     }
@@ -239,45 +195,154 @@ fun SettingsFlatCard(
                 }
             }
             if (options.isNotEmpty()) {
-                BoxWithConstraints(Modifier.fillMaxWidth()) {
-                    val density = LocalDensity.current
-                    val measurer = rememberTextMeasurer()
-                    val labelStyle = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
-                    val labelSizes = options.map { measurer.measure(AnnotatedString(it), labelStyle).size }
-                    val tabWidth = with(density) {
-                        ((labelSizes.maxOfOrNull { it.width } ?: 0).toDp() + 32.dp) * options.size + 8.dp
-                    }
-                    val controlHeight = with(density) {
-                        val minimum = if (isLiquidGlass) 48.dp else 44.dp
-                        ((labelSizes.maxOfOrNull { it.height } ?: 0).toDp() + 16.dp).coerceAtLeast(minimum)
-                    }
-                    if (tabWidth <= maxWidth) {
-                        SegmentedSwitcher(
-                            options = options.mapIndexed { i, label -> i to label },
-                            selected = selectedKey,
-                            onSelect = onSelect,
-                            modifier = Modifier.fillMaxWidth().height(controlHeight),
-                            containerColor = colors.surfaceContainerHighest,
-                            dbgTagPrefix = dbg,
-                        )
-                    } else {
-                        // Long translations / large fonts must remain readable and selectable.
-                        Column(Modifier.fillMaxWidth()) {
-                            options.forEachIndexed { index, label ->
-                                DisplayModeOption(
-                                    label = label,
-                                    subtitle = "",
-                                    selected = index == selectedKey,
-                                    onClick = { onSelect(index) },
-                                    showTopSeparator = index > 0,
-                                    dbg = dbg?.let { "$it#$index" },
-                                )
-                            }
-                        }
-                    }
-                }
+                SettingsChoiceControl(
+                    options = options.mapIndexed { index, label -> index to label },
+                    selected = selectedKey,
+                    onSelect = onSelect,
+                    dbgTagPrefix = dbg,
+                )
             }
             content()
+        }
+    }
+}
+
+/** 简单文字选项的重载，规则见下方同名组件。 */
+@JvmName("SettingsChoiceControlPairs")
+@Composable
+fun <T> SettingsChoiceControl(
+    options: List<Pair<T, String>>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier,
+    onPage: Boolean = false,
+    dbgTagPrefix: String? = null,
+) {
+    SettingsChoiceControl(
+        options = options.map { SegmentOption(it.first, it.second) },
+        selected = selected,
+        onSelect = onSelect,
+        modifier = modifier,
+        onPage = onPage,
+        dbgTagPrefix = dbgTagPrefix,
+    )
+}
+
+/**
+ * 设置与编辑页唯一的多选一控件：永远独占一行撑满；任一选项在等宽分段里放不下时，
+ * 整组改为单选行，文字不截断。[onPage] 表示直接铺在页面上，否则视为位于卡片内。
+ */
+@Composable
+fun <T> SettingsChoiceControl(
+    options: List<SegmentOption<T>>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier,
+    onPage: Boolean = false,
+    dbgTagPrefix: String? = null,
+) {
+    val colors = MaterialTheme.colorScheme
+    val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val density = LocalDensity.current
+        val measurer = rememberTextMeasurer()
+        val labelStyle = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
+        val badgeStyle = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold)
+        val labelSizes = options.map { measurer.measure(AnnotatedString(it.label), labelStyle, softWrap = false).size }
+        val segmentWidth = with(density) {
+            options.mapIndexed { index, option ->
+                // 徽标 = 文字 + 左右各 4dp 内距 + 与标签间 4dp 间隔
+                val badgeWidth = option.badge?.let {
+                    measurer.measure(AnnotatedString(it), badgeStyle, softWrap = false).size.width.toDp() + 12.dp
+                } ?: 0.dp
+                labelSizes[index].width.toDp() + badgeWidth
+            }.maxOrNull() ?: 0.dp
+        }
+        val fits = (segmentWidth + 12.dp) * options.size + 8.dp <= maxWidth
+        if (fits) {
+            val labelHeight = with(density) { (labelSizes.maxOfOrNull { it.height } ?: 0).toDp() }
+            SegmentedSwitcher(
+                options = options,
+                selected = selected,
+                onSelect = onSelect,
+                modifier = Modifier.fillMaxWidth().then(
+                    if (isLiquidGlass) Modifier.heightIn(min = 48.dp)
+                    else Modifier.height((labelHeight + 16.dp).coerceAtLeast(44.dp))
+                ),
+                containerColor = if (onPage) null else colors.surfaceContainerHighest,
+                dbgTagPrefix = dbgTagPrefix,
+            )
+        } else if (onPage) {
+            SettingsGroupedList {
+                Column(Modifier.fillMaxWidth().padding(horizontal = SettingsLayout.cardInset)) {
+                    SettingsChoiceRows(options, selected, onSelect, dbgTagPrefix)
+                }
+            }
+        } else {
+            Column(Modifier.fillMaxWidth()) {
+                SettingsChoiceRows(options, selected, onSelect, dbgTagPrefix)
+            }
+        }
+    }
+}
+
+@Composable
+private fun <T> SettingsChoiceRows(
+    options: List<SegmentOption<T>>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    dbgTagPrefix: String?,
+) {
+    val glassRows = SettingsLayout.isGlasmioSettings
+    options.forEachIndexed { index, option ->
+        val isSelected = option.value == selected
+        val tag = dbgTagPrefix?.let { "$it#$index" }
+        if (!glassRows) {
+            DisplayModeOption(
+                label = option.label,
+                subtitle = option.badge.orEmpty(),
+                selected = isSelected,
+                onClick = { onSelect(option.value) },
+                showTopSeparator = index > 0,
+                dbg = tag,
+            )
+        } else {
+            val glassColors = LocalGlassColors.current
+            if (index > 0) {
+                androidx.compose.foundation.layout.Box(
+                    Modifier.fillMaxWidth().height(1.dp)
+                        .background(glassColors.separator.copy(alpha = SleepyTheme.Alpha.inactive)),
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .heightIn(min = SettingsLayout.minRowHeight)
+                    .selectable(
+                        selected = isSelected,
+                        role = Role.RadioButton,
+                        onClick = { onSelect(option.value) },
+                    )
+                    .then(tag?.let { Modifier.dbgTag(it, text = option.label, role = "radio") } ?: Modifier)
+                    .padding(horizontal = 4.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        option.label,
+                        style = SettingsLayout.itemStyle,
+                        color = if (isSelected) glassColors.accent else MaterialTheme.colorScheme.onSurface,
+                    )
+                    option.badge?.let {
+                        Text(it, style = SettingsLayout.descriptionStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                if (isSelected) {
+                    Icon(
+                        Icons.Outlined.Check, null, tint = glassColors.accent,
+                        modifier = Modifier.padding(start = SettingsLayout.controlGap).size(20.dp),
+                    )
+                }
+            }
         }
     }
 }

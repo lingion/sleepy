@@ -107,7 +107,7 @@ fun ManagementPage(
                         )
                         Text(
                             text = table?.name ?: stringResource(R.string.manage_no_table),
-                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                             color = colors.onSurface
                         )
                         Text(

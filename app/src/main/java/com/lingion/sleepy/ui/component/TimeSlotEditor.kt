@@ -257,7 +257,7 @@ private fun ModeTabSwitch(
     // 2026-08-25 用户指令: 全 app 统一色块禁描线 — M3 SegmentedButton 是描边风格,
     // 换项目统一的 SegmentedSwitcher (主页周视图/网格同款)
     val modes = if (hasPeriodTableTab) Mode.entries else listOf(Mode.Manual, Mode.Auto)
-    SegmentedSwitcher(
+    SettingsChoiceControl(
         options = modes.map {
             it to stringResource(
                 when (it) {
@@ -270,8 +270,6 @@ private fun ModeTabSwitch(
         selected = current,
         onSelect = onChange,
         dbgTagPrefix = dbgTagPrefix?.let { "${it}_mode" },
-        modifier = Modifier.fillMaxWidth(),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
     )
 }
 

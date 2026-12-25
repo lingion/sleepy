@@ -544,7 +544,7 @@ private fun TodayCourseCard(
             .clip(SettingsLayout.groupShape())
             .background(bg)
             .then(if (onClick != null) Modifier.noRippleClickable(onClick = onClick) else Modifier)
-            .padding(12.dp),
+            .padding(horizontal = SettingsLayout.cardInset, vertical = 12.dp),
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {

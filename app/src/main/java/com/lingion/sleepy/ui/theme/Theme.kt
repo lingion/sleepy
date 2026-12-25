@@ -263,7 +263,7 @@ val SleepyTypography = Typography(
         fontSize = 57.sp,
         lineHeight = 64.sp,
         fontWeight = FontWeight.Normal,
-        letterSpacing = (-0.25).sp
+        letterSpacing = 0.sp
     ),
     displayMedium = TextStyle(
         fontSize = 45.sp,
