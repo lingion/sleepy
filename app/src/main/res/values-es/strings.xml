@@ -632,7 +632,7 @@
     <string name="about_author_name">Lingion</string>
     <string name="about_license_detail">Ver licencias, colaboradores y fuentes en el sitio web</string>
     <string name="about_update_check">Buscar actualizaciones automáticamente</string>
-    <string name="about_update_check_detail">Comprueba GitHub Releases al iniciar y avisa en la parte superior de esta página</string>
+    <string name="about_update_check_detail">Comprueba al iniciar y avisa en esta página</string>
     <string name="about_update_available">Versión %1$s disponible — toca para ver</string>
     <string name="about_license_title">Declaración de código abierto</string>
     <string name="about_source">Código fuente</string>
@@ -640,7 +640,7 @@
     <string name="about_privacy">Política de privacidad</string>
     <string name="about_privacy_url">sleepy.qdp.qzz.io/privacy</string>
     <string name="about_feedback">Comentarios y sugerencias</string>
-    <string name="about_feedback_detail">Informa de errores o ideas en GitHub, o envía un correo</string>
+    <string name="about_feedback_detail">Informa en GitHub o por correo</string>
     <string name="about_feedback_github">Issue de GitHub</string>
     <string name="about_feedback_email">Correo</string>
     <string name="about_qq_title">Grupo de QQ</string>
@@ -836,7 +836,7 @@
     <string name="reminder_pick_time">Elegir hora de recordatorio</string>
     <string name="reminder_title">Recordatorios</string>
     <string name="reminder_date_rules_title">Recordatorios por fecha</string>
-    <string name="reminder_date_rules_subtitle">Desactivado, todas las fechas siguen enviando recordatorios. Activado, puedes configurar cada tipo. Afecta resúmenes diarios, avisos antes de clase, Nube Fluida y No molestar en clase.</string>
+    <string name="reminder_date_rules_subtitle">Configura cada tipo de fecha. Se aplica a todos los recordatorios y a No molestar en clase</string>
     <string name="reminder_date_rules_public_holiday">Recordatorios de festivos oficiales</string>
     <string name="reminder_date_rules_transfer_holiday">Recordatorios de festivos asignados</string>
     <string name="reminder_date_rules_makeup_workday">Recordatorios de días de recuperación</string>
@@ -878,7 +878,7 @@
     <string name="holiday_year_next">Año siguiente</string>
     <string name="holiday_makeup_title">Asignación de días de recuperación</string>
     <string name="holiday_makeup_subtitle">Se configura por horario. Los días de recuperación sin asignar conservan su propio horario; no se hacen suposiciones.</string>
-    <string name="holiday_mapping_explanation">Un festivo oficial sin configurar sigue siendo festivo legal. Las asignaciones solo se aplican al horario actual y los días de recuperación proceden de los datos. Una asignación afecta al origen de los cursos y a las cuatro vías de recordatorio: resumen diario, aviso previo, Fluid Cloud y DND automático. Los usuarios normales no necesitan asignarla salvo que su centro tenga una disposición especial.</string>
+    <string name="holiday_mapping_explanation">Los festivos sin asignación siguen siendo días libres. Una asignación solo afecta a las clases y los recordatorios del horario actual. Solo la necesitas si tu centro tiene una disposición especial.</string>
     <string name="holiday_makeup_unset">Ninguno</string>
     <string name="holiday_transfer_pick_other">Otra fecha…</string>
     <string name="holiday_transfer_edit_segment">Editar este periodo</string>

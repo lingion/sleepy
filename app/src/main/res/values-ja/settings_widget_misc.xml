@@ -2,7 +2,7 @@
 <resources>
     <string name="settings_widget_global_appearance">全体の外観</string>
     <string name="settings_widget_shared_display">共通の時間割表示</string>
-    <string name="settings_widget_shared_display_sub">表示する曜日と、授業がないときに次の授業日を表示するかを設定します。アプリと対応ウィジェットに適用されます。</string>
+    <string name="settings_widget_shared_display_sub">表示する曜日と授業がない日の表示。アプリとウィジェット共通</string>
     <string name="settings_widget_advanced">詳細設定</string>
     <string name="settings_widget_vert_punct_experimental">ウィジェットの縦書き句読点（試験的）</string>
     <string name="settings_export_sharing">共有</string>

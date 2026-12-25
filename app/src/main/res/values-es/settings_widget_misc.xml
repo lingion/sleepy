@@ -2,7 +2,7 @@
 <resources>
     <string name="settings_widget_global_appearance">Apariencia global</string>
     <string name="settings_widget_shared_display">Visualización compartida del horario</string>
-    <string name="settings_widget_shared_display_sub">Elige los días visibles y si se muestra el próximo día con clases. Afecta a la aplicación y a los widgets compatibles.</string>
+    <string name="settings_widget_shared_display_sub">Días visibles y qué mostrar sin clases, en la app y los widgets</string>
     <string name="settings_widget_advanced">Opciones avanzadas</string>
     <string name="settings_widget_vert_punct_experimental">Puntuación vertical en widgets (experimental)</string>
     <string name="settings_export_sharing">Compartir</string>

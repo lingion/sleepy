@@ -645,7 +645,7 @@
     <string name="about_author_name">Lingion</string>
     <string name="about_license_detail">View licenses, contributors and sources on the website</string>
     <string name="about_update_check">Check for updates automatically</string>
-    <string name="about_update_check_detail">Checks GitHub Releases on start and shows new versions at the top of this page</string>
+    <string name="about_update_check_detail">Checks on start and shows new versions here</string>
     <string name="about_update_available">Version %1$s is available — tap to view</string>
     <string name="about_license_title">Open Source License</string>
     <string name="about_source">Source Code</string>
@@ -653,7 +653,7 @@
     <string name="about_privacy">Privacy Policy</string>
     <string name="about_privacy_url">sleepy.qdp.qzz.io/privacy</string>
     <string name="about_feedback">Feedback &amp; Suggestions</string>
-    <string name="about_feedback_detail">Report bugs or ideas on GitHub, or send an email</string>
+    <string name="about_feedback_detail">Report on GitHub or by email</string>
     <string name="about_feedback_github">GitHub Issue</string>
     <string name="about_feedback_email">Email</string>
     <string name="about_qq_title">QQ Group</string>
@@ -847,7 +847,7 @@
     <string name="reminder_pick_time">Pick Reminder Time</string>
     <string name="reminder_title">Reminders</string>
     <string name="reminder_date_rules_title">Date-based reminders</string>
-    <string name="reminder_date_rules_subtitle">When off, every date still sends reminders. When on, configure date types separately. This affects daily summaries, before-class reminders, Fluid Cloud, and class DND.</string>
+    <string name="reminder_date_rules_subtitle">Set each date type separately. Applies to all reminders and class DND</string>
     <string name="reminder_date_rules_public_holiday">Legal holiday reminders</string>
     <string name="reminder_date_rules_transfer_holiday">Mapped holiday reminders</string>
     <string name="reminder_date_rules_makeup_workday">Makeup workday reminders</string>
@@ -889,7 +889,7 @@
     <string name="holiday_year_next">Next year</string>
     <string name="holiday_makeup_title">Make-up day class source</string>
     <string name="holiday_makeup_subtitle">Set per timetable. Unmapped make-up days keep their own schedule — nothing is guessed.</string>
-    <string name="holiday_mapping_explanation">An unconfigured public holiday remains a legal holiday. Mappings are scoped to the current timetable, and make-up workdays come from the data. A mapping affects the course source and all four reminder paths: daily summary, before-class reminder, Fluid Cloud, and automatic DND. Ordinary users do not need a mapping unless their school has a special arrangement.</string>
+    <string name="holiday_mapping_explanation">Public holidays without a mapping stay days off. A mapping applies only to the current timetable and affects its classes and reminders. You only need one if your school has a special arrangement.</string>
     <string name="holiday_makeup_unset">None</string>
     <string name="holiday_transfer_pick_other">Other date…</string>
     <string name="holiday_transfer_edit_segment">Edit this holiday segment</string>

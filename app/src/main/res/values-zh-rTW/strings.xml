@@ -630,7 +630,7 @@
     <string name="about_author_name">Lingion</string>
     <string name="about_license_detail">在官網查看授權、貢獻者與完整來源清單</string>
     <string name="about_update_check">自動檢查更新</string>
-    <string name="about_update_check_detail">啟動時檢查 GitHub Releases，有新版本時在本頁頂部提示</string>
+    <string name="about_update_check_detail">啟動時檢查，有新版本在本頁提示</string>
     <string name="about_update_available">新版 %1$s 可用,點此查看</string>
     <string name="about_license_title">開源聲明</string>
     <string name="about_source">開源網址</string>
@@ -638,7 +638,7 @@
     <string name="about_privacy">隱私政策</string>
     <string name="about_privacy_url">sleepy.qdp.qzz.io/privacy</string>
     <string name="about_feedback">回饋與建議</string>
-    <string name="about_feedback_detail">到 GitHub Issue 回報問題或建議，也可寄電子郵件</string>
+    <string name="about_feedback_detail">透過 GitHub Issue 或電子郵件回報</string>
     <string name="about_feedback_github">GitHub Issue</string>
     <string name="about_feedback_email">電子郵件</string>
     <string name="about_qq_title">QQ 交流群</string>
@@ -844,7 +844,7 @@
     <string name="reminder_pick_time">選擇提醒時間</string>
     <string name="reminder_title">提醒</string>
     <string name="reminder_date_rules_title">依日期設定提醒</string>
-    <string name="reminder_date_rules_subtitle">關閉時所有日期照常發送提醒；開啟後可分別設定日期類型，同時影響每日摘要、課前提醒、流體雲提醒與上課自動勿擾。</string>
+    <string name="reminder_date_rules_subtitle">開啟後可按日期類型分別設定，對所有提醒和上課自動勿擾生效</string>
     <string name="reminder_date_rules_public_holiday">法定假日提醒</string>
     <string name="reminder_date_rules_transfer_holiday">調休放假日提醒</string>
     <string name="reminder_date_rules_makeup_workday">補班日提醒</string>
@@ -886,7 +886,7 @@
     <string name="holiday_year_next">下一年</string>
     <string name="holiday_makeup_title">補班日依哪天上課</string>
     <string name="holiday_makeup_subtitle">每張課表個別設定。未設定的補班日照常顯示當天課表，不會替你猜測。</string>
-    <string name="holiday_mapping_explanation">未設定的法定假日仍會按法定假日處理；對應只套用於目前課表，補班日以資料為準。對應會影響課程來源及四種提醒途徑（每日摘要、課前提醒、流體雲、自動勿擾）。一般使用者不需要設定，除非學校有特殊安排。</string>
+    <string name="holiday_mapping_explanation">未設定的法定假日仍按放假處理。對應只套用於目前課表，會影響課程和各類提醒。一般不需要設定，學校有特殊安排時除外。</string>
     <string name="holiday_makeup_unset">無</string>
     <string name="holiday_transfer_pick_other">其他日期…</string>
     <string name="holiday_transfer_edit_segment">編輯本假期段</string>

@@ -2,7 +2,7 @@
 <resources>
     <string name="settings_widget_global_appearance">全域外觀</string>
     <string name="settings_widget_shared_display">共用課表顯示</string>
-    <string name="settings_widget_shared_display_sub">設定顯示星期，以及沒課時是否顯示最近有課的一天。這些設定同時影響 App 和適用的小工具。</string>
+    <string name="settings_widget_shared_display_sub">顯示哪些星期、沒課時顯示哪天，App 與小工具共用</string>
     <string name="settings_widget_advanced">進階選項</string>
     <string name="settings_widget_vert_punct_experimental">小工具直排標點最佳化（實驗）</string>
     <string name="settings_export_sharing">分享</string>

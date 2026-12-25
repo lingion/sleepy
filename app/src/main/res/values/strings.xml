@@ -516,7 +516,7 @@
     <string name="holiday_year_next">下一年</string>
     <string name="holiday_makeup_title">调休日按哪天上课</string>
     <string name="holiday_makeup_subtitle">每张课表单独设置。未设置的放假日按当天星期取课，不会猜测。</string>
-    <string name="holiday_mapping_explanation">未配置的法定节假日仍按法定节假日处理；映射仅对当前课表生效，补班日以数据为准。映射会影响课程来源和四种提醒路径（每日摘要、课前提醒、流体云、自动勿扰）。普通用户无需设置，除非学校有特殊安排。</string>
+    <string name="holiday_mapping_explanation">未配置的法定节假日仍按放假处理。映射只对当前课表生效，会影响课程和各类提醒。一般无需设置，学校有特殊安排时除外。</string>
     <string name="holiday_makeup_unset">无</string>
     <string name="holiday_makeup_no_table">请先创建课表，再设置调休</string>
     <string name="holiday_transfer_pick_other">其他日期…</string>
@@ -743,7 +743,7 @@
     <!-- v1.0.20 提醒功能 -->
     <string name="reminder_title">提醒</string>
     <string name="reminder_date_rules_title">按日期设置提醒</string>
-    <string name="reminder_date_rules_subtitle">关闭时所有日期照常发送提醒；开启后可分别设置日期类型，同时影响每日摘要、课前提醒、流体云提醒和上课自动勿扰。</string>
+    <string name="reminder_date_rules_subtitle">开启后可按日期类型分别设置，对所有提醒和上课自动勿扰生效</string>
     <string name="reminder_date_rules_public_holiday">法定节假日提醒</string>
     <string name="reminder_date_rules_transfer_holiday">调休放假日提醒</string>
     <string name="reminder_date_rules_makeup_workday">补班日提醒</string>
@@ -860,7 +860,7 @@
     <string name="about_privacy">隐私政策</string>
     <string name="about_privacy_url">sleepy.qdp.qzz.io/privacy</string>
     <string name="about_feedback">反馈与建议</string>
-    <string name="about_feedback_detail">到 GitHub Issue 提交 Bug 或建议，也可发邮件</string>
+    <string name="about_feedback_detail">通过 GitHub Issue 或邮件反馈</string>
     <string name="about_feedback_github">GitHub Issue</string>
     <string name="about_feedback_email">邮件反馈</string>
     <string name="about_qq_title">QQ 交流群</string>
@@ -875,7 +875,7 @@
     <string name="about_license_title">开源声明</string>
     <string name="about_license_detail">在官网查看许可、贡献者与完整来源清单</string>
     <string name="about_update_check">自动检查更新</string>
-    <string name="about_update_check_detail">启动时检查 GitHub Releases，有新版本时在本页顶部提示</string>
+    <string name="about_update_check_detail">启动时检查，有新版本在本页提示</string>
     <string name="about_update_available">新版 %1$s 可用,点此查看</string>
     <string name="about_update_dismiss">关闭更新提示</string>
     <string name="theme_name_default">淡紫</string>

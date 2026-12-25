@@ -632,7 +632,7 @@
     <string name="about_author_name">Lingion</string>
     <string name="about_license_detail">公式サイトでライセンス、貢献者、出典を確認</string>
     <string name="about_update_check">自動的にアップデートを確認</string>
-    <string name="about_update_check_detail">起動時に GitHub Releases を確認し、新版があればこのページ上部に表示します</string>
+    <string name="about_update_check_detail">起動時に確認し、新版があればこのページに表示します</string>
     <string name="about_update_available">新バージョン %1$s があります — タップで表示</string>
     <string name="about_license_title">オープンソース宣言</string>
     <string name="about_source">ソースコード</string>
@@ -640,7 +640,7 @@
     <string name="about_privacy">プライバシーポリシー</string>
     <string name="about_privacy_url">sleepy.qdp.qzz.io/privacy</string>
     <string name="about_feedback">フィードバックと提案</string>
-    <string name="about_feedback_detail">GitHub Issue またはメールで報告や提案ができます</string>
+    <string name="about_feedback_detail">GitHub Issue またはメールで報告</string>
     <string name="about_feedback_github">GitHub Issue</string>
     <string name="about_feedback_email">メール</string>
     <string name="about_qq_title">QQ グループ</string>
@@ -836,7 +836,7 @@
     <string name="reminder_pick_time">リマインダー時刻を選択</string>
     <string name="reminder_title">リマインダー</string>
     <string name="reminder_date_rules_title">日付ごとにリマインダーを設定</string>
-    <string name="reminder_date_rules_subtitle">オフではすべての日に通知します。オンにすると日付の種類ごとに設定できます。日次概要、授業前通知、フローティング通知、授業中のおやすみモードに適用されます。</string>
+    <string name="reminder_date_rules_subtitle">オンにすると日付の種類ごとに設定できます。すべての通知と授業中のおやすみモードに適用されます</string>
     <string name="reminder_date_rules_public_holiday">祝日のリマインダー</string>
     <string name="reminder_date_rules_transfer_holiday">振替休日のリマインダー</string>
     <string name="reminder_date_rules_makeup_workday">振替出勤日のリマインダー</string>
@@ -878,7 +878,7 @@
     <string name="holiday_year_next">次の年</string>
     <string name="holiday_makeup_title">振替出勤日の授業曜日</string>
     <string name="holiday_makeup_subtitle">時間割ごとに設定します。未設定の振替出勤日はその曜日自体の時間割を表示し、自動で推測しません。</string>
-    <string name="holiday_mapping_explanation">未設定の法定祝日は法定祝日として扱われます。振替設定は現在の時間割だけに適用され、振替出勤日はデータに基づきます。設定は授業の参照元と4つの通知経路（毎日の概要、授業前通知、Fluid Cloud、自動DND）に反映されます。特別な学校行事がなければ、通常は設定不要です。</string>
+    <string name="holiday_mapping_explanation">未設定の法定祝日は休日として扱います。振替設定は現在の時間割だけに適用され、授業と各種通知に反映されます。学校独自の予定がなければ設定は不要です。</string>
     <string name="holiday_makeup_unset">なし</string>
     <string name="holiday_transfer_pick_other">その他の日付…</string>
     <string name="holiday_transfer_edit_segment">この期間を編集</string>
