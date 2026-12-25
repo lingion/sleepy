@@ -26,7 +26,7 @@
 
 Debug 构建读取目标源码的 `.tool-versions`（只读取版本数据，不执行源码）；历史源码没有该文件时，使用可信工作流源码 `tooling/.tool-versions`。独立签名任务始终使用可信工作流的版本文件。构建容器挂载 runner 安装的 JDK。本地应安装 `.tool-versions` 指定版本；Gradle 的 Daemon 配置只限定主版本，不能代替本地补丁版本管理。
 
-使用 `./gradlew --version`（Windows 为 `.\gradlew.bat --version`）检查 `Daemon JVM`，不要仅依赖 `java -version`：后者可能与 `JAVA_HOME` 或 IDE 选择的 JDK 不同。Java / Kotlin 的编译目标保持 17，`minSdk=26`；升级构建 JDK 不提高最低 Android 版本。安装步骤见 [README](../README.md#前置)。
+使用 `./gradlew --version`（Windows 为 `.\gradlew.bat --version`）检查 `Daemon JVM`，不要仅依赖 `java -version`：后者可能与 `JAVA_HOME` 或 IDE 选择的 JDK 不同。Java / Kotlin 的编译目标保持 17，`minSdk=26`；升级构建 JDK 不提高最低 Android 版本。安装步骤见[贡献指南](../CONTRIBUTING.md#构建环境)。
 
 依赖升级后，至少验证 `:app:testDebugUnitTest`、`:app:lintDebug` 和 `:app:assembleRelease`；Release 控制台生命周期测试使用 `./gradlew -I scripts/console-lifecycle.init.gradle :app:testReleaseUnitTest --tests '*ReleaseConsoleLifecycleTest'`。CI 和 Release 还会执行 `python3 scripts/jdk_config.py --check`，阻止版本文件与 Gradle 备用下载地址不一致的提交进入发布构建。
 
