@@ -1078,7 +1078,7 @@ private fun FormatRow(name: String, desc: String, dbgTag: String? = null, onDeta
     val colors = MaterialTheme.colorScheme
     val density = LocalDensity.current
     val textMeasurer = rememberTextMeasurer()
-    val nameStyle = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium)
+    val nameStyle = SettingsLayout.itemStyle
     val descriptionStyle = MaterialTheme.typography.bodySmall
     BoxWithConstraints(
         modifier = Modifier

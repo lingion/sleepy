@@ -136,7 +136,7 @@ private fun DailyAgendaScreen(date: LocalDate, agenda: DailyAgenda?, failed: Boo
                                 verticalArrangement = Arrangement.spacedBy(com.lingion.sleepy.ui.theme.SleepyTheme.Spacing.xxs),
                             ) {
                                 Text(item.timeText(stringResource(R.string.agenda_time_unknown)), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                                Text(item.first.course.courseName, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                                Text(item.first.course.courseName, style = MaterialTheme.typography.titleMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurface)
                                 Text(item.first.course.room.ifBlank { stringResource(R.string.notif_room_unknown) }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Text(item.sourceNames(stringResource(R.string.agenda_table_unknown)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }

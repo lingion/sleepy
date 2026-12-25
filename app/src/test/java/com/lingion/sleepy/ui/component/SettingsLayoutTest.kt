@@ -146,6 +146,27 @@ class SettingsLayoutTest {
         assertEquals(11, selected)
     }
 
+    @Test fun choice_control_shares_one_row_and_stacks_when_text_grows() {
+        val labels = listOf("每周", "单周", "双周", "按周次")
+        for (style in UiStyle.entries) for (onPage in listOf(false, true)) {
+            var selected = -1
+            val control = @Composable {
+                SettingsChoiceControl(
+                    options = labels.mapIndexed { index, label -> index to label },
+                    selected = 0, onSelect = { selected = it }, onPage = onPage,
+                )
+            }
+            show(style = style, width = 320, content = control)
+            val row = labels.map { bounds(it) }
+            assertTrue("$style 同一行从左到右", row.zipWithNext().all { (a, b) -> a.right <= b.left && a.center.y == b.center.y })
+            show(style = style, width = 320, scale = 2f, content = control)
+            val stacked = labels.map { bounds(it) }
+            assertTrue("$style 放不下时按原顺序上下排", stacked.zipWithNext().all { (a, b) -> a.bottom <= b.top })
+            compose.onNodeWithText(labels.last()).performClick()
+            assertEquals(labels.lastIndex, selected)
+        }
+    }
+
     @Test fun card_expands_and_its_rows_align_with_the_heading() {
         var expanded by mutableStateOf(false)
         var normal by mutableStateOf(false)

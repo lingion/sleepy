@@ -66,7 +66,7 @@ import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.ui.component.SettingsSectionTitle
 import com.lingion.sleepy.ui.component.settingsSection
 import com.lingion.sleepy.ui.component.SegmentOption
-import com.lingion.sleepy.ui.component.SegmentedSwitcher
+import com.lingion.sleepy.ui.component.SettingsChoiceControl
 import com.lingion.sleepy.ui.theme.CustomSchemeDeriver
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.noRippleClickable
@@ -182,7 +182,7 @@ fun AppearanceScreen(
                 )
                 // 轨道式分段(2026-10-20 用户裁定): 与课表页/假期页同款 SegmentedSwitcher,
                 // 替换旧手搓 if(sel) 选中盒 Row — thumb 弹簧滑动+逐字擦色, 全 app 一致。
-                SegmentedSwitcher(
+                SettingsChoiceControl(
                     options = modes,
                     selected = selectedMode,
                     onSelect = { mode ->
@@ -194,7 +194,7 @@ fun AppearanceScreen(
                             if (courseColorMode == AppPrefs.COURSE_COLOR_MODE_FOLLOW_THEME) recalcAllCourses()
                         }
                     },
-                    modifier = Modifier.fillMaxWidth(),
+                    onPage = true,
                     dbgTagPrefix = "settings_mode_segment",
                 )
             }
@@ -304,7 +304,7 @@ fun AppearanceScreen(
                             badge = stringResource(R.string.dock_theme_experimental)
                         )
                     )
-                    SegmentedSwitcher(
+                    SettingsChoiceControl(
                         options = dockOptions,
                         selected = dockTheme,
                         onSelect = { newTheme ->
@@ -312,7 +312,7 @@ fun AppearanceScreen(
                                 AppPrefs.setDockTheme(context, newTheme)
                             }
                         },
-                        modifier = Modifier.fillMaxWidth(),
+                        onPage = true,
                     )
                 }
             }
@@ -628,7 +628,7 @@ internal fun CourseColorSection(
 
     SettingsGroupedList {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            SegmentedSwitcher(
+            SettingsChoiceControl(
                 options = listOf(
                     null to stringResource(R.string.course_color_uniform),
                     AppPrefs.COURSE_COLOR_MODE_CLASSIC to stringResource(R.string.course_color_classic),
@@ -639,8 +639,6 @@ internal fun CourseColorSection(
                 onSelect = { selected ->
                     if (selected == null) onColorlessSelect() else onModeChange(selected)
                 },
-                modifier = Modifier.fillMaxWidth(),
-                containerColor = colors.surfaceContainerHighest,
                 dbgTagPrefix = "course_color_segment",
             )
             if (!colorless && mode == AppPrefs.COURSE_COLOR_MODE_CUSTOM) {

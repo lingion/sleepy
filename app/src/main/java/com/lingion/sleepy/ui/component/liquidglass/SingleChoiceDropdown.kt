@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.component.liquidglass
 
+import com.lingion.sleepy.ui.component.SettingsLayout
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
@@ -147,7 +148,7 @@ private fun MaterialSingleChoiceDropdown(
     val buttonHeight = ButtonDefaults.MediumContainerHeight
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (title.isNotEmpty()) {
-            Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+            Text(title, style = SettingsLayout.itemStyle, color = MaterialTheme.colorScheme.onSurface)
         }
         ExposedDropdownMenuBox(
             expanded = expanded,
