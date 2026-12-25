@@ -60,6 +60,17 @@ class JwImportDraftTest {
     }
 
     @Test
+    fun `half filled and reversed period rows stay recoverable`() {
+        val unfinished = snapshot.copy(periods = listOf(
+            JwImportDraftPeriod(1, "08:00", ""),
+            JwImportDraftPeriod(2, "", "09:40"),
+            JwImportDraftPeriod(3, "11:00", "10:00"),
+            JwImportDraftPeriod(4, "", ""),
+        ))
+        assertEquals(unfinished, roundTrip(unfinished))
+    }
+
+    @Test
     fun `malformed drafts are rejected whole`() {
         fun course(edit: JSONObject.() -> Unit) = edited { getJSONArray("courses").getJSONObject(0).edit() }
         fun clock(start: String, end: String) = course { put("startTime", start).put("endTime", end) }
