@@ -1,0 +1,120 @@
+name: README Screenshots
+
+# 用当前代码的 debug 包在云端模拟器上重拍 README 的全部截图。
+# 产物 readme-screenshots 人工核对后放进 docs/screenshots/。
+on:
+  workflow_dispatch:
+  push:
+    branches: ['docs/readme-refresh']
+    paths:
+      - '.github/workflows/readme-screenshots.yml'
+      - 'scripts/readme_shots.py'
+      - 'scripts/scroll_stitch.py'
+      - 'scripts/build_overview.py'
+      - 'scripts/fixtures/readme_*.txt'
+      - 'app/src/debug/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: readme-screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version-file: .tool-versions
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew :app:assembleDebug -x lint -x test --stacktrace
+      - uses: actions/upload-artifact@v7
+        with:
+          name: readme-apk
+          path: app/build/outputs/apk/debug/app-x86_64-debug.apk
+          retention-days: 3
+          if-no-files-found: error
+
+  capture:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: phone, profile: pixel_6 }
+          - { target: tablet, profile: pixel_tablet }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install --disable-pip-version-check Pillow numpy
+      - run: python3 -m unittest discover -s scripts -p test_scroll_stitch.py
+      - uses: actions/download-artifact@v7
+        with:
+          name: readme-apk
+          path: apk
+      - name: Enable KVM group perms
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Capture
+        id: first
+        continue-on-error: true
+        timeout-minutes: 45
+        uses: reactivecircus/android-emulator-runner@v2
+        with: &emulator
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: ${{ matrix.profile }}
+          disable-animations: true
+          disk-size: 6000M
+          heap-size: 1024M
+          ram-size: 4096M
+          script: python3 scripts/readme_shots.py ${{ matrix.target }} --apk "$GITHUB_WORKSPACE/apk/app-x86_64-debug.apk"
+      # 模拟器偶尔中途掉线，换一台只补缺的页面。
+      - name: Capture missing pages
+        if: steps.first.outcome == 'failure'
+        timeout-minutes: 45
+        uses: reactivecircus/android-emulator-runner@v2
+        with: *emulator
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: shots-${{ matrix.target }}
+          path: artifacts/readme-shots/
+          retention-days: 14
+          if-no-files-found: warn
+
+  overview:
+    needs: capture
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install --disable-pip-version-check Pillow
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: shots-*
+          path: shots
+          merge-multiple: true
+      - run: python3 scripts/build_overview.py shots
+      - uses: actions/upload-artifact@v7
+        with:
+          name: readme-screenshots
+          path: shots/
+          retention-days: 14
+          if-no-files-found: error
