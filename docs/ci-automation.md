@@ -110,7 +110,7 @@ gh workflow run "iOS Build" -f ref=master -f config=Release
 - **手动运行**：`gh workflow run "README Screenshots" --repo lingion/sleepy --ref main`
 - **发版**：推送 `v*.*.*` tag 后，`release.yml` 先拍完全部截图，再开始构建和发布。有页面拍不出来就不会发布，模拟器偶发故障可在运行页点 **Re-run failed jobs** 补跑。
 
-截图打包为 `readme-screenshots`，保留 14 天，下载链接在运行页的摘要里。浅色图在根目录，深色图同名放在 `dark/`。流程不会自动改仓库里的图：逐张看过后，用浅色图替换 `docs/screenshots/` 并运行 `python3 scripts/validate_readme_assets.py`；官网同时用深浅两套，在 sleepy-site 仓库里运行 `python3 scripts/import-shots.py <解压目录>` 同步。
+截图打包为 `readme-screenshots`，保留 14 天，下载链接在运行页的摘要里。浅色图在根目录，深色图同名放在 `dark/`。流程不会自动改仓库里的图：逐张看过后，用浅色图替换 `docs/screenshots/`，把 `docs/readme-refresh/VISUAL-ACCEPTANCE.json` 里对应的 `sha256` 和尺寸改成新图的，再运行 `python3 scripts/validate_readme_assets.py`；官网同时用深浅两套，在 sleepy-site 仓库里运行 `python3 scripts/import-shots.py <解压目录>` 同步。
 
 ---
 

@@ -14,8 +14,9 @@ permissions:
   contents: read
 
 concurrency:
+  # 被 release.yml 调用时 github.workflow 是发版流程的名字, 所以手动重拍不会取消发版里的那次。
   # 给 PR 加别的标签也会触发本流程, 单独分组, 免得取消正在拍的那次。
-  group: readme-screenshots-${{ github.event_name == 'pull_request' && github.event.label.name != 'screenshots' && github.run_id || github.ref }}
+  group: readme-screenshots-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.label.name != 'screenshots' && github.run_id || github.ref }}
   cancel-in-progress: true
 
 jobs:
