@@ -113,7 +113,7 @@ class SettingsLayoutTest {
             assertTrue("$style 选项平分整行", bounds("贴底").center.x < pageCenter && bounds("悬浮").center.x > pageCenter)
             assertEquals("$style 左右对称", pageCenter - bounds("贴底").center.x, bounds("悬浮").center.x - pageCenter, 2f)
             compose.onNodeWithText("悬浮").performClick()
-            assertEquals(1, selected)
+            compose.runOnIdle { assertEquals("$style 点选项文字", 1, selected) }
         }
     }
 

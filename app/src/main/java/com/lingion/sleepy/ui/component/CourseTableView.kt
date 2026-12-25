@@ -1774,6 +1774,7 @@ internal fun CourseOverlayCard(
                     fontWeight = FontWeight.SemiBold,
                     fontSize = (10 * scale).sp,
                     lineHeight = (13 * scale).sp,
+                    letterSpacing = GridCourseNameSpacing,
                     textDecoration = textDecoration
                 ),
                 color = effectiveFg,
@@ -1797,6 +1798,7 @@ internal fun CourseOverlayCard(
                             fontWeight = FontWeight.SemiBold,
                             fontSize = (10 * scale).sp,
                             lineHeight = (13 * scale).sp,
+                            letterSpacing = GridCourseNameSpacing,
                             textDecoration = textDecoration
                         ),
                         color = effectiveFg,
@@ -1821,6 +1823,10 @@ internal fun CourseOverlayCard(
         }
     }
 }
+
+/** 网格课程名的字距。全局字距为 0, 唯独这里保留 0.5sp: 七列窄格子每行正好容两个字,
+ *  「大学物理」断成「大学 / 物理」; 归零后会挤进第三个字, 断成「大学物 / 理」。 */
+private val GridCourseNameSpacing = 0.5.sp
 
 @Composable
 private fun DayHeadCell(day: Int, isToday: Boolean, isGrey: Boolean = false, courseCount: Int, dateStr: String? = null, dayLabel: String = DateUtils.localizedDay(day, androidx.compose.ui.platform.LocalContext.current), modifier: Modifier = Modifier, scale: Float = 1f, cornerRatio: Float = 1f) {

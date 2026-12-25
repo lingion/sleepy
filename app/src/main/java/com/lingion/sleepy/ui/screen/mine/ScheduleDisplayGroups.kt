@@ -50,7 +50,7 @@ internal fun DisplaySettingsGroup(
         SettingsGroupedList {
             if (richContent) {
                 SettingsGroupedContent(
-                    horizontalInset = 20.dp,
+                    horizontalInset = SettingsLayout.cardInset,
                     verticalInset = 16.dp,
                     content = content,
                 )

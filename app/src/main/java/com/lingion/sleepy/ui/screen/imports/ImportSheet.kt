@@ -877,7 +877,7 @@ private fun ImportMethodsGrouped(
                 modifier = Modifier.dbgTag("import_paste", text = stringResource(R.string.import_paste), role = "button"),
             )
             if (textExpanded) {
-                SettingsGroupedContent(horizontalInset = 20.dp, verticalInset = 16.dp) {
+                SettingsGroupedContent(horizontalInset = SettingsLayout.cardInset, verticalInset = 16.dp) {
                     TextField(
                         value = inputText,
                         onValueChange = onInputTextChange,
