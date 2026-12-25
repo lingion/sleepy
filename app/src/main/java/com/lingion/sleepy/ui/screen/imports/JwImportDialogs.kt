@@ -119,7 +119,7 @@ private fun JwImportSession.CatalogNotice(school: JwSchoolInfo) {
                             importSourceJson = ""
                         }
                         selectedSchool = school
-                        exitDraftState = exitDraftState.copy(activeImport = true)
+                        exitDraftState = exitDraftState.copy(activeImport = incomingDraftId != null)
                         stage = JwImportStage.WebViewLogin
                     }
                 },

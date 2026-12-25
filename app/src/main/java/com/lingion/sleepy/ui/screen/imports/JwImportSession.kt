@@ -132,7 +132,8 @@ internal class JwImportSession(
 
     fun requestExit() {
         if (isApplying) return
-        if (incomingDraftId == null) { activity.finish(); return }
+        // 更新已有课表可以随时重新发起，不为它留草稿
+        if (updateMode) { activity.finish(); return }
         val result = reduceExitDraftState(exitDraftState, ExitDraftEvent.RequestExit)
         exitDraftState = result.state
         if (result.outcome == ExitDraftOutcome.FinishDirectly) activity.finish()
