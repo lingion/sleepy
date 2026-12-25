@@ -123,7 +123,7 @@ fun GeneralSettingsScreen(onBack: () -> Unit) {
             settingsSection(R.string.settings_editing) {
                 val editorContent: @Composable ColumnScope.() -> Unit = {
                     Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
-                        Text(stringResource(R.string.settings_undo_depth), style = SettingsLayout.headingStyle)
+                        Text(stringResource(R.string.settings_undo_depth), style = SettingsLayout.itemStyle)
                         Text(stringResource(R.string.settings_undo_experiment), style = SettingsLayout.descriptionStyle, color = colors.onSurfaceVariant)
                     }
                     Text(stringResource(R.string.settings_undo_mode), style = SettingsLayout.itemStyle)

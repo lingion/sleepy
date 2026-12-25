@@ -98,8 +98,7 @@ fun SmartPeriodEditor(
         // ===== 输入区 =====
         Text(
             stringResource(R.string.edit_period_input),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Medium,
+            style = SettingsLayout.cardTitleStyle,
             color = colors.onSurface,
             modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
         )
@@ -174,8 +173,7 @@ fun SmartPeriodEditor(
         if (config.durations.isNotEmpty()) {
             Text(
                 stringResource(R.string.duration_assign_hint),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Medium,
+                style = SettingsLayout.cardTitleStyle,
                 color = colors.onSurface,
                 modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
             )
@@ -238,8 +236,7 @@ fun SmartPeriodEditor(
         if (config.breaks.isNotEmpty()) {
             Text(
                 stringResource(R.string.break_assign_hint),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Medium,
+                style = SettingsLayout.cardTitleStyle,
                 color = colors.onSurface,
                 modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
             )
@@ -291,8 +288,7 @@ fun SmartPeriodEditor(
         Spacer(Modifier.height(16.dp))
         Text(
             stringResource(R.string.preview),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Medium,
+            style = SettingsLayout.cardTitleStyle,
             color = colors.onSurface,
             modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
         )

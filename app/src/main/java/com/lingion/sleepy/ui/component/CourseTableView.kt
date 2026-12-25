@@ -2570,22 +2570,20 @@ private fun LessonRow(
 fun SectionHead(title: String, action: String? = null) {
     val colors = MaterialTheme.colorScheme
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = SettingsLayout.cardInset),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = title,
-            style = SleepyTextStyle.sectionHead(),
-            color = colors.onSurface
+            style = SettingsLayout.headingStyle,
+            color = colors.onSurfaceVariant
         )
         if (action != null) {
             Text(
                 text = action,
-                style = SleepyTextStyle.smallMeta().copy(
-                    fontWeight = FontWeight.Medium,
-                    color = colors.primary
-                )
+                style = MaterialTheme.typography.labelMedium,
+                color = colors.primary
             )
         }
     }

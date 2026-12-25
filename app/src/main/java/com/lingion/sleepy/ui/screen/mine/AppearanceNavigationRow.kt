@@ -52,7 +52,7 @@ internal fun AppearanceNavigationRow(
         Text(
             text = title,
             modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyLarge,
+            style = SettingsLayout.itemStyle,
             color = colors.onSurface,
         )
         Icon(

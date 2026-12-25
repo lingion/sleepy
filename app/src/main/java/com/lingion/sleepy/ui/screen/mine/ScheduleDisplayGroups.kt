@@ -194,6 +194,8 @@ internal fun CommonDisplaySettings() {
                             AppPrefs.setNearestBusyDayTrigger(context, next)
                             refreshWidgets()
                         },
+                        modifier = Modifier.fillMaxWidth(),
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                     )
                     Text(
                         text = stringResource(R.string.settings_nearest_busy_day_trigger_sub),
@@ -325,7 +327,12 @@ internal fun GridDisplaySettings() {
             SettingsFooter(stringResource(R.string.settings_appearance_advanced_experimental))
         } else {
             HorizontalDivider(color = SettingsLayout.separatorColor())
-            Text(stringResource(R.string.settings_appearance_advanced_experimental), style = SettingsLayout.headingStyle)
+            Text(
+                stringResource(R.string.settings_appearance_advanced_experimental),
+                modifier = Modifier.padding(top = SettingsLayout.headerGap),
+                style = SettingsLayout.descriptionStyle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         SettingToggleRow(
             label = stringResource(R.string.settings_grid_adaptive_height),

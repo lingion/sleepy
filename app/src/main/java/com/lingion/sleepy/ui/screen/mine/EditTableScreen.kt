@@ -15,6 +15,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Delete
+import com.lingion.sleepy.ui.component.SettingsFormCard
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDialog
 import com.lingion.sleepy.ui.component.liquidglass.glassButtonShape
 import androidx.compose.material3.ButtonDefaults
@@ -241,7 +242,7 @@ fun EditTableScreen(
 
             // 基础信息
             item {
-                CardSection(stringResource(R.string.edit_table_basic_info), "") {
+                SettingsFormCard(stringResource(R.string.edit_table_basic_info), "") {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         TextField(
                             value = name,
@@ -295,7 +296,7 @@ fun EditTableScreen(
                         Column {
                             Text(
                                 text = stringResource(R.string.edit_table_time_slots),
-                                style = SettingsLayout.headingStyle,
+                                style = SettingsLayout.itemStyle,
                                 color = colors.onSurface
                             )
                             Text(
@@ -646,27 +647,6 @@ fun EditTableScreen(
                 scheduleEpoch++
             }
         )
-    }
-}
-
-@Composable
-private fun CardSection(title: String, subtitle: String, content: @Composable () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                colors.surfaceContainer,
-                if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.extraLarge,
-            )
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(title, style = SettingsLayout.headingStyle, color = colors.onSurface)
-            if (subtitle.isNotBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-        }
-        content()
     }
 }
 

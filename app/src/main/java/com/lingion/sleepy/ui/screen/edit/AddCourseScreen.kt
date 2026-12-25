@@ -2,6 +2,7 @@ package com.lingion.sleepy.ui.screen.edit
 
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.imePadding
+import com.lingion.sleepy.ui.component.SettingsFormCard
 import com.lingion.sleepy.ui.component.SleepySubpageScaffold
 import com.lingion.sleepy.ui.component.DialogActionButtons
 import com.lingion.sleepy.ui.theme.noRippleGlassClickable
@@ -746,7 +747,7 @@ private fun CourseEditor(
             }
 
             item {
-                CardSection(
+                SettingsFormCard(
                     title = stringResource(R.string.course_basic_info),
                     subtitle = stringResource(R.string.course_basic_info_sub)
                 ) {
@@ -792,7 +793,7 @@ private fun CourseEditor(
             }
 
             item {
-                CardSection(
+                SettingsFormCard(
                     title = stringResource(R.string.week_range),
                     subtitle = stringResource(R.string.week_range_sub)
                 ) {
@@ -836,13 +837,13 @@ private fun CourseEditor(
             // 上课时段 — 标题（blocks 懒加载以支持大量时段）
             item {
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = SettingsLayout.cardInset),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
                         text = stringResource(R.string.meeting_slots),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = colors.onSurface
+                        style = SettingsLayout.headingStyle,
+                        color = colors.onSurfaceVariant
                     )
                     Text(
                         text = stringResource(R.string.meeting_slots_sub),
@@ -1333,7 +1334,7 @@ private fun ValidationCard(issues: List<ValidationIssue>) {
     ) {
         Text(
             text = stringResource(R.string.fix_issues_first),
-            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+            style = SettingsLayout.cardTitleStyle,
             color = colors.onErrorContainer
         )
         issues.take(4).forEach { issue ->
@@ -1350,37 +1351,6 @@ private fun ValidationCard(issues: List<ValidationIssue>) {
                 color = colors.onErrorContainer
             )
         }
-    }
-}
-
-@Composable
-private fun CardSection(
-    title: String,
-    subtitle: String,
-    content: @Composable () -> Unit
-) {
-    val colors = MaterialTheme.colorScheme
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
-            .background(colors.surfaceContainer)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = colors.onSurface
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant
-            )
-        }
-        content()
     }
 }
 

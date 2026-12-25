@@ -57,28 +57,10 @@ import io.github.neoruaa.glasmio.icons.SfIcon
  * 颜色/形状/字体全部走 MaterialTheme 官方 token。
  *
  * 设置页公共卡片组件 — 自 AppearanceScreen 抽出(外观/通用两页共用):
- * SectionHeader 分组标题 / SettingsCard 折叠卡 / DisplayModeOption 单选项 / SettingToggleRow 开关行。
+ * SettingsCard 折叠卡 / DisplayModeOption 单选项 / SettingToggleRow 开关行。
  * SettingsFlatCard: 不折叠的平铺卡 — 内容只是简单选择或单个开关的设置项专用(用户 2026-09-03 指令:
  * 双选/三选纯选择、单开关项禁折叠, 直接露出)。
  */
-
-@Composable
-fun SectionHeader(title: String, subtitle: String? = null) {
-    if (SettingsLayout.isGlasmioSettings) {
-        io.github.neoruaa.glasmio.ui.GlasmioSectionTitle(title)
-        if (!subtitle.isNullOrBlank()) {
-            io.github.neoruaa.glasmio.ui.GlasmioGroupedTableFooter(subtitle)
-        }
-        return
-    }
-    val colors = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
-        Text(title, style = SettingsLayout.headingStyle, color = colors.onBackground)
-        if (!subtitle.isNullOrBlank()) {
-            Text(subtitle, style = SettingsLayout.descriptionStyle, color = colors.onSurfaceVariant)
-        }
-    }
-}
 
 @Composable
 fun SettingsCard(
@@ -134,7 +116,7 @@ fun SettingsCard(
                 onToggle = onToggle,
                 modifier = dbg?.let { Modifier.dbgTag(it, text = title, role = "button") } ?: Modifier,
             ) {
-                Text(text = title, style = SettingsLayout.headingStyle, color = colors.onSurface)
+                Text(text = title, style = SettingsLayout.itemStyle, color = colors.onSurface)
             }
             AccordionContent(expanded) {
                 Column(
@@ -153,7 +135,7 @@ fun SettingsCard(
 }
 
 /**
- * 平铺设置卡：空间足够时标题与选项同行；窄屏或大字体时选项换行，极长选项改为单选行。
+ * 平铺设置卡：标题在上、说明在中、选项独占一行撑满，两种风格一致；极长选项改为单选行。
  * 用于内容为纯选项选择或单个开关的设置项; 有滑杆/多段逻辑的仍用 SettingsCard 折叠。
  * options 为空 = 单开关卡, 由 content 自行露出开关。
  */
@@ -246,32 +228,35 @@ fun SettingsFlatCard(
         modifier = Modifier.fillMaxWidth()
             .then(if (isLiquidGlass) Modifier else Modifier.clip(cardShape))
             .glassSurfaceBackground(colors.surfaceContainer, cardShape, materialScope = backing)
-            .padding(horizontal = SettingsLayout.cardInset, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(SettingsLayout.headerGap),
+            .padding(horizontal = SettingsLayout.cardInset, vertical = SettingsLayout.rowInset),
+        verticalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap),
     ) {
         GlassMaterialContent(backing) {
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val density = LocalDensity.current
-                val measurer = rememberTextMeasurer()
-                val titleStyle = SettingsLayout.headingStyle
-                val labelStyle = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
-                val labelSizes = options.map { measurer.measure(AnnotatedString(it), labelStyle).size }
-                val tabWidth = with(density) {
-                    ((labelSizes.maxOfOrNull { it.width } ?: 0).toDp() + 32.dp) * options.size + 8.dp
+            Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
+                Text(title, style = SettingsLayout.itemStyle, color = colors.onSurface)
+                if (!subtitle.isNullOrBlank()) {
+                    Text(text = subtitle, style = SettingsLayout.descriptionStyle, color = colors.onSurfaceVariant)
                 }
-                val titleWidth = with(density) { measurer.measure(AnnotatedString(title), titleStyle).size.width.toDp() }
-                val controlHeight = with(density) {
-                    val minimum = if (LocalUiStyle.current == UiStyle.LiquidGlass) 48.dp else 44.dp
-                    ((labelSizes.maxOfOrNull { it.height } ?: 0).toDp() + 16.dp).coerceAtLeast(minimum)
-                }
-                val inline = options.isNotEmpty() && titleWidth + SettingsLayout.controlGap + tabWidth <= maxWidth
-                val choices: @Composable (Modifier) -> Unit = { modifier ->
+            }
+            if (options.isNotEmpty()) {
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val density = LocalDensity.current
+                    val measurer = rememberTextMeasurer()
+                    val labelStyle = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
+                    val labelSizes = options.map { measurer.measure(AnnotatedString(it), labelStyle).size }
+                    val tabWidth = with(density) {
+                        ((labelSizes.maxOfOrNull { it.width } ?: 0).toDp() + 32.dp) * options.size + 8.dp
+                    }
+                    val controlHeight = with(density) {
+                        val minimum = if (isLiquidGlass) 48.dp else 44.dp
+                        ((labelSizes.maxOfOrNull { it.height } ?: 0).toDp() + 16.dp).coerceAtLeast(minimum)
+                    }
                     if (tabWidth <= maxWidth) {
                         SegmentedSwitcher(
                             options = options.mapIndexed { i, label -> i to label },
                             selected = selectedKey,
                             onSelect = onSelect,
-                            modifier = modifier.height(controlHeight),
+                            modifier = Modifier.fillMaxWidth().height(controlHeight),
                             containerColor = colors.surfaceContainerHighest,
                             dbgTagPrefix = dbg,
                         )
@@ -291,24 +276,6 @@ fun SettingsFlatCard(
                         }
                     }
                 }
-                if (inline) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().heightIn(min = SettingsLayout.minRowHeight),
-                        horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(title, style = titleStyle, color = colors.onSurface, modifier = Modifier.weight(1f))
-                        choices(Modifier.width(tabWidth))
-                    }
-                } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.headerGap)) {
-                        Text(title, style = titleStyle, color = colors.onSurface)
-                        if (options.isNotEmpty()) choices(Modifier.fillMaxWidth())
-                    }
-                }
-            }
-            if (!subtitle.isNullOrBlank()) {
-                Text(text = subtitle, style = SettingsLayout.descriptionStyle, color = colors.onSurfaceVariant)
             }
             content()
         }
@@ -355,11 +322,11 @@ fun DisplayModeOption(
             .then(dbg?.let { Modifier.dbgTag(it, text = label, role = "radio") } ?: Modifier)
             .semantics { this.selected = selected }
             .heightIn(min = SettingsLayout.minRowHeight)
-            .padding(horizontal = LocalMaterialOptionRowInset.current, vertical = 8.dp),
+            .padding(horizontal = LocalMaterialOptionRowInset.current),
         horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
+        Column(modifier = Modifier.weight(1f).padding(vertical = SettingsLayout.rowInset), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
             Text(text = label, style = SettingsLayout.itemStyle, color = labelColor)
             if (subtitle.isNotBlank()) {
                 Text(text = subtitle, style = SettingsLayout.descriptionStyle, color = colors.onSurfaceVariant)
@@ -415,11 +382,11 @@ fun SettingToggleRow(
             .fillMaxWidth()
             .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
             .heightIn(min = SettingsLayout.minRowHeight)
-            .padding(horizontal = LocalMaterialOptionRowInset.current, vertical = 8.dp),
+            .padding(horizontal = LocalMaterialOptionRowInset.current),
         horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
+        Column(modifier = Modifier.weight(1f).padding(vertical = SettingsLayout.rowInset), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
             Text(text = label, style = SettingsLayout.itemStyle, color = colors.onSurface)
             if (!subtitle.isNullOrBlank()) {
                 Text(text = subtitle, style = SettingsLayout.descriptionStyle, color = colors.onSurfaceVariant)
@@ -437,4 +404,25 @@ private fun MaterialRowSeparator() {
         modifier = Modifier.padding(horizontal = SettingsLayout.dividerInset),
         color = SettingsLayout.separatorColor(),
     )
+}
+
+/** Form card: one bold title, optional description, then its fields. Not clipped, so a lifted glass lens may overflow. */
+@Composable
+fun SettingsFormCard(title: String, subtitle: String = "", content: @Composable () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(colors.surfaceContainer, SettingsLayout.groupShape())
+            .padding(SettingsLayout.cardInset),
+        verticalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
+            Text(title, style = SettingsLayout.cardTitleStyle, color = colors.onSurface)
+            if (subtitle.isNotBlank()) {
+                Text(subtitle, style = SettingsLayout.descriptionStyle, color = colors.onSurfaceVariant)
+            }
+        }
+        content()
+    }
 }

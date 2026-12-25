@@ -48,10 +48,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.lingion.sleepy.ui.component.MainTabTitle
 import com.lingion.sleepy.BuildConfig
 import com.lingion.sleepy.R
 import com.lingion.sleepy.ui.component.LocalNavExtraBottomPadding
-import com.lingion.sleepy.ui.component.SectionHeader
 import com.lingion.sleepy.ui.component.SettingsGroupedList
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SettingsListRow
@@ -121,20 +121,9 @@ fun MineScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(SettingsLayout.sectionGap),
         ) {
-            // Header: "我的" + 副标题
+            // 页首大标题, 与课表管理页同一组件
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(SleepyTheme.Spacing.xxs)) {
-                    Text(
-                        text = stringResource(R.string.tab_mine),
-                        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                        color = colors.onBackground,
-                    )
-                    Text(
-                        text = stringResource(R.string.mine_subtitle),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.onSurfaceVariant,
-                    )
-                }
+                MainTabTitle(stringResource(R.string.tab_mine))
             }
 
             // 紧凑数据速览卡：直达所有课表 / 课程清单 / 作息表，避免与下方设置分组重复
@@ -155,7 +144,6 @@ fun MineScreen(
             item {
                 MineSettingsSection(
                     title = stringResource(R.string.settings_group_appearance_display),
-                    isLiquidGlass = isLiquidGlass,
                 ) {
                     SettingsGroupedList {
                         SettingsItem(
@@ -179,7 +167,6 @@ fun MineScreen(
             item {
                 MineSettingsSection(
                     title = stringResource(R.string.settings_group_schedule_reminders),
-                    isLiquidGlass = isLiquidGlass,
                 ) {
                     SettingsGroupedList {
                         SettingsItem(
@@ -207,7 +194,6 @@ fun MineScreen(
             item {
                 MineSettingsSection(
                     title = stringResource(R.string.settings_group_general_data),
-                    isLiquidGlass = isLiquidGlass,
                 ) {
                     SettingsGroupedList {
                         SettingsItem(
@@ -358,21 +344,10 @@ private fun SettingsItem(
 @Composable
 private fun MineSettingsSection(
     title: String,
-    isLiquidGlass: Boolean,
     content: @Composable () -> Unit,
 ) {
-    if (isLiquidGlass) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            SettingsSectionTitle(title)
-            content()
-        }
-    } else {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(SettingsLayout.headerGap),
-        ) {
-            SectionHeader(title)
-            content()
-        }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        SettingsSectionTitle(title)
+        content()
     }
 }

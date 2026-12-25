@@ -69,7 +69,7 @@ object WidgetEditAliasSection : WidgetEditSection {
         ) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.bodyLarge,
+                style = SettingsLayout.itemStyle,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
             )

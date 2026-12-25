@@ -192,7 +192,7 @@ internal fun TableReminderContent(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text(table.name, modifier = Modifier.weight(1f), style = SettingsLayout.headingStyle)
+                    Text(table.name, modifier = Modifier.weight(1f), style = SettingsLayout.itemStyle)
                     Switch(checked = table.reminderEnabled, onCheckedChange = null, enabled = enabled,
                         interactionSource = if (LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null) interactions else null)
                 }
