@@ -41,6 +41,7 @@ import com.lingion.sleepy.ui.component.liquidglass.LocalDockInputTimeNanos
 import com.lingion.sleepy.ui.component.liquidglass.ProvideSleepyGlasmioTheme
 import com.lingion.sleepy.ui.screen.mine.ReminderCard
 import com.lingion.sleepy.ui.screen.mine.ReminderHeaderRow
+import com.lingion.sleepy.ui.screen.mine.ReminderTimeRow
 import com.lingion.sleepy.ui.screen.mine.ReminderReliabilityCard
 import com.lingion.sleepy.ui.screen.mine.WidgetSettingsScreen
 import com.lingion.sleepy.ui.screen.widget.WidgetEditAliasSection
@@ -219,15 +220,30 @@ class SettingsLayoutTest {
         }
     }
 
-    @Test fun reliability_lines_sit_close_together_when_nothing_needs_fixing() {
+    /** 示例是时间行的说明, 不是另起一段。 */
+    @Test fun reminder_time_example_sits_right_under_its_label() {
+        for (style in UiStyle.entries) {
+            show(style) { ReminderCard { ReminderTimeRow("今日摘要时间", "07:00", "示例：今日无课") {} } }
+            assertTrue("$style", bounds("示例：今日无课").top - bounds("今日摘要时间").bottom in 0f..px(6))
+        }
+    }
+
+    @Test fun a_switch_does_not_make_a_one_line_row_taller() {
+        for (style in UiStyle.entries) {
+            show(style) { Column(Modifier.testTag("row")) { SettingToggleRow("显示日期", true, {}) } }
+            assertEquals("$style", px(52).toFloat(), box("row").height, px(4))
+        }
+    }
+
+    @Test fun reliability_lines_sit_close_together_even_when_one_can_be_fixed() {
         val ready = BackgroundReliabilitySnapshot(
             vendor = LiveCardVendor.GENERIC, notificationPermissionGranted = true, exactAlarmAllowed = true,
-            batteryOptimizationIgnored = true, widgetBound = true,
+            batteryOptimizationIgnored = false, widgetBound = true,
             liveCardState = VendorCapabilityState.ENABLED, promotedOngoingAllowed = true,
         )
         for (style in UiStyle.entries) {
             show(style) { ReminderReliabilityCard(ready, {}, {}, {}) }
-            val lines = listOf("通知权限：已满足", "精确提醒：已满足", "电池优化：已满足", "桌面小组件：已满足").map(::bounds)
+            val lines = listOf("通知权限：已满足", "精确提醒：已满足", "电池优化：未满足", "桌面小组件：已满足").map(::bounds)
             lines.zipWithNext { above, below ->
                 assertTrue("$style 行距 ${below.top - above.bottom}", below.top - above.bottom in 0f..px(6))
             }
