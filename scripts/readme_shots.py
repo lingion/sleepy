@@ -235,6 +235,7 @@ class Page:
     prefs: dict = field(default_factory=dict)  # 与 BASE_PREFS 不同的偏好
 
 
+# 只拍 Material 风格：云端模拟器系统版本低，液态玻璃的阴影会画错
 PHONE = [
     Page("01-schedule-week.png", ["课表", "周视图"], "操作系统"),
     Page("02-schedule-grid.png", ["课表", "网格"], "操作系统"),
@@ -260,7 +261,6 @@ PHONE = [
     Page("39-edit-course.png", ["课表", "周视图", "操作系统", "编辑这节课"], "编辑课程", 4),
     Page("22-reminder.png", ["我的", "提醒"], "需要提醒的课表", 4, REMINDER_PREFS),
     Page("36-dark.png", ["课表", "网格"], "操作系统", 1, {"theme_mode": "dark"}),
-    Page("40-liquid-glass.png", ["网格"], "操作系统", 1, {"ui_style": "liquid_glass"}),
 ]
 CONFLICTS = [Page(f"31-conflict-{style}.png", ["课表", "网格"], "高等数学重修", 1, {"conflict_style": style})
              for style in ("rail", "stack", "fold")]
