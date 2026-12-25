@@ -1457,7 +1457,10 @@ internal fun replacePrefill(
 ): ReplacePrefill {
     val declared = parsed.timeJson.isNotBlank()
     val keepBound = bound?.takeIf {
-        !declared || TimeTableUtils.parseTimeSlotRows(parsed.timeJson) == TimeTableUtils.parseTimeSlotRows(it.timeJson)
+        val rows = TimeTableUtils.parseTimeSlotRows(parsed.timeJson)
+        // A seasonal schedule also matches through today's times, which is what a timetable copied inside the app carries.
+        !declared || rows == TimeTableUtils.parseTimeSlotRows(it.timeJson) ||
+            rows == TimeTableUtils.parseTimeSlotRows(it.effectiveTimeJson())
     }
     return ReplacePrefill(
         tableName = parsed.tableName.takeUnless { it.isBlank() || ScheduleParser.TableField.NAME in parsed.undeclared } ?: table.name,

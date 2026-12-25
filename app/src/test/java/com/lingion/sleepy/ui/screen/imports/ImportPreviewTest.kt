@@ -136,6 +136,23 @@ class ImportPreviewTest {
     }
 
     @Test
+    fun `replacing keeps a seasonal schedule bound when the import carries today's times`() {
+        val seasonal = PeriodTableEntity(
+            id = 7, name = "Seasonal", timeJson = slots, nodesPerDay = 14,
+            comboScheduleJson = """{"name":"s","publicSchedules":[{"name":"all","startDate":"2000-01-01","endDate":"2099-12-31",""" +
+                """"timeSlots":[{"number":1,"startTime":"08:10","endTime":"08:50"}]}]}"""
+        )
+        val today = seasonal.effectiveTimeJson()
+        assertEquals("08:10", TimeTableUtils.parseTimeSlotRows(today).first().start)
+        val incoming = parsed(course("New"))
+
+        val kept = replacePrefill(incoming.copy(timeJson = today), current, seasonal)
+        assertEquals(7L, kept.bindPeriodTableId)
+        assertEquals("基础作息不能被当季时间顶掉", slots, kept.timeJson)
+        assertEquals(null, replacePrefill(incoming.copy(timeJson = otherSlots), current, seasonal).bindPeriodTableId)
+    }
+
+    @Test
     fun `overlap notice lists only the days this import pushes past two layers`() {
         fun on(day: Int, name: String) = course(name).copy(day = day)
         val existing = listOf(on(1, "A"), on(1, "B"), on(1, "C"), on(3, "D"), on(3, "E"))
