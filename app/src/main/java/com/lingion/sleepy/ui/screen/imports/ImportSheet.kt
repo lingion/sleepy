@@ -180,6 +180,7 @@ fun AddTableScreen(
 
     // 从 JwImportActivity 外部导入返回时: 若成功新建课表/加课则自动关闭当前添加页; 若中途返回则停留在当前添加页
     var jwImportLaunched by rememberSaveable { mutableStateOf(false) }
+    var showDrafts by rememberSaveable { mutableStateOf(false) }
     val initialTableCount = rememberSaveable { state.tables.size }
     val initialCourseCount = rememberSaveable { state.courses.size }
     LaunchedEffect(state.tables.size, state.courses.size) {
@@ -345,12 +346,23 @@ fun AddTableScreen(
         )
     }
 
+    if (showDrafts) {
+        ImportDraftSheet(
+            onDismiss = { showDrafts = false },
+            onRestored = {
+                showDrafts = false
+                jwImportLaunched = true
+            },
+        )
+    }
+
     SleepySubpageScaffold(
         title = stringResource(if (addingCourses) R.string.add_course_title else R.string.create_table_title),
         onBack = onBack,
         backDbgTag = "import_back",
         modifier = Modifier.fillMaxSize().imePadding(),
-        snackbarHost = { SnackbarHost(hostState = snackbar) }
+        snackbarHost = { SnackbarHost(hostState = snackbar) },
+        actions = { ImportDraftsButton(onClick = { showDrafts = true }) },
     ) { padding ->
         Column(
             modifier = Modifier
