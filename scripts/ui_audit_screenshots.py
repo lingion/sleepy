@@ -124,6 +124,9 @@ def main() -> int:
     base.SCREENSHOTS_DIR = base.REPO_ROOT / "ui-audit" / f"{args.style}-{args.mode}"
     base.SCREENSHOTS_DIR.mkdir(parents=True, exist_ok=True)
     base.ensure_emulator_running()
+    # 模拟器桌面卡死时的"无响应"弹窗会盖住应用：不再弹出，并关掉已经弹出的。
+    base.adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
+    base.adb("shell", "am", "broadcast", "-a", "android.intent.action.CLOSE_SYSTEM_DIALOGS", check=False)
     base.install_release_apk(args.apk)
     # 系统与应用两处都设，避免对话框窗口和小组件跟着系统走成另一种颜色。
     base.adb("shell", "cmd", "uimode", "night", "yes" if args.mode == "dark" else "no")
