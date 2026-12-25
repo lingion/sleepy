@@ -99,7 +99,7 @@
     <string name="import_paste">粘贴课表文本</string>
     <string name="import_paste_hint">粘贴课表文本…</string>
     <string name="import_ai_title">AI 转换课表</string>
-    <string name="import_ai_subtitle">复制提示词，让 AI 把任意形式的课表转成 sleepy-v1 文本</string>
+    <string name="import_ai_subtitle">复制提示词，让 AI 把课表转成 sleepy-v1 文本</string>
     <string name="import_ai_copied">提示词已复制。把它和课表一起发给 AI（图片、PDF、HTML、CSV、ICS 等都可以），再把 AI 的回复粘贴到「粘贴课表文本」即可预览</string>
     <string name="import_file">从文件导入</string>
     <string name="import_jw">教务直连</string>
@@ -368,7 +368,7 @@
     <string name="calendar_delete_confirm_body">将核对并删除当前课表对应的 Sleepy 导入日程。已被你修改的日程会保留。</string>
     <string name="calendar_delete_action">删除导入日程</string>
     <string name="calendar_delete_result">已删除 %1$d 条，因手动修改保留 %2$d 条，已不存在 %3$d 条</string>
-    <string name="export_ics_subtitle">标准 iCalendar 格式，可导入系统日历 / Google / Apple Calendar</string>
+    <string name="export_ics_subtitle">标准 iCalendar 格式，可导入系统、Google、Apple 日历</string>
     <string name="export_share_chooser">分享课表</string>
     <string name="export_saved_to">已保存到 Download/Sleepy/%1$s</string>
     <string name="export_copied_hint">已调起分享面板</string>
@@ -499,7 +499,7 @@
     <string name="settings_nearest_busy_day_scope_widget_weekgrid">周网格小组件</string>
     <string name="settings_nearest_busy_day_scope_widget_weekgrid_sub">包含标准、小号与 4×2 横/竖周网格</string>
     <string name="settings_nearest_busy_day_scope_widget_weeklist">周列表与周视图小组件</string>
-    <string name="settings_vert_punct_sub">小组件课名竖排时，将（）《》等横排符号替换为竖排形态</string>
+    <string name="settings_vert_punct_sub">课名竖排时，（）《》等符号改用竖排字形</string>
     <string name="settings_widget_colorless">小组件统一课程底色</string>
     <string name="settings_widget_colorless_sub">仅将小组件课程底色统一为中性底色，不影响 App 内和自定义颜色课程</string>
     <string name="settings_widget_separator">周视图小组件分隔线</string>
@@ -515,7 +515,7 @@
     <string name="holiday_year_prev">上一年</string>
     <string name="holiday_year_next">下一年</string>
     <string name="holiday_makeup_title">调休日按哪天上课</string>
-    <string name="holiday_makeup_subtitle">每张课表单独设置。未设置的放假日按当天星期取课，不会替你猜。</string>
+    <string name="holiday_makeup_subtitle">每张课表单独设置。未设置的放假日按当天星期取课，不会猜测。</string>
     <string name="holiday_mapping_explanation">未配置的法定节假日仍按法定节假日处理；映射仅对当前课表生效，补班日以数据为准。映射会影响课程来源和四种提醒路径（每日摘要、课前提醒、流体云、自动勿扰）。普通用户无需设置，除非学校有特殊安排。</string>
     <string name="holiday_makeup_unset">无</string>
     <string name="holiday_makeup_no_table">请先创建课表，再设置调休</string>
@@ -860,7 +860,7 @@
     <string name="about_privacy">隐私政策</string>
     <string name="about_privacy_url">sleepy.qdp.qzz.io/privacy</string>
     <string name="about_feedback">反馈与建议</string>
-    <string name="about_feedback_detail">提交 Bug 或新想法到 GitHub Issue，或通过邮件联系作者</string>
+    <string name="about_feedback_detail">到 GitHub Issue 提交 Bug 或建议，也可发邮件</string>
     <string name="about_feedback_github">GitHub Issue</string>
     <string name="about_feedback_email">邮件反馈</string>
     <string name="about_qq_title">QQ 交流群</string>
@@ -875,7 +875,7 @@
     <string name="about_license_title">开源声明</string>
     <string name="about_license_detail">在官网查看许可、贡献者与完整来源清单</string>
     <string name="about_update_check">自动检查更新</string>
-    <string name="about_update_check_detail">启动时自动检查 GitHub Releases, 发现新版本会在「关于」页顶部提示</string>
+    <string name="about_update_check_detail">启动时检查 GitHub Releases，有新版本时在本页顶部提示</string>
     <string name="about_update_available">新版 %1$s 可用,点此查看</string>
     <string name="about_update_dismiss">关闭更新提示</string>
     <string name="theme_name_default">淡紫</string>
@@ -911,7 +911,7 @@
     <string name="theme_editor_from_seed">选主色生成整套</string>
     <string name="theme_editor_from_seed_desc">选一个主色,自动配出全套协调配色</string>
     <string name="theme_editor_manual">逐角色手选</string>
-    <string name="theme_editor_manual_desc">分别指定主交互色、次级强调、第三强调与表面中性色</string>
+    <string name="theme_editor_manual_desc">指定主色、强调色与表面中性色</string>
     <string name="theme_role_primary">主交互色</string>
     <string name="theme_role_primary_desc">按钮、选中态、当前周胶囊、链接色</string>
     <string name="theme_role_secondary">次级强调</string>

@@ -91,7 +91,7 @@
     <string name="import_paste">Pegar texto</string>
     <string name="import_paste_hint">Pega el texto del horario…</string>
     <string name="import_ai_title">Conversión de horario con IA</string>
-    <string name="import_ai_subtitle">Copia el prompt y deja que la IA convierta tu horario, en cualquier formato, en texto sleepy-v1</string>
+    <string name="import_ai_subtitle">Copia el prompt para que la IA convierta tu horario en texto sleepy-v1</string>
     <string name="import_ai_copied">Prompt copiado. Envíalo a una IA junto con tu horario (imagen, PDF, HTML, CSV, ICS, etc.) y pega la respuesta en \"Pegar texto\" para previsualizar.</string>
     <string name="import_file">Importar archivo</string>
     <string name="import_jw">Conectar escuela</string>
@@ -577,7 +577,7 @@
     <string name="theme_editor_from_seed">Crear desde un color principal</string>
     <string name="theme_editor_from_seed_desc">Elige un color principal y obtén un set completo coordinado</string>
     <string name="theme_editor_manual">Elegir roles manualmente</string>
-    <string name="theme_editor_manual_desc">Define principal, secundario, terciario y neutro de superficie uno a uno</string>
+    <string name="theme_editor_manual_desc">Define los colores principal, de acento y de superficie</string>
     <string name="theme_role_primary">Color principal</string>
     <string name="theme_role_primary_desc">Botones, selección, píldora de semana actual, enlaces</string>
     <string name="theme_role_secondary">Énfasis secundario</string>
@@ -632,7 +632,7 @@
     <string name="about_author_name">Lingion</string>
     <string name="about_license_detail">Ver licencias, colaboradores y fuentes en el sitio web</string>
     <string name="about_update_check">Buscar actualizaciones automáticamente</string>
-    <string name="about_update_check_detail">Comprueba GitHub Releases al iniciar; aparecerá un aviso en la página Acerca cuando haya una versión nueva</string>
+    <string name="about_update_check_detail">Comprueba GitHub Releases al iniciar y avisa en la parte superior de esta página</string>
     <string name="about_update_available">Versión %1$s disponible — toca para ver</string>
     <string name="about_license_title">Declaración de código abierto</string>
     <string name="about_source">Código fuente</string>
@@ -640,7 +640,7 @@
     <string name="about_privacy">Política de privacidad</string>
     <string name="about_privacy_url">sleepy.qdp.qzz.io/privacy</string>
     <string name="about_feedback">Comentarios y sugerencias</string>
-    <string name="about_feedback_detail">Reporta errores o comparte ideas mediante un Issue de GitHub, o contacta al autor por correo</string>
+    <string name="about_feedback_detail">Informa de errores o ideas en GitHub, o envía un correo</string>
     <string name="about_feedback_github">Issue de GitHub</string>
     <string name="about_feedback_email">Correo</string>
     <string name="about_qq_title">Grupo de QQ</string>
@@ -666,7 +666,7 @@
     <string name="export_course_count">%1$d cursos</string>
     <string name="export_failed">Error al exportar, reintenta</string>
     <string name="export_link_too_large">El horario es demasiado grande para un enlace. Compártelo como archivo.</string>
-    <string name="export_ics_subtitle">Formato iCalendar estándar, importable al calendario del sistema / Google / Apple Calendar</string>
+    <string name="export_ics_subtitle">Formato iCalendar estándar para calendarios del sistema, Google o Apple</string>
     <string name="export_ics_title">Calendario ICS</string>
     <string name="calendar_import_title">Añadir al calendario del sistema</string>
     <string name="calendar_import_subtitle">Elige calendario y fechas, revisa antes de añadir</string>
@@ -862,7 +862,7 @@
     <string name="settings_nearest_busy_day_scope_widget_weekgrid">Widgets de cuadrícula semanal</string>
     <string name="settings_nearest_busy_day_scope_widget_weekgrid_sub">Incluye estándar, pequeño y cuadrículas 4×2 horizontal/vertical</string>
     <string name="settings_nearest_busy_day_scope_widget_weeklist">Widgets de lista y vista semanal</string>
-    <string name="settings_vert_punct_sub">Cuando los nombres se muestren en vertical en los widgets, cambia ( ) 《 》 por sus formas verticales</string>
+    <string name="settings_vert_punct_sub">Usa formas verticales de ( ) 《 》 en los nombres verticales</string>
     <string name="settings_widget_colorless">Colores uniformes de cursos en widgets</string>
     <string name="settings_widget_colorless_sub">Neutraliza solo los colores de fondo en widgets; no afecta a la app ni colores personalizados</string>
     <string name="settings_widget_separator">Separador del widget semanal</string>
