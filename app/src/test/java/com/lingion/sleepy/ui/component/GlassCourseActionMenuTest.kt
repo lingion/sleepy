@@ -111,11 +111,11 @@ class GlassCourseActionMenuTest {
         val left = popup.fetchSemanticsNode().boundsInRoot.left
         val cardRight = compose.onNodeWithTag("float-card").fetchSemanticsNode().boundsInRoot.right
         val pixels = popup.captureToImage().toPixelMap()
-        assertTrue(((cardRight - left).toInt() + 1 until pixels.width).any { x ->
-            (0 until pixels.height).any { y ->
-                pixels[x, y].let { it.red - it.green > .25f && it.red - it.blue > .25f }
-            }
-        })
+        // 半透明的细笔画偏淡, 阈值取底色与主色都达不到的 .12; 被裁掉时这一侧没有红字。
+        val redness = ((cardRight - left).toInt() + 1 until pixels.width).maxOf { x ->
+            (0 until pixels.height).maxOf { y -> pixels[x, y].let { minOf(it.red - it.green, it.red - it.blue) } }
+        }
+        assertTrue("卡片外最红处 $redness", redness > .12f)
         advanceGridFrames(1_500)
         val originalId = compose.onNodeWithTag("float-popup").fetchSemanticsNode().id
         compose.runOnIdle { state.dragging = true }

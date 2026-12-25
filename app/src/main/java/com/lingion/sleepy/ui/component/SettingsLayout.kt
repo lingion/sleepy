@@ -496,11 +496,12 @@ fun SettingsPreferenceEntry(
                 .then(if (toggleableState != null) Modifier.semantics {
                     this.toggleableState = toggleableState
                 } else Modifier)
-                .clickable(
+                // 内嵌控件的行自己不可点: 挂上 clickable 会把控件文字并进一个「已停用的按钮」, 读屏分不出选项。
+                .then(if (onClick != null || content == null) Modifier.clickable(
                     enabled = enabled && onClick != null,
                     role = onClickRole,
                     onClick = onClick ?: {},
-                )
+                ) else Modifier)
                 .padding(horizontal = if (LocalSettingsRowsAlreadyInset.current) 0.dp else 16.dp),
         ) {
             if (leading != null) {
