@@ -19,3 +19,5 @@
 
 - [ ] `./gradlew :app:testDebugUnitTest :liquid-glass-runtime:testAndroidHostTest` 全绿
 - [ ] `./gradlew :app:lintDebug` 无新增错误
+
+<!-- 可选: 改了界面时, 维护者可加 screenshots 标签, 云端会重拍全部截图 -->

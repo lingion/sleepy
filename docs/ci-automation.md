@@ -102,6 +102,16 @@ gh workflow run "iOS Build" -f ref=master -f config=Release
 - macOS runner 跑 `xcodegen` + `xcodebuild`,产出无签名 IPA(供 AltStore 重签)。
 - 本机没有 Xcode,这条路径**只能靠 CI**。
 
+### 1.6 全量截图 (`.github/workflows/readme-screenshots.yml`)
+
+用当前代码的 debug 包在云端模拟器上拍全部手机、平板和小组件截图，深色、浅色各一套，四台模拟器并行，约 20 到 30 分钟。只拍 Material 主题。有三种触发方式：
+
+- **PR 可选项**：给 PR 加 `screenshots` 标签，按加标签时的代码拍一次。之后再推送不会自动重拍，需要时移除标签再加回去。这项检查不影响合并。
+- **手动运行**：`gh workflow run "README Screenshots" --repo lingion/sleepy --ref main`
+- **发版**：推送 `v*.*.*` tag 后，`release.yml` 先拍完全部截图，再开始构建和发布。有页面拍不出来就不会发布，模拟器偶发故障可在运行页点 **Re-run failed jobs** 补跑。
+
+截图打包为 `readme-screenshots`，保留 14 天，下载链接在运行页的摘要里。浅色图在根目录，深色图同名放在 `dark/`。流程不会自动改仓库里的图：逐张看过后，用浅色图替换 `docs/screenshots/`，把 `docs/readme-refresh/VISUAL-ACCEPTANCE.json` 里对应的 `sha256` 和尺寸改成新图的，再运行 `python3 scripts/validate_readme_assets.py`；官网同时用深浅两套，在 sleepy-site 仓库里运行 `python3 scripts/import-shots.py <解压目录>` 同步。
+
 ---
 
 ## 2. 全自动、你不用管的工作流
