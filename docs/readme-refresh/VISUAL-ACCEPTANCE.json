@@ -1,272 +1,272 @@
 {
   "00-overview.png": {
-    "sha256": "da86357ab1fc6f7b36d379f50e0d772d7fa7ac2851d98277d533484dc16304fe",
+    "sha256": "2ad1cdc8b9cb3f60c30755787e9eda721cead6d0dfe9ecfc5273530e53204573",
     "size": [
       2400,
       5107
     ],
-    "mtime": 1798183957.5146794,
+    "mtime": 1798186458.527983,
     "result": "accepted: composite of cloud screenshots"
   },
   "01-schedule-week.png": {
-    "sha256": "e5a5ffac781231690c4213fd9952b0c508e27f000137bcf22329d091c252864d",
+    "sha256": "76c50dd901793237e29c5853e2783ff5ca55361b0ba13f82dace709f91c2366e",
     "size": [
       1080,
       2209
     ],
-    "mtime": 1798183957.5198765,
+    "mtime": 1798186458.530688,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "02-schedule-grid.png": {
-    "sha256": "813b2a301c7c8c40ef7d2074959d5de71a250d42ef33f27d04d94d2461a7df45",
+    "sha256": "8f5f729e468b30fb805fad0586b8453c28b3b32b6a4628adf51a5d58edb01338",
     "size": [
       1080,
       2209
     ],
-    "mtime": 1798183957.520948,
+    "mtime": 1798186458.5321612,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "03-today.png": {
-    "sha256": "f1f060a006495effe1e875de4cf5f5726391af5da8514ed8941bc56d1dd1c9e2",
+    "sha256": "8aa537755855843881f9b693e21796be70814d3144fe2fad112a468e9110ce97",
     "size": [
       1080,
       2209
     ],
-    "mtime": 1798183957.5217412,
+    "mtime": 1798186458.5336475,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "05-all-tables.png": {
-    "sha256": "f2aafee79b2981ebcf61a6ceb7dbb9aa576190de7849665b9831cf6d7361c4ea",
+    "sha256": "a9ebff8d750625b933549f8d72e5b419d7c0a1f54d214303ead16e3a7082b0ee",
     "size": [
       1080,
       2209
     ],
-    "mtime": 1798183957.522473,
+    "mtime": 1798186458.5348775,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "06-edit-table-manual.png": {
-    "sha256": "62e02e00892c8e00ae9c63af41155116b3f6759720288f1981ab20270c004779",
+    "sha256": "69974a3ac80aa28a79c288b64626ba3877add4321d2fc14c6c43452bfc951045",
     "size": [
       1080,
       3772
     ],
-    "mtime": 1798183957.5242813,
+    "mtime": 1798186458.5368721,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "07-edit-table-auto.png": {
-    "sha256": "4345cdb41138ea0fd267cdc3878e26b284b74427407d2ed655192c6cb38f4359",
+    "sha256": "d874ee9ada487aa18c9ed8331ee1c36e6669fbb11cc202eec42443679786b836",
     "size": [
       1080,
       5881
     ],
-    "mtime": 1798183957.5272396,
+    "mtime": 1798186458.5388985,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "08-course-detail.png": {
-    "sha256": "f19ce4b110375ed9ba695da40ccb1ec711afb414c6833aff68c5166e744a4ed6",
+    "sha256": "0656177344cabffa04e72a333826a9f95ce49e15bff6e8ae6aebf1be4895dc1a",
     "size": [
       1080,
       2209
     ],
-    "mtime": 1798183957.529185,
+    "mtime": 1798186458.5404685,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "09-manage.png": {
-    "sha256": "25af219cf5cef3b90ec7a8005a59f3fe0d9134a8a3bec7d222a4d8a67f248842",
+    "sha256": "6e9ded8266ef27cffdb5a3347cc018f0a1927eeaabd3562326d329121db455a7",
     "size": [
       1080,
       2209
     ],
-    "mtime": 1798183957.530359,
+    "mtime": 1798186458.5416129,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "11-theme.png": {
-    "sha256": "1d4c83b12cb9340bda30d0b5710714390e2c8dc1a86c7fe82c9b4abade01de89",
+    "sha256": "24293bc0a31fb6226ad100fb04c06b0e254d5de30f4661d27246c9e1b89e3ac3",
     "size": [
       1080,
-      3016
+      3079
     ],
-    "mtime": 1798183957.5318148,
+    "mtime": 1798186458.5427473,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "18-add-course.png": {
-    "sha256": "a8936e3fb43d59ec70c9e5142e10619753c69c382c47fa5770ff3c953716e8d0",
+    "sha256": "37fa946e12f03ce2887c397596dced1ad4cba167c7676c0be2b866e6131a7148",
     "size": [
       1080,
-      4427
+      4400
     ],
-    "mtime": 1798183957.533284,
+    "mtime": 1798186458.5442047,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "19-export.png": {
-    "sha256": "c104ccd4105f97678aff0b2bb0d16726a3bcb8e64e49eea19f87c57c72793997",
+    "sha256": "3351fbe51e1a38fafaf2eff07fbf481735c4cd8c1729a7d41c7a5f329481a915",
     "size": [
       1080,
-      2046
+      2004
     ],
-    "mtime": 1798183957.5342321,
+    "mtime": 1798186458.545325,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "20-add-table.png": {
-    "sha256": "b1923bb506a38ec1bd2e80bc58d3184fc6f94582f6b17a230b001c8caece49f2",
+    "sha256": "828be9421db8b1f62b456dd55ceece22ebe032ccc03c47dd16d429ecedb581cb",
     "size": [
       1080,
       2209
     ],
-    "mtime": 1798183957.5361767,
+    "mtime": 1798186458.5466032,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "22-reminder.png": {
-    "sha256": "54ae841a449b3bf455a4b725cb456f740d8650e3e2a3ccd31bc13006b18d4d39",
+    "sha256": "906d11fdbb96195f44ca2ca154159764f3ff58cf273b84a1372cb7797dd38378",
     "size": [
       1080,
       4006
     ],
-    "mtime": 1798183957.5381458,
+    "mtime": 1798186458.549337,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "23-period-tables.png": {
-    "sha256": "db37a10926286ea276339b9ad24631f53031c4a231106a73ce34eeff21ca406c",
+    "sha256": "2dd35c6ab47a11b77e8152799ba43de8f111b8d3e2162b44dabef76411659e23",
     "size": [
       1080,
       2209
     ],
-    "mtime": 1798183957.5394518,
+    "mtime": 1798186458.5507727,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "24-course-list.png": {
-    "sha256": "fdd54e76c7dd507866bc75597d46e7fe965b687043ee842c07490d9b3bf5b1c5",
+    "sha256": "8af9a27139b45816406f1c828639866c6e65f9c7d6a549982d6497f8d5ff32fa",
     "size": [
       1080,
       5390
     ],
-    "mtime": 1798183957.541336,
+    "mtime": 1798186458.552916,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "25-schools.png": {
-    "sha256": "8cf5a069be04526aec04052f46cb7a8a5ac6e554ee04e36046f5d0b1e8207409",
+    "sha256": "7a67ece9a3365a783b4f36dc6caab871202ff8e221011a2ea473ed6745aad387",
     "size": [
       1080,
       2209
     ],
-    "mtime": 1798183957.5436888,
+    "mtime": 1798186458.5563362,
     "result": "accepted: first screen of a long list"
   },
   "26-import-preview.png": {
-    "sha256": "5c0d7cefad7938d0921a264d90c45b5f3f04fdaab422068196154c3380300cbe",
+    "sha256": "72a9e10dd8e3e3d4f0476cf3754933e040d7e2993bdd2a0e4e6f809930cd9467",
     "size": [
       1080,
       2209
     ],
-    "mtime": 1798183957.5456278,
+    "mtime": 1798186458.558507,
     "result": "accepted: scrollable dialog, buttons below the fold by app design"
   },
   "27-general.png": {
-    "sha256": "381688fd3dc2d06c7dc0d7b2634f57b0ee81ea87e7a4c6472fe1908ba75cfab1",
+    "sha256": "bf8874651fbb54279a33f54bf232997f7e0f1ad31685ca6ccc310febd7f2fcc9",
     "size": [
       1080,
-      1596
+      1565
     ],
-    "mtime": 1798183957.5468338,
+    "mtime": 1798186458.5598083,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "28-holiday.png": {
-    "sha256": "ab45092a670adfd7c7b27f0d04283eaa8736a4c15300c4716077b2e45da7f018",
+    "sha256": "212493591734317c951e8f8f4982871dce2569a0b28895f18a93e40347d8082f",
     "size": [
       1080,
       2915
     ],
-    "mtime": 1798183957.547777,
+    "mtime": 1798186458.5619142,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "29-backup.png": {
-    "sha256": "786985e8e30b82b9a9d5333cffb7b2d2e70c3d3a0edad2c80589cc7dea67ac83",
+    "sha256": "c18b408a0012b19a4f7f52acb000feeeaf0b02f0cb12b8fc73db98a60b9d3f4c",
     "size": [
       1080,
       960
     ],
-    "mtime": 1798183957.5486279,
+    "mtime": 1798186458.5638733,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "30-custom-theme.png": {
-    "sha256": "64f9819cbc1482b91276f27259a24da9b39c7d8ec6bdcaee4e9bad683e9fe47c",
+    "sha256": "06839bb21ed7698f234c4fc28a8c5358ae80d4c162658fc610ed4c6b5eadab0c",
     "size": [
       1080,
       1778
     ],
-    "mtime": 1798183957.549539,
+    "mtime": 1798186458.5650628,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "31-conflict-fold.png": {
-    "sha256": "f994c67cd63b16cc75c73c68c0ebb74eeea76abf67abc98985d7accfae405a0a",
+    "sha256": "c7e0597cdf15ccbc20616589301d8ff66ac489d3bf9bcc162d15be5667bf2c37",
     "size": [
       1080,
       2209
     ],
-    "mtime": 1798183957.5507395,
+    "mtime": 1798186458.5665276,
     "result": "accepted: conflict style: folded corner"
   },
   "31-conflict-rail.png": {
-    "sha256": "638601bbf62420af6669eb624da1a20b7423bf93301bcc5b715165b8ef873fe4",
+    "sha256": "4927622f862f5898010e9d57ca134523619bb884515dca210411e7db77c129e7",
     "size": [
       1080,
       2209
     ],
-    "mtime": 1798183957.5516531,
+    "mtime": 1798186458.568627,
     "result": "accepted: conflict style: side rail"
   },
   "31-conflict-stack.png": {
-    "sha256": "c9ef2b85c1e3ad5b7208941755fe4efff0380e44d158700540af2310cf5daf29",
+    "sha256": "4fa0158a450709b4bd652727d805a5cb564e4d7694f21d8b0eee336d72f86d3c",
     "size": [
       1080,
       2209
     ],
-    "mtime": 1798183957.5525005,
+    "mtime": 1798186458.5709608,
     "result": "accepted: conflict style: stacked offset"
   },
   "32-widget-settings.png": {
-    "sha256": "cab745ff13a1aa9adf8a8036a382aa6d71e795c79986afcd1a156f4c004a98da",
+    "sha256": "fc3f0c509cad988eb1a47531336c7a8fbf0b9ac7202c959cc3258c435fd828e9",
     "size": [
       1080,
-      1608
+      1656
     ],
-    "mtime": 1798183957.555616,
+    "mtime": 1798186458.5723827,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "33-tablet.png": {
-    "sha256": "d6b15d66fda89750a772cf11e4fa010164f97d5a49375b903ed20354a1027257",
+    "sha256": "d0ed3121d2e417f78329de8af7b6f363a03d68199b1226c52705be07095cba8f",
     "size": [
       2560,
       1432
     ],
-    "mtime": 1798183957.5580575,
+    "mtime": 1798186458.574815,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "35-schedule-settings.png": {
-    "sha256": "503e4195544aeb7f2f5b6f8a9b218267982e5dabd328e43f7043e91598760bb3",
+    "sha256": "b7a87c1d575a4db4d43692072f4258d53f2161128becd6c4a768ee6ff101ca1f",
     "size": [
       1080,
-      3159
+      3260
     ],
-    "mtime": 1798183957.5605502,
+    "mtime": 1798186458.5773234,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "36-dark.png": {
-    "sha256": "4be8de6143023e66a22613fed501168ec0f9d6a888d15d9d5b0840c9ea82cc85",
+    "sha256": "bf6ac132c3f98252a4ed6d14478e59c50c2d76fff11b7abd278f938a53452329",
     "size": [
       1080,
       2209
     ],
-    "mtime": 1798183957.5625856,
+    "mtime": 1798186458.5795393,
     "result": "accepted: dark theme by design"
   },
   "39-edit-course.png": {
-    "sha256": "80544b1330fa8ef18c3cb2830fb6a611be327178fdcb80f8488cfb5ba04b3b5b",
+    "sha256": "1b42f924f091cf8e4f1c2589ba2745492a5c82b346f0ccec8df16e54d871e6db",
     "size": [
       1080,
-      4940
+      4913
     ],
-    "mtime": 1798183957.5648067,
+    "mtime": 1798186458.5816822,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "widget-today.png": {
@@ -275,7 +275,7 @@
       1200,
       704
     ],
-    "mtime": 1798183957.5659142,
+    "mtime": 1798186458.5834281,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "widget-twoday.png": {
@@ -284,7 +284,7 @@
       1200,
       824
     ],
-    "mtime": 1798183957.5670354,
+    "mtime": 1798186458.584798,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "widget-weekgrid.png": {
@@ -293,7 +293,7 @@
       1520,
       2160
     ],
-    "mtime": 1798183957.5686598,
+    "mtime": 1798186458.5862486,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "widget-weeklist.png": {
@@ -302,7 +302,7 @@
       1520,
       680
     ],
-    "mtime": 1798183957.5698714,
+    "mtime": 1798186458.5875938,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "widget-weekview.png": {
@@ -311,7 +311,7 @@
       1520,
       680
     ],
-    "mtime": 1798183957.5711815,
+    "mtime": 1798186458.5886497,
     "result": "accepted: correct populated screen, no blocking overlay"
   }
 }
