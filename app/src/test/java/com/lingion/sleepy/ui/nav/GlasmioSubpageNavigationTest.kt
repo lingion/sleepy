@@ -2,10 +2,14 @@ package com.lingion.sleepy.ui.nav
 
 import android.content.Context
 import android.os.Looper
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.sp
 import androidx.test.core.app.ApplicationProvider
 import com.lingion.sleepy.AppRoot
 import com.lingion.sleepy.R
@@ -13,6 +17,8 @@ import com.lingion.sleepy.ui.theme.SleepyThemeProvider
 import com.lingion.sleepy.ui.theme.UiStyle
 import com.lingion.sleepy.util.AppPrefs
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -28,11 +34,13 @@ class GlasmioSubpageNavigationTest {
 
     private lateinit var context: Context
     private lateinit var previousUiStyle: UiStyle
+    private var previousNavDock = false
 
     @Before
     fun setup() {
         context = ApplicationProvider.getApplicationContext()
         previousUiStyle = AppPrefs.getUiStyle(context)
+        previousNavDock = AppPrefs.isNavDock(context)
         AppPrefs.setUiStyle(context, UiStyle.LiquidGlass)
     }
 
@@ -40,6 +48,7 @@ class GlasmioSubpageNavigationTest {
     fun cleanup() {
         if (::context.isInitialized && ::previousUiStyle.isInitialized) {
             AppPrefs.setUiStyle(context, previousUiStyle)
+            AppPrefs.setNavDock(context, previousNavDock)
         }
     }
 
@@ -80,5 +89,36 @@ class GlasmioSubpageNavigationTest {
         compose.waitForIdle()
         shadowOf(Looper.getMainLooper()).idle()
         compose.onNodeWithContentDescription(backLabel).assertExists()
+    }
+
+    @Test
+    fun mainTabRowsKeepSettingsTypeScaleWithAttachedBar() = assertMineRowTypeScale(navDock = false)
+
+    @Test
+    fun mainTabRowsKeepSettingsTypeScaleWithFloatingDock() = assertMineRowTypeScale(navDock = true)
+
+    private fun assertMineRowTypeScale(navDock: Boolean) {
+        AppPrefs.setNavDock(context, navDock)
+        compose.setContent {
+            SleepyThemeProvider(darkTheme = false, themeKey = AppPrefs.getThemeKey(context)) {
+                AppRoot()
+            }
+        }
+        compose.waitForIdle()
+        shadowOf(Looper.getMainLooper()).idle()
+        compose.onNodeWithText(context.getString(R.string.tab_mine)).performClick()
+        compose.waitForIdle()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        val label = context.getString(R.string.mine_appearance)
+        val layouts = compose.onAllNodes(hasText(label), useUnmergedTree = true)
+            .fetchSemanticsNodes()
+            .flatMap { node ->
+                mutableListOf<TextLayoutResult>().also {
+                    node.config[SemanticsActions.GetTextLayoutResult].action!!(it)
+                }
+            }
+        assertTrue("没有找到设置行 $label", layouts.isNotEmpty())
+        layouts.forEach { assertEquals(14.sp, it.layoutInput.style.fontSize) }
     }
 }
