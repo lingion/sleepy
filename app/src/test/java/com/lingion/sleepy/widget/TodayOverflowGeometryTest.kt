@@ -28,6 +28,13 @@ class TodayOverflowGeometryTest {
     }
 
     @Test
+    fun `two text lines leave padding inside a course row`() {
+        val lineHeight = 1.172f // Roboto 的 (descent - ascent) / 字号
+        val text = (TodayRowGeometry.NAME_SP + TodayRowGeometry.NAME_SP - 2f) * lineHeight + 2f
+        assertTrue("上下至少各留 2dp", TodayRowGeometry.ROW_H_DP - text >= 4f)
+    }
+
+    @Test
     fun `chained conflicts share one taller row`() {
         val courses = listOf(course(1, 2), course(2, 3), course(4, 2))
         val span = TodayRowGeometry.rowSpans(courses, headerSpace = false).single()

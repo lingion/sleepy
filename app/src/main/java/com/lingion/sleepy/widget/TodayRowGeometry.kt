@@ -19,6 +19,9 @@ object TodayRowGeometry {
     /** 单课胶囊高 — renderTodayRegular 同款 (改这边必同步那边, 测试锁死)。 */
     const val ROW_H_DP = 30f
 
+    /** 单栏课名字号，第二行小 2sp。两行文字要在 ROW_H_DP 内留出上下边距 (测试锁死)。 */
+    const val NAME_SP = 11f
+
     /** 行间距 — 2026-09-14d 密度二调 (36/7→30/4): 2×2 与双日同格数同装 2 节。 */
     const val ROW_GAP_DP = 4f
 
