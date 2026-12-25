@@ -2,44 +2,46 @@ package com.lingion.sleepy.widget
 
 import android.app.Activity
 import android.appwidget.AppWidgetManager
+import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
 import android.view.Gravity
 import android.widget.FrameLayout
 import android.widget.ImageView
+import com.lingion.sleepy.util.LocaleHelper
+import java.io.File
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
- * 调试用 Activity：渲染 4 个桌面 Widget 样式到屏幕，并保存为 PNG 用于 README 截图。
+ * 调试用 Activity：用生产渲染器画一个桌面小组件，显示在屏幕上，
+ * 并把原始位图存成 PNG，供截图脚本取走。
  *
- * 通过 Intent extra 指定要渲染哪个 widget：
- *  - `widget=today` (250x180 dp)
- *  - `widget=twoday` (320x220 dp)
- *  - `widget=weeklist` (320x200 dp)
- *  - `widget=weekgrid` (250x300 dp)
- *  - 缺省 = weekgrid
- *
- * 真实数据来源：当前课表（表 1 = 2026 春学期，HEU 13 节真实课表）。
+ * Intent extra `widget` 取 today、twoday、weeklist、weekview、weekgrid（缺省），
+ * 默认 300x250dp；名字加 `_wide` 后缀则为 300x160dp。也可用整数参数 width、height 指定 dp 尺寸。
+ * PNG 位于 `<应用私有目录>/files/widget_render/<widget>.png`，渲染失败时不会留下文件。
  */
 class WidgetRenderActivity : Activity() {
 
     private val scope = MainScope()
 
+    /** 与 MainActivity 一致，按应用内语言渲染，否则星期等文字会跟随系统语言。 */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LocaleHelper.wrapDefault(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         val which = intent.getStringExtra("widget") ?: "weekgrid"
-        // 设计 §7 三档重定档 (评审 #19): L=300×250, M=300×160
-        val (wDp, hDp) = when (which) {
-            "today" -> 300f to 250f
-            "twoday" -> 300f to 250f
-            "weeklist" -> 300f to 250f
-            "today_wide", "twoday_wide", "weeklist_wide" -> 300f to 160f
-            else -> 300f to 250f
-        }
+        // 与 widget_info 的 L、M 两档一致
+        val wDp = intent.getIntExtra("width", 300).toFloat()
+        val hDp = intent.getIntExtra("height", if (which.endsWith(WIDE_SUFFIX)) 160 else 250).toFloat()
         Log.d(TAG, "rendering widget=$which, size=${wDp}x${hDp}dp")
 
         // FrameLayout: 居中 ImageView 展示 widget bitmap
@@ -62,9 +64,12 @@ class WidgetRenderActivity : Activity() {
         setContentView(root)
 
         scope.launch {
+            val png = File(filesDir, "widget_render/$which.png")
             try {
-                val bmp = renderWidgetBitmap(which, wDp, hDp)
+                png.delete()
+                val bmp = renderWidgetBitmap(which.removeSuffix(WIDE_SUFFIX), wDp, hDp)
                 img.setImageBitmap(bmp)
+                savePng(bmp, png)
             } catch (e: Throwable) {
                 Log.e(TAG, "render failed", e)
                 img.setBackgroundColor(Color.RED)
@@ -72,7 +77,7 @@ class WidgetRenderActivity : Activity() {
         }
     }
 
-    private suspend fun renderWidgetBitmap(which: String, wDp: Float, hDp: Float): android.graphics.Bitmap {
+    private suspend fun renderWidgetBitmap(which: String, wDp: Float, hDp: Float): Bitmap {
         return when (which) {
             "today" -> {
                 // issue#44: 数据装载走 loadDataSync → HolidayTransferHelper.courseDayForDate
@@ -96,6 +101,13 @@ class WidgetRenderActivity : Activity() {
                     wDp, hDp
                 )
             }
+            "weekview" -> {
+                WidgetBitmapRenderers.renderWeekView(
+                    this,
+                    WeekViewWidgetReceiver.loadDataSync(this, AppWidgetManager.INVALID_APPWIDGET_ID),
+                    wDp, hDp
+                )
+            }
             else -> {
                 // Debug 预览不是真实 widget 实例 — 传 INVALID_APPWIDGET_ID 让 binding 查找短路, 落到默认表
                 val data = WeekGridWidgetProvider.loadWeekData(
@@ -109,6 +121,14 @@ class WidgetRenderActivity : Activity() {
         }
     }
 
+    /** 先写临时文件再改名，读取方不会拿到写了一半的 PNG。 */
+    private suspend fun savePng(bmp: Bitmap, target: File) = withContext(Dispatchers.IO) {
+        target.parentFile?.mkdirs()
+        val tmp = File(target.path + ".tmp")
+        tmp.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        check(tmp.renameTo(target)) { "cannot write $target" }
+    }
+
     override fun onDestroy() {
         scope.cancel()
         super.onDestroy()
@@ -116,6 +136,7 @@ class WidgetRenderActivity : Activity() {
 
     companion object {
         private const val TAG = "WidgetRender"
+        private const val WIDE_SUFFIX = "_wide"
 
         /** 启动入口：渲染指定 widget */
         fun start(activity: android.app.Activity, which: String) {

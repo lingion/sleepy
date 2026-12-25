@@ -4,7 +4,7 @@
 
 中文为主，英文亦可。想先摸清代码结构，看 [wiki 的架构总览](https://github.com/lingion/sleepy/wiki/Architecture) 与 [代码库地图](https://github.com/lingion/sleepy/wiki/Codebase-Map)；功能细节、适配流程、测试体系也都在 [wiki](https://github.com/lingion/sleepy/wiki) 里。
 
-## 环境
+## 构建环境
 
 ```bash
 git clone https://github.com/lingion/sleepy.git
@@ -12,9 +12,46 @@ cd sleepy
 ./gradlew :app:assembleDebug
 ```
 
-- 使用 `.tool-versions` 指定的 Temurin JDK 25 和仓库自带的 Gradle Wrapper，本地与 CI 保持一致。通过 `./gradlew --version`（Windows 为 `.\gradlew.bat --version`）检查 `Daemon JVM`。Java / Kotlin 编译目标保持 17。手动更新 JDK 版本后执行 `python scripts/jdk_config.py` 同步 Gradle 下载地址，再执行 `python scripts/jdk_config.py --check` 验证；日常补丁更新由 Renovate 提交 PR。Android Studio 需支持版本目录中声明的 AGP，具体安装与配置见[构建前置说明](README.md#前置)。
-- SDK 安装与 SDK XML v4 兼容性警告的排查见 [构建前置说明](README.md#前置)；确保 IDE 与命令行使用同一套 SDK 和最新 Command-line Tools。
-- 先运行与改动相关的行为测试。完整单测、lint 和 Release 构建由 PR CI 执行。
+需要 JDK 25 和 Android SDK Platform 37。Gradle 由仓库自带的 Wrapper 下载，不用另装；首次构建要联网下载 Gradle 和依赖。Android Studio 需支持 [AGP 9.5](https://developer.android.com/build/releases/agp-9-5-0-release-notes)。
+
+提交 PR 前先运行与改动相关的行为测试。完整单测、lint 和 Release 构建由 PR CI 执行。
+
+### JDK
+
+- 完整版本记录在 [`.tool-versions`](.tool-versions)，CI、Nightly 和 Release 都从该文件安装。安装对应的 Temurin JDK，把 `JAVA_HOME` 指向它的根目录（不是 `bin`），并把 `bin` 加入 `PATH`；Android Studio 的 Gradle JDK 选同一版本。用 asdf 的话可以通过 Java 插件执行 `asdf install`。
+- 用 `./gradlew --version`（Windows 为 `.\gradlew.bat --version`）检查 `Daemon JVM`，不要只看 `java -version`。
+- [`gradle/gradle-daemon-jvm.properties`](gradle/gradle-daemon-jvm.properties) 将 Gradle Daemon 限定为 Java 25，本机缺少时会自动下载。它只限定主版本，不会升级本机已有 JDK 的补丁版本。
+- Java / Kotlin 编译目标保持 17，最低 Android 版本不变。
+- 手动更新 JDK 版本后执行 `python scripts/jdk_config.py` 同步下载地址，再执行 `python scripts/jdk_config.py --check` 验证。日常补丁更新由 Renovate 提交 PR，见 [JDK 自动更新](docs/ci-automation.md#23-jdk-补丁更新-renovatejson)。
+
+### Android SDK
+
+```bash
+sdkmanager "platforms;android-37.0" "build-tools;36.0.0"
+```
+
+项目没有固定 `buildToolsVersion`，AGP 9.5 默认使用 Build Tools 36.0.0。
+
+遇到 `SDK XML versions up to 3` 或 `SDK XML file of version 4` 警告时：
+
+1. 确认是用仓库的 `gradlew` / `gradlew.bat` 构建。
+2. 在 Android Studio 的 SDK Manager、SDK Tools 中更新 **Android SDK Command-line Tools (latest)**。
+3. 让 IDE、`ANDROID_HOME` 和 `local.properties` 的 `sdk.dir` 指向同一个 SDK。
+4. 命令行使用该 SDK 的 `cmdline-tools/latest/bin/sdkmanager`，避免 `PATH` 命中旧的 `tools/bin/sdkmanager`。参见 [sdkmanager 官方文档](https://developer.android.com/tools/sdkmanager)。
+
+### Windows
+
+PowerShell 和 CMD 都可以直接构建，不需要 WSL 或 Git Bash。JDK 按上文配置，再将 `ANDROID_HOME` 指向 SDK 根目录，或在项目根目录的 `local.properties` 里写 `sdk.dir=C:/Users/your-name/AppData/Local/Android/Sdk`（用正斜杠，换成实际路径，此文件已被 Git 忽略）。然后在项目根目录运行：
+
+```powershell
+.\gradlew.bat --version
+.\gradlew.bat assembleDebug
+.\gradlew.bat testDebugUnitTest
+```
+
+### 产物
+
+调试包输出到 `app/build/outputs/apk/debug/`，按架构分包：arm64-v8a（主流真机）、armeabi-v7a（32 位设备）、x86_64（模拟器），另有 universal 包。
 
 ## 提 Bug
 
