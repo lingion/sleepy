@@ -298,8 +298,7 @@ private fun ChoiceCardContent(title: String, label: String, modifier: Modifier =
             Modifier.dbgTag("${tagPrefix}_value", text = label, clickable = false) else Modifier),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End)) {
-            // 无标题时下拉框独占一行, 选中值从左边起排。
-            Text(label, Modifier.weight(1f, fill = compact), style = SettingsLayout.itemStyle,
+            Text(label, Modifier.weight(1f, fill = false), style = SettingsLayout.itemStyle,
                 color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Icon(Icons.Outlined.ExpandMore, null, Modifier.size(16.dp), tint = colors.onSurfaceVariant)
         }
