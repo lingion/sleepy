@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.component.liquidglass
 
+import com.lingion.sleepy.ui.theme.SleepyTextStyle
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -92,7 +93,7 @@ internal object NativeGlassAlertActionMetrics {
 
 @Composable
 internal fun nativeGlassAlertActionTextStyle(): TextStyle = MaterialTheme.typography.labelLarge.copy(
-    fontSize = 17.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium,
+    fontSize = SleepyTextStyle.glassBody().fontSize, lineHeight = 21.sp, fontWeight = FontWeight.Medium,
     textAlign = TextAlign.Center,
 )
 
@@ -191,7 +192,7 @@ internal fun NativeGlassAlertContent(
                 if (title != null) {
                     CompositionLocalProvider(LocalContentColor provides titleContentColor) {
                         ProvideTextStyle(MaterialTheme.typography.titleMedium.copy(
-                            fontSize = 17.sp, lineHeight = 21.sp,
+                            fontSize = SleepyTextStyle.glassBody().fontSize, lineHeight = 21.sp,
                             fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Start,
                         )) { title() }
                     }
@@ -436,7 +437,7 @@ fun GlassDropdownMenuItem(
             CompositionLocalProvider(LocalContentColor provides if (enabled) colors.textColor else colors.disabledTextColor) {
                 // 17sp regular is a visual fit; 42dp row height is from native AX frames.
                 ProvideTextStyle(MaterialTheme.typography.bodyLarge.copy(
-                    fontSize = 17.sp, lineHeight = 20.sp, fontWeight = FontWeight.Normal,
+                    fontSize = SleepyTextStyle.glassBody().fontSize, lineHeight = 20.sp, fontWeight = FontWeight.Normal,
                 )) { text() }
             }
         }

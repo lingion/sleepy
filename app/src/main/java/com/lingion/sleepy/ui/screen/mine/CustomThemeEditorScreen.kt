@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.SleepySubpageScaffold
 import androidx.activity.compose.BackHandler
 import androidx.core.graphics.toColorInt
 import androidx.compose.foundation.background
@@ -17,10 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Palette
@@ -30,14 +28,10 @@ import com.lingion.sleepy.ui.component.liquidglass.glassButtonShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
-import com.lingion.sleepy.ui.component.liquidglass.GlassTopAppBar as TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,6 +44,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.nav.LocalNavigationEntryActive
 import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.theme.LocalUiStyle
@@ -65,13 +60,11 @@ import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.noRippleClickable
 import kotlin.random.Random
 import com.lingion.sleepy.util.AppClock
-import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
 import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
-import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 
 /**
- * 自定义主题创建/微调编辑器 — 外观页弹出(overlay 全屏页,样式仿现有 Screen)。
+ * 自定义主题创建/微调编辑器 — 外观页的下级导航页。
  *
  * 三动作区:随机生成 / 选主色生成整套 / 逐角色手选。
  * 草稿语义:全部改动只改内存草稿 [draft],底部「保存」才落 CustomThemeStore。
@@ -90,63 +83,45 @@ fun CustomThemeEditorScreen(
 ) {
     val colors = MaterialTheme.colorScheme
 
-    // 系统返回手势: 编辑器是 AppearanceScreen 内部 overlay(不在 MainActivity overlayStack),
-    // 不拦截的话返回键会命中外层 handler 把整个外观页弹掉。此处拦截先关编辑器回外观页
-    // (Compose BackHandler 后组合者优先生效)。
-    BackHandler { onBack() }
-
     // ── 草稿:所有改动只动这里,保存才落盘 ──
     val defaultName = stringResource(R.string.theme_custom_default_name, nextThemeNumber)
-    var draft by remember(editing) {
-        mutableStateOf(
-            editing ?: CustomTheme(
-                id = "",   // 保存时由调用方生成
-                name = defaultName,
-                primary = "#7C4DFF",
-                secondary = "#546E7A",
-                tertiary = "#EF6C00",
-                surfaceHue = 265.0,
-                surfaceChroma = 8.0,
-                createdAt = AppClock.millis() / 1000
-            )
+    val initialDraft = remember(editing) {
+        editing ?: CustomTheme(
+            id = "",   // 保存时由调用方生成
+            name = defaultName,
+            primary = "#7C4DFF",
+            secondary = "#546E7A",
+            tertiary = "#EF6C00",
+            surfaceHue = 265.0,
+            surfaceChroma = 8.0,
+            createdAt = AppClock.millis() / 1000
         )
     }
+    var draft by remember(initialDraft) { mutableStateOf(initialDraft) }
+
+    // 草稿有改动时返回先确认; 无改动时不拦截, 系统返回手势交给导航栈做预测性返回
+    val dirty = draft != initialDraft
+    var showDiscardConfirm by remember { mutableStateOf(false) }
+    val requestBack: () -> Unit = { if (dirty) { showDiscardConfirm = true } else { onBack() } }
+    BackHandler(enabled = dirty && LocalNavigationEntryActive.current) { showDiscardConfirm = true }
 
     // 取色器状态:null = 关闭;非 null = 正在编辑该角色的种子
     var pickingRole by remember { mutableStateOf<String?>(null) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var manualExpanded by remember { mutableStateOf(false) }
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize().background(colors.background),
-        containerColor = colors.background,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(if (editing == null) R.string.theme_new else R.string.theme_custom_edit)) },
-                navigationIcon = {
-                    if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
-                    } else {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back))
-                    }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = colors.background,
-                    titleContentColor = colors.onBackground,
-                    navigationIconContentColor = colors.onBackground
-                )
-            )
-        }
+    SleepySubpageScaffold(
+        title = stringResource(if (editing == null) R.string.theme_new else R.string.theme_custom_edit),
+        onBack = requestBack,
+        modifier = Modifier.fillMaxSize().background(colors.background)
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = padding.calculateTopPadding() + 16.dp,
-                bottom = padding.calculateBottomPadding() + 16.dp,
+                start = SettingsLayout.pageInset,
+                end = SettingsLayout.pageInset,
+                top = padding.calculateTopPadding() + SettingsLayout.pageInset,
+                bottom = padding.calculateBottomPadding() + SettingsLayout.pageInset,
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -357,6 +332,36 @@ fun CustomThemeEditorScreen(
         )
     }
 
+    // ── 放弃修改确认 ──
+    if (showDiscardConfirm) {
+        BackHandler { showDiscardConfirm = false }
+        val nativeDialogActions = LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
+        val actions: @Composable () -> Unit = {
+            com.lingion.sleepy.ui.component.DialogActionButtons(
+                confirmText = stringResource(R.string.theme_editor_discard_action),
+                onConfirm = { showDiscardConfirm = false; onBack() },
+                dismissText = stringResource(R.string.cancel),
+                onDismiss = { showDiscardConfirm = false },
+                destructive = true
+            )
+        }
+        AlertDialog(
+            onDismissRequest = { showDiscardConfirm = false },
+            title = { Text(stringResource(R.string.theme_editor_discard_title), color = colors.onSurface) },
+            text = {
+                androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.theme_editor_discard_body), color = colors.onSurfaceVariant)
+                    if (!nativeDialogActions) {
+                        androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(12.dp))
+                        actions()
+                    }
+                }
+            },
+            confirmButton = { if (nativeDialogActions) actions() },
+            dismissButton = {}
+        )
+    }
+
     // ── 删除确认 ──
     // 返回分层: 弹层开着时返回先关弹层(后组合的 BackHandler 优先), 都没开才退出编辑器
     if (showDeleteConfirm) {
@@ -431,7 +436,7 @@ private fun ActionEntry(
         return
     }
     Surface(
-        modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+        modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
             .then(if (expanded == null) Modifier.noRippleClickable(onClick) else Modifier),
         color = colors.surfaceContainer, shape = SleepyTheme.shapes.large
     ) {
@@ -503,7 +508,7 @@ private fun DraftPreview(draft: CustomTheme) {
     val scheme = remember(draft, isDark) { CustomSchemeDeriver.derive(draft, isDark) }
 
     Column(
-        modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large).background(scheme.surface)
+        modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large).background(scheme.surface)
     ) {
         // 顶栏条
         Row(
@@ -521,7 +526,7 @@ private fun DraftPreview(draft: CustomTheme) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // 当前周胶囊(primary 族)
             Box(
-                modifier = Modifier.clip(RoundedCornerShape(50)).background(scheme.primary).padding(horizontal = 12.dp, vertical = 4.dp)
+                modifier = Modifier.clip(SleepyTheme.pillShape).background(scheme.primary).padding(horizontal = 12.dp, vertical = 4.dp)
             ) {
                 Text(
                     stringResource(R.string.schedule_week_prefix, 8),
@@ -541,7 +546,7 @@ private fun DraftPreview(draft: CustomTheme) {
                 Spacer(Modifier.height(2.dp))
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Box(
-                        modifier = Modifier.clip(RoundedCornerShape(50)).background(scheme.tertiary).padding(horizontal = 8.dp, vertical = 1.dp)
+                        modifier = Modifier.clip(SleepyTheme.pillShape).background(scheme.tertiary).padding(horizontal = 8.dp, vertical = 1.dp)
                     ) {
                         Text(
                             "1-2",

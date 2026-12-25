@@ -1,25 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_holidays">Holidays and makeup classes</string>
-    <string name="settings_backup">Backup and restore</string>
-    <string name="settings_backup_create">Create complete backup</string>
-    <string name="settings_backup_restore">Restore from backup</string>
-    <string name="settings_performance">Performance</string>
-    <string name="settings_editing">Editing</string>
-    <string name="settings_undo_experiment">Experimental. History is stored in memory and is cleared when the app process stops.</string>
-    <string name="settings_undo_mode">History limit</string>
-    <string name="settings_undo_off">Off</string>
-    <string name="settings_undo_limited">Limited</string>
-    <string name="settings_undo_unlimited">Unlimited</string>
-    <string name="settings_undo_count_hint">Enter a positive number of steps.</string>
-    <string name="settings_group_appearance_display">Appearance &amp; Display</string>
-    <string name="settings_group_schedule_reminders">Reminders &amp; Schedule</string>
-    <string name="settings_group_general_data">General &amp; Data</string>
-    <string name="settings_state_on">On</string>
-    <string name="settings_state_off">Off</string>
-    <string name="settings_update_available_short">Update</string>
-    <string name="settings_display_views_section">View settings</string>
-    <string name="settings_display_shared_footer">Some basic display options also apply to Home Screen widgets.</string>
-    <string name="widget_multi_size_suffix">%1$s (Multi-size)</string>
-    <string name="school_match_count">%1$d matched</string>
+    <string name="settings_holidays">节假日与调休</string>
+    <string name="settings_backup">备份与恢复</string>
+    <string name="settings_backup_create">创建完整备份</string>
+    <string name="settings_backup_restore">从备份恢复</string>
+    <string name="settings_performance">性能</string>
+    <string name="settings_editing">编辑操作</string>
+    <string name="settings_undo_experiment">实验功能。历史仅保存在内存中，应用进程结束后清空。</string>
+    <string name="settings_undo_mode">保留方式</string>
+    <string name="settings_undo_off">关闭</string>
+    <string name="settings_undo_limited">指定步数</string>
+    <string name="settings_undo_unlimited">无限</string>
+    <string name="settings_undo_count_hint">请输入大于零的保留步数。</string>
+    <string name="settings_group_appearance_display">外观与显示</string>
+    <string name="settings_group_schedule_reminders">提醒与日程</string>
+    <string name="settings_group_general_data">通用与数据</string>
+    <string name="settings_state_on">已开启</string>
+    <string name="settings_state_off">已关闭</string>
+    <string name="settings_update_available_short">有新版本</string>
+    <string name="settings_display_views_section">视图专属设置</string>
+    <string name="settings_display_shared_footer">部分基础显示选项会同步应用到桌面小组件。</string>
+    <string name="widget_multi_size_suffix">%1$s（多尺寸）</string>
+    <string name="school_match_count">匹配 %1$d</string>
 </resources>

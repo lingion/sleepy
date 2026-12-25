@@ -55,6 +55,7 @@ class SleepyNavigator(
     fun openAddCourseEntry(tableId: Long) = push(SleepyRoute.AddCourseEntry(tableId))
     fun openCourseList() = push(SleepyRoute.CourseList)
     fun openAppearance() = push(SleepyRoute.Appearance)
+    fun openCustomThemeEditor(themeId: String?) = push(SleepyRoute.CustomThemeEditor(themeId))
     fun openPeriodHeaderSettings() = push(SleepyRoute.PeriodHeaderSettings)
     fun openScheduleDisplay() = push(SleepyRoute.ScheduleDisplay)
     fun openBackup() = push(SleepyRoute.Backup)

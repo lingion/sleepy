@@ -1,5 +1,9 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.foundation.layout.navigationBarsPadding
+import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.SleepySubpageScaffold
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,8 +23,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ContentCopy
@@ -30,10 +32,7 @@ import com.lingion.sleepy.ui.component.liquidglass.glassButtonShape
 import androidx.compose.material3.Icon
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import com.lingion.sleepy.ui.component.liquidglass.GlassTopAppBar as TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -91,40 +90,37 @@ fun AllTablesScreen(
     var copyName by remember { mutableStateOf("") }
     var copying by remember { mutableStateOf(false) }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.all_tables)) },
-                navigationIcon = {
-                    if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
-                    } else {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = colors.background,
-                    titleContentColor = colors.onBackground,
-                    navigationIconContentColor = colors.onBackground
-                )
-            )
-        },
-        containerColor = colors.background
+    SleepySubpageScaffold(
+        title = stringResource(R.string.all_tables),
+        onBack = onBack,
+        bottomBar = {
+            SleepyGlassActionButton(
+                onClick = onCreateNewTable,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = SettingsLayout.pageInset, vertical = SleepyTheme.Spacing.sm),
+                shape = glassButtonShape(SleepyTheme.Buttons.shape)
+            ) {
+                Icon(if (glasmioChromeEnabled()) Icons.Rounded.Add else Icons.Outlined.Add, contentDescription = null)
+                Spacer(modifier = Modifier.width(SleepyTheme.Spacing.xs))
+                Text(stringResource(R.string.all_tables_new))
+            }
+        }
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = padding.calculateTopPadding(),
-                bottom = padding.calculateBottomPadding(),
+                start = SettingsLayout.pageInset,
+                end = SettingsLayout.pageInset,
+                top = padding.calculateTopPadding() + SettingsLayout.pageInset,
+                bottom = padding.calculateBottomPadding() + SettingsLayout.pageInset,
             ),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)
         ) {
-            item { Spacer(modifier = Modifier.height(4.dp)) }
-
+            if (state.tables.isEmpty()) {
+                item { com.lingion.sleepy.ui.component.SleepyEmptyState(title = stringResource(R.string.schedule_empty)) }
+            }
             itemsIndexed(state.tables, key = { _, table -> table.id }) { _, table ->
                 val isCurrent = table.id == state.selectedTableId
                 val jwSourceSchool = remember(table.jwSchoolSourceJson, table.jwSchoolSourceVerified, jwSchools) {
@@ -135,7 +131,7 @@ fun AllTablesScreen(
                 BoxWithConstraints(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                        .clip(SettingsLayout.groupShape())
                         .background(if (isCurrent) colors.primaryContainer else colors.surfaceContainer)
                         .noRippleClickable {
                             if (!isCurrent) {
@@ -144,7 +140,7 @@ fun AllTablesScreen(
                                 viewModel.selectTable(table.id)
                             }
                         }
-                        .padding(14.dp),
+                        .padding(SettingsLayout.cardInset),
                 ) {
                     val titleStyle = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)
                     val minimumTitleWidth = with(density) {
@@ -272,7 +268,11 @@ fun AllTablesScreen(
                                     R.string.table_created_at,
                                     java.time.Instant.ofEpochMilli(table.createdAt)
                                         .atZone(java.time.ZoneId.systemDefault())
-                                        .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")),
+                                        .format(
+                                            java.time.format.DateTimeFormatter
+                                                .ofLocalizedDateTime(java.time.format.FormatStyle.MEDIUM)
+                                                .withLocale(LocalConfiguration.current.locales[0]),
+                                        ),
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (isCurrent) colors.onPrimaryContainer.copy(alpha = SleepyTheme.Alpha.highContent) else colors.onSurfaceVariant,
@@ -282,21 +282,6 @@ fun AllTablesScreen(
                     }
                 }
             }
-
-            item {
-                SleepyGlassActionButton(
-                    onClick = onCreateNewTable,
-                    tonal = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = glassButtonShape(SleepyTheme.Buttons.shape)
-                ) {
-                    Icon(if (glasmioChromeEnabled()) Icons.Rounded.Add else Icons.Outlined.Add, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.all_tables_new))
-                }
-            }
-
-            item { Spacer(modifier = Modifier.height(16.dp)) }
         }
     }
 

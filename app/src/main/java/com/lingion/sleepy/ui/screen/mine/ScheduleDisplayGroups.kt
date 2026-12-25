@@ -172,7 +172,7 @@ internal fun CommonDisplaySettings() {
                 onCheckedChange = { nearestBusyDay = it; AppPrefs.setNearestBusyDay(context, it); refreshWidgets() },
             )
             if (nearestBusyDay) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         text = stringResource(R.string.settings_nearest_busy_day_trigger),
@@ -201,7 +201,7 @@ internal fun CommonDisplaySettings() {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
                 SettingToggleRow(
                     label = stringResource(R.string.settings_nearest_busy_day_scope_schedule),
                     checked = nearestSchedule,
@@ -331,6 +331,8 @@ internal fun GridDisplaySettings() {
             label = stringResource(R.string.settings_grid_adaptive_height),
             subtitle = stringResource(R.string.settings_grid_adaptive_height_sub),
             checked = adaptiveHeight,
+            // 经典样式下这一行紧跟实验功能小标题, 不能用线把两者隔开
+            showTopSeparator = SettingsLayout.isGlasmioSettings,
             onCheckedChange = { adaptiveHeight = it; AppPrefs.setGridAdaptiveHeight(context, it) },
         )
         SettingToggleRow(

@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.manage
 
+import com.lingion.sleepy.ui.component.SettingsLayout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,8 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Schedule
@@ -43,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lingion.sleepy.R
 import com.lingion.sleepy.ui.screen.schedule.ScheduleViewModel
-import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.UiStyle
@@ -64,7 +63,7 @@ fun ManagementPage(
     val colors = MaterialTheme.colorScheme
     val table = state.currentTable
     val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
-    val cardShape = if (isLiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large
+    val cardShape = SettingsLayout.groupShape()
 
     Box(
         modifier = Modifier
@@ -77,7 +76,7 @@ fun ManagementPage(
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + navExtra
+                start = SettingsLayout.pageInset, end = SettingsLayout.pageInset, top = SettingsLayout.pageInset, bottom = SettingsLayout.pageInset + navExtra
             ),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -126,12 +125,10 @@ fun ManagementPage(
                     }
                     TextButton(
                         onClick = onOpenAllTables,
-                        modifier = if (isLiquidGlass) {
-                            Modifier.padding(top = 8.dp, end = 8.dp).heightIn(min = 44.dp)
-                        } else {
-                            Modifier.padding(top = 4.dp, end = 8.dp).heightIn(min = 48.dp)
-                        },
-                        shape = if (isLiquidGlass) CircleShape else MaterialTheme.shapes.small
+                        modifier = Modifier
+                            .padding(top = if (isLiquidGlass) 8.dp else 4.dp, end = 8.dp)
+                            .heightIn(min = 48.dp),
+                        shape = if (isLiquidGlass) CircleShape else SleepyTheme.shapes.small
                     ) {
                         Text(
                             text = stringResource(R.string.manage_view_all_tables),
@@ -184,7 +181,7 @@ private fun ManageCard(
 ) {
     val colors = MaterialTheme.colorScheme
     val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
-    val cardShape = if (isLiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large
+    val cardShape = SettingsLayout.groupShape()
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -205,27 +202,25 @@ private fun ManageCard(
         } else {
             Box(
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(36.dp)
                     .clip(SleepyTheme.shapes.medium)
                     .background(colors.primaryContainer),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, contentDescription = null, tint = colors.onPrimaryContainer, modifier = Modifier.size(22.dp))
+                Icon(icon, contentDescription = null, tint = colors.onPrimaryContainer, modifier = Modifier.size(20.dp))
             }
         }
-        Column(modifier = Modifier.weight(1f).padding(start = 14.dp)) {
+        Column(modifier = Modifier.weight(1f).padding(start = SleepyTheme.Spacing.sm)) {
             Text(title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold), color = colors.onSurface)
             Spacer(modifier = Modifier.height(2.dp))
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         }
-        if (isLiquidGlass) {
-            Spacer(modifier = Modifier.width(8.dp))
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = colors.onSurfaceVariant.copy(alpha = 0.55f),
-                modifier = Modifier.size(20.dp),
-            )
-        }
+        Spacer(modifier = Modifier.width(8.dp))
+        Icon(
+            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+            contentDescription = null,
+            tint = SettingsLayout.secondaryContentColor().copy(alpha = SleepyTheme.Alpha.inactive),
+            modifier = Modifier.size(20.dp),
+        )
     }
 }

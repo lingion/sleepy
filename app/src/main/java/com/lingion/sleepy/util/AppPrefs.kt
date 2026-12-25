@@ -76,7 +76,6 @@ object AppPrefs {
     const val KEY_BEFORE_CLASS_MODE = "before_class_mode"             // string: banner|fluid — 互斥形态 tab (取代双开关)
     const val BEFORE_CLASS_MODE_BANNER = "banner"
     const val BEFORE_CLASS_MODE_FLUID = "fluid"
-    const val KEY_BEFORE_CLASS_FLUID_FIELDS = "before_class_fluid_fields" // legacy multi-select
     const val KEY_BEFORE_CLASS_FLUID_PRIMARY = "before_class_fluid_primary" // name/time/room
     const val KEY_THEME = "theme_key"
     const val KEY_LANG = "language"
@@ -355,15 +354,6 @@ object AppPrefs {
 
     fun isBeforeClassFluidEnabled(ctx: Context): Boolean =
         getBeforeClassMode(ctx) == BEFORE_CLASS_MODE_FLUID
-
-    fun isBeforeClassBannerEnabled(ctx: Context): Boolean =
-        getBeforeClassMode(ctx) == BEFORE_CLASS_MODE_BANNER
-
-    fun getBeforeClassFluidFields(ctx: Context): Set<String> =
-        (sp(ctx).getString(KEY_BEFORE_CLASS_FLUID_FIELDS, "name,time,room,teacher")
-            ?: "name,time,room,teacher").split(",").filter { it.isNotBlank() }.toSet()
-
-    // setBeforeClassFluidFields 死写路径已删（legacy 多选写入口, 全库零调用; 读取仅 BeforeClassNotifyReceiver 用旧数据）
 
     fun getBeforeClassFluidPrimary(ctx: Context): String =
         sp(ctx).getString(KEY_BEFORE_CLASS_FLUID_PRIMARY, "room") ?: "room"
@@ -661,10 +651,6 @@ object AppPrefs {
     /** true=今日居于第一位(今天/明天/后天); false=今日居于第二位(昨天/今天/明天)。默认 true */
     fun isCompactWindowTodayFirst(ctx: Context): Boolean =
         sp(ctx).getBoolean(KEY_COMPACT_WINDOW_TODAY_FIRST, true)
-
-    fun setCompactWindowTodayFirst(ctx: Context, v: Boolean) {
-        sp(ctx).edit().putBoolean(KEY_COMPACT_WINDOW_TODAY_FIRST, v).apply()
-    }
 
     // ===== 竖排标点优化(方案B: 标点替换为 Unicode Vertical Forms) — 默认 false =====
 

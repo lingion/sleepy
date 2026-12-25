@@ -10,16 +10,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
-import com.lingion.sleepy.ui.component.liquidglass.GlassButton as Button
-import androidx.compose.material3.ButtonDefaults
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
 import androidx.compose.material3.MaterialTheme
 import com.lingion.sleepy.ui.component.liquidglass.GlassModalBottomSheet as ModalBottomSheet
-import androidx.compose.material3.RadioButton
+import com.lingion.sleepy.ui.component.liquidglass.GlassRadioButton as RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.SheetValue
@@ -40,9 +39,6 @@ import com.lingion.sleepy.R
 import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.ui.theme.SleepyTextStyle
 import com.lingion.sleepy.ui.theme.SleepyTheme
-import com.lingion.sleepy.ui.theme.LocalUiStyle
-import com.lingion.sleepy.ui.theme.UiStyle
-import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.util.AppPrefs
 import com.lingion.sleepy.util.ConflictCluster
 import com.lingion.sleepy.util.ConflictLayoutEngine
@@ -77,7 +73,6 @@ fun CourseDetailSheet(
     // 两门 ownTime 课(节点区间恰好相同)误判成冲突簇。null = 旧行为(节点域)。
     timeJson: String? = null
 ) {
-    val nativeGlass = LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
@@ -98,13 +93,11 @@ fun CourseDetailSheet(
 
         ModalBottomSheet(
             onDismissRequest = onDismiss,
-            sheetState = sheetState,
-            shape = if (LocalUiStyle.current == UiStyle.LiquidGlass) null
-                else RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+            sheetState = sheetState
         ) {
             Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
                 // Header
-                SheetHeader(
+                SleepySheetTitle(
                     title = course.courseName.ifBlank { stringResource(R.string.course_detail_title) }
                 )
 
@@ -119,7 +112,7 @@ fun CourseDetailSheet(
                         TimeChip(text = timeString)
                     }
 
-                    DetailRow(key = stringResource(R.string.course_field_name), value = course.courseName.ifBlank { "—" })
+                    DetailRow(key = stringResource(R.string.course_field_name), value = course.courseName.ifBlank { stringResource(R.string.course_detail_blank) })
                     if (course.teacher.isNotBlank()) {
                         DetailRow(key = stringResource(R.string.course_field_teacher), value = course.teacher)
                     }
@@ -140,12 +133,11 @@ fun CourseDetailSheet(
                     }
 
                     if (onEdit != null) {
-                        Button(
+                        SleepyGlassActionButton(
                             onClick = { onEdit(course) },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = SleepyTheme.Buttons.regularHeight),
-                            shape = if (nativeGlass) null else SleepyTheme.Buttons.shape,
                         ) {
                             Text(stringResource(R.string.course_detail_edit_course))
                         }
@@ -198,10 +190,12 @@ private fun DefaultTopPickerSection(
             modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)
         )
 
+        val blankName = stringResource(R.string.course_detail_blank)
+        val nameSeparator = stringResource(R.string.course_detail_name_separator)
         for (layer in layers) {
             val layerRepId = layer.first().id
             // 行文本 = 该图层全部课程名("工科数学分析、大学物理")
-            val label = layer.joinToString("、") { it.courseName.ifBlank { "—" } }
+            val label = layer.joinToString(nameSeparator) { it.courseName.ifBlank { blankName } }
             // 当前是否已存:已存 = 该 repId 即上次所选;未存 = 系统默认 = 无勾选
             val selected = savedRepId == layerRepId
 
@@ -249,30 +243,6 @@ private fun DefaultTopPickerSection(
 }
 
 @Composable
-private fun SheetHeader(title: String) {
-    val colors = MaterialTheme.colorScheme
-    val isGlass = com.lingion.sleepy.ui.theme.LocalUiStyle.current == com.lingion.sleepy.ui.theme.UiStyle.LiquidGlass &&
-        com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost.current != null
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(if (isGlass) androidx.compose.ui.graphics.Color.Transparent else colors.surfaceContainer)
-            .padding(start = SleepyTheme.Spacing.md, top = SleepyTheme.Spacing.md, bottom = SleepyTheme.Spacing.sm, end = SleepyTheme.Spacing.md),
-        horizontalArrangement = Arrangement.Start,
-        verticalAlignment = Alignment.Top
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge.copy(),
-            color = colors.onSurface,
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
-    }
-}
-
-@Composable
 private fun TimeChip(text: String) {
     val colors = MaterialTheme.colorScheme
     Text(
@@ -298,7 +268,7 @@ private fun DetailRow(key: String, value: String) {
             text = key,
             style = MaterialTheme.typography.bodyMedium,
             color = colors.onSurfaceVariant,
-            modifier = Modifier.width(54.dp)
+            modifier = Modifier.widthIn(min = 54.dp)
         )
         Text(
             text = value,

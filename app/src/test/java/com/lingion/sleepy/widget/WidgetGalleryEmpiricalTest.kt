@@ -27,7 +27,9 @@ class WidgetGalleryEmpiricalTest {
     private val groups = WidgetGalleryData.buildGroups()
     private val suffix = "（多尺寸）"
 
-    private fun title(group: WidgetGalleryGroup) = app.getString(group.primaryVariant.displayNameRes)
+    /** 组标题与界面一致: 取标签里 " · " 之前的基础名, 尺寸后缀只出现在变体卡片上。 */
+    private fun title(group: WidgetGalleryGroup) =
+        app.getString(group.primaryVariant.displayNameRes).substringBefore(" · ")
 
     /** 展开标题与主尺寸卡片同名；预览图的无障碍描述只属于可添加的卡片。 */
     private fun variantCard(name: String) = compose.onNode(hasText(name) and hasContentDescription(name))

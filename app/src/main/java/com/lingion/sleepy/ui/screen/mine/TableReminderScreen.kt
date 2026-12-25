@@ -1,5 +1,7 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.LocalSleepyMessages
+import com.lingion.sleepy.ui.component.SleepySubpageScaffold
 import android.widget.Toast
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
@@ -15,16 +17,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.Icon
-import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import com.lingion.sleepy.ui.component.liquidglass.GlassSwitch as Switch
 import androidx.compose.material3.Text
-import com.lingion.sleepy.ui.component.liquidglass.GlassTopAppBar as TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -61,9 +57,6 @@ import com.lingion.sleepy.util.AppPrefs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
-import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
-import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
-import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 
 /** Database state remains authoritative; one in-flight write per timetable. */
 class TableReminderViewModel internal constructor(
@@ -114,31 +107,17 @@ fun TableReminderScreen(onBack: () -> Unit, vm: TableReminderViewModel = viewMod
     val colors = MaterialTheme.colorScheme
     val masterEnabled = remember { AppPrefs.isReminderEnabled(context) }
 
-    Scaffold(
-        containerColor = colors.background,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.settings_table_reminder_scope)) },
-                navigationIcon = {
-                    if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
-                    } else {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back))
-                    }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.background)
-            )
-        }
+    SleepySubpageScaffold(
+        title = stringResource(R.string.settings_table_reminder_scope),
+        onBack = onBack
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = padding.calculateTopPadding() + 16.dp,
-                bottom = padding.calculateBottomPadding() + 16.dp,
+                start = SettingsLayout.pageInset,
+                end = SettingsLayout.pageInset,
+                top = padding.calculateTopPadding() + SettingsLayout.pageInset,
+                bottom = padding.calculateBottomPadding() + SettingsLayout.pageInset,
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -179,6 +158,11 @@ internal fun TableReminderContent(
     SideEffect { vm.acknowledgeObservedTables(tables) }
     val appContext = LocalContext.current.applicationContext
     val colors = MaterialTheme.colorScheme
+    val messages = LocalSleepyMessages.current
+    val onSaveFailed: () -> Unit = {
+        val message = appContext.getString(R.string.table_reminder_save_failed)
+        messages?.show(message) ?: Toast.makeText(appContext, message, Toast.LENGTH_SHORT).show()
+    }
 
     val classicContent: @Composable ColumnScope.() -> Unit = {
         Text(
@@ -195,15 +179,13 @@ internal fun TableReminderContent(
                 val interactions = remember { MutableInteractionSource() }
                 Row(
                     modifier = Modifier.fillMaxWidth()
-                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                         .background(colors.surfaceContainer)
                         .toggleable(
                             value = table.reminderEnabled, enabled = enabled, role = Role.Switch,
                             interactionSource = interactions, indication = LocalIndication.current,
                             onValueChange = { checked ->
-                                vm.setEnabled(table.id, checked) {
-                                    Toast.makeText(appContext, R.string.table_reminder_save_failed, Toast.LENGTH_SHORT).show()
-                                }
+                                vm.setEnabled(table.id, checked, onSaveFailed)
                             }
                         )
                         .padding(SettingsLayout.cardInset),
@@ -235,9 +217,7 @@ internal fun TableReminderContent(
                                 interactionSource = if (LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null) interactions else null)
                         },
                         onClick = {
-                            vm.setEnabled(table.id, !table.reminderEnabled) {
-                                Toast.makeText(appContext, R.string.table_reminder_save_failed, Toast.LENGTH_SHORT).show()
-                            }
+                            vm.setEnabled(table.id, !table.reminderEnabled, onSaveFailed)
                         },
                         enabled = enabled,
                         showTopSeparator = embeddedInGroup || index > 0,

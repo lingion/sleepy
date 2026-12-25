@@ -82,13 +82,7 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         super.onDeleted(context, appWidgetIds)
-        for (id in appWidgetIds) {
-            WidgetBindingStore.remove(context, id)
-            TodayDateNavStore.remove(context, id)
-            WidgetScrollStore.remove(context, id)
-            TodayWidgetAppearanceStore.remove(context, id)
-            WidgetResizeCore.remove(id)
-        }
+        for (id in appWidgetIds) WidgetInstanceCleanup.clear(context, id)
     }
 
     /**
@@ -210,9 +204,8 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
             )
             views.setContentDescription(
                 R.id.widget_nav_more,
-                "capsule hidden=$hidden w=$wDp"
+                context.getString(R.string.widget_hidden_courses_description, hidden)
             )
-            views.setContentDescription(R.id.widget_spacer_l, "spacerL w=$wDp")
             if (!navEnabled) {
                 // WeekGrid 最小档 — 无导航语义, 三钮连 PI 都不挂 (点哪都是开 App)
                 for (vid in listOf(
@@ -223,17 +216,17 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
                 }
                 return
             }
+            // 胶囊点击进配置页, 与最近两天页脚同一入口
+            views.setOnClickPendingIntent(R.id.widget_nav_more, footerConfigurePi(context, widgetId))
             // 三角按钮位图 — 低对比圆角矩形 (surfaceVariant 底 + onSurfaceVariant 图标)
             views.setImageViewBitmap(
                 R.id.widget_today_nav_prev,
                 WidgetBitmapRenderers.renderNavTriangle(context, data, pointLeft = true)
             )
-            views.setContentDescription(R.id.widget_today_nav_prev, "prev 40x28dp w=$wDp")
             views.setImageViewBitmap(
                 R.id.widget_today_nav_next,
                 WidgetBitmapRenderers.renderNavTriangle(context, data, pointLeft = false)
             )
-            views.setContentDescription(R.id.widget_today_nav_next, "next 40x28dp w=$wDp")
             // 中间刷新钮在最近有课日和今天之间往返；没有最近有课日时隐藏。
             views.setImageViewBitmap(
                 R.id.widget_today_nav_today,
@@ -242,10 +235,6 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
             views.setViewVisibility(
                 R.id.widget_today_nav_today,
                 if (data.isToday && data.nearestBusyTargetDate == null) android.view.View.GONE else android.view.View.VISIBLE
-            )
-            views.setContentDescription(
-                R.id.widget_today_nav_today,
-                "refresh visible=${!data.isToday || data.nearestBusyTargetDate != null} w=$wDp"
             )
             // 按钮语义: ◀▶ 翻天, nav_today = 今天与最近有课日往返。同 id 多 PI 必须不同 requestCode。
             val zones = listOf(
@@ -311,6 +300,7 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
             pushGen: Long = 0L,
             forceScroll: Boolean = WidgetScrollStore.isScrollEnabled(context, id)
         ) {
+            if (data.loadFailed) return
             val navEnabled = receiverClass != null &&
                 TodayWidgetReceiver::class.java.isAssignableFrom(receiverClass)
             val opts = awm.getAppWidgetOptions(id)
@@ -407,10 +397,9 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
                 views.setOnClickPendingIntent(com.lingion.sleepy.R.id.widget_bitmap, tap)
-                // 真机取证标签: 静态 bitmap 尺寸
                 views.setContentDescription(
                     com.lingion.sleepy.R.id.widget_bitmap,
-                    "static ${wDp}x${hDp}dp content=$contentH id=$id"
+                    WidgetDescription.of(context, awm, id, data)
                 )
                 configureTodayBar(
                     context = context,
@@ -437,6 +426,7 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
                 if (!data.isToday) {
                     TodayDateNavStore.remove(context, id)
                     scrollData = loadDataSync(context, id)
+                    if (scrollData.loadFailed) return
                 }
                 val scrollContentH =
                     if (scrollData === data) contentH
@@ -503,6 +493,7 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
                 context, widgetId + FOOTER_PI_RC_OFFSET,
                 Intent(context, WidgetConfigureActivity::class.java).apply {
                     putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+                    putExtra(WidgetConfigureCore.EXTRA_REEDIT, true)
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK
                 },
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -583,8 +574,9 @@ open class TodayWidgetReceiver : AppWidgetProvider() {
                         )
                     }
                 }
-            } catch (_: Throwable) {
-                WidgetData(date = target, courses = emptyList(), timeJson = TimeTableUtils.DEFAULT_TIME_JSON, hasTable = false, isDark = isDark, themeKey = themeKey, isToday = target == today)
+            } catch (e: Throwable) {
+                android.util.Log.e("TodayWidget", "load widget data failed id=$appWidgetId", e)
+                WidgetData(date = target, courses = emptyList(), timeJson = TimeTableUtils.DEFAULT_TIME_JSON, hasTable = false, isDark = isDark, themeKey = themeKey, isToday = target == today, loadFailed = true)
             }
             return data.copy(appearance = TodayWidgetAppearanceStore.read(context, appWidgetId))
         }

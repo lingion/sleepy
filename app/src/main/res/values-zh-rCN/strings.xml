@@ -1,18 +1,18 @@
 <resources>
     <string name="app_name">Sleepy 课程表</string>
-    <string name="widget_today_label">今日课程</string>
+    <string name="widget_today_label">今日课程 · 大</string>
     <string name="widget_today_wide_label">今日课程 · 中</string>
-    <string name="widget_twoday_wide_label">两日课程 · 中</string>
-    <string name="widget_week_list_wide_label">周列表 · 中</string>
-    <string name="widget_week_list_label">本周课表（列表）</string>
-    <string name="widget_week_grid_label">本周课表（网格）</string>
-    <string name="widget_twoday_label">最近两天</string>
+    <string name="widget_twoday_wide_label">最近两天 · 中</string>
+    <string name="widget_week_list_wide_label">本周课表（列表） · 中</string>
+    <string name="widget_week_list_label">本周课表（列表） · 大</string>
+    <string name="widget_week_grid_label">本周课表（网格） · 大</string>
+    <string name="widget_twoday_label">最近两天 · 大</string>
     <string name="widget_twoday_small_label">最近两天 · 小</string>
-    <string name="widget_week_view_label">本周课表（周视图）</string>
-    <string name="widget_week_view_small_label">本周课表（周视图）· 小</string>
+    <string name="widget_week_view_label">本周课表（周视图） · 大</string>
+    <string name="widget_week_view_small_label">本周课表（周视图） · 小</string>
     <string name="widget_today_small_label">今日课程 · 小</string>
-    <string name="widget_week_grid_small_label">本周课表（网格）· 小</string>
-    <string name="widget_week_list_small_label">本周课表（列表）· 小</string>
+    <string name="widget_week_grid_small_label">本周课表（网格） · 小</string>
+    <string name="widget_week_list_small_label">本周课表（列表） · 小</string>
 
     <!-- Widget picker descriptions (also used as vivo atomic-component detail text). -->
     <string name="widget_today_description">显示今天的课程安排</string>
@@ -53,16 +53,7 @@
     <string name="schedule_no_course_today">今天没有课哦</string>
 
     <!-- Import / Manage -->
-    <string name="import_title">导入课表/作息表</string>
     <string name="manage_current_table">当前课表</string>
-    <string name="manage_import">导入课表/作息表</string>
-    <string name="manage_import_sub">从文件 / 文本 / 教务导入课表或作息表</string>
-    <string name="manage_new_table">新建课表</string>
-    <string name="manage_new_table_sub">创建一张空白课表，手动添加课程</string>
-    <string name="manage_new_period_table">新建作息表</string>
-    <string name="manage_new_period_table_sub">创建一张空白作息表，供多张课表共用</string>
-    <string name="manage_edit_current">编辑当前课表</string>
-    <string name="manage_edit_current_sub">编辑当前课表名称、日期、节次时间</string>
     <string name="manage_export">备份与导出</string>
     <string name="manage_export_sub">导出课表/作息表</string>
     <string name="manage_manual_add">添加课程</string>
@@ -70,7 +61,6 @@
     <string name="table_info">开始日期: %1$s  |  第%2$d周  |  %3$d个上课安排</string>
     <string name="manage_view_all_tables">查看全部</string>
     <string name="course_list_title">课程清单</string>
-    <string name="course_list_subtitle">当前课表的全部课程</string>
     <string name="course_list_empty">当前课表还没有课程</string>
     <string name="course_list_arrangements">%1$d个上课安排</string>
     <string name="current_table_week">当前课表 · 第%1$d周</string>
@@ -89,11 +79,8 @@
     <string name="edit_table_basic_info">基础信息</string>
     <string name="edit_table_name">课表名称</string>
     <string name="edit_table_start_date">学期开始日期</string>
-    <string name="edit_table_start_date_hint">例如 2026-02-24</string>
     <string name="edit_table_max_week">总周数</string>
     <string name="edit_table_max_week_error">总周数必须是大于 0 的整数</string>
-    <string name="edit_table_reminder_enable">本表参与提醒</string>
-    <string name="edit_table_reminder_desc">关闭后，本课表不再发送课前提醒、每日课表摘要与流体云</string>
     <string name="edit_table_time_slots">作息表</string>
     <string name="edit_table_delete">删除课表</string>
     <string name="edit_table_save">保存课表设置</string>
@@ -110,9 +97,7 @@
     <string name="import_ai_subtitle">复制提示词，让 AI 把任意形式的课表转成 sleepy-v1 文本</string>
     <string name="import_ai_copied">提示词已复制。把它和课表一起发给 AI（图片、PDF、HTML、CSV、ICS 等都可以），再把 AI 的回复粘贴到「粘贴课表文本」即可预览</string>
     <string name="import_file">从文件导入</string>
-    <string name="import_qr">扫码导入</string>
     <string name="import_jw">教务直连</string>
-    <string name="import_manual">手动添加</string>
     <string name="import_success">导入成功</string>
     <string name="import_failed">导入失败：%1$s</string>
     <string name="import_preview">预览导入</string>
@@ -130,20 +115,14 @@
     <string name="import_no_conflict">没有冲突，可直接追加或覆盖</string>
     <string name="import_conflict_count">发现 %1$d 门冲突课程。建议导入为新课表，或仅追加无冲突部分。</string>
     <string name="import_conflict_more">还有 %1$d 条冲突未展开</string>
-    <string name="import_append_only">仅追加无冲突</string>
-    <string name="import_as_new">导入为新课表</string>
-    <string name="import_overwrite">⚠ 覆盖当前（谨慎）</string>
-    <string name="import_append_as_new">追加为新课表</string>
-    <string name="import_append_conflict">追加冲突课表</string>
     <string name="import_confirm_title">导入前确认</string>
     <string name="import_confirm_body">先确认学期开始日期和每节时间，不然当前周次会一直不准。</string>
     <string name="import_week_start">第一周从哪天开始</string>
-    <string name="import_confirm">确认</string>
     <string name="import_all_conflict">没有可追加课程，全部与现有课表冲突</string>
     <string name="import_content_empty">内容为空</string>
-    <string name="import_select_table">请先选择课表</string>
     <string name="read_failed">读取失败: %1$s</string>
     <string name="cannot_read_file">无法读取文件</string>
+    <string name="import_file_too_large">文件超过 %1$d MB，无法导入</string>
     <string name="format_wakeup_share">WakeUp 分享文本</string>
     <string name="format_wakeup_desc">分享文本或分享口令</string>
     <string name="format_wakeup_json">WakeUp JSON</string>
@@ -160,10 +139,10 @@
     <!-- 格式详情弹窗: 文案必须与 ScheduleParser 实际识别行为一致 -->
     <string name="format_help_spec">识别要求</string>
     <string name="format_help_example">示例</string>
-    <string name="format_help_close">知道了</string>
     <string name="format_detail_content_desc">查看格式说明</string>
     <string name="copy_prompt">复制 Prompt</string>
     <string name="copied">已复制</string>
+    <string name="import_applying">正在导入…</string>
     <string name="ai_prompt_title">让 AI 帮你转换课表（Sleepy 原生格式）</string>
     <string name="ai_prompt_hint">把下面的 Prompt 复制给豆包、ChatGPT 等 AI，连同课表一起发送（图片、PDF、HTML、CSV、ICS 等都可以），AI 会输出 #sleepy-v1 格式文本，整段复制粘贴回上方输入框即可导入。</string>
     <string name="ai_prompt_text">"任务：把我发给你的课表转换成 sleepy-v1 纯文本。课表可以是任何形式，例如图片、PDF、网页或 HTML、Excel、CSV、ICS 日历、JSON，或者直接粘贴的文字。\n把完整结果放进一个代码块里输出，代码块之外不要写任何解释或问候。代码块内第一行必须是 #sleepy-v1，每条记录单独占一行。\n\n========== 一、行的种类 ==========\n\n除第一行外，每行一条记录，列与列之间用竖线 | 分隔。行首字母后面直接写第 1 列，中间没有竖线。\n\n1. T 行（表信息，可选，最多一行）：\nT表名|开学日期|总周数|每天节数\n· 表名写课表标题，没有标题就空着。标题只能写在表名列，不能写进日期列\n· 开学日期是第 1 周的周一，格式 YYYY-MM-DD\n· 只填课表明确写出的内容，其余留空，后面全空的列可以省略。例如只知道标题写 T我的课表，只知道日期写 T|2026-03-02\n· 学年、学期不是日期，不要据此推算开学日期。四项都没有就不写 T 行\n\n2. N 行（作息时间，可选，每节课一行）：\nN节号|开始时间|结束时间\n· 例如 N3|10:00|10:45，时间用 24 小时制，小时写两位\n· 只有课表给出每节课的钟点时才写，不要猜\n\n3. C 行（课程，每门课每个上课时段一行）：\nC课名|星期|节次|周次|教师|教室|颜色|备注|上课时间|组\n固定 10 列、9 个竖线，没有内容的列留空，竖线不能少。\n  第1列 课名：照抄原文，必填\n  第2列 星期：周一到周日写 1 到 7，必填\n  第3列 节次：第 3 到 4 节写 3-4，只有第 6 节写 6，必填\n  第4列 周次：见第二部分\n  第5列 教师：照抄，没有留空\n  第6列 教室：照抄，没有留空\n  第7列 颜色：留空\n  第8列 备注：只写课表上针对这门课的说明，没有留空\n  第9列 上课时间：课表给这门课单独标了钟点才写，格式 19:00-21:30，否则留空\n  第10列 组：留空\n\n4. # 行（说明，可选）：以 # 开头的行不会被导入，用来列出没能转换的课，见第三部分第 7 条。\n\n========== 二、周次怎么写 ==========\n\n· 连续每周：1-16\n· 只在单数周上：1-15单\n· 只在双数周上：2-16双\n· 只上某一周：10定\n· 其他不规则的周次，写在同一行里，用英文逗号隔开，末尾加一个「定」字：第 3、5、7 到 9 周写 3,5,7-9定；第 1 到 8 周和第 10 周写 1-8,10定；第 1 到 5 周的单周加第 8 周写 1,3,5,8定\n· 课表没写这门课的周次：知道总周数就写 1-总周数，不知道就写 1-16\n单、双、定三个字是固定写法，不能翻译，也不能换成别的字。\n\n========== 三、怎么读课表 ==========\n\n1. 同一门课在不同的天、不同的节次上课，或者不同周次的教师、教室不同，都分别写一个 C 行。\n2. 一个格子里有几门课，就分别写几个 C 行。一个格子里有不相连的节次，例如 1-2 节和 5-6 节，也分成两行；首尾相连的，例如 5-6 节和 7-8 节，合写成 5-8。\n3. 格子里写明的节次与所在行的节次不一致时，以格子里写明的为准。跨行合并的格子，节次取它覆盖的全部行。\n4. 课表只写第几大节时，标了包含哪几小节就按标注写；没有标注就按每大节两小节换算，第一大节写 1-2，第二大节写 3-4，依此类推。\n5. 某门课只有钟点没有节次，例如晚课：第9列照写钟点，第3列也必须填。钟点与某几节的作息时间重合就写那几节；比课表里最大的节号还晚，就接着往后编两节，例如课表行标题和格子里出现过的最大节号是 8 就写 9-10；其余情况写时间最接近的一节。\n6. 整张课表都没有节次、只有钟点：把全天不重叠的时间段从早到晚编为第 1、2、3 节，并写出对应的 N 行。\n7. 没有星期，或者节次和钟点都没有的课，例如网课、实习：不要写 C 行，也不要猜，在最后单独写一行 #未列入：课名（原因）。每门一行，不能漏掉。\n8. 针对整张表的调课、补课、放假通知不要写成课程，也不要据此改动星期或周次，在最后写一行 #备注：通知内容。\n9. 课名、教师、教室照抄，不翻译、不缩写。看不清或课表没写的信息留空，不要编造。\n10. 文字本身含有竖线 | 时，在它前面加一个反斜杠，写成 \\|。文字里的换行改成空格。\n11. 课表是 HTML、CSV、Excel、JSON 等文件时，只读其中的课程数据，忽略样式、脚本和页面上的其他内容。表格里合并的单元格，按它覆盖的行和列确定节次和星期。\n12. 课表是 ICS 日历时，星期和钟点取自每个事件的开始和结束时间，以 Z 结尾的是 UTC 时间，先换算成课表所在地的时间。周次按重复规则、排除日期和各次上课的日期推算；同一门课只有日期不同的多个事件合成一个 C 行。事件里没写节次就按第 5、6 条处理。文件没写开学日期时，把最早一次课所在的周当作第 1 周，把那一周的周一写进 T 行，并在最后写一行 #备注：开学日期按最早一次课推算，请核对。只有这种情况可以推算开学日期。\n\n========== 四、输出前核对（不要写出来） ==========\n\n· 第一行是 #sleepy-v1，每条记录单独一行\n· 每个 C 行恰好 10 列、9 个分隔竖线，写成 \\| 的不算\n· 每个 C 行的课名、星期、节次都不为空\n· 课表上的每门课都有对应的 C 行或 #未列入 行\n\n========== 五、示例 ==========\n\n#sleepy-v1\nT我的课表|2026-03-02|18|10\nN1|08:00|08:45\nN2|08:55|09:40\nC高等数学A|1|1-2|1-16|张三|A101||||\nC高等数学A|3|3-4|1-16|张三|A101||||\nC大学英语|2|3-4|1-15单|李四|C301||||\nC数据结构|4|3-4|3,5,7-9,12定|王五|C302||||\nC形势与政策|5|7-8|10定||||||\nCJava实战|3|9-10|1-16||机房|||19:00-21:30|\n#未列入：军事理论（网课，没有星期和节次）"</string>
@@ -238,17 +217,13 @@
     <string name="import_dropped_title">有 %1$d 行没能识别</string>
     <string name="import_dropped_hint">这些行被跳过了，检查格式后可以重新导入：</string>
     <string name="import_warnings_title">提示</string>
-    <string name="export_native_title">Sleepy 原生格式</string>
     <string name="export_web_link_title">分享网页预览链接</string>
     <string name="export_web_link_subtitle">生成加密链接，打开即在 Sleepy Web 预览课表</string>
-    <string name="export_native_subtitle">完整备份·体积最小·推荐迁移分享</string>
     <string name="import_start_date_required">请填写学期开始日期</string>
     <string name="start_date_format">日期格式应为YYYY-MM-DD</string>
     <string name="slot_time_required">第 %1$d 节时间不能为空</string>
     <string name="slot_time_invalid">第 %1$d 节时间无效（开始须早于结束）</string>
     <string name="jw_config_title">导入前确认</string>
-    <string name="jw_table_name_label">课表名称</string>
-    <string name="jw_config_confirm">确认导入</string>
     <string name="expand">点击展开</string>
     <string name="collapse">点击收起</string>
     <string name="accordion_expanded">已展开</string>
@@ -257,19 +232,17 @@
 
     <!-- Course detail -->
     <string name="course_detail_title">课程详情</string>
-    <string name="course_detail_edit">编辑</string>
-    <string name="course_detail_delete">删除</string>
     <string name="course_detail_edit_course">编辑这节课</string>
     <string name="course_field_name">课程</string>
+    <string name="course_detail_blank">—</string>
+    <string name="course_detail_name_separator">、</string>
     <string name="course_field_teacher">老师</string>
     <string name="course_field_room">地点</string>
     <string name="course_field_note">备注</string>
     <string name="course_field_week">时间</string>
-    <string name="course_field_color">颜色</string>
 
     <!-- Add/Edit Course -->
     <string name="edit_course">编辑课程</string>
-    <string name="create_course">手动创建课程</string>
     <string name="course_basic_info">课程基础信息</string>
     <string name="course_basic_info_sub">老师、地点统一填写；一门课可以挂多个时段块</string>
     <string name="course_name_required">课程名 *</string>
@@ -278,18 +251,13 @@
     <string name="course_room">地点 / 教室</string>
     <string name="course_note">备注（可选）</string>
     <string name="course_color">颜色</string>
-    <string name="color_use_different">使用不同颜色</string>
-    <string name="color_follow_group">跟随组色</string>
     <string name="change_group_color">改组色</string>
     <string name="reset_group_color">恢复默认</string>
     <string name="color_group_auto">自动（黄金角）</string>
     <string name="group_color_confirm_title">确认修改组色</string>
     <string name="group_color_confirm_msg">组色会影响本课程所有跟随组色的节次。</string>
-    <string name="color_auto">自动</string>
-    <string name="color_custom">自定义</string>
     <string name="color_custom_switch">自定义颜色</string>
     <string name="course_group_color">组色</string>
-    <string name="color_refresh">换自动色</string>
     <string name="week_range">周次范围</string>
     <string name="week_range_sub">整门课的默认周次；用「应用到所有时段」批量覆盖各时段</string>
     <string name="meeting_slots">上课时段</string>
@@ -311,15 +279,13 @@
     <string name="week_pick_summary">已选 %1$d 周</string>
     <string name="slot_weeks_required">第 %1$d 个时段至少选择一周</string>
     <string name="add_slot">新增一个上课时段</string>
-    <string name="save_course">保存课程</string>
+    <string name="save_course">保存</string>
     <string name="delete_course">删除课程</string>
     <string name="delete_course_confirm">确定要删除课程「%1$s」吗？此操作不可撤销。</string>
     <string name="select_at_least_one_day">至少选一天</string>
     <string name="delete_slot">删除时段</string>
     <string name="start_time">开始时间</string>
     <string name="end_time">结束时间</string>
-    <string name="mode_by_node">按节次</string>
-    <string name="mode_by_time">按时间</string>
     <string name="course_name_empty">课程名不能为空</string>
     <string name="course_name_exists">已存在同名课程，接下来怎么做？</string>
     <string name="course_name_rename">改名</string>
@@ -333,14 +299,11 @@
     <string name="conflict_detail_save_anyway">仍然保存</string>
     <string name="conflict_detail_go_back">返回修改</string>
     <string name="conflict_detail_line">%1$s 第%2$s节 %3$s 与「%4$s」冲突</string>
-    <string name="slot_time_overlap">时段 %1$d 与时段 %2$d 在 %3$s 存在时间重叠</string>
     <string name="fix_issues_first">请先修正这些问题</string>
     <string name="more_unexpanded">还有 %1$d 条未展开</string>
-    <string name="create_course_btn">创建课程</string>
-    <string name="time_format_hint">格式 HH:mm</string>
+    <string name="create_course_btn">添加课程</string>
 
     <!-- Mine -->
-    <string name="mine_title">我的</string>
     <string name="mine_subtitle">管理你的课表与设置</string>
     <string name="mine_refresh_widgets">刷新所有小组件</string>
     <string name="mine_refresh_widgets_done">已刷新全部小组件</string>
@@ -368,6 +331,7 @@
     <string name="export_saved_to">已保存到 Download/Sleepy/%1$s</string>
     <string name="export_copied_hint">已调起分享面板</string>
     <string name="export_failed">导出失败，请重试</string>
+    <string name="export_link_too_large">课表过大，超出链接容量，请改用文件分享</string>
     <string name="mine_stat_tables">课表数</string>
     <string name="mine_stat_courses">课程数</string>
     <string name="mine_stat_period_tables">作息表数</string>
@@ -380,19 +344,14 @@
     <string name="settings_language">语言 / Language</string>
     <string name="settings_display_mode">课程时间显示</string>
     <string name="settings_display_node">节次</string>
-    <string name="settings_display_node_sub">所有课程显示为「第N节」</string>
     <string name="settings_display_time">时间</string>
-    <string name="settings_display_time_sub">所有课程显示为「HH:mm–HH:mm」</string>
     <string name="settings_start_view_full">周视图</string>
     <string name="settings_start_view_cards">网格</string>
     <string name="settings_show_view_switcher">显示周视图/网格视图切换栏</string>
     <string name="settings_grid_sub_info">网格卡片副信息</string>
     <string name="settings_grid_sub_room">教室</string>
-    <string name="settings_grid_sub_room_sub">课程名下方显示上课地点（无则不显示）</string>
     <string name="settings_grid_sub_teacher">教师</string>
-    <string name="settings_grid_sub_teacher_sub">课程名下方显示授课教师（无则不显示）</string>
     <string name="settings_grid_sub_none">无</string>
-    <string name="settings_grid_sub_none_sub">网格卡片只显示课程名</string>
     <string name="settings_pill_scale">网格视图缩放</string>
     <string name="settings_grid_auto_hide_evening">自动收起空白晚间</string>
     <string name="settings_grid_auto_hide_evening_sub">整个学期没有晚课时自动收起晚间节次</string>
@@ -410,6 +369,10 @@
     <string name="settings_migration_export_fail">导出失败</string>
     <string name="settings_migration_import_done">导入完成：%1$d 张课表、%2$d 门课程</string>
     <string name="settings_migration_import_fail">导入失败：备份文件无法读取</string>
+    <string name="settings_migration_import_not_backup">导入失败：所选文件不是 Sleepy 备份</string>
+    <string name="settings_migration_import_newer">导入失败：备份来自更新版本的 Sleepy，请先升级应用</string>
+    <string name="settings_migration_import_damaged">导入失败：备份文件已损坏</string>
+    <string name="settings_migration_import_skipped">已忽略无法识别的内容：%1$s</string>
     <string name="settings_migration_import_dialog_title">导入迁移备份</string>
     <string name="settings_migration_import_dialog_text">覆盖导入会清空本机全部课表与设置后按备份还原；合并导入保留本机数据，仅追加备份中的内容。</string>
     <string name="settings_migration_import_overwrite">覆盖导入</string>
@@ -469,15 +432,11 @@
     <string name="settings_name_alias">别名</string>
     <string name="settings_conflict_style">冲突课程样式</string>
     <string name="settings_conflict_stack">叠层偏移</string>
-    <string name="settings_conflict_stack_sub">冲突课程层叠错位，下层课程露出边角</string>
     <string name="settings_conflict_fold">折角揭示</string>
-    <string name="settings_conflict_fold_sub">卡片右上折角，提示该格还有下层课程</string>
     <string name="settings_conflict_rail">侧边竖轨</string>
-    <string name="settings_conflict_rail_sub">右侧色轨并排展示冲突课程，课名竖排</string>
     <string name="settings_conflict_stack_inset">叠层偏移量</string>
     <string name="settings_conflict_rail_inset">右缘让宽</string>
     <string name="settings_conflict_fold_size">折角幅度</string>
-    <string name="settings_conflict_fold_size_sub">折角符号的大小，拖动同步调整视觉与点按区域</string>
     <string name="settings_visible_days">显示星期</string>
     <string name="settings_visible_days_sub">取消勾选的星期将在课表页和小组件中隐藏</string>
     <string name="settings_nearest_busy_day">没课时显示最近有课的一天</string>
@@ -498,12 +457,9 @@
     <string name="settings_vert_punct_sub">小组件课名竖排时，将（）《》等横排符号替换为竖排形态</string>
     <string name="settings_widget_colorless">小组件统一课程底色</string>
     <string name="settings_widget_colorless_sub">仅将小组件课程底色统一为中性底色，不影响 App 内和自定义颜色课程</string>
-    <string name="settings_course_colorless_sub">仅将 App 内课程胶囊统一为中性底色，不影响小组件和自定义颜色课程</string>
     <string name="settings_widget_separator">周视图小组件分隔线</string>
     <string name="settings_holiday_holiday">法定节假日课程灰显</string>
     <string name="settings_holiday_holiday_sub">法定节假日（如国庆、春节）当天的课程显示为灰色</string>
-    <string name="settings_holiday_entry_sub">设置灰显规则与调休补班安排</string>
-    <string name="holiday_page_title">节假日调休设置</string>
     <string name="holiday_data_source">数据源</string>
     <string name="holiday_source_label">unpkg.com/holiday-calendar · CN</string>
     <string name="holiday_data_failed">节假日和补班日数据获取失败，请检查网络后重试</string>
@@ -512,9 +468,6 @@
     <string name="holiday_data_retry">重试</string>
     <string name="holiday_year_prev">上一年</string>
     <string name="holiday_year_next">下一年</string>
-    <string name="holiday_list_holidays">法定节假日</string>
-    <string name="holiday_list_workdays">补班日</string>
-    <string name="holiday_workday_badge">补班</string>
     <string name="holiday_makeup_title">调休日按哪天上课</string>
     <string name="holiday_makeup_subtitle">每张课表单独设置。未设置的放假日按当天星期取课，不会替你猜。</string>
     <string name="holiday_mapping_explanation">未配置的法定节假日仍按法定节假日处理；映射仅对当前课表生效，补班日以数据为准。映射会影响课程来源和四种提醒路径（每日摘要、课前提醒、流体云、自动勿扰）。普通用户无需设置，除非学校有特殊安排。</string>
@@ -524,7 +477,6 @@
     <string name="holiday_transfer_orphan_title">失效的映射</string>
     <string name="holiday_transfer_orphan_hint">对应的放假日已不存在（改年份或删除假期段后残留），可手动清除。</string>
     <string name="holiday_transfer_clear">清除</string>
-    <string name="holiday_transfer_editable_segments_title">可编辑假期段</string>
     <string name="holiday_makeup_no_table">请先创建课表，再设置调休</string>
     <string name="settings_holiday_weekend">周末课程灰显</string>
     <string name="settings_holiday_weekend_sub">自动将周六、周日的课程显示为灰色</string>
@@ -543,7 +495,6 @@
     <string name="holiday_delete_range">删除</string>
     <string name="holiday_type_holiday">法定节假日</string>
     <string name="holiday_type_workday">补班日</string>
-    <string name="holiday_custom_badge">自定义</string>
     <string name="holiday_add_entry">添加自定义日期</string>
     <string name="settings_widget_separator_sub">周视图小组件中课程名之间是否显示分隔线</string>
 
@@ -559,11 +510,14 @@
     <string name="today_today">今天</string>
     <string name="today_nav_prev_day">前一天</string>
     <string name="today_nav_next_day">后一天</string>
+    <string name="today_section_title">今日课程</string>
+    <string name="schedule_prev_week">上一周</string>
+    <string name="schedule_next_week">下一周</string>
     <string name="today_nav_back_to_today">回到今天</string>
     <string name="today_no_course">今日无课程</string>
     <string name="today_rest">休息 / 自习 都可以</string>
+    <string name="widget_hidden_courses_description">还有 %1$d 节课未显示</string>
     <string name="widget_footer_more">+%1$d 节待上</string>
-    <string name="widget_status_all_done">今日课程已结束</string>
     <string name="widget_footer_more_short">+%1$d</string>
 
     <!-- Common -->
@@ -576,15 +530,14 @@
     <string name="action_settings">设置</string>
     <string name="confirm_delete">确认删除</string>
     <string name="no_course">无课</string>
-    <string name="n_courses">%1$d 门</string>
     <string name="action_close">关闭</string>
 
     <!-- Widget / Common UI -->
+    <string name="widget_week_no_course">本周无课程</string>
     <string name="widget_create_schedule">请先创建课表</string>
     <string name="widget_open_sleepy">打开 Sleepy 开始添加</string>
     <string name="widget_edit_section_schedule">呈现的课表</string>
     <string name="widget_edit_section_alias">课程名显示</string>
-    <string name="widget_edit_section_scroll">滚动方式</string>
     <string name="widget_edit_scroll_subtitle">默认固定窗口，全部厂商桌面可用；开启后课程超出时可滚动（实验）</string>
     <string name="widget_scroll_dialog_title">开启强制滚动（实验）？</string>
     <string name="widget_scroll_dialog_body">滚动依赖系统小组件服务，部分厂商 ROM（小米、vivo 等）上可能空白、卡顿或无法刷新；出现异常请关闭本开关回到固定窗口。</string>
@@ -593,33 +546,20 @@
     <string name="widget_edit_default_label">默认（跟随当前课表）</string>
     <string name="widget_manage_title">添加或管理桌面小组件</string>
     <string name="widget_edit_title">编辑小组件</string>
-    <string name="widget_manage_empty">暂未在桌面添加 Sleepy 小组件。长按桌面空白处 → 小组件 → 选 Sleepy 即可添加。</string>
     <string name="widget_manage_entry">添加或管理桌面小组件</string>
     <string name="widget_manage_empty_v2">点右上角 ＋ 添加小组件;桌面不支持快捷添加时,长按桌面 → 小组件 → 选 Sleepy。</string>
     <string name="widget_gallery_title">添加小组件</string>
     <string name="widget_add_unsupported_hint">当前桌面不支持快捷添加,请长按桌面 → 小组件 → 选 Sleepy。</string>
-    <string name="more_sections">还有 %1$d 节…</string>
     <string name="tomorrow">明天</string>
     <string name="n_course_periods">%1$d 节课程</string>
     <string name="course_node_format">第%1$s节</string>
     <string name="course_period_range">%1$d-%2$d节</string>
 
     <!-- JW Import -->
-    <string name="jw_no_url">该学校暂未配置教务 URL</string>
-    <string name="jw_pending_title">该学校暂未实现教务导入</string>
-    <string name="jw_pending_msg">%1$s 的教务系统未在 Sleepy 适配列表中。\n\n你可以：\n1. 点击「申请适配」提交给开发者\n2. 点击「手动输入 URL」在 WebView 打开并登录\n3. 暂用 HTML / CSV 文件导入，或手动添加课程</string>
-    <string name="jw_pending_supported">已支持</string>
     <string name="jw_pending_pending">待适配</string>
     <string name="jw_pending_grad">研究生</string>
     <string name="jw_pending_legacy">旧版</string>
-    <string name="jw_pending_apply">申请适配</string>
-    <string name="jw_pending_input_url">手动输入 URL</string>
-    <string name="jw_pending_use_html">用 HTML 文件导入</string>
-    <string name="jw_pending_use_csv">用 CSV 文件导入</string>
-    <string name="jw_pending_manual">手动添加课程</string>
     <string name="jw_pending_close">关闭</string>
-    <string name="school_count_supported">已支持 %1$d</string>
-    <string name="school_count_total">共 %1$d 所</string>
     <string name="school_pinyin_hint">支持拼音首字母 / 学校英文简称 (如 hrbeu)</string>
     <string name="jw_parse_empty">解析结果为空，请确认已到达「个人课表」页（而非首页/登录页）</string>
     <!-- T7 — frame 抓取/渲染时序错误分类 -->
@@ -631,7 +571,6 @@
     <string name="jw_err_session_expired">登录已过期，请在页面中重新登录后再点「导入此页」</string>
     <string name="jw_err_dismiss">知道了</string>
     <string name="jw_err_empty_semester">本学期暂无课程，请确认已选择正确学期；若课表为图片形式将无法导入</string>
-    <string name="jw_import_success">成功导入 %1$d 门课程</string>
     <string name="jw_parse_failed">解析失败：%1$s</string>
     <string name="jw_combo_schedule_skipped">已跳过课表的分季节作息(格式无法识别),课程已正常导入。</string>
     <string name="jw_parse_failed_hint">\n\n提示：HEU 需在浏览器中登录后导航到『个人课表』页面再点导入</string>
@@ -640,6 +579,19 @@
     <string name="jw_fetch_failed_no_response">抓取失败：网页无响应（可能还在加载）</string>
     <string name="jw_fetch_format_error">抓取返回格式异常</string>
     <string name="jw_fetch_failed">抓取失败：%1$s</string>
+    <string name="jw_capture_page_changed">采集期间页面已改变，请在所选学期课表重新导入</string>
+    <string name="jw_capture_term_changed">采集期间学期或页面已改变，请重新导入</string>
+    <string name="jw_page_reloading">正在重新加载页面，请加载完成后再次导入</string>
+    <string name="jw_no_sg_adapter">该校暂无拾光适配脚本</string>
+    <string name="jw_hint_webview_no_response">WebView 未返回响应</string>
+    <string name="jw_hint_capture_parse_failed">解析抓取结果失败: %1$s</string>
+    <string name="jw_hint_frame_not_loaded">课表框架尚未开始加载(重试 %1$d 次), 请等页面完全显示课表后再点导入</string>
+    <string name="jw_hint_frame_empty">课表容器存在但内容未填充(重试 %1$d 次), 请等待页面完全加载后再点导入</string>
+    <string name="jw_combo_schedule_invalid">组合作息无效：%1$s</string>
+    <string name="jw_retry_import">请重新导入</string>
+    <string name="jw_no_capture_record">无抓取记录</string>
+    <string name="jw_no_school_selected">未选择学校</string>
+    <string name="custom_school_name">自定义教务</string>
     <string name="jw_page_not_loaded">页面尚未完全加载</string>
     <string name="jw_after_login">完成登录后</string>
     <string name="jw_nav_hint">导航到「个人课表」页，再点右侧按钮</string>
@@ -647,7 +599,6 @@
     <string name="jw_import_page">导入此页</string>
     <string name="jw_fetch_timeout">抓取超时：教务服务器长时间无响应，请检查网络后重试</string>
     <string name="jw_fetch_fallback_periods">节次时间接口未返回，已按西南交通大学标准作息自动填入</string>
-    <string name="jw_fetch_no_periods">未能从教务接口获取节次时间，已按西南交通大学标准作息填入（可在课表设置中调整）</string>
     <string name="jw_fetch_no_courses">抓取成功但未解析到课程：请确认页面已显示本学期课表且学期选择正确</string>
     <string name="jw_refresh">刷新当前页面</string>
     <string name="jw_edit_url">编辑当前网址</string>
@@ -659,8 +610,8 @@
 
     <!-- School Select -->
     <string name="select_school">选择学校</string>
-    <string name="search_school">搜索学校…</string>
     <string name="search_school_url">搜索学校或输入教务系统 URL…</string>
+    <string name="search_school_url_short">搜索学校或输入教务 URL…</string>
     <string name="custom_url_entry">自定义教务链接</string>
     <string name="custom_url_entry_hint">学校不在列表？粘贴教务系统网址直接导入</string>
     <string name="loading">加载中…</string>
@@ -685,13 +636,10 @@
     <string name="timeslot_longpress_to_reorder">长按整行可上下拖拽排序</string>
     <string name="timeslot_row_blank_hint">空白行可拖到任意位置</string>
     <string name="timeslot_drop_invalid">目标位置不合法，时间顺序不正确</string>
-    <string name="timeslot_drop_success">已重排第 %1$d 节到第 %2$d 位</string>
     <string name="timeslot_reorder_in_progress">排序中</string>
     <string name="timeslot_row_drop_target">插入位置</string>
 
     <!-- About -->
-    <string name="mine_about">关于</string>
-    <string name="mine_about_body">Sleepy 课程表 v%1$s\n\n一个极简、干净、本地优先的课表工具。\n所有数据均存储在你的设备上，不上传任何服务器。\n\n· 无广告\n· 无追踪\n· 支持 WakeUp / ICS / CSV / HTML / 纯文本 导入</string>
 
     <!-- Day of week array (index 0 = Mon) -->
     <string-array name="day_names">
@@ -706,8 +654,6 @@
 
     <!-- Localized date / theme display -->
     <string name="date_long_format">%1$d月%2$d日</string>
-    <string name="notif_title">今日课程 — %1$s %2$s</string>
-    <string name="notif_text">点击查看今日课程安排</string>
 
     <!-- v1.0.20 提醒功能 -->
     <string name="reminder_title">提醒</string>
@@ -718,7 +664,6 @@
     <string name="reminder_date_rules_transfer_holiday">调休放假日提醒</string>
     <string name="reminder_date_rules_makeup_workday">补班日提醒</string>
     <string name="reminder_date_rules_ordinary_weekend">普通周末提醒</string>
-    <string name="reminder_date_rules_advanced_title">节假日调休高级设置</string>
     <string name="reminder_date_rules_advanced_button">打开节假日调休设置</string>
     <string name="reminder_date_rules_advanced_subtitle">仅在开启时生效。映射按当前课表区分，周末不等于法定节假日，并影响四类提醒。</string>
     <string name="reminder_master_title">开启提醒</string>
@@ -729,7 +674,6 @@
     <string name="jw_error_dialog_title">导入遇到问题</string>
     <string name="jw_diag_export_btn">导出排查全量包</string>
     <string name="jw_diag_success_expand">导入成功但解析有问题？</string>
-    <string name="jw_diag_exporting">正在生成排查包…</string>
     <string name="jw_diag_export_saved">排查包已存到 Download/Sleepy/教务日志/%1$s</string>
     <string name="jw_diag_export_failed">排查包生成失败：%1$s</string>
     <string name="jw_diag_export_chooser">分享排查包</string>
@@ -782,15 +726,10 @@
     <string name="reminder_fluid_field_name">课程名称</string>
     <string name="reminder_fluid_field_time">上课时间</string>
     <string name="reminder_fluid_field_room">上课地点</string>
-    <string name="reminder_fluid_field_teacher">任课老师</string>
     <string name="reminder_fluid_note">点击通知后可展开课程详情。具体是否显示为流体云/超级岛由手机系统、通知权限和厂商服务资格决定。</string>
     <string name="reminder_experimental_tag">实验</string>
-    <string name="reminder_fluid_status_title">流体云 / 超级岛状态</string>
     <string name="reminder_fluid_status_notification_required">需要通知权限才能开启此功能</string>
     <string name="reminder_fluid_status_unknown">无法直接读取流体云 / 超级岛的授权状态。点击下方按钮跳转到通知设置，确认系统权限。</string>
-    <string name="reminder_fluid_status_enabled">已开启流体云 / 超级岛授权</string>
-    <string name="reminder_fluid_status_settings_required">需要先在系统设置中开启流体云 / 超级岛授权</string>
-    <string name="reminder_fluid_status_not_supported">当前设备系统不支持流体云 / 超级岛</string>
     <string name="reminder_fluid_go_to_settings">去设置</string>
     <string name="reminder_fluid_test_button">流体云测试</string>
     <string name="reminder_fluid_test_started">流体云测试已发送, 查看通知栏顶部卡片</string>
@@ -808,7 +747,6 @@
     <string name="reminder_fluid_test_permission_denied">未授权通知，投放将不可见</string>
     <string name="reminder_fluid_test_course">测试课程</string>
     <string name="reminder_fluid_test_room">测试地点</string>
-    <string name="reminder_reliability_title">后台可靠性</string>
     <string name="reminder_reliability_notification">通知权限：%1$s</string>
     <string name="reminder_reliability_exact_alarm">精确提醒：%1$s</string>
     <string name="reminder_reliability_battery">电池优化：%1$s</string>
@@ -821,7 +759,6 @@
     <string name="reminder_reliability_degraded">降级运行</string>
     <string name="reminder_reliability_unknown">未知</string>
     <string name="reminder_pick_time">选择提醒时间</string>
-    <string name="action_confirm">确定</string>
     <string name="action_cancel">取消</string>
     <!-- Notification channels -->
     <string name="notif_channel_daily">每日课程提醒</string>
@@ -835,12 +772,8 @@
     <string name="notif_tomorrow_title">明天有 %1$d 次课</string>
     <string name="notif_tomorrow_title_no_course">明天没有课</string>
     <string name="notif_tomorrow_text_no_course">好好休息，享受一天！</string>
-    <string name="notif_daily_text_first">第一节课 %1$s 于 %2$s 在 %3$s 上课</string>
     <string name="notif_daily_title_no_course">今天没有课</string>
     <string name="notif_daily_text_no_course">好好休息，享受一天！</string>
-    <string name="notif_before_class_title">课前提醒</string>
-    <string name="notif_before_class_text">下节课 %1$s 于 %2$s 在 %3$s 上课</string>
-    <string name="notif_before_class_text_with_teacher">下节课 %1$s 于 %2$s 在 %3$s 上课，老师：%4$s</string>
     <string name="notif_room_unknown">未知教室</string>
 
     <!-- 关于页面 -->
@@ -857,7 +790,6 @@
     <string name="update_installing">下载完成，正在打开安装器</string>
     <string name="update_retry">重试</string>
     <string name="update_download_failed">下载失败：%1$s</string>
-    <string name="semester_out_of_range">当前不在学期范围内</string>
     <string name="semester_not_started">学期未开始</string>
     <string name="semester_ended">学期已结束</string>
     <string name="schedule_week_prefix">第 %1$d 周</string>
@@ -883,8 +815,6 @@
     <string name="default_table_with_num">默认%1$d</string>
     <string name="new_course">新课程</string>
     <string name="jw_import_title">教务导入 - %1$s</string>
-    <string name="month_day_format">%1$d月%2$d日</string>
-    <string name="section_short">%1$d</string>
     <string name="day_short_1">一</string>
     <string name="day_short_2">二</string>
     <string name="day_short_3">三</string>
@@ -892,8 +822,6 @@
     <string name="day_short_5">五</string>
     <string name="day_short_6">六</string>
     <string name="day_short_7">日</string>
-    <string name="section_node_format">第%1$d-%2$d节</string>
-    <string name="section_single">第%1$d 节</string>
     <string name="mine_appearance">外观与主题</string>
     <string name="mine_general">通用</string>
     <string name="mine_widget">小组件</string>
@@ -925,6 +853,9 @@
     <string name="theme_editor_preview_card_room">教一 302</string>
     <string name="theme_editor_delete_confirm">删除这个自定义主题?</string>
     <string name="theme_editor_delete_confirm_body">删除后使用该主题的页面与小组件将回落到默认主题「淡紫」。</string>
+    <string name="theme_editor_discard_title">放弃修改?</string>
+    <string name="theme_editor_discard_body">这次对主题的改动还没有保存。</string>
+    <string name="theme_editor_discard_action">放弃</string>
 <string name="appearance_section_theme">主题色彩</string>
     <string name="appearance_section_dock_theme">界面风格</string>
     <string name="dock_theme_classic">Material Design</string>
@@ -939,17 +870,11 @@
     <string name="course_color_preview">预览</string>
     <string name="course_color_recalc">重新编排所有课程配色</string>
     <string name="course_color_recalc_done">已重新编排 %1$d 门课程的配色</string>
-    <string name="appearance_section_schedule_display">课表显示</string>
     <string name="appearance_period_header">节次表头</string>
-    <string name="appearance_home_style">主页样式</string>
     <string name="appearance_header_layout">布局</string>
-    <string name="appearance_layout_horizontal">横排布局</string>
     <string name="appearance_layout_legacy">旧式表头</string>
-    <string name="appearance_layout_legacy_sub">保持原有的节次与时间显示方式</string>
-    <string name="appearance_layout_vertical">竖排布局</string>
     <string name="appearance_layout_three_line">三行表头</string>
     <string name="appearance_header_preview">实时预览</string>
-    <string name="appearance_header_style">节次样式</string>
     <string name="appearance_header_show_x">显示“第 X 节”</string>
     <string name="appearance_header_hide_time">隐藏时间行</string>
     <string name="appearance_header_hide_time_sub">旧式表头只显示节次，不显示上课时间（实验性，默认关闭）</string>
@@ -957,7 +882,6 @@
     <string name="appearance_header_alignment_dash">短横线对齐</string>
     <string name="appearance_header_alignment_center">时间整体居中</string>
     <string name="appearance_header_hanging">左右移动 %1$s 个开始时间宽度</string>
-    <string name="appearance_section_widget">小组件</string>
     <!-- i18n: hardcoded string extraction -->
     <string name="edit_period_input">输入</string>
     <string name="edit_period_duration_label">每节时长</string>
@@ -971,7 +895,6 @@
     <string name="preview">预览</string>
     <string name="break_min_two_periods">总节数至少 2 节才能分配课间</string>
     <string name="empty_placeholder">(空)</string>
-    <string name="period_format_node">第%1$s节</string>
     <string name="period_time_range">第%1$s节  %2$s ~ %3$s</string>
     <string name="break_continuous_0">  ↓ 0 分钟连续</string>
     <string name="break_continuous_n">  ↓ %1$d 分钟 %2$s</string>
@@ -1011,6 +934,7 @@
     <string name="period_tables_title">作息表</string>
     <string name="period_table_edit_title">编辑作息表</string>
     <string name="all_period_tables">所有作息表</string>
+    <string name="period_tables_empty">还没有作息表</string>
     <string name="period_table_bound_count">已绑定 %1$d 张课表</string>
     <string name="period_table_new">新建作息表</string>
     <string name="period_table_copy">复制作息表</string>
@@ -1028,7 +952,6 @@
     <string name="period_table_delete_confirm">删除作息表</string>
     <string name="period_table_delete_msg_body">确定要删除作息表「%1$s」吗？</string>
     <string name="period_table_delete_bound_hint">该作息表仍被 %1$d 张课表绑定，删除后课表将使用相同的内置作息表</string>
-    <string name="period_table_bind_label">作息表</string>
     <string name="period_table_unbound">未绑定（使用本表作息）</string>
     <string name="period_tables_tab">作息表</string>
     <string name="period_table_nodes_count">%1$d 节/天</string>
@@ -1052,23 +975,15 @@
     <string name="schedule_conflict_option_sync_sub_only">仅此课表使用该作息</string>
     <string name="schedule_conflict_banner_format">待执行：%1$s · 再次保存后生效</string>
     <string name="schedule_conflict_banner_modify">修改</string>
-    <string name="import_drafts">导入草稿</string>
     <string name="import_drafts_empty">暂无保存的导入草稿</string>
-    <string name="import_draft_restore">恢复草稿</string>
-    <string name="import_draft_delete">删除草稿</string>
-    <string name="import_draft_saved_at">保存于 %1$s</string>
     <string name="jw_import_exit_title">退出导入？</string>
     <string name="jw_import_exit_message">当前导入尚未完成，退出后可以保留草稿供稍后继续。</string>
     <string name="jw_import_exit_continue">继续导入</string>
     <string name="jw_import_exit_keep_draft">保留草稿</string>
     <string name="jw_import_exit_delete_draft">删除草稿</string>
-    <string name="import_three_layers_dropped">以下日期存在超过两层的冲突课程,已跳过:%1$s</string>
-    <string name="import_three_layers_kept">提示:%1$s存在超过两层重叠的课程,已保留</string>
     <string name="conflict_default_top_title">选择默认置顶课程</string>
-    <string name="color_toast_last_group">最后一节将跟随组色</string>
     <string name="import_multi_location_warning">部分课程存在多个上课地点</string>
     <string name="import_multi_location_warning_detail">「%1$s」有 %2$d 个不同上课地点,导入后会作为独立节次展示</string>
-    <string name="today_nav_today_short">今天</string>
     <string name="jw_diag_session_expired">%1$s 的会话已过期或未登录,请重新登录后停留到个人课表页再抓取</string>
     <string name="jw_diag_no_container">%1$s 页面未找到课表容器,可能仍在加载或教务系统已升级</string>
     <string name="jw_diag_header_no_node">%1$s 课表缺少逐节行头</string>
@@ -1078,17 +993,12 @@
     <string name="jw_diag_unknown_empty">%1$s 解析结果为空,请重试或反馈开发者。诊断特征:%2$s</string>
     <string name="jw_diag_campus_vpn_hint">该校教务系统可能仅校内可访问,请连接校园网或 VPN</string>
     <string name="jw_diag_qz_vpn_hint">强智无法加载时可能是会话过期或网络受限</string>
-    <string name="jw_fetch_session_expired">会话已过期,请重新登录后再点导入</string>
-    <string name="jw_fetch_parse_failed">已获取数据但未能解析出课程,请进入个人课表页</string>
-    <string name="jw_fetch_network">网络异常,请检查网络连接后重试</string>
-    <string name="jw_fetch_empty">本学期暂无课程,请确认是否选对学期</string>
     <string name="irregular_time_format">非常规开始/结束时间格式应为 HH:mm</string>
     <string name="irregular_time_order">非常规开始时间必须早于结束时间</string>
 
     <string name="reminder_fluid_field_countdown">倒计时</string>
     <string name="fluid_coloros_countdown">%1$d 分钟后上课</string>
     <string name="fluid_coloros_capsule">%1$d 分钟后</string>
-    <string name="fluid_coloros_capsule_compact">%1$s·%2$d分</string>
     <string name="recent_import_schools">最新导入学校</string>
     <string name="recent_import_schools_hint">教务直连导入成功后自动记录，最多 3 所</string>
     <string name="possible_schools">可能的学校</string>
@@ -1145,7 +1055,6 @@
     <string name="import_append_conflicts_option_sub">关闭后放弃与现有课程冲突的课程</string>
     <string name="add_course_no_source">没有其他可用课表，请先添加课表</string>
     <string name="import_backup_name">%1$s-备份</string>
-    <string name="table_reminder_title">课表提醒</string>
     <string name="table_reminder_subtitle">选择需要接收提醒的课表</string>
     <string name="table_reminder_master_off">总开关已关闭。可以先设置各课表，开启总开关后生效。</string>
     <string name="table_reminder_empty">还没有课表，请先添加或导入课表。</string>
@@ -1177,13 +1086,13 @@
     <string name="jw_import_report_join_qq">加入 QQ 群</string>
     <string name="jw_import_report_done">完成</string>
     <string name="period_conflict_detected_banner">作息表需要检查：%1$s。请到作息表编辑页修正，原始时间未被自动更改。</string>
-    <string name="period_conflict_detected_title">作息时间冲突提示</string>
     <string name="period_validation_duplicate_node">节次编号 %1$d 重复，请先修正作息表</string>
 <string name="period_validation_empty">节次列表不能为空</string>
     <string name="period_validation_end_before_start">第 %1$d 节结束时间需晚于开始时间（当前为 %2$s–%3$s）</string>
     <string name="period_validation_invalid_data">作息表数据不完整或无法解析，请检查节次编号和起止时间</string>
     <string name="period_validation_invalid_format">第 %1$d 节时间格式不正确，需为 HH:mm</string>
     <string name="period_validation_overlap">第 %1$d 节与第 %3$d 节时间冲突：第 %1$d 节于 %2$s 结束，晚于第 %3$d 节开始时间 %4$s</string>
+    <string name="widget_wide_grid_no_course">这几天没有课程</string>
     <string name="widget_wide_grid_empty">当前预览日期内没有课程</string>
     <string name="widget_wide_grid_horizontal">横向三天，逐日推进</string>
     <string name="widget_wide_grid_left">星期标签放左侧</string>
@@ -1215,4 +1124,7 @@
     <string name="widget_background_color_custom">自定义底色</string>
     <string name="widget_add_custom_color">添加自定义底色</string>
     <string name="widget_remove_custom_color">移除自定义底色</string>
+    <string name="import_confirm_with_count">确认（%1$d）</string>
+    <string name="widget_week_grid_vertical_description">竖向排布本周七天课程</string>
+    <string name="widget_week_grid_horizontal_description">横向排布三天课程</string>
 </resources>

@@ -195,6 +195,12 @@ object MigrationDatabaseCodec {
         }
     }
 
+    /** 能落库的课程行: 所属课表不在包内的行会违反外键, 跳过。 */
+    fun DatabaseSnapshot.restorableCourses(): List<CourseRow> {
+        val tableIds = timeTables.mapTo(HashSet()) { it.id }
+        return courses.filter { it.tableId in tableIds }
+    }
+
     /**
      * 覆盖导入: 四表全量替换, 保留包内原始 ID 与关系。
      * 写入顺序遵循 FK: period_tables → time_tables → courses; import_drafts 无 FK。
@@ -212,7 +218,7 @@ object MigrationDatabaseCodec {
         periodTableDao.deleteAll()
         periodTableDao.insertAll(snapshot.periodTables.map { it.toEntity() })
         timeTableDao.insertAll(snapshot.recoveredTimeTables().map { it.toEntity() })
-        snapshot.courses.forEach { courseDao.insertKeepId(it.toEntity()) }
+        snapshot.restorableCourses().forEach { courseDao.insertKeepId(it.toEntity()) }
         snapshot.importDrafts.forEach { importDraftDao.upsert(it.toEntity()) }
     }
 
@@ -220,6 +226,8 @@ object MigrationDatabaseCodec {
      * 合并导入: 保留本机数据, 追加班内数据。
      * 表/课以新自增 ID 落库并重映射 FK (不与本地 ID 冲突);
      * 草稿主键是业务字符串 ID, 同 ID 视为同一草稿 → upsert。
+     *
+     * @return 包内课表 ID 到本机新 ID 的映射, 供偏好里引用课表的键重映射。
      */
     suspend fun applyMerge(
         snapshot: DatabaseSnapshot,
@@ -227,7 +235,7 @@ object MigrationDatabaseCodec {
         timeTableDao: TimeTableDao,
         periodTableDao: PeriodTableDao,
         importDraftDao: ImportDraftDao,
-    ) {
+    ): Map<Long, Long> {
         val hasLocalTables = timeTableDao.getAll().isNotEmpty()
         val periodIdMap = HashMap<Long, Long>()
         for (row in snapshot.periodTables) {
@@ -254,5 +262,6 @@ object MigrationDatabaseCodec {
         for (row in snapshot.importDrafts) {
             importDraftDao.upsert(row.toEntity())
         }
+        return tableIdMap
     }
 }

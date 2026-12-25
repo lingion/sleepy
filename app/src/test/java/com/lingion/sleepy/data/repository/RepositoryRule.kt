@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.lingion.sleepy.SleepyApp
 import com.lingion.sleepy.data.AppDatabase
 import com.lingion.sleepy.data.undo.UndoManager
+import com.lingion.sleepy.util.AppPrefs
 import com.lingion.sleepy.widget.notification.ReminderRescheduler
 import org.junit.rules.ExternalResource
 
@@ -22,6 +23,8 @@ class RepositoryRule : ExternalResource() {
         SleepyApp::class.java.getDeclaredField("repository\$delegate").apply { isAccessible = true }.set(app, lazyOf(repo))
         ReminderRescheduler.resetForTest()
         UndoManager.clear()
+        // 偏好的内存缓存是进程级静态量, 不清会把上一个测试类的调休映射带进来。
+        AppPrefs.clearMemoryCachesForTesting()
     }
 
     override fun after() {

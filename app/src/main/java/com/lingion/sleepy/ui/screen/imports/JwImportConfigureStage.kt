@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.imports
 
+import com.lingion.sleepy.ui.component.DialogActionButtons
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -20,6 +21,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.R
 import com.lingion.sleepy.console.ui.dbgTag
@@ -32,7 +34,7 @@ import com.lingion.sleepy.ui.component.DatePickerField
 import com.lingion.sleepy.ui.component.PeriodTableOption as TimeSlotEditorPeriodTableOption
 import com.lingion.sleepy.ui.component.TimeSlotEditor
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDialog
-import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton as TextButton
+import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.util.EffectivePeriodResolver
 import com.lingion.sleepy.util.TimeTableUtils
 import com.lingion.sleepy.util.usableComboScheduleJson
@@ -46,6 +48,7 @@ internal fun JwImportSession.ConfigureStage(
     allPeriodTables: List<PeriodTableEntity>,
 ) {
     val colors = MaterialTheme.colorScheme
+    val fieldColors = SleepyTheme.fieldColors()
     var confirmError by remember { mutableStateOf<String?>(null) }
     AlertDialog(
         onDismissRequest = { requestExit() },
@@ -54,7 +57,7 @@ internal fun JwImportSession.ConfigureStage(
                 Text(activity.getString(R.string.jw_config_title), color = colors.onSurface)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "${parsedCourses.size} ${activity.getString(R.string.import_courses)}",
+                    text = activity.getString(R.string.export_course_count, parsedCourses.distinctBy { it.name }.size),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant
                 )
@@ -72,7 +75,7 @@ internal fun JwImportSession.ConfigureStage(
                     Text(
                         activity.getString(R.string.jw_thu_skipped_courses, thuSkippedCount),
                         color = colors.onErrorContainer,
-                        modifier = Modifier.fillMaxWidth().background(colors.errorContainer).padding(12.dp)
+                        modifier = Modifier.fillMaxWidth().clip(importNoticeShape()).background(colors.errorContainer).padding(12.dp)
                     )
                 }
                 DatePickerField(
@@ -97,7 +100,9 @@ internal fun JwImportSession.ConfigureStage(
                     },
                     label = { Text(activity.getString(R.string.edit_table_max_week)) },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth().dbgTag("jw_weeks_field", role = "textbox")
+                    modifier = Modifier.fillMaxWidth().dbgTag("jw_weeks_field", role = "textbox"),
+                    shape = SleepyTheme.fieldShape,
+                    colors = fieldColors
                 )
                 // 用户可改的导入课表名 — 教务直连此前无任何命名入口,
                 // 硬编码成 "教务导入 - {学校名}" 后用户改名要进课表管理.
@@ -105,10 +110,12 @@ internal fun JwImportSession.ConfigureStage(
                 TextField(
                     value = configTableName,
                     onValueChange = { configTableName = it; checkpointDraft() },
-                    label = { Text(activity.getString(R.string.jw_table_name_label)) },
+                    label = { Text(activity.getString(R.string.import_table_name)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
-                        .dbgTag("jw_name_field", text = activity.getString(R.string.jw_table_name_label), role = "textbox")
+                        .dbgTag("jw_name_field", text = activity.getString(R.string.import_table_name), role = "textbox"),
+                    shape = SleepyTheme.fieldShape,
+                    colors = fieldColors
                 )
                 if (confirmError != null) {
                     Text(text = confirmError!!, color = colors.error, style = MaterialTheme.typography.bodySmall)
@@ -152,26 +159,22 @@ internal fun JwImportSession.ConfigureStage(
             }
         },
         confirmButton = {
-            // 导入成功会关闭本页，排查包导出完成前不能提交。
-            TextButton(
-                enabled = !isApplying && dumpProgress == null,
-                modifier = Modifier.dbgTag("jw_config_confirm", text = activity.getString(R.string.import_confirm), role = "button"),
-                onClick = {
+            DialogActionButtons(
+                confirmText = activity.getString(R.string.ok),
+                // 导入成功会关闭本页，排查包导出完成前不能提交。
+                confirmEnabled = !isApplying && dumpProgress == null,
+                onConfirm = {
                     if (!isApplying && dumpProgress == null) {
                         confirmConfiguration(school, allPeriodTables) { confirmError = it }
                     }
                 },
-            ) {
-                Text(activity.getString(R.string.import_confirm))
-            }
+                dismissText = activity.getString(R.string.cancel),
+                onDismiss = { requestExit() },
+                dismissEnabled = !isApplying,
+                confirmDbgTag = "jw_config_confirm",
+                dismissDbgTag = "jw_config_cancel",
+            )
         },
-        dismissButton = {
-            TextButton(enabled = !isApplying, onClick = {
-                requestExit()
-            }, modifier = Modifier.dbgTag("jw_config_cancel", text = activity.getString(R.string.cancel), role = "button")) {
-                Text(activity.getString(R.string.cancel))
-            }
-        }
     )
 }
 
@@ -235,7 +238,10 @@ private fun JwImportSession.confirmConfiguration(
         try {
             EffectivePeriodResolver.validate(confirmedBaseJson, configComboScheduleJson)
         } catch (e: IllegalArgumentException) {
-            setError("组合作息无效：${e.message ?: "请重新导入"}")
+            setError(activity.getString(
+                R.string.jw_combo_schedule_invalid,
+                e.message ?: activity.getString(R.string.jw_retry_import),
+            ))
             return
         }
     }
@@ -281,6 +287,7 @@ private fun JwImportSession.confirmConfiguration(
             if (imported && configComboScheduleJson.isNotBlank() &&
                 usableComboScheduleJson(configTimeJson, configComboScheduleJson).isBlank()
             ) {
+                // 这里随后会关闭本页，页面提示条来不及显示，只能用系统提示。
                 android.widget.Toast.makeText(
                     activity,
                     activity.getString(R.string.jw_combo_schedule_skipped),

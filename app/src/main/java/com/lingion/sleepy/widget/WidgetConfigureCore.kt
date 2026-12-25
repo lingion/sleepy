@@ -29,6 +29,12 @@ internal object WidgetConfigureCore {
      * A sentinel (0L) or any real binding means the widget already exists
      * → the activity must open the editor instead of re-auto-finishing
      * (otherwise the long-press edit route would silently do nothing).
+     * [reedit]: the entry came from a tap on an already placed widget, so it is
+     * never a first add even though no binding was written when it was placed.
      */
-    fun isFirstAdd(existingBinding: Long?): Boolean = existingBinding == null
+    fun isFirstAdd(existingBinding: Long?, reedit: Boolean = false): Boolean =
+        existingBinding == null && !reedit
+
+    /** Intent extra marking an entry from an on-widget tap. */
+    const val EXTRA_REEDIT = "com.lingion.sleepy.widget.extra.REEDIT"
 }

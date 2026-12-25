@@ -2,6 +2,7 @@ package com.lingion.sleepy.widget
 
 import android.app.Activity
 import android.appwidget.AppWidgetManager
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
@@ -29,6 +30,10 @@ import com.lingion.sleepy.util.AppPrefs
 class WidgetConfigureActivity : ComponentActivity() {
     private var appWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(com.lingion.sleepy.util.LocaleHelper.wrapDefault(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         appWidgetId = intent.getIntExtra(
@@ -52,7 +57,9 @@ class WidgetConfigureActivity : ComponentActivity() {
         // binding 复现 (binding 在但 launcher 树从未 apply RemoteViews)。
         // 600ms 给足 launcher 侧 result 处理的裕量, 用户不可感知 (无 UI)。
         val existingBinding = WidgetBindingStore.get(this, appWidgetId)
-        if (WidgetConfigureCore.isFirstAdd(existingBinding)) {
+        if (WidgetConfigureCore.isFirstAdd(
+                existingBinding, intent.getBooleanExtra(WidgetConfigureCore.EXTRA_REEDIT, false)
+            )) {
             WidgetBindingStore.put(this, appWidgetId, WidgetConfigureCore.FIRST_ADD_BINDING)
             Log.i(TAG, "first-add: wrote sentinel binding for $appWidgetId, finishing OK in 600ms")
             window.decorView.postDelayed({

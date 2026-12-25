@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.SleepySubpageScaffold
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,24 +9,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.lingion.sleepy.ui.component.liquidglass.glassButtonShape
 import androidx.compose.material3.Icon
-import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
-import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
 import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import com.lingion.sleepy.ui.component.liquidglass.GlassTopAppBar as TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
@@ -104,28 +98,10 @@ fun WidgetSettingsScreen(
     val snackbar = remember { SnackbarHostState() }
     val widgetsRefreshedMessage = stringResource(R.string.mine_refresh_widgets_done)
 
-    Scaffold(
-        containerColor = colors.background,
-        snackbarHost = { SnackbarHost(snackbar) },
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.mine_widget)) },
-                navigationIcon = {
-                    if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back), onBack)
-                    } else {
-                        IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = colors.background,
-                    titleContentColor = colors.onBackground,
-                    navigationIconContentColor = colors.onBackground
-                )
-            )
-        }
+    SleepySubpageScaffold(
+        title = stringResource(R.string.mine_widget),
+        onBack = onBack,
+        snackbarHost = { SnackbarHost(snackbar) }
     ) { padding ->
         // 页尾余量含 LocalNavExtraBottomPadding(同「我的」页约定):
         // overlay 页 default≈0 无害; 若 Dock 形态下渲染,悬浮栏不压按钮
@@ -133,10 +109,10 @@ fun WidgetSettingsScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = padding.calculateTopPadding() + 16.dp,
-                bottom = padding.calculateBottomPadding() + 24.dp + navExtra,
+                start = SettingsLayout.pageInset,
+                end = SettingsLayout.pageInset,
+                top = padding.calculateTopPadding() + SettingsLayout.pageInset,
+                bottom = padding.calculateBottomPadding() + SettingsLayout.pageInset + navExtra,
             ),
             verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
         ) {
@@ -162,6 +138,8 @@ fun WidgetSettingsScreen(
                         label = stringResource(R.string.settings_widget_colorless),
                         subtitle = stringResource(R.string.settings_widget_colorless_sub),
                         checked = widgetColorless,
+                        // 经典样式下首行紧跟卡片标题, 不画线; 玻璃样式的标题本身是一行, 保留分隔
+                        showTopSeparator = SettingsLayout.isGlasmioSettings,
                         onCheckedChange = {
                             widgetColorless = it
                             AppPrefs.setWidgetColorless(context, it)
@@ -172,7 +150,6 @@ fun WidgetSettingsScreen(
                         label = stringResource(R.string.settings_widget_separator),
                         subtitle = stringResource(R.string.settings_widget_separator_sub),
                         checked = widgetSeparator,
-                        showTopSeparator = false,
                         onCheckedChange = {
                             widgetSeparator = it
                             AppPrefs.setWidgetSeparator(context, it)

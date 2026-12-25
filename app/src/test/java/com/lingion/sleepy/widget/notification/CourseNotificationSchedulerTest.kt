@@ -2,6 +2,7 @@ package com.lingion.sleepy.widget.notification
 
 import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.data.entity.TimeTableEntity
+import com.lingion.sleepy.util.AppClock
 import com.lingion.sleepy.util.HolidayRangeOps
 import com.lingion.sleepy.util.HolidayTransferEntry
 import kotlinx.coroutines.runBlocking
@@ -9,7 +10,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.ZoneId
+import java.util.TimeZone
 
 /**
  * 7 天课前闹钟预排: 窗口内每门课一颗精确闹钟, 仍需要的槽位原地覆盖,
@@ -18,7 +19,7 @@ import java.time.ZoneId
 class CourseNotificationSchedulerTest {
     private val today: LocalDate = LocalDate.of(2026, 10, 7) // 星期三
 
-    private fun epoch(time: LocalDateTime) = time.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    private fun epoch(time: LocalDateTime) = time.atZone(AppClock.zone).toInstant().toEpochMilli()
     private fun alarm(id: Int, daysAhead: Long, hour: Int, minute: Int) =
         100 + id to epoch(today.plusDays(daysAhead).atTime(hour, minute))
 
@@ -108,6 +109,18 @@ class CourseNotificationSchedulerTest {
         val port = Harness(source, target, target.atStartOfDay()).schedule().port
         val targetEpoch = epoch(target.atTime(7, 50))
         assertEquals(listOf<Any?>(odd.courseName), port.armed.filterValues { it == targetEpoch }.keys.map(port.names::get))
+    }
+
+    @Test
+    fun `设备时区不是课表时区时闹钟仍按课表时区换算`() {
+        val old = TimeZone.getDefault()
+        try {
+            TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"))
+            val port = Harness(FakeDataSource(table(), listOf(course(7, day = 5)))).schedule().port
+            assertEquals(mapOf(alarm(7, 2, 7, 50)), port.armed)
+        } finally {
+            TimeZone.setDefault(old)
+        }
     }
 
     @Test

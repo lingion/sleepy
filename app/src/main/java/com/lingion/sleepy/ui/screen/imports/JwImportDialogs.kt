@@ -86,12 +86,16 @@ private fun JwImportSession.StartDateDialog(reply: (String?) -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = {
-                if (JwShsmuCaptureCalendar.date(firstWeekDate) == null) calendarError = true
-                else reply(firstWeekDate)
-            }) { Text(activity.getString(R.string.import_confirm)) }
+            DialogActionButtons(
+                confirmText = activity.getString(R.string.ok),
+                onConfirm = {
+                    if (JwShsmuCaptureCalendar.date(firstWeekDate) == null) calendarError = true
+                    else reply(firstWeekDate)
+                },
+                dismissText = activity.getString(R.string.cancel),
+                onDismiss = { reply(null) },
+            )
         },
-        dismissButton = { TextButton(onClick = { reply(null) }) { Text(activity.getString(R.string.cancel)) } },
     )
 }
 
@@ -103,26 +107,26 @@ private fun JwImportSession.CatalogNotice(school: JwSchoolInfo) {
         title = { Text(school.name) },
         text = { Text(activity.getString(if (mayTry) R.string.jw_catalog_unverified_message else R.string.jw_catalog_pending_message)) },
         confirmButton = {
-            TextButton(onClick = {
-                catalogNotice = null
-                if (mayTry && catalogNoticeForDiagnostics) {
-                    diagnosticSchool = school
-                    stage = JwImportStage.WebViewLogin
-                } else if (mayTry) {
-                    if (selectedSchool?.name != school.name) {
-                        selectedSgAdapterId = ""
-                        importSourceJson = ""
+            DialogActionButtons(
+                confirmText = activity.getString(if (mayTry) R.string.jw_catalog_try else R.string.jw_pending_close),
+                onConfirm = {
+                    catalogNotice = null
+                    if (mayTry && catalogNoticeForDiagnostics) {
+                        diagnosticSchool = school
+                        stage = JwImportStage.WebViewLogin
+                    } else if (mayTry) {
+                        if (selectedSchool?.name != school.name) {
+                            selectedSgAdapterId = ""
+                            importSourceJson = ""
+                        }
+                        selectedSchool = school
+                        exitDraftState = exitDraftState.copy(activeImport = true)
+                        stage = JwImportStage.WebViewLogin
                     }
-                    selectedSchool = school
-                    exitDraftState = exitDraftState.copy(activeImport = true)
-                    stage = JwImportStage.WebViewLogin
-                }
-            }) { Text(activity.getString(if (mayTry) R.string.jw_catalog_try else R.string.jw_pending_close)) }
-        },
-        dismissButton = {
-            if (mayTry) TextButton(onClick = { catalogNotice = null }) {
-                Text(activity.getString(R.string.jw_pending_close))
-            }
+                },
+                dismissText = if (mayTry) activity.getString(R.string.jw_pending_close) else null,
+                onDismiss = { catalogNotice = null },
+            )
         },
     )
 }
@@ -133,6 +137,7 @@ private fun JwImportSession.CatalogNotice(school: JwSchoolInfo) {
 @Composable
 private fun JwImportSession.ReportDialog(school: JwSchoolInfo, nativeActions: Boolean) {
     var diagnosticsExpanded by remember(school.stableKey) { mutableStateOf(false) }
+    val outcome = rememberDialogOutcome(statusMsg, school.stableKey)
     val qqGroup = activity.getString(R.string.about_qq_group_number)
     val reportText = JwImportReport.build(
         school = school,
@@ -150,7 +155,10 @@ private fun JwImportSession.ReportDialog(school: JwSchoolInfo, nativeActions: Bo
             confirmText = activity.getString(R.string.jw_import_report_done),
             onConfirm = closeReportDialog,
             thirdText = activity.getString(R.string.jw_import_report_join_qq),
-            onThird = { launchQqGroupJoin(qqGroup) },
+            onThird = {
+                outcome.expect()
+                launchQqGroupJoin(qqGroup)
+            },
             dismissText = activity.getString(R.string.jw_import_report_copy),
             onDismiss = { copyTextToClipboard(reportText, "jw_import_report") },
             dbgTagPrefix = "jw_report",
@@ -169,6 +177,14 @@ private fun JwImportSession.ReportDialog(school: JwSchoolInfo, nativeActions: Bo
                     text = activity.getString(R.string.jw_import_report_hint, qqGroup),
                     style = MaterialTheme.typography.bodyMedium,
                 )
+                outcome.message?.let {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.dbgTag("jw_report_status", text = it, clickable = false),
+                    )
+                }
                 Spacer(modifier = Modifier.height(8.dp))
                 TextButton(
                     onClick = { diagnosticsExpanded = !diagnosticsExpanded },
@@ -189,7 +205,10 @@ private fun JwImportSession.ReportDialog(school: JwSchoolInfo, nativeActions: Bo
                 }
                 if (diagnosticsExpanded) {
                     TextButton(
-                        onClick = { exportDiagnosticDump(school) },
+                        onClick = {
+                            outcome.expect()
+                            exportDiagnosticDump(school)
+                        },
                         enabled = dumpProgress == null,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -223,6 +242,8 @@ private fun JwImportSession.ReportDialog(school: JwSchoolInfo, nativeActions: Bo
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
+                        // 提示行占高时缩小正文框，经典样式的底部按钮不被挤出弹窗。
+                        .weight(1f, fill = false)
                         .heightIn(max = 220.dp)
                         .verticalScroll(rememberScrollState())
                 ) {
@@ -254,6 +275,7 @@ private fun JwImportSession.ReportDialog(school: JwSchoolInfo, nativeActions: Bo
 @Composable
 private fun JwImportSession.ErrorDialog(msg: String, nativeActions: Boolean) {
     val dumpSchool = diagnosticSchool ?: parsedSchool ?: selectedSchool
+    val outcome = rememberDialogOutcome(statusMsg, msg)
     val actions: @Composable () -> Unit = {
         // 导出(第三位 secondary) / 确定(confirm 位 primary)
         // #27: 确定只关弹窗, 不退出页面 — 用户改完环境可当场重试
@@ -261,7 +283,10 @@ private fun JwImportSession.ErrorDialog(msg: String, nativeActions: Boolean) {
             confirmText = activity.getString(R.string.jw_err_dismiss),
             onConfirm = { errorMsg = null },
             thirdText = activity.getString(R.string.jw_diag_export_btn),
-            onThird = { exportDiagnosticDump(dumpSchool) },
+            onThird = {
+                outcome.expect()
+                exportDiagnosticDump(dumpSchool)
+            },
             dbgTagPrefix = "jw_err",
         )
     }
@@ -278,10 +303,6 @@ private fun JwImportSession.ErrorDialog(msg: String, nativeActions: Boolean) {
                         .verticalScroll(rememberScrollState()),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                if (!nativeActions) {
-                    Spacer(Modifier.height(20.dp))
-                    actions()
-                }
                 // 点击导出后在同一个错误弹窗内向下展开进度区 — 用户不离开
                 // 当前问题上下文即可看到步骤、阶段文案和百分比。
                 dumpProgress?.let { progress ->
@@ -290,9 +311,8 @@ private fun JwImportSession.ErrorDialog(msg: String, nativeActions: Boolean) {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(
-                            containerColor = colors.surfaceContainerHigh
-                        ),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+                            containerColor = colors.surfaceVariant
+                        )
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Text(
@@ -328,6 +348,18 @@ private fun JwImportSession.ErrorDialog(msg: String, nativeActions: Boolean) {
                             )
                         }
                     }
+                }
+                outcome.message?.let {
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.dbgTag("jw_err_status", text = it, clickable = false),
+                    )
+                }
+                if (!nativeActions) {
+                    Spacer(Modifier.height(20.dp))
+                    actions()
                 }
             }
         },

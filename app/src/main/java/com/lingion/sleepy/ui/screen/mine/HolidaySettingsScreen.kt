@@ -42,7 +42,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
+import com.lingion.sleepy.ui.component.liquidglass.GlassRadioButton as RadioButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -93,7 +93,6 @@ import com.lingion.sleepy.util.AppClock
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
 import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
-import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Refresh
 
@@ -254,10 +253,10 @@ fun HolidaySettingsScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = padding.calculateTopPadding() + 16.dp,
-                bottom = padding.calculateBottomPadding() + 16.dp,
+                start = SettingsLayout.pageInset,
+                end = SettingsLayout.pageInset,
+                top = padding.calculateTopPadding() + SettingsLayout.pageInset,
+                bottom = padding.calculateBottomPadding() + SettingsLayout.pageInset,
             ),
             verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)
         ) {
@@ -265,7 +264,7 @@ fun HolidaySettingsScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                         .background(colors.surfaceContainer)
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.Center,
@@ -306,7 +305,7 @@ fun HolidaySettingsScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                         .background(colors.surfaceContainer)
                         .padding(horizontal = 16.dp, vertical = 6.dp)
                 ) {
@@ -354,7 +353,7 @@ fun HolidaySettingsScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                         .background(colors.surfaceContainer)
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -422,7 +421,7 @@ fun HolidaySettingsScreen(
                             subtitle = stringResource(R.string.settings_holiday_dates_scope),
                             expanded = "dates" in expandedGroups,
                             onToggle = { toggleGroup("dates") },
-                            modifier = Modifier.clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                            modifier = Modifier.clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                                 .background(colors.surfaceContainer),
                         )
                         AccordionContent(expanded = "dates" in expandedGroups) {
@@ -472,7 +471,7 @@ fun HolidaySettingsScreen(
                                 title = stringResource(R.string.settings_holiday_maintenance),
                                 expanded = "maintenance" in expandedGroups,
                                 onToggle = { toggleGroup("maintenance") },
-                                modifier = Modifier.clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                                modifier = Modifier.clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                                     .background(colors.surfaceContainer),
                             )
                             AccordionContent(expanded = "maintenance" in expandedGroups) {
@@ -585,7 +584,7 @@ private fun HolidayDateManagementRow(segment: HolidayRange, onEdit: () -> Unit) 
     val colors = MaterialTheme.colorScheme
     Row(
         modifier = Modifier.fillMaxWidth()
-            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
             .background(colors.surfaceContainer)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -683,7 +682,7 @@ internal fun HolidayTransferCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
             .background(colors.surfaceContainer),
     ) {
         HolidayGroupHeader(title, subtitle, expanded, onToggle)
@@ -739,7 +738,7 @@ private fun HolidayOrphanCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
             .background(colors.surfaceContainer)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -847,8 +846,9 @@ private fun HolidayTransferRow(
         DatePickerDialog(
             onDismissRequest = { showDatePicker = false },
             confirmButton = {
-                Button(
-                    onClick = {
+                DialogActionButtons(
+                    confirmText = stringResource(R.string.ok),
+                    onConfirm = {
                         datePickerState.selectedDateMillis?.let { millis ->
                             val picked = java.time.Instant.ofEpochMilli(millis)
                                 .atZone(java.time.ZoneId.of("Asia/Shanghai"))
@@ -857,18 +857,10 @@ private fun HolidayTransferRow(
                         }
                         showDatePicker = false
                     },
-                    shape = if (nativeDialogActions) null else SleepyTheme.shapes.medium
-                ) { Text(stringResource(R.string.ok), maxLines = if (nativeDialogActions) Int.MAX_VALUE else 1) }
-            },
-            dismissButton = {
-                Button(
-                    onClick = { showDatePicker = false },
-                    shape = if (nativeDialogActions) null else SleepyTheme.shapes.medium,
-                    colors = if (nativeDialogActions) null else androidx.compose.material3.ButtonDefaults.buttonColors(
-                        containerColor = colors.secondaryContainer,
-                        contentColor = colors.onSecondaryContainer
-                    )
-                ) { Text(stringResource(R.string.cancel), maxLines = if (nativeDialogActions) Int.MAX_VALUE else 1) }
+                    dismissText = stringResource(R.string.cancel),
+                    onDismiss = { showDatePicker = false },
+                    modifier = if (nativeDialogActions) Modifier else Modifier.padding(horizontal = 12.dp),
+                )
             }
         ) {
             com.lingion.sleepy.ui.component.SleepyDatePicker(state = datePickerState)
@@ -886,7 +878,7 @@ private fun HolidayRemovedCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
             .background(colors.surfaceContainer)
             .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
@@ -952,6 +944,21 @@ internal fun HolidayRangeEditDialog(
         onSave(HolidayRange(target.id, name.trim(), start, end, type, target.sourceKey))
     }
 
+    // 删除已保存段 = 移除覆盖(可从已删除区恢复), 弹窗内不再另设恢复入口; 两种风格共用同一组动作
+    val actions: @Composable () -> Unit = {
+        DialogActionButtons(
+            confirmText = stringResource(R.string.save),
+            onConfirm = saveRange,
+            confirmEnabled = datesValid,
+            dismissText = stringResource(R.string.cancel),
+            onDismiss = onDismiss,
+            thirdText = if (isNew) null else stringResource(R.string.holiday_delete_range),
+            onThird = { onDelete(target) },
+            thirdDestructive = true,
+            dbgTagPrefix = "holiday_edit",
+        )
+    }
+
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.dbgTag("holiday_edit_dialog"),
@@ -959,91 +966,64 @@ internal fun HolidayRangeEditDialog(
         textContentColor = colors.onSurfaceVariant,
         title = { Text(stringResource(if (isNew) R.string.holiday_add_title else R.string.holiday_edit_title)) },
         text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text(stringResource(R.string.settings_holiday_dates_scope),
-                    style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-                DatePickerField(
-                    value = startText,
-                    onValueChange = { startText = it },
-                    label = stringResource(R.string.holiday_name_label_date),
-                    modifier = Modifier.fillMaxWidth(),
-                    isError = startText.isNotBlank() && startDate == null
-                )
-                DatePickerField(
-                    value = endText,
-                    onValueChange = { endText = it },
-                    label = stringResource(R.string.holiday_name_label_end),
-                    modifier = Modifier.fillMaxWidth(),
-                    isError = endText.isNotBlank() && (endDate == null || (startDate != null && endDate.isBefore(startDate)))
-                )
-                TextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text(stringResource(R.string.holiday_name_label)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = SleepyTheme.fieldShape,
-                    colors = SleepyTheme.fieldColors()
-                )
-                Column(Modifier.fillMaxWidth().selectableGroup()) {
-                    listOf(
-                        HolidayManager.TYPE_PUBLIC_HOLIDAY to stringResource(R.string.holiday_type_holiday),
-                        HolidayManager.TYPE_TRANSFER_WORKDAY to stringResource(R.string.holiday_type_workday)
-                    ).forEach { (value, label) ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                                .selectable(selected = type == value, role = Role.RadioButton, onClick = { type = value }),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            RadioButton(selected = type == value, onClick = null)
-                            Text(label, modifier = Modifier.padding(start = 12.dp))
+            // 经典样式的动作行放在滚动区之外: 滚动列只占剩余高度, 保存与取消始终可见
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(
+                    modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(stringResource(R.string.settings_holiday_dates_scope),
+                        style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                    DatePickerField(
+                        value = startText,
+                        onValueChange = { startText = it },
+                        label = stringResource(R.string.holiday_name_label_date),
+                        modifier = Modifier.fillMaxWidth(),
+                        isError = startText.isNotBlank() && startDate == null
+                    )
+                    DatePickerField(
+                        value = endText,
+                        onValueChange = { endText = it },
+                        label = stringResource(R.string.holiday_name_label_end),
+                        modifier = Modifier.fillMaxWidth(),
+                        isError = endText.isNotBlank() && (endDate == null || (startDate != null && endDate.isBefore(startDate)))
+                    )
+                    TextField(
+                        value = name,
+                        onValueChange = { name = it },
+                        label = { Text(stringResource(R.string.holiday_name_label)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = SleepyTheme.fieldShape,
+                        colors = SleepyTheme.fieldColors()
+                    )
+                    Column(Modifier.fillMaxWidth().selectableGroup()) {
+                        listOf(
+                            HolidayManager.TYPE_PUBLIC_HOLIDAY to stringResource(R.string.holiday_type_holiday),
+                            HolidayManager.TYPE_TRANSFER_WORKDAY to stringResource(R.string.holiday_type_workday)
+                        ).forEach { (value, label) ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                    .selectable(selected = type == value, role = Role.RadioButton, onClick = { type = value }),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                RadioButton(selected = type == value, onClick = null)
+                                Text(label, modifier = Modifier.padding(start = 12.dp))
+                            }
                         }
                     }
+                    if (!datesValid && (startText.isNotBlank() || endText.isNotBlank())) {
+                        Text(
+                            stringResource(R.string.holiday_date_invalid),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.error
+                        )
+                    }
                 }
-                if (!datesValid && (startText.isNotBlank() || endText.isNotBlank())) {
-                    Text(
-                        stringResource(R.string.holiday_date_invalid),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.error
-                    )
-                }
-                if (!isNew && !nativeActions) {
-                    // 弹窗不设"恢复": 已保存段删除=移除覆盖(可从已删除区恢复), 网络段删除=REMOVED 覆盖(同入口恢复);
-                    // 弹窗内两个按钮会做同一件事, 恢复入口统一收敛到"已删除"区块。
-                    DialogActionButtons(
-                        confirmText = stringResource(R.string.holiday_delete_range),
-                        onConfirm = { onDelete(target) },
-                        destructive = true,
-                    )
-                }
+                if (!nativeActions) actions()
             }
         },
-        confirmButton = {
-            if (nativeActions) {
-                DialogActionButtons(
-                    confirmText = stringResource(R.string.save),
-                    onConfirm = saveRange,
-                    confirmEnabled = datesValid,
-                    dismissText = stringResource(R.string.cancel),
-                    onDismiss = onDismiss,
-                    thirdText = if (isNew) null else stringResource(R.string.holiday_delete_range),
-                    onThird = { onDelete(target) },
-                    thirdDestructive = true,
-                    dbgTagPrefix = "holiday_edit",
-                )
-            } else {
-                Button(enabled = datesValid, onClick = saveRange) { Text(stringResource(R.string.save)) }
-            }
-        },
-        dismissButton = {
-            if (!nativeActions) {
-                FilledTonalButton(onClick = onDismiss) {
-                    Text(stringResource(R.string.cancel))
-                }
-            }
-        },
+        confirmButton = { if (nativeActions) actions() },
+        dismissButton = {},
     )
 }

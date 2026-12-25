@@ -171,4 +171,15 @@ class OccurrenceEditorTest {
                 assertTextFields(shown = true)
             }
     }
+
+    /** 副标题用本地化完整日期, 不直接显示 ISO 字符串; 点文字也能切换自定义时间。 */
+    @Test fun subtitleIsLocalizedAndCustomTimeRowTogglesFromItsLabel() {
+        open()
+        val formatted = date.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.FULL)
+            .withLocale(app.resources.configuration.locales[0]))
+        compose.onNodeWithText("$formatted · ${course.nodeString(app)}").assertExists()
+        compose.onNodeWithText(app.getString(R.string.occurrence_start)).assertDoesNotExist()
+        compose.onNodeWithText(app.getString(R.string.occurrence_custom_time)).performScrollTo().performClick()
+        compose.onNodeWithText(app.getString(R.string.occurrence_start)).assertExists()
+    }
 }

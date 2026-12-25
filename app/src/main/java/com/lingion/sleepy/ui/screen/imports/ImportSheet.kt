@@ -1,5 +1,7 @@
 package com.lingion.sleepy.ui.screen.imports
 
+import com.lingion.sleepy.ui.component.SleepySubpageScaffold
+import com.lingion.sleepy.ui.component.DialogActionButtons
 import androidx.compose.foundation.clickable
 import android.content.Context
 import android.content.ClipData
@@ -8,6 +10,7 @@ import android.content.Context.CLIPBOARD_SERVICE
 import android.net.Uri
 import com.lingion.sleepy.BuildConfig
 import com.lingion.sleepy.console.ui.dbgTag
+import kotlinx.coroutines.delay
 import org.json.JSONArray
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -33,7 +36,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -48,10 +50,6 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.QrCode2
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material3.Scaffold
-import com.lingion.sleepy.ui.component.liquidglass.GlassTopAppBar as TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDialog
 import com.lingion.sleepy.ui.component.liquidglass.GlassButton as Button
 import androidx.compose.material3.ButtonDefaults
@@ -99,6 +97,7 @@ import com.lingion.sleepy.data.entity.SmartPeriodConfig
 import com.lingion.sleepy.data.entity.TimeTableEntity
 import com.lingion.sleepy.util.DateUtils
 import com.lingion.sleepy.util.TimeTableUtils
+import com.lingion.sleepy.data.parser.ImportText
 import com.lingion.sleepy.data.parser.ScheduleParser
 import com.lingion.sleepy.ui.component.DatePickerField
 import com.lingion.sleepy.ui.component.liquidglass.GlassControlLayout
@@ -106,7 +105,6 @@ import com.lingion.sleepy.ui.component.liquidglass.GlassAlertActionScope
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.component.liquidglass.NativeGlassAlertActionMetrics
 import com.lingion.sleepy.ui.component.liquidglass.nativeGlassAlertActionGroupLayout
-import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
 import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
 import com.lingion.sleepy.ui.component.liquidglass.glassButtonShape
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
@@ -257,6 +255,14 @@ fun AddTableScreen(
         }
     }
 
+    // 「用本应用打开」读取失败的原因, 走与文件选择器相同的报错弹窗
+    androidx.compose.runtime.LaunchedEffect(com.lingion.sleepy.MainActivity.pendingImportError) {
+        com.lingion.sleepy.MainActivity.pendingImportError?.let {
+            errorMsg = it
+            com.lingion.sleepy.MainActivity.pendingImportError = null
+        }
+    }
+
     val fieldColors = SleepyTheme.fieldColors()
 
     val filePicker = rememberLauncherForActivityResult(
@@ -267,11 +273,13 @@ fun AddTableScreen(
                 isLoading = true
                 try {
                     val text = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                        context.contentResolver.openInputStream(it)?.bufferedReader()?.use { reader -> reader.readText() }
+                        context.contentResolver.openInputStream(it)?.use(ImportText::read)
                             ?: throw Exception(cannotReadFileMessage)
                     }
                     acceptPreview(buildImportPreview(text, targetTableId, context) { msg -> errorMsg = msg })
                     // 保持页面，预览对话框依赖这里的 preview 状态。
+                } catch (e: ImportText.TooLargeException) {
+                    errorMsg = context.getString(R.string.import_file_too_large, ImportText.MAX_MEGABYTES)
                 } catch (e: Exception) {
                     errorMsg = readFailedFormat.format(e.message)
                 } finally {
@@ -297,42 +305,20 @@ fun AddTableScreen(
                 )
             },
             confirmButton = {
-                TextButton(
-                    onClick = { errorMsg = null },
-                    modifier = Modifier.dbgTag("import_err_dismiss", role = "button")
-                ) {
-                    Text(stringResource(R.string.jw_err_dismiss))
-                }
-            }
+                DialogActionButtons(
+                    confirmText = stringResource(R.string.jw_err_dismiss),
+                    onConfirm = { errorMsg = null },
+                    confirmDbgTag = "import_err_dismiss",
+                )
+            },
         )
     }
 
-    Scaffold(
+    SleepySubpageScaffold(
+        title = stringResource(if (addingCourses) R.string.add_course_title else R.string.create_table_title),
+        onBack = onBack,
+        backDbgTag = "import_back",
         modifier = Modifier.fillMaxSize().imePadding(),
-        containerColor = colors.background,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(if (addingCourses) R.string.add_course_title else R.string.create_table_title)) },
-                navigationIcon = {
-                    if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(
-                            icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = stringResource(R.string.back),
-                            onClick = onBack,
-                            modifier = Modifier.dbgTag("import_back", role = "button"),
-                        )
-                    } else {
-                        IconButton(
-                            onClick = onBack,
-                            modifier = Modifier.dbgTag("import_back", role = "button")
-                        ) {
-                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.background)
-            )
-        },
         snackbarHost = { SnackbarHost(hostState = snackbar) }
     ) { padding ->
         Column(
@@ -340,8 +326,8 @@ fun AddTableScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(
-                    start = 20.dp,
-                    end = 20.dp,
+                    start = SettingsLayout.pageInset,
+                    end = SettingsLayout.pageInset,
                     top = padding.calculateTopPadding() + 8.dp,
                     bottom = padding.calculateBottomPadding() + 8.dp,
                 )
@@ -389,7 +375,7 @@ fun AddTableScreen(
                 modifier = if (isLiquidGlass) {
                     Modifier
                         .fillMaxWidth()
-                        .clip(FlClashGlassShape(26f))
+                        .clip(SleepyTheme.glassCardShape)
                         .background(colors.surfaceContainer)
                         .padding(horizontal = 12.dp, vertical = 4.dp)
                 } else {
@@ -476,7 +462,6 @@ fun AddTableScreen(
                     ) {
                         Text(
                             text = if (isLoading) stringResource(R.string.import_parsing) else stringResource(R.string.import_preview),
-                            color = if (nativeActions) Color.Unspecified else colors.onPrimary,
                             style = if (nativeActions) LocalTextStyle.current else MaterialTheme.typography.labelLarge
                         )
                     }
@@ -528,7 +513,7 @@ fun AddTableScreen(
             } else Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                    .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                     .background(colors.surfaceContainer)
                     .padding(14.dp)
             ) {
@@ -615,7 +600,7 @@ fun AddTableScreen(
                 allPeriodTables.map { it.name }
             )
             val purePeriodActions: @Composable () -> Unit = {
-                com.lingion.sleepy.ui.component.DialogActionButtons(
+                DialogActionButtons(
                     confirmText = stringResource(R.string.period_table_import_confirm),
                     onConfirm = {
                         if (isLoading) return@DialogActionButtons
@@ -814,13 +799,14 @@ fun AddTableScreen(
                     }
                 }
             },
-            confirmButton = {},
-            dismissButton = {
-                TextButton(
-                    onClick = { showExistingTables = false },
-                    modifier = Modifier.dbgTag("import_source_cancel", role = "button")
-                ) { Text(stringResource(R.string.cancel)) }
-            }
+            confirmButton = {
+                DialogActionButtons(
+                    confirmText = stringResource(R.string.cancel),
+                    onConfirm = { showExistingTables = false },
+                    confirmDbgTag = "import_source_cancel",
+                    confirmSecondary = true,
+                )
+            },
         )
     }
 
@@ -915,7 +901,6 @@ private fun ImportMethodsGrouped(
                     ) {
                         Text(
                             text = if (isLoading) stringResource(R.string.import_parsing) else stringResource(R.string.import_preview),
-                            color = if (nativeActions) Color.Unspecified else colors.onPrimary,
                             style = if (nativeActions) LocalTextStyle.current else MaterialTheme.typography.labelLarge,
                         )
                     }
@@ -1023,7 +1008,7 @@ private fun ImportMethodRow(
                     text = label,
                     style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
                     color = colors.onSurface,
-                    modifier = Modifier.padding(start = 14.dp),
+                    modifier = Modifier.padding(start = SleepyTheme.Spacing.sm),
                 )
             }
         }
@@ -1040,7 +1025,7 @@ private fun ImportMethodRow(
     ) {
         ImportMethodIcon(icon)
         Column(
-            modifier = Modifier.weight(1f).padding(start = 14.dp)
+            modifier = Modifier.weight(1f).padding(start = SleepyTheme.Spacing.sm)
         ) {
             Text(
                 text = label,
@@ -1058,7 +1043,7 @@ private fun ImportMethodRow(
         if (trailing != null) {
             Icon(trailing, contentDescription = null, tint = colors.onSurfaceVariant)
         } else if (LocalUiStyle.current == UiStyle.LiquidGlass) {
-            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.onSurfaceVariant.copy(alpha = 0.65f))
+            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.onSurfaceVariant.copy(alpha = SleepyTheme.Alpha.inactive))
         }
     }
 }
@@ -1289,7 +1274,7 @@ private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                             .background(colors.primaryContainer)
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -1314,9 +1299,19 @@ private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
                                 .background(colors.surfaceContainer)
                                 .padding(10.dp)
                         )
+                        var promptCopied by remember { mutableStateOf(false) }
+                        LaunchedEffect(promptCopied) {
+                            if (promptCopied) {
+                                delay(2000)
+                                promptCopied = false
+                            }
+                        }
                         GlassAlertActionScope {
                             Button(
-                                onClick = { copyAiPrompt(context, aiPromptText) },
+                                onClick = {
+                                    copyAiPrompt(context, aiPromptText)
+                                    promptCopied = true
+                                },
                                 modifier = Modifier.fillMaxWidth()
                                     .then(if (nativeActions) Modifier.heightIn(min = SleepyTheme.Buttons.regularHeight)
                                         else Modifier.height(SleepyTheme.Buttons.regularHeight))
@@ -1334,7 +1329,7 @@ private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text(stringResource(R.string.copy_prompt), color = if (nativeActions) Color.Unspecified else colors.onPrimary)
+                                Text(stringResource(if (promptCopied) R.string.copied else R.string.copy_prompt), color = if (nativeActions) Color.Unspecified else colors.onPrimary)
                             }
                         }
                     }
@@ -1342,14 +1337,12 @@ private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(
-                onClick = onDismiss,
-                modifier = Modifier.dbgTag("import_format_close", role = "button")
-            ) {
-                Text(stringResource(R.string.format_help_close))
-            }
+            DialogActionButtons(
+                confirmText = stringResource(R.string.jw_err_dismiss),
+                onConfirm = onDismiss,
+                confirmDbgTag = "import_format_close",
+            )
         },
-        dismissButton = {}
     )
 }
 
@@ -1370,9 +1363,13 @@ internal data class ImportPreview(
     val multiLocationWarnings: List<String> = emptyList(),
     val effectiveTimeJson: String = "",
 ) {
-    val incomingCount: Int get() = parseResult.courses.size
-    val conflictCount: Int get() = conflicts.size
-    val cleanCount: Int get() = incomingCount - conflictCount
+    // 三项指标按课程门数计; 部分时段冲突的课程同时计入冲突和可追加
+    val incomingCount: Int get() = courseCount(parseResult.courses)
+    val conflictCount: Int get() = courseCount(conflicts.map { it.incoming })
+    val cleanCount: Int get() = courseCount(parseResult.courses - conflicts.map { it.incoming }.toSet())
+
+    private fun courseCount(rows: List<CourseEntity>): Int =
+        com.lingion.sleepy.ui.screen.mine.groupCoursesForList(rows).size
 }
 
 internal data class ImportDecision(
@@ -1388,6 +1385,8 @@ internal fun ImportPreviewDialog(
     onApply: (ImportDecision) -> Unit,
     isApplying: Boolean = false,
     onExportDiagnostics: (() -> Unit)? = null,
+    // 页面级提示，导出排查包的结果要在弹窗内另显示一份
+    diagnosticStatus: String? = null,
     // 调试台语义身份前缀: <prefix>_backup/_append/_dismiss/_apply; null = 不打标
     dbgTagPrefix: String? = null
 ) {
@@ -1397,6 +1396,7 @@ internal fun ImportPreviewDialog(
     var appendConflicts by rememberSaveable(preview.targetTableId) { mutableStateOf(false) }
     var diagnosticsExpanded by rememberSaveable(preview.targetTableId) { mutableStateOf(false) }
     val apply = { if (!isApplying) onApply(ImportDecision(backupOriginal, appendConflicts)) }
+    val exportOutcome = rememberDialogOutcome(diagnosticStatus, preview.targetTableId)
     val colors = MaterialTheme.colorScheme
     AlertDialog(
         onDismissRequest = { if (!isApplying) onDismiss() },
@@ -1427,7 +1427,7 @@ internal fun ImportPreviewDialog(
             ) {
                 if (parserWarning != null) {
                     Text(parserWarning, color = colors.onErrorContainer,
-                        modifier = Modifier.fillMaxWidth().background(colors.errorContainer).padding(12.dp))
+                        modifier = Modifier.fillMaxWidth().clip(importNoticeShape()).background(colors.errorContainer).padding(12.dp))
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -1460,7 +1460,7 @@ internal fun ImportPreviewDialog(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                         .background(colors.surfaceContainer)
                         .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -1481,7 +1481,7 @@ internal fun ImportPreviewDialog(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                             .background(colors.secondaryContainer)
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -1514,7 +1514,7 @@ internal fun ImportPreviewDialog(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                             .background(colors.surfaceContainer)
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -1546,7 +1546,7 @@ internal fun ImportPreviewDialog(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                             .background(colors.errorContainer)
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -1570,7 +1570,7 @@ internal fun ImportPreviewDialog(
                         }
                         if (dropped.size > 3) {
                             Text(
-                                text = stringResource(R.string.import_conflict_more, dropped.size - 3),
+                                text = stringResource(R.string.more_unexpanded, dropped.size - 3),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = colors.onErrorContainer
                             )
@@ -1583,7 +1583,7 @@ internal fun ImportPreviewDialog(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                             .background(colors.secondaryContainer)
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -1602,7 +1602,7 @@ internal fun ImportPreviewDialog(
                         }
                         if (warnings.size > 4) {
                             Text(
-                                text = stringResource(R.string.import_conflict_more, warnings.size - 4),
+                                text = stringResource(R.string.more_unexpanded, warnings.size - 4),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = colors.onSecondaryContainer
                             )
@@ -1633,7 +1633,10 @@ internal fun ImportPreviewDialog(
                         }
                         if (diagnosticsExpanded) {
                             TextButton(
-                                onClick = exportDiagnostics,
+                                onClick = {
+                                    exportOutcome.expect()
+                                    exportDiagnostics()
+                                },
                                 enabled = !isApplying,
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -1644,6 +1647,13 @@ internal fun ImportPreviewDialog(
                                     ),
                             ) {
                                 Text(stringResource(R.string.jw_diag_export_btn))
+                            }
+                            exportOutcome.message?.let {
+                                Text(
+                                    text = it,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    modifier = Modifier.dbgTag("import_preview_diagnostics_status", text = it, clickable = false),
+                                )
                             }
                         }
                     }
@@ -1682,8 +1692,8 @@ internal fun ImportPreviewDialog(
                             )
                         }
                     }
-                    com.lingion.sleepy.ui.component.DialogActionButtons(
-                        confirmText = stringResource(R.string.import_confirm),
+                    DialogActionButtons(
+                        confirmText = stringResource(R.string.ok),
                         onConfirm = apply,
                         confirmEnabled = !isApplying,
                         dismissText = stringResource(R.string.cancel),
@@ -1715,26 +1725,16 @@ internal fun ImportPreviewDialog(
                         onCheckedChange = { appendConflicts = it },
                     )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val cancelLabel = stringResource(R.string.cancel)
-                    val applyLabel = stringResource(R.string.import_confirm)
-                    TextButton(
-                        enabled = !isApplying,
-                        onClick = onDismiss,
-                        modifier = Modifier.weight(1f)
-                            .then(dbgTagPrefix?.let { Modifier.dbgTag("${it}_dismiss", text = cancelLabel, role = "button") } ?: Modifier)
-                    ) {
-                        Text(cancelLabel, color = if (nativeActions) Color.Unspecified else colors.onSurfaceVariant)
-                    }
-                    Button(
-                        enabled = !isApplying,
-                        onClick = apply,
-                        modifier = Modifier.weight(1f)
-                            .then(dbgTagPrefix?.let { Modifier.dbgTag("${it}_apply", text = applyLabel, role = "button") } ?: Modifier)
-                    ) {
-                        Text(applyLabel)
-                    }
-                }
+                DialogActionButtons(
+                    confirmText = stringResource(R.string.ok),
+                    onConfirm = apply,
+                    confirmEnabled = !isApplying,
+                    dismissText = stringResource(R.string.cancel),
+                    onDismiss = onDismiss,
+                    dismissEnabled = !isApplying,
+                    dbgTagPrefix = dbgTagPrefix,
+                    confirmDbgTag = dbgTagPrefix?.let { "${it}_apply" },
+                )
             }
         },
         dismissButton = {}
@@ -1778,7 +1778,7 @@ private fun PreviewMetricCard(
 ) {
     Column(
         modifier = modifier
-            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
             .background(bg)
             .padding(vertical = 12.dp, horizontal = 10.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -1842,8 +1842,8 @@ private fun ImportConfirmDialog(
     }
     var errorMsg by remember { mutableStateOf<String?>(null) }
     val actions: @Composable () -> Unit = {
-        com.lingion.sleepy.ui.component.DialogActionButtons(
-            confirmText = stringResource(R.string.import_confirm),
+        DialogActionButtons(
+            confirmText = stringResource(R.string.ok),
             confirmEnabled = !isApplying,
             onConfirm = {
                 if (isApplying) return@DialogActionButtons
@@ -1882,12 +1882,25 @@ private fun ImportConfirmDialog(
         title = { Text(stringResource(R.string.import_confirm_title), color = colors.onSurface) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.export_course_count, parseResult.courses.size))
+                Text(stringResource(R.string.export_course_count, com.lingion.sleepy.ui.screen.mine.groupCoursesForList(parseResult.courses).size))
                 if (parseResult.droppedLines.isNotEmpty()) {
-                    Text(stringResource(R.string.import_dropped_title, parseResult.droppedLines.size), color = colors.error)
-                    parseResult.droppedLines.take(3).forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+                    ImportNoticeCard(
+                        title = stringResource(R.string.import_dropped_title, parseResult.droppedLines.size),
+                        lines = parseResult.droppedLines,
+                        limit = 3,
+                        container = colors.errorContainer,
+                        content = colors.onErrorContainer,
+                    )
                 }
-                parseResult.warnings.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+                if (parseResult.warnings.isNotEmpty()) {
+                    ImportNoticeCard(
+                        title = stringResource(R.string.import_warnings_title),
+                        lines = parseResult.warnings,
+                        limit = 4,
+                        container = colors.secondaryContainer,
+                        content = colors.onSecondaryContainer,
+                    )
+                }
                 Text(
                     text = stringResource(R.string.import_confirm_body),
                     style = MaterialTheme.typography.bodyMedium,
@@ -1922,11 +1935,9 @@ private fun ImportConfirmDialog(
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
+                // 只由弹窗正文滚动; 再套一层限高滚动会让节次区和正文抢手势
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 320.dp)
-                        .verticalScroll(rememberScrollState()),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     TimeSlotEditor(
@@ -1953,6 +1964,38 @@ private fun ImportConfirmDialog(
         confirmButton = { if (nativeActions) actions() },
         dismissButton = {}
     )
+}
+
+/** 导入流程提示块的圆角, 与预览卡片一致。 */
+@Composable
+internal fun importNoticeShape() =
+    if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large
+
+/** 确认弹窗里的提示块: 最多列 [limit] 行, 其余只报条数。 */
+@Composable
+private fun ImportNoticeCard(
+    title: String,
+    lines: List<String>,
+    limit: Int,
+    container: androidx.compose.ui.graphics.Color,
+    content: androidx.compose.ui.graphics.Color,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth().clip(importNoticeShape()).background(container).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Text(title, style = MaterialTheme.typography.titleSmall, color = content)
+        lines.take(limit).forEach {
+            Text("• $it", style = MaterialTheme.typography.bodySmall, color = content)
+        }
+        if (lines.size > limit) {
+            Text(
+                stringResource(R.string.more_unexpanded, lines.size - limit),
+                style = MaterialTheme.typography.labelSmall,
+                color = content
+            )
+        }
+    }
 }
 
 private suspend fun buildImportPreview(

@@ -2,21 +2,18 @@ package com.lingion.sleepy.ui.screen.widget
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
-import com.lingion.sleepy.ui.component.liquidglass.GlassTonalButton as FilledTonalButton
 import androidx.compose.material3.Icon
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
@@ -25,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -76,22 +72,16 @@ fun WidgetManagementScreen(
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize()) {
             if (items.isEmpty()) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(padding)
-                        .padding(24.dp),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally
+                Box(
+                    modifier = Modifier.fillMaxSize().padding(padding).padding(com.lingion.sleepy.ui.component.SettingsLayout.pageInset),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Text(
-                        text = stringResource(R.string.widget_manage_empty_v2),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = colors.onSurfaceVariant
+                    com.lingion.sleepy.ui.component.SleepyEmptyState(
+                        description = stringResource(R.string.widget_manage_empty_v2),
+                        primaryAction = com.lingion.sleepy.ui.component.SleepyEmptyAction(
+                            stringResource(R.string.widget_gallery_title), onClick = onOpenWidgetGallery,
+                        ),
                     )
-                    FilledTonalButton(onClick = onOpenWidgetGallery, modifier = Modifier.padding(top = 16.dp)) {
-                        Text(stringResource(R.string.widget_gallery_title))
-                    }
                 }
             } else {
                 LazyColumn(

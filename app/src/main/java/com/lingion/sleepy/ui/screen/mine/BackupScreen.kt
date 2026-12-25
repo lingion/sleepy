@@ -1,40 +1,31 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import androidx.room.withTransaction
+import com.lingion.sleepy.ui.component.rememberSleepyMessages
 import android.util.Log
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ChevronRight
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton as TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.console.ui.dbgTag
+import com.lingion.sleepy.ui.component.DialogActionButtons
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SettingsGroupedList
 import com.lingion.sleepy.ui.component.SettingsListRow
@@ -46,21 +37,18 @@ import com.lingion.sleepy.data.backup.WebDavCredentialStore
 import com.lingion.sleepy.data.backup.WebDavFailure
 import com.lingion.sleepy.data.backup.WebDavFailureKind
 import com.lingion.sleepy.data.backup.WebDavRemoteBackup
+import com.lingion.sleepy.data.migration.MigrationPackageException
 import com.lingion.sleepy.data.migration.MigrationExecutor
 import com.lingion.sleepy.data.migration.MigrationModule
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
-import com.lingion.sleepy.ui.component.liquidglass.NativeGlassAlertActionGroup
 import com.lingion.sleepy.ui.theme.LocalUiStyle
-import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.UiStyle
-import com.lingion.sleepy.ui.theme.noRippleClickable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 
 /** Complete backups preserve database, preferences and per-widget configuration. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -74,6 +62,7 @@ fun BackupScreen(onBack: () -> Unit) {
         widgetScope.launch { com.lingion.sleepy.widget.WidgetUpdater.notifyDataChanged(context) }
     }
     // Reuse the existing full-backup format and restore confirmation.
+    val messages = rememberSleepyMessages()
     val migrationScope = rememberCoroutineScope()
     val migrationDb = remember { AppDatabase.get(context) }
     val migrationPrefsStore = remember {
@@ -109,7 +98,7 @@ fun BackupScreen(onBack: () -> Unit) {
             }
             else -> context.getString(R.string.webdav_error_generic)
         }
-        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+        messages.show(message)
     }
 
     suspend fun exportCompleteBackup(): ByteArray = MigrationExecutor.export(
@@ -130,18 +119,19 @@ fun BackupScreen(onBack: () -> Unit) {
                         bytes, mode, migrationPrefsStore,
                         migrationDb.courseDao(), migrationDb.timeTableDao(),
                         migrationDb.periodTableDao(), migrationDb.importDraftDao(),
+                        inTransaction = { block -> migrationDb.withTransaction { block() } },
                     )
                 }
-                Toast.makeText(
-                    context,
-                    context.getString(R.string.settings_migration_import_done, report.counts.timeTables, report.counts.courses),
-                    Toast.LENGTH_LONG
-                ).show()
+                val done = context.getString(R.string.settings_migration_import_done, report.counts.timeTables, report.counts.courses)
+                val skipped = report.unknownModules.takeIf { it.isNotEmpty() }?.let {
+                    context.getString(R.string.settings_migration_import_skipped, it.joinToString(", "))
+                }
+                messages.show(listOfNotNull(done, skipped).joinToString("\n"))
                 // 偏好与小组件配置可能被替换, 迁移后统一刷新小组件
                 refreshWidgets()
             } catch (e: Exception) {
                 Log.e("SleepyMigration", "import failed", e)
-                Toast.makeText(context, R.string.settings_migration_import_fail, Toast.LENGTH_LONG).show()
+                messages.show(context.getString(migrationImportErrorRes(e)))
             } finally {
                 migrationBusy = false
                 pendingImportBytes = null
@@ -165,10 +155,10 @@ fun BackupScreen(onBack: () -> Unit) {
                     context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
                         ?: error("output stream unavailable")
                 }
-                Toast.makeText(context, R.string.settings_migration_export_ok, Toast.LENGTH_SHORT).show()
+                messages.show(context.getString(R.string.settings_migration_export_ok))
             } catch (e: Exception) {
                 Log.e("SleepyMigration", "export failed", e)
-                Toast.makeText(context, R.string.settings_migration_export_fail, Toast.LENGTH_LONG).show()
+                messages.show(context.getString(R.string.settings_migration_export_fail))
             } finally {
                 migrationBusy = false
             }
@@ -184,7 +174,7 @@ fun BackupScreen(onBack: () -> Unit) {
                 runCatching { context.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull()
             }
             if (bytes == null) {
-                Toast.makeText(context, R.string.settings_migration_import_fail, Toast.LENGTH_LONG).show()
+                messages.show(context.getString(R.string.settings_migration_import_fail))
             } else {
                 pendingImportBytes = bytes
                 showImportDialog = true
@@ -202,7 +192,7 @@ fun BackupScreen(onBack: () -> Unit) {
                 withContext(Dispatchers.Main) { exportLauncher.launch("sleepy-backup-$stamp.sleepybackup") }
             } catch (e: Exception) {
                 Log.e("SleepyMigration", "collect failed", e)
-                Toast.makeText(context, R.string.settings_migration_export_fail, Toast.LENGTH_LONG).show()
+                messages.show(context.getString(R.string.settings_migration_export_fail))
                 migrationBusy = false
             }
         }
@@ -219,7 +209,7 @@ fun BackupScreen(onBack: () -> Unit) {
                     WebDavCredentialStore.save(context, config, passwordToSave)
                 }.also { saved -> webDavSettings = saved }
                 showWebDavSettings = false
-                Toast.makeText(context, R.string.webdav_config_saved, Toast.LENGTH_SHORT).show()
+                messages.show(context.getString(R.string.webdav_config_saved))
             } catch (error: Exception) {
                 webDavDialogError = when (error) {
                     is WebDavFailure -> when (error.kind) {
@@ -249,7 +239,7 @@ fun BackupScreen(onBack: () -> Unit) {
                 val bytes = withContext(Dispatchers.IO) { exportCompleteBackup() }
                 val fileName = "sleepy-backup-${SimpleDateFormat("yyyyMMdd-HHmmss-SSS", Locale.US).format(Date())}.sleepybackup"
                 withContext(Dispatchers.IO) { webDavClient.upload(settings.config, settings.password, fileName, bytes) }
-                Toast.makeText(context, context.getString(R.string.webdav_upload_done, fileName), Toast.LENGTH_LONG).show()
+                messages.show(context.getString(R.string.webdav_upload_done, fileName))
             } catch (error: Exception) {
                 showWebDavError(error)
             } finally {
@@ -300,14 +290,15 @@ fun BackupScreen(onBack: () -> Unit) {
         title = stringResource(R.string.settings_backup),
         onBack = onBack,
         backDbgTag = "backup_back",
+        messages = messages,
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = padding.calculateTopPadding() + 16.dp,
-                bottom = padding.calculateBottomPadding() + 16.dp,
+                start = SettingsLayout.pageInset,
+                end = SettingsLayout.pageInset,
+                top = padding.calculateTopPadding() + SettingsLayout.pageInset,
+                bottom = padding.calculateBottomPadding() + SettingsLayout.pageInset,
             ),
             verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)
         ) {
@@ -319,82 +310,22 @@ fun BackupScreen(onBack: () -> Unit) {
                 )
             }
             item {
-                if (SettingsLayout.isGlasmioSettings) {
-                    SettingsGroupedList {
-                        SettingsListRow(
-                            title = stringResource(R.string.settings_backup_create),
-                            subtitle = stringResource(R.string.settings_migration_export_sub),
-                            onClick = { if (!migrationBusy && !webDavBusy) onMigrationExportClick() },
-                            enabled = !migrationBusy && !webDavBusy,
-                            showTopSeparator = false,
-                        )
-                        SettingsListRow(
-                            title = stringResource(R.string.settings_backup_restore),
-                            subtitle = stringResource(R.string.settings_migration_import_sub),
-                            onClick = { if (!migrationBusy && !webDavBusy) importLauncher.launch(arrayOf("application/zip", "application/octet-stream")) },
-                            enabled = !migrationBusy && !webDavBusy,
-                        )
-                    }
-                } else Column(
-                    modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large).background(colors.surfaceContainer)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth()
-                            .noRippleClickable { onMigrationExportClick() }
-                            .dbgTag("general_migration_export", text = stringResource(R.string.settings_backup_create), role = "button")
-                            .alpha(if (migrationBusy || webDavBusy) 0.5f else 1f)
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap)
-                    ) {
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
-                            Text(
-                                text = stringResource(R.string.settings_backup_create),
-                                style = SettingsLayout.headingStyle,
-                                color = colors.onSurface
-                            )
-                            Text(
-                                text = stringResource(R.string.settings_migration_export_sub),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.onSurfaceVariant
-                            )
-                        }
-                        Icon(
-                            Icons.Outlined.ChevronRight,
-                            contentDescription = null,
-                            tint = colors.onSurfaceVariant
-                        )
-                    }
-                    HorizontalDivider(color = colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
-                    Row(
-                        modifier = Modifier.fillMaxWidth()
-                            .noRippleClickable {
-                                if (!migrationBusy && !webDavBusy) importLauncher.launch(arrayOf("application/zip", "application/octet-stream"))
-                            }
-                            .dbgTag("general_migration_import", text = stringResource(R.string.settings_backup_restore), role = "button")
-                            .alpha(if (migrationBusy || webDavBusy) 0.5f else 1f)
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap)
-                    ) {
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
-                            Text(
-                                text = stringResource(R.string.settings_backup_restore),
-                                style = SettingsLayout.headingStyle,
-                                color = colors.onSurface
-                            )
-                            Text(
-                                text = stringResource(R.string.settings_migration_import_sub),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.onSurfaceVariant
-                            )
-                        }
-                        Icon(
-                            Icons.Outlined.ChevronRight,
-                            contentDescription = null,
-                            tint = colors.onSurfaceVariant
-                        )
-                    }
+                SettingsGroupedList {
+                    SettingsListRow(
+                        title = stringResource(R.string.settings_backup_create),
+                        subtitle = stringResource(R.string.settings_migration_export_sub),
+                        onClick = { onMigrationExportClick() },
+                        enabled = !migrationBusy && !webDavBusy,
+                        showTopSeparator = false,
+                        modifier = Modifier.dbgTag("general_migration_export", text = stringResource(R.string.settings_backup_create), role = "button"),
+                    )
+                    SettingsListRow(
+                        title = stringResource(R.string.settings_backup_restore),
+                        subtitle = stringResource(R.string.settings_migration_import_sub),
+                        onClick = { if (!migrationBusy && !webDavBusy) importLauncher.launch(arrayOf("application/zip", "application/octet-stream")) },
+                        enabled = !migrationBusy && !webDavBusy,
+                        modifier = Modifier.dbgTag("general_migration_import", text = stringResource(R.string.settings_backup_restore), role = "button"),
+                    )
                 }
             }
             item {
@@ -441,9 +372,9 @@ fun BackupScreen(onBack: () -> Unit) {
                             withContext(Dispatchers.IO) { WebDavCredentialStore.clear(context) }
                             webDavSettings = null
                             showWebDavSettings = false
-                            Toast.makeText(context, R.string.webdav_config_forgotten, Toast.LENGTH_SHORT).show()
+                            messages.show(context.getString(R.string.webdav_config_forgotten))
                         } catch (error: Exception) {
-                            showWebDavError(error)
+                            webDavDialogError = context.getString(R.string.webdav_error_generic)
                         } finally {
                             webDavBusy = false
                         }
@@ -463,54 +394,46 @@ fun BackupScreen(onBack: () -> Unit) {
     }
 
     if (showImportDialog) {
+        val dismissImport = { showImportDialog = false; pendingImportBytes = null }
+        fun confirmImport(mode: MigrationExecutor.ImportMode) {
+            showImportDialog = false
+            runMigrationImport(mode)
+        }
+        // 覆盖会清空现有数据, 走危险样式并固定在末位; 两种风格同一顺序
+        val importActions: @Composable () -> Unit = {
+            DialogActionButtons(
+                confirmText = stringResource(R.string.settings_migration_import_overwrite),
+                onConfirm = { confirmImport(MigrationExecutor.ImportMode.OVERWRITE) },
+                destructive = true,
+                thirdText = stringResource(R.string.settings_migration_import_merge),
+                onThird = { confirmImport(MigrationExecutor.ImportMode.MERGE) },
+                dismissText = stringResource(R.string.cancel),
+                onDismiss = dismissImport,
+                confirmDbgTag = "general_import_overwrite",
+                thirdDbgTag = "general_import_merge",
+                dismissDbgTag = "general_import_cancel",
+            )
+        }
         AlertDialog(
-            onDismissRequest = { showImportDialog = false; pendingImportBytes = null },
+            onDismissRequest = dismissImport,
             title = { Text(stringResource(R.string.settings_migration_import_dialog_title)) },
-            text = { Text(stringResource(R.string.settings_migration_import_dialog_text)) },
-            confirmButton = {
-                if (nativeDialogActions) {
-                    NativeGlassAlertActionGroup(
-                        stacked = true,
-                        dismissButton = {
-                            TextButton(onClick = { showImportDialog = false; pendingImportBytes = null },
-                                modifier = Modifier.dbgTag("general_import_cancel", role = "button")) {
-                                Text(stringResource(R.string.cancel))
-                            }
-                        },
-                        thirdButton = {
-                            TextButton(onClick = { showImportDialog = false; runMigrationImport(MigrationExecutor.ImportMode.MERGE) },
-                                modifier = Modifier.dbgTag("general_import_merge", role = "button")) {
-                                Text(stringResource(R.string.settings_migration_import_merge))
-                            }
-                        },
-                        confirmButton = {
-                            TextButton(onClick = { showImportDialog = false; runMigrationImport(MigrationExecutor.ImportMode.OVERWRITE) },
-                                modifier = Modifier.dbgTag("general_import_overwrite", role = "button")) {
-                                Text(stringResource(R.string.settings_migration_import_overwrite))
-                            }
-                        },
-                    )
-                } else {
-                    Row {
-                        TextButton(onClick = { showImportDialog = false; runMigrationImport(MigrationExecutor.ImportMode.OVERWRITE) },
-                            modifier = Modifier.dbgTag("general_import_overwrite", role = "button")) {
-                            Text(stringResource(R.string.settings_migration_import_overwrite))
-                        }
-                        TextButton(onClick = { showImportDialog = false; runMigrationImport(MigrationExecutor.ImportMode.MERGE) },
-                            modifier = Modifier.dbgTag("general_import_merge", role = "button")) {
-                            Text(stringResource(R.string.settings_migration_import_merge))
-                        }
-                    }
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                    Text(stringResource(R.string.settings_migration_import_dialog_text))
+                    if (!nativeDialogActions) importActions()
                 }
             },
-            dismissButton = if (nativeDialogActions) null else {
-                {
-                    TextButton(onClick = { showImportDialog = false; pendingImportBytes = null },
-                        modifier = Modifier.dbgTag("general_import_cancel", role = "button")) {
-                        Text(stringResource(R.string.cancel))
-                    }
-                }
-            }
+            confirmButton = { if (nativeDialogActions) importActions() },
+            dismissButton = {},
         )
     }
 }
+
+/** 备份恢复失败原因到提示文案的映射。 */
+internal fun migrationImportErrorRes(error: Throwable): Int =
+    when ((error as? MigrationPackageException)?.reason) {
+        MigrationPackageException.Reason.NOT_BACKUP -> R.string.settings_migration_import_not_backup
+        MigrationPackageException.Reason.NEWER_VERSION -> R.string.settings_migration_import_newer
+        MigrationPackageException.Reason.DAMAGED -> R.string.settings_migration_import_damaged
+        null -> R.string.settings_migration_import_fail
+    }

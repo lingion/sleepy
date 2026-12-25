@@ -63,7 +63,14 @@ object MigrationModuleDeps {
     }
 }
 
-class MigrationPackageException(message: String, cause: Throwable? = null) : Exception(message, cause)
+class MigrationPackageException(
+    message: String,
+    cause: Throwable? = null,
+    val reason: Reason = Reason.DAMAGED,
+) : Exception(message, cause) {
+    /** 界面按类别给出不同提示; message 只进日志。 */
+    enum class Reason { NOT_BACKUP, NEWER_VERSION, DAMAGED }
+}
 
 data class MigrationPackageContent(
     val manifest: MigrationBackup.Manifest,

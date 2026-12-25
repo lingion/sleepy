@@ -94,7 +94,7 @@ class SingleOccurrenceCourseFormTest {
         compose.onNodeWithTag("course-color-auto").assertDoesNotExist()
         compose.onNodeWithTag("course-color-custom-switch").performClick().assertIsOn()
         compose.onNodeWithTag("course-color-custom").performScrollTo().performClick()
-        compose.onNodeWithText(app.getString(R.string.action_confirm)).performClick()
+        compose.onNodeWithText(app.getString(R.string.ok)).performClick()
         compose.onNodeWithTag("course-color-auto").performClick()
         fill("single-occurrence-name", "Math")
         compose.onNodeWithTag("single-occurrence-save").performClick()
@@ -124,13 +124,13 @@ class SingleOccurrenceCourseFormTest {
         fill("single-occurrence-note", "Bring a book")
         compose.onNodeWithTag("course-color-custom-switch").performScrollTo().performClick()
         compose.onNodeWithTag("course-color-custom").performScrollTo().performClick()
-        compose.onNodeWithText(app.getString(R.string.action_confirm)).performClick()
+        compose.onNodeWithText(app.getString(R.string.ok)).performClick()
         compose.onNodeWithTag("single-occurrence-more").performClick()
         compose.onNodeWithTag("single-occurrence-form").assertDoesNotExist()
-        compose.onNodeWithText(app.getString(R.string.create_course)).assertIsDisplayed()
+        // 页面标题与底部按钮同名, 按是否可点击区分
+        compose.onNode(hasText(app.getString(R.string.add_course_title)) and hasClickAction().not()).assertIsDisplayed()
         assertTrue(runBlocking { repo.getCourses(1).isEmpty() })
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(app.getString(R.string.create_course_btn)))
-        compose.onNodeWithText(app.getString(R.string.create_course_btn)).performClick()
+        compose.onNode(hasText(app.getString(R.string.create_course_btn)) and hasClickAction()).performClick()
         waitFor { saved }
         val row = runBlocking { repo.getCourses(1).single() }
         assertEquals("Math", row.courseName)

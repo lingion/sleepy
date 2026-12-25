@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.imports
 
+import android.content.Context
 import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -8,8 +9,10 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -48,6 +51,10 @@ class JwImportActivity : ComponentActivity() {
         const val EXTRA_TARGET_TABLE_ID = "extra_target_table_id"
         const val EXTRA_UPDATE_TABLE = "extra_update_table"
         const val EXTRA_DRAFT_ID = "extra_import_draft_id"
+    }
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(com.lingion.sleepy.util.LocaleHelper.wrapDefault(newBase))
     }
 
     // configChanges="uiMode" 不重建 Activity → isSystemInDarkTheme() 不 recomposition。
@@ -163,7 +170,7 @@ private fun JwImportSession.ImportContent(
         when {
             updateMode && !updateSourceChecked -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    LinearProgressIndicator()
+                    CircularProgressIndicator()
                 }
             }
 
@@ -252,7 +259,7 @@ private fun JwImportSession.ImportStatus() {
     ) {
         SnackbarHost(
             hostState = statusSnackbarHostState,
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.navigationBarsPadding().imePadding().padding(16.dp)
         )
     }
 }

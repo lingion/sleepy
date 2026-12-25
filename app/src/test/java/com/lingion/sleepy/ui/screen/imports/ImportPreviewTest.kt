@@ -49,4 +49,18 @@ class ImportPreviewTest {
         assertEquals(listOf(overlap, free), preview.parseResult.courses)
     }
 
+    @Test
+    fun `preview metrics count courses rather than meeting rows`() {
+        val incoming = parsed(
+            course("Twice", node = 1), course("Twice", node = 5),
+            course("Busy", node = 1), course("Busy", node = 2),
+        )
+        val preview = createImportPreview(incoming, 42, "Current semester", listOf(course("Existing")))
+
+        assertEquals(2, preview.incomingCount)
+        assertEquals(2, preview.conflictCount)
+        // Only "Twice" still has a free meeting that can be appended.
+        assertEquals(1, preview.cleanCount)
+    }
+
 }

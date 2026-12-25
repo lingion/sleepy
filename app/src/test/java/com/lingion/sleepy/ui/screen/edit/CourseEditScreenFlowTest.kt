@@ -3,6 +3,7 @@ package com.lingion.sleepy.ui.screen.edit
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
@@ -187,8 +188,16 @@ class CourseEditScreenFlowTest {
         compose.waitForIdle()
     }
 
+    /** 保存按钮固定在页面底部, 不在可滚动区域里, 直接按它。 */
+    private fun saveButton(button: Int = R.string.save_course) = compose.onNode(hasText(string(button)) and hasClickAction())
+
+    private fun tapSave(button: Int = R.string.save_course) {
+        saveButton(button).performClick()
+        compose.waitForIdle()
+    }
+
     private fun save(button: Int = R.string.save_course) {
-        tap(string(button))
+        tapSave(button)
         waitFor { saved }
     }
 
@@ -258,7 +267,7 @@ class CourseEditScreenFlowTest {
         val title = slotTitle(slot)
         days.forEach { tap(day(it)) }
         tap(title)
-        tap(string(R.string.save_course))
+        tapSave()
         scrollTo(hasText(title))
         val message = string(R.string.slot_at_least_one_day, slot)
         compose.onAllNodesWithText(message).assertCountEquals(1)
@@ -270,6 +279,13 @@ class CourseEditScreenFlowTest {
         days.forEach { tap(day(it)) }
     }
 
+    // ── 页面结构 ──
+
+    @Test fun saveButtonIsVisibleWithoutScrolling() {
+        show(math, editing = true)
+        saveButton().assertIsDisplayed()
+    }
+
     // ── 编辑已有课程 ──
 
     /** 改色只在保存时落库, 落在跟随组色的行和同一次编辑里新增的时段上; 撤回一次整体回到保存前。 */
@@ -278,7 +294,7 @@ class CourseEditScreenFlowTest {
         waitForGroupColor(GROUP_COLOR)
         compose.onNodeWithText(warning).assertDoesNotExist() // 编辑已有课程从不提示同名
         val picked = pickGroupColor()
-        answerGroupColorDialog(R.string.action_confirm)
+        answerGroupColorDialog(R.string.ok)
         waitFor { picked in hexTexts() }
         assertNothingWritten(math)
         save()
@@ -351,7 +367,7 @@ class CourseEditScreenFlowTest {
         show(emptyList())
         typeName("Physics")
         val picked = pickGroupColor()
-        answerGroupColorDialog(R.string.action_confirm)
+        answerGroupColorDialog(R.string.ok)
         waitFor { picked in hexTexts() }
         assertNothingWritten(emptyList())
 
@@ -389,12 +405,12 @@ class CourseEditScreenFlowTest {
         alias.assertIsFocused()
         tap(string(R.string.course_name_rename))
         nameField().assertIsFocused().assertTextContains("MATH")
-        scrollTo(hasText(string(R.string.create_course_btn))).assertIsNotEnabled()
+        saveButton(R.string.create_course_btn).assertIsNotEnabled()
 
         typeName("Physics") // 只在另一张课表里有
         compose.onNodeWithText(warning).assertDoesNotExist()
         compose.onNodeWithText(modify).assertDoesNotExist()
-        scrollTo(hasText(string(R.string.create_course_btn))).assertIsEnabled()
+        saveButton(R.string.create_course_btn).assertIsEnabled()
         save(R.string.create_course_btn)
         val created = rows().single { row -> math.none { it.id == row.id } }
         assertEquals("Physics", created.courseName)
@@ -411,7 +427,7 @@ class CourseEditScreenFlowTest {
         typeName("Math")
         waitFor { shown(warning) }
         switchToExisting()
-        tap(string(R.string.save_course))
+        tapSave()
         waitFor { saved || shown(string(R.string.conflict_detail_title)) }
         assertTrue("保存应直接完成, 不被撞车明细挡住", saved)
         assertEquals(existing.toSet(), rows().toSet())
@@ -421,7 +437,7 @@ class CourseEditScreenFlowTest {
         show(math)
         typeName("Math")
         val picked = pickGroupColor()
-        answerGroupColorDialog(R.string.action_confirm)
+        answerGroupColorDialog(R.string.ok)
         waitFor { shown(warning) }
         switchToExisting(shownGroupColor = picked)
         compose.onNodeWithContentDescription(string(R.string.back)).performClick()
@@ -434,7 +450,7 @@ class CourseEditScreenFlowTest {
         show(math)
         typeName("Math")
         val picked = pickGroupColor()
-        answerGroupColorDialog(R.string.action_confirm)
+        answerGroupColorDialog(R.string.ok)
         // 首卡周一加周日, 第二张周二加周六; 第三张加上去之后没动过
         tap(day(7))
         tap(slotTitle(1))

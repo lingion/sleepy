@@ -107,6 +107,9 @@ internal object SleepyNativeParser {
         val seenExactLines = mutableSetOf<String>()
         var seenCourseLines = false
         var secondTableHeader = false
+        var tableRowConsumed = false
+        // 课前节号(<=0)只有在文件里声明了对应时间行时才保留, 否则仍按原规则钳到第 1 节
+        val declaredEdgeNodes = declaredEdgeNodes(lines.drop(bodyStart))
         var chkExpected: String? = null
         var chkLine: String? = null
 
@@ -134,9 +137,10 @@ internal object SleepyNativeParser {
 
             when (prefix) {
                 "T" -> {
-                    // 首次 T 行已被 pass 1 消化(tSeen=true), 这里跳过它; 二次 T 行入 dropped
-                    if (tSeen) continue
+                    // 首次 T 行已被 pass 1 消化, 这里跳过它; 二次 T 行入 dropped 并提示
+                    if (tSeen && !tableRowConsumed) { tableRowConsumed = true; continue }
                     dropped.add(shorten(line))
+                    secondTableHeader = true
                 }
                 "Z" -> {
                     // z|chk=crc32:xxxxxxxx — 记录, 结束时校验
@@ -168,7 +172,8 @@ internal object SleepyNativeParser {
                     seenCourseLines = true
                     seenExactLines.add(line)
                     parseCourseLine(
-                        line, defaultTableId, defaultColor, tableName, courses, dropped, warnings
+                        line, defaultTableId, defaultColor, tableName, courses, dropped, warnings,
+                        declaredEdgeNodes
                     )
                 }
                 else -> {
@@ -203,7 +208,7 @@ internal object SleepyNativeParser {
                 name = h.name,
                 nodesPerDay = h.nodesPerDay,
                 timeJson = periodNodeTimes.entries.joinToString(",", "[", "]") { (node, se) ->
-                    """{"node":$node,"start":"${SleepyNativeFormat.fmtTime(se.first)}","end":"${SleepyNativeFormat.fmtTime(se.second)}"}"""
+                    timeRowJson(node, se)
                 }
             )
         }
@@ -253,7 +258,7 @@ internal object SleepyNativeParser {
         // timeJson 序列化(稀疏语义: 只写声明过的节)
         val timeJson = if (nodeTimes.isEmpty()) "" else {
             nodeTimes.entries.joinToString(",", "[", "]") { (node, se) ->
-                """{"node":$node,"start":"${SleepyNativeFormat.fmtTime(se.first)}","end":"${SleepyNativeFormat.fmtTime(se.second)}"}"""
+                timeRowJson(node, se)
             }
         }
 
@@ -282,6 +287,26 @@ internal object SleepyNativeParser {
             importSourceJson = importSourceJson,
             jwSchoolSourceJson = jwSchoolSourceJson,
         )
+    }
+
+    /** 节号 <=0 的行是课前时段, 带上 edge 标记, 否则编辑器会把它当标准节次 */
+    private fun timeRowJson(node: Int, se: Pair<LocalTime, LocalTime>): String {
+        val edge = if (node <= 0) ",\"edge\":\"before\"" else ""
+        return """{"node":$node,"start":"${SleepyNativeFormat.fmtTime(se.first)}","end":"${SleepyNativeFormat.fmtTime(se.second)}"$edge}"""
+    }
+
+    private fun declaredEdgeNodes(body: List<String>): Set<Int> {
+        val times = mutableMapOf<Int, Pair<LocalTime, LocalTime>>()
+        val periodTimes = mutableMapOf<Int, Pair<LocalTime, LocalTime>>()
+        for (raw in body) {
+            val line = raw.trim()
+            when {
+                line.startsWith("N", ignoreCase = true) -> parseNodeLine(line, times, mutableListOf())
+                line.startsWith("Pn", ignoreCase = true) ->
+                    parsePeriodNodeLine(line.substring(2), periodTimes, mutableListOf())
+            }
+        }
+        return (times.keys + periodTimes.keys).filterTo(mutableSetOf()) { it <= 0 }
     }
 
     private fun isMagicLine(line: String): Boolean =
@@ -335,7 +360,7 @@ internal object SleepyNativeParser {
         val nodeNo = cols.getOrNull(0)?.trim()?.toIntOrNull()
         val start = cols.getOrNull(1)?.let { SleepyNativeFormat.parseClock(it) }
         val end = cols.getOrNull(2)?.let { SleepyNativeFormat.parseClock(it) }
-        val ok = nodeNo != null && nodeNo > 0 && start != null && end != null && start.isBefore(end)
+        val ok = nodeNo != null && nodeNo >= SleepyNativeFormat.MIN_EDGE_NODE && start != null && end != null && start.isBefore(end)
         if (!ok) {
             dropped.add(shorten(line))
             return
@@ -388,7 +413,7 @@ internal object SleepyNativeParser {
         val nodeNo = cols.getOrNull(0)?.trim()?.toIntOrNull()
         val start = cols.getOrNull(1)?.let { SleepyNativeFormat.parseClock(it) }
         val end = cols.getOrNull(2)?.let { SleepyNativeFormat.parseClock(it) }
-        val ok = nodeNo != null && nodeNo > 0 && start != null && end != null && start.isBefore(end)
+        val ok = nodeNo != null && nodeNo >= SleepyNativeFormat.MIN_EDGE_NODE && start != null && end != null && start.isBefore(end)
         if (!ok) {
             dropped.add(shorten("Pn$body"))
             return
@@ -409,7 +434,8 @@ internal object SleepyNativeParser {
         tableName: String,
         courses: MutableList<CourseEntity>,
         dropped: MutableList<String>,
-        warnings: MutableList<String>
+        warnings: MutableList<String>,
+        declaredEdgeNodes: Set<Int>
     ) {
         var cols = splitRespectingEscape(line.substring(1))
         // 全角｜次级分隔符: 仅当半角切分列数 < 10 且全角重切恰好补齐到规范列数(10 或 11=带别名)时(§7.6)
@@ -444,7 +470,11 @@ internal object SleepyNativeParser {
         }
         var (nodeStart, nodeEnd) = span
         if (nodeEnd < nodeStart) { val t = nodeStart; nodeStart = nodeEnd; nodeEnd = t; markClamped(line, dropped) }
-        if (nodeStart < 1) { nodeStart = 1; markClamped(line, dropped) }
+        if (nodeStart < 1 && nodeStart !in declaredEdgeNodes) {
+            nodeStart = 1
+            nodeEnd = maxOf(nodeEnd, nodeStart)
+            markClamped(line, dropped)
+        }
         val step = nodeEnd - nodeStart + 1
 
         // weekSpec(4列)
@@ -523,6 +553,7 @@ internal object SleepyNativeParser {
                 day = day,
                 startNode = nodeStart,
                 step = step,
+                isIrregularNode = nodeStart <= 0,
                 startWeek = wStart,
                 endWeek = wEnd,
                 type = weekParsed.type,

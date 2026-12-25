@@ -1055,7 +1055,7 @@ fun CardsGridView(
                 Box(
                     modifier = Modifier.fillMaxWidth().height(gridH).drawBehind {
                         if (!showSeparators) return@drawBehind
-                        val lineColor = colors.outlineVariant.copy(alpha = 0.42f)
+                        val lineColor = colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.gridLine)
                         val stroke = 0.7.dp.toPx()
                         val firstColumn = timeW.toPx() + gapW.toPx() / 2f
                         val breakBands = mealBreakAfterRows.mapNotNull { row ->
@@ -1660,7 +1660,7 @@ private fun SingleTimeHeadCell(slot: TimeSlot, scale: Float = 1f, modifier: Modi
             modifier = (visibleWidth?.let { Modifier.width(it) } ?: Modifier.fillMaxWidth())
                 .fillMaxHeight()
                 .clip(shape)
-                .background(if (isPh) colors.surfaceContainerLow.copy(alpha = 0.5f) else colors.surfaceContainerLow)
+                .background(if (isPh) colors.surfaceContainerLow.copy(alpha = SleepyTheme.Alpha.placeholder) else colors.surfaceContainerLow)
                 .then(
                     if (onToggleExpand != null) Modifier.noRippleClickable { onToggleExpand() }
                     else Modifier
@@ -2104,7 +2104,7 @@ private fun DaySummaryCell(
                 val showNumberOnly = layoutResult.lineCount > 1
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(50))
+                        .clip(SleepyTheme.pillShape)
                         .background(chipBg)
                         .padding(horizontal = sd(7f), vertical = sd(2f))
                 ) {

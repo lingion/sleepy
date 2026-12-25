@@ -1,5 +1,9 @@
 package com.lingion.sleepy.ui.screen.edit
 
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.imePadding
+import com.lingion.sleepy.ui.component.SleepySubpageScaffold
+import com.lingion.sleepy.ui.component.DialogActionButtons
 import com.lingion.sleepy.ui.theme.noRippleGlassClickable
 import com.lingion.sleepy.util.AppPrefs
 
@@ -32,8 +36,6 @@ import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Edit
@@ -48,12 +50,9 @@ import androidx.compose.material3.Icon
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextField
-import androidx.compose.material3.Scaffold
 import com.lingion.sleepy.ui.component.liquidglass.GlassSwitch as Switch
 import androidx.compose.material3.Text
 import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton as TextButton
-import com.lingion.sleepy.ui.component.liquidglass.GlassTopAppBar as TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -97,6 +96,7 @@ import com.lingion.sleepy.ui.component.AccordionHeader
 import com.lingion.sleepy.ui.component.AccordionContent
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.theme.LocalUiStyle
+import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.UiStyle
 import com.lingion.sleepy.util.CourseColorUtil
@@ -569,7 +569,7 @@ private fun CourseEditor(
     saveError?.let { message ->
         AlertDialog(onDismissRequest = { saveError = null }, title = { Text(context.getString(R.string.occurrence_save_error_title)) },
             text = { Text(message) }, confirmButton = {
-                com.lingion.sleepy.ui.component.DialogActionButtons(
+                DialogActionButtons(
                     confirmText = stringResource(R.string.ok), onConfirm = { saveError = null }
                 )
             })
@@ -590,8 +590,8 @@ private fun CourseEditor(
     }
     pendingGroupColorHex?.let { hex ->
         val groupColorActions: @Composable () -> Unit = {
-            com.lingion.sleepy.ui.component.DialogActionButtons(
-                confirmText = stringResource(R.string.action_confirm),
+            DialogActionButtons(
+                confirmText = stringResource(R.string.ok),
                 onConfirm = {
                     pendingGroupColorHex = null
                     // 只进草稿, 不写库: 点保存课程时随整组草稿一起落库(见 applyGroupColorDraft),
@@ -697,28 +697,25 @@ private fun CourseEditor(
         return
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(if (editingCourse != null) R.string.edit_course else R.string.create_course)) },
-                navigationIcon = {
-                    if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier)
-                    } else {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = colors.background,
-                    titleContentColor = colors.onBackground,
-                    navigationIconContentColor = colors.onBackground,
-                    actionIconContentColor = colors.onBackground
-                )
-            )
-        },
-        containerColor = colors.background
+    SleepySubpageScaffold(
+        title = stringResource(if (editingCourse != null) R.string.edit_course else R.string.add_course_title),
+        onBack = onBack,
+        modifier = Modifier.imePadding(),
+        bottomBar = {
+            SleepyGlassActionButton(
+                onClick = { performSave() },
+                enabled = canSave && !saving,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                shape = glassButtonShape(SleepyTheme.Buttons.shape)
+            ) {
+                Icon(if (glasmioChromeEnabled()) Icons.Rounded.Check else Icons.Outlined.Check, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(stringResource(if (editingCourse != null) R.string.save_course else R.string.create_course_btn))
+            }
+        }
     ) { padding ->
         val glassScrollBehind = glasmioChromeEnabled()
         LazyColumn(
@@ -738,7 +735,7 @@ private fun CourseEditor(
             } else {
                 androidx.compose.foundation.layout.PaddingValues(0.dp)
             },
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)
         ) {
             item { Spacer(modifier = Modifier.height(2.dp)) }
 
@@ -922,21 +919,6 @@ private fun CourseEditor(
                 }
             }
 
-            item {
-                SleepyGlassActionButton(
-                    onClick = { performSave() },
-                    enabled = canSave && !saving,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        ,
-                    shape = glassButtonShape(SleepyTheme.Buttons.shape)
-                ) {
-                    Icon(if (glasmioChromeEnabled()) Icons.Rounded.Check else Icons.Outlined.Check, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(if (editingCourse != null) R.string.save_course else R.string.create_course_btn))
-                }
-            }
-
             if (editingCourse != null) {
                 item {
                     var showDeleteConfirm by remember { mutableStateOf(false) }
@@ -958,7 +940,7 @@ private fun CourseEditor(
 
                     if (showDeleteConfirm) {
                         val deleteActions: @Composable () -> Unit = {
-                            com.lingion.sleepy.ui.component.DialogActionButtons(
+                            DialogActionButtons(
                                 confirmText = stringResource(R.string.delete),
                                 onConfirm = {
                                     showDeleteConfirm = false
@@ -1344,7 +1326,7 @@ private fun ValidationCard(issues: List<ValidationIssue>) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
             .background(colors.errorContainer)
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -1381,7 +1363,7 @@ private fun CardSection(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(SleepyTheme.shapes.extraLarge)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
             .background(colors.surfaceContainer)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -1459,9 +1441,9 @@ internal fun MeetingBlockEditor(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
             // 错误态: errorContainer 色块底替代 error 描边 (2026-08-25 色块统一)
-            .background(if (issues.isNotEmpty()) colors.errorContainer else colors.surfaceContainerHigh)
+            .background(if (issues.isNotEmpty()) colors.errorContainer else colors.surfaceContainer)
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -1977,7 +1959,6 @@ private fun EdgeCandidatePickerDialog(
     onDismiss: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
-    val nativeActions = LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.irregular_node_pick)) },
@@ -2021,15 +2002,12 @@ private fun EdgeCandidatePickerDialog(
             }
         },
         confirmButton = {
-            Button(
-                onClick = onDismiss,
-                shape = if (nativeActions) null else SleepyTheme.Buttons.shape,
-                colors = if (nativeActions) null else ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                )
-            ) { Text(stringResource(R.string.cancel), maxLines = if (nativeActions) Int.MAX_VALUE else 1) }
-        }
+            DialogActionButtons(
+                confirmText = stringResource(R.string.cancel),
+                onConfirm = onDismiss,
+                confirmSecondary = true,
+            )
+        },
     )
 }
 
@@ -2040,7 +2018,6 @@ private fun NewEdgeSlotDialog(
     onConfirm: (start: String, end: String) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val nativeActions = LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
     var start by remember { mutableStateOf("") }
     var end by remember { mutableStateOf("") }
     AlertDialog(
@@ -2063,22 +2040,14 @@ private fun NewEdgeSlotDialog(
             }
         },
         confirmButton = {
-            Button(
-                enabled = parseHm(start) != null && parseHm(end) != null,
-                onClick = { onConfirm(start, end) },
-                shape = if (nativeActions) null else SleepyTheme.Buttons.shape
-            ) { Text(stringResource(R.string.edge_insert_ok), maxLines = if (nativeActions) Int.MAX_VALUE else 1) }
+            DialogActionButtons(
+                confirmText = stringResource(R.string.edge_insert_ok),
+                confirmEnabled = parseHm(start) != null && parseHm(end) != null,
+                onConfirm = { onConfirm(start, end) },
+                dismissText = stringResource(R.string.cancel),
+                onDismiss = onDismiss,
+            )
         },
-        dismissButton = {
-            Button(
-                onClick = onDismiss,
-                shape = if (nativeActions) null else SleepyTheme.Buttons.shape,
-                colors = if (nativeActions) null else ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                )
-            ) { Text(stringResource(R.string.cancel), maxLines = if (nativeActions) Int.MAX_VALUE else 1) }
-        }
     )
 }
 
@@ -2091,7 +2060,6 @@ private fun SlotEditDialog(
     onConfirm: (start: String, end: String) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val nativeActions = LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
     var start by remember(node) { mutableStateOf(initialStart) }
     var end by remember(node) { mutableStateOf(initialEnd) }
     AlertDialog(
@@ -2114,22 +2082,14 @@ private fun SlotEditDialog(
             }
         },
         confirmButton = {
-            Button(
-                enabled = parseHm(start) != null && parseHm(end) != null,
-                onClick = { onConfirm(start, end) },
-                shape = if (nativeActions) null else SleepyTheme.Buttons.shape
-            ) { Text(stringResource(R.string.edge_insert_ok), maxLines = if (nativeActions) Int.MAX_VALUE else 1) }
+            DialogActionButtons(
+                confirmText = stringResource(R.string.edge_insert_ok),
+                confirmEnabled = parseHm(start) != null && parseHm(end) != null,
+                onConfirm = { onConfirm(start, end) },
+                dismissText = stringResource(R.string.cancel),
+                onDismiss = onDismiss,
+            )
         },
-        dismissButton = {
-            Button(
-                onClick = onDismiss,
-                shape = if (nativeActions) null else SleepyTheme.Buttons.shape,
-                colors = if (nativeActions) null else ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                )
-            ) { Text(stringResource(R.string.cancel), maxLines = if (nativeActions) Int.MAX_VALUE else 1) }
-        }
     )
 }
 
@@ -2168,7 +2128,7 @@ private fun GroupColorSection(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (hasCustom) {
-                    androidx.compose.material3.OutlinedButton(
+                    FilledTonalButton(
                         onClick = onResetGroupColor,
                         shape = SleepyTheme.shapes.medium,
                     ) {
@@ -2504,7 +2464,7 @@ private fun AutoColorDot(selected: Boolean, onClick: () -> Unit, modifier: Modif
         ) {
             Text(
                 text = stringResource(R.string.label_from),
-                fontSize = 11.sp,
+                fontSize = MaterialTheme.typography.labelSmall.fontSize,
                 color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.align(Alignment.Center)
             )
@@ -2531,7 +2491,7 @@ private fun CustomColorDot(hex: String?, onClick: () -> Unit, modifier: Modifier
             if (hex == null) {
                 Text(
                     text = "＋",
-                    fontSize = 16.sp,
+                    fontSize = MaterialTheme.typography.bodyLarge.fontSize,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.align(Alignment.Center)
                 )

@@ -6,13 +6,18 @@ import androidx.compose.runtime.setValue
 import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.data.entity.PeriodTableEntity
 import com.lingion.sleepy.data.entity.TimeTableEntity
+import com.lingion.sleepy.util.HolidayTransferEntry
 
 /** 改动前的全库快照 — periodTables+tables+courses+默认表 id (issue#40 起含独立时间节次表)。 */
 data class UndoSnapshot(
     val periodTables: List<PeriodTableEntity> = emptyList(),
     val tables: List<TimeTableEntity>,
     val courses: List<CourseEntity>,
-    val defaultTableId: Long?
+    val defaultTableId: Long?,
+    /** 各课表的调休映射(存在偏好里, 删表会一并清掉)。 */
+    val holidayTransfers: Map<Long, List<HolidayTransferEntry>> = emptyMap(),
+    /** 当时的当前课表(存在偏好里, 删当前表会改写到继任表)。 */
+    val currentTableId: Long? = null
 )
 
 /**
@@ -71,7 +76,9 @@ object UndoManager {
         tables: List<TimeTableEntity>,
         courses: List<CourseEntity>,
         defaultTableId: Long?,
-        periodTables: List<PeriodTableEntity> = emptyList()
+        periodTables: List<PeriodTableEntity> = emptyList(),
+        holidayTransfers: Map<Long, List<HolidayTransferEntry>> = emptyMap(),
+        currentTableId: Long? = null
     ) {
         if (restoring || maxDepth == 0) return
         // 新用户动作 = 历史从 redo 分叉 — redo 立即作废(标准 undo/redo 语义)。
@@ -81,7 +88,7 @@ object UndoManager {
             if (batchCaptured) return   // 批内已有本动作快照 — 保动作链起点
             batchCaptured = true
         }
-        val snap = UndoSnapshot(periodTables, tables, courses, defaultTableId)
+        val snap = UndoSnapshot(periodTables, tables, courses, defaultTableId, holidayTransfers, currentTableId)
         undoStack = (undoStack + snap).trimmed()
     }
 

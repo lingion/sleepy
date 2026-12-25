@@ -1,18 +1,19 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.rememberSleepyMessages
 import com.lingion.sleepy.ui.theme.noRippleGlassClickable
 import com.lingion.sleepy.ui.component.liquidglass.GlassControlLayout
 import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
-import android.widget.Toast
 import android.os.Build
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -27,7 +28,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccessTime
@@ -39,7 +39,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextField
 import com.lingion.sleepy.ui.component.liquidglass.GlassSwitch as Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimePicker
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDialog
@@ -102,7 +101,6 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import com.lingion.sleepy.util.AppClock
 import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
-import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 
 private enum class DailyReminderTimeTarget { Today, Tomorrow }
 
@@ -411,6 +409,8 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
         return reasons.takeIf { it.isNotEmpty() }
     }
 
+    val messages = rememberSleepyMessages()
+
     // 真正启动投放的单一入口 — 闸门放行 / 用户明知降级仍要投放, 都走这里。
     fun startFluidTestCast() {
         try {
@@ -421,11 +421,11 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                     com.lingion.sleepy.widget.notification.FluidCloudService::class.java
                 ).setAction(com.lingion.sleepy.widget.notification.FluidCloudService.ACTION_TEST)
             )
-            Toast.makeText(context, R.string.reminder_fluid_test_started, Toast.LENGTH_SHORT).show()
+            messages.show(context.getString(R.string.reminder_fluid_test_started))
             fluidTesting = true
         } catch (t: Throwable) {
             android.util.Log.w("ReminderScreen", "fluid test start failed", t)
-            Toast.makeText(context, R.string.reminder_fluid_test_start_failed, Toast.LENGTH_SHORT).show()
+            messages.show(context.getString(R.string.reminder_fluid_test_start_failed))
         }
     }
 
@@ -445,7 +445,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                 showFluidGateDialog = true
             }
         } else {
-            Toast.makeText(context, R.string.reminder_fluid_test_permission_denied, Toast.LENGTH_LONG).show()
+            messages.show(context.getString(R.string.reminder_fluid_test_permission_denied))
         }
     }
 
@@ -566,16 +566,17 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
 
     com.lingion.sleepy.ui.component.SleepySubpageScaffold(
         title = stringResource(R.string.reminder_title),
+        messages = messages,
         onBack = onBack,
     ) { padding ->
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = padding.calculateTopPadding() + 16.dp,
-                bottom = padding.calculateBottomPadding() + 16.dp,
+                start = SettingsLayout.pageInset,
+                end = SettingsLayout.pageInset,
+                top = padding.calculateTopPadding() + SettingsLayout.pageInset,
+                bottom = padding.calculateBottomPadding() + SettingsLayout.pageInset,
             ),
             verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)
         ) {
@@ -608,10 +609,6 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                         Switch(
                             checked = masterEnabled,
                             onCheckedChange = { onMasterToggle(it) },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = colors.onPrimary,
-                                checkedTrackColor = colors.primary
-                            )
                         )
                     }
                 }
@@ -666,10 +663,6 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                                     AppPrefs.setBeforeClassEnabled(context, on)
                                     ReminderRescheduler.request()
                                 },
-                                colors = SwitchDefaults.colors(
-                                    checkedThumbColor = colors.onPrimary,
-                                    checkedTrackColor = colors.primary
-                                )
                             )
                         }
 
@@ -766,8 +759,8 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                                             style = MaterialTheme.typography.labelSmall,
                                             color = colors.primary,
                                             modifier = Modifier
-                                                .clip(RoundedCornerShape(50))
-                                                .background(colors.primary.copy(alpha = 0.12f))
+                                                .clip(SleepyTheme.pillShape)
+                                                .background(colors.primary.copy(alpha = SleepyTheme.Alpha.tinted))
                                                 .padding(horizontal = 6.dp, vertical = 2.dp)
                                         )
                                     }
@@ -855,11 +848,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                                                     } catch (t: Throwable) {
                                                         android.util.Log.w("ReminderScreen", "fluid test stop failed", t)
                                                         fluidTesting = false
-                                                        Toast.makeText(
-                                                            context,
-                                                            R.string.reminder_fluid_test_stop_failed,
-                                                            Toast.LENGTH_SHORT
-                                                        ).show()
+                                                        messages.show(context.getString(R.string.reminder_fluid_test_stop_failed))
                                                     }
                                                 },
                                                 modifier = Modifier.weight(1f),
@@ -1027,10 +1016,6 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                                     AppPrefs.setDailyReminderEnabled(context, enabled)
                                     ReminderRescheduler.request()
                                 },
-                                colors = SwitchDefaults.colors(
-                                    checkedThumbColor = colors.onPrimary,
-                                    checkedTrackColor = colors.primary
-                                )
                             )
                         }
 
@@ -1111,10 +1096,6 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                                     AppPrefs.setHolidayReminderRulesEnabled(context, it)
                                     ReminderRescheduler.request()
                                 },
-                                colors = SwitchDefaults.colors(
-                                    checkedThumbColor = colors.onPrimary,
-                                    checkedTrackColor = colors.primary
-                                )
                             )
                         }
                         if (!dateRulesEnabled) {
@@ -1300,7 +1281,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
         val nativeDialogActions = LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
         val actions: @Composable () -> Unit = {
             com.lingion.sleepy.ui.component.DialogActionButtons(
-                confirmText = stringResource(R.string.action_confirm),
+                confirmText = stringResource(R.string.ok),
                 onConfirm = {
                     val h = String.format("%02d", timeState.hour)
                     val m = String.format("%02d", timeState.minute)
@@ -1394,10 +1375,6 @@ private fun ReminderToggleRow(
                     checked = checked,
                     onCheckedChange = onCheckedChange,
                     enabled = enabled,
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = colors.onPrimary,
-                        checkedTrackColor = colors.primary,
-                    ),
                 )
             },
             onClick = { onCheckedChange(!checked) },
@@ -1423,8 +1400,8 @@ private fun ReminderToggleRow(
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.primary,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(50))
-                            .background(colors.primary.copy(alpha = 0.12f))
+                            .clip(SleepyTheme.pillShape)
+                            .background(colors.primary.copy(alpha = SleepyTheme.Alpha.tinted))
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     )
                 }
@@ -1438,10 +1415,6 @@ private fun ReminderToggleRow(
             checked = checked,
             onCheckedChange = onCheckedChange,
             enabled = enabled,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = colors.onPrimary,
-                checkedTrackColor = colors.primary
-            )
         )
     }
 }
@@ -1468,7 +1441,7 @@ private fun ReminderCard(content: @Composable () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
             .background(colors.surfaceContainer)
             .padding(16.dp)
     ) {
@@ -1521,12 +1494,20 @@ private fun ReminderReliabilityCard(
         if (snapshot == null) {
             Text(stringResource(R.string.loading), style = MaterialTheme.typography.bodySmall)
         } else {
+            // 四行状态共用同一行高与字号, 未就绪的行可点击跳转设置
+            val rowModifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 44.dp)
+            val contentModifier = Modifier
+                .wrapContentHeight(Alignment.CenterVertically)
+                .padding(vertical = 4.dp)
             Text(
                 stringResource(R.string.reminder_reliability_notification,
                     stringResource(if (snapshot.notificationPermissionGranted) R.string.reminder_reliability_ready else R.string.reminder_reliability_missing)),
-                modifier = Modifier.fillMaxWidth()
-                    .then(if (snapshot.notificationPermissionGranted) Modifier else Modifier.noRippleClickable(onNotificationPermission)),
-                style = MaterialTheme.typography.bodySmall,
+                modifier = rowModifier
+                    .then(if (snapshot.notificationPermissionGranted) Modifier else Modifier.noRippleClickable(onNotificationPermission))
+                    .then(contentModifier),
+                style = SettingsLayout.descriptionStyle,
                 color = if (snapshot.notificationPermissionGranted) colors.onSurfaceVariant else colors.primary,
             )
             Text(
@@ -1535,29 +1516,26 @@ private fun ReminderReliabilityCard(
                         ReminderTransportState.DEGRADED_INEXACT_ALARM -> R.string.reminder_reliability_degraded
                         else -> if (snapshot.exactAlarmAllowed) R.string.reminder_reliability_ready else R.string.reminder_reliability_missing
                     })),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 44.dp)
+                modifier = rowModifier
                     .then(if (snapshot.exactAlarmAllowed) Modifier else Modifier.noRippleClickable(onExactAlarmSettings))
-                    .padding(vertical = 8.dp),
+                    .then(contentModifier),
                 style = SettingsLayout.descriptionStyle,
                 color = if (snapshot.exactAlarmAllowed) colors.onSurfaceVariant else colors.primary,
             )
             Text(
                 stringResource(R.string.reminder_reliability_battery,
                     stringResource(if (snapshot.batteryOptimizationIgnored) R.string.reminder_reliability_ready else R.string.reminder_reliability_missing)),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 44.dp)
+                modifier = rowModifier
                     .then(if (snapshot.batteryOptimizationIgnored) Modifier else Modifier.noRippleClickable(onBatterySettings))
-                    .padding(vertical = 8.dp),
+                    .then(contentModifier),
                 style = SettingsLayout.descriptionStyle,
                 color = if (snapshot.batteryOptimizationIgnored) colors.onSurfaceVariant else colors.primary,
             )
             Text(
                 stringResource(R.string.reminder_reliability_widget,
                     stringResource(if (snapshot.widgetBound) R.string.reminder_reliability_ready else R.string.reminder_reliability_missing)),
-                style = MaterialTheme.typography.bodySmall,
+                modifier = rowModifier.then(contentModifier),
+                style = SettingsLayout.descriptionStyle,
                 color = colors.onSurfaceVariant,
             )
             Text(stringResource(R.string.settings_reminder_widget_optional),

@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
@@ -1107,7 +1106,7 @@ private fun ConflictCourseCard(
                 text = name,
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 10.sp,
+                    fontSize = SleepyTextStyle.smallMeta().fontSize,
                     lineHeight = 13.sp,
                     textDecoration = textDecoration
                 ),
@@ -1128,7 +1127,7 @@ private fun ConflictCourseCard(
                         text = name,
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontWeight = FontWeight.SemiBold,
-                            fontSize = 10.sp,
+                            fontSize = SleepyTextStyle.smallMeta().fontSize,
                             lineHeight = 13.sp,
                             textDecoration = textDecoration
                         ),
@@ -1171,7 +1170,7 @@ private fun ConflictBadge(hiddenCount: Int, onClick: () -> Unit, modifier: Modif
                 if (single) Modifier.size(BADGE_SIZE_DP.dp)
                 else Modifier.height(BADGE_SIZE_DP.dp).width(BADGE_SIZE_DP.dp * 1.7f)
             )
-            .clip(RoundedCornerShape(50))
+            .clip(SleepyTheme.pillShape)
             .background(colors.surface)
             .noRippleCombinedClickable(onClick, onLongClick),
         contentAlignment = Alignment.Center

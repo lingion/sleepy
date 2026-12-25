@@ -23,6 +23,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowToast
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -85,10 +87,17 @@ class NativeFormatOrderContractTest {
         show {
             if (sharingPeriod) PeriodTableShareSheet(period, onDismiss = {}) else ShareScheduleSheet(table, emptyList(), onDismiss = {})
         }
-        assertEquals(titles(R.string.export_web_link_title, R.string.export_native_title, R.string.export_share_title,
+        assertEquals(titles(R.string.export_web_link_title, R.string.settings_export_native_file_title, R.string.export_share_title,
             R.string.export_json_title, R.string.export_ics_title), actionTitles())
         sharingPeriod = true
         assertEquals(titles(R.string.period_table_share_native_title, R.string.period_table_share_json_title), actionTitles())
     }
 
+    /** 系统没有可接收分享的应用时, 弹层里要有提示而不是没有反应。 */
+    @Test fun shareSheetReportsFailureWhenNothingCanReceiveTheShare() {
+        show { ShareScheduleSheet(table, emptyList(), onDismiss = {}) }
+        shadowOf(app).checkActivities(true)
+        compose.onNodeWithText(app.getString(R.string.export_share_title)).performClick()
+        compose.waitUntil(10_000) { ShadowToast.getTextOfLatestToast() == app.getString(R.string.export_failed) }
+    }
 }

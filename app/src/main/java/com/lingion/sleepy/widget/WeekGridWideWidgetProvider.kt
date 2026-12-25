@@ -60,6 +60,7 @@ abstract class WeekGridWideWidgetProvider : AppWidgetProvider() {
                         (w * density).toInt().coerceAtLeast(1), (h * density).toInt().coerceAtLeast(1))
                     val views = RemoteViews(context.packageName, R.layout.widget_bitmap_container)
                     views.setImageViewBitmap(R.id.widget_bitmap, bitmap)
+                    views.setContentDescription(R.id.widget_bitmap, WidgetDescription.of(context, manager, id, data))
                     views.setOnClickPendingIntent(R.id.widget_bitmap, PendingIntent.getActivity(context,
                         WidgetRoutes.tapRequestCode(id), WidgetRoutes.tapIntent(context),
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
@@ -74,11 +75,7 @@ abstract class WeekGridWideWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onDeleted(context: Context, ids: IntArray) {
-        for (id in ids) {
-            WidgetBindingStore.remove(context, id)
-            TodayWidgetAppearanceStore.remove(context, id)
-            WeekGridWideSettingsStore.remove(context, id)
-        }
+        for (id in ids) WidgetInstanceCleanup.clear(context, id)
         super.onDeleted(context, ids)
     }
 

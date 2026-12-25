@@ -70,6 +70,27 @@ class WidgetBoundarySchedulerTest {
         }
     }
 
+    @Test
+    fun `list widget alarm uses the schedule time zone instead of the device zone`() {
+        val expected = date.atTime(8, 45).atZone(AppClock.zone).toInstant().toEpochMilli()
+        val old = TimeZone.getDefault()
+        try {
+            TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"))
+            assertEquals(expected, WidgetBoundaryScheduler.minuteEpoch(date, 8 * 60 + 45))
+        } finally {
+            TimeZone.setDefault(old)
+        }
+    }
+
+    @Test
+    fun `every today and two day variant is scheduled`() {
+        val families = WidgetBoundaryScheduler.BOUNDARY_FAMILIES
+        assertTrue(TodayWideWidgetReceiver::class.java in families)
+        assertTrue(TwoDayWideWidgetReceiver::class.java in families)
+        assertTrue(TodaySmallWidgetReceiver::class.java in families)
+        assertTrue(WeekGridSmallWidgetProvider::class.java in families)
+    }
+
     /** 读取、计算、取消与设置必须在同一把锁内，否则较早的计算会覆盖较新的闹钟。 */
     @Test
     fun `arming the alarm is serialized`() {

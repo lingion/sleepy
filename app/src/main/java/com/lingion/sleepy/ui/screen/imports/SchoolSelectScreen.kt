@@ -341,8 +341,7 @@ fun SchoolSelectScreen(
                         // Glasmio's native placeholder is a single-line iOS label. The full
                         // Material copy wraps at 360dp, so keep the same meaning in a compact
                         // localized form for the glass control.
-                        placeholder = stringResource(R.string.search_school_url)
-                            .replace("教务系统", "教务"),
+                        placeholder = stringResource(R.string.search_school_url_short),
                         closeContentDescription = stringResource(R.string.cancel),
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -367,7 +366,7 @@ fun SchoolSelectScreen(
                 }
                 Text(
                     text = stringResource(R.string.school_pinyin_hint),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = SettingsLayout.pageInset),
                     style = SettingsLayout.descriptionStyle,
                     color = colors.onSurfaceVariant,
                 )
@@ -402,7 +401,7 @@ fun SchoolSelectScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 4.dp),
+                    .padding(horizontal = SettingsLayout.pageInset, vertical = 4.dp),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
@@ -421,9 +420,10 @@ fun SchoolSelectScreen(
 
             if (isUrl) {
                 // Keep exact catalogue identities so typed URLs cannot bypass admission prompts.
-                val urlSelections = remember(query, schools, urlProtocol) {
+                val customSchoolName = stringResource(R.string.custom_school_name)
+                val urlSelections = remember(query, schools, urlProtocol, customSchoolName) {
                     SchoolDomainMatch.selectionsForUrl(
-                        normalizeUrl(query.trim()), schools, urlProtocol, "自定义教务"
+                        normalizeUrl(query.trim()), schools, urlProtocol, customSchoolName
                     )
                 }
                 if (urlSelections.size == 1) {

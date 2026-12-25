@@ -114,6 +114,16 @@ class EditTableTargetIsolationTest {
         assertEquals(1L, model.state.value.selectedTableId)
     }
 
+    @Test fun courseCountMergesRowsOfTheSameCourse() {
+        runBlocking {
+            db.courseDao().insert(course(2, "Twice a week"))
+            db.courseDao().insert(course(2, "Twice a week").copy(day = 3))
+        }
+        val content = model.observeTableEditorContent(2)
+        await { content.value != null }
+        assertEquals(1, content.value!!.courseCount)
+    }
+
     @Test fun openingAndSavingAnotherBoundTableUsesItsOwnScheduleWithoutChangingSelection() {
         val (selectedPeriod, editedPeriod) = bindDistinctSchedules()
         var saved = false

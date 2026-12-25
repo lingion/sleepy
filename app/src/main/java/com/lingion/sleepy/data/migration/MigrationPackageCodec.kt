@@ -69,12 +69,18 @@ object MigrationPackageCodec {
         } catch (error: Exception) {
             throw MigrationPackageException("backup ZIP unreadable", error)
         }
-        val m = manifest ?: throw MigrationPackageException("manifest.json missing")
+        val m = manifest ?: throw MigrationPackageException(
+            "manifest.json missing", reason = MigrationPackageException.Reason.NOT_BACKUP,
+        )
         if (m.format != MigrationBackup.FORMAT) {
-            throw MigrationPackageException("unknown backup format: ${m.format}")
+            throw MigrationPackageException(
+                "unknown backup format: ${m.format}", reason = MigrationPackageException.Reason.NOT_BACKUP,
+            )
         }
         if (m.version > MigrationBackup.VERSION) {
-            throw MigrationPackageException("backup made by newer Sleepy (v${m.version})")
+            throw MigrationPackageException(
+                "backup made by newer Sleepy (v${m.version})", reason = MigrationPackageException.Reason.NEWER_VERSION,
+            )
         }
         return MigrationPackageContent(m, known, unknown.sorted())
     }

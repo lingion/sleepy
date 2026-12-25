@@ -35,6 +35,7 @@ open class WeekViewWidgetReceiver : AppWidgetProvider() {
         // SMALL 变体: compact 分支内部还有 150dp 升档闸, 这里直接传 variant
         val variant = variantHint
         val data = loadDataSync(context, id)
+        if (data.loadFailed) return
         val opts = awm.getAppWidgetOptions(id)
         val (wDp, hDp) = RemoteViewsWidgetHelper.computeSizeDp(opts)
         // issue#31 荣耀 4×5: 内容超出容器 → pushScrollable (WeekList v1.0.36 同构),
@@ -106,13 +107,23 @@ open class WeekViewWidgetReceiver : AppWidgetProvider() {
             )
         } else {
             // 超出 — 可滚动: 壳图 = 原渲染器按容器尺寸画 (首屏), 条带 = 全展开长图
-            val shell = WidgetBitmapRenderers.renderWeekView(context, data, wDp.toFloat(), hDp.toFloat(), variant)
+            // 半透明时首屏内容会透过条带形成两层文字, 与今日/两天一致: 不推壳图并隐藏
+            val translucent = (data.appearance?.opacity ?: 100) < 100
+            val shell = if (translucent) null else
+                WidgetBitmapRenderers.renderWeekView(context, data, wDp.toFloat(), hDp.toFloat(), variant)
             RemoteViewsWidgetHelper.pushScrollable(
                 context, awm, id, TAG,
                 layoutRes = com.lingion.sleepy.R.layout.widget_scroll_weeklist,
                 shellBitmap = shell,
                 scopeExtra = ScrollStripService.StripFactory.SCOPE_WEEKVIEW,
-                pushGen = gen
+                configureViews = { views ->
+                    views.setViewVisibility(
+                        com.lingion.sleepy.R.id.widget_shell,
+                        if (translucent) android.view.View.INVISIBLE else android.view.View.VISIBLE
+                    )
+                },
+                pushGen = gen,
+                stripVariant = variant
             )
         }
     }
@@ -150,7 +161,7 @@ open class WeekViewWidgetReceiver : AppWidgetProvider() {
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         super.onDeleted(context, appWidgetIds)
-        for (id in appWidgetIds) { WidgetBindingStore.remove(context, id); WidgetScrollStore.remove(context, id); WidgetCompactWindowStore.remove(context, id); TodayWidgetAppearanceStore.remove(context, id) }
+        for (id in appWidgetIds) WidgetInstanceCleanup.clear(context, id)
     }
 
     companion object {
@@ -234,8 +245,9 @@ open class WeekViewWidgetReceiver : AppWidgetProvider() {
                         WeekData(days = days, hasTable = true, isDark = isDark, themeKey = themeKey, semesterStatus = if (days.any { it.courses.isNotEmpty() } && status == DateUtils.SemesterStatus.AFTER_END) DateUtils.SemesterStatus.IN_RANGE else status, compactWindow = compactWindow, weekDisplayStatus = source.display.status)
                     }
                 }
-            } catch (_: Throwable) {
-                WeekData(days = emptyList(), hasTable = false, isDark = isDark, themeKey = themeKey)
+            } catch (e: Throwable) {
+                android.util.Log.e("WeekViewWidget", "load widget data failed id=$appWidgetId", e)
+                WeekData(days = emptyList(), hasTable = false, isDark = isDark, themeKey = themeKey, loadFailed = true)
             }.copy(appearance = TodayWidgetAppearanceStore.read(context, appWidgetId))
         }
     }

@@ -23,10 +23,12 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.lingion.sleepy.util.AppPrefs
+import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 import com.lingion.sleepy.ui.component.liquidglass.GlassHost
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -80,7 +82,18 @@ data class WakeUpColorScheme(
     val error: Color,
     val onError: Color,
     val errorContainer: Color,
-    val onErrorContainer: Color
+    val onErrorContainer: Color,
+
+    // 反色与色调角色: 默认从上面的角色推出, 预设与自定义主题无需逐套补值;
+    // 系统动态取色时传系统原值。primaryContainer 在两种明暗下都与 inverseSurface 反差足够。
+    val inverseSurface: Color = onSurface,
+    val inverseOnSurface: Color = surface,
+    val inversePrimary: Color = primaryContainer,
+    val surfaceTint: Color = primary,
+    val surfaceBright: Color =
+        if (surface.luminance() > surfaceContainerHighest.luminance()) surface else surfaceContainerHighest,
+    val surfaceDim: Color =
+        if (surface.luminance() > surfaceContainerHighest.luminance()) surfaceContainerHighest else surface
 )
 
 
@@ -88,7 +101,7 @@ data class WakeUpColorScheme(
  * WakeUpColorScheme → M3 ColorScheme: 阶段 9 收敛, 三分支共用一份角色映射,
  * 角色名与 M3 ColorScheme 完全同名同值, 视觉零差。
  */
-private fun wakeToM3Scheme(wc: WakeUpColorScheme, dark: Boolean): androidx.compose.material3.ColorScheme =
+internal fun wakeToM3Scheme(wc: WakeUpColorScheme, dark: Boolean): androidx.compose.material3.ColorScheme =
     if (dark) {
         darkColorScheme(
             primary = wc.primary, onPrimary = wc.onPrimary, primaryContainer = wc.primaryContainer, onPrimaryContainer = wc.onPrimaryContainer,
@@ -99,7 +112,9 @@ private fun wakeToM3Scheme(wc: WakeUpColorScheme, dark: Boolean): androidx.compo
             surfaceContainerLowest = wc.surfaceContainerLowest, surfaceContainerLow = wc.surfaceContainerLow,
             surfaceContainer = wc.surfaceContainer, surfaceContainerHigh = wc.surfaceContainerHigh, surfaceContainerHighest = wc.surfaceContainerHighest,
             outline = wc.outline, outlineVariant = wc.outlineVariant, scrim = wc.scrim,
-            error = wc.error, onError = wc.onError, errorContainer = wc.errorContainer, onErrorContainer = wc.onErrorContainer
+            error = wc.error, onError = wc.onError, errorContainer = wc.errorContainer, onErrorContainer = wc.onErrorContainer,
+            inverseSurface = wc.inverseSurface, inverseOnSurface = wc.inverseOnSurface, inversePrimary = wc.inversePrimary,
+            surfaceTint = wc.surfaceTint, surfaceBright = wc.surfaceBright, surfaceDim = wc.surfaceDim
         )
     } else {
         lightColorScheme(
@@ -111,7 +126,9 @@ private fun wakeToM3Scheme(wc: WakeUpColorScheme, dark: Boolean): androidx.compo
             surfaceContainerLowest = wc.surfaceContainerLowest, surfaceContainerLow = wc.surfaceContainerLow,
             surfaceContainer = wc.surfaceContainer, surfaceContainerHigh = wc.surfaceContainerHigh, surfaceContainerHighest = wc.surfaceContainerHighest,
             outline = wc.outline, outlineVariant = wc.outlineVariant, scrim = wc.scrim,
-            error = wc.error, onError = wc.onError, errorContainer = wc.errorContainer, onErrorContainer = wc.onErrorContainer
+            error = wc.error, onError = wc.onError, errorContainer = wc.errorContainer, onErrorContainer = wc.onErrorContainer,
+            inverseSurface = wc.inverseSurface, inverseOnSurface = wc.inverseOnSurface, inversePrimary = wc.inversePrimary,
+            surfaceTint = wc.surfaceTint, surfaceBright = wc.surfaceBright, surfaceDim = wc.surfaceDim
         )
     }
 
@@ -129,7 +146,9 @@ private fun m3SchemeToWake(s: androidx.compose.material3.ColorScheme): WakeUpCol
         surfaceContainerLowest = s.surfaceContainerLowest, surfaceContainerLow = s.surfaceContainerLow,
         surfaceContainer = s.surfaceContainer, surfaceContainerHigh = s.surfaceContainerHigh, surfaceContainerHighest = s.surfaceContainerHighest,
         outline = s.outline, outlineVariant = s.outlineVariant, scrim = s.scrim,
-        error = s.error, onError = s.onError, errorContainer = s.errorContainer, onErrorContainer = s.onErrorContainer
+        error = s.error, onError = s.onError, errorContainer = s.errorContainer, onErrorContainer = s.onErrorContainer,
+        inverseSurface = s.inverseSurface, inverseOnSurface = s.inverseOnSurface, inversePrimary = s.inversePrimary,
+        surfaceTint = s.surfaceTint, surfaceBright = s.surfaceBright, surfaceDim = s.surfaceDim
     )
 
 val LightScheme = WakeUpColorScheme(
@@ -357,6 +376,8 @@ object SleepyTextStyle {
     fun smallMeta() = TextStyle(fontSize = 10.sp, lineHeight = 14.sp)
     fun dayLabel() = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold)
     fun sectionHead() = TextStyle(fontSize = 15.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium)
+    /** 液态玻璃风格的正文档: 对话框、菜单与语言菜单共用。 */
+    fun glassBody() = TextStyle(fontSize = 17.sp, lineHeight = 21.sp)
 }
 
 /** 全局访问入口 */
@@ -380,7 +401,8 @@ object SleepyTheme {
         @ReadOnlyComposable
         get() = SleepyTypography
 
-    /** 语义 alpha 档位 — 替代散落的野值,全 app 只许这几个 */
+    /** 语义 alpha 档位 — 界面代码只引用这里, 需要新语义先在此命名。
+     *  液态玻璃光学参数与取色器上的对比描边不属于语义档位, 留在原处。 */
     object Alpha {
         /** 高内容强调(时间轴文字/主容器上副文字) */
         const val highContent = 0.8f
@@ -398,11 +420,35 @@ object SleepyTheme {
          *  取 Material 3 disabled-content 档(androidx compose/material3
          *  tokens/CheckboxTokens.kt SelectedDisabledContainerOpacity = 0.38f)。 */
         const val dragDim = 0.38f
+
+        /** 禁用态内容 — 设置行在两种风格下共用 */
+        const val disabled = 0.38f
+
+        /** 极淡着色(关于页强调底、未选中分段底) */
+        const val tintedFaint = 0.08f
+
+        /** 占位底色(冲突占位卡、时间段冲突提示底) */
+        const val placeholder = 0.5f
+
+        /** 周课表网格线 — 格线密, 需要比 hairline 实一些 */
+        const val gridLine = 0.42f
+
+        /** 底部导航浮层底色 */
+        const val navSurface = 0.86f
+
+        /** 边缘预览浮层底色 */
+        const val floatingSurface = 0.94f
     }
 
     /** 统一输入框形状 — 全 app 输入框唯一档位(此前 large/medium 混用) */
     val fieldShape: CornerBasedShape
         get() = SleepyShapes.medium
+
+    /** 胶囊/圆点形状 — 两端全圆角的控件统一用它 */
+    val pillShape = RoundedCornerShape(percent = 50)
+
+    /** 玻璃样式的卡片圆角 — 设置卡与各页同级卡片统一用它 */
+    val glassCardShape = FlClashGlassShape(26f)
 
     /** 统一 4/8dp 间距网格（对齐 Material 3 8dp spacing system 与 GlasmioSpacing）。 */
     object Spacing {

@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.widget
 
+import com.lingion.sleepy.ui.theme.SleepyTheme
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -22,7 +23,7 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -145,7 +146,11 @@ object WidgetEditAppearanceSection : WidgetEditSection {
             }
         }
 
+        val previewSize = remember(scope.widgetId) {
+            WidgetAppearancePreview.previewSizeDp(context, scope.widgetId, 280, 120)
+        }
         val previewBitmap = remember(
+            previewSize,
             previewTodayData,
             previewTwoDayData,
             otherPreviewBitmap,
@@ -163,7 +168,7 @@ object WidgetEditAppearanceSection : WidgetEditSection {
                     val inputs = TwoDayWidgetReceiver.computeTwoDayWindowInputs(
                         context = context,
                         data = data,
-                        hDp = 120f,
+                        hDp = previewSize.second,
                         nowMin = TodayWidgetReceiver.currentNowMin(),
                         showCapsule = liveAppearance.showRemainingCourseCapsule,
                         forceScroll = scope.scrollEnabled
@@ -171,8 +176,8 @@ object WidgetEditAppearanceSection : WidgetEditSection {
                     WidgetBitmapRenderers.renderTwoDay(
                         context = context,
                         data = data.copy(appearance = liveAppearance),
-                        wDp = 280f,
-                        hDp = 120f,
+                        wDp = previewSize.first,
+                        hDp = previewSize.second,
                         visibleByCol = inputs.visibleByCol,
                         footerTexts = inputs.footerTexts,
                         statusByCol = inputs.statusByCol
@@ -183,8 +188,8 @@ object WidgetEditAppearanceSection : WidgetEditSection {
                     WidgetBitmapRenderers.renderToday(
                         context = context,
                         data = data.copy(appearance = liveAppearance),
-                        wDp = 280f,
-                        hDp = 120f,
+                        wDp = previewSize.first,
+                        hDp = previewSize.second,
                         showBackToToday = false
                     ).asImageBitmap()
                 }
@@ -207,7 +212,7 @@ object WidgetEditAppearanceSection : WidgetEditSection {
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(SettingsLayout.groupShape())
-                        .background(Color(0xFF30362E))
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
                         .padding(SettingsLayout.cardInset),
                     contentAlignment = Alignment.Center
                 ) {
@@ -342,13 +347,6 @@ object WidgetEditAppearanceSection : WidgetEditSection {
                 }
 
                 if (standardPreview) {
-                if (!SettingsLayout.isGlasmioSettings) {
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = SettingsLayout.dividerInset),
-                        color = SettingsLayout.separatorColor()
-                    )
-                }
-
                 SettingToggleRow(
                     label = stringResource(R.string.widget_course_color_marker),
                     checked = appearance.courseColorMarker,
@@ -357,13 +355,6 @@ object WidgetEditAppearanceSection : WidgetEditSection {
                     },
                     dbg = "widget_course_marker"
                 )
-
-                if (!SettingsLayout.isGlasmioSettings) {
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = SettingsLayout.dividerInset),
-                        color = SettingsLayout.separatorColor()
-                    )
-                }
 
                 SettingToggleRow(
                     label = stringResource(R.string.widget_show_remaining_course_capsule),
@@ -486,7 +477,7 @@ private fun AddCustomColorButton(
     ) {
         Canvas(modifier = Modifier.matchParentSize()) {
             drawCircle(
-                color = strokeColor.copy(alpha = 0.6f),
+                color = strokeColor.copy(alpha = SleepyTheme.Alpha.inactive),
                 style = Stroke(
                     width = 1.5.dp.toPx(),
                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 6f), 0f)

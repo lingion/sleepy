@@ -79,8 +79,6 @@ object WidgetBitmapRenderers {
     // hslToColorInt / pickCourseColor 本地副本已收敛至 util/CourseColorUtil.kt (决策 D3 单一事实来源)。
     // 之前用 resolveCourseColorKey 关键词分类 → 与首页/WeekGrid 色系不一致, 已废弃。
 
-    private val dayLabels = arrayOf("", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-
     /**
      * 纯 Kotlin 解析 Today/TwoDay 外观配色，保留原主题底色并在设置自定义底色时自适应对比度。
      */
@@ -411,7 +409,7 @@ object WidgetBitmapRenderers {
         // 背景圆角
         p.color = s.bg
         canvas.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()),
-            20f * density, 20f * density, p)
+            widgetCornerPx(context), widgetCornerPx(context), p)
 
         if (s.minimal) p.setShadowLayer(1.25f * density, 0f, density, 0x80000000.toInt())
 
@@ -922,7 +920,7 @@ object WidgetBitmapRenderers {
         // 背景
         p.color = s.bg
         canvas.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()),
-            20f * density, 20f * density, p)
+            widgetCornerPx(context), widgetCornerPx(context), p)
 
         val outerPad = 6f * density
         val innerW = w - outerPad * 2
@@ -974,7 +972,7 @@ object WidgetBitmapRenderers {
             p.alpha = if (day.isGrey) 153 else 255
             p.textSize = 12f * density
             p.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            val title = dayLabels[day.dayOfWeek]
+            val title = DateUtils.localizedDay(day.dayOfWeek, context)
             val tw = p.measureText(title)
             canvas.drawText(title, x + (colW - tw) / 2, cy, p)
             p.alpha = 255
@@ -1246,7 +1244,7 @@ object WidgetBitmapRenderers {
         // 背景
         p.color = s.bg
         canvas.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()),
-            20f * density, 20f * density, p)
+            widgetCornerPx(context), widgetCornerPx(context), p)
 
         val outerPad = 6f * density
         val innerW = w - outerPad * 2
@@ -1298,7 +1296,7 @@ object WidgetBitmapRenderers {
             p.alpha = if (day.isGrey) 153 else 255
             p.textSize = 12f * density
             p.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            val title = dayLabels[day.dayOfWeek]
+            val title = DateUtils.localizedDay(day.dayOfWeek, context)
             val tw = p.measureText(title)
             canvas.drawText(title, x + (colW - tw) / 2, cy, p)
             p.alpha = 255
@@ -1422,7 +1420,7 @@ object WidgetBitmapRenderers {
         // 背景
         p.color = s.bg
         canvas.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()),
-            20f * density, 20f * density, p)
+            widgetCornerPx(context), widgetCornerPx(context), p)
 
         if (s.minimal) p.setShadowLayer(1.25f * density, 0f, density, 0x80000000.toInt())
 

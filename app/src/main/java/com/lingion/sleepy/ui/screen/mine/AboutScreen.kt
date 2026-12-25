@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.SleepySubpageScaffold
 import android.content.Intent
 import android.net.Uri
 import android.os.Build as AndroidBuild
@@ -19,8 +20,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Code
@@ -34,17 +33,13 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Close
 import com.lingion.sleepy.ui.component.liquidglass.GlassSwitch as Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import com.lingion.sleepy.ui.component.liquidglass.GlassTopAppBar as TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
@@ -98,7 +93,6 @@ import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Download
-import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -150,7 +144,7 @@ fun AboutScreen(
     fun openGitHubFeedback() {
         val uri = FeedbackComposer.githubIssueUrl(
             title = "[Sleepy] ",
-            body = "请描述你遇到的问题或建议：",
+            body = feedbackBody,
             diag = diagnostic(),
             template = "bug_report.yml",
         )
@@ -257,35 +251,15 @@ fun AboutScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.about_title)) },
-                navigationIcon = {
-                    if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), onClick = onBack, modifier = Modifier.dbgTag("about_back", role = "button"))
-                    } else {
-                    IconButton(
-                        onClick = onBack,
-                        modifier = Modifier.dbgTag("about_back", role = "button")
-                    ) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = colors.background,
-                    // 对齐其余 mine 子页（AllTables/Export/Reminder 等统一 onBackground）
-                    titleContentColor = colors.onBackground
-                )
-            )
-        },
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        containerColor = colors.background
+    SleepySubpageScaffold(
+        title = stringResource(R.string.about_title),
+        onBack = onBack,
+        backDbgTag = "about_back",
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
     ) { innerPadding ->
         // 远端有新版可用且未被关闭时: 整页底色轻刷主题色(alpha 5%) + 顶部 banner 提示,
         // 横幅叉掉 / 关 Toggle 后两者一起消失, 主导航小圆点与 Mine 行高亮同状态
-        val highlightColor = colors.primary.copy(alpha = 0.05f)
+        val highlightColor = colors.primary.copy(alpha = SleepyTheme.Alpha.tintedFaint)
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -434,12 +408,6 @@ fun AboutScreen(
                             if (!v) UpdateNotifier.clearCache()
                         },
                         modifier = Modifier.dbgTag("about_update_switch", text = stringResource(R.string.about_update_check), role = "switch"),
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = colors.onPrimary,
-                            checkedTrackColor = colors.primary,
-                            uncheckedThumbColor = colors.outline,
-                            uncheckedTrackColor = colors.surfaceVariant
-                        )
                     )
                 }
             }
@@ -630,7 +598,7 @@ private fun InfoCard(modifier: Modifier = Modifier, content: @Composable () -> U
     if (SettingsLayout.isGlasmioSettings) {
         Column(modifier.fillMaxWidth()) {
             SettingsGroupedList {
-                SettingsGroupedContent(horizontalInset = 20.dp, verticalInset = 16.dp) { content() }
+                SettingsGroupedContent { content() }
             }
         }
         return
@@ -647,7 +615,7 @@ private fun InfoCard(modifier: Modifier = Modifier, content: @Composable () -> U
         modifier = modifier
             .fillMaxWidth()
             .then(surface)
-            .padding(20.dp)
+            .padding(SettingsLayout.cardInset)
     ) {
         // Child lenses include this immediate card backing in their sampling chain.
         GlassMaterialContent(backing, content)
@@ -792,8 +760,8 @@ private fun UpdateBanner(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(26f) else SleepyTheme.shapes.large)
-            .background(colors.primary.copy(alpha = 0.12f))
+            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
+            .background(colors.primary.copy(alpha = SleepyTheme.Alpha.tinted))
             .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)
     ) {
         Row(
