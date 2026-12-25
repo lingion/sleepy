@@ -4,7 +4,9 @@ import com.lingion.sleepy.ui.component.SettingsSectionTitle
 import com.lingion.sleepy.ui.component.SleepySubpageScaffold
 import com.lingion.sleepy.ui.component.DialogActionButtons
 import androidx.compose.foundation.clickable
+import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context.CLIPBOARD_SERVICE
@@ -173,6 +175,7 @@ fun AddTableScreen(
 
     // 从 JwImportActivity 外部导入返回时: 若成功新建课表/加课则自动关闭当前添加页; 若中途返回则停留在当前添加页
     var jwImportLaunched by rememberSaveable { mutableStateOf(false) }
+    var showDrafts by rememberSaveable { mutableStateOf(false) }
     val initialTableCount = rememberSaveable { state.tables.size }
     val initialCourseCount = rememberSaveable { state.courses.size }
     LaunchedEffect(state.tables.size, state.courses.size) {
@@ -183,6 +186,10 @@ fun AddTableScreen(
                 onImported()
             }
         }
+    }
+    // 草稿可能写进另一张课表或新课表，不能靠当前课表的数量判断，以导入页返回的结果为准
+    val draftImport = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == Activity.RESULT_OK) onImported()
     }
 
     fun commitPreview(value: ImportPreview) {
@@ -338,12 +345,27 @@ fun AddTableScreen(
         )
     }
 
+    if (showDrafts) {
+        ImportDraftSheet(
+            onDismiss = { showDrafts = false },
+            onRestore = { id ->
+                showDrafts = false
+                // 只由返回结果关闭页面，避免与上面的数量判断重复关闭
+                jwImportLaunched = false
+                draftImport.launch(
+                    Intent(context, JwImportActivity::class.java).putExtra(JwImportActivity.EXTRA_DRAFT_ID, id),
+                )
+            },
+        )
+    }
+
     SleepySubpageScaffold(
         title = stringResource(if (addingCourses) R.string.add_course_title else R.string.create_table_title),
         onBack = onBack,
         backDbgTag = "import_back",
         modifier = Modifier.fillMaxSize().imePadding(),
-        snackbarHost = { SnackbarHost(hostState = snackbar) }
+        snackbarHost = { SnackbarHost(hostState = snackbar) },
+        actions = { ImportDraftsButton(onClick = { showDrafts = true }) },
     ) { padding ->
         Column(
             modifier = Modifier

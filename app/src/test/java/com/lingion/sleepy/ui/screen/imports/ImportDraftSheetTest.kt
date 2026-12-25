@@ -1,19 +1,28 @@
-package com.lingion.sleepy.ui.screen.manage
+package com.lingion.sleepy.ui.screen.imports
 
+import android.app.Activity
 import android.content.Intent
 import android.os.Looper
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasScrollToNodeAction
-import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityOptionsCompat
 import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -30,7 +39,6 @@ import com.lingion.sleepy.data.jw.JwSchoolInfo
 import com.lingion.sleepy.data.repository.ImportDraftRepository
 import com.lingion.sleepy.data.repository.ScheduleRepository
 import com.lingion.sleepy.data.undo.UndoManager
-import com.lingion.sleepy.ui.screen.imports.JwImportActivity
 import com.lingion.sleepy.ui.screen.schedule.ScheduleViewModel
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
@@ -43,7 +51,7 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -54,17 +62,26 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * 课表管理页的导入草稿入口。导入页退出时可以保留草稿，这里是唯一能再打开或删除它的地方，
- * 入口被删掉后草稿只会留在数据库里。
+ * 添加课表页返回栏右上角的导入草稿入口。导入页退出时可以保留草稿，这里是唯一能再打开或删除它的
+ * 地方，入口被删掉后草稿只会留在数据库里。
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "en-w360dp-h640dp-port-xhdpi", application = SleepyApp::class)
-class ManagementImportDraftTest {
+class ImportDraftSheetTest {
     @get:Rule val compose = createComposeRule()
     private lateinit var app: SleepyApp
     private lateinit var db: AppDatabase
     private lateinit var model: ScheduleViewModel
+    private var importedCalls = 0
+    private val launches = mutableListOf<Pair<Int, Intent>>()
+    private val results = object : ActivityResultRegistry() {
+        override fun <I, O> onLaunch(
+            requestCode: Int, contract: ActivityResultContract<I, O>, input: I, options: ActivityOptionsCompat?,
+        ) {
+            launches += requestCode to contract.createIntent(app, input)
+        }
+    }
 
     @Before fun setup() {
         app = ApplicationProvider.getApplicationContext()
@@ -96,16 +113,21 @@ class ManagementImportDraftTest {
         db.close()
     }
 
-    @Test fun entryAppearsOnlyWhileAReadableDraftExists() {
+    @Test fun entryStaysAtTheTopRightWithOrWithoutDrafts() {
+        var addingCourses by mutableStateOf(false)
+        show { AddTable(addingCourses) }
+        assertEntryAtTopRight()
+        addingCourses = true
+        compose.waitForIdle()
+        assertEntryAtTopRight()
+
         insertDraft("broken", payload = "{}")
-        showPage()
-        compose.onNodeWithText("Original timetable").assertIsDisplayed()
-        compose.onNodeWithText(app.getString(R.string.import_drafts)).assertDoesNotExist()
+        openDrafts()
+        await { compose.onAllNodesWithText(app.getString(R.string.import_drafts_empty)).fetchSemanticsNodes().isNotEmpty() }
 
         insertDraft("draft-1", payload = payload("Harbin Engineering University"))
         await { isShown("import_draft_restore#0") }
-        scrollTo("import_draft_restore#0")
-        compose.onNodeWithText(app.getString(R.string.import_drafts)).assertExists()
+        compose.onNodeWithText(app.getString(R.string.import_drafts_empty)).assertDoesNotExist()
         compose.onNodeWithText("Harbin Engineering University").assertIsDisplayed()
         // 月份和分隔符随系统语言数据变化，只核对日期和分钟。
         compose.onNodeWithText("Dec 24, 2026", substring = true).assertIsDisplayed()
@@ -118,23 +140,42 @@ class ManagementImportDraftTest {
     @Test fun restoreOpensTheImportPageWithThatDraft() {
         insertDraft("older", payload = payload("Older School"), updatedAt = savedAt - 60_000)
         insertDraft("newer", payload = payload("Newer School"))
-        showPage()
+        show { AddTable() }
+        openDrafts()
         await { isShown("import_draft_restore#1") }
-        scrollTo("import_draft_restore#1")
         compose.onNodeWithTag("import_draft_restore#1").performClick()
         assertOpened("older")
+        await { !isShown("import_draft_restore#1") }
 
+        openDrafts()
+        await { isShown("import_draft_restore#1") }
         compose.onNodeWithText("Newer School").performClick()
         assertOpened("newer")
         assertEquals("只打开导入页，草稿要等写入后才删", setOf("older", "newer"), draftIds())
     }
 
+    /** 草稿可能写进另一张课表，当前课表的数量不变，添加页要按导入页返回的结果关闭。 */
+    @Test fun addPageClosesOnlyAfterTheDraftIsWritten() {
+        insertDraft("draft-1", payload = payload("Harbin Engineering University"))
+        var addingCourses by mutableStateOf(false)
+        show { AddTable(addingCourses) }
+        for (adding in listOf(false, true)) {
+            addingCourses = adding
+            compose.waitForIdle()
+            importedCalls = 0
+            restoreFirstDraftAndReturn(Activity.RESULT_CANCELED)
+            assertEquals("没有写入时留在添加页", 0, importedCalls)
+            restoreFirstDraftAndReturn(Activity.RESULT_OK)
+            assertEquals("写入后关闭一次", 1, importedCalls)
+        }
+    }
+
     @Test fun deleteRemovesOnlyTheConfirmedDraft() {
         insertDraft("older", payload = payload("Older School"), updatedAt = savedAt - 60_000)
         insertDraft("newer", payload = payload("Newer School"))
-        showPage()
+        show { AddTable() }
+        openDrafts()
         await { isShown("import_draft_delete#1") }
-        scrollTo("import_draft_delete#1")
         compose.onNodeWithTag("import_draft_delete#1").performClick()
         await { isShown("import_draft_delete_dismiss") }
         compose.onNodeWithTag("import_draft_delete_dismiss").performClick()
@@ -146,29 +187,56 @@ class ManagementImportDraftTest {
         compose.onNodeWithTag("import_draft_delete_confirm").performClick()
         await { draftIds() == setOf("newer") && !isShown("import_draft_delete#1") }
         compose.onNodeWithText("Newer School").assertExists()
-        assertNull(shadowOf(app).nextStartedActivity)
+        assertTrue("删除草稿不能打开导入页", launches.isEmpty())
     }
 
-    private fun showPage() {
-        // 桌面启动等无关的启动记录先清掉
-        while (shadowOf(app).nextStartedActivity != null) Unit
+    @Composable
+    private fun AddTable(addingCourses: Boolean = false) = AddTableScreen(
+        onBack = {}, onCreateNewTable = {}, onJwImportRequested = {}, onImported = { importedCalls++ },
+        targetTableId = if (addingCourses) 1L else 0L, addingCourses = addingCourses, viewModel = model,
+    )
+
+    private fun show(content: @Composable () -> Unit) {
+        val owner = object : ActivityResultRegistryOwner { override val activityResultRegistry = results }
         compose.setContent {
             MaterialTheme {
-                CompositionLocalProvider(LocalUiStyle provides UiStyle.Classic) {
-                    ManagementPage(
-                        onAddTable = {}, onManualAdd = {}, onEditCurrentTable = {}, onOpenPeriodTables = {},
-                        onExportRequested = {}, onOpenAllTables = {}, viewModel = model,
-                    )
-                }
+                CompositionLocalProvider(
+                    LocalUiStyle provides UiStyle.Classic,
+                    LocalActivityResultRegistryOwner provides owner,
+                    content = content,
+                )
             }
         }
     }
 
+    private fun assertEntryAtTopRight() {
+        val entry = compose.onNodeWithTag("import_drafts").assertIsDisplayed().getUnclippedBoundsInRoot()
+        val back = compose.onNodeWithTag("import_back").getUnclippedBoundsInRoot()
+        assertTrue("入口贴着右边缘: $entry", entry.right > 340.dp && entry.right <= 360.dp)
+        assertTrue("入口与返回按钮同一行: $entry $back", entry.top < back.bottom && entry.bottom > back.top)
+    }
+
+    private fun openDrafts() {
+        compose.onNodeWithTag("import_drafts").performClick()
+    }
+
     private fun assertOpened(id: String) {
-        var started: Intent? = null
-        await { started = started ?: shadowOf(app).nextStartedActivity; started != null }
-        assertEquals(JwImportActivity::class.java.name, started!!.component?.className)
-        assertEquals(id, started!!.getStringExtra(JwImportActivity.EXTRA_DRAFT_ID))
+        await { launches.isNotEmpty() }
+        val intent = launches.single().second
+        launches.clear()
+        assertEquals(JwImportActivity::class.java.name, intent.component?.className)
+        assertEquals(id, intent.getStringExtra(JwImportActivity.EXTRA_DRAFT_ID))
+    }
+
+    private fun restoreFirstDraftAndReturn(resultCode: Int) {
+        openDrafts()
+        await { isShown("import_draft_restore#0") }
+        compose.onNodeWithTag("import_draft_restore#0").performClick()
+        await { launches.isNotEmpty() && !isShown("import_draft_restore#0") }
+        val requestCode = launches.single().first
+        launches.clear()
+        compose.runOnUiThread { results.dispatchResult(requestCode, resultCode, null) }
+        compose.waitForIdle()
     }
 
     private val savedAt = LocalDateTime.of(2026, 12, 24, 10, 37, 5)
@@ -190,10 +258,6 @@ class ManagementImportDraftTest {
     private fun draftIds() = runBlocking { db.importDraftDao().getAll() }.map { it.id }.toSet()
 
     private fun isShown(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
-
-    private fun scrollTo(tag: String) {
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag(tag))
-    }
 
     private fun installDependency(field: String, value: Any) {
         SleepyApp::class.java.getDeclaredField(field).apply { isAccessible = true }.set(app, lazyOf(value))
