@@ -31,9 +31,29 @@ _tap_text_once = base.tap_text
 missed: list[str] = []
 
 
+TABS = {"今日", "课表", "课表管理", "我的"}  # 已在该页时再点一次，界面本来就不变
+
+
+def signature() -> list:
+    return [(n.text, n.desc, n.bounds) for n in base.dump_ui()]
+
+
 def tap_text_recorded(text: str, *args, **kwargs) -> bool:
-    """记下没点到的入口：base.run_screen 会照常截图，不记就会把错页当成对的。"""
+    """记下没点到、或点到了但界面没反应的入口：不记就会把错页当成对的。"""
+    before = signature()
     ok = _tap_text_once(text, *args, **kwargs)
+    if ok and text not in TABS:
+        for _ in range(3):
+            time.sleep(1)
+            if signature() != before:
+                break
+            print(f"[!!] 点了 {text} 但界面没变，再点一次")
+            node = base.find_node(base.dump_ui(), text)
+            if node:
+                base.tap(*node.center)
+        else:
+            time.sleep(1)
+            ok = signature() != before
     if not ok and text != "今日":  # go_home 的兜底点击不算
         missed.append(text)
     return ok
