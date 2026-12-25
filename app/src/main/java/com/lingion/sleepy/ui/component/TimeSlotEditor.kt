@@ -215,7 +215,7 @@ fun TimeSlotEditor(
             hasPeriodTableTab = periodTableOptions.isNotEmpty() || selectedPeriodTableId != null,
             dbgTagPrefix = dbgTagPrefix
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(SettingsLayout.controlGap))
 
         when (mode) {
             Mode.Manual -> ManualTimeSlotEditor(

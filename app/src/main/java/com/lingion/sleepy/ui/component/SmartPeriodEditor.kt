@@ -100,7 +100,7 @@ fun SmartPeriodEditor(
             stringResource(R.string.edit_period_input),
             style = SettingsLayout.cardTitleStyle,
             color = colors.onSurface,
-            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
+            modifier = Modifier.padding(bottom = 12.dp)
         )
 
         // 每节时长 + 总节数
@@ -144,7 +144,7 @@ fun SmartPeriodEditor(
                 text = stringResource(error.messageResId()),
                 color = colors.error,
                 style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 12.dp)
+                modifier = Modifier.padding(bottom = 12.dp)
             )
         }
 
@@ -175,7 +175,7 @@ fun SmartPeriodEditor(
                 stringResource(R.string.duration_assign_hint),
                 style = SettingsLayout.cardTitleStyle,
                 color = colors.onSurface,
-                modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
+                modifier = Modifier.padding(bottom = 12.dp)
             )
 
             config.durations.forEachIndexed { groupIdx, dur ->
@@ -238,7 +238,7 @@ fun SmartPeriodEditor(
                 stringResource(R.string.break_assign_hint),
                 style = SettingsLayout.cardTitleStyle,
                 color = colors.onSurface,
-                modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
+                modifier = Modifier.padding(bottom = 12.dp)
             )
 
             config.breaks.forEachIndexed { groupIdx, br ->
@@ -290,7 +290,7 @@ fun SmartPeriodEditor(
             stringResource(R.string.preview),
             style = SettingsLayout.cardTitleStyle,
             color = colors.onSurface,
-            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
+            modifier = Modifier.padding(bottom = 12.dp)
         )
         PreviewList(config = config, assigns = breakAssigns)
     }

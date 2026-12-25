@@ -124,11 +124,11 @@ fun SettingsCard(
                 )
             }
             AccordionContent(expanded) {
+                // 每个内容块自带上下 12dp，卡片底部不再补一层。
                 Column(
                     Modifier.padding(
                         start = SettingsLayout.cardInset,
                         end = SettingsLayout.cardInset,
-                        bottom = SettingsLayout.rowInset,
                     )
                 ) {
                     content()
@@ -270,9 +270,10 @@ fun <T> SettingsChoiceControl(
                 selected = selected,
                 onSelect = onSelect,
                 modifier = Modifier.fillMaxWidth().then(
-                    if (isLiquidGlass) Modifier.heightIn(min = 48.dp)
+                    if (isLiquidGlass) Modifier
                     else Modifier.height((labelHeight + 16.dp).coerceAtLeast(44.dp))
                 ),
+                trackHeight = 44.dp,
                 containerColor = if (onPage) null else colors.surfaceContainerHighest,
                 dbgTagPrefix = dbgTagPrefix,
             )
@@ -470,7 +471,7 @@ fun SettingToggleRow(
 @Composable
 private fun MaterialRowSeparator() {
     HorizontalDivider(
-        modifier = Modifier.padding(horizontal = SettingsLayout.dividerInset),
+        modifier = Modifier.padding(horizontal = LocalMaterialOptionRowInset.current),
         color = SettingsLayout.separatorColor(),
     )
 }
