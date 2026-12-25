@@ -1288,7 +1288,6 @@ object AppPrefs {
             KEY_TOMORROW_REMINDER_TIME,
             KEY_CALENDAR_IMPORT_RANGE,
             KEY_BEFORE_CLASS_MODE,
-            KEY_BEFORE_CLASS_FLUID_FIELDS,
             KEY_BEFORE_CLASS_FLUID_PRIMARY,
             KEY_THEME,
             KEY_LANG,
