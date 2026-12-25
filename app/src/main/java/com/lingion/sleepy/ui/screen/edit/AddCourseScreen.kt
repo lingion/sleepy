@@ -91,7 +91,7 @@ import com.lingion.sleepy.data.entity.encodeSelectedWeeks
 import com.lingion.sleepy.data.entity.TimeTableEntity
 import com.lingion.sleepy.data.repository.importNameKey
 import com.lingion.sleepy.ui.screen.schedule.ScheduleViewModel
-import com.lingion.sleepy.ui.component.SegmentedSwitcher
+import com.lingion.sleepy.ui.component.SettingsChoiceControl
 import com.lingion.sleepy.ui.component.TimePickerField
 import com.lingion.sleepy.ui.component.AccordionHeader
 import com.lingion.sleepy.ui.component.AccordionContent
@@ -1450,7 +1450,7 @@ internal fun MeetingBlockEditor(
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    style = SettingsLayout.cardTitleStyle,
                     color = colors.onSurface
                 )
                 MeetingBlockSummary(block = block, timeJson = timeJson)
@@ -1536,7 +1536,7 @@ internal fun MeetingBlockEditor(
                 )
                 // 单双周 + 按周次 — 4 态 SegmentedSwitcher
                 // 0=每周 1=单周 2=双周 3=按周次列实际指定的周（导入 type=3 单次实验课时出现）
-                SegmentedSwitcher(
+                SettingsChoiceControl(
                     options = listOf(
                         0 to stringResource(R.string.week_every),
                         1 to stringResource(R.string.week_odd),
@@ -1551,8 +1551,6 @@ internal fun MeetingBlockEditor(
                         }
                         block.weekType = type
                     },
-                    modifier = Modifier.fillMaxWidth(),
-                    containerColor = colors.surfaceContainerHighest,
                 )
 
                 if (block.weekType == 3) {
@@ -1739,7 +1737,7 @@ private fun IrregularOptionsSection(
             ) {
                 Text(
                     text = stringResource(R.string.irregular_options_section),
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                    style = SettingsLayout.cardTitleStyle,
                     color = colors.onSurface
                 )
                 Text(

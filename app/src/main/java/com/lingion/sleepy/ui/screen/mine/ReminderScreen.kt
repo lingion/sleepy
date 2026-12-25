@@ -59,7 +59,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -725,7 +724,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                                     color = colors.onSurface
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
-                                com.lingion.sleepy.ui.component.SegmentedSwitcher(
+                                com.lingion.sleepy.ui.component.SettingsChoiceControl(
                                     options = listOf(
                                         AppPrefs.BEFORE_CLASS_MODE_BANNER to stringResource(R.string.reminder_mode_banner),
                                         AppPrefs.BEFORE_CLASS_MODE_FLUID to stringResource(R.string.reminder_mode_fluid)
@@ -742,16 +741,14 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                                             ReminderRescheduler.request()
                                         }
                                     },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    containerColor = colors.surfaceContainerHighest
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 if (beforeClassMode == AppPrefs.BEFORE_CLASS_MODE_FLUID) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text(
                                             text = stringResource(R.string.reminder_fluid_title),
-                                            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
-                                            color = colors.onSurfaceVariant
+                                            style = SettingsLayout.itemStyle,
+                                            color = colors.onSurface
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Text(

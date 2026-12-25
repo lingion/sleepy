@@ -30,7 +30,7 @@ import com.lingion.sleepy.ui.component.SleepySubpageScaffold
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SettingsSection
-import com.lingion.sleepy.ui.component.SegmentedSwitcher
+import com.lingion.sleepy.ui.component.SettingsChoiceControl
 import com.lingion.sleepy.util.AppPrefs
 import kotlin.math.roundToInt
 
@@ -118,15 +118,13 @@ fun ScheduleDisplayContent(
                     "fold" to stringResource(R.string.settings_conflict_fold),
                     "rail" to stringResource(R.string.settings_conflict_rail),
                 )
-                SegmentedSwitcher(
+                SettingsChoiceControl(
                     options = options.mapIndexed { index, (_, label) -> index to label },
                     selected = options.indexOfFirst { it.first == conflictStyle }.coerceAtLeast(0),
                     onSelect = { index ->
                         conflictStyle = options[index].first
                         AppPrefs.setConflictStyle(context, conflictStyle)
                     },
-                    modifier = Modifier.fillMaxWidth(),
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 )
             }
             when (conflictStyle) {

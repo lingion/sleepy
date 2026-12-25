@@ -652,7 +652,7 @@ internal fun PossibleSchoolsCard(
                             Text(
                                 stringResource(R.string.possible_schools),
                                 modifier = Modifier.dbgTag("school_possible_title", clickable = false),
-                                style = SettingsLayout.itemStyle.copy(fontWeight = FontWeight.Medium),
+                                style = SettingsLayout.cardTitleStyle,
                                 color = colors.onSurface,
                             )
                             Text(
@@ -992,24 +992,11 @@ private fun schoolSubtitle(school: JwSchoolInfo): String? {
     return listOfNotNull(endpoint, status).joinToString(" · ").takeIf { it.isNotBlank() }
 }
 
-/** Section header — 显示首字母 */
+/** 首字母分组标题，与设置页分组标题同一样式。 */
 @Composable
 private fun SectionHeader(letter: String) {
-    val colors = MaterialTheme.colorScheme
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp, horizontal = 4.dp),
-    ) {
-        Text(
-            text = letter,
-            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-            color = colors.primary,
-            modifier = Modifier
-                .clip(SleepyTheme.shapes.extraSmall)
-                .background(colors.primaryContainer.copy(alpha = SleepyTheme.Alpha.hairline))
-                .padding(horizontal = 10.dp, vertical = 2.dp)
-        )
+    Box(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+        SettingsSectionTitle(letter)
     }
 }
 

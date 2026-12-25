@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -142,7 +141,7 @@ fun AllTablesScreen(
                         }
                         .padding(SettingsLayout.cardInset),
                 ) {
-                    val titleStyle = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)
+                    val titleStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
                     val minimumTitleWidth = with(density) {
                         textMeasurer.measure(table.name, style = titleStyle, softWrap = false, maxLines = 1)
                             .size.width.toDp().coerceAtMost((titleStyle.fontSize * 4f).toDp())
