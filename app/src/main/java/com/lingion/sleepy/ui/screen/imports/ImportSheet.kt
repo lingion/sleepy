@@ -360,7 +360,7 @@ fun AddTableScreen(
                     start = SettingsLayout.pageInset,
                     end = SettingsLayout.pageInset,
                     top = padding.calculateTopPadding() + 8.dp,
-                    bottom = padding.calculateBottomPadding() + 8.dp,
+                    bottom = padding.calculateBottomPadding() + 16.dp,
                 )
         ) {
             val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
@@ -422,7 +422,12 @@ fun AddTableScreen(
                     onClick = { showExistingTables = true }
                 )
                 if (!state.tables.any { it.id == targetTableId }) {
-                    Text(stringResource(R.string.manage_no_table_hint), color = colors.onSurfaceVariant)
+                    Text(
+                        text = stringResource(R.string.manage_no_table_hint),
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+                        style = SettingsLayout.descriptionStyle,
+                        color = colors.onSurfaceVariant,
+                    )
                 }
             }
             // 2026-10-26 用户定令: 子页面形态下「（将作为新课表创建）」提示行多余, 删除。
@@ -453,8 +458,8 @@ fun AddTableScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 56.dp, top = 4.dp, bottom = 8.dp, end = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                        .padding(start = 56.dp, top = 4.dp, bottom = 12.dp, end = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     TextField(
                         value = inputText,
@@ -536,7 +541,7 @@ fun AddTableScreen(
             )
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
             // 支持的导入类型
             if (SettingsLayout.isGlasmioSettings) {
@@ -546,7 +551,7 @@ fun AddTableScreen(
                     .fillMaxWidth()
                     .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                     .background(colors.surfaceContainer)
-                    .padding(14.dp)
+                    .padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 4.dp)
             ) {
                 Text(
                     text = stringResource(R.string.import_supported_formats),
@@ -591,9 +596,6 @@ fun AddTableScreen(
                     onDetail = { detailFormat = ImportFormat.HTML }
                 )
             }
-
-            // 2026-10-26 用户定令: 原底部通栏大按钮改方法行, 移入上方路径列表(行位 356)。
-            Spacer(modifier = Modifier.height(24.dp))
         }
 
         // 导入成功提示: 不再跳编辑课表页(假保存闸), 用 snackbar 明示已落库
@@ -680,7 +682,6 @@ fun AddTableScreen(
                             colors = SleepyTheme.fieldColors()
                         )
                         if (!nativeActions) {
-                            Spacer(modifier = Modifier.height(12.dp))
                             purePeriodActions()
                         }
                     }
@@ -943,7 +944,7 @@ private fun ImportMethodsGrouped(
                 modifier = Modifier.dbgTag("import_paste", text = stringResource(R.string.import_paste), role = "button"),
             )
             if (textExpanded) {
-                SettingsGroupedContent(horizontalInset = SettingsLayout.cardInset, verticalInset = 16.dp) {
+                SettingsGroupedContent(horizontalInset = SettingsLayout.cardInset, verticalInset = 12.dp) {
                     TextField(
                         value = inputText,
                         onValueChange = onInputTextChange,
@@ -956,7 +957,6 @@ private fun ImportMethodsGrouped(
                         shape = SleepyTheme.fieldShape,
                         colors = SleepyTheme.fieldColors(),
                     )
-                    Spacer(Modifier.height(12.dp))
                     SleepyGlassActionButton(
                         onClick = onParse,
                         modifier = Modifier
@@ -1082,12 +1082,13 @@ private fun ImportMethodRow(
             .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
             .clickable(enabled = enabled, onClick = onClick)
             .then(dbgTag?.let { Modifier.dbgTag(it, text = label, role = "button") } ?: Modifier)
-            .padding(vertical = 14.dp, horizontal = 4.dp),
+            .padding(vertical = 8.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         ImportMethodIcon(icon)
         Column(
-            modifier = Modifier.weight(1f).padding(start = SleepyTheme.Spacing.sm)
+            modifier = Modifier.weight(1f).padding(start = SleepyTheme.Spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap),
         ) {
             Text(
                 text = label,
@@ -1147,9 +1148,7 @@ private fun FormatRow(name: String, desc: String, dbgTag: String? = null, onDeta
     val nameStyle = SettingsLayout.itemStyle
     val descriptionStyle = MaterialTheme.typography.bodySmall
     BoxWithConstraints(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 3.dp),
+        modifier = Modifier.fillMaxWidth(),
     ) {
         val nameWidth = with(density) {
             textMeasurer.measure(name, style = nameStyle, softWrap = false, maxLines = 1).size.width.toDp()
@@ -1188,7 +1187,7 @@ private fun FormatRow(name: String, desc: String, dbgTag: String? = null, onDeta
                 color = colors.primary,
             )
             if (stackText) {
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     nameText(Modifier.fillMaxWidth())
                     descriptionText(Modifier.fillMaxWidth())
                 }
@@ -1296,41 +1295,45 @@ private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant
                 )
-                Text(
-                    text = stringResource(R.string.format_help_spec),
-                    style = SettingsLayout.cardTitleStyle,
-                    color = colors.onSurface
-                )
-                stringArrayResource(specRes).forEach { item ->
-                    Row {
-                        Text(
-                            text = "•",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.primary,
-                            modifier = Modifier.padding(end = 8.dp)
-                        )
-                        Text(
-                            text = item,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.onSurfaceVariant
-                        )
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = stringResource(R.string.format_help_spec),
+                        style = SettingsLayout.cardTitleStyle,
+                        color = colors.onSurface
+                    )
+                    stringArrayResource(specRes).forEach { item ->
+                        Row {
+                            Text(
+                                text = "•",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.primary,
+                                modifier = Modifier.padding(end = 8.dp)
+                            )
+                            Text(
+                                text = item,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.onSurfaceVariant
+                            )
+                        }
                     }
                 }
-                Text(
-                    text = stringResource(R.string.format_help_example),
-                    style = SettingsLayout.cardTitleStyle,
-                    color = colors.onSurface
-                )
-                Text(
-                    text = stringResource(exampleRes),
-                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-                    color = colors.onSurface,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
-                        .background(colors.surfaceContainer)
-                        .padding(12.dp)
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(R.string.format_help_example),
+                        style = SettingsLayout.cardTitleStyle,
+                        color = colors.onSurface
+                    )
+                    Text(
+                        text = stringResource(exampleRes),
+                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                        color = colors.onSurface,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
+                            .background(colors.surfaceContainer)
+                            .padding(12.dp)
+                    )
+                }
                 // 纯文本独有: AI 转换课表 Prompt (可复制)
                 if (format == ImportFormat.PLAIN) {
                     Column(
@@ -1338,19 +1341,21 @@ private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
                             .fillMaxWidth()
                             .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                             .background(colors.primaryContainer)
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text(
-                            text = stringResource(R.string.ai_prompt_title),
-                            style = SettingsLayout.cardTitleStyle,
-                            color = colors.onPrimaryContainer
-                        )
-                        Text(
-                            text = stringResource(R.string.ai_prompt_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.onPrimaryContainer
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                text = stringResource(R.string.ai_prompt_title),
+                                style = SettingsLayout.cardTitleStyle,
+                                color = colors.onPrimaryContainer
+                            )
+                            Text(
+                                text = stringResource(R.string.ai_prompt_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.onPrimaryContainer
+                            )
+                        }
                         Text(
                             text = aiPromptText,
                             style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, fontSize = MaterialTheme.typography.labelSmall.fontSize),
@@ -1359,7 +1364,7 @@ private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
                                 .fillMaxWidth()
                                 .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
                                 .background(colors.surfaceContainer)
-                                .padding(10.dp)
+                                .padding(12.dp)
                         )
                         var promptCopied by remember { mutableStateOf(false) }
                         LaunchedEffect(promptCopied) {
@@ -1390,7 +1395,7 @@ private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
                                     tint = if (nativeActions) LocalContentColor.current else colors.onPrimary,
                                     modifier = Modifier.size(16.dp)
                                 )
-                                Spacer(modifier = Modifier.width(6.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
                                 Text(stringResource(if (promptCopied) R.string.copied else R.string.copy_prompt), color = if (nativeActions) Color.Unspecified else colors.onPrimary)
                             }
                         }
@@ -1515,7 +1520,7 @@ internal fun ImportPreviewDialog(
         titleContentColor = colors.onSurface,
         textContentColor = colors.onSurfaceVariant,
         title = {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(R.string.import_preview_title), style = MaterialTheme.typography.titleLarge)
                 if (preview.targetTableId == 0L) {
                     Text(
@@ -1535,11 +1540,11 @@ internal fun ImportPreviewDialog(
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 if (parserWarning != null) {
                     Text(parserWarning, color = colors.onErrorContainer,
-                        modifier = Modifier.fillMaxWidth().clip(importNoticeShape()).background(colors.errorContainer).padding(12.dp))
+                        modifier = Modifier.fillMaxWidth().clip(importNoticeShape()).background(colors.errorContainer).padding(horizontal = 16.dp, vertical = 12.dp))
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -1574,7 +1579,7 @@ internal fun ImportPreviewDialog(
                         .fillMaxWidth()
                         .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                         .background(colors.surfaceContainer)
-                        .padding(14.dp),
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     PreviewInfoRow(stringResource(R.string.import_table_name), preview.parseResult.tableName)
@@ -1595,8 +1600,8 @@ internal fun ImportPreviewDialog(
                             .fillMaxWidth()
                             .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                             .background(colors.secondaryContainer)
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
                             text = stringResource(R.string.import_multi_location_warning),
@@ -1628,8 +1633,8 @@ internal fun ImportPreviewDialog(
                             .fillMaxWidth()
                             .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                             .background(colors.surfaceContainer)
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
                             text = stringResource(R.string.import_conflicts),
@@ -1660,8 +1665,8 @@ internal fun ImportPreviewDialog(
                             .fillMaxWidth()
                             .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                             .background(colors.errorContainer)
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
                             text = stringResource(R.string.import_dropped_title, dropped.size),
@@ -1697,8 +1702,8 @@ internal fun ImportPreviewDialog(
                             .fillMaxWidth()
                             .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                             .background(colors.secondaryContainer)
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
                             text = stringResource(R.string.import_warnings_title),
@@ -1853,9 +1858,9 @@ private fun ImportOptionSwitch(
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
             Text(title, style = SettingsLayout.itemStyle, color = MaterialTheme.colorScheme.onSurface)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -1880,7 +1885,7 @@ private fun PreviewMetricCard(
         modifier = modifier
             .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
             .background(bg)
-            .padding(vertical = 12.dp, horizontal = 10.dp),
+            .padding(vertical = 12.dp, horizontal = 8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Text(text = label, style = MaterialTheme.typography.labelSmall, color = fg.copy(alpha = SleepyTheme.Alpha.highContent))
@@ -1891,7 +1896,7 @@ private fun PreviewMetricCard(
 @Composable
 private fun PreviewInfoRow(label: String, value: String) {
     val colors = MaterialTheme.colorScheme
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(text = label, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         Text(text = value, style = MaterialTheme.typography.bodyMedium, color = colors.onSurface)
     }
@@ -2067,7 +2072,6 @@ private fun ImportConfirmDialog(
                     )
                 }
                 if (!nativeActions) {
-                    Spacer(modifier = Modifier.height(12.dp))
                     actions()
                 }
             }
@@ -2126,8 +2130,8 @@ private fun ImportNoticeCard(
     content: androidx.compose.ui.graphics.Color,
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth().clip(importNoticeShape()).background(container).padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        modifier = Modifier.fillMaxWidth().clip(importNoticeShape()).background(container).padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Text(title, style = SettingsLayout.cardTitleStyle, color = content)
         lines.take(limit).forEach {
@@ -2278,7 +2282,7 @@ internal fun ExternalImportTargetDialog(
             Column {
                 Text(stringResource(R.string.import_external_body, tableName))
                 if (!nativeActions) {
-                    Spacer(Modifier.height(20.dp))
+                    Spacer(Modifier.height(16.dp))
                     actions()
                 }
             }

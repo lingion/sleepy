@@ -75,7 +75,7 @@ internal fun JwImportSession.ConfigureStage(
                     Text(
                         activity.getString(R.string.jw_thu_skipped_courses, thuSkippedCount),
                         color = colors.onErrorContainer,
-                        modifier = Modifier.fillMaxWidth().clip(importNoticeShape()).background(colors.errorContainer).padding(12.dp)
+                        modifier = Modifier.fillMaxWidth().clip(importNoticeShape()).background(colors.errorContainer).padding(horizontal = 16.dp, vertical = 12.dp)
                     )
                 }
                 DatePickerField(
