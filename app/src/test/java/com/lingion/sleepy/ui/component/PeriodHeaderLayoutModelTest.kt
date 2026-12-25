@@ -38,6 +38,20 @@ class PeriodHeaderLayoutModelTest {
     }
 
     @Test
+    fun `rows stay inside the column when another row has the wider time or label`() {
+        val longTime = PeriodHeaderMetrics(startWidth = 60f, endWidth = 60f, labelWidth = 10f, showX = false)
+        val longLabel = PeriodHeaderMetrics(startWidth = 20f, endWidth = 20f, labelWidth = 70f, showX = false)
+        val rows = listOf(longTime, longLabel)
+        for (u in listOf(-1f, -0.4f, 0f, 0.4f, 1f)) {
+            solveColumnPlacement(rows, u).forEachIndexed { i, p ->
+                assertTrue("u=$u row=$i $p", p.timeBaseLeft >= -EPS && p.labelLeft >= -EPS)
+                assertTrue("u=$u row=$i $p", p.timeBaseLeft + rows[i].timeMax <= p.contentWidth + EPS)
+                assertTrue("u=$u row=$i $p", p.labelLeft + rows[i].labelWidth <= p.contentWidth + EPS)
+            }
+        }
+    }
+
+    @Test
     fun `font follows card height inside the readable range and never overlaps`() {
         fun at(height: Float) = PeriodHeaderAdaptiveFont.forPreview(200f, height)
         assertEquals("高卡触顶", PeriodHeaderAdaptiveFont(timeSize = 14f, labelSize = 16f), at(200f))

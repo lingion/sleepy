@@ -230,6 +230,7 @@ fun CardsGridView(
                 it == AppPrefs.KEY_PERIOD_HEADER_HANGING ||
                 it == AppPrefs.KEY_PERIOD_HEADER_SHOW_X ||
                 it == AppPrefs.KEY_PERIOD_HEADER_HIDE_TIME ||
+                it == AppPrefs.KEY_PERIOD_HEADER_TIME_ALIGNMENT ||
                 it == AppPrefs.KEY_PERIOD_HEADER_FONT_SCALE ||
                 it == AppPrefs.KEY_PERIOD_HEADER_WIDTH_SCALE ||
                 it == AppPrefs.KEY_GRID_NAME_TEXT_SCALE ||
@@ -333,6 +334,7 @@ fun CardsGridView(
     val headerLayout = AppPrefs.getPeriodHeaderLayout(context)
     val headerHanging = AppPrefs.getPeriodHeaderHanging(context)
     val headerShowX = AppPrefs.isPeriodHeaderShowX(context)
+    val headerCenterTime = AppPrefs.getPeriodHeaderTimeAlignment(context) == "center"
     val headerTextMeasurer = rememberTimetableTextMeasurer()
     val headerDensity = LocalDensity.current
     // columnFont/columnPlacements 需真实行高, 故搁后到 rowHeightDp 可用后 (见下 BoxWithConstraints)。
@@ -528,7 +530,9 @@ fun CardsGridView(
                     }
                     PeriodHeaderAdaptiveFont.forColumn(
                         cardWidthSp = 240f,
-                        cardHeightSp = headerContentHeightSp,
+                        cardHeightSp = PeriodHeaderAdaptiveFont.heightForFont(
+                            headerContentHeightSp, scale, headerDensity.fontScale,
+                        ),
                         rows = rows,
                     )
                 }
@@ -546,6 +550,7 @@ fun CardsGridView(
                 headerWidthScale,
                 headerContentHeightSp,
                 baseColumnFont,
+                headerCenterTime,
                 maxWidth,
             ) {
                 periodHeaderColumnSize(
@@ -558,7 +563,7 @@ fun CardsGridView(
                     hangingUnits = headerHanging,
                     showX = headerShowX,
                     hideTime = periodHeaderHideTime,
-                    centerTime = false,
+                    centerTime = headerCenterTime,
                     contentHeightDp = headerContentHeightSp,
                     totalWidth = maxWidth,
                     fontScale = headerFontScale,
@@ -577,8 +582,10 @@ fun CardsGridView(
                 renderSlots,
                 headerDensity,
                 headerSize,
+                headerCenterTime,
             ) {
-                if (headerLayout == "three_line") null else legacyHeaderAxis(
+                // 时间居中模式以单元格中线为准, 不用连字符轴线
+                if (headerLayout == "three_line" || headerCenterTime) null else legacyHeaderAxis(
                     slots = renderSlots,
                     headerStyle = headerStyle,
                     scale = scale,
@@ -591,27 +598,12 @@ fun CardsGridView(
             // 用户令 2026-09-30: 整列统一卡宽 — 所有行卡片 = timeW (整列最宽包络),
             // 窄行文字由列级中点对齐 (PeriodHeaderCellContent sharedPlacement),
             // 取代 2026-09-27 的逐行收口 (用户复令: 卡片宽度永远一致, 禁参差)。
-            val columnPlacements = remember(renderSlots, headerStyle, headerLayout, headerHanging, headerShowX, scale, headerSize.textScale) {
-                if (headerLayout != "three_line") return@remember null
-                val timeStyle = headerTimeStyle(scale)
-                val labelStyle = headerLabelStyle(scale)
-                // 与 PeriodHeaderCellContent 自适应字号投影同一口径: 16sp 投影
-                val projection = headerSize.textScale *
-                    PeriodHeaderAdaptiveFont.MAX_LABEL_SP / PeriodHeaderAdaptiveFont.BASE_LABEL_SP
-                val rows = renderSlots.filter { !it.isPlaceholder }.map { slot ->
-                    val label = if (headerShowX && slot.nodeStart == slot.nodeEnd) {
-                        PeriodHeaderFormatter.fullLabel(slot.nodeStart, headerStyle)
-                    } else {
-                        PeriodHeaderFormatter.range(slot.nodeStart, slot.nodeEnd, headerStyle)
-                    }
-                    PeriodHeaderMetrics(
-                        startWidth = headerTextMeasurer.measure(slot.displayStart, timeStyle).size.width * projection,
-                        endWidth = headerTextMeasurer.measure(slot.displayEnd, timeStyle).size.width * projection,
-                        labelWidth = headerTextMeasurer.measure(label, labelStyle).size.width.toFloat() * projection,
-                        showX = headerShowX && slot.nodeStart == slot.nodeEnd,
-                    )
+            val columnPlacements = remember(
+                renderSlots, headerStyle, headerHanging, headerShowX, scale, headerDensity, columnFont,
+            ) {
+                columnFont?.let {
+                    threeLineColumn(renderSlots, headerStyle, scale, it, headerTextMeasurer, headerHanging, headerShowX)
                 }
-                solveColumnPlacement(rows, headerHanging)
             }
 
             // 算出每列宽度 (dp)
@@ -1657,6 +1649,7 @@ private fun SingleTimeHeadCell(slot: TimeSlot, scale: Float = 1f, modifier: Modi
         Box(
             modifier = (visibleWidth?.let { Modifier.width(it) } ?: Modifier.fillMaxWidth())
                 .fillMaxHeight()
+                .testTag("period-header-cell")
                 .clip(shape)
                 .background(if (isPh) colors.surfaceContainerLow.copy(alpha = SleepyTheme.Alpha.placeholder) else colors.surfaceContainerLow)
                 .then(
@@ -1673,14 +1666,7 @@ private fun SingleTimeHeadCell(slot: TimeSlot, scale: Float = 1f, modifier: Modi
                 Box(modifier = Modifier.fillMaxSize().align(Alignment.Center))
             } else if (isPh) {
                 // 占位行很矮, 字号只跟随缩小, 不跟随放大
-                val phScale = scale * textScale.coerceAtMost(1f)
-                Text(
-                    text = slot.timeString,
-                    style = SleepyTextStyle.micro().copy(fontSize = (9 * phScale).sp, lineHeight = (11 * phScale).sp),
-                    color = colors.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                PeriodHeaderPlaceholderText(slot.timeString, scale * textScale.coerceAtMost(1f), colors.onSurfaceVariant)
             } else {
                 PeriodHeaderCellContent(
                     slot = slot,

@@ -3,23 +3,22 @@ package com.lingion.sleepy.ui.component
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.max
-import kotlin.math.min
 import com.lingion.sleepy.ui.theme.SleepyTextStyle
 import com.lingion.sleepy.util.AppPrefs
 import com.lingion.sleepy.util.PeriodHeaderFormatter
@@ -205,8 +204,10 @@ internal fun legacyRowInk(
     measurer: androidx.compose.ui.text.TextMeasurer,
     scale: Float,
 ): LegacyDashRowInk {
-    val timeStyle = headerTimeStyle(scale)
-    val labelStyle = headerLabelStyle(scale)
+    // 与绘制用的同一组样式, 行高也一致
+    val baseFont = PeriodHeaderAdaptiveFont(PeriodHeaderAdaptiveFont.BASE_TIME_SP, PeriodHeaderAdaptiveFont.BASE_LABEL_SP)
+    val timeStyle = adaptiveHeaderTimeStyle(scale, baseFont)
+    val labelStyle = adaptiveHeaderLabelStyle(scale, baseFont)
     val labelM = measurer.measure(label, labelStyle)
     val startM = measurer.measure(slot.displayStart, timeStyle)
     val dashM = measurer.measure("-", timeStyle)
@@ -223,7 +224,88 @@ internal fun legacyRowInk(
     )
 }
 
-/** Shared by the real grid header and the settings preview. */
+/** 三行布局一行的实测结果: 三段文字的宽度, 与三行行盒总高 (px)。 */
+internal class ThreeLineInk(val metrics: PeriodHeaderMetrics, val heightPx: Float)
+
+internal fun threeLineInk(
+    slot: TimeSlot,
+    headerStyle: String,
+    scale: Float,
+    font: PeriodHeaderAdaptiveFont,
+    measurer: androidx.compose.ui.text.TextMeasurer,
+    showX: Boolean,
+): ThreeLineInk {
+    val timeStyle = adaptiveHeaderTimeStyle(scale, font)
+    val start = measurer.measure(slot.displayStart, timeStyle).size
+    val end = measurer.measure(slot.displayEnd, timeStyle).size
+    val label = measurer.measure(headerLabel(slot, headerStyle, showX), adaptiveHeaderLabelStyle(scale, font)).size
+    return ThreeLineInk(
+        metrics = PeriodHeaderMetrics(
+            startWidth = start.width.toFloat(),
+            endWidth = end.width.toFloat(),
+            labelWidth = label.width.toFloat(),
+            showX = showX && slot.nodeStart == slot.nodeEnd,
+        ),
+        heightPx = (start.height + label.height + end.height).toFloat(),
+    )
+}
+
+/**
+ * 单元格的最后一道保护: 返回能装下文字的字号系数(不大于 1)。
+ * 系统大字体下像素宽与字号不成正比, 一次等比缩小未必够, 所以缩完重新实测。
+ * @param overflowAt 给定系数下, 文字所需尺寸与可用尺寸之比, 宽高取较大者
+ */
+internal inline fun fitHeaderText(overflowAt: (Float) -> Float): Float {
+    var fit = 1f
+    repeat(4) {
+        val overflow = overflowAt(fit)
+        if (overflow <= 1f) return fit
+        fit = (fit / overflow).coerceAtLeast(MIN_HEADER_FIT)
+    }
+    return fit
+}
+
+internal const val MIN_HEADER_FIT = 0.1f
+
+/** 文字宽度实测按整像素取上整, 1px 以内的超出落在内边距里, 不必为它缩字。 */
+private const val FIT_SLOP_PX = 1f
+
+/** 占位行的时间文字: 放不下时缩小, 不用省略号。 */
+@Composable
+internal fun PeriodHeaderPlaceholderText(text: String, scale: Float, color: Color) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        val measurer = rememberTimetableTextMeasurer()
+        fun style(fit: Float) = SleepyTextStyle.micro().copy(
+            fontSize = (9f * scale * fit).sp,
+            lineHeight = (11f * scale * fit).sp,
+        )
+        val fit = fitHeaderText {
+            val size = measurer.measure(text, style(it), softWrap = false, maxLines = 1).size
+            max(size.width / (constraints.maxWidth + FIT_SLOP_PX), size.height / (constraints.maxHeight + FIT_SLOP_PX))
+        }
+        HeaderText(text, style(fit), color)
+    }
+}
+
+/** 表头里的一段单行文字。 */
+@Composable
+private fun HeaderText(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) = Text(
+    text = text,
+    style = style,
+    color = color,
+    maxLines = 1,
+    softWrap = false,
+    overflow = TextOverflow.Visible,
+    textAlign = TextAlign.Start,
+    modifier = modifier,
+)
+
+/**
+ * Shared by the real grid header and the settings preview.
+ *
+ * 内边距由卡片层统一负责 (SingleTimeHeadCell 与预览各补 [PERIOD_HEADER_CARD_PAD_DP]), 这里不再叠加。
+ * 整列的字号、排布由调用方解一次传入; 单元格只在装不下时整体缩小, 不裁字、不重叠。
+ */
 @Composable
 fun PeriodHeaderCellContent(
     slot: TimeSlot,
@@ -243,273 +325,93 @@ fun PeriodHeaderCellContent(
     val colors = MaterialTheme.colorScheme
     val context = androidx.compose.ui.platform.LocalContext.current
     val showX = showXOverride ?: AppPrefs.isPeriodHeaderShowX(context)
-    val hideTime = hideTimeOverride ?: AppPrefs.isPeriodHeaderHideTime(context)
-    val label = if (showX && slot.nodeStart == slot.nodeEnd) {
-        PeriodHeaderFormatter.fullLabel(slot.nodeStart, style)
-    } else {
-        PeriodHeaderFormatter.range(slot.nodeStart, slot.nodeEnd, style)
-    }
-    val timeStyle = headerTimeStyle(scale)
-    val labelStyle = headerLabelStyle(scale)
-
-    // 内边距由卡片层统一负责 (SingleTimeHeadCell 3dp / 预览补 3dp),
-    // 这里不再叠加 — 双重 3dp 曾把墨迹矩形挤出卡片贴边 (margin 归零, 2026-09-27);
-    // legacy 侧 2026-10-04 对齐三行式同口径: legacyLineWidthDp 返回值已含
-    // 2×pad, 卡片层 padding 就是唯一一层, 双层扣 6dp 即 legacy 墨迹溢出的根因。
-    val contentModifier = modifier.fillMaxSize()
-    BoxWithConstraints(modifier = contentModifier) {
+    val label = headerLabel(slot, style, showX)
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val density = LocalDensity.current
+        val measurer = rememberTimetableTextMeasurer()
+        val widthPx = constraints.maxWidth.toFloat()
+        val heightPx = constraints.maxHeight.toFloat()
         if (layout == "three_line") {
-            // 三行式悬挂 (hanging 模型):
-            //   1. 第一/三行时间共享同一左缘基线。
-            //   2. 第二行端点异锚: -1 用标签右缘贴时间块左缘, +1 用标签左缘贴时间块右缘;
-            //      u=0 时标签中心与时间块中心重合。
-            //   3. 卡片宽覆盖全轨道和联合文字包络, 任何位置都不裁剪文字。
-            //   4. 所有宽度由 TextMeasurer 实测, 不固定值。
-            val density = LocalDensity.current
-            val measurer = rememberTimetableTextMeasurer()
-            // 基线测量用于宽度预算, 实际绘制字号由卡片尺寸自适应。
-            val baseStartW = measurer.measure(slot.displayStart, timeStyle).size.width.toFloat()
-            val baseEndW = measurer.measure(slot.displayEnd, timeStyle).size.width.toFloat()
-            val baseLabelW = measurer.measure(label, labelStyle).size.width.toFloat()
+            // 三行式悬挂: 首末行时间共享左缘; 标签端点异锚, u=-1 右缘贴时间块左缘,
+            // u=+1 左缘贴时间块右缘, u=0 两者中心重合。
             val hangingUnits = (hangingUnitsOverride ?: AppPrefs.getPeriodHeaderHanging(context))
                 .coerceIn(-1f, 1f)
-            val baseMetrics = PeriodHeaderMetrics(baseStartW, baseEndW, baseLabelW, showX && slot.nodeStart == slot.nodeEnd)
-            // 用户 2026-09-29: 整列统一字号 — sharedFont 由调用方按全列最紧约束算一次;
-            // 未传(预览)时逐卡自适应保持原行为。
-            // 单位契约: compute 输入 sp. Dp.toPx()/density = sp (px→sp 正确);
-            // dp 字面量 (52f 等) 数值≈sp, 禁再除 density (2026-09-30 修单位 bug).
-            val adaptiveFont0 = sharedFont ?: PeriodHeaderAdaptiveFont.compute(
-                cardWidthSp = with(density) { maxWidth.toPx() } / density.density,
-                cardHeightSp = with(density) { maxHeight.toPx() } / density.density,
-                inkWidthSp = baseMetrics.inkWidth(hangingUnits) / density.density,
-                timeMaxWidthSp = baseMetrics.timeMax / density.density,
-                labelWidthSp = baseLabelW / density.density,
+            val baseFont = sharedFont ?: PeriodHeaderAdaptiveFont.forPreview(
+                cardWidthSp = maxWidth.value,
+                cardHeightSp = PeriodHeaderAdaptiveFont.heightForFont(maxHeight.value, scale, density.fontScale),
             )
-            var adaptiveFont = adaptiveFont0
-            var timeStyleAdaptive = adaptiveHeaderTimeStyle(scale, adaptiveFont)
-            var labelStyleAdaptive = adaptiveHeaderLabelStyle(scale, adaptiveFont)
-            var startWidth = measurer.measure(slot.displayStart, timeStyleAdaptive).size.width.toFloat()
-            var endWidth = measurer.measure(slot.displayEnd, timeStyleAdaptive).size.width.toFloat()
-            var labelWidth = measurer.measure(label, labelStyleAdaptive).size.width.toFloat()
-            var startH = measurer.measure(slot.displayStart, timeStyleAdaptive).size.height.toFloat()
-            var labelH = measurer.measure(label, labelStyleAdaptive).size.height.toFloat()
-            var endH = measurer.measure(slot.displayEnd, timeStyleAdaptive).size.height.toFloat()
-            // 不重叠硬约束 (用户令 2026-10-03, 最低下限): 三行必须严格分隔,
-            // 每行行盒高 ≥ 字体实际占高。卡片装不下三行行盒时字号等比缩小,
-            // 宁小勿叠。实测行盒 px 对比可用高 px — 与 fontScale/density 无关,
-            // 兜住上游字号 (columnFont 共享值按整列最矮行算, 本卡可能更矮)。
-            val availHPx = with(density) { maxHeight.toPx() }
-            val requiredHPx = startH + labelH + endH
-            if (requiredHPx > availHPx && requiredHPx > 0f && availHPx > 0f) {
-                val guard = availHPx / requiredHPx
-                adaptiveFont = PeriodHeaderAdaptiveFont(
-                    timeSize = (adaptiveFont.timeSize * guard).coerceAtLeast(0.1f),
-                    labelSize = (adaptiveFont.labelSize * guard).coerceAtLeast(0.1f),
-                )
-                timeStyleAdaptive = adaptiveHeaderTimeStyle(scale, adaptiveFont)
-                labelStyleAdaptive = adaptiveHeaderLabelStyle(scale, adaptiveFont)
-                startWidth = measurer.measure(slot.displayStart, timeStyleAdaptive).size.width.toFloat()
-                endWidth = measurer.measure(slot.displayEnd, timeStyleAdaptive).size.width.toFloat()
-                labelWidth = measurer.measure(label, labelStyleAdaptive).size.width.toFloat()
-                startH = measurer.measure(slot.displayStart, timeStyleAdaptive).size.height.toFloat()
-                labelH = measurer.measure(label, labelStyleAdaptive).size.height.toFloat()
-                endH = measurer.measure(slot.displayEnd, timeStyleAdaptive).size.height.toFloat()
+            fun ink(fit: Float) = threeLineInk(slot, style, scale, baseFont.scaledBy(fit), measurer, showX)
+            fun placement(fit: Float) = sharedPlacement?.scaledBy(fit) ?: ink(fit).metrics.solvePlacement(hangingUnits)
+            val fit = fitHeaderText {
+                max(placement(it).contentWidth / (widthPx + FIT_SLOP_PX), ink(it).heightPx / heightPx)
             }
-            val metrics = PeriodHeaderMetrics(startWidth, endWidth, labelWidth, showX && slot.nodeStart == slot.nodeEnd)
-            // 用户令 2026-09-30: 整列统一排布 — sharedPlacement 由调用方按全列
-            // 最宽行解一次, 本行各元素平移到基准行对应元素的 middle point;
-            // 未传 (预览/单卡) 时退回逐行排布保持原行为。
-            val placement = sharedPlacement ?: metrics.solvePlacement(hangingUnits)
-            // 真实墨迹并集左/右缘 (px, 相对元素矩形左缘).
-            // 左缘: 时间块左缘 (timeBaseLeft) 与标签左缘 (labelLeft) 的最小值;
-            // 右缘: max(timeBaseLeft+时间块宽, labelLeft+标签宽).
-            // inner 盒宽 = 并集宽, 内层偏移转相对并集左缘, 外层 Box Alignment.Center
-            // 自然 X+Y 双居中 (用户 2026-10-04 实测: 原版用 placement.contentWidth 当
-            // 盒宽, 标签悬挂方向不同使并集左缘常 < 0, 视觉上整块贴卡左而非居中).
-            val timeMaxW = maxOf(startWidth, endWidth)
-            val inkLeftPx = min(placement.timeBaseLeft, placement.labelLeft)
-            val inkRightPx = max(
-                placement.timeBaseLeft + timeMaxW,
-                placement.labelLeft + labelWidth
-            )
-            val inkUnionWidthPx = (inkRightPx - inkLeftPx).coerceAtLeast(0f)
-            val inkUnionWidth = with(density) { inkUnionWidthPx.toDp() }
-            // 三行行盒总高可能 < 卡高 (缩字守卫触发时) — 盒高 = 行盒总高,
-            // 外层 Center 使上下间隙均分, 水平同理左右均分.
-            val contentHeight = with(density) { (startH + labelH + endH).toDp() }
-            val timeBaseLeft = with(density) { (placement.timeBaseLeft - inkLeftPx).toDp() }
-            val labelLeft = with(density) { (placement.labelLeft - inkLeftPx).toDp() }
+            val font = baseFont.scaledBy(fit)
+            val placed = placement(fit)
+            val timeStyle = adaptiveHeaderTimeStyle(scale, font)
+            val timeLeft = with(density) { placed.timeBaseLeft.toDp() }
+            val labelLeft = with(density) { placed.labelLeft.toDp() }
+            // 盒宽取整列共用的包络宽, 每行居中的结果相同, 列内中点保持对齐
             Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .requiredSize(
+                        width = with(density) { placed.contentWidth.toDp() },
+                        height = with(density) { ink(fit).heightPx.toDp() },
+                    ),
             ) {
-                Box(
-                    modifier = Modifier
-                        .width(inkUnionWidth)
-                        .height(contentHeight),
-                ) {
-                    Text(
-                        text = slot.displayStart,
-                        style = timeStyleAdaptive,
-                        color = colors.onSurfaceVariant,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Visible,
-                        textAlign = TextAlign.Start,
-                        modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .offset(x = timeBaseLeft),
-                    )
-                    Text(
-                        text = label,
-                        style = labelStyleAdaptive,
-                        color = colors.onSurface,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Visible,
-                        textAlign = TextAlign.Start,
-                        modifier = Modifier
-                            .align(Alignment.CenterStart)
-                            .offset(x = labelLeft),
-                    )
-                    Text(
-                        text = slot.displayEnd,
-                        style = timeStyleAdaptive,
-                        color = colors.onSurfaceVariant,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Visible,
-                        textAlign = TextAlign.Start,
-                        modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .offset(x = timeBaseLeft),
-                    )
-                }
+                HeaderText(slot.displayStart, timeStyle, colors.onSurfaceVariant, Modifier.align(Alignment.TopStart).offset(x = timeLeft))
+                HeaderText(label, adaptiveHeaderLabelStyle(scale, font), colors.onSurface, Modifier.align(Alignment.CenterStart).offset(x = labelLeft))
+                HeaderText(slot.displayEnd, timeStyle, colors.onSurfaceVariant, Modifier.align(Alignment.BottomStart).offset(x = timeLeft))
             }
         } else {
-            // Legacy 两行 (用户 2026-10-03 定稿 + 2026-10-03 续 union 垂直):
-            //   ① dash 轴对齐 + 完整时间串容纳 (上轮已修: 列宽按 start+dash+end 算);
-            //   ② 两行墨迹是一个整体矩形 — 卡片对这个整体做水平 + 垂直居中,
-            //      不是每行各自居中 (上轮 Arrangement.Center 居中粗放, 高不够
-            //      时两行互相挤叠的根因);
-            //   ③ 垂直永不重叠: 每行高度 = 该行字体行高;
-            //   ④ 高度不够 → 两行同比例缩小, 缩字优先于重叠 (minScale 钳底)。
-            //   sharedLegacyAxis 由网格侧按全列最紧约束解一次; 垂直解每卡就地做 —
-            //   字号基线/行高/卡高三条输入全列同源, 解出的 fontScale 天然一致。
-            val density = LocalDensity.current
-            val measurer = rememberTimetableTextMeasurer()
+            // 经典两行: 标签在上, 时间串在下。默认整列的连字符落在同一轴线, 标签以该轴居中;
+            // 时间居中模式改用单元格中线。两行作为整体垂直居中, 高度不够先让行距再缩字。
+            val hideTime = hideTimeOverride ?: AppPrefs.isPeriodHeaderHideTime(context)
             val centerTime = AppPrefs.getPeriodHeaderTimeAlignment(context) == "center"
             val textSize = scale * textScale
-            val rowInk = legacyRowInk(slot, label, measurer, textSize)
-            val axisX = sharedLegacyAxis ?: if (centerTime) {
-                with(density) { (maxWidth.toPx() / 2f).toDp() }
-            } else {
-                with(density) {
-                    maxOf(rowInk.labelPx / 2f, rowInk.timeLeftPx + rowInk.dashPx / 2f).toDp()
-                }
+            fun ink(fit: Float) = legacyRowInk(slot, label, measurer, textSize * fit)
+            // 时间串左缘到对齐线的距离
+            fun timeLead(row: LegacyDashRowInk) =
+                if (centerTime) (row.timeLeftPx + row.dashPx + row.timeRightPx) / 2f
+                else row.timeLeftPx + row.dashPx / 2f
+            fun leftExtent(row: LegacyDashRowInk) =
+                if (hideTime) row.labelPx / 2f else max(row.labelPx / 2f, timeLead(row))
+            fun rightExtent(row: LegacyDashRowInk) =
+                if (hideTime) row.labelPx / 2f
+                else max(row.labelPx / 2f, row.timeLeftPx + row.dashPx + row.timeRightPx - timeLead(row))
+
+            // 对齐线离单元格中线的距离, 随缩字同比收拢
+            val axisShift = when {
+                hideTime || centerTime -> 0f
+                sharedLegacyAxis != null -> with(density) { sharedLegacyAxis.toPx() } - widthPx / 2f
+                else -> ink(1f).let { (leftExtent(it) - rightExtent(it)) / 2f }
             }
-            val baseFont = PeriodHeaderAdaptiveFont(
-                timeSize = PeriodHeaderAdaptiveFont.BASE_TIME_SP,
-                labelSize = PeriodHeaderAdaptiveFont.BASE_LABEL_SP,
-            )
+            val fit = fitHeaderText {
+                val row = ink(it)
+                val halfWidth = max(leftExtent(row) - axisShift * it, rightExtent(row) + axisShift * it)
+                val rows = row.labelHeightPx + if (hideTime) 0f else row.timeHeightPx
+                max(halfWidth / (widthPx / 2f + FIT_SLOP_PX), rows / heightPx)
+            }
+            val row = ink(fit)
+            val axis = widthPx / 2f + axisShift * fit
+            val font = PeriodHeaderAdaptiveFont(PeriodHeaderAdaptiveFont.BASE_TIME_SP, PeriodHeaderAdaptiveFont.BASE_LABEL_SP)
+            val labelStyle = adaptiveHeaderLabelStyle(textSize * fit, font)
+            fun Modifier.at(x: Float, y: Float) = with(density) { this@at.offset(x = x.toDp(), y = y.toDp()) }
+            val labelLeft = axis - row.labelPx / 2f
             if (hideTime) {
-                // 隐藏时间行 (用户 2026-10-05): 只剩标签一行 — 不参与 dash 轴/双行
-                // union 垂直解, 卡片内水平+垂直整体居中; 卡高装不下时同口径缩字。
-                val cardHPx = with(density) { maxHeight.toPx() }
-                val labelHPx = rowInk.labelHeightPx
-                val fontScale = if (labelHPx > 0f && cardHPx in 1f..<labelHPx)
-                    (cardHPx / labelHPx).coerceAtLeast(0.6f) else 1f
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = label,
-                        style = adaptiveHeaderLabelStyle(textSize * fontScale, baseFont),
-                        color = colors.onSurface,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Visible,
-                        textAlign = TextAlign.Center,
-                    )
-                }
+                HeaderText(label, labelStyle, colors.onSurface, Modifier.at(labelLeft, (heightPx - row.labelHeightPx) / 2f))
             } else {
-            val vertical = legacyColumnVerticalFit(
-                rows = listOf(rowInk),
-                cardContentHeightPx = with(density) { maxHeight.toPx() },
-                // 用户原话 2026-10-04 (行间距不对): label 与 time 之间恒留 2dp×scale
-                // 语义间距, 缩字不压行距 — gap 优先被吞, 吞完才缩字。
-                rowGapPx = with(density) { (LEGACY_ROW_GAP_DP * scale).dp.toPx() },
-            )
-            // 字号按 fontScale 联动 — legacy 基准字号 (label 12sp/time 11sp, 与
-            // headerTimeStyle/headerLabelStyle 同源), 缩字时整体乘 fontScale:
-            // 行高与字号同比缩, 垂直解的 labelH/timeH 与真实渲染行高一致。
-            val effectiveScale = textSize * vertical.fontScale
-            val labelStyleScaled = adaptiveHeaderLabelStyle(effectiveScale, baseFont)
-            val timeStyleScaled = adaptiveHeaderTimeStyle(effectiveScale, baseFont)
-            val labelLeftDp = with(density) { (axisX.toPx() - rowInk.labelPx / 2f).toDp() }
-            // dash 字形中心坐轴 (与模型同口径): 串左缘 = 轴 − timeLeftPx − dashPx/2
-            // (2026-10-04 设备实锤漏 dashPx/2, dash 全列偏右半字宽)。
-            val timeLeftDp = with(density) {
-                val offset = if (centerTime) {
-                    (rowInk.timeLeftPx + rowInk.dashPx + rowInk.timeRightPx) / 2f
-                } else rowInk.timeLeftPx + rowInk.dashPx / 2f
-                (axisX.toPx() - offset).toDp()
-            }
-            val labelTopDp = with(density) { vertical.labelTopPx.toDp() }
-            val timeTopDp = with(density) { vertical.timeTopPx.toDp() }
-            // 两行都按 vertical 解绝对定位 (offset), 外层必须是 Box —
-            // 用 Column 会先按文字盒流式堆叠 (label 盒高 39px) 再叠 offset,
-            // time 行被凭空推下一个 label 高 (2026-10-04 设备实锤: 行距多 39px)。
-            Box(modifier = Modifier.fillMaxSize()) {
-                // 第一行: 标签, 以 dash 轴水平居中 + union 包络垂直顶定位
-                Text(
-                    text = label,
-                    style = labelStyleScaled,
-                    color = colors.onSurface,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Visible,
-                    textAlign = TextAlign.Start,
-                    modifier = Modifier.offset(x = labelLeftDp, y = labelTopDp),
+                val vertical = legacyColumnVerticalFit(
+                    rows = listOf(row),
+                    cardContentHeightPx = heightPx,
+                    rowGapPx = with(density) { (LEGACY_ROW_GAP_DP * scale).dp.toPx() },
                 )
-                // 第二行: 时间串, dash 在 axisX 上; 用一个 Box 让 start/dash/end 共享同一基线,
-                // 整体左缘 = timeLeftDp, 各子段按实测宽顺序排布 (不重叠, 不截断).
-                Box(modifier = Modifier.offset(x = timeLeftDp, y = timeTopDp)) {
-                    val startW = with(density) { rowInk.timeLeftPx.toDp() }
-                    val dashW = with(density) { rowInk.dashPx.toDp() }
-                    Text(
-                        text = slot.displayStart,
-                        style = timeStyleScaled,
-                        color = colors.onSurfaceVariant,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Visible,
-                        textAlign = TextAlign.Start,
-                        modifier = Modifier.align(Alignment.CenterStart).width(startW),
-                    )
-                    Text(
-                        text = "-",
-                        style = timeStyleScaled,
-                        color = colors.onSurfaceVariant,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Visible,
-                        textAlign = TextAlign.Start,
-                        modifier = Modifier.align(Alignment.CenterStart).offset(x = startW).width(dashW),
-                    )
-                    Text(
-                        text = slot.displayEnd,
-                        style = timeStyleScaled,
-                        color = colors.onSurfaceVariant,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Visible,
-                        textAlign = TextAlign.Start,
-                        modifier = Modifier.align(Alignment.CenterStart).offset(x = startW + dashW),
-                    )
-                }
-            }
+                val timeStyle = adaptiveHeaderTimeStyle(textSize * fit, font)
+                val timeLeft = axis - timeLead(row)
+                HeaderText(label, labelStyle, colors.onSurface, Modifier.at(labelLeft, vertical.labelTopPx))
+                HeaderText(slot.displayStart, timeStyle, colors.onSurfaceVariant, Modifier.at(timeLeft, vertical.timeTopPx))
+                HeaderText("-", timeStyle, colors.onSurfaceVariant, Modifier.at(timeLeft + row.timeLeftPx, vertical.timeTopPx))
+                HeaderText(slot.displayEnd, timeStyle, colors.onSurfaceVariant, Modifier.at(timeLeft + row.timeLeftPx + row.dashPx, vertical.timeTopPx))
             }
         }
     }
