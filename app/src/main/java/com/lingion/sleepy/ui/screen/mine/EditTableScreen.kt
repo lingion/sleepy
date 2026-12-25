@@ -293,7 +293,7 @@ fun EditTableScreen(
                         expanded = timeSlotsExpanded,
                         onToggle = { timeSlotsExpanded = !timeSlotsExpanded },
                     ) {
-                        Column {
+                        Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                             Text(
                                 text = stringResource(R.string.edit_table_time_slots),
                                 style = SettingsLayout.itemStyle,
@@ -564,7 +564,7 @@ fun EditTableScreen(
             // 2026-09-16 用户: 裸 TextButton 无边界无色块 — 统一色块按钮行
             title = { Text(stringResource(R.string.edit_table_delete_confirm), color = colors.onSurface) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                     Text(
                         stringResource(
                             if (loadedContent.courseCount > 0) R.string.edit_table_delete_msg_count
@@ -575,7 +575,7 @@ fun EditTableScreen(
                         color = colors.onSurfaceVariant
                     )
                     if (!nativeDialogActions) {
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(SettingsLayout.descriptionGap))
                         actions()
                     }
                 }
@@ -614,13 +614,13 @@ fun EditTableScreen(
             onDismissRequest = { pendingRebind = null },
             title = { Text(stringResource(R.string.period_table_bind_preview_title), color = colors.onSurface) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                     Text(
                         text = stringResource(R.string.period_table_bind_preview_body),
                         color = colors.onSurfaceVariant
                     )
                     if (!nativeDialogActions) {
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(SettingsLayout.descriptionGap))
                         actions()
                     }
                 }

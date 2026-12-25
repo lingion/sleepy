@@ -418,7 +418,7 @@ fun BackupScreen(onBack: () -> Unit) {
             onDismissRequest = dismissImport,
             title = { Text(stringResource(R.string.settings_migration_import_dialog_title)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(R.string.settings_migration_import_dialog_text))
                     if (!nativeDialogActions) importActions()
                 }

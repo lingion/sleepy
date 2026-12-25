@@ -349,10 +349,9 @@ fun CustomThemeEditorScreen(
             onDismissRequest = { showDiscardConfirm = false },
             title = { Text(stringResource(R.string.theme_editor_discard_title), color = colors.onSurface) },
             text = {
-                androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(R.string.theme_editor_discard_body), color = colors.onSurfaceVariant)
                     if (!nativeDialogActions) {
-                        androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(12.dp))
                         actions()
                     }
                 }
@@ -380,10 +379,9 @@ fun CustomThemeEditorScreen(
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text(stringResource(R.string.theme_editor_delete_confirm), color = colors.onSurface) },
             text = {
-                androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(R.string.theme_editor_delete_confirm_body), color = colors.onSurfaceVariant)
                     if (!nativeDialogActions) {
-                        androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(12.dp))
                         // 2026-09-16 用户: 裸 TextButton 无边界无色块 — 统一色块按钮行
                         actions()
                     }
@@ -451,9 +449,9 @@ private fun ActionEntry(
             }
         }
         if (expanded != null) {
-            AccordionHeader(expanded = expanded, onToggle = onClick, content = label)
+            AccordionHeader(expanded = expanded, onToggle = onClick) { Box(Modifier.padding(vertical = 8.dp)) { label() } }
         } else {
-            Box(Modifier.padding(16.dp)) { label() }
+            Box(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) { label() }
         }
     }
 }
@@ -485,7 +483,7 @@ private fun RoleRow(
     }
     Row(
         modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
-            .background(colors.surfaceContainer).noRippleClickable(onClick).padding(horizontal = 16.dp, vertical = 10.dp),
+            .background(colors.surfaceContainer).noRippleClickable(onClick).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
@@ -536,15 +534,15 @@ private fun DraftPreview(draft: CustomTheme) {
             }
             // 课程卡样例(secondaryContainer 底 + tertiary 节次 chip)
             Column(
-                modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium).background(scheme.secondaryContainer).padding(10.dp)
+                modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium).background(scheme.secondaryContainer).padding(12.dp)
             ) {
                 Text(
                     stringResource(R.string.theme_editor_preview_card_title),
                     style = SettingsLayout.cardTitleStyle,
                     color = scheme.onSecondaryContainer
                 )
-                Spacer(Modifier.height(2.dp))
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Spacer(Modifier.height(4.dp))
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(
                         modifier = Modifier.clip(SleepyTheme.pillShape).background(scheme.tertiary).padding(horizontal = 8.dp, vertical = 1.dp)
                     ) {

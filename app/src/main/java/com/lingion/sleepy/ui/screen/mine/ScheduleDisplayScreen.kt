@@ -64,7 +64,7 @@ fun ScheduleDisplayContent(
     var conflictRailInset by remember { mutableStateOf(conflictRailInsetBaseline) }
     var conflictFoldSize by remember { mutableStateOf(conflictFoldSizeBaseline) }
 
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)) {
         if (section == DisplayStyleSection.ALL || section == DisplayStyleSection.GRID) {
             DisplaySlider(
                 label = stringResource(R.string.settings_pill_scale), value = gridScale,
@@ -109,7 +109,7 @@ fun ScheduleDisplayContent(
                     text = stringResource(R.string.settings_conflict_style),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 8.dp),
+                    modifier = Modifier.padding(top = SettingsLayout.descriptionGap),
                 )
             }
             Row(modifier = Modifier.fillMaxWidth()) {
@@ -225,7 +225,7 @@ fun ScheduleDisplayScreen(
                         expanded = conflictExpanded,
                         onToggle = { conflictExpanded = !conflictExpanded },
                     ) {
-                        DisplaySettingsGroup(richContent = true) {
+                        DisplayBlock {
                             ScheduleDisplayContent(
                                 section = DisplayStyleSection.CONFLICT,
                             )

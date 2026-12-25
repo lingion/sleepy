@@ -142,10 +142,10 @@ fun PeriodTablesScreen(
                             .fillMaxWidth()
                             .clip(if (isLiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                             .background(colors.surfaceContainer)
-                            .padding(SettingsLayout.cardInset),
+                            .padding(horizontal = SettingsLayout.cardInset, vertical = SettingsLayout.rowInset),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                             Text(
                                 text = pt.name,
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),

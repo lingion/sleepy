@@ -245,7 +245,7 @@ private fun StatsCard(
             .fillMaxWidth()
             .clip(cardShape)
             .background(colors.surfaceContainer)
-            .padding(vertical = SleepyTheme.Spacing.md, horizontal = SleepyTheme.Spacing.xs),
+            .padding(vertical = SleepyTheme.Spacing.sm, horizontal = SleepyTheme.Spacing.xs),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
