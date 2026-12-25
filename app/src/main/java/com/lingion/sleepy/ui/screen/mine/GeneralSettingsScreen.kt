@@ -23,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SettingsGroupedList
 import com.lingion.sleepy.ui.component.SettingsGroupedContent
@@ -156,11 +155,8 @@ fun GeneralSettingsScreen(onBack: () -> Unit) {
                         )
                     }
                 }
-                if (SettingsLayout.isGlasmioSettings) SettingsGroupedList {
-                    SettingsGroupedContent(horizontalInset = SettingsLayout.cardInset, verticalInset = 16.dp, content = editorContent)
-                }
-                else SettingsGroupedList {
-                    SettingsGroupedContent(verticalArrangement = Arrangement.spacedBy(12.dp), content = editorContent)
+                SettingsGroupedList {
+                    SettingsGroupedContent(verticalInset = SettingsLayout.rowInset, content = editorContent)
                 }
             }
         }

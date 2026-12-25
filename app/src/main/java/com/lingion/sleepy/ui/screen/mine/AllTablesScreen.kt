@@ -169,7 +169,7 @@ fun AllTablesScreen(
                                 )
                             }
                             Spacer(modifier = Modifier.width(titleGap))
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                                 // M3 对比度修正：当前行背景是 primaryContainer，文字/副标题应配对
                                 // onPrimaryContainer 系（之前用 onSurface/onSurfaceVariant，自定义高对比主题下对比度不足）。
                                 // 非当前行背景 surfaceContainer 维持 onSurface/onSurfaceVariant。

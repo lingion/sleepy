@@ -415,7 +415,13 @@ private fun ExpandedGroupItem(
             .fillMaxWidth()
             .clip(com.lingion.sleepy.ui.component.SettingsLayout.groupShape())
             .background(colors.surfaceContainer)
-            .padding(com.lingion.sleepy.ui.component.SettingsLayout.cardInset)
+            // 标题行本身有 48dp 最小高度, 上方不再叠加整档内距
+            .padding(
+                start = com.lingion.sleepy.ui.component.SettingsLayout.cardInset,
+                end = com.lingion.sleepy.ui.component.SettingsLayout.cardInset,
+                top = com.lingion.sleepy.ui.component.SettingsLayout.descriptionGap,
+                bottom = com.lingion.sleepy.ui.component.SettingsLayout.cardInset,
+            )
     ) {
         AccordionHeader(
             expanded = true,
@@ -430,8 +436,6 @@ private fun ExpandedGroupItem(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-
-        Spacer(modifier = Modifier.height(10.dp))
 
         // 展开列出所有尺寸变体 (包含主变体 4×4 与展开的次级变体 4×2, 2×2 等)
         val chunkedVariants = remember(group.allVariants) { group.allVariants.chunked(GALLERY_COLUMNS) }

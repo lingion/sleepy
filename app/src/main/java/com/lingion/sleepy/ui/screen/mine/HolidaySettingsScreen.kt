@@ -37,7 +37,6 @@ import com.lingion.sleepy.ui.component.liquidglass.glassButtonShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import com.lingion.sleepy.ui.component.liquidglass.GlassTonalButton as FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
@@ -307,7 +306,7 @@ fun HolidaySettingsScreen(
                         .fillMaxWidth()
                         .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                         .background(colors.surfaceContainer)
-                        .padding(horizontal = 16.dp, vertical = 6.dp)
+                        .padding(horizontal = 16.dp, vertical = 4.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
@@ -315,10 +314,10 @@ fun HolidaySettingsScreen(
                             style = SettingsLayout.cardTitleStyle,
                             color = colors.onSurface
                         )
-                        Spacer(Modifier.width(10.dp))
+                        Spacer(Modifier.width(8.dp))
                         Text(
                             text = stringResource(R.string.holiday_source_label),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = SettingsLayout.descriptionStyle,
                             color = colors.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -332,16 +331,16 @@ fun HolidaySettingsScreen(
                     if (state is HolidayUiState.Failed) {
                         Text(
                             stringResource(R.string.holiday_data_failed),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = SettingsLayout.descriptionStyle,
                             color = colors.error,
-                            modifier = Modifier.padding(top = 4.dp, bottom = 6.dp)
+                            modifier = Modifier.padding(bottom = 8.dp)
                         )
                     } else if (state is HolidayUiState.Empty) {
                         Text(
                             stringResource(R.string.holiday_data_empty),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = SettingsLayout.descriptionStyle,
                             color = colors.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 4.dp, bottom = 6.dp)
+                            modifier = Modifier.padding(bottom = 8.dp)
                         )
                     }
                 }
@@ -366,12 +365,12 @@ fun HolidaySettingsScreen(
                     Text(
                         text = if (activeTableId == null) stringResource(R.string.holiday_makeup_no_table)
                         else stringResource(R.string.holiday_makeup_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = SettingsLayout.descriptionStyle,
                         color = colors.onSurfaceVariant
                     )
                     Text(
                         text = stringResource(R.string.holiday_mapping_explanation),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = SettingsLayout.descriptionStyle,
                         color = colors.onSurfaceVariant
                     )
                     val currentTableId = activeTableId
@@ -586,7 +585,7 @@ private fun HolidayDateManagementRow(segment: HolidayRange, onEdit: () -> Unit) 
         modifier = Modifier.fillMaxWidth()
             .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
             .background(colors.surfaceContainer)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
@@ -595,12 +594,15 @@ private fun HolidayDateManagementRow(segment: HolidayRange, onEdit: () -> Unit) 
                 style = SettingsLayout.itemStyle,
                 color = colors.onSurface
             )
-            Text(segmentDateLabel(segment), style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant)
+            // 无名称时标题已是日期, 不再重复一行
+            if (segment.name.isNotBlank()) {
+                Text(segmentDateLabel(segment), style = SettingsLayout.descriptionStyle,
+                    color = colors.onSurfaceVariant)
+            }
             Text(
                 stringResource(if (segment.type == HolidayManager.TYPE_TRANSFER_WORKDAY)
                     R.string.holiday_type_workday else R.string.holiday_type_holiday),
-                style = MaterialTheme.typography.bodySmall,
+                style = SettingsLayout.descriptionStyle,
                 color = colors.onSurfaceVariant
             )
         }
@@ -664,7 +666,10 @@ internal fun HolidayTransferCard(
                 showDisclosure = false,
             )
             AccordionContent(expanded = expanded) {
-                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     dates.forEach { date ->
                         HolidayTransferRow(
                             date = date,
@@ -715,10 +720,10 @@ private fun HolidayGroupHeader(
 ) {
     val colors = MaterialTheme.colorScheme
     AccordionHeader(expanded = expanded, onToggle = onToggle, modifier = modifier) {
-        Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
+        Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
             Text(title, style = SettingsLayout.itemStyle, color = colors.onSurface)
             if (subtitle != null) {
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                Text(subtitle, style = SettingsLayout.descriptionStyle, color = colors.onSurfaceVariant)
             }
         }
     }
@@ -750,7 +755,7 @@ private fun HolidayOrphanCard(
         )
         Text(
             text = stringResource(R.string.holiday_transfer_orphan_hint),
-            style = MaterialTheme.typography.bodySmall,
+            style = SettingsLayout.descriptionStyle,
             color = colors.onSurfaceVariant
         )
         entries.forEach { entry ->
@@ -803,9 +808,7 @@ private fun HolidayTransferRow(
     val datePickerState = androidx.compose.material3.rememberDatePickerState()
 
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 6.dp),
+        modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -820,7 +823,7 @@ private fun HolidayTransferRow(
             tint = colors.onSurfaceVariant,
             modifier = Modifier.size(18.dp)
         )
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(8.dp))
         SingleChoiceDropdown(
             title = "",
             selectedId = targetDate?.toString() ?: "none",
@@ -886,7 +889,7 @@ private fun HolidayRemovedCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 6.dp),
+                    .padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
@@ -973,7 +976,7 @@ internal fun HolidayRangeEditDialog(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(stringResource(R.string.settings_holiday_dates_scope),
-                        style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                        style = SettingsLayout.descriptionStyle, color = colors.onSurfaceVariant)
                     DatePickerField(
                         value = startText,
                         onValueChange = { startText = it },
@@ -1015,7 +1018,7 @@ internal fun HolidayRangeEditDialog(
                     if (!datesValid && (startText.isNotBlank() || endText.isNotBlank())) {
                         Text(
                             stringResource(R.string.holiday_date_invalid),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = SettingsLayout.descriptionStyle,
                             color = colors.error
                         )
                     }
