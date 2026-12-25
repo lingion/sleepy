@@ -76,24 +76,27 @@ fun GeneralSettingsScreen(onBack: () -> Unit) {
         ) {
             // Language uses the shared single-choice dropdown for the selected design system.
             item {
-                com.lingion.sleepy.ui.component.liquidglass.GlassLanguageMenu(
-                    title = stringResource(R.string.settings_language),
-                    selectedCode = language,
-                    languages = languages,
-                    onSelect = { code ->
-                        if (language != code) {
-                            language = code
-                            AppPrefs.setLanguage(context, code)
-                            languageRecreationPending = true
-                        }
-                    },
-                    onDismissed = {
-                        if (languageRecreationPending) {
-                            languageRecreationPending = false
-                            (context as? android.app.Activity)?.recreate()
-                        }
-                    },
-                )
+                SettingsGroupedList {
+                    com.lingion.sleepy.ui.component.liquidglass.GlassLanguageMenu(
+                        modifier = Modifier.padding(horizontal = SettingsLayout.cardInset, vertical = SettingsLayout.controlGap),
+                        title = stringResource(R.string.settings_language),
+                        selectedCode = language,
+                        languages = languages,
+                        onSelect = { code ->
+                            if (language != code) {
+                                language = code
+                                AppPrefs.setLanguage(context, code)
+                                languageRecreationPending = true
+                            }
+                        },
+                        onDismissed = {
+                            if (languageRecreationPending) {
+                                languageRecreationPending = false
+                                (context as? android.app.Activity)?.recreate()
+                            }
+                        },
+                    )
+                }
             }
 
             // Keep the existing high-refresh switch and immediate application behavior.

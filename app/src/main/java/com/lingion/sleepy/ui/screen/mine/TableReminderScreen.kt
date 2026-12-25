@@ -174,6 +174,7 @@ internal fun TableReminderContent(
         if (tables?.isEmpty() == true) {
             Text(
                 stringResource(R.string.table_reminder_empty),
+                modifier = if (embeddedInGroup) Modifier.padding(vertical = SettingsLayout.rowInset) else Modifier,
                 style = SettingsLayout.descriptionStyle,
                 color = colors.onSurfaceVariant,
             )
@@ -246,14 +247,21 @@ internal fun TableReminderContent(
             }
         }
         Column {
+            val description = stringResource(
+                if (masterEnabled) R.string.table_reminder_subtitle else R.string.table_reminder_master_off,
+            )
             if (embeddedInGroup) {
+                Text(
+                    description,
+                    modifier = Modifier.padding(horizontal = SettingsLayout.cardInset),
+                    style = SettingsLayout.descriptionStyle,
+                    color = colors.onSurfaceVariant,
+                )
                 rowsContent()
             } else {
                 SettingsGroupedList(content = rowsContent)
+                com.lingion.sleepy.ui.component.SettingsFooter(description)
             }
-            com.lingion.sleepy.ui.component.SettingsFooter(
-                stringResource(if (masterEnabled) R.string.table_reminder_subtitle else R.string.table_reminder_master_off),
-            )
         }
     } else Column(
         modifier = Modifier.fillMaxWidth(),

@@ -1361,13 +1361,15 @@ internal fun ReminderCard(content: @Composable () -> Unit) {
 @Composable
 private fun IconBox(icon: ImageVector, color: androidx.compose.ui.graphics.Color) {
     if (SettingsLayout.isGlasmioSettings) {
-        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(23.dp))
+        androidx.compose.foundation.layout.Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(23.dp))
+        }
         return
     }
     val colors = MaterialTheme.colorScheme
     androidx.compose.foundation.layout.Box(
         modifier = Modifier
-            .size(36.dp)
+            .size(28.dp)
             .clip(SleepyTheme.shapes.small)
             .background(colors.primaryContainer),
         contentAlignment = Alignment.Center
@@ -1376,7 +1378,7 @@ private fun IconBox(icon: ImageVector, color: androidx.compose.ui.graphics.Color
             imageVector = icon,
             contentDescription = null,
             tint = colors.onPrimaryContainer,
-            modifier = Modifier.size(20.dp)
+            modifier = Modifier.size(18.dp)
         )
     }
 }
