@@ -1082,6 +1082,9 @@
     <string name="import_replace_current">覆蓋目前課表</string>
     <string name="import_replace_current_sub">刪除目標課表原有的課程，名稱、開學日期和作息也換成匯入的內容</string>
     <string name="import_replace_body">確認後，「%1$s」原有的課程會被刪除，名稱、開學日期和作息換成下面的內容。請先核對。</string>
+    <string name="import_external_title">匯入到哪張課表</string>
+    <string name="import_external_body">可以新建一張課表，也可以把課程追加到「%1$s」。</string>
+    <string name="import_external_append">追加到目前課表</string>
     <string name="add_course_no_source">沒有其他可用課表，請先新增課表</string>
     <string name="import_backup_name">%1$s-備份</string>
     <string name="table_reminder_subtitle">選擇需要接收提醒的課表</string>

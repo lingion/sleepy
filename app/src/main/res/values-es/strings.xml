@@ -1095,6 +1095,9 @@
     <string name="import_replace_current">Reemplazar horario actual</string>
     <string name="import_replace_current_sub">Elimina los cursos del horario de destino y usa el nombre, la fecha de inicio y las horas importadas</string>
     <string name="import_replace_body">Al confirmar, se eliminarán los cursos de «%1$s» y su nombre, fecha de inicio y horas pasarán a ser los siguientes. Revísalos antes.</string>
+    <string name="import_external_title">¿Dónde importar?</string>
+    <string name="import_external_body">Crea un horario nuevo o añade estos cursos a «%1$s».</string>
+    <string name="import_external_append">Añadir al horario actual</string>
     <string name="add_course_no_source">No hay otros horarios. Añade un horario primero.</string>
     <string name="import_backup_name">%1$s - Copia</string>
     <string name="table_reminder_subtitle">Elige qué horarios reciben avisos</string>

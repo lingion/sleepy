@@ -170,6 +170,8 @@ fun AddTableScreen(
     var showExistingTables by remember { mutableStateOf(false) }
     // 2026-10-26 用户定令: 加课模式每条导入路径解析后先进入逐组勾选界面。
     var pendingSelection by remember { mutableStateOf<ImportPreview?>(null) }
+    // 外部打开的内容先问写到哪里: 新建, 还是追加到这张当前课表
+    var externalImport by remember { mutableStateOf<Pair<ImportPreview, TimeTableEntity>?>(null) }
     val canImport = !isLoading && (!addingCourses || state.tables.any { it.id == targetTableId })
     val aiPromptText = stringResource(R.string.ai_prompt_text)
     val aiPromptCopiedMsg = stringResource(R.string.import_ai_copied)
@@ -219,15 +221,19 @@ fun AddTableScreen(
 
     fun acceptPreview(value: ImportPreview?) {
         value ?: return
-        if (addingCourses && value.parseResult.courses.isEmpty()) {
+        if (value.targetTableId == 0L) {
+            commitPreview(value)
+        } else if (value.parseResult.courses.isEmpty()) {
             errorMsg = context.getString(R.string.import_content_empty)
-            return
-        }
-        if (addingCourses) {
+        } else {
             pendingSelection = value
-            return
         }
-        commitPreview(value)
+    }
+
+    suspend fun acceptExternalPreview(value: ImportPreview?) {
+        val current = if (value == null || value.parseResult.courses.isEmpty()) null
+            else externalAppendTarget(context)
+        if (value != null && current != null) externalImport = value to current else acceptPreview(value)
     }
 
     // 外部 app (文件管理器 / 其他课表 app) 通过 Intent 打开 json 时,
@@ -237,17 +243,21 @@ fun AddTableScreen(
     // 用 pendingImportText 引用做 key, 这样 ImportReceiverActivity 后续塞 text 进来会重新触发
     androidx.compose.runtime.LaunchedEffect(com.lingion.sleepy.MainActivity.pendingImportText) {
         val text = com.lingion.sleepy.MainActivity.pendingImportText
-        if (!text.isNullOrBlank()) {
+        // 加课页打开时收到外部内容, 留给随后打开的添加课表页处理
+        if (!addingCourses && !text.isNullOrBlank()) {
             com.lingion.sleepy.MainActivity.pendingImportText = null
-            isLoading = true
-            try {
-                val p = buildImportPreview(text, targetTableId, context) { msg -> errorMsg = msg }
-                acceptPreview(p)
-            } catch (e: Throwable) {
-                android.util.Log.e("Sleepy", "pending import preview failed", e)
-                errorMsg = readFailedFormat.format(e.message)
-            } finally {
-                isLoading = false
+            // 清空会改变本 effect 的 key 并取消它, 解析放到页面自己的协程里做
+            scope.launch {
+                isLoading = true
+                try {
+                    val p = buildImportPreview(text, targetTableId, context) { msg -> errorMsg = msg }
+                    acceptExternalPreview(p)
+                } catch (e: Throwable) {
+                    android.util.Log.e("Sleepy", "pending import preview failed", e)
+                    errorMsg = readFailedFormat.format(e.message)
+                } finally {
+                    isLoading = false
+                }
             }
         }
     }
@@ -264,7 +274,7 @@ fun AddTableScreen(
                 isLoading = true
                 try {
                     val p = buildImportPreview(text, targetTableId, context) { msg -> errorMsg = msg }
-                    acceptPreview(p)
+                    acceptExternalPreview(p)
                 } catch (e: Exception) {
                     errorMsg = readFailedFormat.format(e.message)
                 } finally {
@@ -679,7 +689,7 @@ fun AddTableScreen(
             return@let
         }
         val replacing = replaceDecision
-        if (!addingCourses || replacing != null) {
+        if (currentPreview.targetTableId == 0L || replacing != null) {
             ImportConfirmDialog(
                 startDate = confirmedStartDate,
                 tableName = confirmedTableName,
@@ -764,6 +774,27 @@ fun AddTableScreen(
         }
     }
 
+    externalImport?.let { (value, current) ->
+        ExternalImportTargetDialog(
+            tableName = current.name,
+            onNewTable = {
+                externalImport = null
+                acceptPreview(value)
+            },
+            onAppend = {
+                externalImport = null
+                scope.launch {
+                    try {
+                        acceptPreview(buildImportPreview(value.parseResult, current.id, context))
+                    } catch (e: Exception) {
+                        errorMsg = readFailedFormat.format(e.message)
+                    }
+                }
+            },
+            onDismiss = { externalImport = null },
+        )
+    }
+
     // 2026-10-26 用户定令: 加课模式解析后先勾选, 确认才进 ImportPreviewDialog。
     pendingSelection?.let { staged ->
         CourseSelectionSheet(
@@ -777,7 +808,7 @@ fun AddTableScreen(
                     errorMsg = context.getString(R.string.import_selection_empty)
                 } else {
                     scope.launch {
-                        commitPreview(buildImportPreview(staged.parseResult.copy(courses = filtered), targetTableId, context))
+                        commitPreview(buildImportPreview(staged.parseResult.copy(courses = filtered), staged.targetTableId, context))
                     }
                 }
             }
@@ -2160,6 +2191,50 @@ internal fun createImportPreview(
     multiLocationWarnings = multiLocationWarnings,
     effectiveTimeJson = effectiveTimeJson,
 )
+
+/** The timetable shown on the home page; null when there is nothing to append to. */
+internal suspend fun externalAppendTarget(context: Context): TimeTableEntity? {
+    val repo = SleepyApp.get().repository
+    return com.lingion.sleepy.util.AppPrefs.getCurrentTableId(context)?.let { repo.getTable(it) }
+        ?: repo.getDefaultTable()
+}
+
+@Composable
+internal fun ExternalImportTargetDialog(
+    tableName: String,
+    onNewTable: () -> Unit,
+    onAppend: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val nativeActions = LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
+    val actions: @Composable () -> Unit = {
+        DialogActionButtons(
+            confirmText = stringResource(R.string.create_table_title),
+            onConfirm = onNewTable,
+            dismissText = stringResource(R.string.cancel),
+            onDismiss = onDismiss,
+            thirdText = stringResource(R.string.import_external_append),
+            onThird = onAppend,
+            thirdDestructive = false,
+            dbgTagPrefix = "import_external",
+        )
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.import_external_title)) },
+        text = {
+            Column {
+                Text(stringResource(R.string.import_external_body, tableName))
+                if (!nativeActions) {
+                    Spacer(Modifier.height(20.dp))
+                    actions()
+                }
+            }
+        },
+        confirmButton = { if (nativeActions) actions() },
+        dismissButton = {},
+    )
+}
 
 internal suspend fun applyCourseImport(
     preview: ImportPreview,
