@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="grid_text_title">Texto de la tarjeta</string>
+    <string name="grid_text_course_name">Nombre del curso</string>
+    <string name="grid_text_max_lines">Líneas máximas</string>
+    <string name="grid_text_vertical">Posición vertical</string>
+    <string name="grid_text_horizontal">Posición horizontal</string>
+    <string name="grid_text_top">Arriba</string>
+    <string name="grid_text_middle">Centro</string>
+    <string name="grid_text_bottom">Abajo</string>
+    <string name="grid_text_left">Izquierda</string>
+    <string name="grid_text_right">Derecha</string>
+    <string name="grid_text_sub_hidden">Los detalles de la tarjeta están en Ninguno. Elige Aula o Profesor para ajustar su estilo aquí.</string>
+    <string name="grid_text_sample_course">Cálculo</string>
+    <string name="grid_text_sample_room">Edificio A 301</string>
+    <string name="grid_text_sample_teacher">Prof. Li</string>
+    <string name="appearance_text_size">Tamaño del texto</string>
+    <string name="appearance_reset_defaults">Restablecer valores</string>
+</resources>

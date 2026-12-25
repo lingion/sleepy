@@ -17,6 +17,13 @@ class TimetableViewportPolicyTest {
         startWeek = 1, endWeek = 16, color = ""
     )
 
+    @Test fun previewCardMatchesTheFixedRowGrid() {
+        assertEquals(48f, Policy.previewCardHeightDp(1, rowScale = 1f, contentScale = 1f), 0.01f)
+        assertEquals(100f, Policy.previewCardHeightDp(2, rowScale = 1f, contentScale = 1f), 0.01f)
+        assertEquals(62.4f, Policy.previewCardHeightDp(1, rowScale = 1f, contentScale = 1.3f), 0.01f)
+        assertEquals("行高收在上限内", 92f, Policy.previewCardHeightDp(1, rowScale = 9f, contentScale = 1f), 0.01f)
+    }
+
     @Test fun eveningIsHiddenOnlyWhenEveryVisibleCourseIsKnownToEndBefore() {
         fun visible(vararg courses: CourseEntity, auto: Boolean = true, evening: LocalTime = Policy.EVENING_START, time: String? = json) =
             Policy.selectVisibleSlots(courses.toList(), slots, (1..5).toSet(), time, auto, evening)

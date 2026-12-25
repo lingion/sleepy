@@ -57,6 +57,7 @@ class SleepyNavigator(
     fun openAppearance() = push(SleepyRoute.Appearance)
     fun openCustomThemeEditor(themeId: String?) = push(SleepyRoute.CustomThemeEditor(themeId))
     fun openPeriodHeaderSettings() = push(SleepyRoute.PeriodHeaderSettings)
+    fun openGridTextSettings() = push(SleepyRoute.GridTextSettings)
     fun openScheduleDisplay() = push(SleepyRoute.ScheduleDisplay)
     fun openBackup() = push(SleepyRoute.Backup)
     fun openTableHoliday(tableId: Long) = push(SleepyRoute.TableHoliday(tableId))

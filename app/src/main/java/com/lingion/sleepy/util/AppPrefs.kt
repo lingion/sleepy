@@ -175,6 +175,15 @@ object AppPrefs {
     const val KEY_PERIOD_HEADER_SHOW_X = "period_header_show_x" // boolean, default false
     const val KEY_PERIOD_HEADER_HIDE_TIME = "period_header_hide_time" // boolean, default false (legacy header only)
     const val KEY_PERIOD_HEADER_TIME_ALIGNMENT = "period_header_time_alignment" // "dash" / "center", default dash
+    // 网格卡片文字(课程名 / 教室或教师)。位置为 0..1 的比例: 0 = 靠上或靠左, 0.5 = 居中, 1 = 靠下或靠右。
+    const val KEY_GRID_NAME_TEXT_SCALE = "grid_name_text_scale" // Float 0.7..1.6, default 1
+    const val KEY_GRID_NAME_MAX_LINES = "grid_name_max_lines" // Int 1..10, default 6
+    const val KEY_GRID_NAME_POS_X = "grid_name_pos_x" // Float 0..1, default 0.5
+    const val KEY_GRID_NAME_POS_Y = "grid_name_pos_y" // Float 0..1, default 0.5
+    const val KEY_GRID_SUB_TEXT_SCALE = "grid_sub_text_scale" // Float 0.7..1.6, default 1
+    const val KEY_GRID_SUB_MAX_LINES = "grid_sub_max_lines" // Int 1..6, default 2
+    const val KEY_GRID_SUB_POS_X = "grid_sub_pos_x" // Float 0..1, default 0.5
+    const val KEY_GRID_SUB_POS_Y = "grid_sub_pos_y" // Float 0..1, default 1
     const val KEY_THEME_MODE = "theme_mode"  // light/dark/system
     const val THEME_MODE_LIGHT = "light"
     const val THEME_MODE_DARK = "dark"
@@ -1002,6 +1011,56 @@ object AppPrefs {
         _changeBus.tryEmit(KEY_PERIOD_HEADER_TIME_ALIGNMENT)
     }
 
+    // ===== 网格卡片文字 — 字号、行数、位置 =====
+
+    val GRID_CARD_TEXT_SCALE_RANGE = 0.7f..1.6f
+    val GRID_NAME_LINES_RANGE = 1..10
+    val GRID_SUB_LINES_RANGE = 1..6
+
+    /** 课程名与副信息的全部文字设置; 未设置的项取默认值, 与引入该设置前的外观一致。 */
+    fun getGridCardText(ctx: Context): GridCardTextSpec {
+        val prefs = sp(ctx)
+        val d = GridCardTextSpec()
+        return GridCardTextSpec(
+            name = GridTextSpec(
+                scale = prefs.getFloat(KEY_GRID_NAME_TEXT_SCALE, d.name.scale),
+                maxLines = prefs.getInt(KEY_GRID_NAME_MAX_LINES, d.name.maxLines),
+                x = prefs.getFloat(KEY_GRID_NAME_POS_X, d.name.x),
+                y = prefs.getFloat(KEY_GRID_NAME_POS_Y, d.name.y),
+            ).coerced(GRID_NAME_LINES_RANGE),
+            sub = GridTextSpec(
+                scale = prefs.getFloat(KEY_GRID_SUB_TEXT_SCALE, d.sub.scale),
+                maxLines = prefs.getInt(KEY_GRID_SUB_MAX_LINES, d.sub.maxLines),
+                x = prefs.getFloat(KEY_GRID_SUB_POS_X, d.sub.x),
+                y = prefs.getFloat(KEY_GRID_SUB_POS_Y, d.sub.y),
+            ).coerced(GRID_SUB_LINES_RANGE),
+        )
+    }
+
+    fun setGridCardText(ctx: Context, value: GridCardTextSpec) {
+        val name = value.name.coerced(GRID_NAME_LINES_RANGE)
+        val sub = value.sub.coerced(GRID_SUB_LINES_RANGE)
+        sp(ctx).edit()
+            .putFloat(KEY_GRID_NAME_TEXT_SCALE, name.scale)
+            .putInt(KEY_GRID_NAME_MAX_LINES, name.maxLines)
+            .putFloat(KEY_GRID_NAME_POS_X, name.x)
+            .putFloat(KEY_GRID_NAME_POS_Y, name.y)
+            .putFloat(KEY_GRID_SUB_TEXT_SCALE, sub.scale)
+            .putInt(KEY_GRID_SUB_MAX_LINES, sub.maxLines)
+            .putFloat(KEY_GRID_SUB_POS_X, sub.x)
+            .putFloat(KEY_GRID_SUB_POS_Y, sub.y)
+            .apply()
+        // 八个键一次写入, 只通知一次
+        _changeBus.tryEmit(KEY_GRID_NAME_TEXT_SCALE)
+    }
+
+    private fun GridTextSpec.coerced(lines: IntRange) = GridTextSpec(
+        scale = scale.coerceIn(GRID_CARD_TEXT_SCALE_RANGE),
+        maxLines = maxLines.coerceIn(lines),
+        x = x.coerceIn(0f, 1f),
+        y = y.coerceIn(0f, 1f),
+    )
+
     // ===== 周视图两栏(issue#8) — 默认关 =====
     // 开启后周视图课程列表拆左右两栏, 省纵向滚动; 分栏标准二选一:
     //   days    = 按天对半分(前半周左/后半周右, 天数固定)
@@ -1324,6 +1383,12 @@ object AppPrefs {
             KEY_WEEK_SCALE,
             KEY_GRID_CORNER_RATIO,
             KEY_PERIOD_HEADER_HANGING,
+            KEY_GRID_NAME_TEXT_SCALE,
+            KEY_GRID_NAME_POS_X,
+            KEY_GRID_NAME_POS_Y,
+            KEY_GRID_SUB_TEXT_SCALE,
+            KEY_GRID_SUB_POS_X,
+            KEY_GRID_SUB_POS_Y,
         )
     }
     private val INT_KEYS: Set<String> by lazy {
@@ -1333,6 +1398,8 @@ object AppPrefs {
             KEY_CALENDAR_REMINDER_MINUTES,
             KEY_CALENDAR_FIRST_ALARM_MINUTES,
             KEY_COURSE_COLOR_MODE,
+            KEY_GRID_NAME_MAX_LINES,
+            KEY_GRID_SUB_MAX_LINES,
         )
     }
     private val LONG_KEYS: Set<String> by lazy {

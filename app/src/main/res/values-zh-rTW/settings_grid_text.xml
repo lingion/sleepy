@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="grid_text_title">卡片文字</string>
+    <string name="grid_text_course_name">課程名稱</string>
+    <string name="grid_text_max_lines">最多顯示行數</string>
+    <string name="grid_text_vertical">上下位置</string>
+    <string name="grid_text_horizontal">左右位置</string>
+    <string name="grid_text_top">靠上</string>
+    <string name="grid_text_middle">置中</string>
+    <string name="grid_text_bottom">靠下</string>
+    <string name="grid_text_left">靠左</string>
+    <string name="grid_text_right">靠右</string>
+    <string name="grid_text_sub_hidden">網格卡片副資訊已設為「無」，選擇教室或教師後可在這裡調整它的樣式。</string>
+    <string name="grid_text_sample_course">高等數學</string>
+    <string name="grid_text_sample_room">教學樓 A301</string>
+    <string name="grid_text_sample_teacher">李老師</string>
+    <string name="appearance_text_size">字級</string>
+    <string name="appearance_reset_defaults">恢復預設</string>
+</resources>

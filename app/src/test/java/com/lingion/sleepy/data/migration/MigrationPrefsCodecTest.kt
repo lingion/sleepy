@@ -83,6 +83,8 @@ class MigrationPrefsCodecTest {
                 "calendar_import_reminder_minutes":{"type":"LONG","number":-1},
                 "calendar_import_first_alarm_minutes":{"type":"LONG","number":90},
                 "course_color_mode":{"type":"LONG","number":2},
+                "grid_name_max_lines":{"type":"LONG","number":3},
+                "grid_sub_max_lines":{"type":"LONG","number":4},
                 "current_selected_table_id":{"type":"LONG","number":7}
             }}}}""",
         ).files.getValue("sleepy_prefs")
@@ -95,6 +97,8 @@ class MigrationPrefsCodecTest {
         assertEquals(-1, dst.map["calendar_import_reminder_minutes"])
         assertEquals(90, dst.map["calendar_import_first_alarm_minutes"])
         assertEquals(2, dst.map["course_color_mode"])
+        assertEquals(3, dst.map["grid_name_max_lines"])
+        assertEquals(4, dst.map["grid_sub_max_lines"])
         assertEquals(7L, dst.map["current_selected_table_id"])
     }
 

@@ -107,6 +107,13 @@ object TimetableViewportPolicy {
         maxRowHeightDp: Float
     ): Float = (baseRowHeightDp * verticalScale).coerceIn(minRowHeightDp, maxRowHeightDp)
 
+    /** 设置页预览用的卡片高度: 固定行高模式下占 [periods] 节课的卡片, 与网格同一套行高和行隙。 */
+    fun previewCardHeightDp(periods: Int, rowScale: Float, contentScale: Float): Float {
+        val scale = contentScale.coerceIn(0.7f, 1.3f)
+        val row = manualRowHeightDp(FIXED_ROW_DP * scale, rowScale, MIN_ROW_DP * scale, MAX_ROW_DP * scale)
+        return longBreakCardHeightDp(row * periods, ROW_GAP_DP * scale)
+    }
+
     /**
      * 长课间留白: 把餐段空隙分钟按 分钟/该左邻行真实课时分钟 折进"餐段前一行"的
      * 行权重, 时间轴按分钟比例拉长背景 — 取代固定 mealGapExtra 间隙(间隙会压扁课程卡行)。

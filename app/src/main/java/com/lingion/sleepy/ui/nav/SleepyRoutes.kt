@@ -22,6 +22,7 @@ sealed interface SleepyRoute : NavKey {
     @Serializable data object Appearance : SleepyRoute
     @Serializable data class CustomThemeEditor(val themeId: String? = null) : SleepyRoute
     @Serializable data object PeriodHeaderSettings : SleepyRoute
+    @Serializable data object GridTextSettings : SleepyRoute
     @Serializable data object ScheduleDisplay : SleepyRoute
     @Serializable data object Backup : SleepyRoute
     @Serializable data class TableHoliday(val tableId: Long) : SleepyRoute

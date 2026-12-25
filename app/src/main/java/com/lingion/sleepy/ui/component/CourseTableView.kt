@@ -67,7 +67,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -86,6 +85,7 @@ import com.lingion.sleepy.ui.theme.noRippleCombinedClickable
 import com.lingion.sleepy.ui.theme.noRippleClickable
 import com.lingion.sleepy.util.AppClock
 import com.lingion.sleepy.util.AppPrefs
+import com.lingion.sleepy.util.GridCardTextSpec
 import com.lingion.sleepy.util.ConflictLayoutEngine
 import com.lingion.sleepy.util.CourseColorUtil
 import com.lingion.sleepy.util.CourseDisplayUtil
@@ -230,6 +230,7 @@ fun CardsGridView(
                 it == AppPrefs.KEY_PERIOD_HEADER_HANGING ||
                 it == AppPrefs.KEY_PERIOD_HEADER_SHOW_X ||
                 it == AppPrefs.KEY_PERIOD_HEADER_HIDE_TIME ||
+                it == AppPrefs.KEY_GRID_NAME_TEXT_SCALE ||
                 it == AppPrefs.KEY_GRID_SHOW_SEPARATORS ||
                 it == AppPrefs.KEY_GRID_LONG_BREAK_SPACING
         }.collect { prefVersion++ }
@@ -372,6 +373,7 @@ fun CardsGridView(
             ).coerceAtLeast(d(46f))
         }
     }
+    val sharedCardText = remember(context, prefVersion) { AppPrefs.getGridCardText(context) }
     val gapH = d(4f)
     val gapW = d(5f)
     // 长课间使用固定薄带 (24dp×gridScale×fontScale), 悬浮在等高课程行之间 —
@@ -1226,7 +1228,8 @@ fun CardsGridView(
                             subInfo = sharedGridSubInfo,
                             useAlias = sharedGridUseAlias,
                             holidayStyle = sharedHolidayStyle,
-                            colorless = sharedCourseColorless
+                            colorless = sharedCourseColorless,
+                            cardText = sharedCardText
                         )
                     }
 
@@ -1320,7 +1323,8 @@ fun CardsGridView(
                             subInfo = sharedGridSubInfo,
                             useAlias = sharedGridUseAlias,
                             holidayStyle = sharedHolidayStyle,
-                            colorless = sharedCourseColorless
+                            colorless = sharedCourseColorless,
+                            cardText = sharedCardText
                         )
                     }
                     // 加课胶囊 = popup 家族第四处过渡 (Task 4): 弹入同款 scale+fade,
@@ -1719,6 +1723,7 @@ internal fun CourseOverlayCard(
     useAlias: Boolean? = null,
     holidayStyle: String? = null,
     colorless: Boolean? = null,
+    cardText: GridCardTextSpec? = null,
 ) {
     val palette = SleepyTheme.palette
     val colors = MaterialTheme.colorScheme
@@ -1766,61 +1771,24 @@ internal fun CourseOverlayCard(
             .then(liftGesture ?: if (onClick != null) Modifier.noRippleCombinedClickable(onClick, onLongClick) else Modifier)
             .padding(sd(4f))
     ) {
-        if (subText.isBlank()) {
-            // 无副信息: 课程名整体居中(原行为)
-            Text(
-                text = name,
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = (10 * scale).sp,
-                    lineHeight = (13 * scale).sp,
-                    letterSpacing = GridCourseNameSpacing,
-                    textDecoration = textDecoration
-                ),
-                color = effectiveFg,
-                textAlign = TextAlign.Center,
-                maxLines = 6,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.align(Alignment.Center)
-            )
-        } else {
-            // 有副信息: 课程名在剩余空间内居中, 副信息贴卡底 — 主文字不再紧贴副文字
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.SpaceBetween,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                // 用 weight(1f) 占位让课程名在上半区居中, 避免正正好好贴住副文字
-                Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Text(
-                        text = name,
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = (10 * scale).sp,
-                            lineHeight = (13 * scale).sp,
-                            letterSpacing = GridCourseNameSpacing,
-                            textDecoration = textDecoration
-                        ),
-                        color = effectiveFg,
-                        textAlign = TextAlign.Center,
-                        maxLines = 6,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                Text(
-                    text = subText,
-                    style = SleepyTextStyle.micro().copy(
-                        fontSize = (9 * scale).sp,
-                        lineHeight = (11 * scale).sp,
-                        textDecoration = textDecoration
-                    ),
-                    color = effectiveFg.copy(alpha = SleepyTheme.Alpha.highContent),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center
-                )
-            }
-        }
+        GridCardText(
+            name = name,
+            sub = subText,
+            nameStyle = MaterialTheme.typography.labelSmall.copy(
+                fontWeight = FontWeight.SemiBold,
+                fontSize = (10 * scale).sp,
+                lineHeight = (13 * scale).sp,
+                letterSpacing = GridCourseNameSpacing,
+                textDecoration = textDecoration
+            ),
+            subStyle = SleepyTextStyle.micro().copy(
+                fontSize = (9 * scale).sp,
+                lineHeight = (11 * scale).sp,
+                textDecoration = textDecoration
+            ),
+            color = effectiveFg,
+            spec = cardText ?: AppPrefs.getGridCardText(context),
+        )
     }
 }
 
