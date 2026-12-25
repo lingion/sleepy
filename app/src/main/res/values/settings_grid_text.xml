@@ -15,5 +15,8 @@
     <string name="grid_text_sample_room">教学楼 A301</string>
     <string name="grid_text_sample_teacher">李老师</string>
     <string name="appearance_text_size">字号</string>
+    <string name="appearance_header_width">栏宽</string>
+    <string name="appearance_header_size_note">字号最大放到占满行高，调高网格行高后可以更大；栏宽放不下文字时会自动缩小。</string>
     <string name="appearance_reset_defaults">恢复默认</string>
+    <string name="appearance_reset_header_size">恢复默认字号和栏宽</string>
 </resources>

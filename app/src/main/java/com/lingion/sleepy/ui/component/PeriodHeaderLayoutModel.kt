@@ -126,6 +126,10 @@ data class PeriodHeaderAdaptiveFont(val timeSize: Float, val labelSize: Float) {
     /** 总行高 = 行间距行高 + 内边距, 保留三行距总和 (sp). */
     val lineHeightSp: Float get() = max(timeSize * 1.25f, timeSize + 1f)
 
+    /** 按用户的字号系数整体缩放。 */
+    fun scaledBy(factor: Float): PeriodHeaderAdaptiveFont =
+        if (factor == 1f) this else PeriodHeaderAdaptiveFont(timeSize * factor, labelSize * factor)
+
     /** 单行的字号约束输入 — 整列取最紧约束统一字号 (用户 2026-09-29 令). */
     data class RowConstraint(
         val inkWidthSp: Float,
@@ -151,6 +155,10 @@ data class PeriodHeaderAdaptiveFont(val timeSize: Float, val labelSize: Float) {
         const val BASE_LABEL_SP = 12f
         const val BASE_TIME_SP = 11f
 
+        /** 三行行盒总高恰好等于 [cardHeightSp] 时的标签字号。 */
+        fun labelSpForHeight(cardHeightSp: Float): Float =
+            (cardHeightSp.coerceAtLeast(1f) + 2.5f) / HEIGHT_TO_LABEL_RATIO
+
         /**
          * @param cardWidthSp   卡片内容宽 (sp, 已扣内边距)
          * @param cardHeightSp  卡片内容高 (sp)
@@ -172,7 +180,7 @@ data class PeriodHeaderAdaptiveFont(val timeSize: Float, val labelSize: Float) {
             // 宽度不做上限 — 宽度由上游按自适应字号实测后撑卡 (内容长→卡变宽, 禁缩字号迁就);
             // inkWidth 超卡宽仅在真装不下时兜底回缩 (见下)。
             // labelSize ≤ (cardHeightSp + 2.5) / 3.75 使三行行盒刚好贴齐卡高不越界。2.5sp 是 time=label-1 带出的补偿。
-            val heightCap = (cardHeightSp.coerceAtLeast(1f) + 2.5f) / HEIGHT_TO_LABEL_RATIO
+            val heightCap = labelSpForHeight(cardHeightSp)
             // 卡高装不下 MIN 时 (小组件极矮行), 按高度比例缩不硬钳 — 硬钳必竖向溢出
             val labelSize = if (heightCap >= MIN_LABEL_SP)
                 heightCap.coerceAtMost(MAX_LABEL_SP)

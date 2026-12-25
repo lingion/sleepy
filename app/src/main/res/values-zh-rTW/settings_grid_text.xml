@@ -15,5 +15,8 @@
     <string name="grid_text_sample_room">教學樓 A301</string>
     <string name="grid_text_sample_teacher">李老師</string>
     <string name="appearance_text_size">字級</string>
+    <string name="appearance_header_width">欄寬</string>
+    <string name="appearance_header_size_note">字級最大放到占滿列高，調高網格列高後可以更大；欄寬放不下文字時會自動縮小。</string>
     <string name="appearance_reset_defaults">恢復預設</string>
+    <string name="appearance_reset_header_size">恢復預設字級和欄寬</string>
 </resources>

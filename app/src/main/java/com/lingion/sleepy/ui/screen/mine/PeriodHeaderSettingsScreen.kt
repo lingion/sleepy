@@ -23,6 +23,7 @@ import com.lingion.sleepy.ui.component.liquidglass.GlassSlider
 import com.lingion.sleepy.ui.component.liquidglass.liquidGlassControlsEnabled
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -30,6 +31,7 @@ import kotlin.math.roundToInt
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -40,13 +42,16 @@ import com.lingion.sleepy.ui.component.PERIOD_HEADER_CARD_PAD_DP
 import com.lingion.sleepy.ui.component.PeriodHeaderAdaptiveFont
 import com.lingion.sleepy.ui.component.PeriodHeaderCellContent
 import com.lingion.sleepy.ui.component.SettingsFlatCard
+import com.lingion.sleepy.ui.component.SettingsFooter
 import com.lingion.sleepy.ui.component.SettingToggleRow
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.TimeSlot
-import com.lingion.sleepy.ui.component.legacyTimeWidthDp
+import com.lingion.sleepy.ui.component.legacyHeaderAxis
+import com.lingion.sleepy.ui.component.periodHeaderColumnSize
 import com.lingion.sleepy.ui.component.threeLineWidthDp
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.util.AppPrefs
+import com.lingion.sleepy.util.TimetableViewportPolicy
 import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
@@ -64,6 +69,10 @@ fun PeriodHeaderSettingsScreen(onBack: () -> Unit) {
     var hangingUnits by remember { mutableStateOf(hangingBaseline) }
     var showX by remember { mutableStateOf(AppPrefs.isPeriodHeaderShowX(context)) }
     var hideTime by remember { mutableStateOf(AppPrefs.isPeriodHeaderHideTime(context)) }
+    val fontScaleBaseline = remember { AppPrefs.getPeriodHeaderFontScale(context) }
+    val widthScaleBaseline = remember { AppPrefs.getPeriodHeaderWidthScale(context) }
+    var fontScale by remember { mutableFloatStateOf(fontScaleBaseline) }
+    var widthScale by remember { mutableFloatStateOf(widthScaleBaseline) }
     var timeAlignment by remember { mutableStateOf(AppPrefs.getPeriodHeaderTimeAlignment(context)) }
 
     com.lingion.sleepy.ui.component.SleepySubpageScaffold(
@@ -88,6 +97,8 @@ fun PeriodHeaderSettingsScreen(onBack: () -> Unit) {
                     showX = showX,
                     hideTime = hideTime,
                     timeAlignment = timeAlignment,
+                    fontScale = fontScale,
+                    widthScale = widthScale,
                     onStyleSelected = {
                         style = it
                         AppPrefs.setPeriodHeaderStyle(context, it)
@@ -104,6 +115,29 @@ fun PeriodHeaderSettingsScreen(onBack: () -> Unit) {
                         AppPrefs.setPeriodHeaderLayout(context, layout)
                     },
                 )
+            }
+            item {
+                Column {
+                    DisplaySettingsGroup(richContent = true) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            SteppedDisplaySlider(
+                                label = stringResource(R.string.appearance_text_size),
+                                read = { fontScale }, write = { fontScale = it },
+                                commit = { AppPrefs.setPeriodHeaderFontScale(context, fontScale) },
+                                valueText = { percent(it) },
+                                range = AppPrefs.PERIOD_HEADER_SIZE_RANGE, step = 0.05f, initial = fontScaleBaseline,
+                            )
+                            SteppedDisplaySlider(
+                                label = stringResource(R.string.appearance_header_width),
+                                read = { widthScale }, write = { widthScale = it },
+                                commit = { AppPrefs.setPeriodHeaderWidthScale(context, widthScale) },
+                                valueText = { percent(it) },
+                                range = AppPrefs.PERIOD_HEADER_SIZE_RANGE, step = 0.05f, initial = widthScaleBaseline,
+                            )
+                        }
+                    }
+                    SettingsFooter(stringResource(R.string.appearance_header_size_note))
+                }
             }
             item {
                 DisplaySettingsGroup {
@@ -164,6 +198,14 @@ fun PeriodHeaderSettingsScreen(onBack: () -> Unit) {
                     }
                 }
             }
+            item {
+                ResetAppearanceButton(tag = "header-size-reset", label = R.string.appearance_reset_header_size) {
+                    fontScale = 1f
+                    widthScale = 1f
+                    AppPrefs.setPeriodHeaderFontScale(context, 1f)
+                    AppPrefs.setPeriodHeaderWidthScale(context, 1f)
+                }
+            }
         }
     }
 }
@@ -176,6 +218,8 @@ private fun HeaderStylePreviews(
     showX: Boolean,
     hideTime: Boolean,
     timeAlignment: String,
+    fontScale: Float,
+    widthScale: Float,
     onStyleSelected: (String) -> Unit,
 ) {
     val previewSlot = remember {
@@ -196,42 +240,54 @@ private fun HeaderStylePreviews(
     val measurer = rememberTextMeasurer()
     // 每种样式按自己的文字包络定宽; 最长样式有最长卡片, 禁截断.
     // legacy 布局同样按实测 (标签/时间串取大) — 与三行式同一精神, 禁硬钉 68dp。
-    val styleWidths = styles.map { style ->
-        if (layout == "three_line") {
-            threeLineWidthDp(
-                slots = listOf(previewSlot),
-                headerStyle = style.first,
-                scale = 1f,
-                measurer = measurer,
-                density = density,
-                hangingUnits = hangingUnits,
-                showX = showX,
-            )
-        } else {
-            legacyTimeWidthDp(
-                slots = listOf(previewSlot),
-                headerStyle = style.first,
-                scale = 1f,
-                measurer = measurer,
-                density = density,
-                showX = showX,
-                hideTime = hideTime,
-                centerTime = timeAlignment == "center",
-            )
-        }
-    }
-    // 字号统一 = 同一算法、同一输入 (52dp 卡高 → 高度驱动, 可读区间钳制):
+    // 列宽与字号系数走网格同一入口 [periodHeaderColumnSize]。
+    // 字号统一 = 同一算法、同一输入 (网格当前行高的卡片内容高 → 高度驱动, 可读区间钳制):
     // 预览与网格共用 forPreview/forColumn 的同一 compute 核心, 圈圈/罗马/汉字全同字号。
     // 谁的内容更长谁的卡片变宽 (contentWidths 已按样式实测), 禁止缩字号迁就。
+    val context = LocalContext.current
+    val cardHeight = remember {
+        TimetableViewportPolicy.previewCardHeightDp(1, AppPrefs.getGridRowScale(context), contentScale = 1f)
+    }
+    val contentHeight = cardHeight - 2f * PERIOD_HEADER_CARD_PAD_DP
     val previewFont = if (layout == "three_line") {
         PeriodHeaderAdaptiveFont.forPreview(
-            cardWidthSp = with(density) { styleWidths.max().toPx() } / density.density,
-            cardHeightSp = 52f,
+            cardWidthSp = styles.maxOf { (style, _) ->
+                threeLineWidthDp(
+                    slots = listOf(previewSlot),
+                    headerStyle = style,
+                    scale = 1f,
+                    measurer = measurer,
+                    density = density,
+                    hangingUnits = hangingUnits,
+                    showX = showX,
+                ).value
+            },
+            cardHeightSp = contentHeight,
         )
     } else null
-    val contentWidths = styleWidths.map {
-        // legacy 与三行式同一防挤压下限 (46dp = 网格 d(46f) 的 scale=1 基准)
-        it.coerceAtLeast(46.dp)
+    val columnSizes = styles.map { (style, _) ->
+        periodHeaderColumnSize(
+            slots = listOf(previewSlot),
+            headerStyle = style,
+            scale = 1f,
+            measurer = measurer,
+            density = density,
+            threeLineFont = previewFont,
+            hangingUnits = hangingUnits,
+            showX = showX,
+            hideTime = hideTime,
+            centerTime = timeAlignment == "center",
+            contentHeightDp = contentHeight,
+            totalWidth = LocalConfiguration.current.screenWidthDp.dp,
+            fontScale = fontScale,
+            widthScale = widthScale,
+        )
+    }
+    // 与网格同一条轴线: 栏宽大于内容时整组文字居中。时间居中模式由单元格自己居中。
+    val legacyAxes = if (layout == "three_line" || timeAlignment == "center") null else {
+        styles.mapIndexed { index, (style, _) ->
+            legacyHeaderAxis(listOf(previewSlot), style, 1f, measurer, density, showX, columnSizes[index])
+        }
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.appearance_header_preview), style = SettingsLayout.cardTitleStyle)
@@ -256,7 +312,7 @@ private fun HeaderStylePreviews(
                         verticalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
                         Surface(
-                            modifier = Modifier.width(contentWidths[styleIndex]).height(52.dp),
+                            modifier = Modifier.width(columnSizes[styleIndex].width).height(cardHeight.dp),
                             shape = SleepyTheme.shapes.small,
                             color = colors.surfaceContainerLow,
                         ) {
@@ -272,8 +328,10 @@ private fun HeaderStylePreviews(
                                 scale = 1f,
                                 hangingUnitsOverride = hangingUnits,
                                 showXOverride = showX,
-                                sharedFont = previewFont,
+                                sharedFont = previewFont?.scaledBy(columnSizes[styleIndex].textScale),
+                                textScale = columnSizes[styleIndex].textScale,
                                 hideTimeOverride = hideTime,
+                                sharedLegacyAxis = legacyAxes?.get(styleIndex),
                             )
                             }
                         }

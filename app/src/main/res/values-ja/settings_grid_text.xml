@@ -15,5 +15,8 @@
     <string name="grid_text_sample_room">A棟 301</string>
     <string name="grid_text_sample_teacher">李先生</string>
     <string name="appearance_text_size">文字サイズ</string>
+    <string name="appearance_header_width">列の幅</string>
+    <string name="appearance_header_size_note">文字は行の高さいっぱいまで大きくできます。グリッドの行を高くすると、さらに大きくできます。列の幅に収まらない場合は自動的に縮小されます。</string>
     <string name="appearance_reset_defaults">デフォルトに戻す</string>
+    <string name="appearance_reset_header_size">文字サイズと列の幅をデフォルトに戻す</string>
 </resources>

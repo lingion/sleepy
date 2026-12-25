@@ -114,9 +114,10 @@ internal fun legacyLineWidthDp(
     measurer: androidx.compose.ui.text.TextMeasurer,
     density: androidx.compose.ui.unit.Density,
     showX: Boolean = false,
+    textScale: Float = 1f,
 ): androidx.compose.ui.unit.Dp {
-    val timeStyle = headerTimeStyle(scale)
-    val labelStyle = headerLabelStyle(scale)
+    val timeStyle = headerTimeStyle(scale * textScale)
+    val labelStyle = headerLabelStyle(scale * textScale)
     val rows = slots.filter { !it.isPlaceholder }.map { slot ->
         val label = if (showX && slot.nodeStart == slot.nodeEnd) {
             PeriodHeaderFormatter.fullLabel(slot.nodeStart, headerStyle)
@@ -138,7 +139,8 @@ internal fun legacyLineWidthDp(
 /**
  * 旧式表头时间列宽(dp)。hideTime=false 走 dash 轴几何(legacyLineWidthDp 同源);
  * hideTime=true 时时间行不再渲染, 列宽收口到最长节次标签实测宽 + 卡片边距,
- * 下限 36dp 防「第X节」等长标签被挤压。网格与设置页预览共用。
+ * 下限 [hiddenTimeMinWidth] 防「第X节」等长标签被挤压。网格与设置页预览共用。
+ * [textScale] 只放大文字, 不放大内边距。
  */
 internal fun legacyTimeWidthDp(
     slots: List<TimeSlot>,
@@ -149,6 +151,8 @@ internal fun legacyTimeWidthDp(
     showX: Boolean = false,
     hideTime: Boolean = false,
     centerTime: Boolean = false,
+    textScale: Float = 1f,
+    hiddenTimeMinWidth: Float = 36f,
 ): androidx.compose.ui.unit.Dp {
     if (!hideTime) {
         return if (centerTime) {
@@ -156,13 +160,13 @@ internal fun legacyTimeWidthDp(
                 val label = if (showX && slot.nodeStart == slot.nodeEnd) {
                     PeriodHeaderFormatter.fullLabel(slot.nodeStart, headerStyle)
                 } else PeriodHeaderFormatter.range(slot.nodeStart, slot.nodeEnd, headerStyle)
-                legacyRowInk(slot, label, measurer, scale)
+                legacyRowInk(slot, label, measurer, scale * textScale)
             }
             with(density) { legacyCenteredColumnPx(rows, 0f).columnWidthPx.toDp() } +
                 (2f * PERIOD_HEADER_CARD_PAD_DP * scale).dp
-        } else legacyLineWidthDp(slots, headerStyle, scale, measurer, density, showX)
+        } else legacyLineWidthDp(slots, headerStyle, scale, measurer, density, showX, textScale)
     }
-    val labelStyle = headerLabelStyle(scale)
+    val labelStyle = headerLabelStyle(scale * textScale)
     var maxLabel = 0f
     for (slot in slots) {
         val label = if (showX && slot.nodeStart == slot.nodeEnd) {
@@ -173,7 +177,7 @@ internal fun legacyTimeWidthDp(
         maxLabel = maxOf(maxLabel, measurer.measure(label, labelStyle).size.width.toFloat())
     }
     val content = with(density) { maxLabel.toDp() } + (2f * PERIOD_HEADER_CARD_PAD_DP * scale).dp
-    return content.coerceAtLeast((36f * scale).dp)
+    return content.coerceAtLeast((hiddenTimeMinWidth * scale).dp)
 }
 
 /** Legacy geometry for centering the complete time range instead of its dash. */
@@ -233,6 +237,8 @@ fun PeriodHeaderCellContent(
     sharedPlacement: PeriodHeaderPlacement? = null,
     sharedLegacyAxis: androidx.compose.ui.unit.Dp? = null,
     hideTimeOverride: Boolean? = null,
+    // 经典布局的用户字号系数; 三行布局的系数已经乘进 sharedFont。
+    textScale: Float = 1f,
 ) {
     val colors = MaterialTheme.colorScheme
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -393,7 +399,8 @@ fun PeriodHeaderCellContent(
             val density = LocalDensity.current
             val measurer = rememberTimetableTextMeasurer()
             val centerTime = AppPrefs.getPeriodHeaderTimeAlignment(context) == "center"
-            val rowInk = legacyRowInk(slot, label, measurer, scale)
+            val textSize = scale * textScale
+            val rowInk = legacyRowInk(slot, label, measurer, textSize)
             val axisX = sharedLegacyAxis ?: if (centerTime) {
                 with(density) { (maxWidth.toPx() / 2f).toDp() }
             } else {
@@ -418,7 +425,7 @@ fun PeriodHeaderCellContent(
                 ) {
                     Text(
                         text = label,
-                        style = adaptiveHeaderLabelStyle(scale * fontScale, baseFont),
+                        style = adaptiveHeaderLabelStyle(textSize * fontScale, baseFont),
                         color = colors.onSurface,
                         maxLines = 1,
                         softWrap = false,
@@ -432,12 +439,12 @@ fun PeriodHeaderCellContent(
                 cardContentHeightPx = with(density) { maxHeight.toPx() },
                 // 用户原话 2026-10-04 (行间距不对): label 与 time 之间恒留 2dp×scale
                 // 语义间距, 缩字不压行距 — gap 优先被吞, 吞完才缩字。
-                rowGapPx = with(density) { (2f * scale).dp.toPx() },
+                rowGapPx = with(density) { (LEGACY_ROW_GAP_DP * scale).dp.toPx() },
             )
             // 字号按 fontScale 联动 — legacy 基准字号 (label 12sp/time 11sp, 与
             // headerTimeStyle/headerLabelStyle 同源), 缩字时整体乘 fontScale:
             // 行高与字号同比缩, 垂直解的 labelH/timeH 与真实渲染行高一致。
-            val effectiveScale = scale * vertical.fontScale
+            val effectiveScale = textSize * vertical.fontScale
             val labelStyleScaled = adaptiveHeaderLabelStyle(effectiveScale, baseFont)
             val timeStyleScaled = adaptiveHeaderTimeStyle(effectiveScale, baseFont)
             val labelLeftDp = with(density) { (axisX.toPx() - rowInk.labelPx / 2f).toDp() }

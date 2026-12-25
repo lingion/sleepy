@@ -230,6 +230,8 @@ fun CardsGridView(
                 it == AppPrefs.KEY_PERIOD_HEADER_HANGING ||
                 it == AppPrefs.KEY_PERIOD_HEADER_SHOW_X ||
                 it == AppPrefs.KEY_PERIOD_HEADER_HIDE_TIME ||
+                it == AppPrefs.KEY_PERIOD_HEADER_FONT_SCALE ||
+                it == AppPrefs.KEY_PERIOD_HEADER_WIDTH_SCALE ||
                 it == AppPrefs.KEY_GRID_NAME_TEXT_SCALE ||
                 it == AppPrefs.KEY_GRID_SHOW_SEPARATORS ||
                 it == AppPrefs.KEY_GRID_LONG_BREAK_SPACING
@@ -341,38 +343,8 @@ fun CardsGridView(
     val sharedGridUseAlias = remember(context, prefVersion) { AppPrefs.isGridUseAlias(context) }
     val sharedHolidayStyle = remember(context, prefVersion) { AppPrefs.getHolidayStyle(context) }
     val sharedCourseColorless = remember(context, prefVersion) { AppPrefs.isCourseColorless(context) }
-    val timeW = remember(
-        renderSlots,
-        headerStyle,
-        scale,
-        headerLayout,
-        headerHanging,
-        headerShowX,
-        periodHeaderHideTime,
-        headerDensity
-    ) {
-        if (headerLayout == "three_line") {
-            threeLineWidthDp(
-                renderSlots,
-                headerStyle,
-                scale,
-                headerTextMeasurer,
-                headerDensity,
-                headerHanging,
-                headerShowX,
-            ).coerceAtLeast(d(46f))
-        } else {
-            legacyTimeWidthDp(
-                renderSlots,
-                headerStyle,
-                scale,
-                headerTextMeasurer,
-                headerDensity,
-                headerShowX,
-                periodHeaderHideTime,
-            ).coerceAtLeast(d(46f))
-        }
-    }
+    val headerFontScale = AppPrefs.getPeriodHeaderFontScale(context)
+    val headerWidthScale = AppPrefs.getPeriodHeaderWidthScale(context)
     val sharedCardText = remember(context, prefVersion) { AppPrefs.getGridCardText(context) }
     val gapH = d(4f)
     val gapW = d(5f)
@@ -522,7 +494,7 @@ fun CardsGridView(
             }.coerceAtLeast(1f)
             // 用户 2026-09-29: 整列统一字号 — 全列行约束先收集, 由最紧约束算一次;
             // 每行共用同一个字号, 不再逐行独立自适应造成"有的行大有的行小"。
-            val columnFont = remember(
+            val baseColumnFont = remember(
                 headerLayout,
                 headerStyle,
                 scale,
@@ -561,50 +533,71 @@ fun CardsGridView(
                     )
                 }
             }
+            // 列宽与字号 (用户可调): 需要真实行高判断字号能放大多少, 故在行高之后计算。
+            val headerSize = remember(
+                renderSlots,
+                headerStyle,
+                scale,
+                headerHanging,
+                headerShowX,
+                periodHeaderHideTime,
+                headerDensity,
+                headerFontScale,
+                headerWidthScale,
+                headerContentHeightSp,
+                baseColumnFont,
+                maxWidth,
+            ) {
+                periodHeaderColumnSize(
+                    slots = renderSlots,
+                    headerStyle = headerStyle,
+                    scale = scale,
+                    measurer = headerTextMeasurer,
+                    density = headerDensity,
+                    threeLineFont = baseColumnFont,
+                    hangingUnits = headerHanging,
+                    showX = headerShowX,
+                    hideTime = periodHeaderHideTime,
+                    centerTime = false,
+                    contentHeightDp = headerContentHeightSp,
+                    totalWidth = maxWidth,
+                    fontScale = headerFontScale,
+                    widthScale = headerWidthScale,
+                )
+            }
+            val timeW = headerSize.width
+            val columnFont = baseColumnFont?.scaledBy(headerSize.textScale)
             // 用户令 2026-10-03: legacy 列级 dash 轴 (dp, 相对卡内容框左缘) —
-            // 几何与 legacyLineWidthDp 同一解 (pad 已在列宽里, 轴本身不含 pad);
-            // 网格所有行同一轴, 预览单卡未传走行内退化。
+            // 几何与 legacyLineWidthDp 同一解; 网格所有行同一轴。
             val legacyAxis = remember(
                 headerLayout,
                 headerStyle,
                 scale,
                 headerShowX,
                 renderSlots,
-                headerDensity
+                headerDensity,
+                headerSize,
             ) {
-                if (headerLayout == "three_line") null else {
-                    val timeStyle = headerTimeStyle(scale)
-                    val labelStyle = headerLabelStyle(scale)
-                    val rows = renderSlots.filter { !it.isPlaceholder }.map { slot ->
-                        val label = if (headerShowX && slot.nodeStart == slot.nodeEnd) {
-                            PeriodHeaderFormatter.fullLabel(slot.nodeStart, headerStyle)
-                        } else {
-                            PeriodHeaderFormatter.range(slot.nodeStart, slot.nodeEnd, headerStyle)
-                        }
-                        LegacyDashRowInk(
-                            labelPx = headerTextMeasurer.measure(label, labelStyle).size.width.toFloat(),
-                            timeLeftPx = headerTextMeasurer.measure(slot.displayStart, timeStyle).size.width.toFloat(),
-                            dashPx = headerTextMeasurer.measure("-", timeStyle).size.width.toFloat(),
-                            timeRightPx = headerTextMeasurer.measure(slot.displayEnd, timeStyle).size.width.toFloat(),
-                        )
-                    }
-                    with(headerDensity) {
-                        // 偏移现在以卡片内容框 (SingleTimeHeadCell padding 之内) 为原点 —
-                        // PeriodHeaderCellContent 根 padding 已拆 (双重 pad 修复, 2026-10-04),
-                        // 此处不再 +padDp, 否则全列墨迹右偏一个 pad (设备实锤右溢 7px)。
-                        legacyDashColumnPx(rows, padPx = 0f).dashCenterX.toDp()
-                    }
-                }
+                if (headerLayout == "three_line") null else legacyHeaderAxis(
+                    slots = renderSlots,
+                    headerStyle = headerStyle,
+                    scale = scale,
+                    measurer = headerTextMeasurer,
+                    density = headerDensity,
+                    showX = headerShowX,
+                    size = headerSize,
+                )
             }
             // 用户令 2026-09-30: 整列统一卡宽 — 所有行卡片 = timeW (整列最宽包络),
             // 窄行文字由列级中点对齐 (PeriodHeaderCellContent sharedPlacement),
             // 取代 2026-09-27 的逐行收口 (用户复令: 卡片宽度永远一致, 禁参差)。
-            val columnPlacements = remember(renderSlots, headerStyle, headerLayout, headerHanging, headerShowX, scale) {
+            val columnPlacements = remember(renderSlots, headerStyle, headerLayout, headerHanging, headerShowX, scale, headerSize.textScale) {
                 if (headerLayout != "three_line") return@remember null
                 val timeStyle = headerTimeStyle(scale)
                 val labelStyle = headerLabelStyle(scale)
                 // 与 PeriodHeaderCellContent 自适应字号投影同一口径: 16sp 投影
-                val projection = PeriodHeaderAdaptiveFont.MAX_LABEL_SP / PeriodHeaderAdaptiveFont.BASE_LABEL_SP
+                val projection = headerSize.textScale *
+                    PeriodHeaderAdaptiveFont.MAX_LABEL_SP / PeriodHeaderAdaptiveFont.BASE_LABEL_SP
                 val rows = renderSlots.filter { !it.isPlaceholder }.map { slot ->
                     val label = if (headerShowX && slot.nodeStart == slot.nodeEnd) {
                         PeriodHeaderFormatter.fullLabel(slot.nodeStart, headerStyle)
@@ -1127,6 +1120,7 @@ fun CardsGridView(
                                     renderSlots.subList(0, i).count { !it.isPlaceholder }
                                 ),
                                 sharedLegacyAxis = legacyAxis,
+                                textScale = headerSize.textScale,
                             )
                             // 透明占位：保证行宽和表头一致
                             for (day in sortedDays) {
@@ -1644,7 +1638,7 @@ private fun Modifier.verticalResizeGesture(
 private const val PLACEHOLDER_TEXT_REQUIRED_DP = 19f
 
 @Composable
-private fun SingleTimeHeadCell(slot: TimeSlot, scale: Float = 1f, modifier: Modifier = Modifier, visibleWidth: androidx.compose.ui.unit.Dp? = null, cornerRatio: Float = 1f, textFits: Boolean = true, onToggleExpand: (() -> Unit)? = null, sharedFont: PeriodHeaderAdaptiveFont? = null, sharedPlacement: PeriodHeaderPlacement? = null, sharedLegacyAxis: androidx.compose.ui.unit.Dp? = null) {
+private fun SingleTimeHeadCell(slot: TimeSlot, scale: Float = 1f, modifier: Modifier = Modifier, visibleWidth: androidx.compose.ui.unit.Dp? = null, cornerRatio: Float = 1f, textFits: Boolean = true, onToggleExpand: (() -> Unit)? = null, sharedFont: PeriodHeaderAdaptiveFont? = null, sharedPlacement: PeriodHeaderPlacement? = null, sharedLegacyAxis: androidx.compose.ui.unit.Dp? = null, textScale: Float = 1f) {
     val colors = MaterialTheme.colorScheme
     val context = LocalContext.current
     val headerLayout = AppPrefs.getPeriodHeaderLayout(context)
@@ -1678,9 +1672,11 @@ private fun SingleTimeHeadCell(slot: TimeSlot, scale: Float = 1f, modifier: Modi
                 // 灰块形态: 无文字 — 信息靠点击展开
                 Box(modifier = Modifier.fillMaxSize().align(Alignment.Center))
             } else if (isPh) {
+                // 占位行很矮, 字号只跟随缩小, 不跟随放大
+                val phScale = scale * textScale.coerceAtMost(1f)
                 Text(
                     text = slot.timeString,
-                    style = SleepyTextStyle.micro().copy(fontSize = (9 * scale).sp, lineHeight = (11 * scale).sp),
+                    style = SleepyTextStyle.micro().copy(fontSize = (9 * phScale).sp, lineHeight = (11 * phScale).sp),
                     color = colors.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -1694,6 +1690,7 @@ private fun SingleTimeHeadCell(slot: TimeSlot, scale: Float = 1f, modifier: Modi
                     sharedFont = sharedFont,
                     sharedPlacement = sharedPlacement,
                     sharedLegacyAxis = sharedLegacyAxis,
+                    textScale = textScale,
                 )
             }
         }

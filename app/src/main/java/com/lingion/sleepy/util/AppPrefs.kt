@@ -175,6 +175,8 @@ object AppPrefs {
     const val KEY_PERIOD_HEADER_SHOW_X = "period_header_show_x" // boolean, default false
     const val KEY_PERIOD_HEADER_HIDE_TIME = "period_header_hide_time" // boolean, default false (legacy header only)
     const val KEY_PERIOD_HEADER_TIME_ALIGNMENT = "period_header_time_alignment" // "dash" / "center", default dash
+    const val KEY_PERIOD_HEADER_FONT_SCALE = "period_header_font_scale" // Float 0.7..1.5, default 1 — 左侧节次栏字号系数
+    const val KEY_PERIOD_HEADER_WIDTH_SCALE = "period_header_width_scale" // Float 0.7..1.5, default 1 — 左侧节次栏宽度系数
     // 网格卡片文字(课程名 / 教室或教师)。位置为 0..1 的比例: 0 = 靠上或靠左, 0.5 = 居中, 1 = 靠下或靠右。
     const val KEY_GRID_NAME_TEXT_SCALE = "grid_name_text_scale" // Float 0.7..1.6, default 1
     const val KEY_GRID_NAME_MAX_LINES = "grid_name_max_lines" // Int 1..10, default 6
@@ -1011,8 +1013,21 @@ object AppPrefs {
         _changeBus.tryEmit(KEY_PERIOD_HEADER_TIME_ALIGNMENT)
     }
 
+    fun getPeriodHeaderFontScale(ctx: Context): Float =
+        sp(ctx).getFloat(KEY_PERIOD_HEADER_FONT_SCALE, 1f).coerceIn(PERIOD_HEADER_SIZE_RANGE)
+
+    fun setPeriodHeaderFontScale(ctx: Context, value: Float) =
+        putFloatAndNotify(ctx, KEY_PERIOD_HEADER_FONT_SCALE, value.coerceIn(PERIOD_HEADER_SIZE_RANGE))
+
+    fun getPeriodHeaderWidthScale(ctx: Context): Float =
+        sp(ctx).getFloat(KEY_PERIOD_HEADER_WIDTH_SCALE, 1f).coerceIn(PERIOD_HEADER_SIZE_RANGE)
+
+    fun setPeriodHeaderWidthScale(ctx: Context, value: Float) =
+        putFloatAndNotify(ctx, KEY_PERIOD_HEADER_WIDTH_SCALE, value.coerceIn(PERIOD_HEADER_SIZE_RANGE))
+
     // ===== 网格卡片文字 — 字号、行数、位置 =====
 
+    val PERIOD_HEADER_SIZE_RANGE = 0.7f..1.5f
     val GRID_CARD_TEXT_SCALE_RANGE = 0.7f..1.6f
     val GRID_NAME_LINES_RANGE = 1..10
     val GRID_SUB_LINES_RANGE = 1..6
@@ -1060,6 +1075,11 @@ object AppPrefs {
         x = x.coerceIn(0f, 1f),
         y = y.coerceIn(0f, 1f),
     )
+
+    private fun putFloatAndNotify(ctx: Context, key: String, value: Float) {
+        sp(ctx).edit().putFloat(key, value).apply()
+        _changeBus.tryEmit(key)
+    }
 
     // ===== 周视图两栏(issue#8) — 默认关 =====
     // 开启后周视图课程列表拆左右两栏, 省纵向滚动; 分栏标准二选一:
@@ -1383,6 +1403,8 @@ object AppPrefs {
             KEY_WEEK_SCALE,
             KEY_GRID_CORNER_RATIO,
             KEY_PERIOD_HEADER_HANGING,
+            KEY_PERIOD_HEADER_FONT_SCALE,
+            KEY_PERIOD_HEADER_WIDTH_SCALE,
             KEY_GRID_NAME_TEXT_SCALE,
             KEY_GRID_NAME_POS_X,
             KEY_GRID_NAME_POS_Y,

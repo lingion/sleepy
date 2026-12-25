@@ -15,5 +15,8 @@
     <string name="grid_text_sample_room">Building A 301</string>
     <string name="grid_text_sample_teacher">Ms. Li</string>
     <string name="appearance_text_size">Text size</string>
+    <string name="appearance_header_width">Column width</string>
+    <string name="appearance_header_size_note">Text can grow until it fills the row height, so taller grid rows allow larger text. It shrinks automatically when the column is too narrow.</string>
     <string name="appearance_reset_defaults">Reset to defaults</string>
+    <string name="appearance_reset_header_size">Reset text size and column width</string>
 </resources>

@@ -9,7 +9,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** 网格卡片文字的读写: 默认值、往返、越界收口。 */
+/** 网格卡片文字与节次栏尺寸的读写: 默认值、往返、越界收口。 */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = android.app.Application::class)
 class GridAppearancePrefsTest {
@@ -25,6 +25,8 @@ class GridAppearancePrefsTest {
     @Test
     fun unset_values_are_the_original_appearance() {
         assertEquals(GridCardTextSpec(), AppPrefs.getGridCardText(context))
+        assertEquals(1f, AppPrefs.getPeriodHeaderFontScale(context), 0f)
+        assertEquals(1f, AppPrefs.getPeriodHeaderWidthScale(context), 0f)
     }
 
     @Test
@@ -47,5 +49,9 @@ class GridAppearancePrefsTest {
             GridCardTextSpec(GridTextSpec(1.6f, 10, 0f, 1f), GridTextSpec(0.7f, 1, 1f, 0f)),
             AppPrefs.getGridCardText(context),
         )
+        AppPrefs.setPeriodHeaderFontScale(context, 5f)
+        AppPrefs.setPeriodHeaderWidthScale(context, 0f)
+        assertEquals(1.5f, AppPrefs.getPeriodHeaderFontScale(context), 0f)
+        assertEquals(0.7f, AppPrefs.getPeriodHeaderWidthScale(context), 0f)
     }
 }

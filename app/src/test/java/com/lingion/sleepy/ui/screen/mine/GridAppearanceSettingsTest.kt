@@ -11,11 +11,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
@@ -35,7 +38,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** 「卡片文字」: 滑杆落库、恢复默认、卡片文字真的移动。 */
+/** 「卡片文字」与节次栏尺寸: 滑杆落库、恢复默认、卡片文字真的移动。 */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "zh-rCN-w360dp-h640dp-port-xhdpi")
@@ -85,6 +88,18 @@ class GridAppearanceSettingsTest {
         AppPrefs.setGridSubInfo(context, "none")
         show { GridTextSettingsScreen(onBack = {}) }
         assertEquals(4, compose.onAllNodes(sliders).fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun header_size_sliders_persist_and_reset_restores_defaults() {
+        AppPrefs.setPeriodHeaderFontScale(context, 0.8f)
+        AppPrefs.setPeriodHeaderWidthScale(context, 1.3f)
+        show { PeriodHeaderSettingsScreen(onBack = {}) }
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag("header-size-reset"))
+        compose.onNodeWithTag("header-size-reset").performClick()
+        compose.waitForIdle()
+        assertEquals(1f, AppPrefs.getPeriodHeaderFontScale(context), 0f)
+        assertEquals(1f, AppPrefs.getPeriodHeaderWidthScale(context), 0f)
     }
 
     @Test

@@ -15,5 +15,8 @@
     <string name="grid_text_sample_room">Edificio A 301</string>
     <string name="grid_text_sample_teacher">Prof. Li</string>
     <string name="appearance_text_size">Tamaño del texto</string>
+    <string name="appearance_header_width">Ancho de la columna</string>
+    <string name="appearance_header_size_note">El texto crece hasta llenar la altura de la fila; con filas más altas puede ser mayor. Se reduce automáticamente si no cabe en la columna.</string>
     <string name="appearance_reset_defaults">Restablecer valores</string>
+    <string name="appearance_reset_header_size">Restablecer tamaño del texto y ancho</string>
 </resources>
