@@ -29,6 +29,7 @@ import com.lingion.sleepy.ui.component.liquidglass.glassControl
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioDockTabEntry
 import com.lingion.sleepy.ui.component.liquidglass.SleepyGlasmioDockHost
 import com.lingion.sleepy.ui.component.liquidglass.SleepyGlasmioPageHost
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlasmioTypeScale
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
@@ -193,10 +194,12 @@ internal fun SleepyNavHost(
                             com.lingion.sleepy.ui.component.liquidglass.GlassHost(
                                 enabled = com.lingion.sleepy.ui.theme.LocalUiStyle.current == com.lingion.sleepy.ui.theme.UiStyle.LiquidGlass,
                             ) {
-                                if (route == SleepyRoute.Main) {
-                                    entry.Content()
-                                } else {
-                                    SleepyGlasmioPageHost { entry.Content() }
+                                SleepyGlasmioTypeScale {
+                                    if (route == SleepyRoute.Main) {
+                                        entry.Content()
+                                    } else {
+                                        SleepyGlasmioPageHost { entry.Content() }
+                                    }
                                 }
                             }
                         }
