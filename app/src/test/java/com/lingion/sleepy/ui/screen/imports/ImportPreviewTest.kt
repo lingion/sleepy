@@ -134,4 +134,18 @@ class ImportPreviewTest {
         assertEquals("08:05", TimeTableUtils.parseTimeSlotRows(changed.timeJson).first().start)
         assertEquals("Imported", changed.tableName)
     }
+
+    @Test
+    fun `overlap notice lists only the days this import pushes past two layers`() {
+        fun on(day: Int, name: String) = course(name).copy(day = day)
+        val existing = listOf(on(1, "A"), on(1, "B"), on(1, "C"), on(3, "D"), on(3, "E"))
+        val incoming = parsed(on(1, "F"), on(3, "G"), on(5, "H"), on(5, "I"), on(5, "J"))
+        val preview = createImportPreview(incoming, 42, "Current semester", existing, effectiveTimeJson = slots)
+
+        assertEquals(listOf(3, 5), newlyOverlappedDays(preview, appendConflicts = true, comparesExisting = true))
+        // 冲突课程不追加时, 周三仍是两层
+        assertEquals(listOf(5), newlyOverlappedDays(preview, appendConflicts = false, comparesExisting = true))
+        // 覆盖或新建时只看导入的课程
+        assertEquals(listOf(5), newlyOverlappedDays(preview, appendConflicts = true, comparesExisting = false))
+    }
 }

@@ -1096,6 +1096,8 @@
     <string name="import_external_title">インポート先</string>
     <string name="import_external_body">新しい時間割を作成するか、「%1$s」に授業を追加できます。</string>
     <string name="import_external_append">現在の時間割に追加</string>
+    <string name="import_overlap_title">授業が3層以上重なっています</string>
+    <string name="import_overlap_body">%1$s：授業はすべて保持されます。時間割には2層まで表示され、残りは「+N」から確認できます。</string>
     <string name="add_course_no_source">他の時間割がありません。先に時間割を追加してください。</string>
     <string name="import_backup_name">%1$s - バックアップ</string>
     <string name="table_reminder_subtitle">通知を受け取る時間割を選択</string>

@@ -1085,6 +1085,8 @@
     <string name="import_external_title">匯入到哪張課表</string>
     <string name="import_external_body">可以新建一張課表，也可以把課程追加到「%1$s」。</string>
     <string name="import_external_append">追加到目前課表</string>
+    <string name="import_overlap_title">課程重疊超過兩層</string>
+    <string name="import_overlap_body">%1$s：課程都會保留，課表上直接顯示兩層，其餘點「+N」查看。</string>
     <string name="add_course_no_source">沒有其他可用課表，請先新增課表</string>
     <string name="import_backup_name">%1$s-備份</string>
     <string name="table_reminder_subtitle">選擇需要接收提醒的課表</string>

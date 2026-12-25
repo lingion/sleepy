@@ -96,6 +96,8 @@ import com.lingion.sleepy.data.jw.WakeUpShareClient
 import com.lingion.sleepy.data.entity.PeriodTableEntity
 import com.lingion.sleepy.data.entity.SmartPeriodConfig
 import com.lingion.sleepy.data.entity.TimeTableEntity
+import com.lingion.sleepy.util.ConflictLayoutEngine
+import com.lingion.sleepy.util.CourseImportPolicy
 import com.lingion.sleepy.util.DateUtils
 import com.lingion.sleepy.util.TimeTableUtils
 import com.lingion.sleepy.data.parser.ImportText
@@ -1500,6 +1502,9 @@ internal fun ImportPreviewDialog(
     val apply = { if (!isApplying) onApply(decision) }
     // 覆盖后原课程全部移除, 冲突数量和冲突列表不再有意义
     val comparesExisting = preview.targetTableId != 0L && !replaceCurrent
+    val overlapDays = remember(preview, appendConflicts, comparesExisting) {
+        newlyOverlappedDays(preview, appendConflicts, comparesExisting)
+    }
     val exportOutcome = rememberDialogOutcome(diagnosticStatus, preview.targetTableId)
     val colors = MaterialTheme.colorScheme
     AlertDialog(
@@ -1713,6 +1718,7 @@ internal fun ImportPreviewDialog(
                         }
                     }
                 }
+                OverlapNoticeCard(overlapDays)
                 onExportDiagnostics?.let { exportDiagnostics ->
                     Column(
                         modifier = Modifier.fillMaxWidth(),
@@ -1934,6 +1940,10 @@ private fun ImportConfirmDialog(
         )
     }
     var errorMsg by remember { mutableStateOf<String?>(null) }
+    val overlapTimeJson = selectedPeriodTableId?.let { periodTableTimeJsonById[it] } ?: timeJson
+    val overlapDays = remember(parseResult, overlapTimeJson) {
+        ConflictLayoutEngine.daysWithHiddenLayers(parseResult.courses, overlapTimeJson)
+    }
     val actions: @Composable () -> Unit = {
         DialogActionButtons(
             confirmText = stringResource(
@@ -1988,6 +1998,7 @@ private fun ImportConfirmDialog(
                         content = colors.onErrorContainer,
                     )
                 }
+                OverlapNoticeCard(overlapDays)
                 if (parseResult.warnings.isNotEmpty()) {
                     ImportNoticeCard(
                         title = stringResource(R.string.import_warnings_title),
@@ -2067,6 +2078,40 @@ private fun ImportConfirmDialog(
 @Composable
 internal fun importNoticeShape() =
     if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large
+
+/** 写入后才会超过默认显示层数的星期; 当前课表原本就超过的不重复提示。 */
+internal fun newlyOverlappedDays(
+    preview: ImportPreview,
+    appendConflicts: Boolean,
+    comparesExisting: Boolean,
+): List<Int> {
+    val incoming = preview.parseResult.courses
+    val timeJson = preview.effectiveTimeJson
+    if (!comparesExisting) return ConflictLayoutEngine.daysWithHiddenLayers(incoming, timeJson)
+    val existing = preview.existingCourses
+    val added = CourseImportPolicy.selectIncoming(incoming, existing, appendConflicts, timeJson)
+    return ConflictLayoutEngine.daysWithHiddenLayers(existing + added, timeJson) -
+        ConflictLayoutEngine.daysWithHiddenLayers(existing, timeJson).toSet()
+}
+
+@Composable
+private fun OverlapNoticeCard(days: List<Int>) {
+    if (days.isEmpty()) return
+    val context = LocalContext.current
+    val separator = stringResource(R.string.course_detail_name_separator)
+    ImportNoticeCard(
+        title = stringResource(R.string.import_overlap_title),
+        lines = listOf(
+            stringResource(
+                R.string.import_overlap_body,
+                days.joinToString(separator) { DateUtils.localizedDay(it, context) },
+            )
+        ),
+        limit = 1,
+        container = MaterialTheme.colorScheme.secondaryContainer,
+        content = MaterialTheme.colorScheme.onSecondaryContainer,
+    )
+}
 
 /** 确认弹窗里的提示块: 最多列 [limit] 行, 其余只报条数。 */
 @Composable

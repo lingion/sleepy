@@ -1105,6 +1105,8 @@
     <string name="import_external_title">Where should this go?</string>
     <string name="import_external_body">Create a new timetable, or add these courses to “%1$s”.</string>
     <string name="import_external_append">Add to current timetable</string>
+    <string name="import_overlap_title">More than two courses overlap</string>
+    <string name="import_overlap_body">%1$s: all of them are kept. The timetable shows two layers; tap “+N” to see the rest.</string>
     <string name="add_course_no_source">No other timetables available. Add a timetable first.</string>
     <string name="import_backup_name">%1$s - Backup</string>
     <string name="table_reminder_subtitle">Choose which timetables receive reminders</string>

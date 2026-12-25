@@ -1098,6 +1098,8 @@
     <string name="import_external_title">¿Dónde importar?</string>
     <string name="import_external_body">Crea un horario nuevo o añade estos cursos a «%1$s».</string>
     <string name="import_external_append">Añadir al horario actual</string>
+    <string name="import_overlap_title">Más de dos cursos superpuestos</string>
+    <string name="import_overlap_body">%1$s: se conservan todos. El horario muestra dos capas; toca «+N» para ver el resto.</string>
     <string name="add_course_no_source">No hay otros horarios. Añade un horario primero.</string>
     <string name="import_backup_name">%1$s - Copia</string>
     <string name="table_reminder_subtitle">Elige qué horarios reciben avisos</string>
