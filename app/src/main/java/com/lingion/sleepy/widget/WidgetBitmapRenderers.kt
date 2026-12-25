@@ -523,7 +523,7 @@ object WidgetBitmapRenderers {
                 var singleY = y
                 row.courses.forEachIndexed { ci, course ->
                     drawCourse(canvas, p, course, cleanTimeJson, pad, singleY, rowW, rowH, s, density,
-                        fontSizeSp = 13f, colorless = colorless, displayMode = displayMode,
+                        fontSizeSp = TodayRowGeometry.NAME_SP, colorless = colorless, displayMode = displayMode,
                         groupRows = data.courses.filter { it.groupId == course.groupId },
                         useAlias = useAlias, isGrey = data.isGrey)
                     singleY += rowH
