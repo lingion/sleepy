@@ -23,7 +23,7 @@ import kotlinx.coroutines.withContext
  * 并把原始位图存成 PNG，供截图脚本取走。
  *
  * Intent extra `widget` 取 today、twoday、weeklist、weekview、weekgrid（缺省），
- * 尺寸为 300x250dp；名字加 `_wide` 后缀则为 300x160dp。
+ * 默认 300x250dp；名字加 `_wide` 后缀则为 300x160dp。也可用整数参数 width、height 指定 dp 尺寸。
  * PNG 位于 `<应用私有目录>/files/widget_render/<widget>.png`，渲染失败时不会留下文件。
  */
 class WidgetRenderActivity : Activity() {
@@ -40,8 +40,8 @@ class WidgetRenderActivity : Activity() {
 
         val which = intent.getStringExtra("widget") ?: "weekgrid"
         // 与 widget_info 的 L、M 两档一致
-        val wDp = 300f
-        val hDp = if (which.endsWith(WIDE_SUFFIX)) 160f else 250f
+        val wDp = intent.getIntExtra("width", 300).toFloat()
+        val hDp = intent.getIntExtra("height", if (which.endsWith(WIDE_SUFFIX)) 160 else 250).toFloat()
         Log.d(TAG, "rendering widget=$which, size=${wDp}x${hDp}dp")
 
         // FrameLayout: 居中 ImageView 展示 widget bitmap
