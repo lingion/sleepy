@@ -601,7 +601,8 @@ internal fun TableSwitcherDialog(
                             .background(if (isCurrent) colors.primaryContainer else colors.surfaceContainer)
                             .noRippleClickable { onSelect(table.id) }
                             .dbgTag("schedule_table_item", text = table.name, role = "button")
-                            .padding(vertical = 10.dp, horizontal = 8.dp),
+                            .heightIn(min = 48.dp)
+                            .padding(vertical = 12.dp, horizontal = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
@@ -623,8 +624,13 @@ internal fun TableSwitcherDialog(
                 }
             }
         },
-        confirmButton = {},
-        dismissButton = {}
+        // 选中即切换；底部只留一个取消按钮，避免空按钮区留下整块空白。
+        // 两种主题的弹窗共用 Material 版面，按钮也用同一个，保证弹窗等高。
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+        },
     )
 }
 

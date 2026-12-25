@@ -1,6 +1,5 @@
 package com.lingion.sleepy.ui.screen.manage
 
-import android.content.Intent
 import com.lingion.sleepy.ui.component.MainTabTitle
 import com.lingion.sleepy.ui.component.SettingsLayout
 import androidx.compose.foundation.background
@@ -35,25 +34,20 @@ import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lingion.sleepy.R
-import com.lingion.sleepy.SleepyApp
-import com.lingion.sleepy.ui.screen.imports.JwImportActivity
 import com.lingion.sleepy.ui.screen.schedule.ScheduleViewModel
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.UiStyle
 import com.lingion.sleepy.ui.theme.noRippleClickable
-import kotlinx.coroutines.launch
 
 @Composable
 fun ManagementPage(
@@ -69,9 +63,6 @@ fun ManagementPage(
     val state = com.lingion.sleepy.ui.nav.rememberNavigationEntrySnapshot(liveState)
     val colors = MaterialTheme.colorScheme
     val table = state.currentTable
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val importDrafts by rememberImportDrafts()
     val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
     val cardShape = SettingsLayout.groupShape()
 
@@ -145,24 +136,6 @@ fun ManagementPage(
                 }
             }
 
-            // 导入页选了「保留草稿」后，只能从这里继续或删除，不能当成无用代码移除。
-            if (importDrafts.isNotEmpty()) {
-                item(key = "import_drafts") {
-                    ImportDraftCard(
-                        drafts = importDrafts,
-                        onRestore = { id ->
-                            context.startActivity(
-                                Intent(context, JwImportActivity::class.java)
-                                    .putExtra(JwImportActivity.EXTRA_DRAFT_ID, id)
-                            )
-                        },
-                        onDelete = { id ->
-                            scope.launch { SleepyApp.get().importDraftRepository.delete(id) }
-                        },
-                    )
-                }
-            }
-
             // 添加课表、添加课程、作息表管理、备份与导出。
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(SleepyTheme.Spacing.sm)) {
@@ -209,7 +182,6 @@ private fun ManageCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (isLiquidGlass) Modifier.heightIn(min = 68.dp) else Modifier)
             .clip(cardShape)
             .background(colors.surfaceContainer)
             .noRippleClickable(onClick)

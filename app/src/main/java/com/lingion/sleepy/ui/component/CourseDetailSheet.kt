@@ -97,21 +97,22 @@ fun CourseDetailSheet(
             Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
                 // Header
                 SleepySheetTitle(
-                    title = course.courseName.ifBlank { stringResource(R.string.course_detail_title) }
+                    title = course.courseName.ifBlank { stringResource(R.string.course_detail_title) },
+                    // 弹层里只有标题显示课名, 必须能读全
+                    maxLines = Int.MAX_VALUE,
                 )
 
                 // Body
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                        .padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     if (timeString != null) {
                         TimeChip(text = timeString)
                     }
 
-                    DetailRow(key = stringResource(R.string.course_field_name), value = course.courseName.ifBlank { stringResource(R.string.course_detail_blank) })
                     if (course.teacher.isNotBlank()) {
                         DetailRow(key = stringResource(R.string.course_field_teacher), value = course.teacher)
                     }
@@ -135,6 +136,7 @@ fun CourseDetailSheet(
                         SleepyGlassActionButton(
                             onClick = { onEdit(course) },
                             modifier = Modifier
+                                .padding(top = 4.dp)
                                 .fillMaxWidth()
                                 .heightIn(min = SleepyTheme.Buttons.regularHeight),
                         ) {
@@ -179,14 +181,14 @@ private fun DefaultTopPickerSection(
         modifier = Modifier
             .fillMaxWidth()
             .selectableGroup(),
-        verticalArrangement = Arrangement.spacedBy(2.dp)
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         // 标题行
         Text(
             text = stringResource(R.string.conflict_default_top_title),
             style = SettingsLayout.cardTitleStyle,
             color = colors.onSurface,
-            modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)
+            modifier = Modifier.padding(top = 4.dp)
         )
 
         val blankName = stringResource(R.string.course_detail_blank)
@@ -251,7 +253,7 @@ private fun TimeChip(text: String) {
         modifier = Modifier
             .clip(SleepyTheme.shapes.medium)
             .background(colors.secondaryContainer)
-            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .padding(horizontal = 12.dp, vertical = 4.dp)
     )
 }
 

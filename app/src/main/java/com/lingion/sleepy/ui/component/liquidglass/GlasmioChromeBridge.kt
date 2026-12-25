@@ -1,6 +1,9 @@
 package com.lingion.sleepy.ui.component.liquidglass
 
 import android.os.Build
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -442,6 +445,10 @@ internal fun GlasmioProminentActionButton(
         }
         return
     }
+    // The library sizes labels at 16 to 17sp; the app's buttons read 14sp in both themes.
+    val label: @Composable RowScope.() -> Unit = {
+        ProvideTextStyle(LocalTextStyle.current.copy(fontSize = 14.sp, lineHeight = 20.sp)) { content() }
+    }
     if (tintColor != Color.Unspecified) {
         val isDark = LocalDarkTheme.current
         val overrideColors = remember(isDark, tintColor) { defaultGlassColors(isDark, tintColor) }
@@ -452,7 +459,7 @@ internal fun GlasmioProminentActionButton(
                 enabled = enabled,
                 emphasis = emphasis,
                 size = size,
-                content = content,
+                content = label,
             )
         }
     } else {
@@ -462,7 +469,7 @@ internal fun GlasmioProminentActionButton(
             enabled = enabled,
             emphasis = emphasis,
             size = size,
-            content = content,
+            content = label,
         )
     }
 }

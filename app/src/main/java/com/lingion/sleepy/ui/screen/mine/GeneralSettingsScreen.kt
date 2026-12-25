@@ -23,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SettingsGroupedList
 import com.lingion.sleepy.ui.component.SettingsGroupedContent
@@ -77,24 +76,29 @@ fun GeneralSettingsScreen(onBack: () -> Unit) {
         ) {
             // Language uses the shared single-choice dropdown for the selected design system.
             item {
-                com.lingion.sleepy.ui.component.liquidglass.GlassLanguageMenu(
-                    title = stringResource(R.string.settings_language),
-                    selectedCode = language,
-                    languages = languages,
-                    onSelect = { code ->
-                        if (language != code) {
-                            language = code
-                            AppPrefs.setLanguage(context, code)
-                            languageRecreationPending = true
-                        }
-                    },
-                    onDismissed = {
-                        if (languageRecreationPending) {
-                            languageRecreationPending = false
-                            (context as? android.app.Activity)?.recreate()
-                        }
-                    },
-                )
+                SettingsGroupedList {
+                    com.lingion.sleepy.ui.component.liquidglass.GlassLanguageMenu(
+                        // 玻璃版的选择卡自带左右与上下内距, 外面不再叠一层。
+                        modifier = if (SettingsLayout.isGlasmioSettings) Modifier
+                            else Modifier.padding(horizontal = SettingsLayout.cardInset, vertical = SettingsLayout.controlGap),
+                        title = stringResource(R.string.settings_language),
+                        selectedCode = language,
+                        languages = languages,
+                        onSelect = { code ->
+                            if (language != code) {
+                                language = code
+                                AppPrefs.setLanguage(context, code)
+                                languageRecreationPending = true
+                            }
+                        },
+                        onDismissed = {
+                            if (languageRecreationPending) {
+                                languageRecreationPending = false
+                                (context as? android.app.Activity)?.recreate()
+                            }
+                        },
+                    )
+                }
             }
 
             // Keep the existing high-refresh switch and immediate application behavior.
@@ -156,11 +160,8 @@ fun GeneralSettingsScreen(onBack: () -> Unit) {
                         )
                     }
                 }
-                if (SettingsLayout.isGlasmioSettings) SettingsGroupedList {
-                    SettingsGroupedContent(horizontalInset = SettingsLayout.cardInset, verticalInset = 16.dp, content = editorContent)
-                }
-                else SettingsGroupedList {
-                    SettingsGroupedContent(verticalArrangement = Arrangement.spacedBy(12.dp), content = editorContent)
+                SettingsGroupedList {
+                    SettingsGroupedContent(verticalInset = SettingsLayout.rowInset, content = editorContent)
                 }
             }
         }

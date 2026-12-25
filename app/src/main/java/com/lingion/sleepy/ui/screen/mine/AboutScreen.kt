@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -65,7 +66,6 @@ import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SettingsGroupedList
 import com.lingion.sleepy.ui.component.SettingsGroupedContent
 import com.lingion.sleepy.ui.component.liquidglass.GlassMaterialContent
-import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.component.liquidglass.glassSurfaceBackground
 import com.lingion.sleepy.ui.component.liquidglass.rememberGlassMaterialScope
 import com.lingion.sleepy.R
@@ -290,12 +290,10 @@ fun AboutScreen(
                     },
                     onDismiss = { UpdateNotifier.dismiss(updateAvailable!!.version, context) }
                 )
-                Spacer(modifier = Modifier.height(8.dp))
             }
             Spacer(modifier = Modifier.height(24.dp))
 
             // Version info card
-            Spacer(modifier = Modifier.height(8.dp))
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -320,7 +318,8 @@ fun AboutScreen(
             InfoCard {
                 Row(
                     modifier = Modifier.fillMaxWidth().noRippleClickable { tapVersion() }
-                        .dbgTag("about_version_card", role = "button"),
+                        .dbgTag("about_version_card", role = "button")
+                        .heightIn(min = 28.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
@@ -355,7 +354,7 @@ fun AboutScreen(
                             modifier = Modifier.size(24.dp)
                         )
                         Spacer(modifier = Modifier.width(12.dp))
-                        Column {
+                        Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                             Text(
                                 text = stringResource(R.string.about_update),
                                 style = SettingsLayout.itemStyle,
@@ -363,7 +362,7 @@ fun AboutScreen(
                             )
                             Text(
                                 text = stringResource(R.string.about_update_detail),
-                                style = MaterialTheme.typography.bodySmall,
+                                style = SettingsLayout.descriptionStyle,
                                 color = colors.onSurfaceVariant
                             )
                         }
@@ -399,10 +398,11 @@ fun AboutScreen(
                         )
                         Text(
                             text = stringResource(R.string.about_update_check_detail),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = SettingsLayout.descriptionStyle,
                             color = colors.onSurfaceVariant
                         )
                     }
+                    Spacer(modifier = Modifier.width(12.dp))
                     Switch(
                         checked = updateCheckEnabled,
                         onCheckedChange = { v ->
@@ -434,10 +434,11 @@ fun AboutScreen(
                         )
                         Text(
                             text = stringResource(R.string.about_feedback_detail),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = SettingsLayout.descriptionStyle,
                             color = colors.onSurfaceVariant
                         )
                     }
+                    Spacer(modifier = Modifier.width(12.dp))
                     if (glasmioChromeEnabled()) {
                         GlasmioIsolatedIconButton(icon = Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = stringResource(R.string.about_feedback_github), onClick = { openGitHubFeedback() }, modifier = Modifier.dbgTag("about_feedback_github", role = "button"), tint = colors.primary)
                     } else {
@@ -495,7 +496,7 @@ fun AboutScreen(
                         )
                         Text(
                             text = stringResource(R.string.about_qq_detail, stringResource(R.string.about_qq_group_number)),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = SettingsLayout.descriptionStyle,
                             color = colors.onSurfaceVariant
                         )
                     }
@@ -577,8 +578,6 @@ fun AboutScreen(
                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(OpenSourceNoticesUrl)))
                 },
             )
-
-            Spacer(modifier = Modifier.height(32.dp))
         }
     }
 
@@ -618,7 +617,7 @@ private fun InfoCard(modifier: Modifier = Modifier, content: @Composable () -> U
         modifier = modifier
             .fillMaxWidth()
             .then(surface)
-            .padding(SettingsLayout.cardInset)
+            .padding(horizontal = SettingsLayout.cardInset, vertical = 12.dp)
     ) {
         // Child lenses include this immediate card backing in their sampling chain.
         GlassMaterialContent(backing, content)
@@ -637,7 +636,6 @@ internal fun AboutExternalLinks(
     onOpenLicenses: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val glass = LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         AboutExternalLinkCard(
             title = stringResource(R.string.about_source),
@@ -648,38 +646,14 @@ internal fun AboutExternalLinks(
             onOpen = onOpenSource,
         )
         AboutPrivacyCard(onOpenPrivacy)
-        if (glass) {
-            AboutExternalLinkCard(
-                title = stringResource(R.string.about_license_title),
-                detail = stringResource(R.string.about_license_detail),
-                destination = OpenSourceNoticesUrl,
-                leadingIcon = Icons.Outlined.Description,
-                actionTag = "about_license_entry",
-                onOpen = onOpenLicenses,
-            )
-        } else {
-            // Preserve the established Material Design license row.
-            val colors = MaterialTheme.colorScheme
-            InfoCard {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth().noRippleClickable(onOpenLicenses)
-                        .dbgTag("about_license_entry", role = "button"),
-                ) {
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap),
-                    ) {
-                        Text(stringResource(R.string.about_license_title), style = SettingsLayout.itemStyle, color = colors.onSurface)
-                        Text(stringResource(R.string.about_license_detail), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-                    }
-                    Icon(
-                        Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null,
-                        tint = colors.onSurfaceVariant, modifier = Modifier.size(20.dp),
-                    )
-                }
-            }
-        }
+        AboutExternalLinkCard(
+            title = stringResource(R.string.about_license_title),
+            detail = stringResource(R.string.about_license_detail),
+            destination = OpenSourceNoticesUrl,
+            leadingIcon = Icons.Outlined.Description,
+            actionTag = "about_license_entry",
+            onOpen = onOpenLicenses,
+        )
     }
 }
 
@@ -780,7 +754,7 @@ private fun UpdateBanner(
                 tint = colors.primary,
                 modifier = Modifier.size(20.dp)
             )
-            Spacer(modifier = Modifier.width(10.dp))
+            Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = stringResource(R.string.about_update_available, "v$version"),
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),

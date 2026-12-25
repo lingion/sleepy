@@ -91,7 +91,7 @@
     <string name="import_paste">テキストを貼り付け</string>
     <string name="import_paste_hint">時間割テキストを貼り付け…</string>
     <string name="import_ai_title">AI で時間割を変換</string>
-    <string name="import_ai_subtitle">プロンプトをコピーし、AI にどんな形式の時間割でも sleepy-v1 テキストに変換してもらいます</string>
+    <string name="import_ai_subtitle">プロンプトをコピーし、AI で sleepy-v1 テキストに変換します</string>
     <string name="import_ai_copied">プロンプトをコピーしました。時間割（画像、PDF、HTML、CSV、ICS など）と一緒に AI へ送り、返答を「テキストを貼り付け」に貼ってプレビューしてください。</string>
     <string name="import_file">ファイルから</string>
     <string name="import_jw">学校システムへ接続</string>
@@ -214,7 +214,7 @@
     <string name="import_dropped_hint">これらの行はスキップされました。形式を確認して再インポートしてください：</string>
     <string name="import_warnings_title">ヒント</string>
     <string name="export_web_link_title">Webプレビューリンクを共有</string>
-    <string name="export_web_link_subtitle">暗号化リンクを作成し、Sleepy Webで時間割をすぐ表示</string>
+    <string name="export_web_link_subtitle">暗号化リンクで時間割をウェブ表示</string>
     <string name="import_start_date_required">学期開始日を入力してください</string>
     <string name="start_date_format">日付形式はYYYY-MM-DDで入力してください</string>
     <string name="slot_time_required">第%1$d時限の時間が必要です</string>
@@ -577,7 +577,7 @@
     <string name="theme_editor_from_seed">メイン色から一式生成</string>
     <string name="theme_editor_from_seed_desc">1 色選ぶと、全体が調和した配色を自動生成</string>
     <string name="theme_editor_manual">ロールごとに手動選択</string>
-    <string name="theme_editor_manual_desc">プライマリ・セカンダリ・ターシャリ・サーフェスを個別に指定</string>
+    <string name="theme_editor_manual_desc">メイン、アクセント、サーフェスの色を指定</string>
     <string name="theme_role_primary">プライマリ</string>
     <string name="theme_role_primary_desc">ボタン・選択状態・今週カプセル・リンク色</string>
     <string name="theme_role_secondary">セカンダリ</string>
@@ -632,7 +632,7 @@
     <string name="about_author_name">Lingion</string>
     <string name="about_license_detail">公式サイトでライセンス、貢献者、出典を確認</string>
     <string name="about_update_check">自動的にアップデートを確認</string>
-    <string name="about_update_check_detail">起動時に GitHub Releases を確認し、新バージョンがあれば「について」ページ上部にバナーを表示します</string>
+    <string name="about_update_check_detail">起動時に確認し、新版があればこのページに表示します</string>
     <string name="about_update_available">新バージョン %1$s があります — タップで表示</string>
     <string name="about_license_title">オープンソース宣言</string>
     <string name="about_source">ソースコード</string>
@@ -640,7 +640,7 @@
     <string name="about_privacy">プライバシーポリシー</string>
     <string name="about_privacy_url">sleepy.qdp.qzz.io/privacy</string>
     <string name="about_feedback">フィードバックと提案</string>
-    <string name="about_feedback_detail">GitHub Issue でバグやアイデアを報告するか、メールで作者に連絡できます</string>
+    <string name="about_feedback_detail">GitHub Issue またはメールで報告</string>
     <string name="about_feedback_github">GitHub Issue</string>
     <string name="about_feedback_email">メール</string>
     <string name="about_qq_title">QQ グループ</string>
@@ -666,7 +666,7 @@
     <string name="export_course_count">%1$d 授業</string>
     <string name="export_failed">エクスポート失敗、再試行してください</string>
     <string name="export_link_too_large">時間割が大きすぎてリンクにできません。ファイルで共有してください</string>
-    <string name="export_ics_subtitle">標準 iCalendar 形式、システムカレンダー / Google / Apple Calendar にインポート可能</string>
+    <string name="export_ics_subtitle">各種カレンダーに取り込めます</string>
     <string name="export_ics_title">ICS カレンダー</string>
     <string name="calendar_import_title">システムカレンダーに追加</string>
     <string name="calendar_import_subtitle">カレンダーと期間を選び、確認してから追加</string>
@@ -702,7 +702,7 @@
     <string name="calendar_delete_confirm_body">この時間割から追加された予定を確認して削除します。手動で編集された予定は残します。</string>
     <string name="calendar_delete_action">追加した予定を削除</string>
     <string name="calendar_delete_result">削除%1$d、編集済みで保持%2$d、既に存在せず%3$d</string>
-    <string name="export_json_subtitle">完全な時間割構造、WakeUp などの同種アプリから直接インポート可能</string>
+    <string name="export_json_subtitle">完全な時間割。WakeUp などに取り込み可能</string>
     <string name="export_json_title">WakeUp 互換 JSON</string>
     <string name="export_no_table">エクスポート可能な時間割がありません</string>
     <string name="export_pick_table">エクスポートする時間割を選択</string>
@@ -836,21 +836,19 @@
     <string name="reminder_pick_time">リマインダー時刻を選択</string>
     <string name="reminder_title">リマインダー</string>
     <string name="reminder_date_rules_title">日付ごとにリマインダーを設定</string>
-    <string name="reminder_date_rules_subtitle">オフではすべての日に通知します。オンにすると日付の種類ごとに設定できます。日次概要、授業前通知、フローティング通知、授業中のおやすみモードに適用されます。</string>
-    <string name="reminder_date_rules_inactive">現在は無効です。オフの間はすべての日に通知し、子項目の選択は保持します。</string>
+    <string name="reminder_date_rules_subtitle">オンにすると日付の種類ごとに設定できます。すべての通知と授業中のおやすみモードに適用されます</string>
     <string name="reminder_date_rules_public_holiday">祝日のリマインダー</string>
     <string name="reminder_date_rules_transfer_holiday">振替休日のリマインダー</string>
     <string name="reminder_date_rules_makeup_workday">振替出勤日のリマインダー</string>
     <string name="reminder_date_rules_ordinary_weekend">通常の週末のリマインダー</string>
     <string name="reminder_date_rules_advanced_button">祝日設定を開く</string>
-    <string name="reminder_date_rules_advanced_subtitle">オンのときだけ有効です。振替は時間割ごとに管理し、週末は祝日とは別に扱います。4種類すべての通知に反映されます。</string>
     <string name="school_pinyin_hint">ピンイン頭文字 / 学校の英語略称 に対応（例: hrbeu）</string>
     <string name="semester_not_started">学期はまだ始まっていません</string>
     <string name="semester_ended">学期は終了しました</string>
     <string name="schedule_week_prefix">第 %1$d 週</string>
     <string name="today_semester_out_hint">学期範囲外のため、授業は参考です</string>
     <string name="settings_nearest_busy_day">授業がないとき直近の授業日を表示</string>
-    <string name="settings_nearest_busy_day_sub">今日の授業が終わったとき、アプリとウィジェットに直近の授業日を表示します</string>
+    <string name="settings_nearest_busy_day_sub">残りの授業がないとき次の授業日を表示</string>
     <string name="today_nearest_busy_day_banner">直近の授業日 · %1$d月%2$d日</string>
     <string name="today_back_to_today">今日に戻る</string>
     <string name="settings_nearest_busy_day_trigger">切り替えタイミング</string>
@@ -864,7 +862,7 @@
     <string name="settings_nearest_busy_day_scope_widget_weekgrid">週間グリッドウィジェット</string>
     <string name="settings_nearest_busy_day_scope_widget_weekgrid_sub">標準・小・4×2 横/縦グリッドを含む</string>
     <string name="settings_nearest_busy_day_scope_widget_weeklist">週間リスト・週間ビューウィジェット</string>
-    <string name="settings_vert_punct_sub">ウィジェットでコマ名を縦書き表示する際、（）《》などを縦書き用の字形に置き換えます</string>
+    <string name="settings_vert_punct_sub">縦書きの授業名で（）《》などを縦書き字形にします</string>
     <string name="settings_widget_colorless">ウィジェットの授業色を統一</string>
     <string name="settings_widget_colorless_sub">ウィジェットのコマ背景色だけを中立色に統一。アプリ内やカスタム色には影響しません</string>
     <string name="settings_widget_separator">週ウィジェットの区切り線</string>
@@ -880,7 +878,7 @@
     <string name="holiday_year_next">次の年</string>
     <string name="holiday_makeup_title">振替出勤日の授業曜日</string>
     <string name="holiday_makeup_subtitle">時間割ごとに設定します。未設定の振替出勤日はその曜日自体の時間割を表示し、自動で推測しません。</string>
-    <string name="holiday_mapping_explanation">未設定の法定祝日は法定祝日として扱われます。振替設定は現在の時間割だけに適用され、振替出勤日はデータに基づきます。設定は授業の参照元と4つの通知経路（毎日の概要、授業前通知、Fluid Cloud、自動DND）に反映されます。特別な学校行事がなければ、通常は設定不要です。</string>
+    <string name="holiday_mapping_explanation">未設定の法定祝日は休日として扱います。振替設定は現在の時間割だけに適用され、授業と各種通知に反映されます。学校独自の予定がなければ設定は不要です。</string>
     <string name="holiday_makeup_unset">なし</string>
     <string name="holiday_transfer_pick_other">その他の日付…</string>
     <string name="holiday_transfer_edit_segment">この期間を編集</string>

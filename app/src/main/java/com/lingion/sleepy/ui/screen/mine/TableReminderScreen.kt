@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.toggleable
@@ -167,11 +168,16 @@ internal fun TableReminderContent(
     val classicContent: @Composable ColumnScope.() -> Unit = {
         Text(
             stringResource(if (masterEnabled) R.string.table_reminder_subtitle else R.string.table_reminder_master_off),
-            style = MaterialTheme.typography.bodyMedium,
+            style = SettingsLayout.descriptionStyle,
             color = colors.onSurfaceVariant,
         )
         if (tables?.isEmpty() == true) {
-            Text(stringResource(R.string.table_reminder_empty), color = colors.onSurfaceVariant)
+            Text(
+                stringResource(R.string.table_reminder_empty),
+                modifier = if (embeddedInGroup) Modifier.padding(vertical = SettingsLayout.rowInset) else Modifier,
+                style = SettingsLayout.descriptionStyle,
+                color = colors.onSurfaceVariant,
+            )
         }
         tables.orEmpty().forEach { table ->
             key(table.id) {
@@ -179,8 +185,12 @@ internal fun TableReminderContent(
                 val interactions = remember { MutableInteractionSource() }
                 Row(
                     modifier = Modifier.fillMaxWidth()
-                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
-                        .background(colors.surfaceContainer)
+                        // Inside the accordion the card already owns the surface and the side inset.
+                        .then(
+                            if (embeddedInGroup) Modifier else Modifier
+                                .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
+                                .background(colors.surfaceContainer)
+                        )
                         .toggleable(
                             value = table.reminderEnabled, enabled = enabled, role = Role.Switch,
                             interactionSource = interactions, indication = LocalIndication.current,
@@ -188,7 +198,11 @@ internal fun TableReminderContent(
                                 vm.setEnabled(table.id, checked, onSaveFailed)
                             }
                         )
-                        .padding(SettingsLayout.cardInset),
+                        .heightIn(min = SettingsLayout.minRowHeight)
+                        .padding(
+                            horizontal = if (embeddedInGroup) 0.dp else SettingsLayout.cardInset,
+                            vertical = SettingsLayout.rowInset,
+                        ),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -203,7 +217,11 @@ internal fun TableReminderContent(
         val rowsContent: @Composable ColumnScope.() -> Unit = {
             if (tables?.isEmpty() == true) {
                 SettingsGroupedContent(horizontalInset = 16.dp, verticalInset = 12.dp) {
-                    Text(stringResource(R.string.table_reminder_empty), color = colors.onSurfaceVariant)
+                    Text(
+                        stringResource(R.string.table_reminder_empty),
+                        style = SettingsLayout.descriptionStyle,
+                        color = colors.onSurfaceVariant,
+                    )
                 }
             }
             tables.orEmpty().forEachIndexed { index, table ->
@@ -229,18 +247,27 @@ internal fun TableReminderContent(
             }
         }
         Column {
+            val description = stringResource(
+                if (masterEnabled) R.string.table_reminder_subtitle else R.string.table_reminder_master_off,
+            )
             if (embeddedInGroup) {
+                Text(
+                    description,
+                    modifier = Modifier
+                        .padding(horizontal = SettingsLayout.cardInset)
+                        .padding(bottom = SettingsLayout.controlGap),
+                    style = SettingsLayout.descriptionStyle,
+                    color = colors.onSurfaceVariant,
+                )
                 rowsContent()
             } else {
                 SettingsGroupedList(content = rowsContent)
+                com.lingion.sleepy.ui.component.SettingsFooter(description)
             }
-            com.lingion.sleepy.ui.component.SettingsFooter(
-                stringResource(if (masterEnabled) R.string.table_reminder_subtitle else R.string.table_reminder_master_off),
-            )
         }
     } else Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap),
+        verticalArrangement = Arrangement.spacedBy(if (embeddedInGroup) 0.dp else SettingsLayout.cardGap),
         content = classicContent,
     )
 }

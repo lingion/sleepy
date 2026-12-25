@@ -4,9 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -128,7 +126,7 @@ fun CalendarImportDialog(
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 if (calendars.isEmpty()) {
                     Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = SleepyTheme.shapes.large) {
@@ -139,34 +137,36 @@ fun CalendarImportDialog(
                         )
                     }
                 } else {
-                    SingleChoiceDropdown(
-                        title = stringResource(R.string.calendar_target_label),
-                        selectedId = selectedCalendarId.toString(),
-                        options = calendars.map { calendar ->
-                            calendar.id.toString() to "${calendar.displayName} · ${calendar.accountName}"
-                        },
-                        onSelect = { key ->
-                            calendars.firstOrNull { it.id.toString() == key }?.let { calendar ->
-                                selectedCalendarId = calendar.id
-                                AppPrefs.setCalendarTargetId(context, calendar.id)
-                                preview = null
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        selectedLabel = calendars.firstOrNull { it.id == selectedCalendarId }?.let {
-                            "${it.displayName} · ${it.accountName}"
-                        } ?: stringResource(R.string.calendar_choose_target),
-                        tagPrefix = "calendar_target"
-                    )
-                    Text(
-                        stringResource(R.string.calendar_choose_target),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        SingleChoiceDropdown(
+                            title = stringResource(R.string.calendar_target_label),
+                            selectedId = selectedCalendarId.toString(),
+                            options = calendars.map { calendar ->
+                                calendar.id.toString() to "${calendar.displayName} · ${calendar.accountName}"
+                            },
+                            onSelect = { key ->
+                                calendars.firstOrNull { it.id.toString() == key }?.let { calendar ->
+                                    selectedCalendarId = calendar.id
+                                    AppPrefs.setCalendarTargetId(context, calendar.id)
+                                    preview = null
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            selectedLabel = calendars.firstOrNull { it.id == selectedCalendarId }?.let {
+                                "${it.displayName} · ${it.accountName}"
+                            } ?: stringResource(R.string.calendar_choose_target),
+                            tagPrefix = "calendar_target"
+                        )
+                        Text(
+                            stringResource(R.string.calendar_choose_target),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
 
                     Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = SleepyTheme.shapes.large) {
                         Column(
-                            Modifier.fillMaxWidth().padding(12.dp),
+                            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(
@@ -269,7 +269,6 @@ fun CalendarImportDialog(
                             color = MaterialTheme.colorScheme.error)
                     }
 
-                    Spacer(Modifier.height(2.dp))
                     GlassAlertActionScope {
                         Button(enabled = !busy && selectedCalendarId >= 0, onClick = {
                             scope.launch {
@@ -287,7 +286,7 @@ fun CalendarImportDialog(
 
                     preview?.let { p ->
                         Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = SleepyTheme.shapes.medium) {
-                            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(stringResource(R.string.calendar_preview_count, p.rows.size), fontWeight = FontWeight.SemiBold)
                                 if (p.skippedInvalidTime > 0) Text(stringResource(R.string.calendar_invalid_skipped, p.skippedInvalidTime))
                                 p.rows.take(8).forEach { row ->
@@ -354,10 +353,7 @@ fun CalendarImportDialog(
                         strokeWidth = 2.dp,
                     )
                 }
-                if (!nativeActions) {
-                    Spacer(Modifier.height(4.dp))
-                    actions()
-                }
+                if (!nativeActions) actions()
             }
         },
         confirmButton = { if (nativeActions) actions() },

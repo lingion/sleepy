@@ -128,8 +128,8 @@ fun GridTextSettingsScreen(onBack: () -> Unit) {
 
 @Composable
 private fun GridTextSliders(draft: GridTextDraft, baseline: GridTextSpec, lines: IntRange, commit: () -> Unit) {
-    DisplaySettingsGroup(richContent = true) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    DisplaySettingsGroup {
+        DisplayBlock {
             SteppedDisplaySlider(
                 label = stringResource(R.string.appearance_text_size),
                 read = { draft.scale }, write = { draft.scale = it }, commit = commit,

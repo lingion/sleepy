@@ -11,11 +11,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.horizontalScroll
@@ -63,7 +63,6 @@ import com.lingion.sleepy.ui.component.SettingsFlatCard
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SettingsGroupedList
 import com.lingion.sleepy.ui.component.SettingsListRow
-import com.lingion.sleepy.ui.component.SettingsSectionTitle
 import com.lingion.sleepy.ui.component.settingsSection
 import com.lingion.sleepy.ui.component.SegmentOption
 import com.lingion.sleepy.ui.component.SettingsChoiceControl
@@ -271,9 +270,8 @@ fun AppearanceScreen(
                     },
                 )
             }
-            item {
+            settingsSection(R.string.appearance_section_dock_theme) {
                 if (SettingsLayout.isGlasmioSettings) {
-                    SettingsSectionTitle(stringResource(R.string.appearance_section_dock_theme))
                     SettingsGroupedList {
                         listOf(
                             AppPrefs.DOCK_THEME_CLASSIC to stringResource(R.string.dock_theme_classic),
@@ -291,8 +289,7 @@ fun AppearanceScreen(
                             )
                         }
                     }
-                } else Column {
-                    SettingsSectionTitle(stringResource(R.string.appearance_section_dock_theme))
+                } else {
                     val dockOptions = listOf(
                         SegmentOption(
                             value = AppPrefs.DOCK_THEME_CLASSIC,
@@ -394,7 +391,7 @@ private fun SystemThemeCard(selected: Boolean, onClick: () -> Unit) {
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.theme_system), style = SettingsLayout.itemStyle, color = colors.onSurface)
-                Spacer(Modifier.height(2.dp))
+                Spacer(Modifier.height(4.dp))
                 Text(stringResource(R.string.theme_system_desc), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             }
             if (selected) Icon(Icons.Outlined.Check, stringResource(R.string.selected), tint = colors.primary, modifier = Modifier.size(24.dp))
@@ -417,14 +414,14 @@ internal fun PresetThemeCard(preset: ThemePreset, selected: Boolean, onClick: ()
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.defaultMinSize(minHeight = GlassControlLayout.touchTarget)
             ) {
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     ColorSwatch(scheme.primary, Modifier.weight(1f, fill = false))
                     ColorSwatch(scheme.secondary, Modifier.weight(1f, fill = false))
                     ColorSwatch(scheme.tertiary, Modifier.weight(1f, fill = false))
                 }
-                Spacer(Modifier.size(GlassControlLayout.touchTarget))
+                // 与自定义主题卡的编辑按钮等宽，两种卡的色块大小一致。
+                Spacer(Modifier.width(GlassControlLayout.touchTarget))
             }
             Spacer(Modifier.height(12.dp))
             // ✓槽位恒定 20dp 占位,图标仅在选中时渲染进槽位 —— 真机字体缩放(fontScale<1)
@@ -453,7 +450,7 @@ private fun NewThemeCard(onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(112.dp)
+            .height(92.dp)
             .noRippleClickable(onClick)
             .dbgTag("settings_theme_new", role = "button"),
         contentAlignment = Alignment.Center
@@ -522,35 +519,37 @@ internal fun CustomThemeCard(
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.defaultMinSize(minHeight = GlassControlLayout.touchTarget)
                 ) {
                     Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         ColorSwatch(scheme.primary, Modifier.weight(1f, fill = false))
                         ColorSwatch(scheme.secondary, Modifier.weight(1f, fill = false))
                         ColorSwatch(scheme.tertiary, Modifier.weight(1f, fill = false))
                     }
-                    if (glasmioChromeEnabled()) {
-                        GlasmioIsolatedIconButton(
-                            icon = Icons.Rounded.Edit,
-                            contentDescription = stringResource(R.string.theme_custom_edit),
-                            onClick = onEdit,
-                            modifier = Modifier.dbgTag("settings_theme_edit", text = theme.name, role = "button"),
-                            tint = colors.onSurfaceVariant,
-                            iconSize = 18.dp,
-                            size = 48.dp,
-                        )
-                    } else {
-                        IconButton(
-                            onClick = onEdit,
-                            colors = IconButtonDefaults.iconButtonColors(containerColor = colors.surfaceContainerHighest),
-                            modifier = Modifier.dbgTag("settings_theme_edit", text = theme.name, role = "button")
-                        ) {
-                            Icon(
-                                Icons.Outlined.Edit,
+                    // 48dp 触控区只占色块的高度，不撑高卡片。
+                    Box(Modifier.size(GlassControlLayout.touchTarget, 28.dp), contentAlignment = Alignment.Center) {
+                        if (glasmioChromeEnabled()) {
+                            GlasmioIsolatedIconButton(
+                                icon = Icons.Rounded.Edit,
                                 contentDescription = stringResource(R.string.theme_custom_edit),
+                                onClick = onEdit,
+                                modifier = Modifier.requiredSize(GlassControlLayout.touchTarget).dbgTag("settings_theme_edit", text = theme.name, role = "button"),
                                 tint = colors.onSurfaceVariant,
-                                modifier = Modifier.size(18.dp)
+                                iconSize = 18.dp,
+                                size = 48.dp,
                             )
+                        } else {
+                            IconButton(
+                                onClick = onEdit,
+                                colors = IconButtonDefaults.iconButtonColors(containerColor = colors.surfaceContainerHighest),
+                                modifier = Modifier.requiredSize(GlassControlLayout.touchTarget).dbgTag("settings_theme_edit", text = theme.name, role = "button")
+                            ) {
+                                Icon(
+                                    Icons.Outlined.Edit,
+                                    contentDescription = stringResource(R.string.theme_custom_edit),
+                                    tint = colors.onSurfaceVariant,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
                         }
                     }
                 }
@@ -627,7 +626,7 @@ internal fun CourseColorSection(
     }
 
     SettingsGroupedList {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SettingsChoiceControl(
                 options = listOf(
                     null to stringResource(R.string.course_color_uniform),
@@ -646,7 +645,7 @@ internal fun CourseColorSection(
                 // 首次进组合时刻的 seed; 离开再进 (块销毁重建) 基线重算 — 同"进页时刻"语义。
                 val hueBaseline = remember { seed.coerceAtLeast(0f) }
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
@@ -674,12 +673,10 @@ internal fun CourseColorSection(
                     initialHue = hueBaseline,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 8.dp)
                         .height(48.dp)
                         .dbgTag("settings_color_seed", role = "slider", clickable = false),
                 )
             }
-            Spacer(Modifier.height(4.dp))
             Text(
                 stringResource(R.string.course_color_preview),
                 style = MaterialTheme.typography.labelMedium,
@@ -696,7 +693,7 @@ internal fun CourseColorSection(
                     Box(
                         modifier = Modifier.clip(SleepyTheme.shapes.small)
                             .background(bg)
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
                     ) {
                         Text(
                             name,
@@ -709,7 +706,7 @@ internal fun CourseColorSection(
                 }
             }
             if (!colorless) {
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(4.dp))
                 SleepyGlassActionButton(
                     onClick = onRecalc,
                     tonal = true,

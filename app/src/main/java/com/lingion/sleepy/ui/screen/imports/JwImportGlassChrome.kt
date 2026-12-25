@@ -785,8 +785,8 @@ internal fun JwImportGlassCaptureBar(
     val captureLabel = stringResource(if (diagnosticOnly) R.string.jw_diag_capture else R.string.jw_import_page)
     val hintContent: @Composable () -> Unit = {
         Column(
-            modifier = Modifier.padding(horizontal = SleepyTheme.Spacing.sm, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            modifier = Modifier.padding(horizontal = SleepyTheme.Spacing.sm, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
                 text = stringResource(if (diagnosticOnly) R.string.jw_diag_capture_hint else R.string.jw_after_login),
@@ -847,7 +847,7 @@ internal fun JwImportGlassCaptureBar(
                     .dbgTag("jw_capture", text = captureLabel, role = "button"),
             ) {
                 Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(20.dp))
-                Text(captureLabel, modifier = Modifier.padding(start = 6.dp))
+                Text(captureLabel, modifier = Modifier.padding(start = 8.dp))
             }
         } else {
             GlassButton(
@@ -859,7 +859,7 @@ internal fun JwImportGlassCaptureBar(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
             ) {
                 Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(20.dp))
-                Text(captureLabel, modifier = Modifier.padding(start = 6.dp))
+                Text(captureLabel, modifier = Modifier.padding(start = 8.dp))
             }
         }
     }

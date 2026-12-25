@@ -112,8 +112,8 @@ fun PeriodHeaderSettingsScreen(onBack: () -> Unit) {
             }
             item {
                 Column {
-                    DisplaySettingsGroup(richContent = true) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    DisplaySettingsGroup {
+                        DisplayBlock {
                             SteppedDisplaySlider(
                                 label = stringResource(R.string.appearance_text_size),
                                 read = { fontScale }, write = { fontScale = it },
@@ -151,10 +151,7 @@ fun PeriodHeaderSettingsScreen(onBack: () -> Unit) {
                         )
                     }
                     if (layout == "three_line") {
-                        com.lingion.sleepy.ui.component.SettingsGroupedContent(
-                            horizontalInset = if (SettingsLayout.isGlasmioSettings) SettingsLayout.cardInset else 0.dp,
-                            verticalInset = if (SettingsLayout.isGlasmioSettings) SettingsLayout.cardGap else 4.dp,
-                        ) {
+                        DisplayBlock {
                             Text(
                                 stringResource(R.string.appearance_header_hanging, String.format("%+.1f", hangingUnits)),
                                 style = SettingsLayout.itemStyle,
@@ -276,8 +273,8 @@ private fun HeaderStylePreviews(
     val labelStyle = MaterialTheme.typography.labelSmall
     val labelSizes = styles.map { (_, label) -> measurer.measure(label, labelStyle, maxLines = 1).size }
     val labelHeight = with(density) { labelSizes.maxOf { it.height }.toDp() }
-    val tileContentWidth = maxOf(64.dp, columnSize.width, with(density) { labelSizes.maxOf { it.width }.toDp() })
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val tileContentWidth = maxOf(60.dp, columnSize.width, with(density) { labelSizes.maxOf { it.width }.toDp() })
+    Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap)) {
         Text(stringResource(R.string.appearance_header_preview), style = SettingsLayout.cardTitleStyle)
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
@@ -294,9 +291,9 @@ private fun HeaderStylePreviews(
                     shape = SleepyTheme.shapes.medium,
                 ) {
                     Column(
-                        modifier = Modifier.padding(6.dp).width(tileContentWidth),
+                        modifier = Modifier.padding(SleepyTheme.Spacing.xs).width(tileContentWidth),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(5.dp),
+                        verticalArrangement = Arrangement.spacedBy(SleepyTheme.Spacing.xxs),
                     ) {
                         Surface(
                             modifier = Modifier.testTag("header-style-card-$value").width(columnSize.width).height(cardHeight.dp),

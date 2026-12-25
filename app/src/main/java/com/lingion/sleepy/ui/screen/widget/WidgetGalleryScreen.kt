@@ -143,7 +143,7 @@ private fun buildGalleryRowItems(
  * 添加小组件画廊页 (PR 295 / 设计 §3 末层):
  *
  * 1. 默认展示 5 个主组件卡片 (最大尺寸 4×4 档位)。
- * 2. 多尺寸组件标题追加 "(多尺寸)", 单尺寸只显示原名。
+ * 2. 标题只显示组件名; 多尺寸由展开箭头表示, "(多尺寸)" 只读给读屏。
  * 3. 手风琴折叠展开: 点击已折叠卡片展开露出全部尺寸变体 (主变体 + 展开的次级变体),
  *    其它卡片让出空间下移; 展开一个自动收起前一个; 点击已展开卡片收起回主卡。
  * 4. 点击任意尺寸变体卡片均走唯一通路 [WidgetPinRequest.request] 发起系统添加确认。
@@ -378,7 +378,7 @@ private fun CollapsedGroupItem(
         Spacer(modifier = Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = displayName,
+                text = baseName,
                 style = SettingsLayout.itemStyle,
                 color = colors.onSurface,
                 textAlign = TextAlign.Center,
@@ -415,7 +415,13 @@ private fun ExpandedGroupItem(
             .fillMaxWidth()
             .clip(com.lingion.sleepy.ui.component.SettingsLayout.groupShape())
             .background(colors.surfaceContainer)
-            .padding(com.lingion.sleepy.ui.component.SettingsLayout.cardInset)
+            // 标题行本身有 48dp 最小高度, 上方不再叠加整档内距
+            .padding(
+                start = com.lingion.sleepy.ui.component.SettingsLayout.cardInset,
+                end = com.lingion.sleepy.ui.component.SettingsLayout.cardInset,
+                top = com.lingion.sleepy.ui.component.SettingsLayout.descriptionGap,
+                bottom = com.lingion.sleepy.ui.component.SettingsLayout.cardInset,
+            )
     ) {
         AccordionHeader(
             expanded = true,
@@ -430,8 +436,6 @@ private fun ExpandedGroupItem(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-
-        Spacer(modifier = Modifier.height(10.dp))
 
         // 展开列出所有尺寸变体 (包含主变体 4×4 与展开的次级变体 4×2, 2×2 等)
         val chunkedVariants = remember(group.allVariants) { group.allVariants.chunked(GALLERY_COLUMNS) }

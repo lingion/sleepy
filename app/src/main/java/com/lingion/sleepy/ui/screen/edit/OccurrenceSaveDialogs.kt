@@ -112,7 +112,7 @@ internal fun OccurrenceSaveDialogHost(dialogs: OccurrenceSaveDialogs) {
         text = { Column {
             Text(q.message, Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState()))
             if (!nativeActions) {
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(12.dp))
                 actions()
             }
         } },

@@ -103,7 +103,7 @@ fun DebugSessionPanel() {
                 detail(stringResource(R.string.debug_token_expires, dateFormat.format(Date(it))))
             }
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(SleepyTheme.Spacing.xs)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(SleepyTheme.Spacing.md)) {
             if (token != null) {
                 GlassTextButton(
                     onClick = {

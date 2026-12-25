@@ -13,7 +13,6 @@ import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
 import com.lingion.sleepy.ui.component.liquidglass.GlassModalBottomSheet as ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
@@ -34,7 +33,6 @@ import com.lingion.sleepy.ui.screen.mine.ExportItem
 import com.lingion.sleepy.ui.screen.mine.exportAndShare
 import com.lingion.sleepy.ui.screen.mine.shareText
 import com.lingion.sleepy.ui.screen.mine.stamp
-import com.lingion.sleepy.ui.theme.SleepyTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -51,7 +49,6 @@ fun ShareScheduleSheet(
 ) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    val colors = MaterialTheme.colorScheme
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
@@ -87,6 +84,7 @@ fun ShareScheduleSheet(
                 icon = Icons.Outlined.Link,
                 title = stringResource(R.string.export_web_link_title),
                 subtitle = stringResource(R.string.export_web_link_subtitle),
+                showTopSeparator = false,
                 onClick = {
                     share {
                         val source = source()
@@ -104,11 +102,7 @@ fun ShareScheduleSheet(
                     }
                 }
             )
-            HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                thickness = 0.5.dp,
-                color = colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline)
-            )
+            ShareItemDivider()
             ExportItem(
                 icon = Icons.Outlined.Star,
                 title = stringResource(R.string.settings_export_native_file_title),
@@ -134,11 +128,7 @@ fun ShareScheduleSheet(
                     }
                 }
             )
-            HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                thickness = 0.5.dp,
-                color = colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline)
-            )
+            ShareItemDivider()
             ExportItem(
                 icon = Icons.Outlined.Share,
                 title = stringResource(R.string.export_share_title),
@@ -160,11 +150,7 @@ fun ShareScheduleSheet(
                     }
                 }
             )
-            HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                thickness = 0.5.dp,
-                color = colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline)
-            )
+            ShareItemDivider()
             ExportItem(
                 icon = Icons.Outlined.Code,
                 title = stringResource(R.string.export_json_title),
@@ -182,11 +168,7 @@ fun ShareScheduleSheet(
                     }
                 }
             )
-            HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                thickness = 0.5.dp,
-                color = colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline)
-            )
+            ShareItemDivider()
             ExportItem(
                 icon = Icons.Outlined.CalendarMonth,
                 title = stringResource(R.string.export_ics_title),
@@ -206,4 +188,15 @@ fun ShareScheduleSheet(
             )
         }
     }
+}
+
+/** 玻璃列表行自己画分隔线, 只有经典样式需要补一条。 */
+@Composable
+private fun ShareItemDivider() {
+    if (SettingsLayout.isGlasmioSettings) return
+    HorizontalDivider(
+        modifier = Modifier.padding(horizontal = SettingsLayout.dividerInset),
+        thickness = 0.5.dp,
+        color = SettingsLayout.separatorColor(),
+    )
 }

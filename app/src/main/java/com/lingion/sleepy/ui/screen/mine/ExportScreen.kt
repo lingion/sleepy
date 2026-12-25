@@ -77,7 +77,6 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import com.lingion.sleepy.ui.component.liquidglass.FlClashGlassShape
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
 
@@ -431,14 +430,14 @@ fun ExportScreen(
             textContentColor = colors.onSurfaceVariant,
             title = { Text(stringResource(R.string.export_pick_table)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Column(
                         modifier = Modifier
                             .weight(1f, fill = false)
                             .fillMaxWidth()
                             .heightIn(max = 360.dp)
                             .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         // ---- 上半: 全部课表 ----
                         tables.forEach { t ->
@@ -457,7 +456,7 @@ fun ExportScreen(
                         // ---- 横向分隔线 ----
                         if (allPeriodTables.isNotEmpty()) {
                             HorizontalDivider(
-                                modifier = Modifier.padding(vertical = 8.dp),
+                                modifier = Modifier.padding(vertical = 4.dp),
                                 thickness = 0.5.dp,
                                 color = colors.outlineVariant
                             )
@@ -504,7 +503,8 @@ private fun PickerRow(title: String, subtitle: String?, isSelected: Boolean, onC
             .clip(SleepyTheme.shapes.small)
             .background(if (isSelected) colors.primaryContainer else colors.surfaceContainer)
             .noRippleGlassClickable(onClick)
-            .padding(vertical = 10.dp, horizontal = 8.dp),
+            .heightIn(min = 48.dp)
+            .padding(vertical = 8.dp, horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
@@ -517,7 +517,7 @@ private fun PickerRow(title: String, subtitle: String?, isSelected: Boolean, onC
             if (subtitle != null) {
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = SettingsLayout.descriptionStyle,
                     color = if (isSelected) colors.onPrimaryContainer else colors.onSurfaceVariant
                 )
             }
@@ -578,8 +578,8 @@ internal fun ExportItem(
     ) {
         Box(
             modifier = Modifier
-                .size(36.dp)
-                .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
+                .size(28.dp)
+                .clip(SleepyTheme.shapes.small)
                 .background(colors.primaryContainer),
             contentAlignment = Alignment.Center
         ) {
@@ -587,7 +587,7 @@ internal fun ExportItem(
                 imageVector = icon,
                 contentDescription = null,
                 tint = colors.onPrimaryContainer,
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(18.dp),
             )
         }
         Spacer(modifier = Modifier.size(SettingsLayout.controlGap))

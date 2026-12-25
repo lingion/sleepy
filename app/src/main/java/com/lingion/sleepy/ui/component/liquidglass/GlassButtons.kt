@@ -78,9 +78,9 @@ private object StandaloneGlassButtonDefaults {
     // content-driven and explicit padding / large text may increase body height.
     val contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
 
-    // The reference requests .system(size:16). Android's default font is not SF;
+    // Same 14sp as every other action label. Android's default font is not SF;
     // do not inherit Material's label line-height, tracking or weight here.
-    val textStyle = TextStyle.Default.copy(fontSize = 16.sp, fontWeight = FontWeight.Normal)
+    val textStyle = TextStyle.Default.copy(fontSize = 14.sp, fontWeight = FontWeight.Normal)
 }
 
 /** A standalone lens owns its body; the surrounding hit target owns activation. */

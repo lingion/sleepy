@@ -306,7 +306,8 @@ fun BackupScreen(onBack: () -> Unit) {
                 Text(
                     text = stringResource(R.string.settings_migration_sub),
                     style = SettingsLayout.descriptionStyle,
-                    color = colors.onSurfaceVariant
+                    color = colors.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = SettingsLayout.cardInset),
                 )
             }
             item {
@@ -418,7 +419,7 @@ fun BackupScreen(onBack: () -> Unit) {
             onDismissRequest = dismissImport,
             title = { Text(stringResource(R.string.settings_migration_import_dialog_title)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(R.string.settings_migration_import_dialog_text))
                     if (!nativeDialogActions) importActions()
                 }
