@@ -53,7 +53,9 @@ import com.lingion.sleepy.data.entity.SmartPeriodValidationError
 import com.lingion.sleepy.data.entity.remapDurationAssignmentsAfterDeletion
 import com.lingion.sleepy.R
 import com.lingion.sleepy.console.ui.dbgTag
+import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.SleepyTheme
+import com.lingion.sleepy.ui.theme.UiStyle
 import com.lingion.sleepy.ui.theme.noRippleClickable
 import com.lingion.sleepy.ui.component.liquidglass.GlassControlLayout
 /**
@@ -88,6 +90,8 @@ fun SmartPeriodEditor(
     }
     val breakAssigns = config.effectiveAssignments()
     val durationAssigns = config.effectivePeriodAssignments()
+    // 经典样式按钮的触控占位已给上下留空; 玻璃按钮填满整个触控高度, 需要自己留间距。
+    val chipRowGap = if (LocalUiStyle.current == UiStyle.LiquidGlass) 8.dp else 0.dp
 
     // 注意：不能在 Column.verticalScroll() 嵌套 LazyColumn 中，
     // 否则会被检测为"无限垂直约束"导致 IllegalStateException。
@@ -150,8 +154,7 @@ fun SmartPeriodEditor(
 
         // 添加 duration
         Row(
-            // 按钮的触控占位已经给上下留了空, 这里不再加间距。
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(bottom = chipRowGap),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             AddBreakChip(
@@ -214,8 +217,7 @@ fun SmartPeriodEditor(
 
         // 添加 break
         Row(
-            // 按钮的触控占位已经给上下留了空, 这里不再加间距。
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(bottom = chipRowGap),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             AddBreakChip(
