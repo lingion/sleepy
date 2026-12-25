@@ -370,6 +370,8 @@ class Session:
             open_app()
             for index, step in enumerate(["课表管理", "添加课表"]):
                 tap(self.screen, step, is_tab=index == 0)
+            wait_for("导入到哪张课表")
+            tap(self.screen, "创建新课表", is_tab=True)  # 与页面标题同名，取靠下的按钮
             wait_for("导入前确认")
             time.sleep(1)
             return self.screen.shot()
