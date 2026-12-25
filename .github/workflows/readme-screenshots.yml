@@ -4,15 +4,6 @@ name: README Screenshots
 # 产物 readme-screenshots 人工核对后放进 docs/screenshots/。
 on:
   workflow_dispatch:
-  push:
-    branches: ['docs/readme-refresh']
-    paths:
-      - '.github/workflows/readme-screenshots.yml'
-      - 'scripts/readme_shots.py'
-      - 'scripts/scroll_stitch.py'
-      - 'scripts/build_overview.py'
-      - 'scripts/fixtures/readme_*.txt'
-      - 'app/src/debug/**'
 
 permissions:
   contents: read
