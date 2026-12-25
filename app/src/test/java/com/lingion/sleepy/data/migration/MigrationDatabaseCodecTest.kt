@@ -8,6 +8,10 @@ import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.data.entity.ImportDraftEntity
 import com.lingion.sleepy.data.entity.PeriodTableEntity
 import com.lingion.sleepy.data.entity.TimeTableEntity
+import com.lingion.sleepy.data.jw.JwCourse
+import com.lingion.sleepy.data.jw.JwImportDraftCodec
+import com.lingion.sleepy.data.jw.JwImportDraftSnapshot
+import com.lingion.sleepy.data.jw.JwSchoolInfo
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -186,6 +190,15 @@ class MigrationDatabaseCodecTest {
         id = "draft-1", sourceType = "jw", sourceUrl = "https://jw.example.edu.cn/", payloadJson = "{}", createdAt = 4, updatedAt = 5,
     )
 
+    private val targetedDraft = draft.copy(payloadJson = JwImportDraftCodec.toJson(
+        JwImportDraftSnapshot(
+            school = JwSchoolInfo(sortKey = "X", name = "测试学校"),
+            courses = listOf(JwCourse("高数", "A101", "张三", 1, 1, 2, 1, 16)),
+            periods = emptyList(), termStartDate = "2026-09-07", tableName = "", smartConfigJson = "",
+            targetTableId = 5,
+        ),
+    ))
+
     private fun source() = runBlocking {
         Daos().apply {
             periods.insert(period)
@@ -252,5 +265,19 @@ class MigrationDatabaseCodecTest {
         // 默认课表与提醒范围仍由本机决定。
         assertEquals(listOf(5L), local.tables.getAll().filter { it.isDefault }.map { it.id })
         assertEquals(listOf(5L), resolveReminderTableScope(local.tables.getAll(), 5L).filter { it.reminderEnabled }.map { it.id })
+    }
+
+    /** 草稿记着要追加到哪张课表,合并时课表换了编号,草稿要跟着换,不能写进本机的同号课表。 */
+    @Test
+    fun mergedDraftFollowsItsRenumberedTimetable() = runBlocking {
+        val snapshot = source().apply { drafts.insert(targetedDraft) }.collect()
+        val local = Daos().apply { tables.insert(table.copy(name = "本地表")) }
+        local.merge(snapshot)
+        val added = local.tables.rows.values.single { it.name == "大三上" }
+        assertNotEquals(5L, added.id)
+        assertEquals(added.id, JwImportDraftCodec.fromJson(local.drafts.getAll().single().payloadJson)!!.targetTableId)
+
+        val replaced = Daos().apply { overwrite(snapshot) }
+        assertEquals(listOf(targetedDraft), replaced.drafts.getAll())
     }
 }

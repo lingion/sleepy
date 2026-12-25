@@ -38,7 +38,7 @@ internal class JwImportSession(
     val scope: CoroutineScope,
     val jwViewModel: JwImportViewModel,
     val incomingDraftId: String?,
-    val targetTableId: Long,
+    var targetTableId: Long,
     val updateMode: Boolean,
     initialSourceSchool: JwSchoolInfo?,
 ) {
@@ -114,6 +114,7 @@ internal class JwImportSession(
             comboScheduleJson = configComboScheduleJson,
             selectedSgAdapterId = selectedSgAdapterId,
             tableName = configTableName,
+            targetTableId = targetTableId.coerceAtLeast(0L),
             smartConfigJson = Json.encodeToString(configSmartConfig),
             phase = if (parsedCourses.isEmpty()) {
                 JwImportDraftPhase.WEBVIEW_LOGIN
@@ -205,6 +206,10 @@ internal class JwImportSession(
             return
         }
         draftId = id
+        // 目标课表已被删除时改为新建课表，避免写进不存在的课表
+        targetTableId = snapshot.targetTableId.takeIf { tableId ->
+            tableId > 0L && SleepyApp.get().repository.getTable(tableId) != null
+        } ?: 0L
         parsedSchool = snapshot.school
         selectedSchool = snapshot.school
         parsedCourses = snapshot.courses
@@ -244,7 +249,8 @@ internal class JwImportSession(
                 catalogNotice = snapshot.school
                 JwImportStage.SelectSchool
             } else JwImportStage.WebViewLogin
-            JwImportDraftPhase.CONFIGURE_CONFIRM -> JwImportStage.ConfigureConfirm
+            JwImportDraftPhase.CONFIGURE_CONFIRM ->
+                if (targetTableId > 0L) JwImportStage.Preview else JwImportStage.ConfigureConfirm
         }
     }
 }

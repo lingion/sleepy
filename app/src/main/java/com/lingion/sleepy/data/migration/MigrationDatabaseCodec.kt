@@ -8,6 +8,7 @@ import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.data.entity.ImportDraftEntity
 import com.lingion.sleepy.data.entity.PeriodTableEntity
 import com.lingion.sleepy.data.entity.TimeTableEntity
+import com.lingion.sleepy.data.jw.JwImportDraftCodec
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -260,7 +261,10 @@ object MigrationDatabaseCodec {
             courseDao.insert(row.toEntity().copy(id = 0, tableId = tableIdMap[row.tableId] ?: continue))
         }
         for (row in snapshot.importDrafts) {
-            importDraftDao.upsert(row.toEntity())
+            val draft = row.toEntity()
+            importDraftDao.upsert(draft.copy(
+                payloadJson = JwImportDraftCodec.remapTargetTable(draft.payloadJson, tableIdMap)
+            ))
         }
         return tableIdMap
     }
