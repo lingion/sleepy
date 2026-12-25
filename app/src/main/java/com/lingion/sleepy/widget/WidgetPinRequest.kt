@@ -17,7 +17,7 @@ import android.content.Intent
  * action 静默忽略,此处只为让系统把新 appWidgetId 回灌给 launcher 生命周期;
  * 管理页在 ON_RESUME 重扫桌面实例,新卡片即时可见(设计 §5 pin 成功语义)。
  *
- * adb/外部深链仍走 PinWidgetActivity(遗留透明通路,不经过本 helper)。
+ * adb 通路走调试包专属的 PinWidgetActivity(不经过本 helper)。
  */
 enum class PinResult { REQUESTED, NOT_SUPPORTED, FAILED }
 

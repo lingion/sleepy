@@ -17,15 +17,12 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * 真 HTTP 环锁定 readBody 的 nanohttpd 2.3.1 三分支语义(2026-10-31 M1 复盘:
+ * 真 HTTP 环锁定 readBody 的 nanohttpd 2.3.1 分支语义(2026-10-31 M1 复盘:
  * 只查 map["content"] 键, 全部 POST 恒空 → 控制面写端点外部客户端 100% 400)。
- * 语义探针实测(JVM, 与设备同库同版本; HttpURLConnection 不发体时默认补
- * content-type: application/x-www-form-urlencoded, "不设头"实走 urlencoded 分支):
  *   POST + application/json (任意大小) → map["postData"] = 体字符串(内存, 不落盘)
- *   PUT  (任意 content-type)           → map["content"]  = 临时文件路径(依赖可写 tmpdir)
- *   POST + x-www-form-urlencoded       → 值并入 session.parameters, 体原文只在
- *                                        queryParameterString(decodeParms L839), map 空
- *   POST + 无 content-type(实际=urlencoded) → 同上 queryParameterString 原文
+ *   PUT                                → map["content"]  = 临时文件路径(依赖可写 tmpdir)
+ *   DELETE                             → 库丢弃请求体, 按 content-length 自读
+ * 非 application/json 的请求体在来源校验处即 415。
  */
 class ReadBodyWireTest {
 
@@ -38,6 +35,9 @@ class ReadBodyWireTest {
             Envelope.ok(JSONObject().put("body", req.body).toString())
         }
         ConsoleBootstrap.addHandler("/echo", "PUT", requiresToken = true) { req ->
+            Envelope.ok(JSONObject().put("body", req.body).toString())
+        }
+        ConsoleBootstrap.addHandler("/echo", "DELETE", requiresToken = true) { req ->
             Envelope.ok(JSONObject().put("body", req.body).toString())
         }
     }
@@ -85,13 +85,49 @@ class ReadBodyWireTest {
         listOf(
             Triple("POST", json, """{"mode":"offset","dayOffset":2}"""),
             Triple("POST", json, "{\"pad\":\"${"x".repeat(4096)}\"}"),
-            Triple("POST", null, """{"n":1}"""),
-            Triple("POST", "application/x-www-form-urlencoded", "k=v&j=2"),
+            Triple("POST", "application/json; charset=utf-8", """{"n":1}"""),
             Triple("PUT", json, """{"a":1}"""),
+            Triple("DELETE", json, """{"url_pattern":"课表.*"}"""),
         ).forEach { (method, type, body) ->
             val echoed = JSONObject(post("/echo", body, type, method)).getJSONObject("data").getString("body")
             assertEquals("$method $type ${body.length}", body, echoed)
         }
+    }
+
+    @Test
+    fun oversizedBodyOnTokenFreePathIsRejected() {
+        ConsoleBootstrap.addHandler("/v1/hello", "POST", requiresToken = false) { Envelope.ok("{}") }
+        val conn = URL("http://127.0.0.1:${DebugConsoleServer.PORT}/v1/hello")
+            .openConnection() as HttpURLConnection
+        conn.requestMethod = "POST"
+        conn.setRequestProperty("Content-Type", "application/json")
+        conn.doOutput = true
+        conn.outputStream.use { it.write(ByteArray(64 * 1024) { 'x'.code.toByte() }) }
+        assertEquals(413, conn.responseCode)
+    }
+
+    @Test
+    fun nonJsonBodyIsRejected() {
+        listOf("text/plain", "application/x-www-form-urlencoded").forEach { type ->
+            val conn = URL("http://127.0.0.1:${DebugConsoleServer.PORT}/echo")
+                .openConnection() as HttpURLConnection
+            conn.requestMethod = "POST"
+            conn.setRequestProperty("X-Sleepy-Token", TokenStore.issue())
+            conn.setRequestProperty("Content-Type", type)
+            conn.doOutput = true
+            conn.outputStream.use { it.write("{}".toByteArray()) }
+            assertEquals(type, 415, conn.responseCode)
+        }
+    }
+
+    /** HttpURLConnection 不允许自设 Host 和 Origin, 这两条直接锁判定函数。 */
+    @Test
+    fun foreignHostOrAnyOriginIsRejected() {
+        assertEquals(403, AuthGate.originViolation("evil.example:3737", null, null, 0)?.first)
+        assertEquals(403, AuthGate.originViolation(null, null, null, 0)?.first)
+        assertEquals(403, AuthGate.originViolation("127.0.0.1:3737", "http://evil.example", null, 0)?.first)
+        assertEquals(null, AuthGate.originViolation("localhost:3737", null, null, 0))
+        assertEquals(null, AuthGate.originViolation("127.0.0.1:3737", null, "application/json", 2))
     }
 
     @Test

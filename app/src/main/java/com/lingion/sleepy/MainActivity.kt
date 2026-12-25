@@ -1,6 +1,5 @@
 package com.lingion.sleepy
 
-import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.drawable.ColorDrawable
@@ -11,7 +10,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.lifecycleScope
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -46,7 +44,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lingion.sleepy.ui.screen.schedule.ScheduleViewModel
 import com.lingion.sleepy.ui.screen.schedule.ViewMode
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.ui.screen.edit.AddCourseScreen
 import com.lingion.sleepy.ui.component.NavDockSpec
 import com.lingion.sleepy.ui.component.NavIconMotionKey
@@ -82,9 +79,6 @@ import com.lingion.sleepy.ui.screen.today.TodayScreen
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.SleepyThemeProvider
 import com.lingion.sleepy.util.AppPrefs
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -96,13 +90,6 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
-        const val EXTRA_COURSE_ID = "extra_course_id"
-        fun intentForCourse(context: Context, courseId: Long): Intent {
-            return Intent(context, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                putExtra(EXTRA_COURSE_ID, courseId)
-            }
-        }
         val pendingImportTextState: androidx.compose.runtime.MutableState<String?> =
             androidx.compose.runtime.mutableStateOf(null)
         @Volatile var incomingImportText: String? = null
@@ -116,9 +103,6 @@ class MainActivity : ComponentActivity() {
             get() = pendingImportErrorState.value
             set(v) { pendingImportErrorState.value = v }
     }
-
-    private val editingCourseFromIntent = MutableStateFlow<CourseEntity?>(null)
-    val editingCourseFlow: StateFlow<CourseEntity?> = editingCourseFromIntent.asStateFlow()
 
     // systemDark 变化信号: configChanges="uiMode" 不重建 Activity, Compose 的
     // isSystemInDarkTheme() 不会自行 recomposition。覆盖 onConfigurationChanged,
@@ -171,7 +155,6 @@ class MainActivity : ComponentActivity() {
             var themeMode by remember { mutableStateOf(AppPrefs.getThemeMode(this@MainActivity)) }
             var dark by remember(systemDark) { mutableStateOf(AppPrefs.isDarkMode(this@MainActivity, systemDark)) }
             fun applyTheme() { dark = AppPrefs.isDarkMode(this@MainActivity, systemDark) }
-            val deepLinkCourse by editingCourseFlow.collectAsState()
             val themeKey by AppPrefs.themeKeyFlow(this@MainActivity).collectAsState(initial = AppPrefs.getThemeKey(this@MainActivity))
             // The selected custom theme can be edited in place, so its key does not change.
             // Subscribe to the custom-theme document as a separate invalidation signal.
@@ -182,9 +165,9 @@ class MainActivity : ComponentActivity() {
                 themeKey = themeKey,
                 customThemeVersion = customThemesJson
             ) {
-                // release 解锁红条（Task 7）: Box 顶层覆盖, 只在解锁态占最上沿,
-                // 零命中不排布局 — debug 常态与未解锁 release 完全无感。
-                androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+                // release 解锁红条（Task 7）: 解锁态占位在页面上方,
+                // debug 常态与未解锁 release 完全无感。
+                com.lingion.sleepy.console.DebugBannerHost {
                 AppRoot(
                     themeMode = themeMode,
                     onThemeModeChange = { mode ->
@@ -196,12 +179,9 @@ class MainActivity : ComponentActivity() {
                             com.lingion.sleepy.widget.WidgetUpdater.notifyDataChanged(this@MainActivity)
                         }
                     },
-                    deepLinkCourse = deepLinkCourse,
-                    onDeepLinkConsumed = { editingCourseFromIntent.value = null },
                     pendingImportText = pendingImportText,
                     consumePendingImportText = { MainActivity.pendingImportText = null }
                 )
-                    com.lingion.sleepy.console.DebugModeBanner()
                 }
             }
         }
@@ -222,17 +202,6 @@ class MainActivity : ComponentActivity() {
             com.lingion.sleepy.MainActivity.incomingImportText = null
             intent?.removeExtra(com.lingion.sleepy.ui.screen.imports.ImportReceiverActivity.EXTRA_IMPORT_TEXT)
         }
-        val courseId = intent?.getLongExtra(EXTRA_COURSE_ID, -1L) ?: -1L
-        if (courseId <= 0) return
-        if (editingCourseFromIntent.value?.id == courseId) return
-        lifecycleScope.launch {
-            try {
-                val course = (application as SleepyApp).repository.getCourse(courseId)
-                editingCourseFromIntent.value = course
-            } catch (e: Throwable) {
-                android.util.Log.e("Sleepy", "deep link course lookup failed", e)
-            }
-        }
     }
 }
 
@@ -251,8 +220,6 @@ internal enum class Tab(
 internal fun AppRoot(
     themeMode: String = AppPrefs.THEME_MODE_SYSTEM,
     onThemeModeChange: (String) -> Unit = {},
-    deepLinkCourse: CourseEntity? = null,
-    onDeepLinkConsumed: () -> Unit = {},
     pendingImportText: String? = null,
     consumePendingImportText: () -> Unit = {}
 ) {
@@ -309,8 +276,6 @@ internal fun AppRoot(
         onScheduleViewModeChange = { scheduleViewMode = it },
         themeMode = themeMode,
         onThemeModeChange = onThemeModeChange,
-        deepLinkCourse = deepLinkCourse,
-        onDeepLinkConsumed = onDeepLinkConsumed,
         mainVm = mainVm,
         currentTableId = currentTableId,
         mainScope = mainScope,

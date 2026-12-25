@@ -4,12 +4,14 @@ import com.lingion.sleepy.util.AppLog
 import fi.iki.elonen.NanoHTTPD
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
+import java.io.DataInputStream
 import java.io.File
 
 /**
  * NanoHTTPD 子类 — 绑 127.0.0.1:3737（SPEC §3 传输定稿：回环 TCP，adb forward 驱动）。
  *
- * serve() 单一入口做三件事：
+ * serve() 单一入口做以下几件事：
+ *  0. 来源校验（[AuthGate.originViolation]）：非回环 Host、带 Origin、非 JSON 请求体一律拒绝
  *  1. 鉴权闸：除 /v1/hello、/v1/enable 外，DebugGate 未激活或 token 校验失败 = 401（无例外，SPEC §5.2）
  *  2. 分发：异步 router 在 NanoHTTPD worker 线程经 runBlocking 收敛为同步（控制面并发即单 agent，可接受）
  *  3. 审计：每请求记一条 [AuditLog]（method+path+token 后 4 位+ok，绝不记 body）
@@ -22,8 +24,11 @@ class DebugConsoleServer(private val tempDir: File? = null) : NanoHTTPD(HOST, PO
         const val HOST = "127.0.0.1"
         const val PORT = 3737
         const val TOKEN_HEADER = "X-Sleepy-Token"
+        /** 鉴权后端点的请求体与服务端文件读取上限。 */
+        const val MAX_BODY_BYTES = 8L * 1024 * 1024
+        /** 免 token 端点只收口令一类小体。 */
+        const val MAX_OPEN_BODY_BYTES = 16L * 1024
         private const val MIME_JSON = "application/json"
-        private const val URLENCODED_MIME = "application/x-www-form-urlencoded"
         private const val TAG = "SleepyConsole"
     }
 
@@ -57,12 +62,27 @@ class DebugConsoleServer(private val tempDir: File? = null) : NanoHTTPD(HOST, PO
     }
 
     private fun handleRequest(method: String, path: String, token: String?, session: IHTTPSession): Pair<Int, String> {
+        val length = contentLength(session)
+        AuthGate.originViolation(
+            host = session.headers["host"],
+            origin = session.headers["origin"],
+            contentType = session.headers["content-type"],
+            bodyLength = length,
+        )?.let { (code, reason) ->
+            discardBody(session, length)
+            return code to Envelope.err(code, reason)
+        }
         // Task 2 收编：401 判定抽入纯函数 AuthGate（SPEC §6 release 鉴权拒绝路径单测锁真值表）。
         // 真值表不区分构建（SPEC §5.2"无例外"字面成立）；debug 包的可用性由
         // ConsoleBootstrap.bind 时自动签发 token + /v1/hello 暴露保证（SPEC §3
         // "debug 包跳过此步"= 跳口令与连点 arm, 不跳 token 本身）。
         if (AuthGate.shouldReject(path, DebugGate.isActive, TokenStore.verify(token))) {
             return 401 to Envelope.err(401, "missing or invalid token")
+        }
+        val limit = if (path in AuthGate.TOKEN_FREE_PATHS) MAX_OPEN_BODY_BYTES else MAX_BODY_BYTES
+        if (length > limit) {
+            discardBody(session, length)
+            return 413 to Envelope.err(413, "request body exceeds $limit bytes")
         }
         val req = ConsoleRequest(
             body = readBody(session),
@@ -77,17 +97,18 @@ class DebugConsoleServer(private val tempDir: File? = null) : NanoHTTPD(HOST, PO
      * 与 javadoc 相反; 行号指 fi/iki/elonen/NanoHTTPD.java 2.3.1):
      *  - POST 非 multipart 非 urlencoded → files["postData"] = 体字符串
      *    (内存分支 <1024B, 大体会经 tmp bucket; L1164–1186)
-     *  - POST application/x-www-form-urlencoded → decodeParms 把值并进
-     *    session.parameters(L1178–1179), files 为空; 原始体串只留存在
-     *    session.queryParameterString(decodeParms L839 先存原串再分词,
-     *    且分词只进 parameters 不动 qps)。
+     *  - urlencoded / multipart 走库的另一条分词通路; 来源校验已要求请求体为
+     *    application/json, 到不了这里。
      *  - PUT → files["content"] = saveTmpFile 落盘路径(L1187–1189), 依赖可写
      *    tmpdir(构造注入已修)。PATCH 库无分支(L1164/L1187 只判 POST/PUT),
      *    体不可读; console 路由表无 PATCH, 不受影响。
+     *  - DELETE → 库的 parseBody 读走体后直接丢弃, 必须按 content-length 自己从
+     *    session.inputStream 读。
      * 只查 content 会让全部 POST 恒空 — M1 真机复盘根因(读不出体, 写端点全 400)。
      */
     private fun readBody(session: IHTTPSession): String {
         return try {
+            if (session.method == NanoHTTPD.Method.DELETE) return readRawBody(session)
             val files = HashMap<String, String>()
             session.parseBody(files)
             val contentPath = files["content"]
@@ -100,20 +121,7 @@ class DebugConsoleServer(private val tempDir: File? = null) : NanoHTTPD(HOST, PO
                     runCatching { f.delete() }
                 }
             } else {
-                val postData = files["postData"]
-                if (!postData.isNullOrEmpty()) {
-                    postData
-                } else if (session.method == NanoHTTPD.Method.POST &&
-                    session.headers["content-type"]
-                        ?.startsWith(URLENCODED_MIME, ignoreCase = true) == true
-                ) {
-                    // urlencoded 体已不可逆分词; qps 是唯一原始面。URI query 也写
-                    // qps(decodeHeader L683), 但 urlencoded POST 的体 decodeParms
-                    // 必然后执行(L1179)覆盖之 → 此处 qps 恒为体原文。空体 = ""。
-                    session.queryParameterString ?: ""
-                } else {
-                    ""
-                }
+                files["postData"].orEmpty()
             }
         } catch (t: Throwable) {
             // 评审 R1(根因 3 教训): 降级语义保持空体, 但静默吞通道封死 — 异常
@@ -124,6 +132,28 @@ class DebugConsoleServer(private val tempDir: File? = null) : NanoHTTPD(HOST, PO
             val root = generateSequence(t) { it.cause }.last()
             AppLog.e(TAG, "readBody failed (root: ${root::class.java.name})", t)
             ""
+        }
+    }
+
+    private fun contentLength(session: IHTTPSession): Long =
+        session.headers["content-length"]?.trim()?.toLongOrNull() ?: 0L
+
+    private fun readRawBody(session: IHTTPSession): String {
+        val bytes = ByteArray(contentLength(session).toInt())
+        DataInputStream(session.inputStream).readFully(bytes)
+        return String(bytes, Charsets.UTF_8)
+    }
+
+    /** 超限请求体分块读掉即弃, 不占内存; 不读完就关连接客户端可能收不到 413。 */
+    private fun discardBody(session: IHTTPSession, length: Long) {
+        runCatching {
+            val buffer = ByteArray(8192)
+            var left = length
+            while (left > 0) {
+                val n = session.inputStream.read(buffer, 0, minOf(left, buffer.size.toLong()).toInt())
+                if (n <= 0) break
+                left -= n
+            }
         }
     }
 
@@ -153,6 +183,9 @@ class DebugConsoleServer(private val tempDir: File? = null) : NanoHTTPD(HOST, PO
             401 -> "401 Unauthorized"
             403 -> "403 Forbidden"
             404 -> "404 Not Found"
+            409 -> "409 Conflict"
+            413 -> "413 Payload Too Large"
+            415 -> "415 Unsupported Media Type"
             429 -> "429 Too Many Requests"
             else -> "$code SleepyConsole"
         }

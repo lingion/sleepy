@@ -68,10 +68,10 @@ import com.lingion.sleepy.ui.component.liquidglass.GlassMaterialContent
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.component.liquidglass.glassSurfaceBackground
 import com.lingion.sleepy.ui.component.liquidglass.rememberGlassMaterialScope
-import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton as TextButton
 import com.lingion.sleepy.R
 import com.lingion.sleepy.console.ConsoleBootstrap
 import com.lingion.sleepy.console.DebugGate
+import com.lingion.sleepy.console.DebugSessionPanel
 import com.lingion.sleepy.console.DebugUnlockDialog
 import com.lingion.sleepy.console.handlers.UnlockTapCounter
 import com.lingion.sleepy.console.ui.dbgTag
@@ -125,7 +125,12 @@ fun AboutScreen(
     }
     if (showDebugUnlock) {
         DebugUnlockDialog(
-            onDismiss = { showDebugUnlock = false; DebugGate.clearArm(); UnlockTapCounter.reset() },
+            onDismiss = {
+                showDebugUnlock = false
+                DebugGate.clearArm()
+                UnlockTapCounter.reset()
+                ConsoleBootstrap.stopIfNotUnlocked()
+            },
             onUnlocked = { showDebugUnlock = false },
         )
     }
@@ -334,10 +339,8 @@ fun AboutScreen(
             }
 
             if (debugStatus.active) {
-                Text(stringResource(R.string.debug_unlock_active))
-                TextButton(onClick = { ConsoleBootstrap.stop() }) {
-                    Text(stringResource(R.string.debug_unlock_stop))
-                }
+                Spacer(modifier = Modifier.height(SettingsLayout.cardGap))
+                InfoCard { DebugSessionPanel() }
             }
 
             Spacer(modifier = Modifier.height(SettingsLayout.cardGap))

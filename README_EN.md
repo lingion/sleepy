@@ -42,7 +42,7 @@
 
 ## Contents
 
-- **Features**: [Views](#three-views) · [Timetables](#multiple-timetables) · [Period tables](#period-configuration-manual--auto) · [Import](#jw-system-import) · [Course editing](#course-editing) · [Export and calendar](#export-timetable--period-table) · [Widgets](#home-screen-widgets-5-types-14-variants) · [Conflicts and undo](#course-conflicts-undo-and-redo) · [Reminders](#notifications--reminders) · [Themes](#dark-mode-custom-themes-and-timetable-appearance) · [Settings and backup](#timetable-management-and-general-settings)
+- **Features**: [Views](#three-views) · [Timetables](#multiple-timetables) · [Period tables](#period-configuration-manual--auto) · [Import](#jw-system-import) · [Course editing](#course-editing) · [Export and calendar](#export-timetable--period-table) · [Widgets](#home-screen-widgets-5-types-15-variants) · [Conflicts and undo](#course-conflicts-undo-and-redo) · [Reminders](#notifications--reminders) · [Themes](#dark-mode-custom-themes-and-timetable-appearance) · [Settings and backup](#timetable-management-and-general-settings)
 - **Developers**: [Tech stack](#tech-stack) · [Project structure](#project-structure) · [Build & install](#build--install) · [Documentation](#documentation) · [License](#license)
 
 ## iOS and download channels
@@ -53,7 +53,7 @@ The [iOS app](https://github.com/lingion/sleepy-ios) is now available on the [Ap
 
 ## Overview
 
-Sleepy is an Android timetable app built around three principles: **light, fast, accurate**. Features include JW import, multi-format parsing, single-session adjustments, five home-screen widget types in 14 fixed-size variants, daily course notifications, dark mode, and optional Liquid Glass.
+Sleepy is an Android timetable app built around three principles: **light, fast, accurate**. Features include JW import, multi-format parsing, single-session adjustments, five home-screen widget types in 15 fixed-size variants, daily course notifications, dark mode, and optional Liquid Glass.
 
 Timetables stay on the device by default, with optional user-triggered WebDAV full backups. Network operations include JW import, WakeUp share-code retrieval through WakeUp services, holiday-data refresh from `unpkg.com/holiday-calendar`, update checks via GitHub (with the project mirror as fallback), and optional backups sent directly to the configured HTTPS server; these are not analytics services.
 
@@ -289,11 +289,11 @@ Export can write courses to a writable calendar on the device. Choose a calendar
 
 ---
 
-<a id="home-screen-widgets-5-types-14-variants"></a>
+<a id="home-screen-widgets-5-types-15-variants"></a>
 
-## Home-screen Widgets (5 types, 14 variants)
+## Home-screen Widgets (5 types, 15 variants)
 
-Five widget types across 14 fixed-size variants: Today / TwoDay / WeekList / WeekGrid each in regular / small / wide; WeekView in regular / small. The separate 4×2 WeekGrid supports complete-grid, seven-day vertical rolling and horizontal three-day modes. Layouts adapt to launcher sizing.
+Five widget types across 15 fixed-size variants: Today / TwoDay / WeekList each in regular / small / wide; WeekView in regular / small; WeekGrid in regular / small / vertical / horizontal. The separate 4×2 WeekGrid supports complete-grid, seven-day vertical rolling and horizontal three-day modes. Layouts adapt to launcher sizing.
 
 <table>
   <tr>

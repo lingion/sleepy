@@ -13,7 +13,7 @@ object Envelope {
         return "{\"ok\":true,\"data\":$payload}"
     }
 
-    fun err(code: Int, message: String): String {
+    fun err(code: Int, message: String, retryAfterMs: Long? = null): String {
         val safe = StringBuilder("\"")
         for (ch in message) {
             when {
@@ -27,6 +27,7 @@ object Envelope {
             }
         }
         safe.append('"')
-        return "{\"ok\":false,\"error\":$safe,\"code\":$code}"
+        val retry = retryAfterMs?.let { ",\"retryAfterMs\":$it" }.orEmpty()
+        return "{\"ok\":false,\"error\":$safe,\"code\":$code$retry}"
     }
 }

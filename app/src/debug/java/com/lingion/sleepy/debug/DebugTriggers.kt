@@ -6,6 +6,7 @@ import android.content.Intent
 import android.util.Log
 import androidx.core.content.ContextCompat
 import com.lingion.sleepy.SleepyApp
+import com.lingion.sleepy.console.handlers.SessionHandler
 import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.data.entity.TimeTableEntity
 import com.lingion.sleepy.util.AppClock
@@ -31,16 +32,18 @@ object DebugTriggers {
 
     private const val TAG = "DebugTriggers"
 
-    /** 能力 1: 非测试表设默认 + 删名字含"测试"/"流体"的表。 */
+    /** 能力 6 自建的测试表名, 带控制台前缀, 清理时据此识别。 */
+    private const val TEST_TABLE_NAME = "${SessionHandler.TABLE_PREFIX} 流体云触发测试"
+
+    /** 能力 1: 删除控制台自建表(console: 前缀), 默认表落回用户的表; 用户的表一律不删。 */
     suspend fun restoreAndCleanup(context: Context): String {
         val repo = SleepyApp.get().repository
-        val all = repo.getAllTables()
-        val keep = all.firstOrNull { !it.name.contains("测试") && !it.name.contains("fluid") }
+        val (doomed, kept) = repo.getAllTables()
+            .partition { it.name.startsWith(SessionHandler.TABLE_PREFIX) }
+        val keep = kept.firstOrNull { it.isDefault } ?: kept.firstOrNull()
         if (keep != null) repo.setDefault(keep.id)
-        val deleted = all.filter { it.name.contains("测试") || it.name.contains("流体") }
-            .onEach { repo.deleteTable(it.id) }
-            .map { it.name }
-        return "deleted=${deleted.size} names=$deleted default=${keep?.name}"
+        doomed.forEach { repo.deleteTable(it.id) }
+        return "deleted=${doomed.size} names=${doomed.map { it.name }} default=${keep?.name}"
     }
 
     /** 能力 2: 删除所有非默认表。 */
@@ -108,7 +111,7 @@ object DebugTriggers {
         val tid = run {
             val id = repo.insertTable(
                 TimeTableEntity(
-                    name = "流体云触发测试",
+                    name = TEST_TABLE_NAME,
                     startDate = monday.toString(),
                     isDefault = true
                 )

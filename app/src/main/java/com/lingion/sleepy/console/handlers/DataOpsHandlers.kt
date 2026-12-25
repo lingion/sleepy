@@ -3,7 +3,9 @@ package com.lingion.sleepy.console.handlers
 import android.app.Application
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.SharedPreferences
 import com.lingion.sleepy.SleepyApp
+import com.lingion.sleepy.console.DebugConsoleServer
 import com.lingion.sleepy.console.CatalogOverrideStore
 import com.lingion.sleepy.console.ConsoleBootstrap
 import com.lingion.sleepy.console.DebugGate
@@ -15,7 +17,13 @@ import com.lingion.sleepy.data.jw.JwImportViewModel
 import com.lingion.sleepy.data.jw.JwSchoolInfo
 import com.lingion.sleepy.data.parser.ScheduleParser
 import com.lingion.sleepy.data.repository.ScheduleRepository
+import com.lingion.sleepy.data.undo.SkipUndoCapture
+import com.lingion.sleepy.util.AppPrefs
+import com.lingion.sleepy.util.DateUtils
 import com.lingion.sleepy.util.TimeTableUtils
+import com.lingion.sleepy.widget.WidgetUpdater
+import com.lingion.sleepy.widget.notification.ReminderRescheduler
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -35,7 +43,7 @@ import com.lingion.sleepy.util.AppClock
 //
 // 红线落点：
 //  - catalog set 在 release 解锁态（非 debug 构建）= 403，内存/文件都不碰（裁决 3）；
-//  - prefs 值只认 String/Int/Boolean/Long 四类，其余按 String；console_ 前缀键
+//  - prefs 写入按键的存储类型校验，类型不符整批拒写；console_ 前缀键
 //    导出排除 + 整批拒写（裁决 4）；
 //  - course 文本通路对齐 DebugImportReceiver 现语义：ScheduleParser 复用、新建表承载，
 //    groupId 权威（sleepy-v1）走 KeepingGroups，其余走认亲 insertCourses。
@@ -47,6 +55,9 @@ import com.lingion.sleepy.util.AppClock
 // 接缝类型
 // ============================================================================
 
+/** 文本导入未带作息时默认铺满的节次数(与默认作息表一致)。 */
+private const val DEFAULT_NODES = 12
+
 /**
  * data-ops 数据面接缝。方法面刻意收窄到六端点实际用到的 repository 公开 API —
  * 桥接层不做第二套业务逻辑。
@@ -57,6 +68,8 @@ interface ConsoleDataStore {
     suspend fun getTable(id: Long): TimeTableEntity?
     suspend fun getDefaultTable(): TimeTableEntity?
     suspend fun insertTable(table: TimeTableEntity): Long
+    /** repository.importNewTable: 表、课程、默认表切换同事务, 成功后刷新小组件与提醒。 */
+    suspend fun importNewTable(table: TimeTableEntity, courses: List<CourseEntity>, keepGroups: Boolean): Long
     suspend fun updateTable(table: TimeTableEntity)
     suspend fun deleteTable(id: Long)
     suspend fun setDefault(id: Long)
@@ -138,8 +151,7 @@ internal suspend fun handleTableOp(store: ConsoleDataStore, body: String): Strin
             val name = o.optString("name", "").ifBlank { return Envelope.err(400, "create requires non-blank \"name\"") }
             val startDate = o.optString("startDate", "")
                 .ifBlank { return Envelope.err(400, "create requires \"startDate\" (yyyy-MM-dd)") }
-            if (o.has("maxWeek") && o.optInt("maxWeek", -1) <= 0) return Envelope.err(400, "\"maxWeek\" must be > 0")
-            if (o.has("nodesPerDay") && o.optInt("nodesPerDay", -1) <= 0) return Envelope.err(400, "\"nodesPerDay\" must be > 0")
+            tableFieldError(store, o, excludeId = null)?.let { return Envelope.err(400, it) }
             val entity = TimeTableEntity(
                 name = name,
                 startDate = startDate,
@@ -149,13 +161,17 @@ internal suspend fun handleTableOp(store: ConsoleDataStore, body: String): Strin
                 color = o.optString("color", "#FF6750A4").ifBlank { "#FF6750A4" },
                 isDefault = o.optBoolean("isDefault", false),
             )
-            val id = store.insertTable(entity)
-            if (o.has("reminderEnabled")) store.setTableReminderEnabled(id, o.getBoolean("reminderEnabled"))
+            val id = undoScope(isConsoleTable(name)) {
+                store.insertTable(entity).also {
+                    if (o.has("reminderEnabled")) store.setTableReminderEnabled(it, o.getBoolean("reminderEnabled"))
+                }
+            }
             return Envelope.ok(JSONObject().put("id", id).toString())
         }
         "update" -> {
             val id = o.optId() ?: return Envelope.err(400, "update requires numeric \"id\"")
             val current = store.getTable(id) ?: return Envelope.err(400, "no time table with id $id")
+            tableFieldError(store, o, excludeId = id)?.let { return Envelope.err(400, it) }
             val next = current.copy(
                 name = if (o.has("name")) o.getString("name") else current.name,
                 startDate = if (o.has("startDate")) o.getString("startDate") else current.startDate,
@@ -164,14 +180,16 @@ internal suspend fun handleTableOp(store: ConsoleDataStore, body: String): Strin
                 timeJson = if (o.has("timeJson")) o.getString("timeJson") else current.timeJson,
                 color = if (o.has("color")) o.getString("color") else current.color,
             )
-            store.updateTable(next)
-            if (o.has("reminderEnabled")) store.setTableReminderEnabled(id, o.getBoolean("reminderEnabled"))
+            undoScope(isConsoleTable(current.name) && isConsoleTable(next.name)) {
+                store.updateTable(next)
+                if (o.has("reminderEnabled")) store.setTableReminderEnabled(id, o.getBoolean("reminderEnabled"))
+            }
             return Envelope.ok(tableJson(store.getReminderTables().firstOrNull { it.id == id } ?: next).toString())
         }
         "delete" -> {
             val id = o.optId() ?: return Envelope.err(400, "delete requires numeric \"id\"")
-            store.getTable(id) ?: return Envelope.err(400, "no time table with id $id")
-            store.deleteTable(id)
+            val target = store.getTable(id) ?: return Envelope.err(400, "no time table with id $id")
+            undoScope(isConsoleTable(target.name)) { store.deleteTable(id) }
             return Envelope.ok(JSONObject().put("deleted", id).toString())
         }
         "setDefault" -> {
@@ -184,20 +202,53 @@ internal suspend fun handleTableOp(store: ConsoleDataStore, body: String): Strin
     }
 }
 
+/** create/update 共用: 只校验请求里出现的字段。范围与备份解析器的钳制范围一致。 */
+private suspend fun tableFieldError(store: ConsoleDataStore, o: JSONObject, excludeId: Long?): String? {
+    if (o.has("startDate") && !isIsoDate(o.optString("startDate"))) return "\"startDate\" must be a valid yyyy-MM-dd date"
+    if (o.has("maxWeek") && o.optInt("maxWeek", -1) !in 1..60) return "\"maxWeek\" must be in 1..60"
+    if (o.has("nodesPerDay") && o.optInt("nodesPerDay", -1) !in 1..30) return "\"nodesPerDay\" must be in 1..30"
+    if (o.has("name")) {
+        val name = o.optString("name")
+        if (name.isBlank()) return "\"name\" must not be blank"
+        val tables = store.getAllTables()
+        val taken = TimeTableUtils.isTableNameTaken(
+            name,
+            tables.map { it.name },
+            store.getAllPeriodTables().map { it.name },
+            excludeCourseTableId = excludeId,
+            courseTableNamesById = tables.associate { it.id to it.name },
+        )
+        if (taken) return "name already in use: $name"
+    }
+    return null
+}
+
+private fun isIsoDate(s: String) = runCatching { LocalDate.parse(s) }.isSuccess
+
+private fun isConsoleTable(name: String) = name.startsWith(SessionHandler.TABLE_PREFIX)
+
+/**
+ * 只动控制台自己的表(console: 前缀)时不拍撤回快照; 动用户的表照常拍,
+ * 让用户能在应用里撤回调试接口造成的改动。
+ */
+private suspend fun <T> undoScope(consoleOwned: Boolean, block: suspend () -> T): T =
+    if (consoleOwned) withContext(SkipUndoCapture) { block() } else block()
+
 /**
  * POST /v1/data/course — 两种 body（裁决 5）：
  *  a) `{tableId, courses:[CourseEntity 字段…]}` → 直插现表；全部自带非空 groupId
  *     视为权威走 KeepingGroups，否则认亲 insertCourses（缺组先按名补组，
  *     与 normalizedImportGroups 的"新名一组一 UUID"结果等价）；
  *  b) `{text|b64|path}` → 复用 ScheduleParser 现通路（与 DebugImportReceiver 同源语义），
- *     新建表承载：表名取解析结果/回退、startDate 缺失用今天、maxWeek 20、nodesPerDay 13、
- *     默认作息、isDefault=false（console 导入不抢默认表，对齐 receiver 的非 importNewTable 通路）。
+ *     经 importNewTable 事务化建表。表名用请求的 name, 缺省为 "console: " + 解析表名;
+ *     总周数、节次数、作息按解析结果与课程实际范围推导; startDate 缺失用今天。
+ *     全库第一张表会成为默认表, 其余不抢默认。
  */
 internal suspend fun handleCourse(store: ConsoleDataStore, deps: CourseDeps, body: String): String {
     val o = parseBody(body) ?: return Envelope.err(400, "body must be a JSON object")
     if (o.has("courses")) {
         val tableId = o.optId("tableId") ?: return Envelope.err(400, "entity path requires numeric \"tableId\"")
-        store.getTable(tableId) ?: return Envelope.err(400, "no time table with id $tableId")
+        val target = store.getTable(tableId) ?: return Envelope.err(400, "no time table with id $tableId")
         val arr = o.optJSONArray("courses") ?: return Envelope.err(400, "\"courses\" must be an array")
         if (arr.length() == 0) return Envelope.err(400, "\"courses\" must not be empty")
         val courses = ArrayList<CourseEntity>(arr.length())
@@ -209,7 +260,7 @@ internal suspend fun handleCourse(store: ConsoleDataStore, deps: CourseDeps, bod
             courses.add(courseFromJson(c, tableId))
         }
         // 校验全通过才落库（失败批次零写入）。
-        val ids = insertCourseBatch(store, courses)
+        val ids = undoScope(isConsoleTable(target.name)) { insertCourseBatch(store, courses) }
         return Envelope.ok(
             JSONObject()
                 .put("tableId", tableId)
@@ -244,27 +295,36 @@ internal suspend fun handleCourse(store: ConsoleDataStore, deps: CourseDeps, bod
     if (parsed.courses.isEmpty()) {
         return Envelope.err(400, "parsed no courses from the given source")
     }
-    val tableId = store.insertTable(
-        TimeTableEntity(
-            name = parsed.tableName.ifBlank { "导入的课表" },
-            startDate = parsed.startDate.ifBlank { deps.today() },
-            maxWeek = 20,
-            nodesPerDay = 13,
-            timeJson = TimeTableUtils.DEFAULT_TIME_JSON,
-            color = "#FF6750A4",
-            isDefault = false,
-        )
+    val name = o.optString("name", "").ifBlank {
+        SessionHandler.TABLE_PREFIX + " " + parsed.tableName.ifBlank { "导入的课表" }
+    }
+    val courseReach = parsed.courses.filterNot { it.ownTime }.maxOfOrNull { it.startNode + it.step - 1 } ?: 0
+    val timeJson = TimeTableUtils.mergeMostComplete(
+        "",
+        parsed.timeJson,
+        maxOf(parsed.nodesPerDay, courseReach, if (parsed.timeJson.isBlank()) DEFAULT_NODES else 0),
     )
-    val rows = parsed.courses.map { it.copy(id = 0, tableId = tableId) }
-    val ids = when {
-        rows.isEmpty() -> emptyList()
-        // sleepy-v1 契约一：解析端已权威生成 groupId → 必须绕过认亲（§3.4）
-        parsed.groupIdsAuthoritative -> store.insertCoursesKeepingGroups(rows)
-        else -> insertCourseBatch(store, rows)
+    val table = TimeTableEntity(
+        name = name,
+        startDate = DateUtils.normalizeStartDate(parsed.startDate.takeIf(::isIsoDate) ?: deps.today()),
+        maxWeek = maxOf(parsed.maxWeek, parsed.courses.maxOfOrNull { it.endWeek } ?: 20),
+        nodesPerDay = TimeTableUtils.parseTimeSlotRows(timeJson).maxOfOrNull { it.node } ?: DEFAULT_NODES,
+        timeJson = timeJson,
+        color = "#FF6750A4",
+        importSourceJson = parsed.importSourceJson,
+        jwSchoolSourceJson = parsed.jwSchoolSourceJson,
+    )
+    val tableId = try {
+        undoScope(isConsoleTable(name)) {
+            store.importNewTable(table, parsed.courses, parsed.groupIdsAuthoritative)
+        }
+    } catch (e: IllegalArgumentException) {
+        return Envelope.err(400, "import rejected: ${e.message}")
     }
     val data = JSONObject()
         .put("tableId", tableId)
-        .put("inserted", ids.size)
+        .put("inserted", parsed.courses.size)
+        .put("name", store.getTable(tableId)?.name ?: name)
         .put("droppedLines", JSONArray(parsed.droppedLines))
     if (parsed.warnings.isNotEmpty()) data.put("warnings", JSONArray(parsed.warnings))
     return Envelope.ok(data.toString())
@@ -341,8 +401,10 @@ internal fun handlePrefsGet(prefs: PrefsStore): String {
 
 /**
  * POST /v1/data/prefs — 部分更新 {key: value}。
- * 四类 String/Int/Boolean/Long；其余类型（Float/Set…）按 String（裁决 4）；
- * JSON null = 删除该键；console_ 前缀键拒写（400，整批拒绝、零写入）。
+ * 值必须与键的存储类型一致(AppPrefs 声明优先, 其次现有值), 不一致整批 400、零写入;
+ * Float 键接受数字或数字字符串(GET 把 Float 导出为字符串, 原样写回要能还原)。
+ * 全新且未声明的键按 JSON 自然类型落盘, 小数存 Float。
+ * JSON null = 删除该键; console_ 前缀键拒写。
  */
 internal fun handlePrefsPut(prefs: PrefsStore, body: String): String {
     val o = parseBody(body) ?: return Envelope.err(400, "body must be a JSON object")
@@ -355,29 +417,52 @@ internal fun handlePrefsPut(prefs: PrefsStore, body: String): String {
     val batch = LinkedHashMap<String, Any?>()
     for (key in o.keys().asSequence().toList()) {
         val raw = o.get(key)
-        when {
-            raw === JSONObject.NULL -> {
-                batch[key] = null
-            }
-            raw is Boolean || raw is String -> {
-                batch[key] = raw
-            }
-            raw is Number -> {
-                // 已存在键保持原存储类型（Int 键塞 Long 会炸既有读取方）；新键按 JSON 自然类型。
-                val v: Any = when (existing[key]) {
-                    is Long -> raw.toLong()
-                    is Int -> raw.toInt()
-                    else -> if (raw is Int || raw is Long) raw else raw.toString()
-                }
-                batch[key] = v
-            }
-            else -> {
-                batch[key] = raw.toString()
-            }
+        if (raw === JSONObject.NULL) {
+            batch[key] = null
+            continue
+        }
+        if (existing[key] is Set<*>) {
+            return Envelope.err(400, "\"$key\" is a string set and cannot be written here")
+        }
+        val type = AppPrefs.declaredStorageType(key) ?: storedTypeOf(existing[key])
+        batch[key] = if (type == null) {
+            naturalPrefsValue(raw)
+        } else {
+            coercePrefsValue(raw, type)
+                ?: return Envelope.err(400, "\"$key\" expects a ${type.name.lowercase()} value")
         }
     }
     prefs.putAll(batch)
     return Envelope.ok(JSONObject().put("applied", batch.size).toString())
+}
+
+private fun storedTypeOf(v: Any?): AppPrefs.StorageType? = when (v) {
+    is Boolean -> AppPrefs.StorageType.BOOLEAN
+    is Int -> AppPrefs.StorageType.INT
+    is Long -> AppPrefs.StorageType.LONG
+    is Float -> AppPrefs.StorageType.FLOAT
+    is String -> AppPrefs.StorageType.STRING
+    else -> null
+}
+
+/** 按目标类型转换; 类型对不上返回 null。 */
+private fun coercePrefsValue(raw: Any, type: AppPrefs.StorageType): Any? = when (type) {
+    AppPrefs.StorageType.BOOLEAN -> raw as? Boolean
+    AppPrefs.StorageType.STRING -> raw as? String
+    AppPrefs.StorageType.INT ->
+        if (raw is Int || (raw is Long && raw in Int.MIN_VALUE..Int.MAX_VALUE)) (raw as Number).toInt() else null
+    AppPrefs.StorageType.LONG -> if (raw is Int || raw is Long) (raw as Number).toLong() else null
+    AppPrefs.StorageType.FLOAT -> when (raw) {
+        is Number -> raw.toFloat()
+        is String -> raw.toFloatOrNull()
+        else -> null
+    }?.takeIf { it.isFinite() }
+}
+
+private fun naturalPrefsValue(raw: Any): Any = when (raw) {
+    is Boolean, is String, is Int, is Long -> raw
+    is Number -> raw.toFloat()
+    else -> raw.toString()
 }
 
 /**
@@ -613,6 +698,24 @@ object DataOpsHandlers {
  * 把六个端点接到进程内真数据面。debug 构建解锁持久化目录文件；
  * release 解锁态只读（set 通路被 handler 403 拦死，init 仍装载既有覆盖层供读）。
  */
+/** 文本导入的 path 只能指向 filesDir 或外部私有目录下的这个子目录。 */
+private const val IMPORT_DIR = "console-import"
+
+/**
+ * 相对路径按各根目录解析; 绝对路径必须落在某个根目录内(规范化后比对)。
+ * 越界或文件不存在返回 null。
+ */
+internal fun resolveImportFile(roots: List<File>, path: String): File? {
+    if (path.isBlank()) return null
+    return runCatching {
+        roots.firstNotNullOfOrNull { root ->
+            val base = root.canonicalPath + File.separator
+            val target = File(path).let { if (it.isAbsolute) it else File(root, path) }.canonicalFile
+            target.takeIf { it.path.startsWith(base) && it.isFile }
+        }
+    }.getOrNull()
+}
+
 object DataOpsRuntime {
 
     fun install(app: Application) {
@@ -629,22 +732,26 @@ object DataOpsRuntime {
                     releaseUnlocked = { DebugGate.isReleaseUnlocked },
                 )
             },
-            course = {
-                CourseDeps(
-                    readFile = { path ->
-                        val f = File(path)
-                        if (f.exists() && f.canRead()) runCatching { f.readText(Charsets.UTF_8) }.getOrNull() else null
-                    },
-                    readClipboard = {
-                        val cm = app.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                        cm?.primaryClip?.takeIf { it.itemCount > 0 }
-                            ?.getItemAt(0)?.coerceToText(app)?.toString()
-                    },
-                    today = { LocalDate.now(AppClock).toString() },
-                )
-            },
+            course = { courseDeps(app) },
         )
     }
+
+    /** 文本导入的外部来源: 限定目录内的文件、剪贴板、虚拟时钟下的今天。 */
+    internal fun courseDeps(app: Application) = CourseDeps(
+        readFile = { path ->
+            val roots = listOfNotNull(app.filesDir, app.getExternalFilesDir(null))
+                .map { File(it, IMPORT_DIR) }
+            resolveImportFile(roots, path)
+                ?.takeIf { it.canRead() && it.length() <= DebugConsoleServer.MAX_BODY_BYTES }
+                ?.let { runCatching { it.readText(Charsets.UTF_8) }.getOrNull() }
+        },
+        readClipboard = {
+            val cm = app.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+            cm?.primaryClip?.takeIf { it.itemCount > 0 }
+                ?.getItemAt(0)?.coerceToText(app)?.toString()
+        },
+        today = { LocalDate.now(AppClock).toString() },
+    )
 
     /** assets 目录行 + 覆盖层套用（与 JwImportViewModel.loadSchools 同一链路口径）。 */
     private suspend fun loadCatalog(app: Application): List<JwSchoolInfo> = try {
@@ -656,14 +763,20 @@ object DataOpsRuntime {
 }
 
 /** [ConsoleDataStore] → [ScheduleRepository] 直桥：零业务逻辑，只解引用 SleepyApp。 */
-private class SleepyAppRepository : ConsoleDataStore {
+internal class SleepyAppRepository : ConsoleDataStore {
     private val repo: ScheduleRepository get() = SleepyApp.get().repository
 
     override suspend fun getAllTables() = repo.getAllTables()
     override suspend fun getReminderTables() = repo.getReminderTables()
     override suspend fun getTable(id: Long) = repo.getTable(id)
     override suspend fun getDefaultTable() = repo.getDefaultTable()
-    override suspend fun insertTable(table: TimeTableEntity) = repo.insertTable(table)
+    /** repository.insertTable 本身不发变更通知, 这里补上, 小组件与提醒才会刷新。 */
+    override suspend fun insertTable(table: TimeTableEntity) = repo.insertTable(table).also {
+        WidgetUpdater.notifyDataChanged(SleepyApp.get())
+        runCatching { ReminderRescheduler.request() }
+    }
+    override suspend fun importNewTable(table: TimeTableEntity, courses: List<CourseEntity>, keepGroups: Boolean) =
+        repo.importNewTable(table, courses, periodTable = null, keepGroups = keepGroups)
     override suspend fun updateTable(table: TimeTableEntity) = repo.updateTable(table)
     override suspend fun deleteTable(id: Long) = repo.deleteTable(id)
     override suspend fun setDefault(id: Long) = repo.setDefault(id)
@@ -691,17 +804,7 @@ private class AppPrefsStore(app: Application) : PrefsStore {
     override fun snapshot(): Map<String, Any?> = LinkedHashMap(sp.all)
 
     override fun put(key: String, value: Any?) {
-        val e = sp.edit()
-        when (value) {
-            is String -> e.putString(key, value)
-            is Boolean -> e.putBoolean(key, value)
-            is Int -> e.putInt(key, value)
-            is Long -> e.putLong(key, value)
-            // 四类之外的类型在 handler 层已 string 化；这里兜底不丢写
-            null -> e.remove(key)
-            else -> e.putString(key, value.toString())
-        }
-        e.commit()
+        sp.edit().apply { write(key, value) }.commit()
     }
 
     override fun remove(key: String) {
@@ -710,17 +813,20 @@ private class AppPrefsStore(app: Application) : PrefsStore {
 
     override fun putAll(entries: Map<String, Any?>) {
         val e = sp.edit()
-        for ((key, value) in entries) {
-            when (value) {
-                is String -> e.putString(key, value)
-                is Boolean -> e.putBoolean(key, value)
-                is Int -> e.putInt(key, value)
-                is Long -> e.putLong(key, value)
-                null -> e.remove(key)
-                else -> e.putString(key, value.toString())
-            }
-        }
+        for ((key, value) in entries) e.write(key, value)
         e.commit()
+    }
+
+    private fun SharedPreferences.Editor.write(key: String, value: Any?) {
+        when (value) {
+            is String -> putString(key, value)
+            is Boolean -> putBoolean(key, value)
+            is Int -> putInt(key, value)
+            is Long -> putLong(key, value)
+            is Float -> putFloat(key, value)
+            null -> remove(key)
+            else -> putString(key, value.toString())
+        }
     }
 
     companion object {

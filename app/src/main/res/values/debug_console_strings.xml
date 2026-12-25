@@ -6,8 +6,26 @@
     <string name="debug_unlock_action">开启</string>
     <string name="debug_unlock_wrong_key">密钥错误，请重试。</string>
     <string name="debug_unlock_backoff">尝试次数过多，请稍后重试。</string>
-    <string name="debug_unlock_expired">解锁窗口已过期，请取消后重新点击版本号 7 次。</string>
+    <string name="debug_unlock_expired">解锁窗口已过期，点重新开始即可继续。</string>
     <string name="debug_unlock_service_failed">调试服务启动失败，请稍后重试。</string>
     <string name="debug_unlock_active">调试模式已开启</string>
     <string name="debug_unlock_stop">关闭调试模式</string>
+    <string name="debug_unlock_time_restored">已恢复真实时间</string>
+    <string name="debug_unlock_stop_confirm">关闭后本次调试会话立即结束：令牌吊销，虚拟时间、回放规则和目录覆盖一并清除。需要重新解锁才能再次开启。</string>
+    <string name="debug_session_expired">调试令牌已到期，调试模式已自动关闭</string>
+    <string name="debug_unlock_restart">重新开始</string>
+    <string name="debug_unlock_window_left">本次解锁剩余 %1$d 秒</string>
+    <string name="debug_unlock_backoff_left">尝试次数过多，请 %1$d 秒后重试。</string>
+    <string name="debug_unlock_key_show">显示密钥</string>
+    <string name="debug_unlock_key_hide">隐藏密钥</string>
+    <string name="debug_token_label">调试令牌 %1$s</string>
+    <string name="debug_token_expires">有效期至 %1$s</string>
+    <string name="debug_token_copy">复制令牌</string>
+    <string name="debug_token_copied">已复制</string>
+    <string name="debug_token_expired">调试令牌已到期</string>
+    <string name="debug_panel_address">监听地址 %1$s</string>
+    <string name="debug_panel_clock_real">使用真实时间</string>
+    <string name="debug_panel_clock_virtual">虚拟时间 %1$s</string>
+    <string name="debug_panel_overrides">回放规则 %1$d 条，目录覆盖 %2$d 项</string>
+    <string name="debug_command_copy">复制连接命令</string>
 </resources>

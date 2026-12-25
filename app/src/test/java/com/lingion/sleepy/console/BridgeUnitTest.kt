@@ -178,6 +178,15 @@ class BridgeUnitTest {
         repeat(200) { i -> assertTrue("/v1/c$i", call("/v1/c$i", "GET").getBoolean("ok")) }
     }
 
+    @Test
+    fun missingOrMistypedParameterIsACallerError() {
+        ConsoleBootstrap.addHandler("/v1/param", "POST", requiresToken = false) { req ->
+            Envelope.ok(JSONObject().put("n", JSONObject(req.body).getInt("n")).toString())
+        }
+        assertEquals(400, call("/v1/param", body = "{}").getInt("code"))
+        assertEquals(400, call("/v1/param", body = """{"n":"abc"}""").getInt("code"))
+    }
+
     // ---- 默认端点 ----
 
     @Test
@@ -185,9 +194,11 @@ class BridgeUnitTest {
         ConsoleBootstrap.registerDefaultHandlers()
         val body = """{"passphrase":"right-pass"}"""
         assertEquals(400, call("/v1/enable", body = "not-json").getInt("code"))
-        val refused = call("/v1/enable", body = body).getJSONObject("data")
-        assertEquals("NOT_ARMED", refused.getString("result"))
-        assertFalse(refused.has("token"))
+        val refused = call("/v1/enable", body = body)
+        assertFalse(refused.getBoolean("ok"))
+        assertEquals(409, refused.getInt("code"))
+        assertEquals("NOT_ARMED", refused.getString("error"))
+        assertFalse(refused.has("data"))
         DebugGate.armUnlock()
         val granted = call("/v1/enable", body = body).getJSONObject("data")
         assertEquals("OK", granted.getString("result"))

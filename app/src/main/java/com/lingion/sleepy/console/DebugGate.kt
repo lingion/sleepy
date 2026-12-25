@@ -47,6 +47,10 @@ object DebugGate {
     val isUnlockArmed: Boolean
         get() = unlockArmedAt?.let { now() - it <= UNLOCK_ARM_WINDOW_MS } == true
 
+    /** 解锁等待窗口的剩余毫秒; 未进入等待态或已过期为 0。 */
+    fun armRemainingMs(): Long =
+        unlockArmedAt?.let { (it + UNLOCK_ARM_WINDOW_MS - now()).coerceAtLeast(0L) } ?: 0L
+
     @Volatile
     var onActivationChanged: (() -> Unit)? = null
 

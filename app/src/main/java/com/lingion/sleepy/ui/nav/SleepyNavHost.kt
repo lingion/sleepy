@@ -149,8 +149,6 @@ internal fun SleepyNavHost(
     onScheduleViewModeChange: (ViewMode) -> Unit,
     themeMode: String,
     onThemeModeChange: (String) -> Unit,
-    deepLinkCourse: CourseEntity?,
-    onDeepLinkConsumed: () -> Unit,
     mainVm: ScheduleViewModel,
     currentTableId: Long?,
     mainScope: CoroutineScope,
@@ -164,19 +162,10 @@ internal fun SleepyNavHost(
     // editingCourse is intentionally not saveable. Drop a restored edit key if its
     // in-memory session is absent, rather than showing an empty editing form.
     val currentRoute = navigator.backStack.lastOrNull() as? SleepyRoute.AddCourse
-    LaunchedEffect(currentRoute, deepLinkCourse?.id) {
-        if (currentRoute?.editing == true && session.editingCourse == null && deepLinkCourse == null) {
+    LaunchedEffect(currentRoute) {
+        if (currentRoute?.editing == true && session.editingCourse == null) {
             navigator.pop()
         }
-    }
-
-    // 深度链接: 外部深链(小组件/快捷方式)→ 编辑/查看课程。AppRoot 把课程给到
-    // editingCourseFlow,这里消费:进 AddCourse + 把课程绑到 session。
-    LaunchedEffect(deepLinkCourse?.id) {
-        val course = deepLinkCourse ?: return@LaunchedEffect
-        session.beginEditCourse(course)
-        navigator.openAddCourse(courseId = course.id, editing = true)
-        onDeepLinkConsumed()
     }
 
     val forwardTransform = sleepyForwardTransform()

@@ -7,6 +7,7 @@ import com.lingion.sleepy.console.handlers.DataOpsHandlers
 import com.lingion.sleepy.console.handlers.PrefsStore
 import com.lingion.sleepy.console.handlers.handleCatalog
 import com.lingion.sleepy.console.handlers.handleCourse
+import com.lingion.sleepy.console.handlers.resolveImportFile
 import com.lingion.sleepy.console.handlers.handlePrefsGet
 import com.lingion.sleepy.console.handlers.handlePrefsPut
 import com.lingion.sleepy.console.handlers.handleTableOp
@@ -16,6 +17,7 @@ import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.data.entity.PeriodTableEntity
 import com.lingion.sleepy.data.entity.TimeTableEntity
 import com.lingion.sleepy.data.jw.JwSchoolInfo
+import com.lingion.sleepy.util.AppClock
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.After
@@ -28,6 +30,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.temporal.TemporalAdjusters
 
 /** 六个数据端点的处理逻辑：参数校验一律返回错误应答且不落库，成功路径写入正确内容。 */
 class DataOpsHandlerUnitTest {
@@ -151,6 +156,24 @@ class DataOpsHandlerUnitTest {
         assertEquals("被拒的批次一个键都不能写", expected, prefs.map)
     }
 
+    @Test
+    fun prefs_put_keeps_float_keys_float_and_rejects_type_mismatch() {
+        val prefs = FakePrefs(linkedMapOf("grid_scale" to 1.15f, "undo_depth" to 5, "custom_ratio" to 0.5f))
+        ok(handlePrefsPut(prefs, """{"grid_scale":1,"week_scale":"0.8","custom_ratio":2.5,"new_ratio":1.5}"""))
+        assertEquals(1f, prefs.map["grid_scale"])
+        assertEquals(0.8f, prefs.map["week_scale"])
+        assertEquals(2.5f, prefs.map["custom_ratio"])
+        assertEquals(1.5f, prefs.map["new_ratio"])
+        val before = LinkedHashMap(prefs.map)
+        assertCode(400,
+            """{"grid_scale":true}""", """{"grid_scale":"big"}""", """{"undo_depth":"3"}""",
+            """{"undo_depth":2.5}""", """{"dark_mode":"true"}""", """{"language":1}""",
+            """{"new_ratio":2,"undo_depth":false}""",
+            """{"theme_key":true}""", """{"holiday_transfer_3":1}""", """{"holiday_entries_2026_loaded":"true"}""",
+        ) { handlePrefsPut(prefs, it) }
+        assertEquals("类型不符的批次一个键都不能写", before, prefs.map)
+    }
+
     // ---- 课表 ----
 
     @Test
@@ -234,8 +257,51 @@ class DataOpsHandlerUnitTest {
             val tableId = data.getLong("tableId")
             assertEquals("$body", names.size, data.getInt("inserted"))
             assertEquals("$body", names, store.getCourses(tableId).map { it.courseName })
-            assertTrue(store.tables.getValue(tableId).name.isNotBlank())
+            assertTrue(store.tables.getValue(tableId).name.startsWith("console: "))
         }
+    }
+
+    @Test
+    fun import_path_is_confined_to_the_import_directory() {
+        val root = tmp.newFolder("console-import")
+        val inside = File(root, "a.txt").apply { writeText("x") }
+        val outside = tmp.newFile("secret.xml")
+        val roots = listOf(root)
+        assertEquals(inside.canonicalFile, resolveImportFile(roots, "a.txt"))
+        assertEquals(inside.canonicalFile, resolveImportFile(roots, inside.absolutePath))
+        listOf(outside.absolutePath, "../secret.xml", "missing.txt", "", ".").forEach {
+            assertNull(it, resolveImportFile(roots, it))
+        }
+    }
+
+    @Test
+    fun course_text_table_covers_the_parsed_courses() = runBlocking {
+        val store = FakeDataStore()
+        val late = "晚课\t张三\tA101\t1\t13-14\t1-24\t0"
+        val data = ok(handleCourse(store, courseDeps(), JSONObject().put("text", late).put("name", "mine").toString()))
+        val t = store.tables.getValue(data.getLong("tableId"))
+        assertEquals(Triple("mine", 24, 14), Triple(t.name, t.maxWeek, t.nodesPerDay))
+        // 文本没有日期时, 解析器按应用时钟填当天, 建表再归到当周周一
+        val monday = LocalDate.now(AppClock).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+        assertEquals(monday.toString(), t.startDate)
+    }
+
+    @Test
+    fun table_fields_are_validated_on_create_and_update() = runBlocking {
+        val store = FakeDataStore()
+        val a = ok(handleTableOp(store, """{"op":"create","name":"A","startDate":"2026-09-07"}""")).getLong("id")
+        ok(handleTableOp(store, """{"op":"create","name":"B","startDate":"2026-09-07"}"""))
+        ok(handleTableOp(store, """{"op":"update","id":$a,"name":"A","maxWeek":60}"""))
+        val before = LinkedHashMap(store.tables)
+        assertCode(400,
+            """{"op":"create","name":"A","startDate":"2026-09-07"}""",
+            """{"op":"create","name":"C","startDate":"tomorrow"}""",
+            """{"op":"create","name":"C","startDate":"2026-09-07","maxWeek":61}""",
+            """{"op":"update","id":$a,"name":"B"}""", """{"op":"update","id":$a,"name":" "}""",
+            """{"op":"update","id":$a,"startDate":"2026-13-01"}""",
+            """{"op":"update","id":$a,"maxWeek":-3}""", """{"op":"update","id":$a,"nodesPerDay":99}""",
+        ) { handleTableOp(store, it) }
+        assertEquals(before, store.tables)
     }
 
     @Test
@@ -312,6 +378,13 @@ class DataOpsHandlerUnitTest {
         override suspend fun getReminderTables() = com.lingion.sleepy.data.repository.resolveReminderTableScope(getAllTables(), defaultId)
         override suspend fun getTable(id: Long): TimeTableEntity? = tables[id]
         override suspend fun getDefaultTable(): TimeTableEntity? = tables[defaultId]
+        override suspend fun importNewTable(table: TimeTableEntity, courses: List<CourseEntity>, keepGroups: Boolean): Long {
+            val id = insertTable(table)
+            val rows = courses.map { it.copy(id = 0, tableId = id) }
+            if (keepGroups) insertCoursesKeepingGroups(rows) else insertCourses(rows)
+            return id
+        }
+
         override suspend fun insertTable(table: TimeTableEntity): Long {
             val id = ++seq
             tables[id] = table.copy(id = id)

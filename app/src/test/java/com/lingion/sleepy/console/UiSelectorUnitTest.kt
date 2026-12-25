@@ -160,6 +160,7 @@ class UiSelectorUnitTest {
             """{"action":"tap","selector":{"className":"SwitchRow","index":1}}""" to "tap:50,85,settings_theme,0,false",
             """{"action":"tap","x":30,"y":40}""" to "tap:30,40,null,0,false",
             """{"action":"longTap","x":10,"y":10,"durationMs":800}""" to "tap:10,10,null,800,false",
+            """{"action":"longTap","x":10,"y":10}""" to "tap:10,10,null,600,false",
             """{"action":"doubleTap","x":11,"y":11}""" to "tap:11,11,null,0,true",
             """{"action":"swipe","x":100,"y":200,"direction":"up","amount":300,"durationMs":150}""" to "swipe:100,200,100,-100,150",
             """{"action":"drag","x":0,"y":0,"toX":50,"toY":60}""" to "swipe:0,0,50,60,120",
@@ -168,7 +169,6 @@ class UiSelectorUnitTest {
             """{"action":"input","text":"world"}""" to "input:world,null",
             """{"action":"back"}""" to "key:back,4",
             """{"action":"home"}""" to "key:home,3",
-            """{"action":"recents"}""" to "key:recents,187",
             """{"action":"key","keyCode":24}""" to "key:key,24",
         ).forEach { (body, want) ->
             val rt = FakeRuntime().apply { nodes = tree }
@@ -177,6 +177,13 @@ class UiSelectorUnitTest {
         }
         val byPoint = action("""{"action":"tap","x":30,"y":40}""", FakeRuntime().apply { nodes = tree })
         assertEquals("坐标点按没有命中选择器", 0, byPoint.getJSONObject("data").getInt("matched"))
+    }
+
+    @Test
+    fun recents_is_reported_as_unsupported() {
+        val rt = FakeRuntime()
+        assertEquals(400, action("""{"action":"recents"}""", rt).getInt("code"))
+        assertTrue(rt.calls.isEmpty())
     }
 
     @Test

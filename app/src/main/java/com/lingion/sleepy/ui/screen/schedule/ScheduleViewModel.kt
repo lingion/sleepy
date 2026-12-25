@@ -326,6 +326,15 @@ class ScheduleViewModel : ViewModel() {
     init {
         loadTables()
         observeNearestBusyDayPrefs()
+        observeClockChanges()
+    }
+
+    /** 调试台改虚拟时钟后重算当前周与今天页上下文。 */
+    private fun observeClockChanges() {
+        val seen = AppClock.revision.value
+        viewModelScope.launch {
+            AppClock.revision.collect { if (it != seen) recalculateWeekDisplay() }
+        }
     }
 
     private fun observeNearestBusyDayPrefs() {

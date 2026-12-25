@@ -4,11 +4,12 @@
     <!-- Debug-only 组件：仅 debug 构建包含，release 完全不含这些注入/调度入口。
          生产用户拿到的 release APK 里不存在 DebugImportReceiver / DebugScheduleReceiver。 -->
 
-    <permission
-        android:name="com.lingion.sleepy.permission.DEBUG_TOOL"
-        android:protectionLevel="signature" />
+    <!-- 导出的调试入口一律要求 android.permission.DUMP: adb shell 持有, 普通应用拿不到。
+         不用自定义签名权限, 否则 adb 无法触发。 -->
 
-    <uses-permission android:name="com.lingion.sleepy.permission.DEBUG_TOOL" />
+    <!-- DebugImportReceiver 按 path 读外部存储文件 (API 32 及以下, adb pm grant) -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
 
     <application>
         <!-- Debug: Agent Debug Console 自动装配入口（Application.onCreate 前触发,
@@ -23,16 +24,41 @@
         <activity
             android:name=".debug.DebugImportReceiver"
             android:exported="true"
+            android:permission="android.permission.DUMP"
             android:label="Debug Import"
             android:theme="@android:style/Theme.NoDisplay" />
 
         <receiver
             android:name="com.lingion.sleepy.debug.DebugScheduleReceiver"
-            android:exported="true">
+            android:exported="true"
+            android:permission="android.permission.DUMP">
             <intent-filter>
                 <action android:name="com.lingion.sleepy.debug.SCHEDULE_NOW" />
             </intent-filter>
         </receiver>
+
+        <!-- 小组件预览、渲染验证与 adb 固定小组件入口 -->
+        <activity
+            android:name=".widget.WeekGridPreviewActivity"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
+            android:label="Widget Preview"
+            android:theme="@style/Theme.Sleepy" />
+
+        <activity
+            android:name=".widget.PinWidgetActivity"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
+            android:label="Pin Widget"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true" />
+
+        <activity
+            android:name=".widget.WidgetRenderActivity"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
+            android:label="Widget Render"
+            android:theme="@style/Theme.Sleepy" />
     </application>
 
 </manifest>

@@ -66,4 +66,14 @@ class ConsoleAndroidSurfaceTest {
         assertTrue(response.responseHeaders.getValue("Content-Type").startsWith("text/html"))
         assertNull(MockRuleStore.intercept("https://jw.hrbeu.edu.cn/real/path"))
     }
+
+    @Test fun oversizedMockBodyFileIsRefused() {
+        val app = RuntimeEnvironment.getApplication()
+        val file = java.io.File(app.filesDir, "huge.html")
+        file.writeBytes(ByteArray(DebugConsoleServer.MAX_BODY_BYTES.toInt() + 1))
+        val response = com.lingion.sleepy.console.handlers.JwMockHandler.handlePut(app,
+            """{"url_pattern":"x","respond_with":"file","body":"huge.html"}""")
+        assertEquals(413, org.json.JSONObject(response).getInt("code"))
+        file.delete()
+    }
 }

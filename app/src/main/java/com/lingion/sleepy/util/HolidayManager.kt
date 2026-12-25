@@ -65,6 +65,13 @@ object HolidayManager {
     private fun cacheKey(year: Int) = CACHE_KEY_PREFIX + year
     private fun loadedKey(year: Int) = cacheKey(year) + CACHE_LOADED_SUFFIX
 
+    /** 本对象写进 sleepy_prefs 的缓存键类型; 其他键返回 null。 */
+    internal fun cacheStorageType(key: String): AppPrefs.StorageType? = when {
+        !key.startsWith(CACHE_KEY_PREFIX) -> null
+        key.endsWith(CACHE_LOADED_SUFFIX) -> AppPrefs.StorageType.BOOLEAN
+        else -> AppPrefs.StorageType.STRING
+    }
+
     private fun diskCache(ctx: Context, year: Int): List<HolidayEntry>? {
         val prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         // loaded 标记与数据同写: 空年份(该年确实无数据)也视为已缓存, 否则每次启动都会重复请求

@@ -366,6 +366,11 @@ object SystemCalendarManager {
         return start to minOf(requestedEnd, effectiveEnd)
     }
 
+    /** 事件起止时间: 自定义时间课程(文件导入只设 ownTime)用自己的时间, 其余按节次表。 */
+    internal fun courseInterval(course: CourseEntity, timeJson: String): Pair<String, String>? =
+        TimeTableUtils.effectiveCourseTime(course.ownTime || course.isIrregularTime, course.startTime,
+            course.endTime, course.startNode, course.step, timeJson)
+
     private fun buildEventSpecs(
         context: Context,
         table: TimeTableEntity,
@@ -388,8 +393,7 @@ object SystemCalendarManager {
                 val courseDate = if (course.fixedDate != null) date else sourceDate ?: date
                 val week = DateUtils.currentWeek(table.startDate, courseDate)
                 val classDay = courseDate.dayOfWeek.value
-                val interval = TimeTableUtils.effectiveCourseTime(course.isIrregularTime, course.startTime,
-                    course.endTime, course.startNode, course.step, table.timeJson)
+                val interval = courseInterval(course, table.timeJson)
                 val start = interval?.first?.let { runCatching { LocalTime.parse(it) }.getOrNull() }
                 val end = interval?.second?.let { runCatching { LocalTime.parse(it) }.getOrNull() }
                 if (start == null || end == null || !end.isAfter(start)) {

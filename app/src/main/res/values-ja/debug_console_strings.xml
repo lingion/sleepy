@@ -6,8 +6,26 @@
     <string name="debug_unlock_action">有効にする</string>
     <string name="debug_unlock_wrong_key">キーが正しくありません。再試行してください。</string>
     <string name="debug_unlock_backoff">試行回数が多すぎます。しばらくしてから再試行してください。</string>
-    <string name="debug_unlock_expired">解錠期限が切れました。キャンセルしてバージョンを再び7回タップしてください。</string>
+    <string name="debug_unlock_expired">解除の受付時間が切れました。「やり直す」をタップして続けてください。</string>
     <string name="debug_unlock_service_failed">デバッグサービスを起動できません。後でもう一度お試しください。</string>
     <string name="debug_unlock_active">デバッグモードが有効です</string>
     <string name="debug_unlock_stop">デバッグモードを無効にする</string>
+    <string name="debug_unlock_time_restored">実際の時刻に戻しました</string>
+    <string name="debug_unlock_stop_confirm">現在のデバッグセッションはすぐに終了します。トークンは無効になり、仮想時刻、再生ルール、カタログの上書きも消去されます。再度有効にするにはロック解除が必要です。</string>
+    <string name="debug_session_expired">デバッグトークンの期限が切れたため、デバッグモードを終了しました</string>
+    <string name="debug_unlock_restart">やり直す</string>
+    <string name="debug_unlock_window_left">解除の受付は残り %1$d 秒</string>
+    <string name="debug_unlock_backoff_left">試行回数が多すぎます。%1$d 秒後に再試行してください。</string>
+    <string name="debug_unlock_key_show">キーを表示</string>
+    <string name="debug_unlock_key_hide">キーを非表示</string>
+    <string name="debug_token_label">デバッグトークン %1$s</string>
+    <string name="debug_token_expires">有効期限 %1$s</string>
+    <string name="debug_token_copy">トークンをコピー</string>
+    <string name="debug_token_copied">コピーしました</string>
+    <string name="debug_token_expired">デバッグトークンの期限が切れました</string>
+    <string name="debug_panel_address">待ち受けアドレス %1$s</string>
+    <string name="debug_panel_clock_real">実際の時刻を使用中</string>
+    <string name="debug_panel_clock_virtual">仮想時刻 %1$s</string>
+    <string name="debug_panel_overrides">再生ルール %1$d 件、カタログ上書き %2$d 件</string>
+    <string name="debug_command_copy">接続コマンドをコピー</string>
 </resources>

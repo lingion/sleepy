@@ -3,7 +3,9 @@ package com.lingion.sleepy.console.ui
 import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Rect
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -13,7 +15,11 @@ import android.view.PixelCopy
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
+import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
+import android.view.inspector.WindowInspector
 import android.widget.EditText
+import androidx.activity.findViewTreeOnBackPressedDispatcherOwner
 import androidx.annotation.WorkerThread
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.CountDownLatch
@@ -22,6 +28,67 @@ import java.util.concurrent.FutureTask
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 import kotlin.math.roundToInt
+
+/**
+ * 把文本送进目标视图(主线程调用)。EditText 直接追加; 其余视图优先走输入法连接
+ * (Compose 文本框在这里接收任意字符); 没有输入法连接时退回按键事件,
+ * 有任何一个字符映射不到就整体失败, 不丢字后报成功。
+ */
+internal fun typeInto(target: View, text: String): Boolean {
+    if (target is EditText) {
+        target.append(text)
+        return true
+    }
+    target.onCreateInputConnection(EditorInfo())?.let { return it.commitText(text, 1) }
+    val keys = text.map { keyStrokeFor(it) ?: return false }
+    val now = SystemClock.uptimeMillis()
+    for ((code, meta) in keys) {
+        target.dispatchKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, code, 0, meta))
+        target.dispatchKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, code, 0, meta))
+    }
+    return true
+}
+
+/** 字符到(按键码, 元状态); keyCodeFromChars 是 API 34, minSdk 26 不可用 → 本地常用字符表。 */
+private fun keyStrokeFor(ch: Char): Pair<Int, Int>? {
+    val code = when (ch) {
+        in 'a'..'z' -> KeyEvent.KEYCODE_A + (ch - 'a')
+        in 'A'..'Z' -> KeyEvent.KEYCODE_A + (ch - 'A')
+        in '0'..'9' -> KeyEvent.KEYCODE_0 + (ch - '0')
+        ' ' -> KeyEvent.KEYCODE_SPACE
+        '.' -> KeyEvent.KEYCODE_PERIOD
+        ',' -> KeyEvent.KEYCODE_COMMA
+        '\n' -> KeyEvent.KEYCODE_ENTER
+        '\t' -> KeyEvent.KEYCODE_TAB
+        '-', '_' -> KeyEvent.KEYCODE_MINUS
+        else -> return null
+    }
+    val shift = ch in 'A'..'Z' || ch == '_'
+    return code to if (shift) KeyEvent.META_SHIFT_ON else 0
+}
+
+/**
+ * 对目标窗口执行返回(主线程调用)。清单开了 enableOnBackInvokedCallback, Android 13 起合成的
+ * BACK 键不再触发弹窗和页面的返回回调: Activity 与 ComponentDialog 直接调它们的返回分发器;
+ * 没有分发器的弹出层与平台弹窗改发 ESCAPE。
+ */
+internal fun dispatchBack(activity: Activity, root: View) {
+    val owner = root.findViewTreeOnBackPressedDispatcherOwner()
+    when {
+        owner != null -> owner.onBackPressedDispatcher.onBackPressed()
+        root === activity.window.decorView -> @Suppress("DEPRECATION") activity.onBackPressed()
+        else -> pressKey(
+            root,
+            if (Build.VERSION.SDK_INT >= 33) KeyEvent.KEYCODE_ESCAPE else KeyEvent.KEYCODE_BACK,
+        )
+    }
+}
+
+private fun pressKey(root: View, keyCode: Int) {
+    val now = SystemClock.uptimeMillis()
+    root.dispatchKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0))
+    root.dispatchKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, keyCode, 0))
+}
 
 /**
  * ui-ops 手势派发 — SPEC §4：语义操作优先（tag 命中注册 View 直接派发），坐标兜底；
@@ -42,9 +109,10 @@ class Gestures(private val activity: Activity) {
     fun tap(node: UiNode?, x: Int, y: Int, longPressMs: Long?, doubleTap: Boolean): Boolean {
         // 语义优先：tag 命中且带回注册 View → 直接对该 View 派发；
         // 否则 hitTest 找最深可见视图，再退 decor。
+        val root = inputRoot()
         val view = node?.let { TagRegistry.clickableOf(it) }
-            ?: hitTest(activity.window.decorView, x, y)
-            ?: activity.window.decorView
+            ?: hitTest(root, x, y)
+            ?: root
         val (px, py) = toLocal(view, x, y)
         val completionLatch = CountDownLatch(1)
         val waitBudget = when {
@@ -97,7 +165,7 @@ class Gestures(private val activity: Activity) {
 
     fun swipe(x1: Int, y1: Int, x2: Int, y2: Int, durationMs: Long): Boolean =
         runMain(durationMs + 3000) {
-            val decor = activity.window.decorView
+            val decor = inputRoot()
             val dur = durationMs.coerceIn(50L, 1500L)
             val steps = (dur / 16L).coerceAtLeast(4L).toInt()
             val down = SystemClock.uptimeMillis()
@@ -121,7 +189,7 @@ class Gestures(private val activity: Activity) {
      * 手指方向与内容方向相反：内容向下滚 = 手指向上划。
      */
     fun scroll(direction: String, amount: Int, node: UiNode?): Boolean {
-        val decor = activity.window.decorView
+        val decor = inputRoot()
         val b = node?.bounds ?: Bounds(0, 0, decor.width, decor.height)
         val cx = b.centerX
         val cy = b.centerY
@@ -134,78 +202,32 @@ class Gestures(private val activity: Activity) {
         }
     }
 
-    /** 文本输入：命中 EditText 直接追加；否则对焦点视图逐字符送按键事件。 */
+    /** 文本输入：节点处的视图或焦点视图交给 [typeInto]。 */
     fun inputText(text: String, node: UiNode?): Boolean {
         if (text.isEmpty()) return false
-        val decor = activity.window.decorView
-        val target: View? = node?.let {
-            hitTest(decor, it.bounds.centerX, it.bounds.centerY)
-        } ?: decor.findFocus()
-        if (target == null) return false
-        if (target is EditText) {
-            return runMain(1500) {
-                target.append(text)
-                true
-            }
-        }
-        return runMain(3000) {
-            val now = SystemClock.uptimeMillis()
-            for (ch in text) {
-                val kc = keyCodeForChar(ch) ?: continue
-                val meta = if (ch.isLetter() && ch.isUpperCase()) KeyEvent.META_SHIFT_ON else 0
-                target.dispatchKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, kc, 0, meta))
-                target.dispatchKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, kc, 0, meta))
-            }
-            true
-        }
+        val root = inputRoot()
+        val target: View = node?.let {
+            hitTest(root, it.bounds.centerX, it.bounds.centerY)
+        } ?: root.findFocus() ?: return false
+        return runMain(3000) { typeInto(target, text) }
     }
 
-    /** 逐字符按键码（keyCodeFromChars 是 API 34，minSdk 26 不可用 → 本地常用字符表）。 */
-    private fun keyCodeForChar(ch: Char): Int? {
-        val upper = ch.uppercaseChar()
-        return when {
-            upper in 'A'..'Z' -> KeyEvent.KEYCODE_A + (upper - 'A')
-            ch in '0'..'9' -> KeyEvent.KEYCODE_0 + (ch - '0')
-            ch == ' ' -> KeyEvent.KEYCODE_SPACE
-            ch == '.' -> KeyEvent.KEYCODE_PERIOD
-            ch == ',' -> KeyEvent.KEYCODE_COMMA
-            ch == '\n' -> KeyEvent.KEYCODE_ENTER
-            ch == '\t' -> KeyEvent.KEYCODE_TAB
-            ch == '-' -> KeyEvent.KEYCODE_MINUS
-            ch == '_' -> KeyEvent.KEYCODE_MINUS
-            else -> null
-        }
-    }
+    private fun inputRoot(): View = inputRootOf(activity)
 
     /**
-     * 系统键：back 走 OnBackPressedDispatcher（导航栈语义正确，含预测式返回入口）；
-     * home/recents 向窗口派发系统级 KeyEvent（KEYCODE_HOME/APP_SWITCH 由窗口派发
-     * 即触达系统行为，无需更高权限）。其余 key 用显式 keyCode。
+     * 系统键：back 走目标窗口的返回分发器(见 [dispatchBack])；
+     * home 把任务退到后台；recents 应用内无法触发。其余 key 用显式 keyCode。
      */
     fun systemKey(key: String, keyCode: Int): Boolean = when (key) {
         "back" -> runMain(1500) {
-            // ComponentActivity（本 App 的 MainActivity 即是）走 dispatcher，导航栈语义正确；
-            // 非 ComponentActivity 退化为窗口派发 BACK 键（等价旧 onBackPressed）。
-            val comp = activity as? androidx.activity.ComponentActivity
-            if (comp != null) comp.onBackPressedDispatcher.onBackPressed()
-            else {
-                val now = SystemClock.uptimeMillis()
-                val decor = activity.window.decorView
-                decor.dispatchKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK, 0))
-                decor.dispatchKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK, 0))
-            }
+            dispatchBack(activity, inputRoot())
             true
         }
+        // 应用窗口派发 HOME 键不起作用, 退到后台用任务接口
+        "home" -> runMain(1500) { activity.moveTaskToBack(true) }
+        "recents" -> false
         else -> runMain(1500) {
-            val kc = when (key) {
-                "home" -> KeyEvent.KEYCODE_HOME
-                "recents" -> KeyEvent.KEYCODE_APP_SWITCH
-                else -> keyCode
-            }
-            val now = SystemClock.uptimeMillis()
-            val decor = activity.window.decorView
-            decor.dispatchKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, kc, 0))
-            decor.dispatchKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, kc, 0))
+            pressKey(inputRoot(), keyCode)
             true
         }
     }
@@ -255,7 +277,8 @@ class Gestures(private val activity: Activity) {
 
 /**
  * 截图：PixelCopy（minSdk 26 = 全设备主路，含系统层合成）→ 失败回退
- * View#draw（应用内容完整，丢系统覆盖层）。输出降采样长边 ≤1568（SPEC §3）。
+ * View#draw（应用内容完整，丢系统覆盖层）。Android 10 起再把弹窗和弹出层窗口按屏幕位置叠画上去。
+ * 输出降采样长边 ≤1568（SPEC §3）。
  */
 object ScreenCapture {
 
@@ -271,7 +294,8 @@ object ScreenCapture {
         val bitmap = runCatching {
             Bitmap.createBitmap(target.width, target.height, Bitmap.Config.ARGB_8888)
         }.getOrNull() ?: return null
-        val copied = pixelCopy(target, bitmap) || drawFallback(target.decor, bitmap)
+        val copied = (pixelCopy(target, bitmap) || drawFallback(target.decor, bitmap)) &&
+            drawOverlays(target.decor, bitmap)
         if (!copied) {
             bitmap.recycle()
             return null
@@ -339,6 +363,41 @@ object ScreenCapture {
         Handler(Looper.getMainLooper()).post {
             try {
                 decor.draw(Canvas(bitmap))
+                drew = true
+            } catch (_: Throwable) {
+                drew = false
+            } finally {
+                latch.countDown()
+            }
+        }
+        return latch.await(1500, TimeUnit.MILLISECONDS) && drew
+    }
+
+    /** 弹窗是独立窗口, 不在 Activity 窗口的像素里; 画失败按截图失败处理, 不交出缺了弹窗的图。 */
+    private fun drawOverlays(decor: View, bitmap: Bitmap): Boolean {
+        if (Build.VERSION.SDK_INT < 29) return true
+        val latch = CountDownLatch(1)
+        var drew = false
+        Handler(Looper.getMainLooper()).post {
+            try {
+                val canvas = Canvas(bitmap)
+                val base = IntArray(2).also { decor.getLocationOnScreen(it) }
+                val windows = WindowInspector.getGlobalWindowViews()
+                // 排在当前页面之前的根视图属于下层页面
+                windows.drop(windows.indexOf(decor) + 1).forEach { root ->
+                    val params = root.layoutParams as? WindowManager.LayoutParams ?: return@forEach
+                    if (!root.isShown || params.type == WindowManager.LayoutParams.TYPE_BASE_APPLICATION) {
+                        return@forEach
+                    }
+                    if (params.flags and WindowManager.LayoutParams.FLAG_DIM_BEHIND != 0) {
+                        canvas.drawColor(Color.argb((params.dimAmount * 255).roundToInt(), 0, 0, 0))
+                    }
+                    val at = IntArray(2).also { root.getLocationOnScreen(it) }
+                    val saved = canvas.save()
+                    canvas.translate((at[0] - base[0]).toFloat(), (at[1] - base[1]).toFloat())
+                    root.draw(canvas)
+                    canvas.restoreToCount(saved)
+                }
                 drew = true
             } catch (_: Throwable) {
                 drew = false

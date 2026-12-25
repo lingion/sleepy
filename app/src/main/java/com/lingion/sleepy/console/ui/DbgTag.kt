@@ -38,37 +38,34 @@ object TagRegistry {
         @Volatile var placement: Long = 0L,
     )
 
-    private val entries = ConcurrentHashMap<String, MutableList<Entry>>()
+    private val entries = ConcurrentHashMap<String, List<Entry>>()
 
     fun put(tag: String, entry: Entry) {
         if (!DebugGate.isActive) return
+        // 值是只读列表, 变更整体替换: HTTP 线程遍历到的列表不会被主线程原地改
         entries.compute(tag) { _, list ->
-            val targetList = list ?: mutableListOf()
-            val oldIndex = targetList.indexOfFirst { it.viewRef.get() === entry.viewRef.get() && it.text == entry.text }
-            if (oldIndex >= 0) {
-                val old = targetList[oldIndex]
-                if (old.left == entry.left && old.top == entry.top &&
-                    old.right == entry.right && old.bottom == entry.bottom &&
-                    old.role == entry.role && old.className == entry.className &&
-                    old.clickable == entry.clickable
-                ) {
-                    return@compute targetList
-                }
-                targetList.removeAt(oldIndex)
+            val current = list.orEmpty()
+            val old = current.firstOrNull { it.viewRef.get() === entry.viewRef.get() && it.text == entry.text }
+            if (old != null &&
+                old.left == entry.left && old.top == entry.top &&
+                old.right == entry.right && old.bottom == entry.bottom &&
+                old.role == entry.role && old.className == entry.className &&
+                old.clickable == entry.clickable
+            ) {
+                return@compute current
             }
-            targetList.add(entry)
-            targetList
+            current.filterNot { it === old } + entry
         }
     }
 
     /** dbgTag 注销：只删"自己那一条"（同 tag 兄弟节点共存，多个 dbgTag 同串合法）。 */
     fun removeEntry(tag: String, view: View, text: String?) {
         entries.compute(tag) { _, list ->
-            list ?: return@compute null
-            list.removeAll { it.viewRef.get() === view && it.text == text }
-            if (list.isEmpty()) null else list
+            list?.filterNot { it.viewRef.get() === view && it.text == text }?.ifEmpty { null }
         }
     }
+
+    internal fun entriesFor(tag: String): List<Entry> = entries[tag].orEmpty()
 
     /** 快照（tree/find 的节点源）。tag 字典序内保持放置序，整体 order 稳定。 */
     fun snapshot(): List<UiNode> {

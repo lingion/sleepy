@@ -802,8 +802,7 @@ class BeforeClassNotifyReceiver : BroadcastReceiver() {
         val roomStr = room.ifBlank { context.getString(R.string.notif_room_unknown) }
         val teacher = intent.getStringExtra("teacher") ?: ""
         // 流体云只能显示一门课, 只跟随首页选中的课表; 其余课表的提醒退回普通横幅。
-        // debug_force_fluid 仅供测试强推流体路径。
-        val fluid = (intent.getBooleanExtra("debug_force_fluid", false) || AppPrefs.isBeforeClassFluidEnabled(context)) &&
+        val fluid = AppPrefs.isBeforeClassFluidEnabled(context) &&
             (currentTableId == null || ownerTableId == currentTableId)
 
         // Keep the course title readable even for long names; table attribution follows the room.

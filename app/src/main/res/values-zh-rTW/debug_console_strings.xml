@@ -6,8 +6,26 @@
     <string name="debug_unlock_action">開啟</string>
     <string name="debug_unlock_wrong_key">金鑰錯誤，請重試。</string>
     <string name="debug_unlock_backoff">嘗試次數過多，請稍後重試。</string>
-    <string name="debug_unlock_expired">解鎖時限已過，請取消後重新點擊版本號 7 次。</string>
+    <string name="debug_unlock_expired">解鎖時限已過，點重新開始即可繼續。</string>
     <string name="debug_unlock_service_failed">偵錯服務啟動失敗，請稍後重試。</string>
     <string name="debug_unlock_active">偵錯模式已開啟</string>
     <string name="debug_unlock_stop">關閉偵錯模式</string>
+    <string name="debug_unlock_time_restored">已恢復真實時間</string>
+    <string name="debug_unlock_stop_confirm">關閉後本次偵錯工作階段立即結束：權杖撤銷，虛擬時間、回放規則和目錄覆寫一併清除。需要重新解鎖才能再次開啟。</string>
+    <string name="debug_session_expired">偵錯權杖已到期，偵錯模式已自動關閉</string>
+    <string name="debug_unlock_restart">重新開始</string>
+    <string name="debug_unlock_window_left">本次解鎖剩餘 %1$d 秒</string>
+    <string name="debug_unlock_backoff_left">嘗試次數過多，請 %1$d 秒後重試。</string>
+    <string name="debug_unlock_key_show">顯示密鑰</string>
+    <string name="debug_unlock_key_hide">隱藏密鑰</string>
+    <string name="debug_token_label">偵錯權杖 %1$s</string>
+    <string name="debug_token_expires">有效期限至 %1$s</string>
+    <string name="debug_token_copy">複製權杖</string>
+    <string name="debug_token_copied">已複製</string>
+    <string name="debug_token_expired">偵錯權杖已到期</string>
+    <string name="debug_panel_address">監聽位址 %1$s</string>
+    <string name="debug_panel_clock_real">使用真實時間</string>
+    <string name="debug_panel_clock_virtual">虛擬時間 %1$s</string>
+    <string name="debug_panel_overrides">回放規則 %1$d 條，目錄覆寫 %2$d 項</string>
+    <string name="debug_command_copy">複製連線指令</string>
 </resources>

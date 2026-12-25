@@ -5,9 +5,11 @@
 格式基于 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/),版本号遵循 [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html)(详见 [VERSIONING.md](VERSIONING.md))。
 
 - **每个已发布版本的完整说明**(英文在前、中文在后)见 [GitHub Releases](https://github.com/lingion/sleepy/releases),它们与仓库内的 `docs/release-notes-v*.*.*.md` 一一对应。
-- 本文件只跟踪"未发布(Unreleased)"段与版本分类速览;发版时 Unreleased 内容整理进新的 release notes,此处分段归档。
+- 本文件的逐版条目止于 1.0.57。1.0.58 起的版本不再在此列出,请查阅 GitHub Releases 与 `docs/release-notes-v*.md`。
 
-## [Unreleased]
+## 1.0.58 及以后
+
+见 [GitHub Releases](https://github.com/lingion/sleepy/releases)。下面两条原记在 Unreleased 段,已随 1.0.58 之后的版本发布。
 
 ### Added
 
@@ -38,5 +40,4 @@
 
 (1.0.35–1.0.56 的完整变更见对应 [GitHub Release](https://github.com/lingion/sleepy/releases) 与 `docs/release-notes-v*.md`。)
 
-[Unreleased]: https://github.com/lingion/sleepy/compare/v1.0.57...HEAD
 [1.0.57]: https://github.com/lingion/sleepy/compare/v1.0.56...v1.0.57

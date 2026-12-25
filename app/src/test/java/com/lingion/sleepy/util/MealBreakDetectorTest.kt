@@ -29,6 +29,8 @@ class MealBreakDetectorTest {
         assertEquals("连堂跨过午休", listOf(4 to 225L), breaks(day, course(3, 2)))
         val noon = "10:00-10:45,11:00-11:45,13:15-14:00"
         assertEquals("自定义时间占用午休", emptyList<Any>(), breaks(noon, own("11:30", "12:30")))
+        assertEquals("只标了 ownTime 的导入课同样按自己的时间", emptyList<Any>(),
+            breaks(noon, own("11:30", "12:30").copy(isIrregularTime = false)))
         assertEquals("恰好在午休开始时下课", listOf(1 to 90L), breaks(noon, own("11:00", "11:45")))
         for ((name, times) in mapOf(
             "同时段两个候选" to "10:40-11:10,12:00-12:30,13:30-14:00",

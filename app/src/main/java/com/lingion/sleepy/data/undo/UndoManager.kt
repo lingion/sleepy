@@ -7,6 +7,7 @@ import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.data.entity.PeriodTableEntity
 import com.lingion.sleepy.data.entity.TimeTableEntity
 import com.lingion.sleepy.util.HolidayTransferEntry
+import kotlin.coroutines.CoroutineContext
 
 /** 改动前的全库快照 — periodTables+tables+courses+默认表 id (issue#40 起含独立时间节次表)。 */
 data class UndoSnapshot(
@@ -19,6 +20,14 @@ data class UndoSnapshot(
     /** 当时的当前课表(存在偏好里, 删当前表会改写到继任表)。 */
     val currentTableId: Long? = null
 )
+
+/**
+ * 带上这个元素的协程里, 仓库写入不拍撤回快照。调试接口只改它自己造的数据时用:
+ * 不挤占用户的撤回栈, 撤回也不会把调试数据带回来。按协程生效, 不影响同时进行的界面操作。
+ */
+object SkipUndoCapture : CoroutineContext.Element, CoroutineContext.Key<SkipUndoCapture> {
+    override val key: CoroutineContext.Key<*> get() = this
+}
 
 /**
  * 多步撤回的快照栈(进程内单例)。

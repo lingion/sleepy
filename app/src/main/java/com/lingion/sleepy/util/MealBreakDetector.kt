@@ -75,8 +75,9 @@ object MealBreakDetector {
         gapEnd: LocalTime,
         timeJson: String
     ): Boolean {
-        if (!course.isIrregularTime && course.startNode <= leftNode && course.startNode + course.step - 1 >= rightNode) return true
-        val interval = TimeTableUtils.effectiveCourseTime(course.isIrregularTime, course.startTime, course.endTime,
+        val ownClock = course.ownTime || course.isIrregularTime
+        if (!ownClock && course.startNode <= leftNode && course.startNode + course.step - 1 >= rightNode) return true
+        val interval = TimeTableUtils.effectiveCourseTime(ownClock, course.startTime, course.endTime,
             course.startNode, course.step, timeJson) ?: return false
         val start = parse(interval.first) ?: return false
         val end = parse(interval.second) ?: return false

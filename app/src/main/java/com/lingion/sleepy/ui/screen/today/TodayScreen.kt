@@ -65,9 +65,12 @@ fun TodayScreen(
     onEditCourse: (CourseEntity) -> Unit = {},
     viewModel: ScheduleViewModel = viewModel(),
     // JVM 像素 golden 需要钉死日期 (Robolectric 无法回拨 System.currentTimeMillis);
-    // 生产调用点不传 = 行为不变。同款先例: FullWeekView.todayDate。
-    today: LocalDate = LocalDate.now(AppClock),
+    // 生产调用点不传 = 取当前日期。同款先例: FullWeekView.todayDate。
+    today: LocalDate? = null,
 ) {
+    // 不写成参数默认值: 默认值在本函数自身重组时会被沿用, 虚拟时钟或跨日后不会刷新
+    @Suppress("NAME_SHADOWING")
+    val today = today ?: LocalDate.now(AppClock)
     val state by viewModel.state.collectAsState()
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     androidx.compose.runtime.LaunchedEffect(viewModel) {
