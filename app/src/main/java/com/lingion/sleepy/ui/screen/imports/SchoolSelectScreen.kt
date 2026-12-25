@@ -126,7 +126,7 @@ import com.kyant.capsule.ContinuousRoundedRectangle
 // SettingsPreferenceEntry rows with a subtitle (as used for the possible-schools list) enforce
 // a 68dp minimum row height. The visible viewport is capped at an exact multiple of this height
 // so the list always ends on a row boundary instead of clipping a row mid-text.
-private val SCHOOL_POSSIBLE_LIST_ROW_HEIGHT = 68.dp
+private val SCHOOL_POSSIBLE_LIST_ROW_HEIGHT = 64.dp
 private const val SCHOOL_POSSIBLE_LIST_VISIBLE_ROWS = 5
 
 private fun looksLikeUrl(s: String): Boolean {
@@ -383,15 +383,15 @@ fun SchoolSelectScreen(
                         .focusRequester(searchFocusRequester)
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                     placeholder = { Text(stringResource(R.string.search_school_url), color = colors.onSurfaceVariant) },
-                    supportingText = {
-                        Text(
-                            stringResource(R.string.school_pinyin_hint),
-                            color = colors.onSurfaceVariant
-                        )
-                    },
                     singleLine = true,
                     shape = SleepyTheme.fieldShape,
                     colors = fieldColors
+                )
+                Text(
+                    text = stringResource(R.string.school_pinyin_hint),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = SettingsLayout.pageInset),
+                    style = SettingsLayout.descriptionStyle,
+                    color = colors.onSurfaceVariant,
                 )
             }
 
@@ -649,8 +649,7 @@ internal fun PossibleSchoolsCard(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 4.dp)
-                            .heightIn(min = 48.dp),
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(
@@ -835,8 +834,8 @@ private fun ColumnScope.PossibleSchoolsContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     // Rows here render through SettingsPreferenceEntry with a subtitle, which
-                    // enforces a 68dp minimum row height (see SettingsLayout.kt). A flat 360dp
-                    // cap (360 / 68 = 5.29 rows) clips the 6th row mid-text instead of ending on
+                    // measures 64dp (12 + 20 + 4 + 16 + 12). A flat 360dp
+                    // cap (360 / 64 = 5.6 rows) clips the 6th row mid-text instead of ending on
                     // a row boundary. Cap at an exact multiple of the row height (5 full rows)
                     // so the scrollable viewport always ends cleanly, matching iOS list clipping.
                     .heightIn(max = SCHOOL_POSSIBLE_LIST_ROW_HEIGHT * SCHOOL_POSSIBLE_LIST_VISIBLE_ROWS)
@@ -954,7 +953,7 @@ private fun CustomUrlEntryRow(onClick: () -> Unit) {
             .fillMaxWidth()
             .noRippleGlassClickable(onClick)
             .dbgTag("school_custom_url_entry", text = stringResource(R.string.custom_url_entry), role = "button")
-            .padding(vertical = 12.dp, horizontal = 4.dp),
+            .padding(vertical = 12.dp, horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
@@ -982,7 +981,8 @@ private fun CustomUrlEntryRow(onClick: () -> Unit) {
                 text = stringResource(R.string.custom_url_entry_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
-                maxLines = 1
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -1129,7 +1129,7 @@ private fun SchoolRow(school: JwSchoolInfo, onClick: () -> Unit, onDiagnose: () 
             .fillMaxWidth()
             .noRippleGlassClickable(onClick)
             .dbgTag("school_item", text = school.name, role = "button")
-            .padding(vertical = 12.dp, horizontal = 4.dp),
+            .padding(vertical = 12.dp, horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (LocalUiStyle.current == UiStyle.LiquidGlass) {
@@ -1177,7 +1177,8 @@ private fun SchoolRow(school: JwSchoolInfo, onClick: () -> Unit, onDiagnose: () 
                     text = JwProtocol.displayName(school.type) + " · " + school.url.replace("https://", "").replace("http://", "").trimEnd('/'),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
-                    maxLines = 1
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -1302,7 +1303,8 @@ private fun UrlDirectRow(
                 text = url,
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
-                maxLines = 1
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
             val protoName = JwProtocol.displayName(if (protocolType.isNullOrBlank()) "" else protocolType)
             when {
