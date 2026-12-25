@@ -845,13 +845,11 @@
     <string name="reminder_title">提醒</string>
     <string name="reminder_date_rules_title">依日期設定提醒</string>
     <string name="reminder_date_rules_subtitle">關閉時所有日期照常發送提醒；開啟後可分別設定日期類型，同時影響每日摘要、課前提醒、流體雲提醒與上課自動勿擾。</string>
-    <string name="reminder_date_rules_inactive">目前未生效。關閉時所有日期照常提醒，子選項會保留。</string>
     <string name="reminder_date_rules_public_holiday">法定假日提醒</string>
     <string name="reminder_date_rules_transfer_holiday">調休放假日提醒</string>
     <string name="reminder_date_rules_makeup_workday">補班日提醒</string>
     <string name="reminder_date_rules_ordinary_weekend">一般週末提醒</string>
     <string name="reminder_date_rules_advanced_button">開啟假日設定</string>
-    <string name="reminder_date_rules_advanced_subtitle">僅在開啟時生效。映射依目前課表區分，週末不等於法定假日，並影響四種提醒。</string>
     <string name="school_pinyin_hint">支援拼音首字母 / 學校英文簡稱 (如 hrbeu)</string>
     <string name="semester_not_started">學期尚未開始</string>
     <string name="semester_ended">學期已結束</string>

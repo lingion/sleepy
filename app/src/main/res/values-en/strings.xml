@@ -848,13 +848,11 @@
     <string name="reminder_title">Reminders</string>
     <string name="reminder_date_rules_title">Date-based reminders</string>
     <string name="reminder_date_rules_subtitle">When off, every date still sends reminders. When on, configure date types separately. This affects daily summaries, before-class reminders, Fluid Cloud, and class DND.</string>
-    <string name="reminder_date_rules_inactive">Not active. Every date still sends reminders while this is off; child choices are kept.</string>
     <string name="reminder_date_rules_public_holiday">Legal holiday reminders</string>
     <string name="reminder_date_rules_transfer_holiday">Mapped holiday reminders</string>
     <string name="reminder_date_rules_makeup_workday">Makeup workday reminders</string>
     <string name="reminder_date_rules_ordinary_weekend">Ordinary weekend reminders</string>
     <string name="reminder_date_rules_advanced_button">Open holiday settings</string>
-    <string name="reminder_date_rules_advanced_subtitle">These options apply only when enabled. Mappings are timetable-specific, weekends are distinct from legal holidays, and all four reminder paths are affected.</string>
     <string name="school_pinyin_hint">Supports pinyin initials / school abbreviations (e.g. hrbeu)</string>
     <string name="semester_not_started">Semester hasn\'t started</string>
     <string name="semester_ended">Semester is over</string>
