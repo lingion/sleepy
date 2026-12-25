@@ -52,12 +52,10 @@ import com.lingion.sleepy.ui.component.liquidglass.GlasmioIsolatedIconButton
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import com.lingion.sleepy.ui.component.liquidglass.GlassTopAppBar as TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -419,6 +417,7 @@ fun SchoolSelectScreen(
             }
 
             if (isUrl) {
+                val urlInset = if (isGlasmio) 0.dp else SettingsLayout.pageInset
                 // Keep exact catalogue identities so typed URLs cannot bypass admission prompts.
                 val customSchoolName = stringResource(R.string.custom_school_name)
                 val urlSelections = remember(query, schools, urlProtocol, customSchoolName) {
@@ -428,15 +427,20 @@ fun SchoolSelectScreen(
                 }
                 if (urlSelections.size == 1) {
                     val school = urlSelections.single()
-                    UrlDirectRow(
-                        url = query.trim(),
-                        protocolType = urlProtocol,
-                        matchedSchool = school.takeIf { it in schools },
-                        onClick = { onSchoolSelected(school) },
-                        onDiagnose = { onDiagnoseSchool(school) },
-                    )
+                    Box(modifier = Modifier.padding(horizontal = urlInset)) {
+                        UrlDirectRow(
+                            url = query.trim(),
+                            protocolType = urlProtocol,
+                            matchedSchool = school.takeIf { it in schools },
+                            onClick = { onSchoolSelected(school) },
+                            onDiagnose = { onDiagnoseSchool(school) },
+                        )
+                    }
                 } else {
-                    LazyColumn(modifier = Modifier.heightIn(max = 240.dp)) {
+                    LazyColumn(
+                        modifier = Modifier.heightIn(max = 240.dp),
+                        contentPadding = PaddingValues(horizontal = urlInset),
+                    ) {
                         items(urlSelections, key = { it.stableKey }) { school ->
                             SchoolRow(school, onClick = { onSchoolSelected(school) }, onDiagnose = { onDiagnoseSchool(school) })
                         }
@@ -458,7 +462,6 @@ fun SchoolSelectScreen(
                         state = listState,
                         modifier = Modifier.weight(1f),
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-                        verticalArrangement = if (isGlasmio) Arrangement.spacedBy(0.dp) else Arrangement.spacedBy(2.dp),
                     ) {
                         if (showRecentSchools) {
                             item(key = "recent_schools") {
@@ -571,7 +574,7 @@ private fun RecentSchoolsCard(
     val colors = MaterialTheme.colorScheme
     if (SettingsLayout.isGlasmioSettings) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).dbgTag("school_recent_card"),
+            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp).dbgTag("school_recent_card"),
         ) {
             SettingsSectionTitle(stringResource(R.string.recent_import_schools))
             Text(
@@ -599,15 +602,20 @@ private fun RecentSchoolsCard(
     } else androidx.compose.material3.Surface(
         shape = SettingsLayout.groupShape(),
         color = colors.surfaceContainer,
-        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).dbgTag("school_recent_card")
+        modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp).dbgTag("school_recent_card")
     ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Text(text = stringResource(R.string.recent_import_schools), style = SettingsLayout.cardTitleStyle, color = colors.onSurface)
-            Text(text = stringResource(R.string.recent_import_schools_hint), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        Column(modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp)) {
+            Column(
+                modifier = Modifier.padding(horizontal = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(text = stringResource(R.string.recent_import_schools), style = SettingsLayout.cardTitleStyle, color = colors.onSurface)
+                Text(text = stringResource(R.string.recent_import_schools_hint), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            }
             Spacer(modifier = Modifier.height(4.dp))
-            schools.forEach { school ->
+            schools.forEachIndexed { index, school ->
+                if (index > 0) HorizontalDivider(color = colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
                 SchoolRow(school, onClick = { onSchoolSelected(school) }, onDiagnose = { onDiagnoseSchool(school) })
-                HorizontalDivider(color = colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
             }
         }
     }
@@ -633,7 +641,7 @@ internal fun PossibleSchoolsCard(
         if (!expanded) schoolsState.scrollToItem(0)
     }
     if (SettingsLayout.isGlasmioSettings) {
-        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).dbgTag("school_possible_card")) {
+        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp).dbgTag("school_possible_card")) {
             SettingsGlassBackplate(
                 modifier = Modifier.fillMaxWidth().dbgTag("school_possible_backplate", clickable = false),
             ) {
@@ -647,7 +655,7 @@ internal fun PossibleSchoolsCard(
                     ) {
                         Column(
                             modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.Center,
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             Text(
                                 stringResource(R.string.possible_schools),
@@ -702,10 +710,13 @@ internal fun PossibleSchoolsCard(
                 }
             }
         }
-    } else androidx.compose.material3.Surface(shape = SettingsLayout.groupShape(), color = colors.surfaceContainer, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+    } else androidx.compose.material3.Surface(shape = SettingsLayout.groupShape(), color = colors.surfaceContainer, modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f)) {
+                Column(
+                    modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
                     Text(stringResource(R.string.possible_schools),
                         style = SettingsLayout.cardTitleStyle, color = colors.onSurface)
                     Text(
@@ -740,11 +751,11 @@ internal fun PossibleSchoolsCard(
             if (state is SchoolLocationState.Ready) {
                 if (schools.isEmpty()) {
                     Text(stringResource(if (isLoadingSchools) R.string.loading else R.string.school_location_no_matches),
-                        style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
+                        style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp))
                 } else {
                     Text(stringResource(R.string.school_location_city_hint),
                         style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 8.dp))
+                        modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp))
                     LazyColumn(state = schoolsState, modifier = Modifier.accordionContentSize().heightIn(max = 360.dp)) {
                         items(if (expanded) schools else schools.take(5), key = { it.stableKey }) { school ->
                             SchoolRow(school, onClick = { onSchoolSelected(school) }, onDiagnose = { onDiagnoseSchool(school) })
@@ -814,7 +825,7 @@ private fun ColumnScope.PossibleSchoolsContent(
         if (schools.isEmpty()) {
             Text(
                 stringResource(if (isLoadingSchools) R.string.loading else R.string.school_location_no_matches),
-                modifier = Modifier.padding(20.dp),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                 style = SettingsLayout.descriptionStyle,
                 color = colors.onSurfaceVariant,
             )
@@ -855,7 +866,7 @@ private fun ColumnScope.PossibleSchoolsContent(
     }
     if (state == SchoolLocationState.PermissionDenied || state == SchoolLocationState.AccuracyInsufficient || state is SchoolLocationState.Ready) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (state is SchoolLocationState.Ready && schools.size > 5) {
@@ -943,7 +954,7 @@ private fun CustomUrlEntryRow(onClick: () -> Unit) {
             .fillMaxWidth()
             .noRippleGlassClickable(onClick)
             .dbgTag("school_custom_url_entry", text = stringResource(R.string.custom_url_entry), role = "button")
-            .padding(vertical = 14.dp, horizontal = 4.dp),
+            .padding(vertical = 12.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
@@ -961,7 +972,7 @@ private fun CustomUrlEntryRow(onClick: () -> Unit) {
             )
         }
         Spacer(modifier = Modifier.size(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 text = stringResource(R.string.custom_url_entry),
                 style = SettingsLayout.itemStyle,
@@ -1118,7 +1129,7 @@ private fun SchoolRow(school: JwSchoolInfo, onClick: () -> Unit, onDiagnose: () 
             .fillMaxWidth()
             .noRippleGlassClickable(onClick)
             .dbgTag("school_item", text = school.name, role = "button")
-            .padding(vertical = if (isClickable) 12.dp else 14.dp, horizontal = 4.dp),
+            .padding(vertical = 12.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (LocalUiStyle.current == UiStyle.LiquidGlass) {
@@ -1145,7 +1156,7 @@ private fun SchoolRow(school: JwSchoolInfo, onClick: () -> Unit, onDiagnose: () 
             }
         }
         Spacer(modifier = Modifier.size(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // T13: status badge (supported 不渲染, 避免冗余)
                 // 徽章与校名之间的间距必须和徽章本身同增同减 — 无条件 Spacer 会让无徽章
@@ -1153,7 +1164,7 @@ private fun SchoolRow(school: JwSchoolInfo, onClick: () -> Unit, onDiagnose: () 
                 // unverified 同样无徽章(2026-10-18 列表静默) — 判定必须与 SchoolStatusBadge 分支一致
                 if (school.status != JwSchoolInfo.STATUS_SUPPORTED && !school.isUnverified) {
                     SchoolStatusBadge(school = school)
-                    Spacer(modifier = Modifier.size(6.dp))
+                    Spacer(modifier = Modifier.size(8.dp))
                 }
                 Text(
                     text = school.name,
@@ -1215,7 +1226,7 @@ private fun SchoolStatusBadge(school: JwSchoolInfo) {
         modifier = Modifier
             .clip(SleepyTheme.shapes.small)
             .background(bg)
-            .padding(horizontal = 6.dp, vertical = 2.dp)
+            .padding(horizontal = 8.dp, vertical = 2.dp)
     ) {
         Text(
             text = label,
@@ -1263,7 +1274,7 @@ private fun UrlDirectRow(
             .fillMaxWidth()
             .noRippleGlassClickable(onClick)
             .dbgTag("school_url_direct", text = url, role = "button")
-            .padding(vertical = 14.dp, horizontal = 4.dp),
+            .padding(vertical = 12.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
@@ -1281,7 +1292,7 @@ private fun UrlDirectRow(
             )
         }
         Spacer(modifier = Modifier.size(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 text = stringResource(R.string.url_direct_login),
                 style = SettingsLayout.itemStyle,

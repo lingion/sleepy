@@ -70,10 +70,10 @@ object WidgetEditScrollSection : WidgetEditSection {
                 onDismissRequest = { showConfirm = false },
                 title = { Text(stringResource(R.string.widget_scroll_dialog_title)) },
                 text = {
-                    androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                    androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
                         Text(stringResource(R.string.widget_scroll_dialog_body))
                         if (!nativeDialogActions) {
-                            androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(12.dp))
+                            androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(4.dp))
                             // 2026-09-16 用户: 裸 TextButton 无边界无色块 — 统一色块按钮行
                             actions()
                         }

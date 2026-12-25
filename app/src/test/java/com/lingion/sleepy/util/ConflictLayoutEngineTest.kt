@@ -1,6 +1,7 @@
 package com.lingion.sleepy.util
 
 import com.lingion.sleepy.data.entity.CourseEntity
+import com.lingion.sleepy.data.entity.encodeSelectedWeeks
 import com.lingion.sleepy.ui.component.CourseDrawItem
 import com.lingion.sleepy.ui.component.overlayMarkOrder
 import org.junit.Assert.assertEquals
@@ -233,5 +234,35 @@ class ConflictLayoutEngineTest {
         )
         assertEquals("过滤掉最上层后由首个补位", "Card:3 Card:2", draw(laidOut(2, 1, false), laidOut(3, 2, false)))
         assertEquals("", draw())
+    }
+
+    @Test
+    fun `days with hidden layers are found for courses that have no id yet`() {
+        fun days(vararg courses: CourseEntity) =
+            engine.daysWithHiddenLayers(courses.map { it.copy(id = 0) }, timeJson)
+
+        assertEquals(emptyList<Int>(), days())
+        assertEquals("两层都直接显示", emptyList<Int>(), days(c(1, 1, 3), c(2, 1, 4), c(3, 4, 6)))
+        assertEquals(listOf(2, 5), days(
+            c(1, 1, 2, day = 5), c(2, 1, 3, day = 5), c(3, 2, 4, day = 5),
+            c(4, 6, 7, day = 2), c(5, 6, 7, day = 2), c(6, 7, 8, day = 2),
+            c(7, 1, 2, day = 3), c(8, 1, 2, day = 3),
+        ))
+    }
+
+    @Test
+    fun `hidden layers are counted within one week and by real time`() {
+        fun days(vararg courses: CourseEntity) = engine.daysWithHiddenLayers(courses.toList(), timeJson)
+        val base = arrayOf(c(1, 1, 2), c(2, 1, 2))
+
+        assertEquals("前后半学期不同时上", emptyList<Int>(),
+            days(c(1, 1, 2), c(2, 1, 2).copy(endWeek = 8), c(3, 1, 2).copy(startWeek = 9)))
+        assertEquals("单双周不同时上", emptyList<Int>(),
+            days(c(1, 1, 2), c(2, 1, 2).copy(type = 1), c(3, 1, 2).copy(type = 2)))
+        assertEquals("双周课从第 2 周才同时出现", listOf(1), days(*base, c(3, 1, 2).copy(type = 2)))
+        assertEquals("只在列出的周次重叠", listOf(1),
+            days(*base, c(3, 1, 2).copy(type = 3, selectedWeeks = encodeSelectedWeeks(setOf(7)))))
+        assertEquals("节次相同但真实时间错开", emptyList<Int>(),
+            days(*base, own(3, "09:45", "10:30")))
     }
 }

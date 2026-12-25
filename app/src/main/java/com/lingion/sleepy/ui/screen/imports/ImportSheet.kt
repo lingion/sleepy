@@ -96,6 +96,8 @@ import com.lingion.sleepy.data.jw.WakeUpShareClient
 import com.lingion.sleepy.data.entity.PeriodTableEntity
 import com.lingion.sleepy.data.entity.SmartPeriodConfig
 import com.lingion.sleepy.data.entity.TimeTableEntity
+import com.lingion.sleepy.util.ConflictLayoutEngine
+import com.lingion.sleepy.util.CourseImportPolicy
 import com.lingion.sleepy.util.DateUtils
 import com.lingion.sleepy.util.TimeTableUtils
 import com.lingion.sleepy.data.parser.ImportText
@@ -155,6 +157,8 @@ fun AddTableScreen(
     var isLoading by remember { mutableStateOf(false) }
     var errorMsg by remember { mutableStateOf<String?>(null) }
     var preview by remember { mutableStateOf<ImportPreview?>(null) }
+    // 非空 = 用户在预览里选了覆盖, 正在核对名称、日期和作息
+    var replaceDecision by remember { mutableStateOf<ImportDecision?>(null) }
     var confirmedTableName by remember { mutableStateOf("") }
     var confirmedStartDate by remember { mutableStateOf("") }
     var confirmedTimeJson by remember { mutableStateOf("") }
@@ -168,6 +172,8 @@ fun AddTableScreen(
     var showExistingTables by remember { mutableStateOf(false) }
     // 2026-10-26 用户定令: 加课模式每条导入路径解析后先进入逐组勾选界面。
     var pendingSelection by remember { mutableStateOf<ImportPreview?>(null) }
+    // 外部打开的内容先问写到哪里: 新建, 还是追加到这张当前课表
+    var externalImport by remember { mutableStateOf<Pair<ImportPreview, TimeTableEntity>?>(null) }
     val canImport = !isLoading && (!addingCourses || state.tables.any { it.id == targetTableId })
     val aiPromptText = stringResource(R.string.ai_prompt_text)
     val aiPromptCopiedMsg = stringResource(R.string.import_ai_copied)
@@ -196,20 +202,40 @@ fun AddTableScreen(
                 value.parseResult.courses.maxOfOrNull { it.startNode + it.step - 1 } ?: 0)
         )
         confirmedBindPeriodTableId = null
+        replaceDecision = null
         preview = value
+    }
+
+    suspend fun startReplace(value: ImportPreview, decision: ImportDecision) {
+        val repo = SleepyApp.get().repository
+        val table = repo.getTable(value.targetTableId)
+        if (table == null) {
+            errorMsg = context.getString(R.string.manage_no_table)
+            return
+        }
+        val prefill = replacePrefill(value.parseResult, table, repo.effectivePeriodTable(table.id))
+        confirmedTableName = prefill.tableName
+        confirmedStartDate = prefill.startDate
+        confirmedTimeJson = prefill.timeJson
+        confirmedBindPeriodTableId = prefill.bindPeriodTableId
+        replaceDecision = decision
     }
 
     fun acceptPreview(value: ImportPreview?) {
         value ?: return
-        if (addingCourses && value.parseResult.courses.isEmpty()) {
+        if (value.targetTableId == 0L) {
+            commitPreview(value)
+        } else if (value.parseResult.courses.isEmpty()) {
             errorMsg = context.getString(R.string.import_content_empty)
-            return
-        }
-        if (addingCourses) {
+        } else {
             pendingSelection = value
-            return
         }
-        commitPreview(value)
+    }
+
+    suspend fun acceptExternalPreview(value: ImportPreview?) {
+        val current = if (value == null || value.parseResult.courses.isEmpty()) null
+            else externalAppendTarget(context, viewModel.state.value.selectedTableId)
+        if (value != null && current != null) externalImport = value to current else acceptPreview(value)
     }
 
     // 外部 app (文件管理器 / 其他课表 app) 通过 Intent 打开 json 时,
@@ -219,17 +245,21 @@ fun AddTableScreen(
     // 用 pendingImportText 引用做 key, 这样 ImportReceiverActivity 后续塞 text 进来会重新触发
     androidx.compose.runtime.LaunchedEffect(com.lingion.sleepy.MainActivity.pendingImportText) {
         val text = com.lingion.sleepy.MainActivity.pendingImportText
-        if (!text.isNullOrBlank()) {
+        // 加课页打开时收到外部内容, 留给随后打开的添加课表页处理
+        if (!addingCourses && !text.isNullOrBlank()) {
             com.lingion.sleepy.MainActivity.pendingImportText = null
-            isLoading = true
-            try {
-                val p = buildImportPreview(text, targetTableId, context) { msg -> errorMsg = msg }
-                acceptPreview(p)
-            } catch (e: Throwable) {
-                android.util.Log.e("Sleepy", "pending import preview failed", e)
-                errorMsg = readFailedFormat.format(e.message)
-            } finally {
-                isLoading = false
+            // 清空会改变本 effect 的 key 并取消它, 解析放到页面自己的协程里做
+            scope.launch {
+                isLoading = true
+                try {
+                    val p = buildImportPreview(text, targetTableId, context) { msg -> errorMsg = msg }
+                    acceptExternalPreview(p)
+                } catch (e: Throwable) {
+                    android.util.Log.e("Sleepy", "pending import preview failed", e)
+                    errorMsg = readFailedFormat.format(e.message)
+                } finally {
+                    isLoading = false
+                }
             }
         }
     }
@@ -246,7 +276,7 @@ fun AddTableScreen(
                 isLoading = true
                 try {
                     val p = buildImportPreview(text, targetTableId, context) { msg -> errorMsg = msg }
-                    acceptPreview(p)
+                    acceptExternalPreview(p)
                 } catch (e: Exception) {
                     errorMsg = readFailedFormat.format(e.message)
                 } finally {
@@ -330,7 +360,7 @@ fun AddTableScreen(
                     start = SettingsLayout.pageInset,
                     end = SettingsLayout.pageInset,
                     top = padding.calculateTopPadding() + 8.dp,
-                    bottom = padding.calculateBottomPadding() + 8.dp,
+                    bottom = padding.calculateBottomPadding() + 16.dp,
                 )
         ) {
             val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
@@ -392,7 +422,12 @@ fun AddTableScreen(
                     onClick = { showExistingTables = true }
                 )
                 if (!state.tables.any { it.id == targetTableId }) {
-                    Text(stringResource(R.string.manage_no_table_hint), color = colors.onSurfaceVariant)
+                    Text(
+                        text = stringResource(R.string.manage_no_table_hint),
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+                        style = SettingsLayout.descriptionStyle,
+                        color = colors.onSurfaceVariant,
+                    )
                 }
             }
             // 2026-10-26 用户定令: 子页面形态下「（将作为新课表创建）」提示行多余, 删除。
@@ -423,8 +458,8 @@ fun AddTableScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 56.dp, top = 4.dp, bottom = 8.dp, end = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                        .padding(start = 56.dp, top = 4.dp, bottom = 12.dp, end = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     TextField(
                         value = inputText,
@@ -506,7 +541,7 @@ fun AddTableScreen(
             )
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
             // 支持的导入类型
             if (SettingsLayout.isGlasmioSettings) {
@@ -516,7 +551,7 @@ fun AddTableScreen(
                     .fillMaxWidth()
                     .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                     .background(colors.surfaceContainer)
-                    .padding(14.dp)
+                    .padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 4.dp)
             ) {
                 Text(
                     text = stringResource(R.string.import_supported_formats),
@@ -561,9 +596,6 @@ fun AddTableScreen(
                     onDetail = { detailFormat = ImportFormat.HTML }
                 )
             }
-
-            // 2026-10-26 用户定令: 原底部通栏大按钮改方法行, 移入上方路径列表(行位 356)。
-            Spacer(modifier = Modifier.height(24.dp))
         }
 
         // 导入成功提示: 不再跳编辑课表页(假保存闸), 用 snackbar 明示已落库
@@ -650,7 +682,6 @@ fun AddTableScreen(
                             colors = SleepyTheme.fieldColors()
                         )
                         if (!nativeActions) {
-                            Spacer(modifier = Modifier.height(12.dp))
                             purePeriodActions()
                         }
                     }
@@ -660,7 +691,8 @@ fun AddTableScreen(
             )
             return@let
         }
-        if (!addingCourses) {
+        val replacing = replaceDecision
+        if (currentPreview.targetTableId == 0L || replacing != null) {
             ImportConfirmDialog(
                 startDate = confirmedStartDate,
                 tableName = confirmedTableName,
@@ -671,7 +703,9 @@ fun AddTableScreen(
                 onTableNameChange = { confirmedTableName = it },
                 onStartDateChange = { confirmedStartDate = it },
                 onTimeJsonChange = { confirmedTimeJson = it },
-                onDismiss = { if (!isLoading) preview = null },
+                // 覆盖时取消只退回预览, 可以改成追加
+                onDismiss = { if (!isLoading) { if (replacing != null) replaceDecision = null else preview = null } },
+                replaceTargetName = replacing?.let { currentPreview.targetTableName },
                 periodTableOptions = allPeriodTables.map {
                     com.lingion.sleepy.ui.component.PeriodTableOption(it.id, it.name, it.nodesPerDay)
                 },
@@ -683,7 +717,17 @@ fun AddTableScreen(
                         isLoading = true
                         scope.launch {
                             try {
-                                applyNewTableImport(
+                                if (replacing != null) applyTableReplace(
+                                    preview = currentPreview,
+                                    confirmedStartDateRaw = confirmedStartDate,
+                                    confirmedTableName = confirmedTableName,
+                                    confirmedTimeJson = confirmedTimeJson,
+                                    backupOriginal = replacing.backupOriginal,
+                                    context = context,
+                                    bindPeriodTableId = confirmedBindPeriodTableId,
+                                    onImported = { preview = null; importJustApplied = true; onImported() },
+                                    onError = { errorMsg = it },
+                                ) else applyNewTableImport(
                                     preview = currentPreview,
                                     confirmedStartDateRaw = confirmedStartDate,
                                     confirmedTableName = confirmedTableName,
@@ -706,13 +750,15 @@ fun AddTableScreen(
                 preview = currentPreview,
                 onDismiss = { if (!isLoading) preview = null },
                 isApplying = isLoading,
+                allowReplace = true,
                 dbgTagPrefix = "import_preview",
                 onApply = { decision ->
                     if (!isLoading) {
                         isLoading = true
                         scope.launch {
                             try {
-                                applyCourseImport(
+                                if (decision.replaceCurrent) startReplace(currentPreview, decision)
+                                else applyCourseImport(
                                     preview = currentPreview,
                                     decision = decision,
                                     context = context,
@@ -731,6 +777,27 @@ fun AddTableScreen(
         }
     }
 
+    externalImport?.let { (value, current) ->
+        ExternalImportTargetDialog(
+            tableName = current.name,
+            onNewTable = {
+                externalImport = null
+                acceptPreview(value)
+            },
+            onAppend = {
+                externalImport = null
+                scope.launch {
+                    try {
+                        acceptPreview(buildImportPreview(value.parseResult, current.id, context))
+                    } catch (e: Exception) {
+                        errorMsg = readFailedFormat.format(e.message)
+                    }
+                }
+            },
+            onDismiss = { externalImport = null },
+        )
+    }
+
     // 2026-10-26 用户定令: 加课模式解析后先勾选, 确认才进 ImportPreviewDialog。
     pendingSelection?.let { staged ->
         CourseSelectionSheet(
@@ -744,7 +811,7 @@ fun AddTableScreen(
                     errorMsg = context.getString(R.string.import_selection_empty)
                 } else {
                     scope.launch {
-                        commitPreview(buildImportPreview(staged.parseResult.copy(courses = filtered), targetTableId, context))
+                        commitPreview(buildImportPreview(staged.parseResult.copy(courses = filtered), staged.targetTableId, context))
                     }
                 }
             }
@@ -877,7 +944,7 @@ private fun ImportMethodsGrouped(
                 modifier = Modifier.dbgTag("import_paste", text = stringResource(R.string.import_paste), role = "button"),
             )
             if (textExpanded) {
-                SettingsGroupedContent(horizontalInset = SettingsLayout.cardInset, verticalInset = 16.dp) {
+                SettingsGroupedContent(horizontalInset = SettingsLayout.cardInset, verticalInset = 12.dp) {
                     TextField(
                         value = inputText,
                         onValueChange = onInputTextChange,
@@ -890,7 +957,6 @@ private fun ImportMethodsGrouped(
                         shape = SleepyTheme.fieldShape,
                         colors = SleepyTheme.fieldColors(),
                     )
-                    Spacer(Modifier.height(12.dp))
                     SleepyGlassActionButton(
                         onClick = onParse,
                         modifier = Modifier
@@ -1016,12 +1082,13 @@ private fun ImportMethodRow(
             .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
             .clickable(enabled = enabled, onClick = onClick)
             .then(dbgTag?.let { Modifier.dbgTag(it, text = label, role = "button") } ?: Modifier)
-            .padding(vertical = 14.dp, horizontal = 4.dp),
+            .padding(vertical = 8.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         ImportMethodIcon(icon)
         Column(
-            modifier = Modifier.weight(1f).padding(start = SleepyTheme.Spacing.sm)
+            modifier = Modifier.weight(1f).padding(start = SleepyTheme.Spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap),
         ) {
             Text(
                 text = label,
@@ -1081,9 +1148,7 @@ private fun FormatRow(name: String, desc: String, dbgTag: String? = null, onDeta
     val nameStyle = SettingsLayout.itemStyle
     val descriptionStyle = MaterialTheme.typography.bodySmall
     BoxWithConstraints(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 3.dp),
+        modifier = Modifier.fillMaxWidth(),
     ) {
         val nameWidth = with(density) {
             textMeasurer.measure(name, style = nameStyle, softWrap = false, maxLines = 1).size.width.toDp()
@@ -1122,7 +1187,7 @@ private fun FormatRow(name: String, desc: String, dbgTag: String? = null, onDeta
                 color = colors.primary,
             )
             if (stackText) {
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     nameText(Modifier.fillMaxWidth())
                     descriptionText(Modifier.fillMaxWidth())
                 }
@@ -1230,41 +1295,45 @@ private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant
                 )
-                Text(
-                    text = stringResource(R.string.format_help_spec),
-                    style = SettingsLayout.cardTitleStyle,
-                    color = colors.onSurface
-                )
-                stringArrayResource(specRes).forEach { item ->
-                    Row {
-                        Text(
-                            text = "•",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.primary,
-                            modifier = Modifier.padding(end = 8.dp)
-                        )
-                        Text(
-                            text = item,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.onSurfaceVariant
-                        )
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = stringResource(R.string.format_help_spec),
+                        style = SettingsLayout.cardTitleStyle,
+                        color = colors.onSurface
+                    )
+                    stringArrayResource(specRes).forEach { item ->
+                        Row {
+                            Text(
+                                text = "•",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.primary,
+                                modifier = Modifier.padding(end = 8.dp)
+                            )
+                            Text(
+                                text = item,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.onSurfaceVariant
+                            )
+                        }
                     }
                 }
-                Text(
-                    text = stringResource(R.string.format_help_example),
-                    style = SettingsLayout.cardTitleStyle,
-                    color = colors.onSurface
-                )
-                Text(
-                    text = stringResource(exampleRes),
-                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-                    color = colors.onSurface,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
-                        .background(colors.surfaceContainer)
-                        .padding(12.dp)
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(R.string.format_help_example),
+                        style = SettingsLayout.cardTitleStyle,
+                        color = colors.onSurface
+                    )
+                    Text(
+                        text = stringResource(exampleRes),
+                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                        color = colors.onSurface,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
+                            .background(colors.surfaceContainer)
+                            .padding(12.dp)
+                    )
+                }
                 // 纯文本独有: AI 转换课表 Prompt (可复制)
                 if (format == ImportFormat.PLAIN) {
                     Column(
@@ -1272,19 +1341,21 @@ private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
                             .fillMaxWidth()
                             .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                             .background(colors.primaryContainer)
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text(
-                            text = stringResource(R.string.ai_prompt_title),
-                            style = SettingsLayout.cardTitleStyle,
-                            color = colors.onPrimaryContainer
-                        )
-                        Text(
-                            text = stringResource(R.string.ai_prompt_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.onPrimaryContainer
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                text = stringResource(R.string.ai_prompt_title),
+                                style = SettingsLayout.cardTitleStyle,
+                                color = colors.onPrimaryContainer
+                            )
+                            Text(
+                                text = stringResource(R.string.ai_prompt_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.onPrimaryContainer
+                            )
+                        }
                         Text(
                             text = aiPromptText,
                             style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, fontSize = MaterialTheme.typography.labelSmall.fontSize),
@@ -1293,7 +1364,7 @@ private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
                                 .fillMaxWidth()
                                 .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
                                 .background(colors.surfaceContainer)
-                                .padding(10.dp)
+                                .padding(12.dp)
                         )
                         var promptCopied by remember { mutableStateOf(false) }
                         LaunchedEffect(promptCopied) {
@@ -1324,7 +1395,7 @@ private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
                                     tint = if (nativeActions) LocalContentColor.current else colors.onPrimary,
                                     modifier = Modifier.size(16.dp)
                                 )
-                                Spacer(modifier = Modifier.width(6.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
                                 Text(stringResource(if (promptCopied) R.string.copied else R.string.copy_prompt), color = if (nativeActions) Color.Unspecified else colors.onPrimary)
                             }
                         }
@@ -1371,7 +1442,48 @@ internal data class ImportPreview(
 internal data class ImportDecision(
     val backupOriginal: Boolean = true,
     val appendConflicts: Boolean = false,
+    val replaceCurrent: Boolean = false,
 )
+
+/** What the confirm dialog starts from when an import replaces [table]. */
+internal data class ReplacePrefill(
+    val tableName: String,
+    val startDate: String,
+    val timeJson: String,
+    val bindPeriodTableId: Long?,
+)
+
+/**
+ * Imported values win; whatever the import does not declare keeps the timetable's own value.
+ * A bound bell schedule stays bound unless the import declares different slots.
+ */
+internal fun replacePrefill(
+    parsed: ScheduleParser.ParseResult, table: TimeTableEntity, bound: PeriodTableEntity?
+): ReplacePrefill {
+    val declared = parsed.timeJson.isNotBlank()
+    val keepBound = bound?.takeIf {
+        val rows = TimeTableUtils.parseTimeSlotRows(parsed.timeJson)
+        // A seasonal schedule also matches through today's times, which is what a timetable copied inside the app carries.
+        !declared || rows == TimeTableUtils.parseTimeSlotRows(it.timeJson) ||
+            rows == TimeTableUtils.parseTimeSlotRows(it.effectiveTimeJson())
+    }
+    return ReplacePrefill(
+        tableName = parsed.tableName.takeUnless { it.isBlank() || ScheduleParser.TableField.NAME in parsed.undeclared } ?: table.name,
+        startDate = parsed.startDate.takeUnless { it.isBlank() || ScheduleParser.TableField.START_DATE in parsed.undeclared } ?: table.startDate,
+        timeJson = keepBound?.timeJson ?: TimeTableUtils.mergeMostComplete(
+            currentJson = if (declared) "" else table.timeJson,
+            incomingJson = parsed.timeJson,
+            requiredNodeCount = maxOf(parsed.nodesPerDay, parsed.courses.maxOfOrNull { it.startNode + it.step - 1 } ?: 0)
+        ),
+        bindPeriodTableId = keepBound?.id,
+    )
+}
+
+/** An import that does not state its week count can lengthen the timetable, never shorten it. */
+internal fun replacedMaxWeek(parsed: ScheduleParser.ParseResult, currentMaxWeek: Int): Int {
+    val declared = parsed.maxWeek.takeIf { it > 0 && ScheduleParser.TableField.MAX_WEEK !in parsed.undeclared }
+    return maxOf(declared ?: currentMaxWeek, parsed.courses.maxOfOrNull { it.endWeek } ?: 0)
+}
 
 @Composable
 internal fun ImportPreviewDialog(
@@ -1383,15 +1495,24 @@ internal fun ImportPreviewDialog(
     onExportDiagnostics: (() -> Unit)? = null,
     // 页面级提示，导出排查包的结果要在弹窗内另显示一份
     diagnosticStatus: String? = null,
-    // 调试台语义身份前缀: <prefix>_backup/_append/_dismiss/_apply; null = 不打标
+    // 教务导入已有独立的更新流程, 只有文件和文本导入提供覆盖
+    allowReplace: Boolean = false,
+    // 调试台语义身份前缀: <prefix>_backup/_append/_replace/_dismiss/_apply; null = 不打标
     dbgTagPrefix: String? = null
 ) {
     val nativeActions = LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
     // Prevent repeated submissions while the selected import is being saved.
     var backupOriginal by rememberSaveable(preview.targetTableId) { mutableStateOf(true) }
     var appendConflicts by rememberSaveable(preview.targetTableId) { mutableStateOf(false) }
+    var replaceCurrent by rememberSaveable(preview.targetTableId) { mutableStateOf(false) }
     var diagnosticsExpanded by rememberSaveable(preview.targetTableId) { mutableStateOf(false) }
-    val apply = { if (!isApplying) onApply(ImportDecision(backupOriginal, appendConflicts)) }
+    val decision = ImportDecision(backupOriginal, appendConflicts, replaceCurrent)
+    val apply = { if (!isApplying) onApply(decision) }
+    // 覆盖后原课程全部移除, 冲突数量和冲突列表不再有意义
+    val comparesExisting = preview.targetTableId != 0L && !replaceCurrent
+    val overlapDays = remember(preview, appendConflicts, comparesExisting) {
+        newlyOverlappedDays(preview, appendConflicts, comparesExisting)
+    }
     val exportOutcome = rememberDialogOutcome(diagnosticStatus, preview.targetTableId)
     val colors = MaterialTheme.colorScheme
     AlertDialog(
@@ -1399,7 +1520,7 @@ internal fun ImportPreviewDialog(
         titleContentColor = colors.onSurface,
         textContentColor = colors.onSurfaceVariant,
         title = {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(R.string.import_preview_title), style = MaterialTheme.typography.titleLarge)
                 if (preview.targetTableId == 0L) {
                     Text(
@@ -1419,11 +1540,11 @@ internal fun ImportPreviewDialog(
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 if (parserWarning != null) {
                     Text(parserWarning, color = colors.onErrorContainer,
-                        modifier = Modifier.fillMaxWidth().clip(importNoticeShape()).background(colors.errorContainer).padding(12.dp))
+                        modifier = Modifier.fillMaxWidth().clip(importNoticeShape()).background(colors.errorContainer).padding(horizontal = 16.dp, vertical = 12.dp))
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -1436,7 +1557,7 @@ internal fun ImportPreviewDialog(
                         fg = colors.onPrimaryContainer,
                         modifier = Modifier.weight(1f)
                     )
-                    if (preview.targetTableId != 0L) {
+                    if (comparesExisting) {
                         PreviewMetricCard(
                             label = stringResource(R.string.import_conflicts),
                             value = preview.conflictCount.toString(),
@@ -1458,12 +1579,12 @@ internal fun ImportPreviewDialog(
                         .fillMaxWidth()
                         .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                         .background(colors.surfaceContainer)
-                        .padding(14.dp),
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     PreviewInfoRow(stringResource(R.string.import_table_name), preview.parseResult.tableName)
                     PreviewInfoRow(stringResource(R.string.import_start_date), preview.parseResult.startDate)
-                    if (preview.targetTableId != 0L) {
+                    if (comparesExisting) {
                         PreviewInfoRow(
                             stringResource(R.string.import_suggestion),
                             when {
@@ -1479,8 +1600,8 @@ internal fun ImportPreviewDialog(
                             .fillMaxWidth()
                             .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                             .background(colors.secondaryContainer)
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
                             text = stringResource(R.string.import_multi_location_warning),
@@ -1506,14 +1627,14 @@ internal fun ImportPreviewDialog(
                         }
                     }
                 }
-                if (preview.conflicts.isNotEmpty()) {
+                if (comparesExisting && preview.conflicts.isNotEmpty()) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                             .background(colors.surfaceContainer)
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
                             text = stringResource(R.string.import_conflicts),
@@ -1544,8 +1665,8 @@ internal fun ImportPreviewDialog(
                             .fillMaxWidth()
                             .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                             .background(colors.errorContainer)
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
                             text = stringResource(R.string.import_dropped_title, dropped.size),
@@ -1581,8 +1702,8 @@ internal fun ImportPreviewDialog(
                             .fillMaxWidth()
                             .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                             .background(colors.secondaryContainer)
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
                             text = stringResource(R.string.import_warnings_title),
@@ -1605,6 +1726,7 @@ internal fun ImportPreviewDialog(
                         }
                     }
                 }
+                OverlapNoticeCard(overlapDays)
                 onExportDiagnostics?.let { exportDiagnostics ->
                     Column(
                         modifier = Modifier.fillMaxWidth(),
@@ -1659,68 +1781,34 @@ internal fun ImportPreviewDialog(
         confirmButton = {
             // AlertDialog reserves its action area before measuring the scrollable details.
             // Keep import choices here so conflicts and warnings cannot scroll them out of view.
-            if (nativeActions) {
-                Column(Modifier.nativeGlassAlertActionGroupLayout().fillMaxWidth()) {
-                    if (preview.targetTableId != 0L) {
-                        Column(
-                            Modifier.padding(
-                                start = NativeGlassAlertActionMetrics.inset,
-                                end = NativeGlassAlertActionMetrics.inset,
-                                top = NativeGlassAlertActionMetrics.inset,
-                            ),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            ImportOptionSwitch(
-                                title = stringResource(R.string.import_backup_original),
-                                subtitle = stringResource(R.string.import_backup_original_sub),
-                                checked = backupOriginal,
-                                enabled = !isApplying,
-                                dbgTag = dbgTagPrefix?.let { "${it}_backup" },
-                                onCheckedChange = { backupOriginal = it },
-                            )
-                            ImportOptionSwitch(
-                                title = stringResource(R.string.import_append_conflicts_option),
-                                subtitle = stringResource(R.string.import_append_conflicts_option_sub),
-                                checked = appendConflicts,
-                                enabled = !isApplying,
-                                dbgTag = dbgTagPrefix?.let { "${it}_append" },
-                                onCheckedChange = { appendConflicts = it },
-                            )
-                        }
-                    }
-                    DialogActionButtons(
-                        confirmText = stringResource(R.string.ok),
-                        onConfirm = apply,
-                        confirmEnabled = !isApplying,
-                        dismissText = stringResource(R.string.cancel),
-                        onDismiss = onDismiss,
-                        dismissEnabled = !isApplying,
-                        dbgTagPrefix = dbgTagPrefix,
-                        confirmDbgTag = dbgTagPrefix?.let { "${it}_apply" },
-                    )
-                }
-            } else Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                if (preview.targetTableId != 0L) {
-                    ImportOptionSwitch(
-                        title = stringResource(R.string.import_backup_original),
-                        subtitle = stringResource(R.string.import_backup_original_sub),
-                        checked = backupOriginal,
-                        enabled = !isApplying,
-                        dbgTag = dbgTagPrefix?.let { "${it}_backup" },
-                        onCheckedChange = { backupOriginal = it },
-                    )
-                    ImportOptionSwitch(
-                        title = stringResource(R.string.import_append_conflicts_option),
-                        subtitle = stringResource(R.string.import_append_conflicts_option_sub),
-                        checked = appendConflicts,
-                        enabled = !isApplying,
-                        dbgTag = dbgTagPrefix?.let { "${it}_append" },
-                        onCheckedChange = { appendConflicts = it },
-                    )
-                }
+            val options: @Composable () -> Unit = {
+                ImportOptionSwitch(
+                    title = stringResource(R.string.import_backup_original),
+                    subtitle = stringResource(R.string.import_backup_original_sub),
+                    checked = backupOriginal,
+                    enabled = !isApplying,
+                    dbgTag = dbgTagPrefix?.let { "${it}_backup" },
+                    onCheckedChange = { backupOriginal = it },
+                )
+                ImportOptionSwitch(
+                    title = stringResource(R.string.import_append_conflicts_option),
+                    subtitle = stringResource(R.string.import_append_conflicts_option_sub),
+                    checked = appendConflicts,
+                    // Nothing is left to conflict with once the timetable is replaced.
+                    enabled = !isApplying && !replaceCurrent,
+                    dbgTag = dbgTagPrefix?.let { "${it}_append" },
+                    onCheckedChange = { appendConflicts = it },
+                )
+                if (allowReplace) ImportOptionSwitch(
+                    title = stringResource(R.string.import_replace_current),
+                    subtitle = stringResource(R.string.import_replace_current_sub),
+                    checked = replaceCurrent,
+                    enabled = !isApplying,
+                    dbgTag = dbgTagPrefix?.let { "${it}_replace" },
+                    onCheckedChange = { replaceCurrent = it },
+                )
+            }
+            val buttons: @Composable () -> Unit = {
                 DialogActionButtons(
                     confirmText = stringResource(R.string.ok),
                     onConfirm = apply,
@@ -1731,6 +1819,27 @@ internal fun ImportPreviewDialog(
                     dbgTagPrefix = dbgTagPrefix,
                     confirmDbgTag = dbgTagPrefix?.let { "${it}_apply" },
                 )
+            }
+            if (nativeActions) {
+                Column(Modifier.nativeGlassAlertActionGroupLayout().fillMaxWidth()) {
+                    if (preview.targetTableId != 0L) {
+                        Column(
+                            Modifier.padding(
+                                start = NativeGlassAlertActionMetrics.inset,
+                                end = NativeGlassAlertActionMetrics.inset,
+                                top = NativeGlassAlertActionMetrics.inset,
+                            ),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) { options() }
+                    }
+                    buttons()
+                }
+            } else Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                if (preview.targetTableId != 0L) options()
+                buttons()
             }
         },
         dismissButton = {}
@@ -1749,9 +1858,9 @@ private fun ImportOptionSwitch(
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
             Text(title, style = SettingsLayout.itemStyle, color = MaterialTheme.colorScheme.onSurface)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -1776,7 +1885,7 @@ private fun PreviewMetricCard(
         modifier = modifier
             .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
             .background(bg)
-            .padding(vertical = 12.dp, horizontal = 10.dp),
+            .padding(vertical = 12.dp, horizontal = 8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Text(text = label, style = MaterialTheme.typography.labelSmall, color = fg.copy(alpha = SleepyTheme.Alpha.highContent))
@@ -1787,7 +1896,7 @@ private fun PreviewMetricCard(
 @Composable
 private fun PreviewInfoRow(label: String, value: String) {
     val colors = MaterialTheme.colorScheme
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(text = label, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         Text(text = value, style = MaterialTheme.typography.bodyMedium, color = colors.onSurface)
     }
@@ -1811,7 +1920,9 @@ private fun ImportConfirmDialog(
     selectedPeriodTableId: Long? = null,
     onSelectPeriodTable: (Long?) -> Unit = {},
     // id -> timeJson, 绑表时确认校验/落库以表 timeJson 为真源 (用户反馈 2026-09-20 误报修复)
-    periodTableTimeJsonById: Map<Long, String> = emptyMap()
+    periodTableTimeJsonById: Map<Long, String> = emptyMap(),
+    // 非空 = 覆盖这张课表, 说明和确认按钮换成覆盖的措辞
+    replaceTargetName: String? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val nativeActions = LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
@@ -1837,9 +1948,16 @@ private fun ImportConfirmDialog(
         )
     }
     var errorMsg by remember { mutableStateOf<String?>(null) }
+    val overlapTimeJson = selectedPeriodTableId?.let { periodTableTimeJsonById[it] } ?: timeJson
+    val overlapDays = remember(parseResult, overlapTimeJson) {
+        ConflictLayoutEngine.daysWithHiddenLayers(parseResult.courses, overlapTimeJson)
+    }
     val actions: @Composable () -> Unit = {
         DialogActionButtons(
-            confirmText = stringResource(R.string.ok),
+            confirmText = stringResource(
+                if (replaceTargetName != null) R.string.import_replace_current else R.string.ok
+            ),
+            destructive = replaceTargetName != null,
             confirmEnabled = !isApplying,
             onConfirm = {
                 if (isApplying) return@DialogActionButtons
@@ -1888,6 +2006,7 @@ private fun ImportConfirmDialog(
                         content = colors.onErrorContainer,
                     )
                 }
+                OverlapNoticeCard(overlapDays)
                 if (parseResult.warnings.isNotEmpty()) {
                     ImportNoticeCard(
                         title = stringResource(R.string.import_warnings_title),
@@ -1898,7 +2017,8 @@ private fun ImportConfirmDialog(
                     )
                 }
                 Text(
-                    text = stringResource(R.string.import_confirm_body),
+                    text = replaceTargetName?.let { stringResource(R.string.import_replace_body, it) }
+                        ?: stringResource(R.string.import_confirm_body),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant
                 )
@@ -1952,7 +2072,6 @@ private fun ImportConfirmDialog(
                     )
                 }
                 if (!nativeActions) {
-                    Spacer(modifier = Modifier.height(12.dp))
                     actions()
                 }
             }
@@ -1967,6 +2086,40 @@ private fun ImportConfirmDialog(
 internal fun importNoticeShape() =
     if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large
 
+/** 写入后才会超过默认显示层数的星期; 当前课表原本就超过的不重复提示。 */
+internal fun newlyOverlappedDays(
+    preview: ImportPreview,
+    appendConflicts: Boolean,
+    comparesExisting: Boolean,
+): List<Int> {
+    val incoming = preview.parseResult.courses
+    val timeJson = preview.effectiveTimeJson
+    if (!comparesExisting) return ConflictLayoutEngine.daysWithHiddenLayers(incoming, timeJson)
+    val existing = preview.existingCourses
+    val added = CourseImportPolicy.selectIncoming(incoming, existing, appendConflicts, timeJson)
+    return ConflictLayoutEngine.daysWithHiddenLayers(existing + added, timeJson) -
+        ConflictLayoutEngine.daysWithHiddenLayers(existing, timeJson).toSet()
+}
+
+@Composable
+private fun OverlapNoticeCard(days: List<Int>) {
+    if (days.isEmpty()) return
+    val context = LocalContext.current
+    val separator = stringResource(R.string.course_detail_name_separator)
+    ImportNoticeCard(
+        title = stringResource(R.string.import_overlap_title),
+        lines = listOf(
+            stringResource(
+                R.string.import_overlap_body,
+                days.joinToString(separator) { DateUtils.localizedDay(it, context) },
+            )
+        ),
+        limit = 1,
+        container = MaterialTheme.colorScheme.secondaryContainer,
+        content = MaterialTheme.colorScheme.onSecondaryContainer,
+    )
+}
+
 /** 确认弹窗里的提示块: 最多列 [limit] 行, 其余只报条数。 */
 @Composable
 private fun ImportNoticeCard(
@@ -1977,8 +2130,8 @@ private fun ImportNoticeCard(
     content: androidx.compose.ui.graphics.Color,
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth().clip(importNoticeShape()).background(container).padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        modifier = Modifier.fillMaxWidth().clip(importNoticeShape()).background(container).padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Text(title, style = SettingsLayout.cardTitleStyle, color = content)
         lines.take(limit).forEach {
@@ -2091,6 +2244,54 @@ internal fun createImportPreview(
     effectiveTimeJson = effectiveTimeJson,
 )
 
+/**
+ * The timetable shown on the home page; null when there is nothing to append to.
+ * The saved selection only covers a cold start: it goes stale when an import makes another timetable the default.
+ */
+internal suspend fun externalAppendTarget(context: Context, shownTableId: Long? = null): TimeTableEntity? {
+    val repo = SleepyApp.get().repository
+    return shownTableId?.let { repo.getTable(it) }
+        ?: com.lingion.sleepy.util.AppPrefs.getCurrentTableId(context)?.let { repo.getTable(it) }
+        ?: repo.getDefaultTable()
+}
+
+@Composable
+internal fun ExternalImportTargetDialog(
+    tableName: String,
+    onNewTable: () -> Unit,
+    onAppend: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val nativeActions = LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
+    val actions: @Composable () -> Unit = {
+        DialogActionButtons(
+            confirmText = stringResource(R.string.create_table_title),
+            onConfirm = onNewTable,
+            dismissText = stringResource(R.string.cancel),
+            onDismiss = onDismiss,
+            thirdText = stringResource(R.string.import_external_append),
+            onThird = onAppend,
+            thirdDestructive = false,
+            dbgTagPrefix = "import_external",
+        )
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.import_external_title)) },
+        text = {
+            Column {
+                Text(stringResource(R.string.import_external_body, tableName))
+                if (!nativeActions) {
+                    Spacer(Modifier.height(16.dp))
+                    actions()
+                }
+            }
+        },
+        confirmButton = { if (nativeActions) actions() },
+        dismissButton = {},
+    )
+}
+
 internal suspend fun applyCourseImport(
     preview: ImportPreview,
     decision: ImportDecision,
@@ -2163,6 +2364,74 @@ private suspend fun applyPurePeriodImport(
     }
 }
 
+/** The timetable described by the confirm dialog, with its private bell schedule unless one is bound. */
+private fun confirmedImportTable(
+    preview: ImportPreview,
+    confirmedStartDateRaw: String,
+    confirmedTableName: String,
+    confirmedTimeJson: String,
+    context: Context,
+    bindPeriodTableId: Long?,
+    confirmedSmartConfigJson: String = "",
+    confirmedComboScheduleJson: String = "",
+    fromConfirmedJwImport: Boolean = false,
+): Pair<TimeTableEntity, PeriodTableEntity?> {
+    val nodes = TimeTableUtils.parseTimeSlotRows(confirmedTimeJson).maxOfOrNull { it.node }
+        ?: preview.parseResult.nodesPerDay.coerceAtLeast(1)
+    val tableName = confirmedTableName.trim().ifBlank { context.getString(R.string.default_table_name) }
+    val importedPeriod = com.lingion.sleepy.util.importedPeriodTableDraft(
+        bindingId = bindPeriodTableId,
+        name = preview.parseResult.periodTable?.name?.takeIf { it.isNotBlank() } ?: tableName,
+        confirmedTimeJson = confirmedTimeJson,
+        comboScheduleJson = confirmedComboScheduleJson,
+    )?.copy(nodesPerDay = nodes, smartConfigJson = confirmedSmartConfigJson)
+    return TimeTableEntity(
+        name = tableName,
+        startDate = DateUtils.normalizeStartDate(confirmedStartDateRaw),
+        maxWeek = maxOf(preview.parseResult.maxWeek, preview.parseResult.courses.maxOfOrNull { it.endWeek } ?: 20),
+        nodesPerDay = nodes,
+        timeJson = confirmedTimeJson,
+        smartConfigJson = confirmedSmartConfigJson,
+        importSourceJson = preview.parseResult.importSourceJson,
+        jwSchoolSourceJson = preview.parseResult.jwSchoolSourceJson,
+        jwSchoolSourceVerified = fromConfirmedJwImport && preview.parseResult.jwSchoolSourceJson.isNotBlank(),
+        periodTableId = bindPeriodTableId,
+    ) to importedPeriod
+}
+
+/** Replace the timetable the preview points at; the user has confirmed name, start date and bell schedule. */
+internal suspend fun applyTableReplace(
+    preview: ImportPreview,
+    confirmedStartDateRaw: String,
+    confirmedTableName: String,
+    confirmedTimeJson: String,
+    backupOriginal: Boolean,
+    context: Context,
+    onImported: () -> Unit,
+    onError: (String) -> Unit,
+    bindPeriodTableId: Long? = null,
+) {
+    val repo = SleepyApp.get().repository
+    val target = repo.getTable(preview.targetTableId)
+    if (target == null) {
+        onError(context.getString(R.string.manage_no_table))
+        return
+    }
+    val (table, period) = confirmedImportTable(
+        preview, confirmedStartDateRaw, confirmedTableName, confirmedTimeJson, context, bindPeriodTableId
+    )
+    repo.replaceTableWithImport(
+        tableId = target.id,
+        imported = table.copy(maxWeek = replacedMaxWeek(preview.parseResult, target.maxWeek)),
+        courses = preview.parseResult.courses,
+        periodTable = period,
+        bindPeriodTableId = bindPeriodTableId,
+        keepGroups = preview.parseResult.groupIdsAuthoritative,
+        backupName = if (backupOriginal) context.getString(R.string.import_backup_name, target.name) else null,
+    )
+    onImported()
+}
+
 /** New-table imports cannot modify an existing timetable. */
 internal suspend fun applyNewTableImport(
     preview: ImportPreview,
@@ -2177,29 +2446,12 @@ internal suspend fun applyNewTableImport(
     fromConfirmedJwImport: Boolean = false,
 ) {
     val repo = SleepyApp.get().repository
-    val confirmedStartDate = DateUtils.normalizeStartDate(confirmedStartDateRaw)
-    val nodes = TimeTableUtils.parseTimeSlotRows(confirmedTimeJson).maxOfOrNull { it.node }
-        ?: preview.parseResult.nodesPerDay.coerceAtLeast(1)
-    val tableName = confirmedTableName.trim().ifBlank { context.getString(R.string.default_table_name) }
-    val importedPeriod = com.lingion.sleepy.util.importedPeriodTableDraft(
-        bindingId = bindPeriodTableId,
-        name = preview.parseResult.periodTable?.name?.takeIf { it.isNotBlank() } ?: tableName,
-        confirmedTimeJson = confirmedTimeJson,
-        comboScheduleJson = confirmedComboScheduleJson,
-    )?.copy(nodesPerDay = nodes, smartConfigJson = confirmedSmartConfigJson)
+    val (table, importedPeriod) = confirmedImportTable(
+        preview, confirmedStartDateRaw, confirmedTableName, confirmedTimeJson, context, bindPeriodTableId,
+        confirmedSmartConfigJson, confirmedComboScheduleJson, fromConfirmedJwImport
+    )
     repo.importNewTable(
-        table = TimeTableEntity(
-            name = tableName,
-            startDate = confirmedStartDate,
-            maxWeek = maxOf(preview.parseResult.maxWeek, preview.parseResult.courses.maxOfOrNull { it.endWeek } ?: 20),
-            nodesPerDay = nodes,
-            timeJson = confirmedTimeJson,
-            smartConfigJson = confirmedSmartConfigJson,
-            importSourceJson = preview.parseResult.importSourceJson,
-            jwSchoolSourceJson = preview.parseResult.jwSchoolSourceJson,
-            jwSchoolSourceVerified = fromConfirmedJwImport && preview.parseResult.jwSchoolSourceJson.isNotBlank(),
-            periodTableId = bindPeriodTableId,
-        ),
+        table = table,
         courses = preview.parseResult.courses,
         periodTable = importedPeriod,
         bindPeriodTableId = bindPeriodTableId,

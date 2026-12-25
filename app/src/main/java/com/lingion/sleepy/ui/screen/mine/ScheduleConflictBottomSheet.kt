@@ -92,7 +92,7 @@ fun ScheduleConflictBottomSheet(
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onSurfaceVariant
             )
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             ConflictOption(
                 title = stringResource(R.string.schedule_conflict_option_detach_title),
@@ -114,7 +114,7 @@ fun ScheduleConflictBottomSheet(
                 subtitle = syncSub,
                 onClick = { onSelect(SchedulePolicy.SYNC) }
             )
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             // 「取消」= 撤销本次作息改动, 其他字段草稿保留
             if (LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null) {
@@ -129,7 +129,7 @@ fun ScheduleConflictBottomSheet(
                         .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                         .background(colors.secondaryContainer)
                         .clickable(onClick = onCancel)
-                        .padding(vertical = 14.dp),
+                        .padding(vertical = 12.dp),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -158,14 +158,14 @@ private fun ConflictOption(
             .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
             .background(colors.surfaceContainer)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp)
+            .padding(horizontal = 16.dp, vertical = 16.dp)
     ) {
         Text(
             text = title,
             style = SettingsLayout.itemStyle,
             color = colors.onSurface
         )
-        Spacer(modifier = Modifier.height(2.dp))
+        Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = subtitle,
             style = MaterialTheme.typography.bodySmall,

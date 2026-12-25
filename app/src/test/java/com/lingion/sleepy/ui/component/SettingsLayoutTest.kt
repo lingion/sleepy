@@ -39,6 +39,9 @@ import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.ui.component.liquidglass.GlassHost
 import com.lingion.sleepy.ui.component.liquidglass.LocalDockInputTimeNanos
 import com.lingion.sleepy.ui.component.liquidglass.ProvideSleepyGlasmioTheme
+import com.lingion.sleepy.ui.screen.mine.ReminderCard
+import com.lingion.sleepy.ui.screen.mine.ReminderHeaderRow
+import com.lingion.sleepy.ui.screen.mine.ReminderReliabilityCard
 import com.lingion.sleepy.ui.screen.mine.WidgetSettingsScreen
 import com.lingion.sleepy.ui.screen.widget.WidgetEditAliasSection
 import com.lingion.sleepy.ui.screen.widget.WidgetEditScope
@@ -46,6 +49,9 @@ import com.lingion.sleepy.ui.screen.widget.WidgetEditScrollSection
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.SleepyThemeProvider
 import com.lingion.sleepy.ui.theme.UiStyle
+import com.lingion.sleepy.widget.notification.BackgroundReliabilitySnapshot
+import com.lingion.sleepy.widget.notification.LiveCardVendor
+import com.lingion.sleepy.widget.notification.VendorCapabilityState
 import io.github.neoruaa.glasmio.core.LocalGlassColors
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -192,6 +198,40 @@ class SettingsLayoutTest {
         }
         compose.onNodeWithText("显示设置").performClick()
         compose.onNodeWithText("显示日期").assertDoesNotExist()
+    }
+
+    @Test fun one_line_card_heading_is_as_tall_as_a_row() {
+        for (style in UiStyle.entries) {
+            show(style) { Column(Modifier.testTag("card")) { SettingsCard("折叠卡", expanded = false, onToggle = {}) {} } }
+            assertEquals("$style", px(52).toFloat(), box("card").height, px(4))
+        }
+    }
+
+    /** 卡片不再额外加上下内距: 单行的提醒卡就是一行的高度, 说明只多出自己的那一行。 */
+    @Test fun reminder_card_adds_no_blank_above_or_below_its_row() {
+        for (style in UiStyle.entries) {
+            show(style) {
+                Column(Modifier.testTag("card")) { ReminderCard { ReminderHeaderRow("每日摘要", "每晚推送明日课程", false, {}) } }
+            }
+            assertTrue("$style 上方空白", bounds("每日摘要").top - box("card").top <= px(16))
+            assertTrue("$style 下方空白", box("card").bottom - bounds("每晚推送明日课程").bottom <= px(16))
+            assertTrue("$style 标题与说明", bounds("每晚推送明日课程").top - bounds("每日摘要").bottom <= px(6))
+        }
+    }
+
+    @Test fun reliability_lines_sit_close_together_when_nothing_needs_fixing() {
+        val ready = BackgroundReliabilitySnapshot(
+            vendor = LiveCardVendor.GENERIC, notificationPermissionGranted = true, exactAlarmAllowed = true,
+            batteryOptimizationIgnored = true, widgetBound = true,
+            liveCardState = VendorCapabilityState.ENABLED, promotedOngoingAllowed = true,
+        )
+        for (style in UiStyle.entries) {
+            show(style) { ReminderReliabilityCard(ready, {}, {}, {}) }
+            val lines = listOf("通知权限：已满足", "精确提醒：已满足", "电池优化：已满足", "桌面小组件：已满足").map(::bounds)
+            lines.zipWithNext { above, below ->
+                assertTrue("$style 行距 ${below.top - above.bottom}", below.top - above.bottom in 0f..px(6))
+            }
+        }
     }
 
     @Test fun classic_toggle_row_switches_when_its_label_is_tapped() {

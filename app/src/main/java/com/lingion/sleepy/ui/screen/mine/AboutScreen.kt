@@ -290,12 +290,10 @@ fun AboutScreen(
                     },
                     onDismiss = { UpdateNotifier.dismiss(updateAvailable!!.version, context) }
                 )
-                Spacer(modifier = Modifier.height(8.dp))
             }
             Spacer(modifier = Modifier.height(24.dp))
 
             // Version info card
-            Spacer(modifier = Modifier.height(8.dp))
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -355,7 +353,7 @@ fun AboutScreen(
                             modifier = Modifier.size(24.dp)
                         )
                         Spacer(modifier = Modifier.width(12.dp))
-                        Column {
+                        Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                             Text(
                                 text = stringResource(R.string.about_update),
                                 style = SettingsLayout.itemStyle,
@@ -363,7 +361,7 @@ fun AboutScreen(
                             )
                             Text(
                                 text = stringResource(R.string.about_update_detail),
-                                style = MaterialTheme.typography.bodySmall,
+                                style = SettingsLayout.descriptionStyle,
                                 color = colors.onSurfaceVariant
                             )
                         }
@@ -399,7 +397,7 @@ fun AboutScreen(
                         )
                         Text(
                             text = stringResource(R.string.about_update_check_detail),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = SettingsLayout.descriptionStyle,
                             color = colors.onSurfaceVariant
                         )
                     }
@@ -434,7 +432,7 @@ fun AboutScreen(
                         )
                         Text(
                             text = stringResource(R.string.about_feedback_detail),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = SettingsLayout.descriptionStyle,
                             color = colors.onSurfaceVariant
                         )
                     }
@@ -495,7 +493,7 @@ fun AboutScreen(
                         )
                         Text(
                             text = stringResource(R.string.about_qq_detail, stringResource(R.string.about_qq_group_number)),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = SettingsLayout.descriptionStyle,
                             color = colors.onSurfaceVariant
                         )
                     }
@@ -577,8 +575,6 @@ fun AboutScreen(
                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(OpenSourceNoticesUrl)))
                 },
             )
-
-            Spacer(modifier = Modifier.height(32.dp))
         }
     }
 
@@ -618,7 +614,7 @@ private fun InfoCard(modifier: Modifier = Modifier, content: @Composable () -> U
         modifier = modifier
             .fillMaxWidth()
             .then(surface)
-            .padding(SettingsLayout.cardInset)
+            .padding(horizontal = SettingsLayout.cardInset, vertical = 12.dp)
     ) {
         // Child lenses include this immediate card backing in their sampling chain.
         GlassMaterialContent(backing, content)
@@ -671,7 +667,7 @@ internal fun AboutExternalLinks(
                         verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap),
                     ) {
                         Text(stringResource(R.string.about_license_title), style = SettingsLayout.itemStyle, color = colors.onSurface)
-                        Text(stringResource(R.string.about_license_detail), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                        Text(stringResource(R.string.about_license_detail), style = SettingsLayout.descriptionStyle, color = colors.onSurfaceVariant)
                     }
                     Icon(
                         Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null,
@@ -780,7 +776,7 @@ private fun UpdateBanner(
                 tint = colors.primary,
                 modifier = Modifier.size(20.dp)
             )
-            Spacer(modifier = Modifier.width(10.dp))
+            Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = stringResource(R.string.about_update_available, "v$version"),
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),

@@ -104,7 +104,7 @@ fun CourseDetailSheet(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                        .padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     if (timeString != null) {
@@ -179,14 +179,14 @@ private fun DefaultTopPickerSection(
         modifier = Modifier
             .fillMaxWidth()
             .selectableGroup(),
-        verticalArrangement = Arrangement.spacedBy(2.dp)
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         // 标题行
         Text(
             text = stringResource(R.string.conflict_default_top_title),
             style = SettingsLayout.cardTitleStyle,
             color = colors.onSurface,
-            modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)
+            modifier = Modifier.padding(top = 4.dp)
         )
 
         val blankName = stringResource(R.string.course_detail_blank)
@@ -251,7 +251,7 @@ private fun TimeChip(text: String) {
         modifier = Modifier
             .clip(SleepyTheme.shapes.medium)
             .background(colors.secondaryContainer)
-            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .padding(horizontal = 12.dp, vertical = 4.dp)
     )
 }
 

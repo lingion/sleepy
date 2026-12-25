@@ -10,8 +10,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material3.*
 import com.lingion.sleepy.ui.component.SettingsLayout
-import com.lingion.sleepy.ui.component.liquidglass.GlassButton as Button
-import com.lingion.sleepy.ui.component.liquidglass.GlassTonalButton as FilledTonalButton
 import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
 import com.lingion.sleepy.ui.component.liquidglass.GlassModalBottomSheet as ModalBottomSheet
 import com.lingion.sleepy.ui.component.liquidglass.GlassDatePickerDialog as DatePickerDialog
@@ -141,8 +139,10 @@ internal fun OccurrenceEditor(occurrence: CourseOccurrence, table: TimeTableEnti
     )
     ModalBottomSheet(onDismissRequest = { if (!busy) onDismiss() }, sheetState = sheetState, modifier = Modifier.testTag("occurrence-sheet")) {
         Column(Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(com.lingion.sleepy.ui.theme.SleepyTheme.Spacing.md), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            com.lingion.sleepy.ui.component.SleepySheetTitle(course.courseName, padding = PaddingValues(0.dp))
-            Text("${occurrence.displayDate.format(dateFormatter)} · ${course.nodeString(context)}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                com.lingion.sleepy.ui.component.SleepySheetTitle(course.courseName, padding = PaddingValues(0.dp))
+                Text("${occurrence.displayDate.format(dateFormatter)} · ${course.nodeString(context)}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             if (!editing) {
                 if (glass) {
                     DialogActionButtons(
@@ -169,9 +169,9 @@ internal fun OccurrenceEditor(occurrence: CourseOccurrence, table: TimeTableEnti
                     color = MaterialTheme.colorScheme.surfaceContainer,
                     modifier = Modifier.fillMaxWidth().testTag("occurrence-date"),
                 ) {
-                    Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically,
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Column(Modifier.weight(1f)) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(context.getString(R.string.occurrence_date), style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(date.format(dateFormatter), style = SettingsLayout.itemStyle)
@@ -248,7 +248,6 @@ internal fun OccurrenceEditor(occurrence: CourseOccurrence, table: TimeTableEnti
                 }
             }
             error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-            Spacer(Modifier.height(16.dp))
         }
     }
     if (showDatePicker) {

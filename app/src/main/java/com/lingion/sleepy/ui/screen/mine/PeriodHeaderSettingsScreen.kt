@@ -123,10 +123,7 @@ fun PeriodHeaderSettingsScreen(onBack: () -> Unit) {
                         )
                     }
                     if (layout == "three_line") {
-                        com.lingion.sleepy.ui.component.SettingsGroupedContent(
-                            horizontalInset = if (SettingsLayout.isGlasmioSettings) SettingsLayout.cardInset else 0.dp,
-                            verticalInset = if (SettingsLayout.isGlasmioSettings) SettingsLayout.cardGap else 4.dp,
-                        ) {
+                        DisplayBlock {
                             Text(
                                 stringResource(R.string.appearance_header_hanging, String.format("%+.1f", hangingUnits)),
                                 style = SettingsLayout.itemStyle,
@@ -233,7 +230,7 @@ private fun HeaderStylePreviews(
         // legacy 与三行式同一防挤压下限 (46dp = 网格 d(46f) 的 scale=1 基准)
         it.coerceAtLeast(46.dp)
     }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap)) {
         Text(stringResource(R.string.appearance_header_preview), style = SettingsLayout.cardTitleStyle)
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
@@ -251,9 +248,9 @@ private fun HeaderStylePreviews(
                     shape = SleepyTheme.shapes.medium,
                 ) {
                     Column(
-                        modifier = Modifier.padding(6.dp),
+                        modifier = Modifier.padding(SleepyTheme.Spacing.xs),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(5.dp),
+                        verticalArrangement = Arrangement.spacedBy(SleepyTheme.Spacing.xxs),
                     ) {
                         Surface(
                             modifier = Modifier.width(contentWidths[styleIndex]).height(52.dp),

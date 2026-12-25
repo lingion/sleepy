@@ -119,4 +119,76 @@ class CourseUpdateRepositoryTest {
         assertEquals(bound, repo.getTable(4))
         assertTrue(repo.getCourses(4).isEmpty())
     }
+
+    private val slots = TimeTableUtils.buildTimeJsonFromRows(listOf(
+        TimeTableUtils.TimeSlotRow(1, "08:00", "08:45"), TimeTableUtils.TimeSlotRow(2, "09:00", "09:45"),
+    ))
+    private val imported = TimeTableEntity(
+        name = "Imported", startDate = "2027-03-01", maxWeek = 18, nodesPerDay = 2, timeJson = slots, createdAt = 0,
+    )
+
+    private suspend fun replace(
+        courses: List<CourseEntity>, period: PeriodTableEntity? = null, bind: Long? = null, backup: String? = null,
+        table: TimeTableEntity = imported.copy(periodTableId = bind),
+    ) = repo.replaceTableWithImport(1, table, courses, period, bind, keepGroups = false, backupName = backup)
+
+    @Test fun replacingImportSwapsContentsButKeepsIdentityAndUndoRestoresIt() = runBlocking {
+        val mine = table.copy(color = "#FF123456", reminderEnabled = true, jwSchoolSourceJson = "school", jwSchoolSourceVerified = true)
+        room.db.timeTableDao().update(mine)
+        replace(
+            listOf(old.copy(id = 0, tableId = 0, groupId = "", day = 4), old.copy(id = 0, tableId = 0, groupId = "", courseName = "Art")),
+            period = PeriodTableEntity(name = "Imported", timeJson = slots, nodesPerDay = 2),
+            backup = "Before import",
+        )
+
+        val after = repo.getTable(1)!!
+        assertEquals("Imported", after.name)
+        assertEquals("2027-03-01", after.startDate)
+        assertEquals(18, after.maxWeek)
+        assertEquals("#FF123456", after.color)
+        assertTrue(after.reminderEnabled)
+        assertFalse("覆盖后的课程不再来自学校", after.jwSchoolSourceVerified)
+        assertEquals(slots, repo.effectivePeriodTable(1)!!.timeJson)
+        assertEquals(1L, repo.getDefaultTable()!!.id)
+        val courses = repo.getCourses(1)
+        assertEquals(setOf("Math", "Art"), courses.map { it.courseName }.toSet())
+        assertEquals("同名课程沿用原来的组和颜色", "math", courses.single { it.courseName == "Math" }.groupId)
+
+        val backup = repo.getAllTables().single { it.name.startsWith("Before import") }
+        assertEquals(listOf("Math"), repo.getCourses(backup.id).map { it.courseName })
+        assertEquals("2026-09-07", backup.startDate)
+
+        assertTrue(repo.restoreLastSnapshot())
+        assertEquals(mine, repo.getTable(1))
+        assertEquals(listOf(old), repo.getCourses(1))
+        assertEquals(other, repo.getDefaultTable())
+        assertEquals(2, repo.getAllTables().size)
+    }
+
+    @Test fun replacingImportRebindsWithoutEditingTheSharedSchedule() = runBlocking {
+        val shared = PeriodTableEntity(id = 7, name = "Shared", timeJson = slots, nodesPerDay = 2)
+        room.db.periodTableDao().insert(shared)
+        room.db.timeTableDao().update(table.copy(periodTableId = 7))
+        replace(listOf(old.copy(id = 0)), bind = 7, table = imported.copy(name = "Local", periodTableId = 7))
+        assertEquals("名称没变时不加后缀", "Local", repo.getTable(1)!!.name)
+        assertEquals(listOf(shared), room.db.periodTableDao().getAll())
+
+        replace(listOf(old.copy(id = 0)), period = shared.copy(id = 0, name = "Imported"))
+        assertEquals(shared, room.db.periodTableDao().getById(7))
+        assertFalse(repo.getTable(1)!!.periodTableId == 7L)
+        assertEquals("没有选备份就不留副本", 2, repo.getAllTables().size)
+    }
+
+    @Test fun rejectedReplacementLeavesTheTimetableUntouched() = runBlocking {
+        for (courses in listOf(emptyList(), listOf(old.copy(id = 0, startNode = 9, step = 1)))) {
+            try {
+                replace(courses, backup = "Before import")
+                fail("An import without courses or class times must be rejected")
+            } catch (_: IllegalArgumentException) { }
+        }
+        assertEquals(table, repo.getTable(1))
+        assertEquals(listOf(old), repo.getCourses(1))
+        assertEquals(2, repo.getAllTables().size)
+        assertFalse(repo.canUndo)
+    }
 }

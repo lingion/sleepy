@@ -84,7 +84,7 @@ internal fun ImportDraftCard(
             .fillMaxWidth()
             .clip(SettingsLayout.groupShape())
             .background(colors.surfaceContainer)
-            .padding(vertical = 16.dp),
+            .padding(vertical = SettingsLayout.rowInset),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
@@ -190,11 +190,11 @@ private fun DeleteDraftDialog(draft: ImportDraftItem, onDismiss: () -> Unit, onC
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.import_draft_delete)) },
         text = {
-            Column {
+            Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                 Text(draft.schoolName)
                 Text(savedAtText(draft.savedAt))
                 if (!nativeActions) {
-                    Spacer(Modifier.height(20.dp))
+                    Spacer(Modifier.height(SettingsLayout.descriptionGap))
                     actions()
                 }
             }

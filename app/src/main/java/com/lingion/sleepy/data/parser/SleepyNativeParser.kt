@@ -286,6 +286,11 @@ internal object SleepyNativeParser {
             periodTable = periodTable,
             importSourceJson = importSourceJson,
             jwSchoolSourceJson = jwSchoolSourceJson,
+            undeclared = buildSet {
+                if (tableName.isBlank()) add(ScheduleParser.TableField.NAME)
+                if (SleepyNativeFormat.parseDate(startDateStr) == null) add(ScheduleParser.TableField.START_DATE)
+                if (maxWeekRaw == null) add(ScheduleParser.TableField.MAX_WEEK)
+            },
         )
     }
 

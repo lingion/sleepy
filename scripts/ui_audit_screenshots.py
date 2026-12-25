@@ -5,7 +5,6 @@
 这里只负责切换主题和更换输出目录。只在 CI 的一次性模拟器上运行。
 """
 import argparse
-import json
 import time
 from pathlib import Path
 
@@ -78,6 +77,18 @@ EXTRA_SCREENS = [
 ]
 
 
+# 提醒总开关默认关闭，页面大部分内容不显示；打开后按两种提醒形态各截完整一遍。
+REMINDER_ON = {
+    "reminder_master": True, "before_class_enabled": True, "daily_reminder": True,
+    "today_reminder": True, "tomorrow_reminder": True, "holiday_reminder_rules_enabled": True,
+}
+REMINDER_STATES = [
+    ({**REMINDER_ON, "before_class_mode": mode},
+     [page(f"reminder-{mode}-{n}", "我的", "提醒", *([SCROLL] * n)) for n in range(5)])
+    for mode in ("banner", "fluid")
+]
+
+
 def device_online() -> bool:
     return base.adb("get-state", check=False).stdout.strip() == "device"
 
@@ -114,6 +125,19 @@ def console_token() -> str:
     return token
 
 
+def apply_prefs(want: dict) -> None:
+    """写偏好后冷启动，并确认真的生效。"""
+    base._console_http("POST", "/v1/data/prefs", want, token=console_token())
+    time.sleep(2)  # 偏好异步落盘，等写完再冷启动
+    base.adb("shell", "am", "force-stop", base.RELEASE_PACKAGE)
+    launch()
+    got = base._console_http("GET", "/v1/data/prefs", token=console_token())
+    values = (got.get("data") or got).get("values", {})
+    for key, value in want.items():
+        if values.get(key) != value:
+            raise RuntimeError(f"偏好没有生效: {key} 应为 {value}，实际 {values.get(key)}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--style", choices=["classic", "liquid_glass"], required=True)
@@ -133,29 +157,25 @@ def main() -> int:
     launch()
     base.import_demo_schedule()
 
-    want = {"ui_style": args.style, "theme_mode": args.mode}
-    base._console_http("POST", "/v1/data/prefs", want, token=console_token())
-    time.sleep(2)  # 偏好异步落盘，等写完再冷启动
-    base.adb("shell", "am", "force-stop", base.RELEASE_PACKAGE)
-    launch()
-    dump = json.dumps(base._console_http("GET", "/v1/data/prefs", token=console_token()), ensure_ascii=False)
-    for key, value in want.items():
-        if key not in dump or value not in dump:
-            raise RuntimeError(f"主题没有生效: {key} 应为 {value}")
+    apply_prefs({"ui_style": args.style, "theme_mode": args.mode})
 
     failed = []
     # theme-dark 会改主题，深色已由本脚本整体覆盖。
     screens = [s for s in base.SCREENS if s.name != "theme-dark"] + EXTRA_SCREENS
-    for screen in screens:
-        if (base.SCREENSHOTS_DIR / screen.file).exists():  # 续跑时只补缺的
-            continue
-        if capture(screen):
-            (base.SCREENSHOTS_DIR / f"failed-{screen.file}").unlink(missing_ok=True)
-            continue
-        failed.append(screen.name)
-        if not device_online():
-            print("[!!] 模拟器已掉线，剩余页面留给下一台补截")
-            return 1
+    base.adb("shell", "pm", "grant", base.RELEASE_PACKAGE, "android.permission.POST_NOTIFICATIONS", check=False)
+    for prefs, group in [({}, screens), *REMINDER_STATES]:
+        # 续跑时只补缺的
+        todo = [s for s in group if not (base.SCREENSHOTS_DIR / s.file).exists()]
+        if todo and prefs:
+            apply_prefs(prefs)
+        for screen in todo:
+            if capture(screen):
+                (base.SCREENSHOTS_DIR / f"failed-{screen.file}").unlink(missing_ok=True)
+                continue
+            failed.append(screen.name)
+            if not device_online():
+                print("[!!] 模拟器已掉线，剩余页面留给下一台补截")
+                return 1
     if failed:
         print("失败页面: " + ", ".join(failed))
     return 1 if failed else 0

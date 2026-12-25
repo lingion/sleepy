@@ -229,7 +229,7 @@ object WidgetEditAppearanceSection : WidgetEditSection {
 
                 SettingsGroupedList {
                     SettingsGroupedContent(
-                        verticalArrangement = Arrangement.spacedBy(SettingsLayout.headerGap)
+                        verticalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap)
                     ) {
                         Text(
                             text = stringResource(R.string.widget_background_opacity, opacity),
@@ -307,8 +307,8 @@ object WidgetEditAppearanceSection : WidgetEditSection {
 
                         FlowRow(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             DefaultThemeSwatch(
                                 selected = selectedBgHex == null,

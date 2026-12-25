@@ -110,9 +110,9 @@ private fun CourseGroupCard(group: CourseGroup) {
             style = MaterialTheme.typography.labelSmall,
             color = colors.onSurfaceVariant
         )
-        Column(verticalArrangement = Arrangement.spacedBy(if (group.hasSharedTeacherAndRoom) 2.dp else 8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(if (group.hasSharedTeacherAndRoom) SettingsLayout.descriptionGap else SleepyTheme.Spacing.xs)) {
             group.rows.forEach { row ->
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                     ArrangementRow(row)
                     if (!group.hasSharedTeacherAndRoom) {
                         Column(modifier = Modifier.padding(start = 16.dp)) { TeacherAndRoom(row) }
@@ -143,7 +143,7 @@ private fun MetaRow(icon: androidx.compose.ui.graphics.vector.ImageVector, text:
             tint = colors.onSurfaceVariant,
             modifier = Modifier.size(14.dp)
         )
-        Spacer(modifier = Modifier.size(6.dp))
+        Spacer(modifier = Modifier.size(4.dp))
         Text(
             text = text,
             style = MaterialTheme.typography.bodySmall,

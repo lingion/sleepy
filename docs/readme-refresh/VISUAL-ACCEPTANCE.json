@@ -1,377 +1,317 @@
 {
+  "00-overview.png": {
+    "sha256": "2ad1cdc8b9cb3f60c30755787e9eda721cead6d0dfe9ecfc5273530e53204573",
+    "size": [
+      2400,
+      5107
+    ],
+    "mtime": 1798186458.527983,
+    "result": "accepted: composite of cloud screenshots"
+  },
   "01-schedule-week.png": {
-    "sha256": "ad80d6796a7795aa7119849d138b001db6e8046c329d4a838e44c6006aa55aa0",
+    "sha256": "76c50dd901793237e29c5853e2783ff5ca55361b0ba13f82dace709f91c2366e",
     "size": [
       1080,
-      2340
+      2209
     ],
-    "mtime": 1791811008.557511,
+    "mtime": 1798186458.530688,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "02-schedule-grid.png": {
-    "sha256": "96ac2088edcb4ca7a001483586c50e53090d1d42b4ed61134394feedb9bf58d1",
+    "sha256": "8f5f729e468b30fb805fad0586b8453c28b3b32b6a4628adf51a5d58edb01338",
     "size": [
       1080,
-      2340
+      2209
     ],
-    "mtime": 1791810935.2243545,
+    "mtime": 1798186458.5321612,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "03-today.png": {
-    "sha256": "7d3604c2a24e1bf81c080022d2325eb07e2d1f947a80c18fc3adf0a79e240f70",
+    "sha256": "8aa537755855843881f9b693e21796be70814d3144fe2fad112a468e9110ce97",
     "size": [
       1080,
-      2340
+      2209
     ],
-    "mtime": 1791811035.5489888,
-    "result": "accepted: correct populated screen, no blocking overlay"
-  },
-  "04-mine.png": {
-    "sha256": "a662f40d983fa4bcbc06fc9d183d5edd0dd1a5695dbd904c147e137bf8c8664c",
-    "size": [
-      1080,
-      2340
-    ],
-    "mtime": 1791811109.833101,
+    "mtime": 1798186458.5336475,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "05-all-tables.png": {
-    "sha256": "631cecb9233597ce8fc417d6028dd70169c1fa372a0d4b0f3105c91378327942",
+    "sha256": "a9ebff8d750625b933549f8d72e5b419d7c0a1f54d214303ead16e3a7082b0ee",
     "size": [
       1080,
-      2340
+      2209
     ],
-    "mtime": 1791811194.1878505,
+    "mtime": 1798186458.5348775,
     "result": "accepted: correct populated screen, no blocking overlay"
   },
   "06-edit-table-manual.png": {
-    "sha256": "b9d033d190975fe4f88772d8394a016fa82e126b89df69104ddbd38ba95a17b4",
+    "sha256": "69974a3ac80aa28a79c288b64626ba3877add4321d2fc14c6c43452bfc951045",
     "size": [
       1080,
-      2340
+      3772
     ],
-    "mtime": 1791811468.8135087,
-    "result": "accepted: manual period editor expanded; screenshot intentionally scrolled to period controls"
+    "mtime": 1798186458.5368721,
+    "result": "accepted: correct populated screen, no blocking overlay"
   },
   "07-edit-table-auto.png": {
-    "sha256": "076b89336010db9810e3e88eedaf0b48847d0ab34751e0c8818de9d33e49485e",
+    "sha256": "d874ee9ada487aa18c9ed8331ee1c36e6669fbb11cc202eec42443679786b836",
     "size": [
       1080,
-      2340
+      5881
     ],
-    "mtime": 1791811512.059913,
-    "result": "accepted: auto period configuration and break allocation"
-  },
-  "24-course-list.png": {
-    "sha256": "fa248c668151ec59a319fc2d2ebcdeb663a42276f786cd3839a6297ca4c56566",
-    "size": [
-      1080,
-      2340
-    ],
-    "mtime": 1791811585.1905198,
-    "result": "accepted: populated course list"
-  },
-  "19-export.png": {
-    "sha256": "dfd9a54f7ae4df4d49c35464ac1d1a66ae8d85d786c693585c0789e7c1d39a3d",
-    "size": [
-      1080,
-      2340
-    ],
-    "mtime": 1791812141.9944708,
-    "result": "accepted: populated export page with calendar entry",
-    "revisions": [
-      {
-        "sha256": "d98c0b07a55f6f48f99a510fb734fc3dc3e75bae83efd8eddeacd6b3ee84b6fe",
-        "size": [
-          1080,
-          2340
-        ],
-        "mtime": 1791811709.9985065,
-        "result": "rejected: period editor, not export screen; recapture requested"
-      }
-    ]
-  },
-  "23-period-tables.png": {
-    "sha256": "a84bf092047eb5a2e1949882db66859af436d5e22e06dce4713176378df72b77",
-    "size": [
-      1080,
-      2340
-    ],
-    "mtime": 1791812085.6266782,
-    "result": "accepted: period table list with one unbound demo table and edit/copy controls",
-    "revisions": [
-      {
-        "sha256": "05a58cbb1f281d42611c4fd236be65dad55f95c73a9c5806452e68472da3afd5",
-        "size": [
-          1080,
-          2340
-        ],
-        "mtime": 1791811698.8977723,
-        "result": "rejected: save preview modal, not period table list; recapture requested"
-      }
-    ]
-  },
-  "22-reminder.png": {
-    "sha256": "67cca233cfd4aeae000fbbec06c5528dcdfc42e002b569e0991a74bd5b687137",
-    "size": [
-      1080,
-      2340
-    ],
-    "mtime": 1791812246.4238527,
-    "result": "accepted: matching current page, readable populated UI, no blocking overlay"
-  },
-  "11-theme.png": {
-    "sha256": "db93abe00fb83af7f156c1912d683d5fa9fdf3a83e0aab6fd7058221a27f9d0d",
-    "size": [
-      1080,
-      2340
-    ],
-    "mtime": 1791812257.2996745,
-    "result": "accepted: matching current page, readable populated UI, no blocking overlay"
-  },
-  "36-theme-dark.png": {
-    "sha256": "384160f1958f38c5d53aa06a15c192aba5354ca353a48cba2ae98b99d34533fc",
-    "size": [
-      1080,
-      2340
-    ],
-    "mtime": 1791812298.5352485,
-    "result": "accepted: matching current page, readable populated UI, no blocking overlay"
-  },
-  "21-about.png": {
-    "sha256": "2f916a0f0d849cc4ddde89b9d72bfde23a8e729fc34696db9c9f026a62d1286f",
-    "size": [
-      1080,
-      2340
-    ],
-    "mtime": 1791812309.3805194,
-    "result": "accepted: matching current page, readable populated UI, no blocking overlay"
-  },
-  "30-custom-theme.png": {
-    "sha256": "c579c15b7e3116e80f1939fcdbe764f6884090040f9e32be89a0cd5e3a6c2668",
-    "size": [
-      1080,
-      2340
-    ],
-    "mtime": 1791812606.4359763,
-    "result": "accepted: matching settings/editor page, no blocking overlay; 31 is conflict style controls, not resulting course overlap"
-  },
-  "31-conflict.png": {
-    "sha256": "d3bb256b2ee154fcce7788d19d7725bf54aa4ebbef9990323d010d65dd5f41e3",
-    "size": [
-      1080,
-      2340
-    ],
-    "mtime": 1791812646.3360648,
-    "result": "accepted: matching settings/editor page, no blocking overlay; 31 is conflict style controls, not resulting course overlap"
-  },
-  "35-period-header.png": {
-    "sha256": "209fd390c70a4dd7d6eb26d43ad8ff03acf4524895616ddf951b6a1cf8d254c6",
-    "size": [
-      1080,
-      2340
-    ],
-    "mtime": 1791812819.421477,
-    "result": "accepted: matching settings/editor page, no blocking overlay; 31 is conflict style controls, not resulting course overlap"
-  },
-  "27-general.png": {
-    "sha256": "e2c684637c71beabf77ad18335ae9d4fd3251be614cd646c72bc0e65319c296b",
-    "size": [
-      1080,
-      2340
-    ],
-    "mtime": 1791812869.9098682,
-    "result": "accepted: matching settings/editor page, no blocking overlay; 31 is conflict style controls, not resulting course overlap"
-  },
-  "28-holiday.png": {
-    "sha256": "79f3ebb976f6f9654418c316bb923cb2b41f45b96a57d8baae26829f952a040b",
-    "size": [
-      1080,
-      2340
-    ],
-    "mtime": 1791812912.3876514,
-    "result": "accepted: matching settings/editor page, no blocking overlay; 31 is conflict style controls, not resulting course overlap"
-  },
-  "29-migration.png": {
-    "sha256": "d2ca6eb6eeaa6683118f40dfd728c8d5615d89e21e29291332445f89d38a9b7f",
-    "size": [
-      1080,
-      2340
-    ],
-    "mtime": 1791813240.1142716,
-    "result": "accepted: correct screen; intentional form/dialog content readable; 18 shows unfilled create form, 25 English school selector, 26 real demo conflict preview"
-  },
-  "09-manage.png": {
-    "sha256": "ae68cf552552a01e0f2f5ccfc0d03f8b7971d4bbcd4ca930d7a43d1a740117a8",
-    "size": [
-      1080,
-      2340
-    ],
-    "mtime": 1791813293.9974668,
-    "result": "accepted: correct screen; intentional form/dialog content readable; 18 shows unfilled create form, 25 English school selector, 26 real demo conflict preview"
-  },
-  "20-import-bottomsheet.png": {
-    "sha256": "90dcdde1432582c5c6ad69cd3cb430fbf620bc6544d140286203818decc9e324",
-    "size": [
-      1080,
-      2340
-    ],
-    "mtime": 1791813300.2327547,
-    "result": "accepted: correct screen; intentional form/dialog content readable; 18 shows unfilled create form, 25 English school selector, 26 real demo conflict preview"
-  },
-  "34-import-guide.png": {
-    "sha256": "541527ac1df9fd58809217744e318c52c54f28e0448f25a71980f4f88db74268",
-    "size": [
-      1080,
-      2340
-    ],
-    "mtime": 1791813383.622583,
-    "result": "accepted: correct screen; intentional form/dialog content readable; 18 shows unfilled create form, 25 English school selector, 26 real demo conflict preview"
-  },
-  "25-schools.png": {
-    "sha256": "464eaeb12f234f972e6d4200397143bb209a09bbad7a80d836d8c71fd5eb0e81",
-    "size": [
-      1080,
-      2340
-    ],
-    "mtime": 1791813477.2391746,
-    "result": "accepted: correct screen; intentional form/dialog content readable; 18 shows unfilled create form, 25 English school selector, 26 real demo conflict preview"
-  },
-  "26-import-preview.png": {
-    "sha256": "418f00e954484fd35d8f81337945870c2d1f1aa4b5a0385f5004058cf0a8abc4",
-    "size": [
-      1080,
-      2340
-    ],
-    "mtime": 1791813751.5538673,
-    "result": "accepted: correct screen; intentional form/dialog content readable; 18 shows unfilled create form, 25 English school selector, 26 real demo conflict preview"
-  },
-  "18-add-course.png": {
-    "sha256": "4ba33e730220cf2661865ab61a3282381127c3d9618e5d654df416f1d244a5dd",
-    "size": [
-      1080,
-      2340
-    ],
-    "mtime": 1791823190.2260034,
-    "result": "accepted: filled course editor with Calculus alias, group color, week controls and first slot; keyboard hidden",
-    "revisions": [
-      {
-        "sha256": "634461d07d19ed70f9afcb25124063b26b8d9085b189c3168e73de2196136abc",
-        "size": [
-          1080,
-          2340
-        ],
-        "mtime": 1791813818.3369777,
-        "result": "accepted: correct screen; intentional form/dialog content readable; 18 shows unfilled create form, 25 English school selector, 26 real demo conflict preview"
-      }
-    ]
+    "mtime": 1798186458.5388985,
+    "result": "accepted: correct populated screen, no blocking overlay"
   },
   "08-course-detail.png": {
-    "sha256": "6eec99e88cee49faece16d356fe28455e22a53af54657432af6c2f4372992fbd",
+    "sha256": "0656177344cabffa04e72a333826a9f95ce49e15bff6e8ae6aebf1be4895dc1a",
     "size": [
       1080,
-      2340
+      2209
     ],
-    "mtime": 1791813894.0638945,
-    "result": "accepted: correct screen; intentional form/dialog content readable; 18 shows unfilled create form, 25 English school selector, 26 real demo conflict preview"
+    "mtime": 1798186458.5404685,
+    "result": "accepted: correct populated screen, no blocking overlay"
   },
-  "widget-weekview.png": {
-    "sha256": "ec6f1c7b20e2c5fa35846cf6818c5c98581be4ce70994fdd8fd28b46c6c82c08",
+  "09-manage.png": {
+    "sha256": "6e9ded8266ef27cffdb5a3347cc018f0a1927eeaabd3562326d329121db455a7",
     "size": [
-      825,
-      550
+      1080,
+      2209
     ],
-    "mtime": 1793511491.178355,
-    "result": "accepted: production renderer preview with transparent rounded corners, matching sleepy-site demo schedule"
+    "mtime": 1798186458.5416129,
+    "result": "accepted: correct populated screen, no blocking overlay"
   },
-  "widget-today.png": {
-    "sha256": "d2202e0caa0de24c10e56037aad405c3ef6600bf451a3ffefd55721447b0505c",
+  "11-theme.png": {
+    "sha256": "24293bc0a31fb6226ad100fb04c06b0e254d5de30f4661d27246c9e1b89e3ac3",
     "size": [
-      825,
-      343
+      1080,
+      3079
     ],
-    "mtime": 1793511491.170125,
-    "result": "accepted: production renderer preview with transparent rounded corners, matching sleepy-site demo schedule"
+    "mtime": 1798186458.5427473,
+    "result": "accepted: correct populated screen, no blocking overlay"
   },
-  "widget-twoday.png": {
-    "sha256": "9512b9adf6598ebd1dc3edfa1545d718c1fbe3aa952470ed9cf6cbd922d851f2",
+  "18-add-course.png": {
+    "sha256": "37fa946e12f03ce2887c397596dced1ad4cba167c7676c0be2b866e6131a7148",
     "size": [
-      825,
-      343
+      1080,
+      4400
     ],
-    "mtime": 1793511491.172373,
-    "result": "accepted: production renderer preview with transparent rounded corners, matching sleepy-site demo schedule"
+    "mtime": 1798186458.5442047,
+    "result": "accepted: correct populated screen, no blocking overlay"
   },
-  "widget-weekgrid.png": {
-    "sha256": "96261a5dde04f59e4a552b9134324fe969cd4d8f17be7d8833f99082c00a266c",
+  "19-export.png": {
+    "sha256": "3351fbe51e1a38fafaf2eff07fbf481735c4cd8c1729a7d41c7a5f329481a915",
     "size": [
-      825,
-      1375
+      1080,
+      2004
     ],
-    "mtime": 1793511491.174861,
-    "result": "accepted: production renderer preview with transparent rounded corners, matching sleepy-site demo schedule"
+    "mtime": 1798186458.545325,
+    "result": "accepted: correct populated screen, no blocking overlay"
   },
-  "widget-weeklist.png": {
-    "sha256": "03d58c608943ce0a06bb55653041cc8fc5887e3eb5c927a9154138d74f86f5d6",
+  "20-add-table.png": {
+    "sha256": "828be9421db8b1f62b456dd55ceece22ebe032ccc03c47dd16d429ecedb581cb",
     "size": [
-      825,
-      343
+      1080,
+      2209
     ],
-    "mtime": 1793511491.176598,
-    "result": "accepted: production renderer preview with transparent rounded corners, matching sleepy-site demo schedule"
+    "mtime": 1798186458.5466032,
+    "result": "accepted: correct populated screen, no blocking overlay"
+  },
+  "22-reminder.png": {
+    "sha256": "906d11fdbb96195f44ca2ca154159764f3ff58cf273b84a1372cb7797dd38378",
+    "size": [
+      1080,
+      4006
+    ],
+    "mtime": 1798186458.549337,
+    "result": "accepted: correct populated screen, no blocking overlay"
+  },
+  "23-period-tables.png": {
+    "sha256": "2dd35c6ab47a11b77e8152799ba43de8f111b8d3e2162b44dabef76411659e23",
+    "size": [
+      1080,
+      2209
+    ],
+    "mtime": 1798186458.5507727,
+    "result": "accepted: correct populated screen, no blocking overlay"
+  },
+  "24-course-list.png": {
+    "sha256": "8af9a27139b45816406f1c828639866c6e65f9c7d6a549982d6497f8d5ff32fa",
+    "size": [
+      1080,
+      5390
+    ],
+    "mtime": 1798186458.552916,
+    "result": "accepted: correct populated screen, no blocking overlay"
+  },
+  "25-schools.png": {
+    "sha256": "7a67ece9a3365a783b4f36dc6caab871202ff8e221011a2ea473ed6745aad387",
+    "size": [
+      1080,
+      2209
+    ],
+    "mtime": 1798186458.5563362,
+    "result": "accepted: first screen of a long list"
+  },
+  "26-import-preview.png": {
+    "sha256": "72a9e10dd8e3e3d4f0476cf3754933e040d7e2993bdd2a0e4e6f809930cd9467",
+    "size": [
+      1080,
+      2209
+    ],
+    "mtime": 1798186458.558507,
+    "result": "accepted: scrollable dialog, buttons below the fold by app design"
+  },
+  "27-general.png": {
+    "sha256": "bf8874651fbb54279a33f54bf232997f7e0f1ad31685ca6ccc310febd7f2fcc9",
+    "size": [
+      1080,
+      1565
+    ],
+    "mtime": 1798186458.5598083,
+    "result": "accepted: correct populated screen, no blocking overlay"
+  },
+  "28-holiday.png": {
+    "sha256": "212493591734317c951e8f8f4982871dce2569a0b28895f18a93e40347d8082f",
+    "size": [
+      1080,
+      2915
+    ],
+    "mtime": 1798186458.5619142,
+    "result": "accepted: correct populated screen, no blocking overlay"
+  },
+  "29-backup.png": {
+    "sha256": "c18b408a0012b19a4f7f52acb000feeeaf0b02f0cb12b8fc73db98a60b9d3f4c",
+    "size": [
+      1080,
+      960
+    ],
+    "mtime": 1798186458.5638733,
+    "result": "accepted: correct populated screen, no blocking overlay"
+  },
+  "30-custom-theme.png": {
+    "sha256": "06839bb21ed7698f234c4fc28a8c5358ae80d4c162658fc610ed4c6b5eadab0c",
+    "size": [
+      1080,
+      1778
+    ],
+    "mtime": 1798186458.5650628,
+    "result": "accepted: correct populated screen, no blocking overlay"
+  },
+  "31-conflict-fold.png": {
+    "sha256": "c7e0597cdf15ccbc20616589301d8ff66ac489d3bf9bcc162d15be5667bf2c37",
+    "size": [
+      1080,
+      2209
+    ],
+    "mtime": 1798186458.5665276,
+    "result": "accepted: conflict style: folded corner"
+  },
+  "31-conflict-rail.png": {
+    "sha256": "4927622f862f5898010e9d57ca134523619bb884515dca210411e7db77c129e7",
+    "size": [
+      1080,
+      2209
+    ],
+    "mtime": 1798186458.568627,
+    "result": "accepted: conflict style: side rail"
+  },
+  "31-conflict-stack.png": {
+    "sha256": "4fa0158a450709b4bd652727d805a5cb564e4d7694f21d8b0eee336d72f86d3c",
+    "size": [
+      1080,
+      2209
+    ],
+    "mtime": 1798186458.5709608,
+    "result": "accepted: conflict style: stacked offset"
   },
   "32-widget-settings.png": {
-    "sha256": "19eb359db0d4c5a4721545d7f0a566f22dadb854f5366e001986343b0e503e9a",
+    "sha256": "fc3f0c509cad988eb1a47531336c7a8fbf0b9ac7202c959cc3258c435fd828e9",
     "size": [
       1080,
-      2340
+      1656
     ],
-    "mtime": 1791820785.5481899,
-    "result": "accepted: independently viewed matching populated controls/layout, no blocking overlay"
+    "mtime": 1798186458.5723827,
+    "result": "accepted: correct populated screen, no blocking overlay"
   },
   "33-tablet.png": {
-    "sha256": "78afb2234eee6796de3a1c85a1c6e4acb15b419bfe5df7cba1ddd882133d3b20",
+    "sha256": "d0ed3121d2e417f78329de8af7b6f363a03d68199b1226c52705be07095cba8f",
     "size": [
-      1920,
-      1200
+      2560,
+      1432
     ],
-    "mtime": 1791822433.2705097,
-    "result": "accepted: independently viewed matching populated controls/layout, no blocking overlay"
+    "mtime": 1798186458.574815,
+    "result": "accepted: correct populated screen, no blocking overlay"
   },
-  "37-reminder-advanced.png": {
-    "sha256": "778e2d3f14cb4547a8280a9f36df15d75126111f4db8ded977ad78a3fa62256a",
+  "35-schedule-settings.png": {
+    "sha256": "b7a87c1d575a4db4d43692072f4258d53f2161128becd6c4a768ee6ff101ca1f",
     "size": [
       1080,
-      2340
+      3260
     ],
-    "mtime": 1791822180.3179827,
-    "result": "accepted: independently viewed matching populated controls/layout, no blocking overlay"
+    "mtime": 1798186458.5773234,
+    "result": "accepted: correct populated screen, no blocking overlay"
   },
-  "38-general-advanced.png": {
-    "sha256": "c8d9ffb79a4f5b9832f8c4073603c8bf1afefe003562237b71c637790a847d9c",
+  "36-dark.png": {
+    "sha256": "bf6ac132c3f98252a4ed6d14478e59c50c2d76fff11b7abd278f938a53452329",
     "size": [
       1080,
-      2340
+      2209
     ],
-    "mtime": 1791820979.5498555,
-    "result": "accepted: independently viewed matching populated controls/layout, no blocking overlay"
+    "mtime": 1798186458.5795393,
+    "result": "accepted: dark theme by design"
   },
-  "39-course-slots.png": {
-    "sha256": "5403cce2c1ef2f9d9e77b2bc5cb703199d7351d134d1aa44369c6bfc2ecd0b88",
+  "39-edit-course.png": {
+    "sha256": "1b42f924f091cf8e4f1c2589ba2745492a5c82b346f0ccec8df16e54d871e6db",
     "size": [
       1080,
-      2340
+      4913
     ],
-    "mtime": 1791823699.5297644,
-    "result": "accepted: second teaching slot editor, Tuesday periods 3–4 weeks 1–16; fictional unsaved demonstration"
+    "mtime": 1798186458.5816822,
+    "result": "accepted: correct populated screen, no blocking overlay"
   },
-  "00-overview.png": {
-    "sha256": "a3edd837ca8404cef9a96c0a699c3c7c400f9e9258975b9df0ca681ed54efc76",
+  "widget-today.png": {
+    "sha256": "38724778297f456d62caf5f8a6c20366addd141e59a2165f342fbe0474ebda58",
     "size": [
-      2400,
-      4811
+      1200,
+      704
     ],
-    "mtime": 1793519627.9137304,
-    "result": "accepted: updated top banner header icon to new official logo and recomposed section 02 widgets (ref #220)"
+    "mtime": 1798186458.5834281,
+    "result": "accepted: correct populated screen, no blocking overlay"
+  },
+  "widget-twoday.png": {
+    "sha256": "2bf53efa71d4870ac320010414d416aef36fc0faf3b25ceab6c1d0c78414a2fb",
+    "size": [
+      1200,
+      824
+    ],
+    "mtime": 1798186458.584798,
+    "result": "accepted: correct populated screen, no blocking overlay"
+  },
+  "widget-weekgrid.png": {
+    "sha256": "65541cdb7021ee772db6999364ccf191f363aaeb2aa8770566548c5ed64d1f75",
+    "size": [
+      1520,
+      2160
+    ],
+    "mtime": 1798186458.5862486,
+    "result": "accepted: correct populated screen, no blocking overlay"
+  },
+  "widget-weeklist.png": {
+    "sha256": "d0a13a3b151898021b3b185fa8273e8c32a680a4c13ca06e765e303ab81f99c8",
+    "size": [
+      1520,
+      680
+    ],
+    "mtime": 1798186458.5875938,
+    "result": "accepted: correct populated screen, no blocking overlay"
+  },
+  "widget-weekview.png": {
+    "sha256": "743b56790a2abec1ea3949fcde360a3023d951490e58ff02277c337cc681b8c4",
+    "size": [
+      1520,
+      680
+    ],
+    "mtime": 1798186458.5886497,
+    "result": "accepted: correct populated screen, no blocking overlay"
   }
 }
