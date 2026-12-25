@@ -2,6 +2,7 @@ package com.lingion.sleepy.ui.screen.edit
 
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.imePadding
+import com.lingion.sleepy.ui.component.SettingsFormCard
 import com.lingion.sleepy.ui.component.SleepySubpageScaffold
 import com.lingion.sleepy.ui.component.DialogActionButtons
 import com.lingion.sleepy.ui.theme.noRippleGlassClickable
@@ -90,7 +91,7 @@ import com.lingion.sleepy.data.entity.encodeSelectedWeeks
 import com.lingion.sleepy.data.entity.TimeTableEntity
 import com.lingion.sleepy.data.repository.importNameKey
 import com.lingion.sleepy.ui.screen.schedule.ScheduleViewModel
-import com.lingion.sleepy.ui.component.SegmentedSwitcher
+import com.lingion.sleepy.ui.component.SettingsChoiceControl
 import com.lingion.sleepy.ui.component.TimePickerField
 import com.lingion.sleepy.ui.component.AccordionHeader
 import com.lingion.sleepy.ui.component.AccordionContent
@@ -746,7 +747,7 @@ private fun CourseEditor(
             }
 
             item {
-                CardSection(
+                SettingsFormCard(
                     title = stringResource(R.string.course_basic_info),
                     subtitle = stringResource(R.string.course_basic_info_sub)
                 ) {
@@ -792,7 +793,7 @@ private fun CourseEditor(
             }
 
             item {
-                CardSection(
+                SettingsFormCard(
                     title = stringResource(R.string.week_range),
                     subtitle = stringResource(R.string.week_range_sub)
                 ) {
@@ -836,13 +837,13 @@ private fun CourseEditor(
             // 上课时段 — 标题（blocks 懒加载以支持大量时段）
             item {
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = SettingsLayout.cardInset),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
                         text = stringResource(R.string.meeting_slots),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = colors.onSurface
+                        style = SettingsLayout.headingStyle,
+                        color = colors.onSurfaceVariant
                     )
                     Text(
                         text = stringResource(R.string.meeting_slots_sub),
@@ -1333,7 +1334,7 @@ private fun ValidationCard(issues: List<ValidationIssue>) {
     ) {
         Text(
             text = stringResource(R.string.fix_issues_first),
-            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+            style = SettingsLayout.cardTitleStyle,
             color = colors.onErrorContainer
         )
         issues.take(4).forEach { issue ->
@@ -1350,37 +1351,6 @@ private fun ValidationCard(issues: List<ValidationIssue>) {
                 color = colors.onErrorContainer
             )
         }
-    }
-}
-
-@Composable
-private fun CardSection(
-    title: String,
-    subtitle: String,
-    content: @Composable () -> Unit
-) {
-    val colors = MaterialTheme.colorScheme
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
-            .background(colors.surfaceContainer)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = colors.onSurface
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant
-            )
-        }
-        content()
     }
 }
 
@@ -1480,7 +1450,7 @@ internal fun MeetingBlockEditor(
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    style = SettingsLayout.cardTitleStyle,
                     color = colors.onSurface
                 )
                 MeetingBlockSummary(block = block, timeJson = timeJson)
@@ -1566,7 +1536,7 @@ internal fun MeetingBlockEditor(
                 )
                 // 单双周 + 按周次 — 4 态 SegmentedSwitcher
                 // 0=每周 1=单周 2=双周 3=按周次列实际指定的周（导入 type=3 单次实验课时出现）
-                SegmentedSwitcher(
+                SettingsChoiceControl(
                     options = listOf(
                         0 to stringResource(R.string.week_every),
                         1 to stringResource(R.string.week_odd),
@@ -1581,8 +1551,6 @@ internal fun MeetingBlockEditor(
                         }
                         block.weekType = type
                     },
-                    modifier = Modifier.fillMaxWidth(),
-                    containerColor = colors.surfaceContainerHighest,
                 )
 
                 if (block.weekType == 3) {
@@ -1769,7 +1737,7 @@ private fun IrregularOptionsSection(
             ) {
                 Text(
                     text = stringResource(R.string.irregular_options_section),
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                    style = SettingsLayout.cardTitleStyle,
                     color = colors.onSurface
                 )
                 Text(

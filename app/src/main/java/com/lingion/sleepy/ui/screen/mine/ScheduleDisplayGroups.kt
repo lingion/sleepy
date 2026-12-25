@@ -25,7 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.R
 import com.lingion.sleepy.ui.component.DisplayModeOption
-import com.lingion.sleepy.ui.component.SegmentedSwitcher
+import com.lingion.sleepy.ui.component.SettingsChoiceControl
 import com.lingion.sleepy.ui.component.SettingToggleRow
 import com.lingion.sleepy.ui.component.SettingsCard
 import com.lingion.sleepy.ui.component.SettingsFlatCard
@@ -50,7 +50,7 @@ internal fun DisplaySettingsGroup(
         SettingsGroupedList {
             if (richContent) {
                 SettingsGroupedContent(
-                    horizontalInset = 20.dp,
+                    horizontalInset = SettingsLayout.cardInset,
                     verticalInset = 16.dp,
                     content = content,
                 )
@@ -66,6 +66,27 @@ internal fun DisplaySettingsGroup(
                 content = content,
             )
         }
+    }
+}
+
+/** 卡片内的多选一：标题、说明、控件，顺序固定。 */
+@Composable
+private fun DisplayChoiceBlock(
+    title: String,
+    description: String? = null,
+    control: @Composable () -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = SettingsLayout.descriptionGap),
+        verticalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
+            Text(title, style = SettingsLayout.itemStyle, color = MaterialTheme.colorScheme.onSurface)
+            if (description != null) {
+                Text(description, style = SettingsLayout.descriptionStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        control()
     }
 }
 
@@ -126,7 +147,7 @@ internal fun CommonDisplaySettings() {
             onToggle = { daysExpanded = !daysExpanded },
         ) {
             if (SettingsLayout.isGlasmioSettings) SettingsFooter(stringResource(R.string.settings_visible_days_sub))
-            else Text(stringResource(R.string.settings_visible_days_sub), style = MaterialTheme.typography.bodySmall)
+            else Text(stringResource(R.string.settings_visible_days_sub), style = SettingsLayout.descriptionStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
             (1..7).forEach { day ->
                 SettingToggleRow(
                     label = DateUtils.localizedDay(day, context),
@@ -173,13 +194,11 @@ internal fun CommonDisplaySettings() {
             )
             if (nearestBusyDay) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = stringResource(R.string.settings_nearest_busy_day_trigger),
-                        style = SettingsLayout.itemStyle,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    SegmentedSwitcher(
+                DisplayChoiceBlock(
+                    title = stringResource(R.string.settings_nearest_busy_day_trigger),
+                    description = stringResource(R.string.settings_nearest_busy_day_trigger_sub),
+                ) {
+                    SettingsChoiceControl(
                         options = listOf(
                             AppPrefs.NEAREST_BUSY_DAY_TRIGGER_AFTER_CLASSES to stringResource(R.string.settings_nearest_busy_day_trigger_after_classes),
                             AppPrefs.NEAREST_BUSY_DAY_TRIGGER_EMPTY_DAY to stringResource(R.string.settings_nearest_busy_day_trigger_empty_day),
@@ -194,11 +213,6 @@ internal fun CommonDisplaySettings() {
                             AppPrefs.setNearestBusyDayTrigger(context, next)
                             refreshWidgets()
                         },
-                    )
-                    Text(
-                        text = stringResource(R.string.settings_nearest_busy_day_trigger_sub),
-                        style = SettingsLayout.descriptionStyle,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
@@ -303,19 +317,17 @@ internal fun GridDisplaySettings() {
         ScheduleDisplayContent(
             section = DisplayStyleSection.GRID,
         )
-        Text(stringResource(R.string.settings_grid_sub_info), style = SettingsLayout.itemStyle,
-            modifier = Modifier.padding(vertical = 12.dp))
-        SegmentedSwitcher(
-            options = listOf(
-                "room" to stringResource(R.string.settings_grid_sub_room),
-                "teacher" to stringResource(R.string.settings_grid_sub_teacher),
-                "none" to stringResource(R.string.settings_grid_sub_none),
-            ),
-            selected = subInfo,
-            onSelect = { subInfo = it; AppPrefs.setGridSubInfo(context, it); refreshWidgets() },
-            modifier = Modifier.fillMaxWidth(),
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-        )
+        DisplayChoiceBlock(title = stringResource(R.string.settings_grid_sub_info)) {
+            SettingsChoiceControl(
+                options = listOf(
+                    "room" to stringResource(R.string.settings_grid_sub_room),
+                    "teacher" to stringResource(R.string.settings_grid_sub_teacher),
+                    "none" to stringResource(R.string.settings_grid_sub_none),
+                ),
+                selected = subInfo,
+                onSelect = { subInfo = it; AppPrefs.setGridSubInfo(context, it); refreshWidgets() },
+            )
+        }
         SettingToggleRow(
             label = stringResource(R.string.settings_grid_alias), checked = useAlias,
             showTopSeparator = false,
@@ -325,7 +337,12 @@ internal fun GridDisplaySettings() {
             SettingsFooter(stringResource(R.string.settings_appearance_advanced_experimental))
         } else {
             HorizontalDivider(color = SettingsLayout.separatorColor())
-            Text(stringResource(R.string.settings_appearance_advanced_experimental), style = SettingsLayout.headingStyle)
+            Text(
+                stringResource(R.string.settings_appearance_advanced_experimental),
+                modifier = Modifier.padding(top = SettingsLayout.headerGap),
+                style = SettingsLayout.descriptionStyle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         SettingToggleRow(
             label = stringResource(R.string.settings_grid_adaptive_height),
@@ -399,17 +416,15 @@ internal fun HolidayDisplaySettings() {
                 onCheckedChange = { ignoreWorkday = it; AppPrefs.setHolidayIgnoreWorkday(context, it) },
             )
         }
-        if (SettingsLayout.isGlasmioSettings) SettingsFooter(stringResource(R.string.settings_holiday_style))
-        else Text(stringResource(R.string.settings_holiday_style), style = SettingsLayout.itemStyle)
-        SegmentedSwitcher(
-            options = listOf(
-                "grey" to stringResource(R.string.settings_holiday_style_grey),
-                "strikethrough" to stringResource(R.string.settings_holiday_style_strikethrough),
-            ),
-            selected = style,
-            onSelect = { style = it; AppPrefs.setHolidayStyle(context, it) },
-            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-        )
+        DisplayChoiceBlock(title = stringResource(R.string.settings_holiday_style)) {
+            SettingsChoiceControl(
+                options = listOf(
+                    "grey" to stringResource(R.string.settings_holiday_style_grey),
+                    "strikethrough" to stringResource(R.string.settings_holiday_style_strikethrough),
+                ),
+                selected = style,
+                onSelect = { style = it; AppPrefs.setHolidayStyle(context, it) },
+            )
+        }
     }
 }

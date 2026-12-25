@@ -131,6 +131,19 @@ internal fun ProvideSleepyGlasmioTheme(
     }
 }
 
+/**
+ * 液态玻璃下所有路由共用的字号与配色入口。主标签页有悬浮、贴底、侧栏三种外壳，
+ * 任何一种漏套主题都会退回库默认的 17sp 正文和浅色分隔线，所以在路由层统一提供。
+ */
+@Composable
+internal fun SleepyGlasmioTypeScale(content: @Composable () -> Unit) {
+    if (LocalUiStyle.current == UiStyle.LiquidGlass) {
+        ProvideSleepyGlasmioTheme(content = content)
+    } else {
+        content()
+    }
+}
+
 internal data class GlasmioDockTabEntry<T>(
     val key: T,
     val label: String,

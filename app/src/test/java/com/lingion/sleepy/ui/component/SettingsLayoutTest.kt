@@ -101,20 +101,40 @@ class SettingsLayoutTest {
     private fun box(tag: String) = compose.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
     private fun px(dp: Int) = with(compose.density) { dp.dp.toPx() }
 
-    @Test fun flat_card_keeps_short_choices_inline_and_wraps_long_ones() {
+    @Test fun flat_card_stacks_title_description_and_full_width_choices() {
+        for (style in UiStyle.entries) {
+            var selected = -1
+            show(style) {
+                SettingsFlatCard("样式", subtitle = "选择底栏样式", options = listOf("贴底", "悬浮"), onSelect = { selected = it })
+            }
+            assertTrue("$style 说明在标题下面", bounds("样式").bottom <= bounds("选择底栏样式").top)
+            assertTrue("$style 选项在说明下面", bounds("选择底栏样式").bottom <= bounds("贴底").top)
+            val pageCenter = box("page").center.x
+            assertTrue("$style 选项平分整行", bounds("贴底").center.x < pageCenter && bounds("悬浮").center.x > pageCenter)
+            assertEquals("$style 左右对称", pageCenter - bounds("贴底").center.x, bounds("悬浮").center.x - pageCenter, 2f)
+            compose.onNodeWithText("悬浮").performClick()
+            compose.runOnIdle { assertEquals("$style 点选项文字", 1, selected) }
+        }
+    }
+
+    @Test fun section_title_card_title_and_row_share_one_left_edge() {
+        for (style in UiStyle.entries) {
+            show(style) {
+                Column {
+                    SettingsSectionTitle("分组")
+                    SettingsGroupedList { SettingsListRow("列表行", subtitle = "列表说明") }
+                    SettingsFormCard("表单卡", "表单说明") {}
+                }
+            }
+            for (label in listOf("分组", "列表行", "列表说明", "表单卡", "表单说明")) {
+                assertEquals("$style $label", box("page").left + px(16), bounds(label).left, 1f)
+            }
+            assertTrue("$style 分组标题在卡片上面", bounds("分组").bottom <= bounds("列表行").top)
+        }
+    }
+
+    @Test fun flat_card_falls_back_to_rows_when_choices_do_not_fit() {
         var selected = -1
-        show { SettingsFlatCard("样式", options = listOf("贴底", "悬浮"), onSelect = { selected = it }) }
-        assertEquals(bounds("样式").center.y, bounds("贴底").center.y, 2f)
-        assertTrue(bounds("样式").right < bounds("贴底").left)
-        compose.onNodeWithText("悬浮").performClick()
-        assertEquals(1, selected)
-
-        val title = "默认打开时优先显示的课表以及页面布局方式"
-        show(width = 320) { SettingsFlatCard(title, subtitle = "选择启动视图", options = listOf("周视图", "网格")) }
-        assertTrue("长标题把选项挤到下一行", bounds(title).bottom <= bounds("周视图").top)
-        val option = compose.onNodeWithText("周视图").fetchSemanticsNode().boundsInRoot
-        assertTrue("说明与选项留 8dp", bounds("选择启动视图").top - option.bottom >= px(8))
-
         val (first, second) = listOf("按课程数量自动平衡", "按每一天分别显示")
         show(width = 280, scale = 2f, dark = true) {
             SettingsFlatCard("两栏布局", options = listOf(first, second), onSelect = { selected = it + 10 })
@@ -124,6 +144,27 @@ class SettingsLayoutTest {
         assertTrue(bounds(second).right <= box("page").right)
         compose.onNodeWithText(second).performClick()
         assertEquals(11, selected)
+    }
+
+    @Test fun choice_control_shares_one_row_and_stacks_when_text_grows() {
+        val labels = listOf("每周", "单周", "双周", "按周次")
+        for (style in UiStyle.entries) for (onPage in listOf(false, true)) {
+            var selected = -1
+            val control = @Composable {
+                SettingsChoiceControl(
+                    options = labels.mapIndexed { index, label -> index to label },
+                    selected = 0, onSelect = { selected = it }, onPage = onPage,
+                )
+            }
+            show(style = style, width = 320, content = control)
+            val row = labels.map { bounds(it) }
+            assertTrue("$style 同一行从左到右", row.zipWithNext().all { (a, b) -> a.right <= b.left && a.center.y == b.center.y })
+            show(style = style, width = 320, scale = 2f, content = control)
+            val stacked = labels.map { bounds(it) }
+            assertTrue("$style 放不下时按原顺序上下排", stacked.zipWithNext().all { (a, b) -> a.bottom <= b.top })
+            compose.onNodeWithText(labels.last()).performClick()
+            assertEquals(labels.lastIndex, selected)
+        }
     }
 
     @Test fun card_expands_and_its_rows_align_with_the_heading() {

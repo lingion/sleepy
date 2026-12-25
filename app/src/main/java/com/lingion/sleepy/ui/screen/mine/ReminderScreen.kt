@@ -59,7 +59,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -596,7 +595,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                             Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                                 Text(
                                     text = stringResource(R.string.reminder_master_title),
-                                    style = SettingsLayout.headingStyle,
+                                    style = SettingsLayout.itemStyle,
                                     color = colors.onSurface
                                 )
                                 Text(
@@ -646,7 +645,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                                 Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                                     Text(
                                         text = stringResource(R.string.reminder_before_class_title),
-                                        style = SettingsLayout.headingStyle,
+                                        style = SettingsLayout.itemStyle,
                                         color = colors.onSurface
                                     )
                                     Text(
@@ -725,7 +724,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                                     color = colors.onSurface
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
-                                com.lingion.sleepy.ui.component.SegmentedSwitcher(
+                                com.lingion.sleepy.ui.component.SettingsChoiceControl(
                                     options = listOf(
                                         AppPrefs.BEFORE_CLASS_MODE_BANNER to stringResource(R.string.reminder_mode_banner),
                                         AppPrefs.BEFORE_CLASS_MODE_FLUID to stringResource(R.string.reminder_mode_fluid)
@@ -742,16 +741,14 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                                             ReminderRescheduler.request()
                                         }
                                     },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    containerColor = colors.surfaceContainerHighest
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 if (beforeClassMode == AppPrefs.BEFORE_CLASS_MODE_FLUID) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text(
                                             text = stringResource(R.string.reminder_fluid_title),
-                                            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
-                                            color = colors.onSurfaceVariant
+                                            style = SettingsLayout.itemStyle,
+                                            color = colors.onSurface
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Text(
@@ -817,7 +814,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                                     // 授权 launcher 回调 (composable 作用域) 也要置它。
                                     Text(
                                         stringResource(R.string.settings_reminder_test_compatibility),
-                                        style = MaterialTheme.typography.titleSmall,
+                                        style = SettingsLayout.itemStyle,
                                         modifier = Modifier.padding(top = 12.dp),
                                     )
                                     if (fluidTesting) {
@@ -1000,7 +997,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                                 Text(
                                     text = stringResource(R.string.reminder_daily_title),
-                                    style = SettingsLayout.headingStyle,
+                                    style = SettingsLayout.itemStyle,
                                     color = colors.onSurface
                                 )
                                 Text(
@@ -1080,7 +1077,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
                                 Text(
                                     text = stringResource(R.string.reminder_date_rules_title),
-                                    style = SettingsLayout.headingStyle,
+                                    style = SettingsLayout.itemStyle,
                                     color = colors.onSurface
                                 )
                                 Text(
@@ -1349,7 +1346,7 @@ private fun ReminderTimeRow(label: String, time: String, onClick: () -> Unit) {
         Text(label, modifier = Modifier.weight(1f), style = SettingsLayout.itemStyle, color = colors.onSurface)
         Text(
             text = time,
-            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+            style = MaterialTheme.typography.labelLarge,
             color = colors.primary
         )
     }
@@ -1490,7 +1487,7 @@ private fun ReminderReliabilityCard(
 ) {
     val colors = MaterialTheme.colorScheme
     ReminderCard {
-        Text(stringResource(R.string.settings_reminder_permissions), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.settings_reminder_permissions), style = SettingsLayout.cardTitleStyle)
         if (snapshot == null) {
             Text(stringResource(R.string.loading), style = MaterialTheme.typography.bodySmall)
         } else {

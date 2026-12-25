@@ -447,7 +447,7 @@ private fun TodayHeader(
         ) {
             Text(
                 text = stringResource(R.string.date_long_format, date.monthValue, date.dayOfMonth),
-                style = MaterialTheme.typography.headlineMedium,
+                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
                 color = colors.onSurface,
                 modifier = Modifier.alignByBaseline(),
             )
@@ -530,8 +530,10 @@ private fun TodayCourseCard(
     )
     // 文字色亮度自适应（决策 D5-13）— 深色自定义课色上切白字，浅色底仍 onSurface
     val fg = CourseColorUtil.textColorOn(bg, CourseColorUtil.isPaletteDark(palette), colors.onSurface)
-    val time = if (course.ownTime && course.startTime.isNotBlank() && course.endTime.isNotBlank()) {
-        "${course.startTime}-${course.endTime}"
+    // 自定义时间的课没有节次: 上行开始时间、下行结束时间; 按节次的课上行节次、下行时间段
+    val ownRange = course.ownTime && course.startTime.isNotBlank() && course.endTime.isNotBlank()
+    val time = if (ownRange) {
+        course.endTime
     } else {
         timeJson?.let { TimeTableUtils.courseTimeString(course.startNode, course.step, it) }
     }
@@ -542,7 +544,7 @@ private fun TodayCourseCard(
             .clip(SettingsLayout.groupShape())
             .background(bg)
             .then(if (onClick != null) Modifier.noRippleClickable(onClick = onClick) else Modifier)
-            .padding(12.dp),
+            .padding(horizontal = SettingsLayout.cardInset, vertical = 12.dp),
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -552,8 +554,8 @@ private fun TodayCourseCard(
             horizontalAlignment = Alignment.Start
         ) {
             Text(
-                text = course.shortNodeString(context),
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                text = if (ownRange) course.startTime else course.shortNodeString(context),
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                 color = fg
             )
             if (time != null) {

@@ -573,12 +573,7 @@ private fun RecentSchoolsCard(
         Column(
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).dbgTag("school_recent_card"),
         ) {
-            Text(
-                text = stringResource(R.string.recent_import_schools),
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                style = SettingsLayout.headingStyle,
-                color = colors.onSurfaceVariant,
-            )
+            SettingsSectionTitle(stringResource(R.string.recent_import_schools))
             Text(
                 text = stringResource(R.string.recent_import_schools_hint),
                 modifier = Modifier.padding(horizontal = 16.dp),
@@ -607,7 +602,7 @@ private fun RecentSchoolsCard(
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).dbgTag("school_recent_card")
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
-            Text(text = stringResource(R.string.recent_import_schools), style = MaterialTheme.typography.titleMedium, color = colors.primary)
+            Text(text = stringResource(R.string.recent_import_schools), style = SettingsLayout.cardTitleStyle, color = colors.onSurface)
             Text(text = stringResource(R.string.recent_import_schools_hint), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             Spacer(modifier = Modifier.height(4.dp))
             schools.forEach { school ->
@@ -657,7 +652,7 @@ internal fun PossibleSchoolsCard(
                             Text(
                                 stringResource(R.string.possible_schools),
                                 modifier = Modifier.dbgTag("school_possible_title", clickable = false),
-                                style = SettingsLayout.itemStyle.copy(fontWeight = FontWeight.Medium),
+                                style = SettingsLayout.cardTitleStyle,
                                 color = colors.onSurface,
                             )
                             Text(
@@ -712,7 +707,7 @@ internal fun PossibleSchoolsCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(stringResource(R.string.possible_schools),
-                        style = MaterialTheme.typography.titleMedium, color = colors.primary)
+                        style = SettingsLayout.cardTitleStyle, color = colors.onSurface)
                     Text(
                         text = when (state) {
                             is SchoolLocationState.Ready -> pluralStringResource(R.plurals.school_location_city, schools.size, state.city, schools.size)
@@ -969,7 +964,7 @@ private fun CustomUrlEntryRow(onClick: () -> Unit) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.custom_url_entry),
-                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                style = SettingsLayout.itemStyle,
                 color = colors.primary
             )
             Text(
@@ -997,24 +992,11 @@ private fun schoolSubtitle(school: JwSchoolInfo): String? {
     return listOfNotNull(endpoint, status).joinToString(" · ").takeIf { it.isNotBlank() }
 }
 
-/** Section header — 显示首字母 */
+/** 首字母分组标题，与设置页分组标题同一样式。 */
 @Composable
 private fun SectionHeader(letter: String) {
-    val colors = MaterialTheme.colorScheme
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp, horizontal = 4.dp),
-    ) {
-        Text(
-            text = letter,
-            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-            color = colors.primary,
-            modifier = Modifier
-                .clip(SleepyTheme.shapes.extraSmall)
-                .background(colors.primaryContainer.copy(alpha = SleepyTheme.Alpha.hairline))
-                .padding(horizontal = 10.dp, vertical = 2.dp)
-        )
+    Box(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+        SettingsSectionTitle(letter)
     }
 }
 
@@ -1175,7 +1157,7 @@ private fun SchoolRow(school: JwSchoolInfo, onClick: () -> Unit, onDiagnose: () 
                 }
                 Text(
                     text = school.name,
-                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                    style = SettingsLayout.itemStyle,
                     color = if (isClickable) colors.onSurface else colors.onSurfaceVariant
                 )
             }
@@ -1302,7 +1284,7 @@ private fun UrlDirectRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.url_direct_login),
-                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                style = SettingsLayout.itemStyle,
                 color = colors.primary
             )
             Text(

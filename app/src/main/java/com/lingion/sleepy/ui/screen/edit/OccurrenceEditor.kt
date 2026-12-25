@@ -9,6 +9,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material3.*
+import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.liquidglass.GlassButton as Button
 import com.lingion.sleepy.ui.component.liquidglass.GlassTonalButton as FilledTonalButton
 import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
@@ -173,7 +174,7 @@ internal fun OccurrenceEditor(occurrence: CourseOccurrence, table: TimeTableEnti
                         Column(Modifier.weight(1f)) {
                             Text(context.getString(R.string.occurrence_date), style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(date.format(dateFormatter), style = MaterialTheme.typography.bodyLarge)
+                            Text(date.format(dateFormatter), style = SettingsLayout.itemStyle)
                         }
                         Icon(Icons.Outlined.CalendarMonth, contentDescription = context.getString(R.string.select_date),
                             tint = MaterialTheme.colorScheme.primary)
@@ -225,7 +226,7 @@ internal fun OccurrenceEditor(occurrence: CourseOccurrence, table: TimeTableEnti
                             custom = enabled
                         },
                 ) {
-                    Text(context.getString(R.string.occurrence_custom_time), style = MaterialTheme.typography.bodyLarge,
+                    Text(context.getString(R.string.occurrence_custom_time), style = SettingsLayout.itemStyle,
                         color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
                     com.lingion.sleepy.ui.component.liquidglass.GlassSwitch(checked = custom, onCheckedChange = null, enabled = !busy)
                 }

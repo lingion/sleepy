@@ -201,181 +201,182 @@ object WidgetEditAppearanceSection : WidgetEditSection {
             scope.customBackgroundColors.any { it.equals(hex, ignoreCase = true) }
         }
 
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)
-        ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             SettingsSectionTitle(stringResource(titleRes))
-
-            previewBitmap?.let { bitmap ->
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(SettingsLayout.groupShape())
-                        .background(MaterialTheme.colorScheme.surfaceContainer)
-                        .padding(SettingsLayout.cardInset),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Image(
-                        bitmap = bitmap,
-                        contentDescription = stringResource(R.string.widget_wide_grid_preview),
-                        contentScale = ContentScale.Fit,
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)
+            ) {
+                previewBitmap?.let { bitmap ->
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .testTag("widget-appearance-preview")
-                    )
-                }
-            }
-
-            SettingsGroupedList {
-                SettingsGroupedContent(
-                    verticalArrangement = Arrangement.spacedBy(SettingsLayout.headerGap)
-                ) {
-                    Text(
-                        text = stringResource(R.string.widget_background_opacity, opacity),
-                        style = SettingsLayout.itemStyle,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    GlassSlider(
-                        value = opacity.toFloat(),
-                        onValueChange = { value ->
-                            val rounded = value.roundToInt().coerceIn(0, 100)
-                            opacity = rounded
-                            val latest = currentAppearance
-                            if (rounded != latest.opacity) {
-                                onAppearanceChange(latest.copy(opacity = rounded))
-                            }
-                        },
-                        onValueChangeFinished = {
-                            val committed = opacity.coerceIn(0, 100)
-                            val latest = currentAppearance
-                            if (committed != latest.opacity) {
-                                onAppearanceChange(latest.copy(opacity = committed))
-                            }
-                        },
-                        valueRange = 0f..100f,
-                        steps = if (continuousGlassInput) 0 else 99,
-                        initialValue = opacityBaseline.toFloat(),
-                        ghostEpsilon = 0.5f,
-                        ghostTag = "widget-opacity-slider-ghost",
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("widget-opacity-slider")
-                    )
+                            .clip(SettingsLayout.groupShape())
+                            .background(MaterialTheme.colorScheme.surfaceContainer)
+                            .padding(SettingsLayout.cardInset),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Image(
+                            bitmap = bitmap,
+                            contentDescription = stringResource(R.string.widget_wide_grid_preview),
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("widget-appearance-preview")
+                        )
+                    }
                 }
 
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = SettingsLayout.dividerInset),
-                    color = SettingsLayout.separatorColor()
-                )
-
-                SettingsGroupedContent(
-                    verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap)
+                SettingsGroupedList {
+                    SettingsGroupedContent(
+                        verticalArrangement = Arrangement.spacedBy(SettingsLayout.headerGap)
                     ) {
                         Text(
-                            text = stringResource(R.string.widget_background_color),
+                            text = stringResource(R.string.widget_background_opacity, opacity),
                             style = SettingsLayout.itemStyle,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.weight(1f)
+                            color = MaterialTheme.colorScheme.onSurface
                         )
-                        Text(
-                            text = selectedBgHex ?: stringResource(R.string.widget_background_color_default),
-                            style = SettingsLayout.descriptionStyle,
-                            color = SettingsLayout.secondaryContentColor()
+                        GlassSlider(
+                            value = opacity.toFloat(),
+                            onValueChange = { value ->
+                                val rounded = value.roundToInt().coerceIn(0, 100)
+                                opacity = rounded
+                                val latest = currentAppearance
+                                if (rounded != latest.opacity) {
+                                    onAppearanceChange(latest.copy(opacity = rounded))
+                                }
+                            },
+                            onValueChangeFinished = {
+                                val committed = opacity.coerceIn(0, 100)
+                                val latest = currentAppearance
+                                if (committed != latest.opacity) {
+                                    onAppearanceChange(latest.copy(opacity = committed))
+                                }
+                            },
+                            valueRange = 0f..100f,
+                            steps = if (continuousGlassInput) 0 else 99,
+                            initialValue = opacityBaseline.toFloat(),
+                            ghostEpsilon = 0.5f,
+                            ghostTag = "widget-opacity-slider-ghost",
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("widget-opacity-slider")
                         )
-                        if (removableHex != null) {
-                            IconButton(
-                                onClick = { scope.onRemoveCustomBackgroundColor(removableHex) },
-                                modifier = Modifier
-                                    .size(28.dp)
-                                    .testTag("widget-remove-custom-color")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Close,
-                                    contentDescription = stringResource(R.string.widget_remove_custom_color),
-                                    tint = SettingsLayout.secondaryContentColor(),
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                        }
                     }
 
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        DefaultThemeSwatch(
-                            selected = selectedBgHex == null,
-                            onClick = {
-                                scope.onAppearanceChange(appearance.copy(backgroundColorHex = null))
-                            }
-                        )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = SettingsLayout.dividerInset),
+                        color = SettingsLayout.separatorColor()
+                    )
 
-                        val swatches = remember(scope.customBackgroundColors) {
-                            (TodayWidgetAppearanceCore.PRESET_BACKGROUND_HEXES + scope.customBackgroundColors).distinct()
-                        }
-                        swatches.forEach { hex ->
-                            val argb = TodayWidgetAppearanceCore.parseHexRgb(hex) ?: return@forEach
-                            val selected = selectedBgHex.equals(hex, ignoreCase = true)
-                            ColorSwatchCircle(
-                                color = Color(argb),
-                                hex = hex,
-                                selected = selected,
-                                onClick = {
-                                    val nextOpacity = if (appearance.opacity == 0) 85 else appearance.opacity
-                                    opacity = nextOpacity
-                                    scope.onAppearanceChange(
-                                        appearance.copy(
-                                            opacity = nextOpacity,
-                                            backgroundColorHex = hex
-                                        )
+                    SettingsGroupedContent(
+                        verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.widget_background_color),
+                                style = SettingsLayout.itemStyle,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                text = selectedBgHex ?: stringResource(R.string.widget_background_color_default),
+                                style = SettingsLayout.descriptionStyle,
+                                color = SettingsLayout.secondaryContentColor()
+                            )
+                            if (removableHex != null) {
+                                IconButton(
+                                    onClick = { scope.onRemoveCustomBackgroundColor(removableHex) },
+                                    modifier = Modifier
+                                        .size(28.dp)
+                                        .testTag("widget-remove-custom-color")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Close,
+                                        contentDescription = stringResource(R.string.widget_remove_custom_color),
+                                        tint = SettingsLayout.secondaryContentColor(),
+                                        modifier = Modifier.size(16.dp)
                                     )
                                 }
-                            )
+                            }
                         }
 
-                        AddCustomColorButton(
-                            onClick = { showColorPicker = true }
-                        )
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            DefaultThemeSwatch(
+                                selected = selectedBgHex == null,
+                                onClick = {
+                                    scope.onAppearanceChange(appearance.copy(backgroundColorHex = null))
+                                }
+                            )
+
+                            val swatches = remember(scope.customBackgroundColors) {
+                                (TodayWidgetAppearanceCore.PRESET_BACKGROUND_HEXES + scope.customBackgroundColors).distinct()
+                            }
+                            swatches.forEach { hex ->
+                                val argb = TodayWidgetAppearanceCore.parseHexRgb(hex) ?: return@forEach
+                                val selected = selectedBgHex.equals(hex, ignoreCase = true)
+                                ColorSwatchCircle(
+                                    color = Color(argb),
+                                    hex = hex,
+                                    selected = selected,
+                                    onClick = {
+                                        val nextOpacity = if (appearance.opacity == 0) 85 else appearance.opacity
+                                        opacity = nextOpacity
+                                        scope.onAppearanceChange(
+                                            appearance.copy(
+                                                opacity = nextOpacity,
+                                                backgroundColorHex = hex
+                                            )
+                                        )
+                                    }
+                                )
+                            }
+
+                            AddCustomColorButton(
+                                onClick = { showColorPicker = true }
+                            )
+                        }
                     }
+
+                    if (standardPreview) {
+                    SettingToggleRow(
+                        label = stringResource(R.string.widget_course_color_marker),
+                        checked = appearance.courseColorMarker,
+                        onCheckedChange = { checked ->
+                            scope.onAppearanceChange(appearance.copy(courseColorMarker = checked))
+                        },
+                        dbg = "widget_course_marker"
+                    )
+
+                    SettingToggleRow(
+                        label = stringResource(R.string.widget_show_remaining_course_capsule),
+                        checked = appearance.showRemainingCourseCapsule,
+                        onCheckedChange = { checked ->
+                            scope.onAppearanceChange(appearance.copy(showRemainingCourseCapsule = checked))
+                        },
+                        dbg = "widget_capsule"
+                    )
+                    }
+
+                    SettingsListRow(
+                        title = stringResource(R.string.widget_reset_appearance),
+                        onClick = {
+                            opacity = 100
+                            scope.onAppearanceChange(TodayWidgetAppearance())
+                        },
+                        showDisclosure = false,
+                        titleColor = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.testTag("widget-reset-appearance")
+                    )
                 }
-
-                if (standardPreview) {
-                SettingToggleRow(
-                    label = stringResource(R.string.widget_course_color_marker),
-                    checked = appearance.courseColorMarker,
-                    onCheckedChange = { checked ->
-                        scope.onAppearanceChange(appearance.copy(courseColorMarker = checked))
-                    },
-                    dbg = "widget_course_marker"
-                )
-
-                SettingToggleRow(
-                    label = stringResource(R.string.widget_show_remaining_course_capsule),
-                    checked = appearance.showRemainingCourseCapsule,
-                    onCheckedChange = { checked ->
-                        scope.onAppearanceChange(appearance.copy(showRemainingCourseCapsule = checked))
-                    },
-                    dbg = "widget_capsule"
-                )
-                }
-
-                SettingsListRow(
-                    title = stringResource(R.string.widget_reset_appearance),
-                    onClick = {
-                        opacity = 100
-                        scope.onAppearanceChange(TodayWidgetAppearance())
-                    },
-                    showDisclosure = false,
-                    titleColor = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.testTag("widget-reset-appearance")
-                )
             }
         }
 

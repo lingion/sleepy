@@ -301,7 +301,6 @@
     <string name="more_unexpanded">%1$d more unexpanded</string>
     <string name="create_course_btn">Add Course</string>
 
-    <string name="mine_subtitle">Manage schedules and settings</string>
     <string name="mine_stat_tables">Schedules</string>
     <string name="mine_stat_courses">Courses</string>
     <string name="mine_stat_period_tables">Bell schedules</string>

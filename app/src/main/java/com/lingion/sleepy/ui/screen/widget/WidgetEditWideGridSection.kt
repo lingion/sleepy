@@ -1,11 +1,11 @@
 package com.lingion.sleepy.ui.screen.widget
 
+import com.lingion.sleepy.ui.component.SettingsSectionTitle
 import android.content.res.Configuration
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -64,12 +64,7 @@ object WidgetEditWideGridSection : WidgetEditSection {
             }
         }
         Column(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = stringResource(titleRes),
-                style = SettingsLayout.headingStyle,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Spacer(modifier = Modifier.padding(top = SettingsLayout.headerGap))
+            SettingsSectionTitle(stringResource(titleRes))
             WideGridPreviewContent(
                 settings = scope.wideGridSettings,
                 previews = previews,
@@ -114,7 +109,7 @@ internal fun WideGridPreviewContent(
             modifier = Modifier.fillMaxWidth().testTag("wide-fixed-layout-${mode.name}")
         ) {
             Column(Modifier.padding(com.lingion.sleepy.ui.component.SettingsLayout.cardInset)) {
-                Text(label, style = MaterialTheme.typography.titleSmall)
+                Text(label, style = SettingsLayout.cardTitleStyle)
                 val frame = previews.frames.firstOrNull { it.mode == mode }
                 if (frame != null) {
                     Image(

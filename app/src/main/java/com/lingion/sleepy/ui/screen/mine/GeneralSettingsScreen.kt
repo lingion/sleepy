@@ -31,7 +31,7 @@ import com.lingion.sleepy.ui.component.SettingToggleRow
 import com.lingion.sleepy.R
 import com.lingion.sleepy.data.undo.UndoManager
 import com.lingion.sleepy.ui.component.settingsSection
-import com.lingion.sleepy.ui.component.SegmentedSwitcher
+import com.lingion.sleepy.ui.component.SettingsChoiceControl
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.util.AppPrefs
 
@@ -123,11 +123,11 @@ fun GeneralSettingsScreen(onBack: () -> Unit) {
             settingsSection(R.string.settings_editing) {
                 val editorContent: @Composable ColumnScope.() -> Unit = {
                     Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {
-                        Text(stringResource(R.string.settings_undo_depth), style = SettingsLayout.headingStyle)
+                        Text(stringResource(R.string.settings_undo_depth), style = SettingsLayout.itemStyle)
                         Text(stringResource(R.string.settings_undo_experiment), style = SettingsLayout.descriptionStyle, color = colors.onSurfaceVariant)
                     }
                     Text(stringResource(R.string.settings_undo_mode), style = SettingsLayout.itemStyle)
-                    SegmentedSwitcher(
+                    SettingsChoiceControl(
                         options = listOf(0 to stringResource(R.string.settings_undo_off), 1 to stringResource(R.string.settings_undo_limited), 2 to stringResource(R.string.settings_undo_unlimited)),
                         selected = when { undoDepth == 0 -> 0; undoDepth < 0 -> 2; else -> 1 },
                         onSelect = { mode ->
@@ -135,8 +135,6 @@ fun GeneralSettingsScreen(onBack: () -> Unit) {
                             if (mode == 1) customDepth = next.toString()
                             setUndoDepth(next)
                         },
-                        modifier = Modifier.fillMaxWidth(),
-                        containerColor = colors.surfaceContainerHighest,
                     )
                     if (undoDepth > 0) {
                         TextField(
@@ -159,7 +157,7 @@ fun GeneralSettingsScreen(onBack: () -> Unit) {
                     }
                 }
                 if (SettingsLayout.isGlasmioSettings) SettingsGroupedList {
-                    SettingsGroupedContent(horizontalInset = 20.dp, verticalInset = 16.dp, content = editorContent)
+                    SettingsGroupedContent(horizontalInset = SettingsLayout.cardInset, verticalInset = 16.dp, content = editorContent)
                 }
                 else SettingsGroupedList {
                     SettingsGroupedContent(verticalArrangement = Arrangement.spacedBy(12.dp), content = editorContent)

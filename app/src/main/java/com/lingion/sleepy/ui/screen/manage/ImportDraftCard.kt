@@ -31,7 +31,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.R
@@ -90,8 +89,8 @@ internal fun ImportDraftCard(
     ) {
         Text(
             text = stringResource(R.string.import_drafts),
-            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-            color = colors.primary,
+            style = SettingsLayout.cardTitleStyle,
+            color = colors.onSurface,
             modifier = Modifier.padding(horizontal = 16.dp),
         )
         drafts.forEachIndexed { index, draft ->
@@ -107,12 +106,12 @@ internal fun ImportDraftCard(
                 ) {
                     Text(
                         text = draft.schoolName,
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                        style = SettingsLayout.itemStyle,
                         color = colors.onSurface,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Spacer(Modifier.height(2.dp))
+                    Spacer(Modifier.height(SettingsLayout.descriptionGap))
                     Text(
                         text = savedAtText(draft.savedAt),
                         style = MaterialTheme.typography.bodySmall,

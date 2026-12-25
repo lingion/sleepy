@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.imports
 
+import com.lingion.sleepy.ui.component.SettingsSectionTitle
 import com.lingion.sleepy.ui.component.SleepySubpageScaffold
 import com.lingion.sleepy.ui.component.DialogActionButtons
 import androidx.compose.foundation.clickable
@@ -519,7 +520,7 @@ fun AddTableScreen(
             ) {
                 Text(
                     text = stringResource(R.string.import_supported_formats),
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    style = SettingsLayout.cardTitleStyle,
                     color = colors.onSurface,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
@@ -876,7 +877,7 @@ private fun ImportMethodsGrouped(
                 modifier = Modifier.dbgTag("import_paste", text = stringResource(R.string.import_paste), role = "button"),
             )
             if (textExpanded) {
-                SettingsGroupedContent(horizontalInset = 20.dp, verticalInset = 16.dp) {
+                SettingsGroupedContent(horizontalInset = SettingsLayout.cardInset, verticalInset = 16.dp) {
                     TextField(
                         value = inputText,
                         onValueChange = onInputTextChange,
@@ -954,12 +955,7 @@ private fun SupportedFormatsGrouped(onDetail: (ImportFormat) -> Unit) {
         Triple(R.string.format_html, R.string.format_html_desc, ImportFormat.HTML),
     )
     Column {
-        Text(
-            text = stringResource(R.string.import_supported_formats),
-            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-            style = SettingsLayout.headingStyle,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        SettingsSectionTitle(stringResource(R.string.import_supported_formats))
         SettingsGroupedList {
             rows.forEachIndexed { index, (name, description, format) ->
                 SettingsListRow(
@@ -1006,7 +1002,7 @@ private fun ImportMethodRow(
                 ImportMethodIcon(icon)
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                    style = SettingsLayout.itemStyle,
                     color = colors.onSurface,
                     modifier = Modifier.padding(start = SleepyTheme.Spacing.sm),
                 )
@@ -1029,7 +1025,7 @@ private fun ImportMethodRow(
         ) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                style = SettingsLayout.itemStyle,
                 color = colors.onSurface,
             )
             if (subtitle != null) {
@@ -1082,7 +1078,7 @@ private fun FormatRow(name: String, desc: String, dbgTag: String? = null, onDeta
     val colors = MaterialTheme.colorScheme
     val density = LocalDensity.current
     val textMeasurer = rememberTextMeasurer()
-    val nameStyle = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium)
+    val nameStyle = SettingsLayout.itemStyle
     val descriptionStyle = MaterialTheme.typography.bodySmall
     BoxWithConstraints(
         modifier = Modifier
@@ -1236,7 +1232,7 @@ private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
                 )
                 Text(
                     text = stringResource(R.string.format_help_spec),
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    style = SettingsLayout.cardTitleStyle,
                     color = colors.onSurface
                 )
                 stringArrayResource(specRes).forEach { item ->
@@ -1256,7 +1252,7 @@ private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
                 }
                 Text(
                     text = stringResource(R.string.format_help_example),
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    style = SettingsLayout.cardTitleStyle,
                     color = colors.onSurface
                 )
                 Text(
@@ -1281,7 +1277,7 @@ private fun FormatDetailDialog(format: ImportFormat, onDismiss: () -> Unit) {
                     ) {
                         Text(
                             text = stringResource(R.string.ai_prompt_title),
-                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                            style = SettingsLayout.cardTitleStyle,
                             color = colors.onPrimaryContainer
                         )
                         Text(
@@ -1488,7 +1484,7 @@ internal fun ImportPreviewDialog(
                     ) {
                         Text(
                             text = stringResource(R.string.import_multi_location_warning),
-                            style = MaterialTheme.typography.titleSmall,
+                            style = SettingsLayout.cardTitleStyle,
                             color = colors.onSecondaryContainer
                         )
                         preview.multiLocationWarnings.take(5).forEach { warning ->
@@ -1521,7 +1517,7 @@ internal fun ImportPreviewDialog(
                     ) {
                         Text(
                             text = stringResource(R.string.import_conflicts),
-                            style = MaterialTheme.typography.titleSmall,
+                            style = SettingsLayout.cardTitleStyle,
                             color = colors.onSurface
                         )
                         preview.conflicts.take(3).forEach { conflict ->
@@ -1553,7 +1549,7 @@ internal fun ImportPreviewDialog(
                     ) {
                         Text(
                             text = stringResource(R.string.import_dropped_title, dropped.size),
-                            style = MaterialTheme.typography.titleSmall,
+                            style = SettingsLayout.cardTitleStyle,
                             color = colors.onErrorContainer
                         )
                         Text(
@@ -1590,7 +1586,7 @@ internal fun ImportPreviewDialog(
                     ) {
                         Text(
                             text = stringResource(R.string.import_warnings_title),
-                            style = MaterialTheme.typography.titleSmall,
+                            style = SettingsLayout.cardTitleStyle,
                             color = colors.onSecondaryContainer
                         )
                         warnings.take(4).forEach { line ->
@@ -1756,7 +1752,7 @@ private fun ImportOptionSwitch(
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text(title, style = SettingsLayout.itemStyle, color = MaterialTheme.colorScheme.onSurface)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Switch(
@@ -1984,7 +1980,7 @@ private fun ImportNoticeCard(
         modifier = Modifier.fillMaxWidth().clip(importNoticeShape()).background(container).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Text(title, style = MaterialTheme.typography.titleSmall, color = content)
+        Text(title, style = SettingsLayout.cardTitleStyle, color = content)
         lines.take(limit).forEach {
             Text("• $it", style = MaterialTheme.typography.bodySmall, color = content)
         }

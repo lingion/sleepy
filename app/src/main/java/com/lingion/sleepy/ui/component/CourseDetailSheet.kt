@@ -31,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -185,7 +184,7 @@ private fun DefaultTopPickerSection(
         // 标题行
         Text(
             text = stringResource(R.string.conflict_default_top_title),
-            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+            style = SettingsLayout.cardTitleStyle,
             color = colors.onSurface,
             modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)
         )

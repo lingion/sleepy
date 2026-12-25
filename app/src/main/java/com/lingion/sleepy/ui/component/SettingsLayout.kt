@@ -75,6 +75,9 @@ object SettingsLayout {
     val isGlasmioSettings @Composable get() =
         LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
 
+    /** Row padding above and below the text; a trailing Switch must not add to it. */
+    val rowInset = SleepyTheme.Spacing.sm
+
     /** Section label unified with the app-wide Material scale (adapts 1:1 to Android system fontScale). */
     val headingStyle @Composable get() = if (isGlasmioSettings) {
         MaterialTheme.typography.labelLarge.copy(
@@ -91,6 +94,9 @@ object SettingsLayout {
     } else {
         MaterialTheme.typography.bodyMedium
     }
+
+    /** Title of a card that owns several controls or a paragraph: same size as a row, one step heavier. */
+    val cardTitleStyle @Composable get() = itemStyle.copy(fontWeight = FontWeight.SemiBold)
 
     /** Supporting copy unified at 12sp (Glasmio XSmall Subheadline / Material bodySmall, adapts 1:1 to system fontScale). */
     val descriptionStyle @Composable get() = if (isGlasmioSettings) {
@@ -253,7 +259,17 @@ fun SettingsGroupedRowSurface(
     }
 }
 
-/** A settings section title with Glasmio's measured 39dp geometry in Liquid Glass mode. */
+/** Page title of a main tab. Every main tab with a title starts with this one, at the page inset. */
+@Composable
+fun MainTabTitle(title: String) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+        color = MaterialTheme.colorScheme.onBackground,
+    )
+}
+
+/** The only section title in the app: both styles share the 16dp inset, 14sp size and secondary color. */
 @Composable
 fun SettingsSectionTitle(title: String) {
     if (SettingsLayout.isGlasmioSettings) {
@@ -278,9 +294,15 @@ fun SettingsSectionTitle(title: String) {
             }
         }
     } else {
-        Box(Modifier.padding(horizontal = SettingsLayout.cardInset).padding(bottom = SettingsLayout.headerGap)) {
-            SectionHeader(title)
-        }
+        Text(
+            text = title,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = SettingsLayout.cardInset)
+                .padding(bottom = SettingsLayout.headerGap),
+            style = SettingsLayout.headingStyle,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -474,11 +496,12 @@ fun SettingsPreferenceEntry(
                 .then(if (toggleableState != null) Modifier.semantics {
                     this.toggleableState = toggleableState
                 } else Modifier)
-                .clickable(
+                // 内嵌控件的行自己不可点: 挂上 clickable 会把控件文字并进一个「已停用的按钮」, 读屏分不出选项。
+                .then(if (onClick != null || content == null) Modifier.clickable(
                     enabled = enabled && onClick != null,
                     role = onClickRole,
                     onClick = onClick ?: {},
-                )
+                ) else Modifier)
                 .padding(horizontal = if (LocalSettingsRowsAlreadyInset.current) 0.dp else 16.dp),
         ) {
             if (leading != null) {

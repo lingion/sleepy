@@ -255,14 +255,15 @@ val LocalDarkTheme = compositionLocalOf { false }
  * Material You 字体系统 — 1:1 官方 M3 baseline type scale
  * (m3.material.io/styles/typography/type-scale-tokens;
  *  同源: material-3-skill references/typography-and-shape.md Baseline Type Scale)
- * 全 15 档 size/lineHeight/weight/tracking 逐项对官方值,不再沿用 switchable.html 旧值。
+ * 全 15 档 size/lineHeight/weight 逐项对官方值; 字距例外, 一律为 0:
+ * 官方字距按拉丁文 Roboto 设计, 用在中文上会让正文显得松散。
  */
 val SleepyTypography = Typography(
     displayLarge = TextStyle(
         fontSize = 57.sp,
         lineHeight = 64.sp,
         fontWeight = FontWeight.Normal,
-        letterSpacing = (-0.25).sp
+        letterSpacing = 0.sp
     ),
     displayMedium = TextStyle(
         fontSize = 45.sp,
@@ -304,49 +305,49 @@ val SleepyTypography = Typography(
         fontSize = 16.sp,
         lineHeight = 24.sp,
         fontWeight = FontWeight.Medium,
-        letterSpacing = 0.15.sp
+        letterSpacing = 0.sp
     ),
     titleSmall = TextStyle(
         fontSize = 14.sp,
         lineHeight = 20.sp,
         fontWeight = FontWeight.Medium,
-        letterSpacing = 0.1.sp
+        letterSpacing = 0.sp
     ),
     bodyLarge = TextStyle(
         fontSize = 16.sp,
         lineHeight = 24.sp,
         fontWeight = FontWeight.Normal,
-        letterSpacing = 0.5.sp
+        letterSpacing = 0.sp
     ),
     bodyMedium = TextStyle(
         fontSize = 14.sp,
         lineHeight = 20.sp,
         fontWeight = FontWeight.Normal,
-        letterSpacing = 0.25.sp
+        letterSpacing = 0.sp
     ),
     bodySmall = TextStyle(
         fontSize = 12.sp,
         lineHeight = 16.sp,
         fontWeight = FontWeight.Normal,
-        letterSpacing = 0.4.sp
+        letterSpacing = 0.sp
     ),
     labelLarge = TextStyle(
         fontSize = 14.sp,
         lineHeight = 20.sp,
         fontWeight = FontWeight.Medium,
-        letterSpacing = 0.1.sp
+        letterSpacing = 0.sp
     ),
     labelMedium = TextStyle(
         fontSize = 12.sp,
         lineHeight = 16.sp,
         fontWeight = FontWeight.Medium,
-        letterSpacing = 0.5.sp
+        letterSpacing = 0.sp
     ),
     labelSmall = TextStyle(
         fontSize = 11.sp,
         lineHeight = 16.sp,
         fontWeight = FontWeight.Medium,
-        letterSpacing = 0.5.sp
+        letterSpacing = 0.sp
     )
 )
 
