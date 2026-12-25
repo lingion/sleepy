@@ -121,6 +121,8 @@ class ExternalImportTargetTest {
         compose.onNodeWithText(app.getString(R.string.import_external_body, "Default timetable")).assertExists()
     }
 
+    // 确认页弹窗里有文本输入框, 屏幕宽度不是 320dp 时布局停不下来 (Robolectric #8460)。
+    @Config(qualifiers = "en-w320dp-h640dp-port-mdpi")
     @Test fun newTableGoesToTheConfirmPageWithoutTouchingTheCurrentTable() {
         insertTables()
         AppPrefs.setCurrentTableId(app, 2L)
@@ -141,6 +143,8 @@ class ExternalImportTargetTest {
         assertEquals(emptyList<String>(), courseNames(1L))
     }
 
+    // 确认页弹窗里有文本输入框, 屏幕宽度不是 320dp 时布局停不下来 (Robolectric #8460)。
+    @Config(qualifiers = "en-w320dp-h640dp-port-mdpi")
     @Test fun withoutAnyTableTheChoiceIsSkipped() {
         openSharedText()
         await { isShown("import_confirm_dialog_confirm") }
