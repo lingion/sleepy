@@ -1004,6 +1004,10 @@
     <string name="schedule_conflict_option_sync_sub_only">Solo este horario usa esta pauta</string>
     <string name="schedule_conflict_banner_format">Pendiente: %1$s · se aplicará al próximo guardado</string>
     <string name="schedule_conflict_banner_modify">Cambiar</string>
+    <string name="import_drafts">Borradores de importación</string>
+    <string name="import_draft_restore">Restaurar borrador</string>
+    <string name="import_draft_delete">Eliminar borrador</string>
+    <string name="import_draft_saved_at">Guardado %1$s</string>
     <string name="import_drafts_empty">No hay borradores de importación guardados</string>
     <string name="jw_import_exit_title">¿Salir de la importación?</string>
     <string name="jw_import_exit_message">La importación no ha terminado. Puedes conservar un borrador para continuar más tarde.</string>

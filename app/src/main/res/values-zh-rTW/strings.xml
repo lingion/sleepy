@@ -1012,6 +1012,10 @@
     <string name="schedule_conflict_option_sync_sub_only">僅此課表使用該作息</string>
     <string name="schedule_conflict_banner_format">待執行：%1$s · 再次儲存後生效</string>
     <string name="schedule_conflict_banner_modify">修改</string>
+    <string name="import_drafts">匯入草稿</string>
+    <string name="import_draft_restore">恢復草稿</string>
+    <string name="import_draft_delete">刪除草稿</string>
+    <string name="import_draft_saved_at">儲存於 %1$s</string>
     <string name="import_drafts_empty">目前沒有已儲存的匯入草稿</string>
     <string name="jw_import_exit_title">退出匯入？</string>
     <string name="jw_import_exit_message">目前匯入尚未完成，退出後可以保留草稿供稍後繼續。</string>
