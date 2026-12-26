@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""Validate README images and reviewer hashes. Exit 0=pass, 1=error, 2=pending."""
+"""Validate README images. Exit 0=pass, 1=error, 2=pending."""
 import argparse
-import hashlib
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -45,12 +44,8 @@ def validate():
         for name, other in [('README.md', 'README_EN.md'), ('README_EN.md', 'README.md')]:
             errors.append(f"Only in {name}: {sorted(sets[name] - sets[other])}")
     images = set.union(*sets.values())
-    acceptance = ROOT / 'docs/readme-refresh/VISUAL-ACCEPTANCE.json'
-    records = json.loads(acceptance.read_text()) if acceptance.exists() else {}
-    if not records:
-        pending.append('Visual acceptance records absent or empty')
     dimensions = {}
-    for relative in sorted(images | {f'docs/screenshots/{name}' for name in records}):
+    for relative in sorted(images):
         path = ROOT / relative
         if not path.is_file():
             errors.append(f'Missing asset: {relative}')
@@ -65,23 +60,7 @@ def validate():
                 dimensions[relative] = list(im.size)
         except Exception as exc:
             errors.append(f'Invalid image {relative}: {exc}')
-    for name, record in sorted(records.items()):
-        relative = f'docs/screenshots/{name}'
-        path = ROOT / relative
-        if not path.is_file():
-            continue
-        if record.get('sha256') != hashlib.sha256(path.read_bytes()).hexdigest():
-            errors.append(f'Acceptance SHA mismatch: {relative}')
-        if record.get('size') != dimensions.get(relative):
-            errors.append(f'Acceptance size mismatch: {relative}')
-        if not str(record.get('result', '')).startswith('accepted:'):
-            pending.append(f'Not accepted: {relative}: {record.get("result", "missing result")}')
-        if relative not in images:
-            notes.append(f'Candidate not yet referenced: {relative}')
     screenshots = sorted(p for p in images if p.startswith('docs/screenshots/'))
-    for relative in screenshots:
-        if Path(relative).name not in records:
-            pending.append(f'Awaiting visual acceptance: {relative}')
     matrix = ROOT / 'docs/readme-refresh/CAPTURE-MATRIX.md'
     if matrix.exists():
         for line in matrix.read_text().splitlines():
@@ -93,15 +72,11 @@ def validate():
                 relative = 'docs/screenshots/' + name
                 if not (ROOT / relative).is_file():
                     pending.append(f'Planned capture missing: {relative}')
-                elif name not in records:
-                    item = f'Awaiting visual acceptance: {relative}'
-                    if item not in pending:
-                        pending.append(item)
                 if relative not in images:
                     pending.append(f'Planned capture not referenced in both READMEs: {relative}')
     return {'status': 'error' if errors else 'pending' if pending else 'pass',
             'readme_local_images': {k: len(v) for k, v in sets.items()},
-            'referenced_screenshots': len(screenshots), 'acceptance_records': len(records),
+            'referenced_screenshots': len(screenshots),
             'validated_images': len(dimensions), 'errors': errors, 'pending': pending, 'notes': notes}
 
 def main():

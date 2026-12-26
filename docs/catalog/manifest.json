@@ -1,12 +1,12 @@
 {
   "generatedAsOf": "2026-10-14",
   "baselineCount": 353,
-  "catalogCount": 2890,
+  "catalogCount": 2892,
   "prunedNoEntryCount": 1250,
   "statusCounts": {
     "supported": 354,
     "grad_supported": 3,
-    "unverified": 2482,
+    "unverified": 2484,
     "grad_unverified": 51
   },
   "sourceCounts": {
@@ -22,6 +22,10 @@
     {
       "path": "scripts/data/school_catalog_baseline.json",
       "sha256": "e25b01e76cf4bab7b428c731d86e45d1b50778ce50eafed231f6f72188facc0e"
+    },
+    {
+      "path": "scripts/data/school_portal_candidates.json",
+      "sha256": "97177d0a570361466f8c1ea098a9635890a5fe0fde45843c82e4a15472e28595"
     },
     {
       "path": "scripts/data/official_schools.json",
@@ -45,7 +49,7 @@
     },
     {
       "path": "scripts/data/school_url_evidence.json",
-      "sha256": "91d19cd28cef11c4081fbb52f87933c973926962d2640fda029cd8db4e8e0602"
+      "sha256": "cb51694b85363341ae946c4778b2579156dfeb03ecd1ad373941207bb17a97fe"
     },
     {
       "path": "scripts/data/school_catalog_domain_reference.json",
@@ -60,12 +64,12 @@
   "ownershipAudit": {
     "evidenceCounts": {
       "unknown": 2278,
-      "verified": 746,
+      "verified": 748,
       "contradicted": 1
     },
     "actions": {
       "retained-existing-config-ownership-unresolved": 142,
-      "ownership-confirmed": 746,
+      "ownership-confirmed": 748,
       "retained-wakeup-declared-owner": 590,
       "retained-wakeup-662-declared-owner": 1304,
       "retained-shiguang-adapters-owner": 56,
@@ -2897,6 +2901,22 @@
         "ownershipStatus": "unknown",
         "action": "retained-existing-config-ownership-unresolved",
         "operationalUrl": "https://webvpn.bupt.edu.cn/",
+        "authenticatedImportTested": false
+      },
+      {
+        "catalogId": "M_McGill University",
+        "name": "McGill University",
+        "ownershipStatus": "verified",
+        "action": "ownership-confirmed",
+        "operationalUrl": "https://horizon.mcgill.ca/pban1/twbkwbis.P_WWWLogin",
+        "authenticatedImportTested": false
+      },
+      {
+        "catalogId": "S_Saint Mary's University (Halifax, Canada)",
+        "name": "Saint Mary's University",
+        "ownershipStatus": "verified",
+        "action": "ownership-confirmed",
+        "operationalUrl": "https://www.smu.ca/selfservice/",
         "authenticatedImportTested": false
       },
       {

@@ -424,6 +424,9 @@ object JwProtocol {
      */
     const val TYPE_SG_ASSET = "sg_asset"
 
+    /** Banner 个人课表。学校入口归属和登录后导入分别验证。 */
+    const val TYPE_BANNER = "banner"
+
     /**
      * 教务主页登记型 (jw_home) — 2026-10-28 WakeUP 6.6.2 目录全量吸收战役新增。
      *
@@ -668,6 +671,7 @@ object JwProtocol {
         TYPE_SCU -> "四川大学"
         TYPE_NEU -> "东北大学"
         TYPE_WHUT -> "武汉理工大学"
+        TYPE_BANNER -> "Ellucian Banner 自助服务（美/加高校）"
         TYPE_SG_ASSET -> "拾光适配脚本"
         TYPE_JW_HOME -> "教务主页"
         TYPE_LOGIN -> "特殊登录（v1 暂不支持）"
@@ -699,6 +703,7 @@ object JwProtocol {
         TYPE_EAMS5 -> "eams5"
         TYPE_CLASSIC_EAMS, TYPE_KUST, TYPE_NUIT -> "other"
         TYPE_SEU, TYPE_ZJU, TYPE_USTC, TYPE_SCU, TYPE_NEU, TYPE_WHUT -> "other"
+        TYPE_BANNER -> "other"
         TYPE_SG_ASSET -> "other"
         TYPE_BJTU -> "other"
         TYPE_YETHAN -> "other"

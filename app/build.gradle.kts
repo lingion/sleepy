@@ -14,11 +14,12 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
-// 版本号从 git tag + docs/release-notes-*.md 派生 (2026-09-29 治理定案):
-//   versionName  = 最近 v*.*.* tag 去 v 前缀
+// 版本号从 git tag + docs/release-notes-*.md 派生 (2026-09-29 治理定案; 2026-12-26 改为取两者较大值):
+//   versionName  = tag 版本与 release-notes 文件名版本中较大的一个, 去 v 前缀
 //   versionCode  = major*10000 + minor*100 + patch (单调递增, 可重现)
-// 打 tag 之前 (main HEAD 无 tag 祖先) 时, 真源回退到 docs/release-notes-v*.md 最大版本;
-// 再无 (fresh clone, 无 tag 无 notes) 时 fallback 0.0.0/1 — 后者不应分发。
+// 两个真源都算出来后取版本号更大的那个: 只要 docs/release-notes-v<next>.md 已经写好, main 在打
+// tag 之前就能推导出"下一个待发布版本", 供发版流水线在打 tag 前编译出带正确版本号的 debug 包用于截图。
+// 两者都没有 (fresh clone, 无 tag 无 notes) 时 fallback 0.0.0/1 — 后者不应分发。
 fun versionFromGit(): Pair<String, Int> {
     fun parse(ver: String): Pair<String, Int> {
         val m = Regex("v?(\\d+)\\.(\\d+)\\.(\\d+)(.*)").find(ver) ?: return "0.0.0" to 1
@@ -27,25 +28,24 @@ fun versionFromGit(): Pair<String, Int> {
         return name to (maj.toInt() * 10000 + min.toInt() * 100 + pat.toInt())
     }
     // 真源 1: git describe 最近 v*.*.* tag
-    val tag = try {
+    val tagCandidate = try {
         val result = providers.exec {
             commandLine("git", "describe", "--tags", "--match", "v*.*.*", "--abbrev=0")
             isIgnoreExitValue = true
         }
-        if (result.result.get().exitValue == 0) result.standardOutput.asText.get().trim() else null
+        if (result.result.get().exitValue == 0) parse(result.standardOutput.asText.get().trim()) else null
     } catch (_: Exception) { null }
-    if (tag != null) return parse(tag)
-    // 真源 2: docs/release-notes-v*.*.*.md 文件名最大版本 (tag 缺席时的日常 main)
+    // 真源 2: docs/release-notes-v*.*.*.md 文件名最大版本
     val notesRoot = rootProject.file("docs")
-    if (notesRoot.exists() && notesRoot.isDirectory) {
+    val notesCandidate = if (notesRoot.exists() && notesRoot.isDirectory) {
         val re = Regex("v(\\d+\\.\\d+\\.\\d+)")
         val max = notesRoot.listFiles { f -> f.name.startsWith("release-notes-v") && f.name.endsWith(".md") }
             ?.mapNotNull { re.find(it.name.removeSuffix(".md"))?.groupValues?.get(1) }
             ?.maxByOrNull { it.split('.').map(String::toInt).let { p -> p[0] * 1000000 + p[1] * 1000 + p[2] } }
-        if (max != null) return parse("v$max")
-    }
-    // 兜底: fresh clone, 不应分发
-    return "0.0.0" to 1
+        max?.let { parse("v$it") }
+    } else null
+    // 两个真源都存在时取版本号更大的一个; 都没有时兜底 0.0.0/1 (fresh clone, 不应分发)。
+    return listOfNotNull(tagCandidate, notesCandidate).maxByOrNull { it.second } ?: ("0.0.0" to 1)
 }
 val (derivedVersionName, derivedVersionCode) = versionFromGit()
 

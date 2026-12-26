@@ -151620,6 +151620,20 @@
       ],
       "reviewStatus": "research-recorded",
       "reason": "Exact-name cached research only; this ledger does not assert address verification."
+    },
+    {
+      "name": "McGill University",
+      "searches": [],
+      "probes": [],
+      "reviewStatus": "not_researched",
+      "reason": "本轮仅完成教务系统协议适配（Ellucian Banner），未对该校做城市地理位置核实；城市推荐数据留空，不得据校名或国家猜测城市，需后续单独立项核实官网校区地址。"
+    },
+    {
+      "name": "Saint Mary's University",
+      "searches": [],
+      "probes": [],
+      "reviewStatus": "not_researched",
+      "reason": "本轮仅完成教务系统协议适配（Ellucian Banner），未对该校做城市地理位置核实；城市推荐数据留空，不得据校名或国家猜测城市，需后续单独立项核实官网校区地址。"
     }
   ],
   "urlRedactions": [
