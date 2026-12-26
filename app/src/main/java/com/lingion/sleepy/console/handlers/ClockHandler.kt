@@ -9,7 +9,7 @@ import org.json.JSONObject
 /**
  * /v1/clock — 虚拟时钟端点（SPEC §虚拟时钟, Task 4）。
  *
- * 语义分层：[applyCommand] 纯函数（nowMillis/realNowMillis 注入, JVM 直测）;
+ * 语义分层：[applyCommand] 纯函数（realNowMillis 注入, JVM 直测）;
  * [registerAll] 桥到 AppClock 真身。requiresToken = true（Task 1 鉴权闸）。
  *
  * POST body：
@@ -27,7 +27,7 @@ import org.json.JSONObject
 object ClockHandler {
 
     /** 返回 data-json 或 null（null = 400, message 在 second）。pair 第二元素错误信息。 */
-    fun applyCommand(body: String, nowMillis: Long, realNowMillis: Long): Pair<String?, String?> {
+    fun applyCommand(body: String, realNowMillis: Long): Pair<String?, String?> {
         val o = try {
             JSONObject(body)
         } catch (_: Exception) {
@@ -44,11 +44,11 @@ object ClockHandler {
                     o.has("deltaMs") -> {
                         val d = o.optLong("deltaMs")
                         AppClock.offsetBy(d)
-                        ok(nowMillis = AppClock.millis()) to null
+                        snapshotJson(realNowMillis) to null
                     }
                     o.has("dayOffset") -> {
                         AppClock.offsetBy(o.optLong("dayOffset") * DAY_MS)
-                        ok(nowMillis = AppClock.millis()) to null
+                        snapshotJson(realNowMillis) to null
                     }
                     else -> null to "offset requires deltaMs or dayOffset"
                 }
@@ -56,55 +56,45 @@ object ClockHandler {
             "absolute" -> {
                 when {
                     o.has("epochMs") -> {
-                        AppClock.setAbsolute(o.optLong("epochMs"))
-                        ok(nowMillis = AppClock.millis()) to null
+                        AppClock.setAbsolute(o.optLong("epochMs"), realNowMillis)
+                        snapshotJson(realNowMillis) to null
                     }
                     o.has("dayOffset") -> {
-                        AppClock.setAbsolute(realNowMillis + o.optLong("dayOffset") * DAY_MS)
-                        ok(nowMillis = AppClock.millis()) to null
+                        AppClock.setAbsolute(realNowMillis + o.optLong("dayOffset") * DAY_MS, realNowMillis)
+                        snapshotJson(realNowMillis) to null
                     }
                     else -> null to "absolute requires epochMs or dayOffset"
                 }
             }
             "reset" -> {
                 AppClock.reset()
-                ok(nowMillis = AppClock.millis()) to null
+                snapshotJson(realNowMillis) to null
             }
             else -> null to "mode must be offset|absolute|reset"
         }
     }
 
-    fun snapshotJson(nowMillis: Long, realNowMillis: Long, offsetMs: Long): String =
-        JSONObject()
-            .put("virtualNowEpochMs", nowMillis)
+    /** 虚拟时间由同一次读到的真实时间加偏移得出: 分两次读系统时间, 两个值会对不上。 */
+    private fun snapshotJson(realNowMillis: Long): String {
+        val offsetMs = AppClock.offsetMs
+        return JSONObject()
+            .put("virtualNowEpochMs", realNowMillis + offsetMs)
             .put("offsetMs", offsetMs)
             .put("realNowEpochMs", realNowMillis)
             .toString()
+    }
 
     private const val DAY_MS = 86_400_000L
-
-    private fun ok(nowMillis: Long): String =
-        snapshotJson(
-            nowMillis = nowMillis,
-            realNowMillis = System.currentTimeMillis(),
-            offsetMs = AppClock.offsetMs
-        )
 
     /** 时钟写入后异步重算的项目。 */
     private val RESYNCED = listOf("reminders", "classDnd", "widgets", "weekDisplay")
 
     fun registerAll(onClockChanged: () -> Unit = {}) {
         ConsoleBootstrap.addHandler("/v1/clock", "GET", requiresToken = true) {
-            Envelope.ok(
-                snapshotJson(
-                    nowMillis = AppClock.millis(),
-                    realNowMillis = System.currentTimeMillis(),
-                    offsetMs = AppClock.offsetMs
-                )
-            )
+            Envelope.ok(snapshotJson(System.currentTimeMillis()))
         }
         ConsoleBootstrap.addHandler("/v1/clock", "POST", requiresToken = true) { req ->
-            val (data, error) = applyCommand(req.body, AppClock.millis(), System.currentTimeMillis())
+            val (data, error) = applyCommand(req.body, System.currentTimeMillis())
             if (data != null) {
                 onClockChanged()
                 Envelope.ok(JSONObject(data).put("resynced", JSONArray(RESYNCED)).toString())
