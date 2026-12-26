@@ -3,10 +3,15 @@ name: README Screenshots
 # 用当前代码的 debug 包在云端模拟器上重拍 README 和官网的全部截图，深浅色各一套。
 # 三种用法: Actions 页手动运行; 给 PR 加 screenshots 标签拍一次; release.yml 发布前调用。
 # 产物 readme-screenshots 里浅色图在根目录, 深色图同名在 dark/。
-# 人工核对后, 浅色图放进 docs/screenshots/, 两套一起同步到官网仓库 sleepy-site。
+# 发版调用直接安装同一次构建的 APK，发布成功后由 release.yml 同步两个仓库。
 on:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      apk_artifact:
+        description: 同一次运行中已验证版本号的 x86_64 Debug APK 产物
+        required: true
+        type: string
   pull_request:
     types: [labeled]
 
@@ -21,7 +26,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.event_name != 'pull_request' || github.event.label.name == 'screenshots'
+    if: ${{ !inputs.apk_artifact && (github.event_name != 'pull_request' || github.event.label.name == 'screenshots') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -31,19 +36,20 @@ jobs:
           distribution: temurin
           java-version-file: .tool-versions
       - uses: gradle/actions/setup-gradle@v6
-      # 「我的」页会显示版本号, 截图里不要 -debug 后缀。
-      - run: |
-          sed -i '/versionNameSuffix = "-debug"/d' app/build.gradle.kts
-          ./gradlew :app:assembleDebug -x lint -x test --stacktrace
+      - run: ./gradlew :app:assembleDebug -Psleepy.screenshots=true --stacktrace
       - uses: actions/upload-artifact@v7
         with:
           name: readme-apk
+          overwrite: true
           path: app/build/outputs/apk/debug/app-x86_64-debug.apk
           retention-days: 3
           if-no-files-found: error
 
   capture:
     needs: build
+    if: >-
+      !cancelled() && (needs.build.result == 'success' ||
+      (needs.build.result == 'skipped' && inputs.apk_artifact))
     runs-on: ubuntu-latest
     timeout-minutes: 100
     strategy:
@@ -60,7 +66,7 @@ jobs:
       - run: python3 -m unittest discover -s scripts -p test_scroll_stitch.py
       - uses: actions/download-artifact@v7
         with:
-          name: readme-apk
+          name: ${{ inputs.apk_artifact || 'readme-apk' }}
           path: apk
       - name: Enable KVM group perms
         run: |
@@ -92,12 +98,14 @@ jobs:
         if: always()
         with:
           name: shots-${{ matrix.target }}-${{ matrix.theme }}
+          overwrite: true
           path: artifacts/readme-shots/
           retention-days: 14
-          if-no-files-found: warn
+          if-no-files-found: error
 
   overview:
     needs: capture
+    if: ${{ !cancelled() && needs.capture.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -117,6 +125,7 @@ jobs:
         id: upload
         with:
           name: readme-screenshots
+          overwrite: true
           path: shots/
           retention-days: 14
           if-no-files-found: error

@@ -122,6 +122,8 @@ jobs:
           python3 -m unittest discover -s scripts -p test_jdk_config.py
       - name: Debug APK workflow contracts
         run: python3 -m unittest discover -s scripts -p 'test_debug_*.py'
+      - name: Release workflow contracts
+        run: python3 -m unittest discover -s scripts -p test_release_workflow.py
       - name: Nightly build decisions
         run: python3 -m unittest discover -s scripts -p test_nightly_check.py
       - name: Attribution inventory and bundled notices
@@ -220,6 +222,16 @@ jobs:
           test -z "$(git ls-files --others --exclude-standard app/schemas)"
       - name: Release console lifecycle
         run: ./gradlew -I scripts/console-lifecycle.init.gradle :app:testReleaseUnitTest --tests '*ReleaseConsoleLifecycleTest' --stacktrace
+      - name: Keep the test results for this commit
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-unit-test-results
+          path: |
+            app/build/test-results/**/*.xml
+            libraries/liquid-glass/runtime/build/test-results/**/*.xml
+          overwrite: true
+          retention-days: 7
 
   android-lint:
     # Lint uses app/lint-baseline.xml for accepted legacy findings; new findings fail CI.
@@ -249,8 +261,40 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - name: Assemble release APK
         run: ./gradlew :app:assembleRelease --stacktrace
+      - name: Build the screenshot APK on release PRs
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/')
+        run: |
+          ./gradlew :app:assembleDebug -Psleepy.screenshots=true --stacktrace
+          test -s app/build/outputs/apk/debug/app-x86_64-debug.apk
       - uses: actions/upload-artifact@v7
         with:
           name: apks-debug-signing
           path: app/build/outputs/apk/release/*.apk
           retention-days: 7
+
+  # 本仓库关闭了 GitHub auto-merge，仅对维护者在发版后创建的纯截图 PR 自动合并。
+  merge-readme-screenshots:
+    needs: [release-notes-consumers, commit-lint, school-catalog-check, collector-test, jw-fetch-js-test, android-unit-test, android-lint, android-assemble]
+    if: >-
+      github.event_name == 'pull_request' && github.repository == 'lingion/sleepy' &&
+      github.event.pull_request.base.ref == 'main' && github.actor == github.repository_owner &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login == github.repository_owner &&
+      startsWith(github.head_ref, 'screenshots/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Merge only the tested images of the latest release
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.SLEEPY_SITE_DISPATCH_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          latest=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)
+          [[ "$GITHUB_HEAD_REF" == "screenshots/$latest" ]]
+          gh api --paginate "repos/$GH_REPO/pulls/$PR/files" | jq -es '
+            add | length > 0 and all(.[]; .status == "modified" and
+              (.filename | test("^docs/screenshots/[a-z0-9-]+[.]png$")))'
+          gh pr merge "$PR" --squash --match-head-commit "$HEAD_SHA"
