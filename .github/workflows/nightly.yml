@@ -57,7 +57,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: lingion/sleepy-site
-          ref: 5e79170d01aa419efc5662f39125a1772a0cab26
+          ref: 3d7a5a02a2a528f2ad87b8db702b1816b15caff4
           path: .release-notes-site
           persist-credentials: false
       - uses: actions/setup-node@v7
