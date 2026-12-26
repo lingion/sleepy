@@ -10,7 +10,7 @@ import org.json.JSONObject
 
 /**
  * /v1/clock 命令面纯逻辑：offset/absolute/reset 三模式 × dayOffset 糖。
- * applyCommand 注入 now/realNow, 断言 AppClock 状态迁移与回包结构。
+ * applyCommand 注入 realNow, 断言 AppClock 状态迁移与回包结构。
  */
 class ClockHandlerTest {
 
@@ -23,7 +23,7 @@ class ClockHandlerTest {
     fun eachMode_movesTheVirtualClockAndReportsIt() {
         val day = 86_400_000L
         fun run(body: String): JSONObject {
-            val (data, err) = ClockHandler.applyCommand(body, nowMillis = AppClock.millis(), realNowMillis = real)
+            val (data, err) = ClockHandler.applyCommand(body, realNowMillis = real)
             assertNull(body, err)
             return JSONObject(data!!).also {
                 assertEquals(body, AppClock.offsetMs, it.getLong("offsetMs"))
@@ -52,7 +52,7 @@ class ClockHandlerTest {
             """{"mode":"absolute","epochMs":"tomorrow"}""",
             """{"mode":"offset","deltaMs":null}""",
         ).forEach { body ->
-            val (data, err) = ClockHandler.applyCommand(body, AppClock.millis(), real)
+            val (data, err) = ClockHandler.applyCommand(body, real)
             assertNull("违例 body 必须 data=null: $body", data)
             assertNotNull("违例 body 必须带 400 说明: $body", err)
         }

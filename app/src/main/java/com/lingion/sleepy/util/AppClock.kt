@@ -50,8 +50,8 @@ object AppClock : Clock() {
     }
 
     /** 虚拟"现在"钉到 epochMs（offset 重算 = epochMs - realNow）。 */
-    fun setAbsolute(epochMs: Long) {
-        setOffset(epochMs - System.currentTimeMillis())
+    fun setAbsolute(epochMs: Long, realNowMillis: Long = System.currentTimeMillis()) {
+        setOffset(epochMs - realNowMillis)
     }
 
     /** 回真实时间。 */
