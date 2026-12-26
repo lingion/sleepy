@@ -110,7 +110,9 @@ gh workflow run "iOS Build" -f ref=master -f config=Release
 - **手动运行**：`gh workflow run "README Screenshots" --repo lingion/sleepy --ref main`
 - **发版**：推送 `v*.*.*` tag 后，`release.yml` 先拍完全部截图，再开始构建和发布。有页面拍不出来就不会发布，模拟器偶发故障可在运行页点 **Re-run failed jobs** 补跑。
 
-截图打包为 `readme-screenshots`，保留 14 天，下载链接在运行页的摘要里。浅色图在根目录，深色图同名放在 `dark/`。流程不会自动改仓库里的图：逐张看过后，用浅色图替换 `docs/screenshots/`，把 `docs/readme-refresh/VISUAL-ACCEPTANCE.json` 里对应的 `sha256` 和尺寸改成新图的，再运行 `python3 scripts/validate_readme_assets.py`；官网同时用深浅两套，在 sleepy-site 仓库里运行 `python3 scripts/import-shots.py <解压目录>` 同步。
+截图打包为 `readme-screenshots`，保留 14 天，下载链接在运行页的摘要里。浅色图在根目录，深色图同名放在 `dark/`。流程本身不会自动改 README 用的图：逐张看过后，用浅色图替换 `docs/screenshots/`，再运行 `python3 scripts/validate_readme_assets.py`（只做文件存在/图片合法/尺寸/双语引用一致的自动检查，不再要求逐图人工验收记录）。
+
+官网截图同步分两种情况：**随 tag 发版时**（`release.yml` 调用本流水线），发布成功后 `sync-site-screenshots` 作业会自动用同一批产物在 `lingion/sleepy-site` 开分支、跑 `scripts/import-shots.py`、开 PR 并设置 auto-merge，不需要手动操作（需要 `SLEEPY_SITE_DISPATCH_TOKEN` 对 sleepy-site 有写权限、该仓库已开 Allow auto-merge，否则留 `::warning::` 和待合并的 PR）。**PR 标签或手动 `workflow_run` 触发时**（只是想重拍看看效果，不随正式发布），不会自动同步官网，需要自己下载产物后在 sleepy-site 本地运行 `python3 scripts/import-shots.py <解压目录>` 再开 PR。
 
 ---
 
