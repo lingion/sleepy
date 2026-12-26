@@ -38,10 +38,20 @@ const product = {
   tag, commit: sourceSha, publishedAt: date, snapshotRefreshedAt: date.slice(0, 10),
   sourceUrl: `https://github.com/lingion/sleepy/tree/${sourceSha}`,
 };
-const catalog = { ...read('src/data/schools.snapshot.json'), ref: tag, sourceSha, releasedAt: date.slice(0, 10) };
 write('src/data/release.json', release);
 write('src/data/product-release.json', product);
-write('src/data/schools.snapshot.json', catalog);
+// The site's fetcher resolves the candidate SHA from release.json. Read that
+// commit's school files so the preview covers new protocols and directory rows.
+for (const script of ['fetch-schools.mjs', 'build-schools.mjs']) {
+  execFileSync(process.execPath, [resolve(site, 'scripts', script)], {
+    cwd: site,
+    env: { ...process.env, SLEEPY_REPO_DIR: process.cwd() },
+    stdio: 'inherit',
+  });
+}
+const catalog = read('src/data/schools.snapshot.json');
+assert.equal(catalog.sourceSha, sourceSha);
+assert.equal(catalog.ref, tag);
 const surfaces = buildReleaseSurfaces({
   release, product, catalog, baseline: read('src/data/content-baseline.json'), faq: read('src/data/faq.json'),
 });
