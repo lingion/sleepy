@@ -6,7 +6,7 @@
 
 ## 源码来源声明
 
-本项目的液态玻璃由三条来源链构成。背景 backdrop 源码模块（:kyant-backdrop）基于 SleepDown课程表 修改；原作者：xiaomanjun233；原项目：https://github.com/xiaomanjun233/SleepDown-Schedule；SleepDown 自有内容采用非商业、源码可见许可 1.1，Kyant 原始代码（2.0.0 基线 bebb11a9）保留 Apache-2.0，本地修改包括 Android 构建接线与 Compose 版本适配。生产渲染 runtime（:liquid-glass-runtime）移植 FLClash 的着色器、光学、几何与底栏交互，Kotlin 与 AGSL 移植保留 GPL-3.0；Flutter 超椭圆算法移植保留 BSD-3-Clause。悬浮底栏、顶栏与玻璃控件自 2026-12 起运行于 NEORUAA/Glasmio 0.1.4（Apache-2.0，io.github.neoruaa.glasmio:glasmio-ui），由 GlasmioChromeBridge 接线并继续消费上述 backdrop 与 runtime。许可与第三方声明原文随应用分发。
+本项目的液态玻璃由三条来源链构成。背景 backdrop 源码模块（:kyant-backdrop）基于 SleepDown课程表 修改；原作者：xiaomanjun233；原项目：https://github.com/xiaomanjun233/SleepDown-Schedule；SleepDown 自有内容采用非商业、源码可见许可 1.1，Kyant 原始代码（2.0.0 基线 bebb11a9）保留 Apache-2.0，本地修改包括 Android 构建接线与 Compose 版本适配。生产渲染 runtime（:liquid-glass-runtime）移植 FLClash 的着色器、光学、几何与底栏交互，Kotlin 与 AGSL 移植保留 GPL-3.0；Flutter 超椭圆算法移植保留 BSD-3-Clause。悬浮底栏、顶栏与玻璃控件自 2026-12 起运行于 NEORUAA/Glasmio 0.1.7（Apache-2.0，io.github.neoruaa.glasmio:glasmio-ui），由 GlasmioChromeBridge 接线并继续消费上述 backdrop 与 runtime。许可与第三方声明原文随应用分发。
 
 SleepDown 的历史获取修订没有记录；2026-11-14 已用逐字节比对固定等价源修订 d02898140327796946f2b140cb3ca87390595810（42 个 runtime 文件与 README 全匹配，清单见 third-party/kyant-backdrop/UPSTREAM.json），当前保留的许可文本是核验当天的查询快照。这项出处补全不表示已经确认定制代码的分发许可兼容性。ChinaGeoJson 的代码许可与 DataV 数据授权也分别记录，沿用原数据清单中的未确认状态。
 
