@@ -27,6 +27,7 @@ class ClockHandlerTest {
             assertNull(body, err)
             return JSONObject(data!!).also {
                 assertEquals(body, AppClock.offsetMs, it.getLong("offsetMs"))
+                assertEquals("真实时间只读一次, 回包用的就是传入的那个值: $body", real, it.getLong("realNowEpochMs"))
                 assertEquals(body, it.getLong("realNowEpochMs") + it.getLong("offsetMs"), it.getLong("virtualNowEpochMs"))
             }
         }
@@ -35,7 +36,7 @@ class ClockHandlerTest {
             assertEquals(arg, want, run("""{"mode":"offset",$arg}""").getLong("offsetMs"))
         }
         listOf("\"epochMs\":${real + 5 * day}" to real + 5 * day, "\"dayOffset\":14" to real + 14 * day).forEach { (arg, want) ->
-            assertEquals(arg, want.toDouble(), run("""{"mode":"absolute",$arg}""").getLong("virtualNowEpochMs").toDouble(), 5_000.0)
+            assertEquals(arg, want, run("""{"mode":"absolute",$arg}""").getLong("virtualNowEpochMs"))
         }
         assertEquals(0L, run("""{"mode":"reset"}""").getLong("offsetMs"))
     }
