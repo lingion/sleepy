@@ -1,29 +1,20 @@
 name: Release
 
-# tag 触发发布 (治理阶段4): 重拍全部截图 → 跑测试 → assembleRelease → 以 docs/release-notes-v<ver>.md
-# 为 body 建 GitHub Release (notes 手写双语, 自动化只搬运不生成) → 上传 APK 附件。
-# Gitee 镜像由 sync-to-gitee.yml 以 GitHub Release 为真源自动接管 (release 事件)。
+# 在同一提交测试并构建两种包。截图、发布和图片同步各自复用前一步的产物。
 
 on:
   push:
     tags: ["v*.*.*"]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  # 任何一页拍不出来就不发布; 模拟器偶发故障用 Re-run failed jobs 补跑。
-  screenshots:
-    permissions:
-      contents: read
-    uses: ./.github/workflows/readme-screenshots.yml
-
-  release:
-    needs: screenshots
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -52,11 +43,23 @@ jobs:
             echo "::error::缺少 $NOTES — 发布前必须先写好双语 release notes 并随 tag 提交"
             exit 1
           fi
-          echo "notes=$NOTES" >> "$GITHUB_OUTPUT"
-        id: notes
+          test "$(grep -c '^# ' "$NOTES")" -eq 2
+          test "$(grep -Fxc "# Sleepy v$VER" "$NOTES")" -eq 2
 
-      - name: Unit tests
-        run: ./gradlew :app:testDebugUnitTest :liquid-glass-runtime:testAndroidHostTest --stacktrace
+      - name: Unit tests and lint
+        run: ./gradlew :app:testDebugUnitTest :liquid-glass-runtime:testAndroidHostTest :app:lintDebug --stacktrace
+
+      - name: Keep test and lint reports for this tag
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-checks
+          path: |
+            app/build/test-results/**/*.xml
+            libraries/liquid-glass/runtime/build/test-results/**/*.xml
+            app/build/reports/lint-results-debug.*
+          overwrite: true
+          retention-days: 14
 
       - name: Decode release signing key
         env:
@@ -74,121 +77,196 @@ jobs:
             echo "SLEEPY_KEY_PASSWORD=android"
           } >> "$GITHUB_ENV"
 
-      - name: Assemble release APK
-        run: ./gradlew :app:assembleRelease --stacktrace
+      - name: Assemble signed release APKs and the screenshot APK
+        run: ./gradlew :app:assembleRelease :app:assembleDebug -Psleepy.screenshots=true --stacktrace
 
-      - name: Verify signing certificate
+      - name: Verify package identity, ABI, version and release certificate
         run: |
-          KEYSTORE="$RUNNER_TEMP/release.keystore"
-          KEYTOOL=$(find "$JAVA_HOME/bin" -name keytool -type f | head -1)
-          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+          set -euo pipefail
+          keytool -exportcert -keystore "$SLEEPY_KEYSTORE_FILE" -storepass:env SLEEPY_KEYSTORE_PASSWORD \
+            -alias "$SLEEPY_KEY_ALIAS" > "$RUNNER_TEMP/release.der"
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+          from scripts.debug_ci import ABIS, inspect_apk, sha256
 
-          # Secret keystore 是单一真源: 从此 derive expected, 不再手抄 SHA-256
-          # 原 hardcode 与 secret 失同步 = 永远 fail — 这是 v1.0.60/v1.0.61-test 失败的真根因
-          EXPECTED=$( "$KEYTOOL" -list -v -keystore "$KEYSTORE" -storepass android 2>/dev/null \
-            | sed -n '/SHA256:/p' | head -1 \
-            | sed -E 's/.*SHA256: *//;s/://g' \
-            | tr 'A-Z' 'a-z' )
+          version = os.environ['GITHUB_REF_NAME'].removeprefix('v')
+          major, minor, patch = map(int, re.match(r'(\d+)\.(\d+)\.(\d+)', version).groups())
+          code = major * 10000 + minor * 100 + patch
+          expected_cert = sha256(Path(os.environ['RUNNER_TEMP']) / 'release.der')
+          output = Path('app/build/outputs/apk')
+          for variant, abis in [('release', ABIS), ('debug', ['x86_64'])]:
+              debug = variant == 'debug'
+              package = 'com.lingion.sleepy.debug' if debug else 'com.lingion.sleepy'
+              for abi in abis:
+                  apk = output / variant / f'app-{abi}-{variant}.apk'
+                  info = inspect_apk(apk)
+                  print(apk.name, info)
+                  if (info['application_id'], info['debuggable']) != (package, debug):
+                      raise SystemExit(f'Unexpected application identity in {apk}')
+                  if (info['version_name'], info['version_code']) != (version, code):
+                      raise SystemExit(f'{apk} does not match the release tag')
+                  if abi == 'universal':
+                      if not set(ABIS[:-1]).issubset(info['native_abis']):
+                          raise SystemExit(f'Missing a required ABI in {apk}')
+                  elif info['native_abis'] != [abi]:
+                      raise SystemExit(f'Wrong ABI in {apk}')
+                  if not debug and info['certificate_sha256'] != expected_cert:
+                      raise SystemExit(f'Wrong signing certificate in {apk}')
+          PY
 
-          if [ -z "$EXPECTED" ]; then
-            echo "::error::无法从 secret keystore 提取 SHA-256 — keystore 格式异常或密码错误"
-            exit 1
-          fi
-          echo "Secret keystore cert SHA-256: $EXPECTED"
-
-          ok=1
-          for apk in app/build/outputs/apk/release/*.apk; do
-            # apksigner 输出格式在不同 build-tools 之间有变化,
-            # 用 64 字符 hex 直接抓取, 不依赖列位
-            got=$( "$APKSIGNER" verify --print-certs "$apk" 2>/dev/null \
-              | grep -iE 'sha-?256.*digest' \
-                | head -1 \
-                | grep -oE '[0-9a-fA-F]{64}' \
-                | head -1 \
-                | tr 'A-Z' 'a-z' )
-            echo "$(basename "$apk"): got=$got"
-            [ "$got" = "$EXPECTED" ] || ok=0
-          done
-          if [ "$ok" != "1" ]; then
-            echo "::error::APK 签名证书与 secret keystore ($EXPECTED) 不符 — Gradle 可能退回 CI debug 密钥"
-            exit 1
-          fi
-          echo "签名证书校验通过: 全部 APK 与 secret keystore 一致"
-
-      - name: Collect APK artifacts
+      - name: Collect verified APKs
         run: |
-          mkdir -p dist
-          find app/build/outputs/apk/release -name '*.apk' -exec cp {} dist/ \;
+          mkdir dist
+          cp app/build/outputs/apk/release/app-{arm64-v8a,armeabi-v7a,x86_64,universal}-release.apk dist/
           cd dist
           sha256sum *.apk > sha256sums.txt
-          ls -la
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-apks
+          path: dist/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-debug-apk
+          path: app/build/outputs/apk/debug/app-x86_64-debug.apk
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
 
-      - name: Create GitHub Release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          VER="${GITHUB_REF_NAME#v}"
-          gh release create "$GITHUB_REF_NAME" \
-            --title "Sleepy v${VER}" \
-            --notes-file "${{ steps.notes.outputs.notes }}" \
-            dist/*
+  screenshots:
+    needs: build
+    uses: ./.github/workflows/readme-screenshots.yml
+    with:
+      apk_artifact: release-debug-apk
 
-  # 官网截图同步 — 用本次 Release 流水线已经拍好的 readme-screenshots 产物,
-  # 在 release 作业成功(Release 已发布、APK 资产已上传)之后才跑,保证时序不早于新版本可下载。
-  # 同一个"同意发布"批准覆盖这一步:不再单独向用户要第二次合并批准。
-  sync-site-screenshots:
-    needs: [screenshots, release]
+  release:
+    needs: [build, screenshots]
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
-      contents: read
+      contents: write
     steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: release-apks
+          path: dist
+      - name: Check signed APKs after download
+        working-directory: dist
+        run: sha256sum -c sha256sums.txt
       - uses: actions/download-artifact@v7
         with:
           name: readme-screenshots
           path: shots
-
-      - name: Checkout sleepy-site
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           repository: lingion/sleepy-site
-          token: ${{ secrets.SLEEPY_SITE_DISPATCH_TOKEN }}
+          ref: main
           path: sleepy-site
-
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+      - name: Prepare and validate both screenshot sets
+        run: |
+          pip install --disable-pip-version-check Pillow
+          # 仅替换 README 已选的文件，含总览和 36-dark。缺图时不能用旧图补位。
+          for path in docs/screenshots/*.png; do
+            cp "shots/${path##*/}" "$path"
+          done
+          python3 scripts/validate_readme_assets.py
+          python3 sleepy-site/scripts/import-shots.py shots
+      - uses: actions/upload-artifact@v7
+        with:
+          name: validated-screenshots
+          path: |
+            docs/screenshots/*.png
+            sleepy-site/src/assets/screenshots/*.png
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+      - name: Publish checked APKs with the reviewed notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag \
+            --title "Sleepy $GITHUB_REF_NAME" \
+            --notes-file "docs/release-notes-$GITHUB_REF_NAME.md" dist/*
 
-      - run: pip install --disable-pip-version-check Pillow
-
-      - name: Import screenshots (缺图或尺寸不对则整体不写入, 由脚本自行校验)
-        working-directory: sleepy-site
-        run: python3 scripts/import-shots.py "$GITHUB_WORKSPACE/shots"
-
-      - name: Open PR and enable auto-merge if screenshots changed
-        working-directory: sleepy-site
+  sync-screenshots:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - repo: lingion/sleepy
+            source: docs/screenshots
+            target: docs/screenshots
+          - repo: lingion/sleepy-site
+            source: sleepy-site/src/assets/screenshots
+            target: src/assets/screenshots
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ matrix.repo }}
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.SLEEPY_SITE_DISPATCH_TOKEN }}
+      - uses: actions/download-artifact@v7
+        with:
+          name: validated-screenshots
+          path: ${{ runner.temp }}/validated
+      - name: Submit only the validated images for this version
         env:
           GH_TOKEN: ${{ secrets.SLEEPY_SITE_DISPATCH_TOKEN }}
+          GH_REPO: ${{ matrix.repo }}
+          SOURCE: ${{ matrix.source }}
+          TARGET: ${{ matrix.target }}
         run: |
-          if [ -z "$(git status --porcelain -- src/assets/screenshots)" ]; then
-            echo "截图与官网仓库现状一致,无需开 PR"
+          set -euo pipefail
+          latest=$(gh api repos/lingion/sleepy/releases/latest --jq .tag_name)
+          if [[ "$latest" != "$GITHUB_REF_NAME" ]]; then
+            echo "Skipping superseded screenshots for $GITHUB_REF_NAME (latest $latest)"
             exit 0
           fi
-          VER="${GITHUB_REF_NAME#v}"
-          BRANCH="screenshots/v${VER}"
-          git config user.name "lingion"
-          git config user.email "lingion@hrbeu.edu.cn"
-          git checkout -b "$BRANCH"
-          git add src/assets/screenshots
-          git commit -m "chore(screenshots): 同步 Sleepy v${VER} 应用截图"
-          git push origin "$BRANCH"
-          PR_URL=$(gh pr create --repo lingion/sleepy-site \
-            --title "chore(screenshots): 同步 Sleepy v${VER} 应用截图" \
-            --body "随 lingion/sleepy v${VER} 发布自动同步,来源 readme-screenshots 流水线产物(本次 Release 工作流 run ${GITHUB_RUN_ID})。" \
-            --base main --head "$BRANCH")
-          echo "PR: $PR_URL"
-          if gh pr merge --repo lingion/sleepy-site --auto --squash "$PR_URL"; then
-            echo "已开启自动合并,等 npm run check/build/test 通过后自动上线"
-          else
-            echo "::warning::sleepy-site 自动合并开启失败(可能仓库未启用 Allow auto-merge,或 token 缺 pull-requests 权限),需要手动合并 $PR_URL"
+          cp "$RUNNER_TEMP/validated/$SOURCE/"*.png "$TARGET/"
+          git add -- "$TARGET"
+          if git diff --cached --quiet; then
+            echo "$GH_REPO already has these screenshots"
+            exit 0
           fi
+
+          branch="screenshots/$GITHUB_REF_NAME"
+          title="chore(screenshots): 同步 Sleepy $GITHUB_REF_NAME 应用截图"
+          # 重跑时只复用内容相符的分支，避免覆盖其他提交或重复创建 PR。
+          if [[ -n "$(git ls-remote --heads origin "refs/heads/$branch")" ]]; then
+            git fetch origin "refs/heads/$branch"
+            head=$(git rev-parse FETCH_HEAD)
+            git diff --cached --exit-code "$head" -- "$TARGET"
+            git diff --exit-code "HEAD...$head" -- . ":(exclude,glob)$TARGET/*.png"
+          else
+            git config user.name lingion
+            git config user.email lingion@hrbeu.edu.cn
+            git commit -m "$title" -m "verify: Release $GITHUB_RUN_ID 已校验 README 图片并完成官网双主题导入"
+            head=$(git rev-parse HEAD)
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+          pr=$(gh pr list --base main --head "$branch" --state open --json url,isCrossRepository \
+            --jq 'map(select(.isCrossRepository == false))[0].url // empty')
+          if [[ -z "$pr" ]]; then
+            pr=$(gh pr create --base main --head "$branch" --title "$title" \
+              --body "截图来自 https://github.com/lingion/sleepy/actions/runs/$GITHUB_RUN_ID ，已通过发布前检查。")
+          fi
+          echo "$pr" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$GH_REPO" == lingion/sleepy-site ]]; then
+            gh pr merge "$pr" --auto --squash --match-head-commit "$head"
+          fi
+          # Android 仓库关闭了 GitHub auto-merge，由 ci.yml 在全部检查成功后合并。
