@@ -3,15 +3,10 @@ package com.lingion.sleepy.data.jw
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
-/**
- * [JwBannerParser] 测试。
- *
- * 夹具 HTML 的表格 `summary` 属性值、单元格顺序逐字抄自 [JwBannerParser] 类注释
- * 引用的三份许可证兼容开源实现（minervaclient BSD-2-Clause / Self-Service MIT /
- * banner-notifications MIT）所记录的真实 Ellucian Banner 页面结构，不是凭空编造的
- * HTML——但本仓库自己没有用真实 Banner 账号截取过页面，详见类注释「已知限制」。
- */
 class JwBannerParserTest {
 
     @Test fun parsesRegisteredCoursesSplitsMultiDayAndComputesRelativeWeeks() {
@@ -30,10 +25,6 @@ class JwBannerParserTest {
                     startTime = "13:05", endTime = "14:25", credit = 4f, note = "Lecture"),
                 JwCourse("Calculus II", "Leacock 132", "Lee, Anna", 4, 1, 2, 1, 7,
                     startTime = "13:05", endTime = "14:25", credit = 4f, note = "Lecture"),
-                // Organic Chemistry 状态为 Waitlisted，被整体跳过（不出现在此列表中）
-                // D: 只有一天 (F), 起始日比 A 晚一周 -> 第 2 周起算；TBA 时间 -> 不带时钟时间
-                JwCourse("Independent Study", "TBA", "Patel, R.", 5, 1, 2, 2, 13,
-                    credit = 1f, note = "Independent Study"),
             ),
             courses,
         )
@@ -51,8 +42,88 @@ class JwBannerParserTest {
         assertEquals(0, JwBannerParser("<html><body>not banner at all</body></html>").confidence())
     }
 
+    private fun detail(name: String, status: String = "**Registered**") = """
+        <table summary="schedule course detail"><caption>$name - TEST 100 - 001</caption>
+        <tr><td>202309</td><td>12345</td><td>$status</td><td>Smith</td>
+        <td>Standard</td><td>3.000</td><td>Undergraduate</td><td>Campus</td></tr></table>
+    """
+
+    private fun meetings(rows: String) = "<table summary=\"scheduled meeting times\">$rows</table>"
+
+    private val lecture = """<tr><td>10:00 am - 10:50 am</td><td>MWF</td><td>Hall</td>
+        <td>Sep 06, 2023 - Sep 12, 2023</td><td>Lecture</td><td></td></tr>"""
+
+    @Test fun missingScheduleDoesNotStealNextCoursesRows() {
+        val lab = lecture.replace("MWF", "T").replace("Hall", "Lab")
+        val html = detail("Missing") + detail("Science") + meetings(lecture + lab)
+        val courses = JwBannerParser(html).generateCourseList()
+        assertEquals(listOf("Science"), courses.map { it.name }.distinct())
+        assertEquals(listOf("Hall", "Hall", "Hall", "Lab"), courses.map { it.room })
+        assertTrue(courses.all { it.teacher == "Smith" })
+    }
+
+    @Test fun clipsEachWeekdayToTheInclusiveDateRange() {
+        val courses = JwBannerParser(detail("Science") + meetings(lecture)).generateCourseList()
+        assertEquals(listOf(Triple(1, 2, 2), Triple(3, 1, 1), Triple(5, 1, 1)),
+            courses.map { Triple(it.day, it.startWeek, it.endWeek) })
+    }
+
+    @Test fun parsesSaintMarysTypeColumnAndDayFirstDates() {
+        val row = """<tr><td>Class</td><td>4:00 pm - 5:15 pm</td><td>TR</td>
+            <td>Loyola Academic 273</td><td>03-SEP-2014 - 18-DEC-2014</td>
+            <td>Lecture</td><td>Corrigan (P)</td></tr>"""
+        val parser = JwBannerParser(detail("Business") + meetings(row))
+        assertEquals("2014-09-01", JwSourceCalendar.resolveStartDate(detail("Business") + meetings(row),
+            JwProtocol.TYPE_BANNER, "2020-01-01"))
+        val courses = parser.generateCourseList()
+        val tuesday = JwCourse("Business", "Loyola Academic 273", "Corrigan", 2, 1, 2, 2, 16,
+            startTime = "16:00", endTime = "17:15", credit = 3f, note = "Lecture")
+        assertEquals(listOf(tuesday, tuesday.copy(day = 4, startWeek = 1)), courses)
+    }
+
+    @Test fun limitsBothSingleRowsAndTheCombinedScheduleTo366Weeks() {
+        val monday = LocalDate.of(2023, 9, 4)
+        val format = DateTimeFormatter.ofPattern("MMM dd, uuuu", Locale.ENGLISH)
+        val lastSunday = monday.plusWeeks(366).minusDays(1).format(format)
+        val tooLate = monday.plusWeeks(366).format(format)
+        fun row(start: String, end: String) = lecture.replace("MWF", "M")
+            .replace("Sep 06, 2023 - Sep 12, 2023", "$start - $end")
+        val valid = row("Sep 04, 2023", lastSunday)
+        val invalid = row("Sep 04, 2023", tooLate)
+        val html = detail("Science") + meetings(valid + invalid)
+        assertEquals(366, JwBannerParser(html).generateCourseList().single().endWeek)
+        assertEquals("2023-09-04", JwSourceCalendar.resolveStartDate(html, JwProtocol.TYPE_BANNER, ""))
+        for (rows in listOf(invalid, valid + row(tooLate, tooLate))) {
+            val rejected = detail("Science") + meetings(rows)
+            assertTrue(JwBannerParser(rejected).generateCourseList().isEmpty())
+            assertEquals("", JwSourceCalendar.resolveStartDate(rejected, JwProtocol.TYPE_BANNER, ""))
+        }
+    }
+
+    @Test fun readsEveryRowAndResetsTheCourseAtAnInactiveDetail() {
+        val lab = lecture.replace("MWF", "T").replace("Hall", "Lab")
+        val html = detail("Science", "Web Registered on Aug 01, 2023") + meetings(lecture + lab) +
+            detail("Inactive", "Pending") + meetings(lab.replace("Lab", "Other"))
+        val courses = JwBannerParser(html).generateCourseList()
+        assertEquals(listOf("Hall", "Hall", "Hall", "Lab"), courses.map { it.room })
+        assertEquals(listOf(1, 3, 5, 2), courses.map { it.day })
+    }
+
+    @Test fun excludesUnregisteredAndUnscheduledRowsBeforeChoosingWeekOne() {
+        for (status in listOf("Pending", "Not Registered", "Waitlisted", "Dropped", "")) {
+            assertTrue(status, JwBannerParser(detail("Pending", status) + meetings(lecture)).generateCourseList().isEmpty())
+        }
+        val early = lecture.replace("Sep 06", "Aug 01")
+        val rows = early.replace("MWF", "TBA") + early.replace("10:00 am - 10:50 am", "TBA") +
+            early.replace("10:00 am", "13:00 am") + early.replace("10:00 am", "11:00 am") +
+            early.replace("Aug 01", "Feb 30") + lecture.replace("Sep 12", "Sep 06")
+        val course = JwBannerParser(detail("Science") + meetings(rows)).generateCourseList().single()
+        assertEquals(3, course.day)
+        assertEquals(1, course.startWeek)
+        assertTrue(course.hasActualTime)
+    }
+
     companion object {
-        // 字段顺序/summary 文案来源见类上方 KDoc 引用的三份开源实现。
         private val FIXTURE = """
             <html><body>
             <table summary="This layout table is used to present the schedule course detail">
