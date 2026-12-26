@@ -27,7 +27,6 @@ import androidx.compose.runtime.setValue
 import kotlin.math.roundToInt
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -35,20 +34,17 @@ import androidx.compose.ui.res.stringResource
 import com.lingion.sleepy.ui.component.rememberTimetableTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.R
+import com.lingion.sleepy.ui.component.GridHeaderSpec
 import com.lingion.sleepy.ui.component.PERIOD_HEADER_CARD_PAD_DP
-import com.lingion.sleepy.ui.component.PeriodHeaderAdaptiveFont
 import com.lingion.sleepy.ui.component.PeriodHeaderCellContent
-import com.lingion.sleepy.ui.component.PeriodHeaderColumnSize
 import com.lingion.sleepy.ui.component.SettingsFlatCard
 import com.lingion.sleepy.ui.component.SettingsFooter
 import com.lingion.sleepy.ui.component.SettingToggleRow
 import com.lingion.sleepy.ui.component.SettingsLayout
-import com.lingion.sleepy.ui.component.TimeSlot
-import com.lingion.sleepy.ui.component.legacyHeaderAxis
-import com.lingion.sleepy.ui.component.periodHeaderColumnSize
+import com.lingion.sleepy.ui.component.periodHeaderCardShape
+import com.lingion.sleepy.ui.component.rememberGridPreviewMetrics
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.util.AppPrefs
-import com.lingion.sleepy.util.TimetableViewportPolicy
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -85,14 +81,16 @@ fun PeriodHeaderSettingsScreen(onBack: () -> Unit) {
         ) {
             item {
                 HeaderStylePreviews(
-                    layout = layout,
-                    selectedStyle = style,
-                    hangingUnits = hangingUnits,
-                    showX = showX,
-                    hideTime = hideTime,
-                    timeAlignment = timeAlignment,
-                    fontScale = fontScale,
-                    widthScale = widthScale,
+                    spec = GridHeaderSpec(
+                        layout = layout,
+                        style = style,
+                        hangingUnits = hangingUnits,
+                        showX = showX,
+                        hideTime = hideTime,
+                        centerTime = timeAlignment == "center",
+                        fontScale = fontScale,
+                        widthScale = widthScale,
+                    ),
                     onStyleSelected = {
                         style = it
                         AppPrefs.setPeriodHeaderStyle(context, it)
@@ -201,24 +199,12 @@ fun PeriodHeaderSettingsScreen(onBack: () -> Unit) {
     }
 }
 
+/**
+ * 五个样式选项。卡片取网格当前的列宽、行高、字号和圆角, 与网格里的节次卡片一样大;
+ * 未选中的样式也用这个大小, 文字放不下时由单元格缩小, 选中后按它自己的列宽显示。
+ */
 @Composable
-private fun HeaderStylePreviews(
-    layout: String,
-    selectedStyle: String,
-    hangingUnits: Float,
-    showX: Boolean,
-    hideTime: Boolean,
-    timeAlignment: String,
-    fontScale: Float,
-    widthScale: Float,
-    onStyleSelected: (String) -> Unit,
-) {
-    val previewSlot = remember {
-        TimeSlot(
-            label = "12", start = java.time.LocalTime.of(8, 0), end = java.time.LocalTime.of(8, 45),
-            displayStart = "08:00", displayEnd = "08:45", nodeStart = 12, nodeEnd = 12,
-        )
-    }
+private fun HeaderStylePreviews(spec: GridHeaderSpec, onStyleSelected: (String) -> Unit) {
     val styles = listOf(
         "arabic" to "1  2  3",
         "chinese" to "一  二  三",
@@ -229,51 +215,12 @@ private fun HeaderStylePreviews(
     val colors = MaterialTheme.colorScheme
     val density = LocalDensity.current
     val measurer = rememberTimetableTextMeasurer()
-    // 列宽与字号走网格同一入口 [periodHeaderColumnSize]; 五个选项统一取最宽样式的列宽和
-    // 最小的字号系数, 大小完全一致, 最长的样式也放得下。
-    val context = LocalContext.current
-    val cardHeight = remember {
-        TimetableViewportPolicy.previewCardHeightDp(1, AppPrefs.getGridRowScale(context), contentScale = 1f)
-    }
-    val contentHeight = cardHeight - 2f * PERIOD_HEADER_CARD_PAD_DP
-    val previewFont = if (layout == "three_line") {
-        PeriodHeaderAdaptiveFont.forPreview(
-            cardWidthSp = 0f,
-            cardHeightSp = PeriodHeaderAdaptiveFont.heightForFont(contentHeight, 1f, density.fontScale),
-        )
-    } else null
-    val columnSizes = styles.map { (style, _) ->
-        periodHeaderColumnSize(
-            slots = listOf(previewSlot),
-            headerStyle = style,
-            scale = 1f,
-            measurer = measurer,
-            density = density,
-            threeLineFont = previewFont,
-            hangingUnits = hangingUnits,
-            showX = showX,
-            hideTime = hideTime,
-            centerTime = timeAlignment == "center",
-            contentHeightDp = contentHeight,
-            totalWidth = LocalConfiguration.current.screenWidthDp.dp,
-            fontScale = fontScale,
-            widthScale = widthScale,
-        )
-    }
-    val columnSize = PeriodHeaderColumnSize(
-        width = columnSizes.maxOf { it.width },
-        textScale = columnSizes.minOf { it.textScale },
-    )
-    // 与网格同一条轴线: 栏宽大于内容时整组文字居中。时间居中模式由单元格自己居中。
-    val legacyAxes = if (layout == "three_line" || timeAlignment == "center") null else {
-        styles.map { (style, _) ->
-            legacyHeaderAxis(listOf(previewSlot), style, 1f, measurer, density, showX, columnSize)
-        }
-    }
+    val metrics = rememberGridPreviewMetrics()
+    val column = remember(metrics, spec) { metrics.header(spec) }
     val labelStyle = MaterialTheme.typography.labelSmall
     val labelSizes = styles.map { (_, label) -> measurer.measure(label, labelStyle, maxLines = 1).size }
     val labelHeight = with(density) { labelSizes.maxOf { it.height }.toDp() }
-    val tileContentWidth = maxOf(60.dp, columnSize.width, with(density) { labelSizes.maxOf { it.width }.toDp() })
+    val tileContentWidth = maxOf(60.dp, column.size.width, with(density) { labelSizes.maxOf { it.width }.toDp() })
     Column(verticalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap)) {
         Text(stringResource(R.string.appearance_header_preview), style = SettingsLayout.cardTitleStyle)
         FlowRow(
@@ -281,13 +228,14 @@ private fun HeaderStylePreviews(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            styles.forEachIndexed { styleIndex, (value, label) ->
+            styles.forEach { (value, label) ->
+                val selected = value == spec.style
                 // 选项用实底, 液态玻璃主题下也不叠玻璃材质: 预览要看清文字和卡片边界
                 Surface(
                     modifier = Modifier
                         .testTag("header-style-$value")
                         .noRippleGlassClickable { onStyleSelected(value) },
-                    color = if (value == selectedStyle) colors.primaryContainer else colors.surfaceContainer,
+                    color = if (selected) colors.primaryContainer else colors.surfaceContainer,
                     shape = SleepyTheme.shapes.medium,
                 ) {
                     Column(
@@ -296,25 +244,30 @@ private fun HeaderStylePreviews(
                         verticalArrangement = Arrangement.spacedBy(SleepyTheme.Spacing.xxs),
                     ) {
                         Surface(
-                            modifier = Modifier.testTag("header-style-card-$value").width(columnSize.width).height(cardHeight.dp),
-                            shape = SleepyTheme.shapes.small,
+                            modifier = Modifier
+                                .testTag("header-style-card-$value")
+                                .width(column.size.width)
+                                .height(metrics.headerCardHeight),
+                            shape = periodHeaderCardShape(metrics.scale, metrics.cornerRatio),
                             color = colors.surfaceContainerLow,
                         ) {
-                            // 与 SingleTimeHeadCell 的内边距对齐 — 三行模式的
-                            // padding 只由卡片层负责, 两条链必须逐层相等 (2026-09-28 令)。
-                            Box(modifier = Modifier.padding(PERIOD_HEADER_CARD_PAD_DP.dp)) {
-                            PeriodHeaderCellContent(
-                                slot = previewSlot,
-                                layout = layout,
-                                style = value,
-                                scale = 1f,
-                                hangingUnitsOverride = hangingUnits,
-                                showXOverride = showX,
-                                sharedFont = previewFont?.scaledBy(columnSize.textScale),
-                                textScale = columnSize.textScale,
-                                hideTimeOverride = hideTime,
-                                sharedLegacyAxis = legacyAxes?.get(styleIndex),
-                            )
+                            // 内边距与 SingleTimeHeadCell 相同
+                            Box(modifier = Modifier.padding((PERIOD_HEADER_CARD_PAD_DP * metrics.scale).dp)) {
+                                PeriodHeaderCellContent(
+                                    slot = metrics.sampleSlot,
+                                    layout = spec.layout,
+                                    style = value,
+                                    scale = metrics.scale,
+                                    hangingUnitsOverride = spec.hangingUnits,
+                                    showXOverride = spec.showX,
+                                    sharedFont = column.font,
+                                    // 整列对齐只属于选中的样式, 其余样式各自居中
+                                    sharedPlacement = if (selected) column.placements?.last() else null,
+                                    sharedLegacyAxis = if (selected) column.legacyAxis else null,
+                                    hideTimeOverride = spec.hideTime,
+                                    centerTimeOverride = spec.centerTime,
+                                    textScale = column.size.textScale,
+                                )
                             }
                         }
                         Text(
@@ -322,7 +275,7 @@ private fun HeaderStylePreviews(
                             modifier = Modifier.height(labelHeight),
                             style = labelStyle,
                             maxLines = 1,
-                            color = if (value == selectedStyle) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                            color = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
                         )
                     }
                 }

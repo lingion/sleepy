@@ -28,6 +28,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.lingion.sleepy.ui.component.GridCardText
+import com.lingion.sleepy.ui.component.GridEnvironment
 import com.lingion.sleepy.ui.component.assertHeaderTextInside
 import com.lingion.sleepy.ui.component.liquidglass.LocalDockInputTimeNanos
 import com.lingion.sleepy.ui.theme.SleepyThemeProvider
@@ -58,6 +59,7 @@ class GridAppearanceSettingsTest {
     fun setUp() {
         context.getSharedPreferences("sleepy_prefs", Context.MODE_PRIVATE).edit().clear().commit()
         AppPrefs.clearMemoryCachesForTesting()
+        GridEnvironment.last = null
     }
 
     private fun show(content: @Composable () -> Unit) = compose.setContent {

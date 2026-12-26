@@ -44,6 +44,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableFloatStateOf
@@ -91,7 +92,6 @@ import com.lingion.sleepy.util.CourseDisplayUtil
 import com.lingion.sleepy.util.CourseHueStore
 import com.lingion.sleepy.util.DateUtils
 import com.lingion.sleepy.util.TimeTableUtils
-import com.lingion.sleepy.util.PeriodHeaderFormatter
 import com.lingion.sleepy.util.MealBreakDetector
 import com.lingion.sleepy.util.GridSeparatorGeometry
 import com.lingion.sleepy.util.TimetableViewportPolicy
@@ -327,35 +327,27 @@ fun CardsGridView(
     val d = { v: Float -> (v * scale).dp }
 
     // 布局常量（全 dp, 乘 scale）
-    val headH = d(52f)
-    val headerStyle = AppPrefs.getPeriodHeaderStyle(context)
-    val headerLayout = AppPrefs.getPeriodHeaderLayout(context)
-    val headerHanging = AppPrefs.getPeriodHeaderHanging(context)
-    val headerShowX = AppPrefs.isPeriodHeaderShowX(context)
-    val headerCenterTime = AppPrefs.getPeriodHeaderTimeAlignment(context) == "center"
+    val headH = gridDayHeadHeight(scale)
+    val headerSpec = GridHeaderSpec.fromPrefs(context)
     val headerTextMeasurer = rememberTimetableTextMeasurer()
     val headerDensity = LocalDensity.current
-    // columnFont/columnPlacements 需真实行高, 故搁后到 rowHeightDp 可用后 (见下 BoxWithConstraints)。
-
-    val periodHeaderHideTime = remember(context, prefVersion) { AppPrefs.isPeriodHeaderHideTime(context) }
     val sharedHueMap by CourseHueStore.hueMapFlow.collectAsState()
     val sharedGridSubInfo = remember(context, prefVersion) { AppPrefs.getGridSubInfo(context) }
     val sharedGridUseAlias = remember(context, prefVersion) { AppPrefs.isGridUseAlias(context) }
     val sharedHolidayStyle = remember(context, prefVersion) { AppPrefs.getHolidayStyle(context) }
     val sharedCourseColorless = remember(context, prefVersion) { AppPrefs.isCourseColorless(context) }
-    val headerFontScale = AppPrefs.getPeriodHeaderFontScale(context)
-    val headerWidthScale = AppPrefs.getPeriodHeaderWidthScale(context)
     val sharedCardText = remember(context, prefVersion) { AppPrefs.getGridCardText(context) }
-    val gapH = d(4f)
-    val gapW = d(5f)
+    val gapH = gridRowGap(scale)
+    val gapW = gridColumnGap(scale)
     // 长课间使用固定薄带 (24dp×gridScale×fontScale), 悬浮在等高课程行之间 —
     // 不改行高, 不折权重 (用户 2026-10 令: 旧 6dp 带宽 + 行等比压缩视觉累积成
     // 整行空隙; 现在带宽固定且行高刚性)。
-    val mealGapExtra = if (longBreakSpacing) d(24f) * LocalConfiguration.current.fontScale else 0.dp
-    /** 餐段锚行集 = 显示行索引 (band 插在该行与下一行之间)。 */
-    val mealBreakAfterRows: Set<Int> =
-        remember(timeJson, courses, renderSlots, longBreakSpacing) {
-            if (!longBreakSpacing || timeJson == null) emptySet() else {
+    val configuration = LocalConfiguration.current
+    val mealGapExtra = gridMealBandHeight(longBreakSpacing, scale, configuration.fontScale)
+    /** 作息里能放薄带的行, 与开关无关; 设置页切换开关后预览仍要算得出行高。 */
+    val detectedMealBreaks: Set<Int> =
+        remember(timeJson, courses, renderSlots) {
+            if (timeJson == null) emptySet() else {
                 val baseRows = TimeTableUtils.parseTimeSlotRows(timeJson)
                 MealBreakDetector.detect(timeJson, courses).mapNotNull { detected ->
                     val leftNode = baseRows.getOrNull(detected.afterRowIndex)?.node
@@ -365,9 +357,11 @@ fun CardsGridView(
                 }.toSet()
             }
         }
+    /** 餐段锚行集 = 显示行索引 (band 插在该行与下一行之间)。 */
+    val mealBreakAfterRows = if (longBreakSpacing) detectedMealBreaks else emptySet()
 
     val gridBgShape = SleepyTheme.shapes.large
-    val gridPadding = with(headerDensity) { d(8f).roundToPx().toDp() }
+    val gridPadding = gridOuterPadding(scale, headerDensity)
 
     Box(
         modifier = modifier
@@ -386,32 +380,33 @@ fun CardsGridView(
             // 自动适配只改变纵向行高；横向宽度、字号和卡片内容仍由原 gridScale 控制。
             val navExtra = com.lingion.sleepy.ui.component.LocalNavExtraBottomPadding.current
             // 餐段带在网格外额外占高，拟合行高只按课程行权重计算 (刚性, 带宽不摊进 rowH)。
-            val mealBandCount = mealBreakAfterRows.count { it in renderSlots.indices && it + 1 < renderSlots.size }
+            val mealBandCount = detectedMealBreaks.count { it in renderSlots.indices && it + 1 < renderSlots.size }
             val mealBandTotal = mealGapExtra * mealBandCount
-            val availableGridHeight = (maxHeight - headH - gapH - navExtra - mealBandTotal)
-                .value
-                .coerceAtLeast(0f)
             val naturalWeightsBase: List<Float> = renderPlan.slotWeights ?: List(renderSlots.size) { 1f }
-            val fitWeights = naturalWeightsBase
             // 行高基座 (2026-09-16 用户令): 实验室开自适应=拟合高度; 默认关=原固定 52dp×scale。
             // 双指手势相对基座缩放, 上限 96dp 下限 36dp (×scale); 顶栏 tick 确认后长期生效, 撤回回退上次确认值。
-            val baseRowHeight = TimetableViewportPolicy.baseRowHeightDp(
+            val baseRowHeight = gridBaseRowHeight(
+                contentHeight = maxHeight,
+                reservedHeight = navExtra + mealBandTotal,
+                slotWeights = naturalWeightsBase,
+                scale = scale,
                 adaptive = adaptiveHeight,
-                fitRowHeightDp = TimetableViewportPolicy.fitRowHeightDp(
-                    availableGridHeightDp = availableGridHeight,
-                    slotWeights = fitWeights,
-                    slotCount = renderSlots.size,
-                    contentScale = scale
-                ),
-                contentScale = scale
             )
-            val rowHeightDp = TimetableViewportPolicy.manualRowHeightDp(
-                baseRowHeightDp = baseRowHeight,
-                verticalScale = rowHeightScale,
-                minRowHeightDp = TimetableViewportPolicy.MIN_ROW_DP * scale.coerceIn(0.7f, 1.3f),
-                maxRowHeightDp = TimetableViewportPolicy.MAX_ROW_DP * scale.coerceIn(0.7f, 1.3f)
-            )
-            val rowH = rowHeightDp.dp
+            val rowH = gridRowHeight(baseRowHeight, scale, rowHeightScale)
+            val rowHeightDp = rowH.value
+            // 设置页预览据此算出与这里相同的尺寸
+            SideEffect {
+                GridEnvironment.last = GridEnvironment(
+                    outerWidth = gridSurfaceWidth,
+                    outerHeight = gridSurfaceHeight,
+                    navExtra = navExtra,
+                    screenWidthDp = configuration.screenWidthDp,
+                    screenHeightDp = configuration.screenHeightDp,
+                    slots = renderSlots,
+                    slotWeights = naturalWeightsBase,
+                    mealBandCount = mealBandCount,
+                )
+            }
 
             // 用户反馈 2026-09-16: 展开的占位行权重换成"正好显示完文字"的展开权重 —
             // natural/boundary 两表同族, 行高与 y 同源。
@@ -480,132 +475,24 @@ fun CardsGridView(
             fun rowHeightAt(i: Int): Dp = rowH * (naturalWeights.getOrNull(i) ?: 1f)
             fun gapAfterRow(i: Int): Dp = gapH + if (i in mealBreakAfterRows) mealGapExtra else 0.dp
 
-            // 三行表头卡内容高 = 非占位 rowHeightAt − 行间 gap − 卡片内边距×2 (PERIOD_HEADER_CARD_PAD_DP, 与渲染侧一致)。
-            // 用户令 2026-10-03: 整列字号的卡高输入必须用真实行高 (双指缩行/自适应行高联动),
-            // 假 52f*scale 输入曾使矮卡字号过大 → 三行行盒互相重叠。最矮行兜底整列字号。
-            val headerContentHeightSp = run {
-                val padDp = 2f * PERIOD_HEADER_CARD_PAD_DP * scale
-                val minRowDp = renderSlots.withIndex()
-                    .filter { !it.value.isPlaceholder }
-                    .minOfOrNull { (i, _) ->
-                        (rowHeightAt(i) - gapH).value.coerceAtLeast(0f)
-                    } ?: (rowHeightDp.dp - gapH).value
-                with(headerDensity) { (minRowDp - padDp).dp.toPx() } / headerDensity.density
-            }.coerceAtLeast(1f)
-            // 用户 2026-09-29: 整列统一字号 — 全列行约束先收集, 由最紧约束算一次;
-            // 每行共用同一个字号, 不再逐行独立自适应造成"有的行大有的行小"。
-            val baseColumnFont = remember(
-                headerLayout,
-                headerStyle,
-                scale,
-                headerShowX,
-                headerContentHeightSp,
-                renderSlots,
-                headerDensity
+            // 用户 2026-09-29: 整列统一字号, 由最紧的一行决定; 2026-09-30: 所有行卡片同宽。
+            // 字号受真实行高限制 (双指缩行/自适应行高联动), 故在行高之后计算。
+            val headerContentHeight = gridHeaderContentHeight(renderSlots, naturalWeightsBase, rowH, scale)
+            val headerColumn = remember(
+                renderSlots, headerSpec, scale, headerContentHeight, maxWidth, headerTextMeasurer, headerDensity,
             ) {
-                if (headerLayout != "three_line") null else {
-                    val timeStyle = headerTimeStyle(scale)
-                    val labelStyle = headerLabelStyle(scale)
-                    val dPx = headerDensity.density
-                    val rows = renderSlots.filter { !it.isPlaceholder }.map { slot ->
-                        val label = if (headerShowX && slot.nodeStart == slot.nodeEnd) {
-                            PeriodHeaderFormatter.fullLabel(slot.nodeStart, headerStyle)
-                        } else {
-                            PeriodHeaderFormatter.range(slot.nodeStart, slot.nodeEnd, headerStyle)
-                        }
-                        val startW = headerTextMeasurer.measure(slot.displayStart, timeStyle).size.width
-                        val endW = headerTextMeasurer.measure(slot.displayEnd, timeStyle).size.width
-                        val labelW = headerTextMeasurer.measure(label, labelStyle).size.width.toFloat()
-                        val timeMaxW = maxOf(startW, endW)
-                        // 墨迹宽 = 时间块 + 标签在 u=0 时的联合包络 (端点异锚中点)
-                        // 用基准字号测, compute 内部会按字号比投影到自适应字号
-                        val inkW = timeMaxW + labelW
-                        PeriodHeaderAdaptiveFont.RowConstraint(
-                            inkWidthSp = inkW / dPx,
-                            timeMaxWidthSp = timeMaxW / dPx,
-                            labelWidthSp = labelW / dPx,
-                        )
-                    }
-                    PeriodHeaderAdaptiveFont.forColumn(
-                        cardWidthSp = 240f,
-                        cardHeightSp = PeriodHeaderAdaptiveFont.heightForFont(
-                            headerContentHeightSp, scale, headerDensity.fontScale,
-                        ),
-                        rows = rows,
-                    )
-                }
-            }
-            // 列宽与字号 (用户可调): 需要真实行高判断字号能放大多少, 故在行高之后计算。
-            val headerSize = remember(
-                renderSlots,
-                headerStyle,
-                scale,
-                headerHanging,
-                headerShowX,
-                periodHeaderHideTime,
-                headerDensity,
-                headerFontScale,
-                headerWidthScale,
-                headerContentHeightSp,
-                baseColumnFont,
-                headerCenterTime,
-                maxWidth,
-            ) {
-                periodHeaderColumnSize(
-                    slots = renderSlots,
-                    headerStyle = headerStyle,
-                    scale = scale,
-                    measurer = headerTextMeasurer,
-                    density = headerDensity,
-                    threeLineFont = baseColumnFont,
-                    hangingUnits = headerHanging,
-                    showX = headerShowX,
-                    hideTime = periodHeaderHideTime,
-                    centerTime = headerCenterTime,
-                    contentHeightDp = headerContentHeightSp,
-                    totalWidth = maxWidth,
-                    fontScale = headerFontScale,
-                    widthScale = headerWidthScale,
+                gridHeaderColumn(
+                    renderSlots, headerSpec, scale, headerContentHeight, maxWidth, headerTextMeasurer, headerDensity,
                 )
             }
+            val headerSize = headerColumn.size
             val timeW = headerSize.width
-            val columnFont = baseColumnFont?.scaledBy(headerSize.textScale)
-            // 用户令 2026-10-03: legacy 列级 dash 轴 (dp, 相对卡内容框左缘) —
-            // 几何与 legacyLineWidthDp 同一解; 网格所有行同一轴。
-            val legacyAxis = remember(
-                headerLayout,
-                headerStyle,
-                scale,
-                headerShowX,
-                renderSlots,
-                headerDensity,
-                headerSize,
-                headerCenterTime,
-            ) {
-                // 时间居中模式以单元格中线为准, 不用连字符轴线
-                if (headerLayout == "three_line" || headerCenterTime) null else legacyHeaderAxis(
-                    slots = renderSlots,
-                    headerStyle = headerStyle,
-                    scale = scale,
-                    measurer = headerTextMeasurer,
-                    density = headerDensity,
-                    showX = headerShowX,
-                    size = headerSize,
-                )
-            }
-            // 用户令 2026-09-30: 整列统一卡宽 — 所有行卡片 = timeW (整列最宽包络),
-            // 窄行文字由列级中点对齐 (PeriodHeaderCellContent sharedPlacement),
-            // 取代 2026-09-27 的逐行收口 (用户复令: 卡片宽度永远一致, 禁参差)。
-            val columnPlacements = remember(
-                renderSlots, headerStyle, headerHanging, headerShowX, scale, headerDensity, columnFont,
-            ) {
-                columnFont?.let {
-                    threeLineColumn(renderSlots, headerStyle, scale, it, headerTextMeasurer, headerHanging, headerShowX)
-                }
-            }
+            val columnFont = headerColumn.font
+            val columnPlacements = headerColumn.placements
+            val legacyAxis = headerColumn.legacyAxis
 
             // 算出每列宽度 (dp)
-            val colW = (maxWidth - timeW - gapW * (dayCount + 1)) / dayCount
+            val colW = gridDayWidth(maxWidth, timeW, dayCount, scale)
             // issue#23: grid 高度按 renderSlots 行数算(maxNode 已不反映边缘节点总数)——
             // edge 节点在 timeSlots 末尾, 视觉上自然排到第 N 节之下;
             // 用户反馈 2026-09-09: 占位节次行同样扩展网格高度(按分钟加权, 不占满整行)。
@@ -983,7 +870,7 @@ fun CardsGridView(
                     .then(
                         // v1.0.56 T3: 实验室开关默认关 — 手势不挂即捏不动; 开=原行为
                         if (pinchZoomEnabled) Modifier.verticalResizeGesture(
-                            baseRowHeightDp = baseRowHeight,
+                            baseRowHeightDp = baseRowHeight.value,
                             currentRowHeightDp = rowHeightDp,
                             contentScale = scale,
                             // 捏合锚点几何 (2026-11-02 用户令): 基准线=两指中间。
@@ -1634,7 +1521,7 @@ private fun SingleTimeHeadCell(slot: TimeSlot, scale: Float = 1f, modifier: Modi
     val headerLayout = AppPrefs.getPeriodHeaderLayout(context)
     val headerStyle = AppPrefs.getPeriodHeaderStyle(context)
     val sd = { v: Float -> (v * scale).dp }
-    val shape = RoundedCornerShape(sd(8f * cornerRatio.coerceAtMost(1f)))
+    val shape = periodHeaderCardShape(scale, cornerRatio)
     // 渲染期占位节次: 更低调的呈现 — 半透明底, 只显示时间不显示节号
     val isPh = slot.isPlaceholder
     // 用户反馈 2026-09-16: 文字放不下的占位行 = 纯灰块(不显示文字), 点击展开/折叠。

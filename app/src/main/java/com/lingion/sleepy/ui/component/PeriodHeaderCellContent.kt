@@ -319,6 +319,7 @@ fun PeriodHeaderCellContent(
     sharedPlacement: PeriodHeaderPlacement? = null,
     sharedLegacyAxis: androidx.compose.ui.unit.Dp? = null,
     hideTimeOverride: Boolean? = null,
+    centerTimeOverride: Boolean? = null,
     // 经典布局的用户字号系数; 三行布局的系数已经乘进 sharedFont。
     textScale: Float = 1f,
 ) {
@@ -367,7 +368,7 @@ fun PeriodHeaderCellContent(
             // 经典两行: 标签在上, 时间串在下。默认整列的连字符落在同一轴线, 标签以该轴居中;
             // 时间居中模式改用单元格中线。两行作为整体垂直居中, 高度不够先让行距再缩字。
             val hideTime = hideTimeOverride ?: AppPrefs.isPeriodHeaderHideTime(context)
-            val centerTime = AppPrefs.getPeriodHeaderTimeAlignment(context) == "center"
+            val centerTime = centerTimeOverride ?: (AppPrefs.getPeriodHeaderTimeAlignment(context) == "center")
             val textSize = scale * textScale
             fun ink(fit: Float) = legacyRowInk(slot, label, measurer, textSize * fit)
             // 时间串左缘到对齐线的距离

@@ -2,6 +2,7 @@ package com.lingion.sleepy.ui.screen.mine
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -31,18 +32,19 @@ import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.R
 import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.ui.component.CourseOverlayCard
+import com.lingion.sleepy.ui.component.GridHeaderSpec
 import com.lingion.sleepy.ui.component.LocalNavExtraBottomPadding
 import com.lingion.sleepy.ui.component.SettingsFooter
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SettingsSection
 import com.lingion.sleepy.ui.component.SleepySubpageScaffold
+import com.lingion.sleepy.ui.component.rememberGridPreviewMetrics
 import com.lingion.sleepy.ui.component.liquidglass.GlassTonalButton
 import com.lingion.sleepy.ui.component.liquidglass.liquidGlassControlsEnabled
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.util.AppPrefs
 import com.lingion.sleepy.util.GridCardTextSpec
 import com.lingion.sleepy.util.GridTextSpec
-import com.lingion.sleepy.util.TimetableViewportPolicy
 import kotlin.math.roundToInt
 
 /** 预览固定在顶部时, 除两节课卡片以外至少要有的高度: 预览边距加上能操作的滑杆区域。 */
@@ -78,11 +80,18 @@ fun GridTextSettingsScreen(onBack: () -> Unit) {
     val subInfo = remember { AppPrefs.getGridSubInfo(context) }
     val commit = { AppPrefs.setGridCardText(context, GridCardTextSpec(name.toSpec(), sub.toSpec())) }
 
-    val scale = remember { AppPrefs.getGridScale(context) }
-    val rowScale = remember { AppPrefs.getGridRowScale(context) }
-    val cardHeights = listOf(1, 2).map { TimetableViewportPolicy.previewCardHeightDp(it, rowScale, scale).dp }
+    val metrics = rememberGridPreviewMetrics()
+    val cardWidth = remember(metrics) { metrics.courseCardWidth(metrics.header(GridHeaderSpec.fromPrefs(context)).size.width) }
+    val cardHeights = listOf(metrics.courseCardHeight(1), metrics.courseCardHeight(2))
     val preview: @Composable (Modifier) -> Unit = { modifier ->
-        GridTextPreview(GridCardTextSpec(name.toSpec(), sub.toSpec()), scale, cardHeights, modifier)
+        GridTextPreview(
+            spec = GridCardTextSpec(name.toSpec(), sub.toSpec()),
+            scale = metrics.scale,
+            cornerRatio = metrics.cornerRatio,
+            cardWidth = cardWidth,
+            cardHeights = cardHeights,
+            modifier = modifier,
+        )
     }
 
     SleepySubpageScaffold(title = stringResource(R.string.grid_text_title), onBack = onBack) { padding ->
@@ -159,13 +168,18 @@ private fun GridTextSliders(draft: GridTextDraft, baseline: GridTextSpec, lines:
 }
 
 /**
- * 三张样例卡: 窄的一节课、窄的两节课、宽的两节课, 直接用网格的课程卡渲染。
- * [cardHeights] 依次为一节课与两节课的卡片高度, 与网格当前行高一致。
+ * 样例卡依次为一节课和两节课, 直接用网格的课程卡渲染, 宽高与网格当前的卡片相同。
+ * 只显示一两天时卡片很宽, 放不下可以横向滑动。
  */
 @Composable
-private fun GridTextPreview(spec: GridCardTextSpec, scale: Float, cardHeights: List<Dp>, modifier: Modifier) {
-    val context = LocalContext.current
-    val cornerRatio = remember { AppPrefs.getGridCornerRatio(context) }
+private fun GridTextPreview(
+    spec: GridCardTextSpec,
+    scale: Float,
+    cornerRatio: Float,
+    cardWidth: Dp,
+    cardHeights: List<Dp>,
+    modifier: Modifier,
+) {
     val courseName = stringResource(R.string.grid_text_sample_course)
     val room = stringResource(R.string.grid_text_sample_room)
     val teacher = stringResource(R.string.grid_text_sample_teacher)
@@ -174,11 +188,12 @@ private fun GridTextPreview(spec: GridCardTextSpec, scale: Float, cardHeights: L
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceContainerLow, SleepyTheme.shapes.medium)
             .padding(12.dp)
-            .testTag("grid-text-preview"),
+            .testTag("grid-text-preview")
+            .horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        listOf(48.dp to cardHeights[0], 48.dp to cardHeights[1], 76.dp to cardHeights[1]).forEachIndexed { index, (width, height) ->
+        cardHeights.forEachIndexed { index, height ->
             val course = remember(courseName, room, teacher) {
                 CourseEntity(
                     groupId = "grid-text-preview-$index", tableId = 0, courseName = courseName,
@@ -186,7 +201,7 @@ private fun GridTextPreview(spec: GridCardTextSpec, scale: Float, cardHeights: L
                     startWeek = 1, endWeek = 1, color = "",
                 )
             }
-            Box(Modifier.width(width).height(height)) {
+            Box(Modifier.testTag("grid-text-preview-card-$index").width(cardWidth).height(height)) {
                 CourseOverlayCard(
                     course = course,
                     modifier = Modifier.fillMaxSize(),
