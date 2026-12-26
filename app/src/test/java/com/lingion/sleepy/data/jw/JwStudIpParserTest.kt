@@ -22,47 +22,64 @@ class JwStudIpParserTest {
             listOf(
                 // day key "0" (zero-based) -> 周一 (day=1)
                 JwCourse("Einführung in die Informatik", "Raum 101", "Mustermann, Weber et al.", 1, 1, 2,
-                    1, JwStudIpParser.FALLBACK_TOTAL_WEEKS, startTime = "10:00", endTime = "11:30"),
+                    1, 14, startTime = "10:00", endTime = "11:30"),
                 // day key "2" (zero-based) -> 周三 (day=3); 无课程编号前缀、无教室括号
-                // 未提供 semesterBegin/End -> 回退占位总周数 (见类注释「已知限制」第 3 条)
                 JwCourse("Seminar Datenbanken", "", "Lehmann", 3, 1, 2,
-                    1, JwStudIpParser.FALLBACK_TOTAL_WEEKS, startTime = "14:00", endTime = "15:30"),
+                    1, 14, startTime = "14:00", endTime = "15:30"),
                 // "virtual" (仅收藏, 未实际选课) 条目在同一天 bucket 里, 必须被跳过
             ),
             courses,
         )
     }
 
-    @Test fun parsesRawOneBasedScheduleWithoutWrapperAndMultiRoom() {
-        val courses = JwParserRegistry.parserFor(JwProtocol.TYPE_STUDIP, RAW_ONE_BASED).generateCourseList()
-        assertEquals(1, courses.size)
-        val course = courses.single()
-        assertEquals("Praktikum Softwaretechnik", course.name)
+    @Test fun sparseDaysAndMondayArrayUseCoreNumbering() {
+        val bucket = """{"id":{"start":915,"end":1045,"content":"Mathe","title":"","type":"sem"}}"""
+        fun parse(schedule: String) = JwStudIpParser(
+            """{"sleepyStudIp":true,"semesterBegin":1694390400,"semesterEnd":1702853999,"schedule":$schedule}"""
+        ).generateCourseList()
+        assertEquals(3, parse("""{"1":[],"2":$bucket}""").single().day)
+        assertEquals(1, parse("[$bucket]").single().day)
+        assertEquals(7, parse("""{"6":$bucket}""").single().day)
+        assertTrue(parse("""{"7":$bucket}""").isEmpty())
+        assertTrue(parse("""{"0":$bucket,"7":[]}""").isEmpty())
+    }
+
+    @Test fun missingDatesAndRawSchedulesAreRejected() {
+        assertTrue(JwStudIpParser(RAW_SCHEDULE).generateCourseList().isEmpty())
+        val missing = """{"sleepyStudIp":true,"schedule":$RAW_SCHEDULE}"""
+        assertTrue(JwStudIpParser(missing).generateCourseList().isEmpty())
+        assertEquals("", JwSourceCalendar.resolveStartDate(missing, JwProtocol.TYPE_STUDIP, "2026-09-07"))
+        assertEquals(0, JwSourceCalendar.resolveWeekCount(missing, JwProtocol.TYPE_STUDIP))
+    }
+
+    @Test fun clipsPartialWeeksAcrossBerlinSummerTimeChange() {
+        val json = """{"sleepyStudIp":true,"schedule":$RAW_SCHEDULE,
+            "semesterBegin":1711753200,"semesterEnd":1712872799}"""
+        val course = JwStudIpParser(json).generateCourseList().single()
+        assertEquals("2024-03-25", JwSourceCalendar.resolveStartDate(json, JwProtocol.TYPE_STUDIP, "2026-09-07"))
+        assertEquals(3, JwSourceCalendar.resolveWeekCount(json, JwProtocol.TYPE_STUDIP))
         assertEquals("Hörsaal 1/Labor 2", course.room)
-        assertEquals(5, course.day) // 字面键 "5" (无 "0" 键出现) -> 直接当 1~7 用, 周五
-        assertEquals("09:15", course.startTime)
-        assertEquals("10:45", course.endTime)
-        // 占位总周数回退 (未提供 semesterBegin/semesterEnd)
-        assertEquals(1, course.startWeek)
-        assertEquals(JwStudIpParser.FALLBACK_TOTAL_WEEKS, course.endWeek)
+        assertEquals(5, course.day)
+        assertEquals(2, course.startWeek)
+        assertEquals(2, course.endWeek)
     }
 
     @Test fun computesRealWeekCountWhenSemesterBoundsProvided() {
-        // 14 周整的学期: begin=周一 00:00, end=begin+13周后的周日 23:59 => 14 周
-        val begin = 1_694_000_400L // 2023-09-06 (Wed) 00:20 UTC，取整天数无所谓, 只验证周数换算
-        val end = begin + 13L * 7 * 86_400L
+        val begin = 1_694_383_200L
+        val end = 1_702_853_999L
         val json = """
             {"sleepyStudIp":true,"schedule":{"0":{"e1":{"start":800,"end":930,
               "content":"Mathematik I (Prof. Klein)","title":"(Raum A)","type":"sem"}}},
              "semesterBegin":$begin,"semesterEnd":$end}
         """.trimIndent()
         val course = JwParserRegistry.parserFor(JwProtocol.TYPE_STUDIP, json).generateCourseList().single()
+        assertEquals("2023-09-11", JwSourceCalendar.resolveStartDate(json, JwProtocol.TYPE_STUDIP, ""))
         assertEquals(1, course.startWeek)
         assertEquals(14, course.endWeek)
     }
 
     @Test fun rejectsInvalidTimesAndMalformedJsonGracefully() {
-        val badTime = """{"sleepyStudIp":true,"schedule":{"0":{"e1":{
+        val badTime = """{"sleepyStudIp":true,"semesterBegin":1694390400,"semesterEnd":1702853999,"schedule":{"0":{"e1":{
             "start":2500,"end":2600,"content":"X (Y)","title":"(Z)","type":"sem"}}}}"""
         assertTrue(JwParserRegistry.parserFor(JwProtocol.TYPE_STUDIP, badTime).generateCourseList().isEmpty())
 
@@ -70,9 +87,9 @@ class JwStudIpParserTest {
         assertTrue(JwParserRegistry.parserFor(JwProtocol.TYPE_STUDIP, "{}").generateCourseList().isEmpty())
     }
 
-    @Test fun confidenceIsHighForWrapperModerateForRawZeroForUnrelatedJson() {
+    @Test fun confidenceIsRequiresDatedWrapper() {
         assertEquals(90, JwStudIpParser(WRAPPED_ZERO_BASED).confidence())
-        assertEquals(60, JwStudIpParser(RAW_ONE_BASED).confidence())
+        assertEquals(0, JwStudIpParser(RAW_SCHEDULE).confidence())
         assertEquals(0, JwStudIpParser("""{"foo":"bar"}""").confidence())
         assertEquals(0, JwStudIpParser("<html></html>").confidence())
     }
@@ -94,7 +111,7 @@ class JwStudIpParserTest {
         // 同一天内混了一条 "sem" (已选课) 与一条 "virtual" (仅收藏) 条目验证过滤。
         private val WRAPPED_ZERO_BASED = """
             {
-              "sleepyStudIp": true,
+              "sleepyStudIp": true, "semesterBegin":1694390400, "semesterEnd":1702853999,
               "schedule": {
                 "0": {
                   "e1": {"start":1000,"end":1130,
@@ -113,10 +130,9 @@ class JwStudIpParserTest {
             }
         """.trimIndent()
 
-        // 字面键只出现 "5"（没有 "0" 键）-> 当 1~7 直接用；不带 sleepyStudIp 包装。
-        private val RAW_ONE_BASED = """
+        private val RAW_SCHEDULE = """
             {
-              "5": {
+              "4": {
                 "e1": {"start":915,"end":1045,
                   "content":"Praktikum Softwaretechnik (Prof. Fischer, Dr. Wagner et al.)",
                   "title":"Praktikum(Hörsaal 1), (Labor 2)", "color":"#ff0000", "type":"sem"}
