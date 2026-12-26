@@ -13,7 +13,7 @@
 | [架构与设计](architecture/) | 迁移方案与[课程配色规格](architecture/spec-course-color-harmony-2026-10-18.md)；以各文件标注的日期和状态为准 |
 | [厂商适配资料](vendors/README.md) | 小组件、实时卡片、负一屏、桌面形态与厂商规范 |
 | [历史核验资料](history/README.md) | 按日期归档的学校适配、协议核验与证据记录 |
-| [README 截图](screenshots/) | 双语 README 使用的截图；[验收记录](readme-refresh/VISUAL-ACCEPTANCE.json)供资源校验脚本使用 |
+| [README 截图](screenshots/) | 双语 README 使用的截图；一致性由 `scripts/validate_readme_assets.py` 自动校验 |
 
 ## 版本说明
 
