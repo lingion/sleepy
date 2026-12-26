@@ -183,6 +183,7 @@ jobs:
           node tools/test-fdu-fetch.js
           node tools/test-ahu-fetch.js
           node tools/test-eams5-fetch.js
+          node tools/test-studip-fetch.js
           node scripts/test_sues_capture.cjs
           node scripts/test_thu_capture.cjs
           node scripts/test_buaa_capture.cjs

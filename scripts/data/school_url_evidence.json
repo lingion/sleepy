@@ -76791,6 +76791,67 @@
       "probeError": null,
       "availability": "unverified",
       "authenticatedImportTested": false
+    },
+    {
+      "catalogId": "L_Leibniz Universität Hannover",
+      "name": "Leibniz Universität Hannover",
+      "url": "https://studip.uni-hannover.de/",
+      "source": "school-portal",
+      "checkedAt": "2026-12-26",
+      "http": 200,
+      "finalUrl": null,
+      "status": "verified",
+      "confidence": "high",
+      "sources": [
+        {
+          "kind": "entry-page",
+          "url": "https://studip.uni-hannover.de/",
+          "checkedAt": "2026-12-26",
+          "title": "Login - Leibniz Universität Hannover",
+          "observedText": "Leibniz Universität Hannover",
+          "sha256": "21fa3f55e419f7e870fcf5f20e5f534bcb6f557c1e4199bded6b34de007f63eb"
+        }
+      ],
+      "defects": [
+        "Personal timetable import has not been tested with a student account."
+      ],
+      "proposedCorrection": null,
+      "title": "Login - Leibniz Universität Hannover",
+      "probeError": null,
+      "availability": "unverified",
+      "authenticatedImportTested": false
+    },
+    {
+      "catalogId": "U_University of Oldenburg",
+      "name": "University of Oldenburg",
+      "url": "https://elearning.uni-oldenburg.de/",
+      "source": "school-portal",
+      "checkedAt": "2026-12-26",
+      "http": 200,
+      "finalUrl": null,
+      "status": "verified",
+      "confidence": "high",
+      "sources": [
+        {
+          "kind": "official-school-link",
+          "url": "https://uol.de/en/students",
+          "checkedAt": "2026-12-26",
+          "title": "Student InfoPortal // University of Oldenburg",
+          "observedText": "University of Oldenburg",
+          "sha256": "61d8bb68ac6b3e7edee95333bbaacb94d80c3035e0afc94c1c0370c97a3835e8",
+          "linkedUrls": [
+            "https://elearning.uni-oldenburg.de"
+          ]
+        }
+      ],
+      "defects": [
+        "Personal timetable import has not been tested with a student account."
+      ],
+      "proposedCorrection": null,
+      "title": "Login - Campusmanagementsystem Stud.IP",
+      "probeError": null,
+      "availability": "unverified",
+      "authenticatedImportTested": false
     }
   ],
   "methodology": [

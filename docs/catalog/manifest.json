@@ -1,12 +1,12 @@
 {
   "generatedAsOf": "2026-10-14",
   "baselineCount": 353,
-  "catalogCount": 2892,
+  "catalogCount": 2894,
   "prunedNoEntryCount": 1250,
   "statusCounts": {
     "supported": 354,
     "grad_supported": 3,
-    "unverified": 2484,
+    "unverified": 2486,
     "grad_unverified": 51
   },
   "sourceCounts": {
@@ -25,7 +25,7 @@
     },
     {
       "path": "scripts/data/school_portal_candidates.json",
-      "sha256": "97177d0a570361466f8c1ea098a9635890a5fe0fde45843c82e4a15472e28595"
+      "sha256": "1e15a35f03b5097fb656a9d93cb59ff28ccd0e2083e373421b50488b47263473"
     },
     {
       "path": "scripts/data/official_schools.json",
@@ -49,7 +49,7 @@
     },
     {
       "path": "scripts/data/school_url_evidence.json",
-      "sha256": "cb51694b85363341ae946c4778b2579156dfeb03ecd1ad373941207bb17a97fe"
+      "sha256": "b857bcda6f2c1d4811562b2a660d703e2d21f1ce20ae9203a52d3d40379b36f3"
     },
     {
       "path": "scripts/data/school_catalog_domain_reference.json",
@@ -64,12 +64,12 @@
   "ownershipAudit": {
     "evidenceCounts": {
       "unknown": 2278,
-      "verified": 748,
+      "verified": 750,
       "contradicted": 1
     },
     "actions": {
       "retained-existing-config-ownership-unresolved": 142,
-      "ownership-confirmed": 748,
+      "ownership-confirmed": 750,
       "retained-wakeup-declared-owner": 590,
       "retained-wakeup-662-declared-owner": 1304,
       "retained-shiguang-adapters-owner": 56,
@@ -2917,6 +2917,22 @@
         "ownershipStatus": "verified",
         "action": "ownership-confirmed",
         "operationalUrl": "https://www.smu.ca/selfservice/",
+        "authenticatedImportTested": false
+      },
+      {
+        "catalogId": "L_Leibniz Universität Hannover",
+        "name": "Leibniz Universität Hannover",
+        "ownershipStatus": "verified",
+        "action": "ownership-confirmed",
+        "operationalUrl": "https://studip.uni-hannover.de/",
+        "authenticatedImportTested": false
+      },
+      {
+        "catalogId": "U_University of Oldenburg",
+        "name": "University of Oldenburg",
+        "ownershipStatus": "verified",
+        "action": "ownership-confirmed",
+        "operationalUrl": "https://elearning.uni-oldenburg.de/",
         "authenticatedImportTested": false
       },
       {

@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "generatedAt": "2026-10-15",
-  "catalogCount": 2892,
+  "catalogCount": 2894,
   "cityMappedCount": 2795,
-  "unresolvedCount": 97,
+  "unresolvedCount": 99,
   "coverageCounts": {
     "explicit-official-campus-or-rename-address": 3,
     "recorded-city-mapping": 2545,
-    "unresolved": 97,
+    "unresolved": 99,
     "verified-campus-address": 1,
     "verified-current-admissions-directory-address": 1,
     "verified-current-campus-or-successor-address": 96,
@@ -24,7 +24,7 @@
   "inputs": [
     {
       "path": "app/src/main/assets/schools.json",
-      "sha256": "0b8d6d70e35fcd5c44f07ce17980229e7809cba294c5fe8aebbe25db6d391742"
+      "sha256": "100a688177e91668888343badf07d67d371b1c4b182dcaa6e51121adbdc7dc71"
     },
     {
       "path": "app/src/main/assets/school_cities.json",
@@ -40,14 +40,14 @@
     },
     {
       "path": "scripts/data/school_location_research.json",
-      "sha256": "afaf46ee5e4705eda4fe8a61722d05462550302557be1276e5feb9cb71595c77"
+      "sha256": "44f69d2484fd831046bd569e773b4f12d42fcd1eaf2bc6a6efa351491ab262ac"
     }
   ],
   "statusCounts": {
     "campus_or_import_unverified": 43,
     "graduate_relation_unverified": 4,
     "historical_or_alias_unverified": 3,
-    "legacy_unresolved": 16,
+    "legacy_unresolved": 18,
     "mapped": 2795,
     "official_no_city": 31
   },
@@ -80,6 +80,22 @@
       "reason": "existing city mapping; explicit source/override metadata retained"
     },
     {
+      "name": "Leibniz Universität Hannover",
+      "status": "legacy_unresolved",
+      "cities": null,
+      "precision": "none",
+      "sourceId": null,
+      "sourceUrl": null,
+      "sourceDate": null,
+      "reason": "no exact-name location source in the frozen research snapshot",
+      "researchEvidence": {
+        "path": "scripts/data/school_location_research.json",
+        "name": "Leibniz Universität Hannover",
+        "searchCount": 0,
+        "probeCount": 0
+      }
+    },
+    {
       "name": "McGill University",
       "status": "legacy_unresolved",
       "cities": null,
@@ -107,6 +123,22 @@
       "researchEvidence": {
         "path": "scripts/data/school_location_research.json",
         "name": "Saint Mary's University",
+        "searchCount": 0,
+        "probeCount": 0
+      }
+    },
+    {
+      "name": "University of Oldenburg",
+      "status": "legacy_unresolved",
+      "cities": null,
+      "precision": "none",
+      "sourceId": null,
+      "sourceUrl": null,
+      "sourceDate": null,
+      "reason": "no exact-name location source in the frozen research snapshot",
+      "researchEvidence": {
+        "path": "scripts/data/school_location_research.json",
+        "name": "University of Oldenburg",
         "searchCount": 0,
         "probeCount": 0
       }

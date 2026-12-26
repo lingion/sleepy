@@ -71,6 +71,7 @@ object JwParserRegistry {
         JwProtocol.TYPE_SCAU to 200,
         JwProtocol.TYPE_SG_ASSET to 210,
         JwProtocol.TYPE_BANNER to 220,
+        JwProtocol.TYPE_STUDIP to 230,
     )
 
     private val FACTORIES: Map<String, (String) -> JwParser> = linkedMapOf(
@@ -267,6 +268,7 @@ object JwParserRegistry {
         // canImport 门; 刻意不进 TYPE_PRIORITY → 不进 run-all 候选, 零假阳性。
         JwProtocol.TYPE_JW_HOME to ::JwHomeParser,
         JwProtocol.TYPE_BANNER to ::JwBannerParser,
+        JwProtocol.TYPE_STUDIP to ::JwStudIpParser,
     )
 
     fun allCandidates(html: String): List<Pair<String?, JwParser>> =

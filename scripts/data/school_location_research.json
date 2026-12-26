@@ -151634,6 +151634,20 @@
       "probes": [],
       "reviewStatus": "not_researched",
       "reason": "本轮仅完成教务系统协议适配（Ellucian Banner），未对该校做城市地理位置核实；城市推荐数据留空，不得据校名或国家猜测城市，需后续单独立项核实官网校区地址。"
+    },
+    {
+      "name": "Leibniz Universität Hannover",
+      "searches": [],
+      "probes": [],
+      "reviewStatus": "not_researched",
+      "reason": "本轮仅完成教务系统协议适配（Stud.IP），未对该校做城市地理位置核实；城市推荐数据留空，不得据校名或国家猜测城市，需后续单独立项核实官网校区地址。"
+    },
+    {
+      "name": "University of Oldenburg",
+      "searches": [],
+      "probes": [],
+      "reviewStatus": "not_researched",
+      "reason": "本轮仅完成教务系统协议适配（Stud.IP），未对该校做城市地理位置核实；城市推荐数据留空，不得据校名或国家猜测城市，需后续单独立项核实官网校区地址。"
     }
   ],
   "urlRedactions": [

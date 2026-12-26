@@ -477,6 +477,7 @@ fun JwWebViewLoginScreen(
     }
 
     val captureNavigationHint = when (school.type) {
+        JwProtocol.TYPE_STUDIP -> stringResource(R.string.jw_nav_hint_studip)
         JwProtocol.TYPE_THU -> thuNavHintMsg
         JwProtocol.TYPE_KINGO_NEW -> kingoNavHintMsg
         else -> null
@@ -744,6 +745,10 @@ fun JwWebViewLoginScreen(
                 // 取不到 token 也照发请求，靠 Cookie 自动携带 + 接口码判登录态。
                 if (school.type == JwProtocol.TYPE_YETHAN) {
                     evaluateFetchWithTimeout(wv, YETHAN_FETCH_JS)
+                    return@CaptureBar
+                }
+                if (school.type == JwProtocol.TYPE_STUDIP) {
+                    evaluateFetchWithTimeout(wv, STUDIP_FETCH_JS)
                     return@CaptureBar
                 }
                 // CQU（重庆大学门户）：同走 JS 桥 fetch 四个 REST API，Bearer token 取自 localStorage
@@ -1648,6 +1653,51 @@ private const val YETHAN_FETCH_JS = """
   } catch(err) {
     window.__sleepyBridge.onWiseduResult(JSON.stringify({ok:false, err:String(err)}));
   }
+})();
+"""
+
+private const val STUDIP_FETCH_JS = """
+(function(){
+  function get(path) {
+    return fetch('/api.php/' + path, {credentials:'include'}).then(function(response){
+      if (!response.ok) throw new Error('STUDIP_HTTP_' + response.status);
+      return response.json();
+    });
+  }
+  function post(result) {
+    window.__sleepyBridge.onWiseduResult(JSON.stringify(result));
+  }
+  function selectedSemester() {
+    var chooser = document.querySelector('select[name="semester_id"]');
+    return chooser ? chooser.value : new URLSearchParams(location.search).get('semester_id');
+  }
+  return Promise.resolve().then(function(){
+    var term = selectedSemester();
+    var validId = /^[a-f0-9]{32}$/;
+    if (!validId.test(term)) throw new Error('请进入 Stud.IP 个人课表并选择学期');
+    return get('user').then(function(user){
+      var id = user && (user.user_id || user.id ||
+        (user.attributes && (user.attributes.user_id || user.attributes.id)));
+      if (!validId.test(id)) throw new Error('请先登录 Stud.IP');
+      return Promise.all([get('semester/' + term), get('user/' + id + '/schedule/' + term)]);
+    }).then(function(values){
+      if (term !== selectedSemester()) throw new Error('所选学期已变化，请重新导入');
+      var semester = values[0];
+      var schedule = values[1];
+      if (!semester || semester.id !== term || !Number.isSafeInteger(semester.seminars_begin) ||
+          !Number.isSafeInteger(semester.seminars_end) || semester.seminars_begin <= 0 ||
+          semester.seminars_end <= semester.seminars_begin) throw new Error('无法确认所选学期的授课日期');
+      if (!schedule || typeof schedule !== 'object' || Object.keys(schedule).some(function(day){
+        return !/^[0-6]$/.test(day);
+      })) throw new Error('无法识别 Stud.IP 课表');
+      return {sleepyStudIp:true, schedule:schedule, semesterBegin:semester.seminars_begin,
+        semesterEnd:semester.seminars_end};
+    });
+  }).then(function(payload){
+    post({ok:true, data:JSON.stringify(payload)});
+  }, function(error){
+    post({ok:false, err:String(error)});
+  });
 })();
 """
 

@@ -1,6 +1,6 @@
 # 学校目录
 
-> 共 2892 个目录条目：已实现配置 357；待验证、需确认后尝试 2535；待适配 0。数据基准：2026-10-14。
+> 共 2894 个目录条目：已实现配置 357；待验证、需确认后尝试 2537；待适配 0。数据基准：2026-10-14。
 
 目录收录不等于教务导入支持。已实现配置沿用历史状态，也不保证每校当前登录均已实机验证；待验证条目仅有公开入口和候选协议证据，未登录测试；待适配条目没有可启用的导入配置。
 
@@ -1468,6 +1468,7 @@
 
 | 学校 | 状态 | 别名 / 检索词 | 教务入口 | 协议候选 | 来源 / 目录 ID |
 |---|---|---|---|---|---|
+| Leibniz Universität Hannover | 待验证·可尝试 | hannover / luh / leibniz universitat hannover / uni hannover /  | https://studip.uni-hannover.de/ | studip | existing-baseline; L_Leibniz Universität Hannover |
 | 廊坊卫生职业学院 | 待验证·可尝试 | langfangweishengzhiyexueyuan | https://vpn.lfwx.net:44321/portal/ | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113014335 |
 | 廊坊燕京职业技术学院 | 待验证·可尝试 | langfangyanjingzhiyejishuxueyuan | https://jiaowu.lfyjzjxy.com/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4113014280 |
 | 兰州博文科技学院 | 待验证·可尝试 | lanzhoubowenkejixueyuan | http://jwxt.bowenedu.cn:8080/cas/login.action | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4162013514 |
@@ -2376,6 +2377,12 @@
 | 吐鲁番职业技术学院 | 待验证·可尝试 | tulufanzhiyejishuxueyuan | http://218.31.223.142/portal/ | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4165014585 |
 | 图木舒克职业技术学院 | 待验证·可尝试 | tumushukezhiyejishuxueyuan | https://cas.bttmskzy.edu.cn:10003/lyuapServer/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4165014825 |
 
+## U
+
+| 学校 | 状态 | 别名 / 检索词 | 教务入口 | 协议候选 | 来源 / 目录 ID |
+|---|---|---|---|---|---|
+| University of Oldenburg | 待验证·可尝试 | oldenburg / carl von ossietzky universitat oldenburg / uni oldenburg /  | https://elearning.uni-oldenburg.de/ | studip | existing-baseline; U_University of Oldenburg |
+
 ## W
 
 | 学校 | 状态 | 别名 / 检索词 | 教务入口 | 协议候选 | 来源 / 目录 ID |
@@ -3071,6 +3078,7 @@
 | shtu_post_2024 | 2 |
 | shuwei_json | 2 |
 | simc | 2 |
+| studip | 2 |
 | xhtd | 2 |
 | xytc | 2 |
 | zju_post | 2 |
