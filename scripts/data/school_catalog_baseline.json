@@ -3323,34 +3323,5 @@
     ],
     "sortKeyFull": "beijingyoudiandaxuexinjiaowu",
     "catalogId": "*_北京邮电大学新教务（WebVPN）"
-  },
-  {
-    "sortKey": "L",
-    "name": "Leibniz Universität Hannover",
-    "url": "https://studip.uni-hannover.de/",
-    "type": "studip",
-    "status": "unverified",
-    "aliases": [
-      "hannover",
-      "luh",
-      "leibniz universitat hannover",
-      "uni hannover"
-    ],
-    "sortKeyFull": "",
-    "catalogId": "L_Leibniz Universität Hannover"
-  },
-  {
-    "sortKey": "U",
-    "name": "University of Oldenburg",
-    "url": "https://elearning.uni-oldenburg.de/",
-    "type": "studip",
-    "status": "unverified",
-    "aliases": [
-      "oldenburg",
-      "carl von ossietzky universitat oldenburg",
-      "uni oldenburg"
-    ],
-    "sortKeyFull": "",
-    "catalogId": "U_University of Oldenburg"
   }
 ]

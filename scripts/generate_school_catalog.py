@@ -32,6 +32,12 @@ def generate():
   py=pinyin.get(name,'');initial=(sort_key or (py[:1].upper() if py and py[:1].isalpha() else '#'))
   row={'sortKey':initial,'name':name,'url':'','type':None,'status':'grad_pending' if is_grad(name) else 'pending','aliases':[],'sortKeyFull':py,'enableFetch':False,'catalogId':identity}
   rows.append(row);by_name[name]=row;return row
+ # Independently researched portals must pass the new-school ownership check.
+ for portal in read('school_portal_candidates.json'):
+  name=norm(portal['name'])
+  assert name not in by_name and portal['type'] in ROUTABLE_PROTOCOL_TYPES, name
+  row=make(name,portal['catalogId'],portal['sortKey'])
+  row.update(url=portal['url'],type=portal['type'],aliases=portal['aliases'],status='unverified')
  # School codes identify official rows; exact names are the only automatic cross-source join.
  for src in official:
   name=norm(src['name']); row=by_name.get(name)
@@ -77,7 +83,7 @@ def generate():
  verified_ids={key(by_name[canonical(x['name'])]) for x in admissions if x.get('authenticatedImportTested') is True and x.get('status')=='supported' and x.get('verification')}
  assert all(x.get('status') not in ('supported','grad_supported') or key(x) in verified_ids for x in rows[len(baseline):])
  sources=[]
- for source_file in ('school_catalog_baseline.json','official_schools.json','wakeup_school_sources.json','school_catalog_pinyin.json','school_import_admissions.json','school_catalog_renames.json','school_url_evidence.json','school_catalog_domain_reference.json','school_recovery_accepts.json'):
+ for source_file in ('school_catalog_baseline.json','school_portal_candidates.json','official_schools.json','wakeup_school_sources.json','school_catalog_pinyin.json','school_import_admissions.json','school_catalog_renames.json','school_url_evidence.json','school_catalog_domain_reference.json','school_recovery_accepts.json'):
   path=DATA/source_file
   sources.append({'path':path.relative_to(ROOT).as_posix(),'sha256':source_digest(path)})
  manifest={'generatedAsOf':'2026-10-14','baselineCount':len(baseline),'catalogCount':len(rows),'prunedNoEntryCount':len(pruned),'statusCounts':dict(Counter(x.get('status','supported') for x in rows)),'sourceCounts':{'official':len(official),'wakeupSchoolSourceRows':len(wakeup['records']),'wakeupExcludedTemplateRows':len(wakeup['excludedTemplates'])},'coverage':{'officialMissing':[],'wakeupMissing':[]},'sources':sources,'matchingPolicy':'Exact trimmed full names plus reviewed school_catalog_renames.json; no fuzzy aliases or graduate/campus suffix removal. Historical source rows remain independently traceable.','sourceLinks':{k:official_links[k]+source_links[k] for k in ids if official_links[k] or source_links[k]}}

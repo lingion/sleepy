@@ -76738,18 +76738,27 @@
       "catalogId": "L_Leibniz Universität Hannover",
       "name": "Leibniz Universität Hannover",
       "url": "https://studip.uni-hannover.de/",
-      "source": "baseline",
+      "source": "school-portal",
       "checkedAt": "2026-12-26",
-      "http": null,
+      "http": 200,
       "finalUrl": null,
-      "status": "unknown",
-      "confidence": "low",
-      "sources": [],
+      "status": "verified",
+      "confidence": "high",
+      "sources": [
+        {
+          "kind": "entry-page",
+          "url": "https://studip.uni-hannover.de/",
+          "checkedAt": "2026-12-26",
+          "title": "Login - Leibniz Universität Hannover",
+          "observedText": "Leibniz Universität Hannover",
+          "sha256": "21fa3f55e419f7e870fcf5f20e5f534bcb6f557c1e4199bded6b34de007f63eb"
+        }
+      ],
       "defects": [
-        "Overseas adapter candidate added 2026-12-26 (Banner/Stud.IP wiring round). URL taken directly from the official public login/portal page located via web search (see JwBannerParser/JwStudIpParser KDoc for the cross-verified protocol evidence); no independent HTML-hash ownership probe was run in this pass, and no real account login has been used to confirm the schedule page import end-to-end."
+        "Personal timetable import has not been tested with a student account."
       ],
       "proposedCorrection": null,
-      "title": null,
+      "title": "Login - Leibniz Universität Hannover",
       "probeError": null,
       "availability": "unverified",
       "authenticatedImportTested": false
@@ -76758,18 +76767,30 @@
       "catalogId": "U_University of Oldenburg",
       "name": "University of Oldenburg",
       "url": "https://elearning.uni-oldenburg.de/",
-      "source": "baseline",
+      "source": "school-portal",
       "checkedAt": "2026-12-26",
-      "http": null,
+      "http": 200,
       "finalUrl": null,
-      "status": "unknown",
-      "confidence": "low",
-      "sources": [],
+      "status": "verified",
+      "confidence": "high",
+      "sources": [
+        {
+          "kind": "official-school-link",
+          "url": "https://uol.de/en/students",
+          "checkedAt": "2026-12-26",
+          "title": "Student InfoPortal // University of Oldenburg",
+          "observedText": "University of Oldenburg",
+          "sha256": "61d8bb68ac6b3e7edee95333bbaacb94d80c3035e0afc94c1c0370c97a3835e8",
+          "linkedUrls": [
+            "https://elearning.uni-oldenburg.de"
+          ]
+        }
+      ],
       "defects": [
-        "Overseas adapter candidate added 2026-12-26 (Banner/Stud.IP wiring round). URL taken directly from the official public login/portal page located via web search (see JwBannerParser/JwStudIpParser KDoc for the cross-verified protocol evidence); no independent HTML-hash ownership probe was run in this pass, and no real account login has been used to confirm the schedule page import end-to-end."
+        "Personal timetable import has not been tested with a student account."
       ],
       "proposedCorrection": null,
-      "title": null,
+      "title": "Login - Campusmanagementsystem Stud.IP",
       "probeError": null,
       "availability": "unverified",
       "authenticatedImportTested": false

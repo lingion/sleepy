@@ -24,7 +24,7 @@
   "inputs": [
     {
       "path": "app/src/main/assets/schools.json",
-      "sha256": "b0f1ba76cd373eeac2b815db84449fe7a4dec42cefd76d6d3f86913ea9fe5498"
+      "sha256": "5c33b06df9b10d44e57d57eff2516e3a11a34f81b2d59a3575a8146b42d79ce8"
     },
     {
       "path": "app/src/main/assets/school_cities.json",
