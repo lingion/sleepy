@@ -115,7 +115,10 @@ android {
     buildTypes {
         debug {
             isMinifyEnabled = false
-            versionNameSuffix = "-debug"
+            // 截图里的「我的」页显示发布版本，安装包仍使用独立的 .debug 应用 ID。
+            if (providers.gradleProperty("sleepy.screenshots").orNull != "true") {
+                versionNameSuffix = "-debug"
+            }
             // Debug 包身份规范(与正式包区分):
             //  1) applicationId 末段加 .debug, 数据沙箱与正式包完全隔离
             //  2) 软件名后缀 (debug), 由 app/src/debug/res 覆盖各 locale app_name
