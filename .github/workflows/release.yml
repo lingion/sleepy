@@ -132,3 +132,63 @@ jobs:
             --title "Sleepy v${VER}" \
             --notes-file "${{ steps.notes.outputs.notes }}" \
             dist/*
+
+  # 官网截图同步 — 用本次 Release 流水线已经拍好的 readme-screenshots 产物,
+  # 在 release 作业成功(Release 已发布、APK 资产已上传)之后才跑,保证时序不早于新版本可下载。
+  # 同一个"同意发布"批准覆盖这一步:不再单独向用户要第二次合并批准。
+  sync-site-screenshots:
+    needs: [screenshots, release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: readme-screenshots
+          path: shots
+
+      - name: Checkout sleepy-site
+        uses: actions/checkout@v7
+        with:
+          repository: lingion/sleepy-site
+          token: ${{ secrets.SLEEPY_SITE_DISPATCH_TOKEN }}
+          path: sleepy-site
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - run: pip install --disable-pip-version-check Pillow
+
+      - name: Import screenshots (缺图或尺寸不对则整体不写入, 由脚本自行校验)
+        working-directory: sleepy-site
+        run: python3 scripts/import-shots.py "$GITHUB_WORKSPACE/shots"
+
+      - name: Open PR and enable auto-merge if screenshots changed
+        working-directory: sleepy-site
+        env:
+          GH_TOKEN: ${{ secrets.SLEEPY_SITE_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$(git status --porcelain -- src/assets/screenshots)" ]; then
+            echo "截图与官网仓库现状一致,无需开 PR"
+            exit 0
+          fi
+          VER="${GITHUB_REF_NAME#v}"
+          BRANCH="screenshots/v${VER}"
+          git config user.name "lingion"
+          git config user.email "lingion@hrbeu.edu.cn"
+          git checkout -b "$BRANCH"
+          git add src/assets/screenshots
+          git commit -m "chore(screenshots): 同步 Sleepy v${VER} 应用截图"
+          git push origin "$BRANCH"
+          PR_URL=$(gh pr create --repo lingion/sleepy-site \
+            --title "chore(screenshots): 同步 Sleepy v${VER} 应用截图" \
+            --body "随 lingion/sleepy v${VER} 发布自动同步,来源 readme-screenshots 流水线产物(本次 Release 工作流 run ${GITHUB_RUN_ID})。" \
+            --base main --head "$BRANCH")
+          echo "PR: $PR_URL"
+          if gh pr merge --repo lingion/sleepy-site --auto --squash "$PR_URL"; then
+            echo "已开启自动合并,等 npm run check/build/test 通过后自动上线"
+          else
+            echo "::warning::sleepy-site 自动合并开启失败(可能仓库未启用 Allow auto-merge,或 token 缺 pull-requests 权限),需要手动合并 $PR_URL"
+          fi

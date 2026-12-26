@@ -70,6 +70,7 @@ object JwParserRegistry {
         JwProtocol.TYPE_KINGO_ZX to 205,
         JwProtocol.TYPE_SCAU to 200,
         JwProtocol.TYPE_SG_ASSET to 210,
+        JwProtocol.TYPE_BANNER to 220,
         JwProtocol.TYPE_STUDIP to 230,
     )
 
@@ -266,6 +267,7 @@ object JwParserRegistry {
         // jw_home: 登记型 (URL 可信、无服务端协议指纹)。恒空 parser, 只为 supports() 放行
         // canImport 门; 刻意不进 TYPE_PRIORITY → 不进 run-all 候选, 零假阳性。
         JwProtocol.TYPE_JW_HOME to ::JwHomeParser,
+        JwProtocol.TYPE_BANNER to ::JwBannerParser,
         JwProtocol.TYPE_STUDIP to ::JwStudIpParser,
     )
 

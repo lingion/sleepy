@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "generatedAt": "2026-10-15",
-  "catalogCount": 2892,
+  "catalogCount": 2894,
   "cityMappedCount": 2795,
-  "unresolvedCount": 97,
+  "unresolvedCount": 99,
   "coverageCounts": {
     "explicit-official-campus-or-rename-address": 3,
     "recorded-city-mapping": 2545,
-    "unresolved": 97,
+    "unresolved": 99,
     "verified-campus-address": 1,
     "verified-current-admissions-directory-address": 1,
     "verified-current-campus-or-successor-address": 96,
@@ -24,7 +24,7 @@
   "inputs": [
     {
       "path": "app/src/main/assets/schools.json",
-      "sha256": "5c33b06df9b10d44e57d57eff2516e3a11a34f81b2d59a3575a8146b42d79ce8"
+      "sha256": "100a688177e91668888343badf07d67d371b1c4b182dcaa6e51121adbdc7dc71"
     },
     {
       "path": "app/src/main/assets/school_cities.json",
@@ -40,14 +40,14 @@
     },
     {
       "path": "scripts/data/school_location_research.json",
-      "sha256": "b6d8ed40c1c7f6009f29fc940b79af7ec537f660ccb5130f9ade9cf80eb118be"
+      "sha256": "44f69d2484fd831046bd569e773b4f12d42fcd1eaf2bc6a6efa351491ab262ac"
     }
   ],
   "statusCounts": {
     "campus_or_import_unverified": 43,
     "graduate_relation_unverified": 4,
     "historical_or_alias_unverified": 3,
-    "legacy_unresolved": 16,
+    "legacy_unresolved": 18,
     "mapped": 2795,
     "official_no_city": 31
   },
@@ -91,6 +91,38 @@
       "researchEvidence": {
         "path": "scripts/data/school_location_research.json",
         "name": "Leibniz Universität Hannover",
+        "searchCount": 0,
+        "probeCount": 0
+      }
+    },
+    {
+      "name": "McGill University",
+      "status": "legacy_unresolved",
+      "cities": null,
+      "precision": "none",
+      "sourceId": null,
+      "sourceUrl": null,
+      "sourceDate": null,
+      "reason": "no exact-name location source in the frozen research snapshot",
+      "researchEvidence": {
+        "path": "scripts/data/school_location_research.json",
+        "name": "McGill University",
+        "searchCount": 0,
+        "probeCount": 0
+      }
+    },
+    {
+      "name": "Saint Mary's University",
+      "status": "legacy_unresolved",
+      "cities": null,
+      "precision": "none",
+      "sourceId": null,
+      "sourceUrl": null,
+      "sourceDate": null,
+      "reason": "no exact-name location source in the frozen research snapshot",
+      "researchEvidence": {
+        "path": "scripts/data/school_location_research.json",
+        "name": "Saint Mary's University",
         "searchCount": 0,
         "probeCount": 0
       }
