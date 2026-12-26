@@ -94,17 +94,14 @@ class JwImportViewModel(application: Application) : AndroidViewModel(application
     }
 
     /**
-     * 解析 HTML 源码，返回课程列表（不入库）
-     */
-    /**
-     * T8 新增：最近一次 parseHtml / tryAllParsers 的尝试快照。
+     * 最近一次 parseHtml 的尝试快照。
      * T9 通过 jwViewModel.lastAttempts 取走喂给 JwParseDiagnostics.classify。
      */
     var lastAttempts: List<JwParserRegistry.ParserAttempt> = emptyList()
         private set
 
     /**
-     * T8 重写：parseHtml 分发表与 tryAllParsers 候选都走 JwParserRegistry。
+     * 已知协议与自动检测均通过 JwParserRegistry 分发。
      * 保留原签名 suspend fun parseHtml(html, protocolType): List<JwCourse> 不变（T9 依赖）。
      */
     suspend fun parseHtml(html: String, protocolType: String, school: JwSchoolInfo? = null): List<JwCourse> = withContext(Dispatchers.IO) {
@@ -133,17 +130,6 @@ class JwImportViewModel(application: Application) : AndroidViewModel(application
     var lastDiagAttempts: List<JwParseDiagnostics.ParserAttempt> = emptyList()
         private set
 
-    /**
-     * T8 重写：type 已知或未声明时跑 Registry 选 best。
-     * 返回 List<JwCourse>（与现行兼容），attempt 快照写入 lastAttempts。
-     */
-    private fun tryAllParsers(html: String, declaredType: String?): List<JwCourse> {
-        val (best, attempts) = JwParserRegistry.selectBest(html, declaredType)
-        lastAttempts = attempts
-        return best
-    }
-
-    /** 未知协议时，尝试所有 parser，取课程数最多的结果 */
     /**
      * 从 URL 自动检测教务协议类型（T6: 大小写归一 + 空值保护，判型逻辑在 [detectProtocolFromUrlImpl]）
      */

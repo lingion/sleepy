@@ -31,7 +31,7 @@ class JwBnuzParserTest {
     }
 
     @Test fun `legacy fixture keeps parity segments and both teachers of one cell`() {
-        assertImportRoutes("bnuz", jwClasspathText("jw/pku-bnuz/bnuz_normal.html"), listOf(
+        assertImportRoutes("bnuz", jwClasspathText("jw_fixtures/pku-bnuz/bnuz_normal.html"), listOf(
             JwCourse("高等数学", "教101", "张老师", 1, 1, 2, 1, 16),
             JwCourse("大学英语", "教202", "李老师", 3, 3, 4, 1, 8, 1),
             JwCourse("大学英语", "教202", "李老师", 3, 3, 4, 9, 16, 2),
@@ -49,9 +49,9 @@ class JwBnuzParserTest {
         for ((node, weeks, step) in listOf(Triple(0, "1周", 1), Triple(1, "0周", 1), Triple(1, "3-1周", 1),
             Triple(1, "1周", 0), Triple(1, "-1周", 1))) assertImportRoutes("bnuz", legacy(node, weeks, step), emptyList())
         // 四个单元格分别缺课程名结束标记、周次括号、节数和不缺字段，只有最后一个能成课。
-        assertImportRoutes("bnuz", jwClasspathText("jw/pku-bnuz/bnuz_missing_fields.html"),
+        assertImportRoutes("bnuz", jwClasspathText("jw_fixtures/pku-bnuz/bnuz_missing_fields.html"),
             listOf(JwCourse("艺术史", "艺术楼201", "艺术老师", 4, 7, 8, 1, 16)))
-        for (path in listOf("jw/pku-bnuz/bnuz_empty.html", "jw/pku-bnuz/bnuz_login.html", "jw/adversarial/bnuz_es_default_login.html"))
+        for (path in listOf("jw_fixtures/pku-bnuz/bnuz_empty.html", "jw_fixtures/pku-bnuz/bnuz_login.html", "jw_fixtures/adversarial/login-expired/bnuz_es_default_login.html"))
             assertEquals(path, emptyList<JwCourse>(), JwBnuzParser(jwClasspathText(path)).generateCourseList())
     }
 }

@@ -1,30 +1,16 @@
 package com.lingion.sleepy.ui.screen.widget
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.R
 
 /**
  * "Schedule" section — pick which schedule this widget displays.
  *
- * Selected state follows the project rule (memory `ui-blocks-no-border-rule`):
- * a `primaryContainer` color block + a Check icon. No outlined radio circles,
- * no border stroke. Empty tables are filtered out by [WidgetEditScope] so
+ * Empty tables are filtered out by [WidgetEditScope] so
  * we never offer to bind to a table that would render "请先创建课表".
  */
 object WidgetEditScheduleSection : WidgetEditSection {
@@ -50,66 +36,6 @@ object WidgetEditScheduleSection : WidgetEditSection {
                         onClick = { scope.onSelectTable(table.id) },
                     )
                 }
-            }
-        }
-    }
-
-    @Composable
-    private fun DefaultRow(selected: Boolean, onClick: () -> Unit) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onClick)
-                .background(
-                    if (selected) MaterialTheme.colorScheme.primaryContainer
-                    else MaterialTheme.colorScheme.surfaceContainer
-                )
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(SettingsLayout.controlGap)
-        ) {
-            Text(
-                text = stringResource(R.string.widget_edit_default_label),
-                style = SettingsLayout.itemStyle,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f)
-            )
-            if (selected) {
-                Icon(
-                    imageVector = Icons.Outlined.Check,
-                    contentDescription = stringResource(R.string.selected),
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            }
-        }
-    }
-
-    @Composable
-    private fun TableRow(tableName: String, selected: Boolean, onClick: () -> Unit) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onClick)
-                .background(
-                    if (selected) MaterialTheme.colorScheme.primaryContainer
-                    else MaterialTheme.colorScheme.surfaceContainer
-                )
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(SettingsLayout.controlGap)
-        ) {
-            Text(
-                text = tableName,
-                style = SettingsLayout.itemStyle,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f)
-            )
-            if (selected) {
-                Icon(
-                    imageVector = Icons.Outlined.Check,
-                    contentDescription = stringResource(R.string.selected),
-                    tint = MaterialTheme.colorScheme.primary
-                )
             }
         }
     }

@@ -15,9 +15,9 @@
 | 前台服务与进度生命周期 | 已接入课程提醒调度；每 15 秒更新进度，上课时结束；测试窗口为 2 分钟，支持主动停止 | [FluidCloudService.kt](../../app/src/main/java/com/lingion/sleepy/widget/notification/FluidCloudService.kt)、[FluidNotificationSession.kt](../../app/src/main/java/com/lingion/sleepy/widget/notification/FluidNotificationSession.kt)、[CourseNotificationScheduler.kt](../../app/src/main/java/com/lingion/sleepy/widget/notification/CourseNotificationScheduler.kt) |
 | 权限与设置入口 | Manifest 声明 `POST_NOTIFICATIONS` / `POST_PROMOTED_NOTIFICATIONS`；测试入口检查通知权限、实时更新授权和厂商能力状态 | [AndroidManifest.xml](../../app/src/main/AndroidManifest.xml)、[ReminderScreen.kt](../../app/src/main/java/com/lingion/sleepy/ui/screen/mine/ReminderScreen.kt) |
 | OPPO 家族设置跳转 | API 36+ 优先尝试 `android.settings.APP_NOTIFICATION_PROMOTION_SETTINGS`，再依次尝试通知渠道、厂商及应用通知页 | [VendorLiveNotificationAdapters.kt](../../app/src/main/java/com/lingion/sleepy/widget/notification/VendorLiveNotificationAdapters.kt) 中的当前候选链 |
-| Seedling SDK AAR | 仅存放在 `app/libs/seedling-support-lite-3.0.7.aar`，未声明为构建依赖 | [app/build.gradle.kts](../../app/build.gradle.kts) |
+| Seedling SDK AAR | 仓库未包含 SDK，应用未声明依赖 | [app/build.gradle.kts](../../app/build.gradle.kts) |
 | Seedling Provider 与业务桥接 | 未实现 `SeedlingCardWidgetProvider`，未在 Manifest 注册，也没有课程数据的 Seedling 创建/更新/结束调用 | APK 源码与 Manifest |
-| Pantanal UPK | 已有 config、card-config 和 OML 源工程骨架；仓库无生成的 UPK 产物或发布、平台验收证据 | [UPK README](../../oppo-fluid-cloud-upk/README.md) |
+| Pantanal UPK | 尚未接入，无随仓工程、发布产物或平台验收记录 | 见下文接入步骤 |
 
 ### 使用与回退
 
@@ -32,7 +32,7 @@ Android 16 / API 36+ 设备可使用原生 promoted Live Updates。当前 `Notif
 - [ColorOS 渲染契约测试](../../app/src/test/java/com/lingion/sleepy/widget/notification/VendorLiveCardRendererColorOsContractTest.kt)的注释记录了 RMX6688 / ColorOS 16 的胶囊短文本、卡片进度条和进度环行为；这些是仓库已有记录，本次未重新执行真机验收
 - [投放闸门契约测试](../../app/src/test/java/com/lingion/sleepy/widget/notification/FluidCastGateContractTest.kt)和[会话测试](../../app/src/test/java/com/lingion/sleepy/widget/notification/FluidNotificationSessionTest.kt)覆盖权限闸门、状态对账、首帖补发及生命周期等代码行为，不能代替厂商渲染验证
 - 「投放中」来自进程内 `FluidCastState` 服务状态，不是通知可见性或系统胶囊展示成功信号；不据此承诺所有 OPPO / 一加 / realme 机型、系统版本及触点可用
-- `REPLACE_WITH_OPPO_*`、预留 Provider 名称和本地 AAR 不能作为 Seedling 通道接入成功或平台审核通过的证据
+- 专用通道仍需独立完成开发与平台审核。
 
 ## 官方文档入口
 
@@ -138,7 +138,7 @@ src/
    - APK 通过 SeedlingSupportSDK 提供数据、生命周期和更新
    - 需要 AndroidManifest 注册 Provider
 
-Sleepy 预留的 UPK 骨架采用“有宿主服务”方向，因为课程数据和提醒调度都在现有 APK 内；当前 APK 尚未实现该宿主桥接。
+课程数据和提醒调度都在现有 APK 内，后续可考虑有宿主服务。当前 APK 尚未实现宿主桥接。
 
 ## 接入前置条件
 
@@ -393,9 +393,9 @@ grade 当前有 GRADE_1 到 GRADE_5，但官方明确要求与 OPPO 沟通，不
 此处仅列专用通道的剩余工作，Android Live Updates 当前已实现的链路见本文开头。
 
 1. 按届时有效的平台规则申请泛在服务资格、service ID 及课程提醒的 intent action/domain、eventCode 和 event 名称
-2. 复核已有 [UPK 骨架](../../oppo-fluid-cloud-upk/README.md)：当前为 API 2.0、`immediate`、`notification/statusbar` 入口及 sm/md/lg 尺寸；替换占位值，核对调试/发布宿主配置，并用 Pantanal DevStudio 验证 OML
+2. 按平台规范创建 UPK 工程，核对调试与发布宿主配置，并用 Pantanal DevStudio 验证 OML
 3. 将合适版本的 Seedling SDK 声明为构建依赖，实现并注册 Provider 生命周期桥接
 4. 用真实课程数据接入 SDK 创建、更新和结束卡片，独立验证权限、异常及与普通通知的去重行为
 5. 使用对应设备和 OPPO 调试工具验证胶囊、展开、收起和更新，再完成签名、审核及发布
 
-在完成这些步骤前，只能表述为“专用通道材料和源工程骨架已准备”，不能声称 Seedling SDK 已集成、UPK 已发布或平台准入已通过。
+当前仅保留专用通道的技术资料。Seedling SDK 尚未集成，UPK 尚未发布，平台准入尚未验证。

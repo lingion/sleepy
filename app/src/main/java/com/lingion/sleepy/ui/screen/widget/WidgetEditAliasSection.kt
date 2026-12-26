@@ -1,31 +1,17 @@
 package com.lingion.sleepy.ui.screen.widget
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.R
 
 /**
  * issue#26 课程别名 — widget 编辑页「课程名显示」节。
  *
  * 全局一档: 所有小组件共享同一开关(渲染器无 widgetId, 渲染时读 AppPrefs —
- * 与 colorless/separator/vertPunct 同先例)。选中态遵循项目铁律:
- * primaryContainer 色块 + Check 图标, 无描边/无 OutlinedButton
- * (memory ui-blocks-no-border-rule)。
+ * 与 colorless/separator/vertPunct 同先例)。
  */
 object WidgetEditAliasSection : WidgetEditSection {
     override val titleRes: Int = R.string.widget_edit_section_alias
@@ -47,37 +33,6 @@ object WidgetEditAliasSection : WidgetEditSection {
                     subtitle = "",
                     selected = scope.useAlias,
                     onClick = { scope.onUseAliasChange(true) },
-                )
-            }
-        }
-    }
-
-    /** 选中态 = primaryContainer 色块 + Check(与 WidgetEditScheduleSection.TableRow 同模式) */
-    @Composable
-    private fun OptionRow(label: String, selected: Boolean, onClick: () -> Unit) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onClick)
-                .background(
-                    if (selected) MaterialTheme.colorScheme.primaryContainer
-                    else MaterialTheme.colorScheme.surfaceContainer
-                )
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(SettingsLayout.controlGap)
-        ) {
-            Text(
-                text = label,
-                style = SettingsLayout.itemStyle,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f)
-            )
-            if (selected) {
-                Icon(
-                    imageVector = Icons.Outlined.Check,
-                    contentDescription = stringResource(R.string.selected),
-                    tint = MaterialTheme.colorScheme.primary
                 )
             }
         }

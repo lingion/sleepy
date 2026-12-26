@@ -14,7 +14,7 @@ import org.junit.Test
 
 class JwGdutFrameCaptureTest {
     private val timetable = javaClass.classLoader!!
-        .getResource("jw/cf-chengfang/typical_two_courses.html")!!.readText()
+        .getResource("jw_fixtures/cf-chengfang/typical_two_courses.html")!!.readText()
 
     // The diagnostic capture has top -> iframe_0 -> wdkb -> list/frmlist.
     private fun snapshots(html: String = timetable) = FrameSnapshotList(
