@@ -425,6 +425,20 @@ object JwProtocol {
     const val TYPE_SG_ASSET = "sg_asset"
 
     /**
+     * Ellucian Banner「Self-Service」学生课表 (banner) — 2026-12-26 海外适配调研新增。
+     *
+     * 语义: 美/加/部分其它国家高校广泛使用的商用教务系统 (Ellucian Banner)。登录后
+     * 「Student Detail Schedule」页 (`bwskfshd.P_CrseSchdDetl` 等) 的 HTML 结构由厂商
+     * 代码统一生成, 跨校一致——证据链见 [JwBannerParser] 类注释 (三份 MIT/BSD-2-Clause
+     * 开源实现交叉印证, 详情见 docs/overseas-adapt-survey-part1.md)。
+     * 登录方式是标准学号(SID)+PIN 表单登录, 与其它学校一样走 WebView 用户本人登录。
+     *
+     * 该类型一律 unverified: 字段布局移植自被引用开源项目的代码, 未经 Sleepy 自己
+     * 实测任何真实 Banner 账号/页面验证。合并前建议至少用一所真实学校验证一次。
+     */
+    const val TYPE_BANNER = "banner"
+
+    /**
      * 教务主页登记型 (jw_home) — 2026-10-28 WakeUP 6.6.2 目录全量吸收战役新增。
      *
      * 语义: 该 URL 是校方生产教务入口 (官方目录/学生仓库交叉验证背书), 但我方没有
@@ -668,6 +682,7 @@ object JwProtocol {
         TYPE_SCU -> "四川大学"
         TYPE_NEU -> "东北大学"
         TYPE_WHUT -> "武汉理工大学"
+        TYPE_BANNER -> "Ellucian Banner 自助服务（美/加高校）"
         TYPE_SG_ASSET -> "拾光适配脚本"
         TYPE_JW_HOME -> "教务主页"
         TYPE_LOGIN -> "特殊登录（v1 暂不支持）"
@@ -699,6 +714,7 @@ object JwProtocol {
         TYPE_EAMS5 -> "eams5"
         TYPE_CLASSIC_EAMS, TYPE_KUST, TYPE_NUIT -> "other"
         TYPE_SEU, TYPE_ZJU, TYPE_USTC, TYPE_SCU, TYPE_NEU, TYPE_WHUT -> "other"
+        TYPE_BANNER -> "other"
         TYPE_SG_ASSET -> "other"
         TYPE_BJTU -> "other"
         TYPE_YETHAN -> "other"
