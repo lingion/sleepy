@@ -3513,6 +3513,40 @@
         "status": "verified",
         "method": "GitHub repository API and archived attribution candidates"
       }
+    },
+    {
+      "project": "GarytheNoob/hku-timetable-exporter",
+      "author": "GarytheNoob",
+      "url": "https://github.com/GarytheNoob/hku-timetable-exporter",
+      "license": "MIT",
+      "group": "protocol-research",
+      "kind": "research",
+      "usage": "香港高校个人课表导出流程调研。",
+      "evidence": [
+        "docs/twhkmo-adapt-survey.md"
+      ],
+      "verification": {
+        "checked": "2026-12-26",
+        "status": "verified",
+        "method": "GitHub repository API"
+      }
+    },
+    {
+      "project": "TOHgoto/cuhk-timetable-exporter",
+      "author": "TOHgoto",
+      "url": "https://github.com/TOHgoto/cuhk-timetable-exporter",
+      "license": "MIT",
+      "group": "protocol-research",
+      "kind": "research",
+      "usage": "香港高校个人课表导出流程调研。",
+      "evidence": [
+        "docs/twhkmo-adapt-survey.md"
+      ],
+      "verification": {
+        "checked": "2026-12-26",
+        "status": "verified",
+        "method": "GitHub repository API"
+      }
     }
   ],
   "notices": [
