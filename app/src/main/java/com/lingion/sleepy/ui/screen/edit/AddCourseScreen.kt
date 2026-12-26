@@ -102,6 +102,7 @@ import com.lingion.sleepy.ui.theme.UiStyle
 import com.lingion.sleepy.util.CourseColorUtil
 import com.lingion.sleepy.util.DateUtils
 import com.lingion.sleepy.util.TimeTableUtils
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import java.time.LocalTime
@@ -384,6 +385,8 @@ private fun CourseEditor(
 
     // 落地守卫 (见下方 effect): 记「已经落到过的那张卡」的对象身份, 同一张卡不重复展开和滚动
     var autoExpandedBlock by remember(editingCourse?.id) { mutableStateOf<MeetingBlockDraft?>(null) }
+    // 已经展开、还没滚到位的那张卡。滚动没做完就因为 effect 重启被取消时, 靠它知道还要接着滚
+    var pendingLanding by remember(editingCourse?.id) { mutableStateOf<MeetingBlockDraft?>(null) }
     // 回填完成的次数。本课只有一个时段时回填前后卡数不变, 落地 effect 不能只靠卡数知道回填结束了
     var backfills by remember(editingCourse?.id) { mutableIntStateOf(0) }
 
@@ -469,16 +472,27 @@ private fun CourseEditor(
     // 带着草稿从新建页转进来时, 落的是带过来的第一张卡, 不是点进来的那一行 (见 landingBlockIndex)。
     // v5: 回填完成的次数也当 key。本课只有一个时段时回填前后卡数不变 (占位卡换成回填出来的那张),
     // 只看卡数不会重新落地: 打开的课是收起的, 守卫还指着换掉的占位卡, 用户新增时段时它被撑开。
+    // v6: 「已展开」和「已滚到位」分开记。查询快到没有挂起时, 回填在这个 effect 第一次执行之前就写完了:
+    // 它照新的卡片列表展开、开始滚, 随即因为 key 变化重启, 滚动被取消; 只看守卫会以为已经落过, 页面停在顶部。
     LaunchedEffect(editingCourse?.id, meetingBlocks.size, backfills) {
         val targetIdx = landingBlockIndex(meetingBlocks, carried, editingCourse)
         if (targetIdx >= 0) {
-            if (autoExpandedBlock !== meetingBlocks[targetIdx]) {
-                autoExpandedBlock = meetingBlocks[targetIdx]
-                meetingBlocks[targetIdx].expanded = true
+            val target = meetingBlocks[targetIdx]
+            if (autoExpandedBlock !== target) {
+                autoExpandedBlock = target
+                target.expanded = true
+                pendingLanding = target
+            }
+            if (pendingLanding === target) {
                 // LazyColumn 前面有 Spacer、基础信息、周次范围、时段标题 4 个 item；
                 // targetIdx 是 meetingBlocks 下标，不能直接当 LazyColumn 下标。
                 val headerItemCount = 4 + if (validationIssues.isNotEmpty()) 1 else 0
-                listState.animateScrollToItem(headerItemCount + targetIdx)
+                try {
+                    listState.animateScrollToItem(headerItemCount + targetIdx)
+                } finally {
+                    // effect 重启取消的留给下一轮接着滚; 滚到了, 或者用户自己拖动打断的, 都不再滚
+                    if (isActive) pendingLanding = null
+                }
             }
         }
     }
