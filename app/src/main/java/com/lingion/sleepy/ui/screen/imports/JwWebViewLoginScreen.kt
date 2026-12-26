@@ -477,6 +477,7 @@ fun JwWebViewLoginScreen(
     }
 
     val captureNavigationHint = when (school.type) {
+        JwProtocol.TYPE_STUDIP -> stringResource(R.string.jw_nav_hint_studip)
         JwProtocol.TYPE_THU -> thuNavHintMsg
         JwProtocol.TYPE_KINGO_NEW -> kingoNavHintMsg
         else -> null
@@ -746,12 +747,6 @@ fun JwWebViewLoginScreen(
                     evaluateFetchWithTimeout(wv, YETHAN_FETCH_JS)
                     return@CaptureBar
                 }
-                // Stud.IP（德语区高校）：课表只在核心 REST API（/api.php/user/:id/schedule）里，
-                // 页面 HTML 不含课程数据。WebView 内先用当前会话 Cookie 取自己的 user id，
-                // 再用该 id 取课表 JSON，按 JwStudIpParser.CAPTURE_SCRIPT_CONTRACT
-                // (sleepyStudIp.v1) 包装后经通用桥回调。未带 semesterBegin/semesterEnd
-                // （需要额外一次 /api.php/semester/:id 往返，本轮不纳入契约）；
-                // JwStudIpParser 在缺省时退回 FALLBACK_TOTAL_WEEKS 占位总周数。
                 if (school.type == JwProtocol.TYPE_STUDIP) {
                     evaluateFetchWithTimeout(wv, STUDIP_FETCH_JS)
                     return@CaptureBar
@@ -1132,11 +1127,11 @@ private fun CaptureBar(
             .fillMaxWidth()
             .background(colors.surface)
             .navigationBarsPadding()
-            .padding(16.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 text = stringResource(if (diagnosticOnly) R.string.jw_diag_capture_hint else R.string.jw_after_login),
                 style = MaterialTheme.typography.bodySmall,
@@ -1157,7 +1152,7 @@ private fun CaptureBar(
             Icon(
                 imageVector = Icons.Outlined.CheckCircle,
                 contentDescription = null,
-                modifier = Modifier.padding(end = 6.dp)
+                modifier = Modifier.padding(end = 8.dp)
             )
             Text(captureLabel)
         }
@@ -1661,52 +1656,54 @@ private const val YETHAN_FETCH_JS = """
 })();
 """
 
+private const val STUDIP_FETCH_JS = """
+(function(){
+  function get(path) {
+    return fetch('/api.php/' + path, {credentials:'include'}).then(function(response){
+      if (!response.ok) throw new Error('STUDIP_HTTP_' + response.status);
+      return response.json();
+    });
+  }
+  function post(result) {
+    window.__sleepyBridge.onWiseduResult(JSON.stringify(result));
+  }
+  function selectedSemester() {
+    var chooser = document.querySelector('select[name="semester_id"]');
+    return chooser ? chooser.value : new URLSearchParams(location.search).get('semester_id');
+  }
+  return Promise.resolve().then(function(){
+    var term = selectedSemester();
+    var validId = /^[a-f0-9]{32}$/;
+    if (!validId.test(term)) throw new Error('请进入 Stud.IP 个人课表并选择学期');
+    return get('user').then(function(user){
+      var id = user && (user.user_id || user.id ||
+        (user.attributes && (user.attributes.user_id || user.attributes.id)));
+      if (!validId.test(id)) throw new Error('请先登录 Stud.IP');
+      return Promise.all([get('semester/' + term), get('user/' + id + '/schedule/' + term)]);
+    }).then(function(values){
+      if (term !== selectedSemester()) throw new Error('所选学期已变化，请重新导入');
+      var semester = values[0];
+      var schedule = values[1];
+      if (!semester || semester.id !== term || !Number.isSafeInteger(semester.seminars_begin) ||
+          !Number.isSafeInteger(semester.seminars_end) || semester.seminars_begin <= 0 ||
+          semester.seminars_end <= semester.seminars_begin) throw new Error('无法确认所选学期的授课日期');
+      if (!schedule || typeof schedule !== 'object' || Object.keys(schedule).some(function(day){
+        return !/^[0-6]$/.test(day);
+      })) throw new Error('无法识别 Stud.IP 课表');
+      return {sleepyStudIp:true, schedule:schedule, semesterBegin:semester.seminars_begin,
+        semesterEnd:semester.seminars_end};
+    });
+  }).then(function(payload){
+    post({ok:true, data:JSON.stringify(payload)});
+  }, function(error){
+    post({ok:false, err:String(error)});
+  });
+})();
+"""
+
 /**
  * CQU（重庆大学门户）fetch 脚本：Bearer token 取自 localStorage。
  */
-/**
- * Stud.IP（德语区高校教务）fetch 脚本。
- *
- * 两段同源 fetch（走当前 WebView 会话 Cookie，credentials:'include'，不读取/回传任何
- * 真实账号密码或 token）：
- *  1) GET /api.php/user —— 取当前登录用户自己的 user_id/id（Stud.IP 核心 REST API，
- *     鉴权规则见 [JwStudIpParser] 类注释「协议来源与证据链」第二条：只要 WebView
- *     完成一次真实登录（本校 Shibboleth/SAML SSO 或 Stud.IP 本地账号均可），
- *     拿到的 Seminar_Session Cookie 即可直接访问，不需要 OAuth/HTTP Basic）。
- *  2) GET /api.php/user/<id>/schedule —— 取该用户的「典型一周」课表 JSON
- *     （官方文档描述为 attributes 1-7 的 JSON 对象，不带 collection 包装）。
- * 按 [JwStudIpParser.CAPTURE_SCRIPT_CONTRACT]（sleepyStudIp.v1）包装成
- * {sleepyStudIp:true, schedule:<接口原样返回>} 后经通用 __sleepyBridge.onWiseduResult
- * 回调；不带 semesterBegin/semesterEnd（需要额外一次 /api.php/semester/:id 往返，
- * 本轮不纳入抓取契约——JwStudIpParser 在缺省时退回 FALLBACK_TOTAL_WEEKS 占位总周数，
- * 这是已知限制，不是本脚本的遗漏）。
- */
-private const val STUDIP_FETCH_JS = """
-(function(){
-  fetch('/api.php/user', {credentials:'include'})
-    .then(function(r){
-      if (!r.ok) throw new Error('STUDIP_HTTP_' + r.status + '：会话已过期或尚未登录，请重新登录后再点导入');
-      return r.json();
-    })
-    .then(function(u){
-      var id = u && (u.user_id || u.id ||
-        (u.attributes && (u.attributes.user_id || u.attributes.id)));
-      if (!id) throw new Error('无法识别当前 Stud.IP 用户 id（/api.php/user 未返回 user_id/id）');
-      return fetch('/api.php/user/' + encodeURIComponent(id) + '/schedule', {credentials:'include'});
-    })
-    .then(function(r){
-      if (!r.ok) throw new Error('STUDIP_HTTP_' + r.status + '：课表接口拒绝访问，请重新登录后重试');
-      return r.json();
-    })
-    .then(function(schedule){
-      var payload = {sleepyStudIp: true, schedule: schedule};
-      window.__sleepyBridge.onWiseduResult(JSON.stringify({ok:true, data: JSON.stringify(payload)}));
-    })
-    .catch(function(e){
-      window.__sleepyBridge.onWiseduResult(JSON.stringify({ok:false, err:String(e)}));
-    });
-})();
-"""
 private const val CQU_FETCH_JS = """
 (function(){
   try {

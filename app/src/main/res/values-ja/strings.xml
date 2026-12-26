@@ -1103,6 +1103,7 @@
     <string name="table_reminder_empty">時間割がありません。先に追加またはインポートしてください。</string>
     <string name="table_reminder_save_failed">保存できませんでした。もう一度お試しください。</string>
     <string name="jw_nav_hint_thu">履修システムの「全体時間割」を開き、学期を選んでから「このページを取り込む」をタップ</string>
+    <string name="jw_nav_hint_studip">個人時間割で学期を選んでください。授業期間中は毎週として取り込まれます。隔週授業と休講日を確認してください。</string>
     <string name="jw_nav_hint_kingo_new">「主控」の「教学安排」、または「班级课表」の「格式二」を開き、検索してから取り込んでください。</string>
     <string name="jw_err_thu_course_page">清華大学の「全体時間割」の授業スクリプトが見つかりません。ログインし、全体時間割を開いて学期を選び、再度取り込んでください。</string>
     <string name="jw_thu_skipped_courses">THUの授業予定%1$d件は情報不足、または週・時間帯の形式に対応できず除外されました。教務システムの時間割を確認し、手動で追加してください。</string>

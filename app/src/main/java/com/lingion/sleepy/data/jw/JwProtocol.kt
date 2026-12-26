@@ -424,17 +424,7 @@ object JwProtocol {
      */
     const val TYPE_SG_ASSET = "sg_asset"
 
-    /**
-     * Stud.IP（德语区高校教务, 德国/奥地利常用）「我的课表」 REST 接口 (studip) —
-     * 2026-12-26 海外适配调研第二阶段新增。证据链/已知限制详见 [JwStudIpParser]
-     * 类注释: 核心内置 REST API `/api.php/user/:user_id/schedule`, 鉴权走 Stud.IP
-     * 自家会话 Cookie (自 Stud.IP 3.0 起支持, 见 `tleilax/studip-trunk` 的
-     * `lib/classes/restapi/consumer/Studip.php`), 不需要 OAuth/Basic。
-     *
-     * 该类型一律 unverified: 字段语义逐段核实自 Stud.IP 自家 trunk 源码, 但未经
-     * Sleepy 自己实测任何真实 Stud.IP 账号/页面验证。REST 接口本身会把
-     * 单双周压平成同一种「典型一周」视图, 无法区分, 合并前必读类注释。
-     */
+    /** Stud.IP 个人课表。学校入口归属和登录后导入分别验证。 */
     const val TYPE_STUDIP = "studip"
 
     /**
