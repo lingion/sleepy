@@ -3513,6 +3513,91 @@
         "status": "verified",
         "method": "GitHub repository API and archived attribution candidates"
       }
+    },
+    {
+      "project": "tleilax/studip-trunk",
+      "author": "tleilax",
+      "url": "https://github.com/tleilax/studip-trunk",
+      "license": "GPL-2.0",
+      "group": "protocol-research",
+      "kind": "research",
+      "usage": "Stud.IP 课程表接口及客户端调研。",
+      "evidence": [
+        "docs/overseas-adapt-survey-part2.md"
+      ],
+      "verification": {
+        "checked": "2026-12-26",
+        "status": "verified",
+        "method": "GitHub repository API"
+      }
+    },
+    {
+      "project": "nod3zer0/studip-docs-translated",
+      "author": "nod3zer0",
+      "url": "https://github.com/nod3zer0/studip-docs-translated",
+      "license": "Not verified",
+      "group": "protocol-research",
+      "kind": "research",
+      "usage": "Stud.IP 课程表接口及客户端调研。",
+      "evidence": [
+        "docs/overseas-adapt-survey-part2.md"
+      ],
+      "verification": {
+        "checked": "2026-12-26",
+        "status": "verified",
+        "method": "GitHub repository API"
+      }
+    },
+    {
+      "project": "tareksander/Stud.IP-App",
+      "author": "tareksander",
+      "url": "https://github.com/tareksander/Stud.IP-App",
+      "license": "GPL-3.0",
+      "group": "protocol-research",
+      "kind": "research",
+      "usage": "Stud.IP 课程表接口及客户端调研。",
+      "evidence": [
+        "docs/overseas-adapt-survey-part2.md"
+      ],
+      "verification": {
+        "checked": "2026-12-26",
+        "status": "verified",
+        "method": "GitHub repository API"
+      }
+    },
+    {
+      "project": "elan-ev/StudIPAndroidApp",
+      "author": "elan-ev",
+      "url": "https://github.com/elan-ev/StudIPAndroidApp",
+      "license": "GPL-3.0",
+      "group": "protocol-research",
+      "kind": "research",
+      "usage": "Stud.IP 课程表接口及客户端调研。",
+      "evidence": [
+        "docs/overseas-adapt-survey-part2.md"
+      ],
+      "verification": {
+        "checked": "2026-12-26",
+        "status": "verified",
+        "method": "GitHub repository API"
+      }
+    },
+    {
+      "project": "RedstoneMedia/stud-ip-scraper",
+      "author": "RedstoneMedia",
+      "url": "https://github.com/RedstoneMedia/stud-ip-scraper",
+      "license": "GPL-3.0",
+      "group": "protocol-research",
+      "kind": "research",
+      "usage": "Stud.IP 课程表接口及客户端调研。",
+      "evidence": [
+        "docs/overseas-adapt-survey-part2.md"
+      ],
+      "verification": {
+        "checked": "2026-12-26",
+        "status": "verified",
+        "method": "GitHub repository API"
+      }
     }
   ],
   "notices": [
