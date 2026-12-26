@@ -3547,6 +3547,57 @@
         "status": "verified",
         "method": "GitHub repository API"
       }
+    },
+    {
+      "project": "minervaclient/minervaclient",
+      "author": "minervaclient",
+      "url": "https://github.com/minervaclient/minervaclient",
+      "license": "BSD-2-Clause",
+      "group": "protocol-research",
+      "kind": "research",
+      "usage": "Banner 个人课表与教务页面结构调研。",
+      "evidence": [
+        "docs/overseas-adapt-survey-part1.md"
+      ],
+      "verification": {
+        "checked": "2026-12-26",
+        "status": "verified",
+        "method": "GitHub repository API"
+      }
+    },
+    {
+      "project": "Glavin001/Self-Service",
+      "author": "Glavin001",
+      "url": "https://github.com/Glavin001/Self-Service",
+      "license": "MIT",
+      "group": "protocol-research",
+      "kind": "research",
+      "usage": "Banner 个人课表与教务页面结构调研。",
+      "evidence": [
+        "docs/overseas-adapt-survey-part1.md"
+      ],
+      "verification": {
+        "checked": "2026-12-26",
+        "status": "verified",
+        "method": "GitHub repository API"
+      }
+    },
+    {
+      "project": "ralacher/banner-notifications",
+      "author": "ralacher",
+      "url": "https://github.com/ralacher/banner-notifications",
+      "license": "MIT",
+      "group": "protocol-research",
+      "kind": "research",
+      "usage": "Banner 个人课表与教务页面结构调研。",
+      "evidence": [
+        "docs/overseas-adapt-survey-part1.md"
+      ],
+      "verification": {
+        "checked": "2026-12-26",
+        "status": "verified",
+        "method": "GitHub repository API"
+      }
     }
   ],
   "notices": [
