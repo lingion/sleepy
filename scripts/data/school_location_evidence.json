@@ -24,7 +24,7 @@
   "inputs": [
     {
       "path": "app/src/main/assets/schools.json",
-      "sha256": "ffb0d78fb95afd290d550f0e0b984fdbaf034d27b3246e4f4ceec88ac79d050b"
+      "sha256": "0b8d6d70e35fcd5c44f07ce17980229e7809cba294c5fe8aebbe25db6d391742"
     },
     {
       "path": "app/src/main/assets/school_cities.json",
@@ -40,7 +40,7 @@
     },
     {
       "path": "scripts/data/school_location_research.json",
-      "sha256": "7ef6bed9004ca56ec8d4f967bc30561692bdbcb537a9bb5b35dd952781f1605f"
+      "sha256": "afaf46ee5e4705eda4fe8a61722d05462550302557be1276e5feb9cb71595c77"
     }
   ],
   "statusCounts": {
@@ -96,7 +96,7 @@
       }
     },
     {
-      "name": "Saint Mary's University (Halifax, Canada)",
+      "name": "Saint Mary's University",
       "status": "legacy_unresolved",
       "cities": null,
       "precision": "none",
@@ -106,7 +106,7 @@
       "reason": "no exact-name location source in the frozen research snapshot",
       "researchEvidence": {
         "path": "scripts/data/school_location_research.json",
-        "name": "Saint Mary's University (Halifax, Canada)",
+        "name": "Saint Mary's University",
         "searchCount": 0,
         "probeCount": 0
       }

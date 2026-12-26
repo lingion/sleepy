@@ -1883,7 +1883,7 @@
 
 | 学校 | 状态 | 别名 / 检索词 | 教务入口 | 协议候选 | 来源 / 目录 ID |
 |---|---|---|---|---|---|
-| Saint Mary's University (Halifax, Canada) | 待验证·可尝试 | smu / saint mary's university / self-service banner smu /  | https://www.smu.ca/selfservice/ | banner | existing-baseline; S_Saint Mary's University (Halifax, Canada) |
+| Saint Mary's University | 待验证·可尝试 | smu / saint mary's university / self-service banner smu / Saint Mary's University (Halifax, Canada) /  | https://www.smu.ca/selfservice/ | banner | existing-baseline; S_Saint Mary's University (Halifax, Canada) |
 | 三江学院 | 已实现配置 | sanjiangxueyuan | https://cas.sju.edu.cn/authserver/login?service=https%3A%2F%2Fjw.sju.edu.cn%2Fjwglxt%2Fxtgl%2Flogin_slogin.html | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; S_三江学院 |
 | 三门峡社会管理职业学院 | 待验证·可尝试 | sanmenxiashehuiguanlizhiyexueyuan | https://authserver.smxcsa.edu.cn/authserver/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014606 |
 | 三门峡职业技术学院 | 待验证·可尝试 | sanmenxiazhiyejishuxueyuan | https://jw.smxpt.edu.cn/cas/login.action | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141010842 |
