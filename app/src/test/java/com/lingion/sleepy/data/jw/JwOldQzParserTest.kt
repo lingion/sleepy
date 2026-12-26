@@ -21,9 +21,9 @@ class JwOldQzParserTest {
             线性代数|李老师|教二205|4|3-4|3-15|0
             数据结构|赵老师|实验楼303|2|5-6|5-12|0
             大学物理实验|孙老师|物理实验楼201|7|9-10|10-17|0
-        """.trimIndent(), jwRows(parse(jwFixture("qz_old/timetable_kbtable_normal.html"))))
-        assertEquals("隐藏块不导入", "高等数学|张老师|教一101|1|1-2|1-16|0", jwRows(parse(jwFixture("qz_old/timetable_kbtable_hidden.html"))))
-        for (empty in listOf("timetable_kbtable_empty", "login_page")) assertEquals(empty, emptyList<JwCourse>(), parse(jwFixture("qz_old/$empty.html")))
+        """.trimIndent(), jwRows(parse(jwClasspathText("jw_fixtures/qz-old/timetable_kbtable_normal.html"))))
+        assertEquals("隐藏块不导入", "高等数学|张老师|教一101|1|1-2|1-16|0", jwRows(parse(jwClasspathText("jw_fixtures/qz-old/timetable_kbtable_hidden.html"))))
+        for (empty in listOf("timetable_kbtable_empty", "login_page")) assertEquals(empty, emptyList<JwCourse>(), parse(jwClasspathText("jw_fixtures/qz-old/$empty.html")))
         val all = listOf("jlict", "ccut", "ccsu", "base").joinToString("", transform = ::super4)
         for ((form, rows) in listOf(
             "jlict" to "标题课|示例教师|示例教室|1|1-2|1-8|1",

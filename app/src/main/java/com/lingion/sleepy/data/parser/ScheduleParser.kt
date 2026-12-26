@@ -32,10 +32,6 @@ object ScheduleParser {
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
-    /** AI 输出隔离标识 — 标识之间的才是课表数据, 标识外(AI 开场白/结尾废话)全部丢弃 */
-    private const val BEGIN_MARKER = "<<<SLEEPY-BEGIN>>>"
-    private const val END_MARKER = "<<<SLEEPY-END>>>"
-
     /**
      * 节次时间表行 — "时间表 1 08:00 09:35" / "第1节 08:00-09:35" / "1 08:00~09:35"。
      * 课程行不含冒号, 所以"带两个 HH:mm 的行"必是时间表行, 无歧义。
@@ -1514,12 +1510,8 @@ object ScheduleParser {
         return courses
     }
 
-
     private fun kotlinx.serialization.json.JsonPrimitive.intOrZero(): Int =
         content.toIntOrNull() ?: 0
-
-    private fun kotlinx.serialization.json.JsonPrimitive.longOrZero(): Long =
-        content.toLongOrNull() ?: 0L
 
     data class ParseResult(
         val tableName: String,

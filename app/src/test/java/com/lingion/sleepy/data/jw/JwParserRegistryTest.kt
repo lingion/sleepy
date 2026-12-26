@@ -41,10 +41,10 @@ class JwParserRegistryTest {
             Winner("jw_fixtures/detection-pages/qz-base-xskb-courses", JwProtocol.TYPE_QZ, 5),
             Winner("jw_fixtures/adversarial/cross-fp-parsers/qz_html_into_newzf", JwProtocol.TYPE_QZ, 7),
             Winner("jw_fixtures/adversarial/cross-fp-parsers/zfnew_kblist_into_qzparser", JwProtocol.TYPE_ZF_NEW, 2),
-            Winner("jw/cf-chengfang/typical_two_courses", JwProtocol.TYPE_CF, 2),
-            Winner("jw/pku-bnuz/pku_normal", JwProtocol.TYPE_PKU, 3),
-            Winner("jw/pku-bnuz/bnuz_normal", JwProtocol.TYPE_BNUZ, 6),
-            Winner("jw/hnust-urp/hnust_kbtable_hidden_div", JwProtocol.TYPE_HNUST, 6),
+            Winner("jw_fixtures/cf-chengfang/typical_two_courses", JwProtocol.TYPE_CF, 2),
+            Winner("jw_fixtures/pku-bnuz/pku_normal", JwProtocol.TYPE_PKU, 3),
+            Winner("jw_fixtures/pku-bnuz/bnuz_normal", JwProtocol.TYPE_BNUZ, 6),
+            Winner("jw_fixtures/hnust-urp/hnust_kbtable_hidden_div", JwProtocol.TYPE_HNUST, 6),
         ).forEach { (file, type, count) ->
             val html = page(file)
             val best = JwImportViewModel.tryAllParsersForTest(html)
@@ -69,7 +69,7 @@ class JwParserRegistryTest {
         listOf(
             "jw_fixtures/detection-pages/zf-old-login",
             "jw_fixtures/adversarial/empty-semester/unknown_protocol_all_parsers_empty",
-            "jw/adversarial/bnuz_es_default_login",
+            "jw_fixtures/adversarial/login-expired/bnuz_es_default_login",
         ).forEach { file ->
             val (best, attempts) = JwImportViewModel.tryAllParsersForTestWithAttempts(page(file))
             assertEquals(file, emptyList<JwCourse>(), best)

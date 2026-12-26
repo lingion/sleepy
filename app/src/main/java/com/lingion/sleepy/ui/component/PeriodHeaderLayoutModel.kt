@@ -79,7 +79,7 @@ internal fun solveColumnPlacement(
 ): List<PeriodHeaderPlacement> {
     if (rows.isEmpty()) return emptyList()
     val perRow = rows.map { it.solvePlacement(u) }
-    // 基准行 = 包络最宽者 (与 legacyColumnWidthDp 同一"最宽"语义)
+    // 以包络最宽的行为基准。
     var baseIdx = 0
     for (i in perRow.indices) {
         if (perRow[i].contentWidth > perRow[baseIdx].contentWidth) baseIdx = i
@@ -250,9 +250,6 @@ data class PeriodHeaderAdaptiveFont(val timeSize: Float, val labelSize: Float) {
     }
 }
 
-/** Width shared by legacy header rows, based on the widest measured row. */
-internal fun legacyColumnWidthDp(rowWidths: List<Float>): Float = rowWidths.maxOrNull() ?: 0f
-
 /**
  * 老式表头 (legacy 两行: 标签 / 时间串) 的 dash 对齐几何模型。
  *
@@ -265,7 +262,7 @@ internal fun legacyColumnWidthDp(rowWidths: List<Float>): Float = rowWidths.maxO
  *
  * 输入行墨迹: [labelPx] 标签整宽; [timeLeftPx] start 宽; [dashPx] 中间 "-" 宽;
  * [timeRightPx] end 宽; [labelHeightPx] 标签行高; [timeHeightPx] 时间行高。实测 px,
- * 高度 0 = 未测 (垂直解按宽度退化估值, 见 legacyVerticalFit)。
+ * 高度 0 表示未测，legacyColumnVerticalFit 会根据宽度估值。
  */
 data class LegacyDashRowInk(
     val labelPx: Float,
@@ -307,28 +304,6 @@ internal fun legacyDashColumnPx(rows: List<LegacyDashRowInk>, padPx: Float): Leg
     return LegacyDashColumn(width, dashCenter, placements)
 }
 
-/**
- * 老式表头 union 包络垂直解 (用户 2026-10-03 定稿续):
- *   - 两行 (标签 + 时间串) 的墨迹是一个**整体矩形** (整体矩形 = 两行墨迹的
- *     最上/最下端围出), 卡片自适应这个**整体矩形**做水平 + 垂直居中
- *     (不是每行各自居中);
- *   - 垂直永不重叠: 每行高度 = 该行字体行高 (用户原话: "每行高度必须 ≥ 该行字体行高");
- *   - 高度不够时**两行同比例缩小** (用户原话: "高度实在不够时缩小两行字体"),
- *     不许压缩行距或让文字重叠 — 缩字优先于重叠;
- *   - dash 轴对齐保留为整体内部的水平排布规则。
- *
- * 输入: 行墨迹 (labelHeightPx/timeHeightPx 0 = 按宽度退化估值)
- *       + 卡片内容区高 px + 字号缩放下限 (单行 < 该值 → 触底不再缩).
- *
- * 输出: (labelTopPx, timeTopPx) (相对卡顶) + fontScale (与 render 时 lineHeight×
- *       scale 联动, 全行同缩放).
- */
-data class LegacyDashVerticalFit(
-    val labelTopPx: Float,
-    val timeTopPx: Float,
-    val fontScale: Float,
-)
-
 /** 整列同一字号缩放(全列共用) — 取列内最紧行约束, 与 PeriodHeaderAdaptiveFont.forColumn 同口径. */
 data class LegacyDashColumnVertical(
     val fontScale: Float,
@@ -337,42 +312,9 @@ data class LegacyDashColumnVertical(
 )
 
 /**
- * 单行 union 包络垂直解。
- *
- * 算法:
- *   - union = labelH + timeH (两行不重叠, 行间零间距 — legacy 模式历史上就没间距)
- *   - cardH ≥ union → fontScale = 1, 整体居中:
- *     labelTop = (cardH - union)/2, timeTop = labelTop + labelH
- *   - cardH < union → fontScale = cardH / union, 钳 [minScale, 1];
- *     union 顶贴卡顶 (union > 卡已无居中意义, 溢出由卡高接住, 缩字优先)
- */
-internal fun legacyVerticalFit(
-    row: LegacyDashRowInk,
-    cardContentHeightPx: Float,
-    minScale: Float = 0.6f,
-): LegacyDashVerticalFit {
-    val labelH = if (row.labelHeightPx > 0f) row.labelHeightPx else row.labelPx
-    val timeH = if (row.timeHeightPx > 0f) row.timeHeightPx
-    else row.timeLeftPx + row.dashPx + row.timeRightPx
-    val union = labelH + timeH
-    if (union <= 0f || cardContentHeightPx <= 0f) {
-        return LegacyDashVerticalFit(0f, 0f, 1f)
-    }
-    return if (cardContentHeightPx >= union) {
-        val top = (cardContentHeightPx - union) / 2f
-        LegacyDashVerticalFit(labelTopPx = top, timeTopPx = top + labelH, fontScale = 1f)
-    } else {
-        val scale = (cardContentHeightPx / union).coerceIn(minScale, 1f)
-        val scaledLabel = labelH * scale
-        // union 顶贴卡顶, 字号缩小后真实行高 = labelH*scale, timeTop 接上, 底部溢出由 minScale 接住
-        LegacyDashVerticalFit(labelTopPx = 0f, timeTopPx = scaledLabel, fontScale = scale)
-    }
-}
-
-/**
  * 整列同一字号缩放(列级 union = max(labelH) + max(timeH)):
  *   - fontScale = cardH < union ? min(cardH/union, 1) : 1; 钳 [minScale, 1]
- *   - labelTop / timeTop 与单行解同口径
+ *   - 两行整体居中，空间不足时先缩小间距。
  *
  * 单卡预览/网格列/widget 三链共用本函数, 一致性优先。
  */
@@ -413,10 +355,3 @@ internal fun legacyColumnVerticalFit(
         timeTopPx = top + scaledLabel + effectiveGap,
     )
 }
-
-/**
- * 由卡片宽度 + 行高推导卡片高度(Compose / Widget 共享, 保证垂直节奏一致)。
- * 三行垂直均分, timeSize + labelSize + timeSize = 三行行高, 上下各加 1dp 内边距。
- */
-internal fun adaptiveCardHeightPx(rowHeightPx: Float): Float =
-    (rowHeightPx * 3f).coerceAtLeast(18f)

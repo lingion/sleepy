@@ -75,23 +75,6 @@ import com.lingion.sleepy.util.CourseHueStore
 import com.lingion.sleepy.util.LaidOutCourse
 
 /**
- * 引擎封装 — UI 渲染层的唯一入口（纯 JVM 可测）。
- *
- * findClusters(仅 size≥2 的簇)后逐簇 layoutCluster 展开,展平返回全部簇内课。
- * 簇间 day 升序,簇内 zRank 升序;zRank 按簇独立从 0 起(展平后跨簇不连续,消费方按簇消费)。
- * topOverrideId 只影响命中其 id 的那个簇,其余簇回落主课判定序。
- * 单课/无冲突课不在此输出——调用方(ConflictCardHost)从原循环剔除簇内课后,余课走原 CourseOverlayCard 路径。
- */
-fun layoutFor(
-    courses: List<CourseEntity>,
-    style: String,
-    topOverrideId: Long? = null
-): List<LaidOutCourse> =
-    ConflictLayoutEngine.findClusters(courses).flatMap { cluster ->
-        ConflictLayoutEngine.layoutCluster(cluster, style, topOverrideId)
-    }
-
-/**
  * 簇内绘制项 — Card(课卡)或 Mark(hidden 课的命中区)。
  * Mark 携带 hidden 课 id: 命中区自己接 clickable → onPickTop(该 id)。
  * 视觉本体(缩小底卡/竖轨/折角缺角/虚线轮廓)挂在各 Card 或 overlay 绘制,Mark 只承载 tap 入口。
@@ -109,17 +92,11 @@ private const val MARK_SQUARE_DP = 16f
 /** 命中区在视觉区基础上的总内延(dp,单边) — 手指命中容差。 */
 private const val MARK_HIT_PAD_DP = 20f
 
-/** STACK 叠卡收缩量 d(dp) — v6 起由设置滑杆传入(AppPrefs.getConflictStackInset),此值为几何测试基线。 */
-internal const val STACK_OFFSET_DP = 8f
-
 /** FOLD 折痕直角边长 f(dp) — 右上缺角/翻折 flap 尺寸的默认基线(实际值跟用户拖杆设置走,v7.10.16o)。 */
 private const val FOLD_SIZE_DP = 16f
 
 /** FOLD flap 内折角圆角(dp) — 翻进来的角保留原圆角意象。 */
 private const val FOLD_FLAP_CORNER_DP = 6f
-
-/** RAIL 顶卡右侧收窄量(dp) — v6 起由设置滑杆传入,与 STACK_OFFSET 共用同一设置值;此值为测试基线。 */
-internal const val RAIL_INSET_DP = 10f
 
 /** N 徽标直径(dp)/字号(sp)。 */
 private const val BADGE_SIZE_DP = 14f
@@ -254,7 +231,7 @@ internal fun clusterYOffset(
  *
  * v6: topInset = 顶卡收窄量(dp),由 Composable 侧按 form 传入(用户 2026-09-04 拆分:
  * STACK/RAIL 独立配置,AppPrefs.getConflictStackInset/getConflictRailInset,4..20dp);
- * 默认取 STACK_OFFSET_DP(测试基线)。
+ * 默认取 AppPrefs.CONFLICT_TOP_INSET_DEFAULT。
  */
 internal fun conflictCardRect(
     startNode: Int,

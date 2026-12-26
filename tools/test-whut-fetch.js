@@ -42,11 +42,13 @@ async function execute({legacy=false,fallback=false}={}) {
   try {const r=await execute({legacy:true});assert.equal(r.result.data,r.html);assert.equal(r.calls.length,0);console.log('PASS legacy HTML bypasses JSON collector');}
   catch(e){failures.push(e.message);console.error('FAIL '+e.message);}
   assert.deepEqual(failures,[]);
+  assert.deepEqual(fixtures.dynamic,fixtures.fallback,'dynamic and fallback section maps must agree');
   const dir='app/src/test/resources/jw/fixtures/whut-collector';
+  const path=dir+'/collected.json';
   if(process.argv.includes('--write-fixtures')){
     fs.mkdirSync(dir,{recursive:true});
-    for(const [name,data] of Object.entries(fixtures))fs.writeFileSync(dir+'/'+name+'.json',JSON.stringify(data,null,2)+'\n',{flag:'wx'});
+    fs.writeFileSync(path,JSON.stringify(fixtures.dynamic,null,2)+'\n',{flag:'wx'});
   }
-  if(process.argv.includes('--check-fixtures'))for(const [name,data] of Object.entries(fixtures))assert.deepEqual(JSON.parse(fs.readFileSync(dir+'/'+name+'.json','utf8')),data);
+  if(process.argv.includes('--check-fixtures'))assert.deepEqual(JSON.parse(fs.readFileSync(path,'utf8')),fixtures.dynamic);
   console.log('3 offline WHUT collector scenarios passed.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -34,7 +34,7 @@ class JwChengFangParserTest {
             ),
             "empty_timetable" to emptyList(),
             "login_page_no_kbxx" to emptyList(),
-        )) assertImportRoutes("cf", jwClasspathText("jw/cf-chengfang/$name.html"), expected)
+        )) assertImportRoutes("cf", jwClasspathText("jw_fixtures/cf-chengfang/$name.html"), expected)
         assertImportRoutes("cf", jwClasspathText("jw/adversarial/cf_qingguo_authserver_login.html"), emptyList())
     }
 

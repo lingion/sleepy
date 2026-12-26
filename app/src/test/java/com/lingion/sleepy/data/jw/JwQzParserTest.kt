@@ -31,7 +31,7 @@ class JwQzParserTest {
             大学物理|周老师|物理楼501|1|9-10|1-16|0
             计算机网络|吴老师|信息楼201|1|9-10|5-15|0
             计算机网络|吴老师|信息楼201|1|9-10|17-17|0
-        """.trimIndent(), jwRows(JwQzBrParser(jwFixture("qz_br/timetable_qzbr_normal.html")).generateCourseList()))
+        """.trimIndent(), jwRows(JwQzBrParser(jwClasspathText("jw_fixtures/qz-br-withnode/timetable_qzbr_normal.html")).generateCourseList()))
         assertEquals("标题里空格分隔周次与节次", """
             大学英语|王老师|外语楼302|1|1-2|1-16|0
             高等数学|张老师|教一101|3|1-2|3-15|1
@@ -39,20 +39,20 @@ class JwQzParserTest {
             体育|孙老师|体育馆|5|3-4|1-16|0
             大学物理实验|赵老师|实验楼303|2|5-6|5-12|0
             计算机网络|吴老师|信息楼201|1|9-10|1-16|0
-        """.trimIndent(), jwRows(JwQzWithNodeParser(jwFixture("qz_with_node/timetable_qzbr_withnode_space.html")).generateCourseList()))
+        """.trimIndent(), jwRows(JwQzWithNodeParser(jwClasspathText("jw_fixtures/qz-br-withnode/timetable_qzbr_withnode_space.html")).generateCourseList()))
         assertEquals("周次与节次各占一个标题", """
             大学英语|王老师|外语楼302|1|1-2|1-16|0
             高等数学|张老师|教一101|3|1-2|3-15|1
             数据结构|李老师|教二205|2|3-4|1-16|0
             大学物理|周老师|物理楼501|1|5-6|5-15|0
             大学物理|周老师|物理楼501|1|5-6|17-17|0
-        """.trimIndent(), jwRows(JwQzWithNodeParser(jwFixture("qz_with_node/timetable_qzbr_withnode_split_title.html")).generateCourseList()))
-        assertEquals(emptyList<JwCourse>(), JwQzBrParser(jwFixture("qz_br/timetable_kbtable_empty.html")).generateCourseList())
-        assertEquals(emptyList<JwCourse>(), JwQzWithNodeParser(jwFixture("qz_with_node/timetable_kbtable_empty.html")).generateCourseList())
+        """.trimIndent(), jwRows(JwQzWithNodeParser(jwClasspathText("jw_fixtures/qz-br-withnode/timetable_qzbr_withnode_split_title.html")).generateCourseList()))
+        assertEquals(emptyList<JwCourse>(), JwQzBrParser(jwClasspathText("jw_fixtures/qz-br-withnode/timetable_kbtable_empty.html")).generateCourseList())
+        assertEquals(emptyList<JwCourse>(), JwQzWithNodeParser(jwClasspathText("jw_fixtures/qz-br-withnode/timetable_kbtable_empty.html")).generateCourseList())
     }
 
     @Test fun `缺少课表容器时每个变体都抛出同一种可诊断异常`() {
-        for (html in listOf("<html><body>no timetable</body></html>", jwFixture("qz_br/login_page.html")))
+        for (html in listOf("<html><body>no timetable</body></html>", jwClasspathText("jw_fixtures/qz-br-withnode/login_page.html")))
             for (parser in listOf(JwQzParser(html), JwQzBrParser(html), JwQzWithNodeParser(html), JwQzCrazyParser(html))) {
                 val name = parser.javaClass.simpleName
                 val attempt = assertThrows(name, JwParseException::class.java) { parser.generateCourseList() }.attempts.first()

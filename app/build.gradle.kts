@@ -245,7 +245,6 @@ dependencies {
     // Compose
     implementation(libs.compose.ui.core)
     implementation(libs.compose.ui.graphics)
-    implementation(libs.compose.ui.tooling.preview)
     implementation(libs.compose.material3.core)
     implementation(libs.compose.material3.window.size)
     implementation(libs.compose.material.icons)
@@ -262,7 +261,6 @@ dependencies {
     // Navigation
     implementation(libs.navigation3.runtime)
     implementation(libs.navigation3.ui)
-    implementation(libs.navigation.event.compose)
     implementation(libs.lifecycle.viewmodel.navigation3)
 
     implementation(libs.datastore.preferences)

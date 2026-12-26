@@ -100,7 +100,6 @@ class GlassHostState internal constructor(internal val sourceLayer: GraphicsLaye
 }
 
 internal class GlassSourceSegment(val depth: Float, val layer: GraphicsLayer) {
-    var nativeGeneration by mutableIntStateOf(0)
     var coordinates: LayoutCoordinates? = null
 }
 
@@ -187,19 +186,11 @@ fun GlassBackground(
     }
     CompositionLocalProvider(LocalGlassSourceContent provides (host != null)) {
         Box(modifier.onGloballyPositioned { segment.coordinates = it }.drawWithContent {
-            segment.nativeGeneration
             recordGlassLayer(layer) { this@drawWithContent.drawContent() }
             drawLayer(layer)
             host?.changed()
         }, content = content)
     }
-}
-
-/** Controls inside this layer sample only explicitly declared sources with a smaller depth. */
-@Composable
-fun GlassLayer(depth: Float, content: @Composable () -> Unit) {
-    require(depth.isFinite())
-    CompositionLocalProvider(LocalGlassDepth provides depth, content = content)
 }
 
 internal fun transformBetween(producer: LayoutCoordinates, consumer: LayoutCoordinates, output: Matrix): Boolean {
