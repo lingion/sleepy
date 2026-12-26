@@ -425,6 +425,19 @@ object JwProtocol {
     const val TYPE_SG_ASSET = "sg_asset"
 
     /**
+     * Stud.IP（德语区高校教务, 德国/奥地利常用）「我的课表」 REST 接口 (studip) —
+     * 2026-12-26 海外适配调研第二阶段新增。证据链/已知限制详见 [JwStudIpParser]
+     * 类注释: 核心内置 REST API `/api.php/user/:user_id/schedule`, 鉴权走 Stud.IP
+     * 自家会话 Cookie (自 Stud.IP 3.0 起支持, 见 `tleilax/studip-trunk` 的
+     * `lib/classes/restapi/consumer/Studip.php`), 不需要 OAuth/Basic。
+     *
+     * 该类型一律 unverified: 字段语义逐段核实自 Stud.IP 自家 trunk 源码, 但未经
+     * Sleepy 自己实测任何真实 Stud.IP 账号/页面验证。REST 接口本身会把
+     * 单双周压平成同一种「典型一周」视图, 无法区分, 合并前必读类注释。
+     */
+    const val TYPE_STUDIP = "studip"
+
+    /**
      * 教务主页登记型 (jw_home) — 2026-10-28 WakeUP 6.6.2 目录全量吸收战役新增。
      *
      * 语义: 该 URL 是校方生产教务入口 (官方目录/学生仓库交叉验证背书), 但我方没有
@@ -668,6 +681,7 @@ object JwProtocol {
         TYPE_SCU -> "四川大学"
         TYPE_NEU -> "东北大学"
         TYPE_WHUT -> "武汉理工大学"
+        TYPE_STUDIP -> "Stud.IP (德语区高校)"
         TYPE_SG_ASSET -> "拾光适配脚本"
         TYPE_JW_HOME -> "教务主页"
         TYPE_LOGIN -> "特殊登录（v1 暂不支持）"
@@ -699,6 +713,7 @@ object JwProtocol {
         TYPE_EAMS5 -> "eams5"
         TYPE_CLASSIC_EAMS, TYPE_KUST, TYPE_NUIT -> "other"
         TYPE_SEU, TYPE_ZJU, TYPE_USTC, TYPE_SCU, TYPE_NEU, TYPE_WHUT -> "other"
+        TYPE_STUDIP -> "other"
         TYPE_SG_ASSET -> "other"
         TYPE_BJTU -> "other"
         TYPE_YETHAN -> "other"

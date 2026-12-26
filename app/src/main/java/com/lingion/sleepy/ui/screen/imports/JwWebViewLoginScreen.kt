@@ -746,6 +746,16 @@ fun JwWebViewLoginScreen(
                     evaluateFetchWithTimeout(wv, YETHAN_FETCH_JS)
                     return@CaptureBar
                 }
+                // Stud.IP（德语区高校）：课表只在核心 REST API（/api.php/user/:id/schedule）里，
+                // 页面 HTML 不含课程数据。WebView 内先用当前会话 Cookie 取自己的 user id，
+                // 再用该 id 取课表 JSON，按 JwStudIpParser.CAPTURE_SCRIPT_CONTRACT
+                // (sleepyStudIp.v1) 包装后经通用桥回调。未带 semesterBegin/semesterEnd
+                // （需要额外一次 /api.php/semester/:id 往返，本轮不纳入契约）；
+                // JwStudIpParser 在缺省时退回 FALLBACK_TOTAL_WEEKS 占位总周数。
+                if (school.type == JwProtocol.TYPE_STUDIP) {
+                    evaluateFetchWithTimeout(wv, STUDIP_FETCH_JS)
+                    return@CaptureBar
+                }
                 // CQU（重庆大学门户）：同走 JS 桥 fetch 四个 REST API，Bearer token 取自 localStorage
                 if (school.type == JwProtocol.TYPE_CQU) {
                     evaluateFetchWithTimeout(wv, CQU_FETCH_JS)
@@ -1122,11 +1132,11 @@ private fun CaptureBar(
             .fillMaxWidth()
             .background(colors.surface)
             .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(if (diagnosticOnly) R.string.jw_diag_capture_hint else R.string.jw_after_login),
                 style = MaterialTheme.typography.bodySmall,
@@ -1147,7 +1157,7 @@ private fun CaptureBar(
             Icon(
                 imageVector = Icons.Outlined.CheckCircle,
                 contentDescription = null,
-                modifier = Modifier.padding(end = 8.dp)
+                modifier = Modifier.padding(end = 6.dp)
             )
             Text(captureLabel)
         }
@@ -1654,6 +1664,49 @@ private const val YETHAN_FETCH_JS = """
 /**
  * CQU（重庆大学门户）fetch 脚本：Bearer token 取自 localStorage。
  */
+/**
+ * Stud.IP（德语区高校教务）fetch 脚本。
+ *
+ * 两段同源 fetch（走当前 WebView 会话 Cookie，credentials:'include'，不读取/回传任何
+ * 真实账号密码或 token）：
+ *  1) GET /api.php/user —— 取当前登录用户自己的 user_id/id（Stud.IP 核心 REST API，
+ *     鉴权规则见 [JwStudIpParser] 类注释「协议来源与证据链」第二条：只要 WebView
+ *     完成一次真实登录（本校 Shibboleth/SAML SSO 或 Stud.IP 本地账号均可），
+ *     拿到的 Seminar_Session Cookie 即可直接访问，不需要 OAuth/HTTP Basic）。
+ *  2) GET /api.php/user/<id>/schedule —— 取该用户的「典型一周」课表 JSON
+ *     （官方文档描述为 attributes 1-7 的 JSON 对象，不带 collection 包装）。
+ * 按 [JwStudIpParser.CAPTURE_SCRIPT_CONTRACT]（sleepyStudIp.v1）包装成
+ * {sleepyStudIp:true, schedule:<接口原样返回>} 后经通用 __sleepyBridge.onWiseduResult
+ * 回调；不带 semesterBegin/semesterEnd（需要额外一次 /api.php/semester/:id 往返，
+ * 本轮不纳入抓取契约——JwStudIpParser 在缺省时退回 FALLBACK_TOTAL_WEEKS 占位总周数，
+ * 这是已知限制，不是本脚本的遗漏）。
+ */
+private const val STUDIP_FETCH_JS = """
+(function(){
+  fetch('/api.php/user', {credentials:'include'})
+    .then(function(r){
+      if (!r.ok) throw new Error('STUDIP_HTTP_' + r.status + '：会话已过期或尚未登录，请重新登录后再点导入');
+      return r.json();
+    })
+    .then(function(u){
+      var id = u && (u.user_id || u.id ||
+        (u.attributes && (u.attributes.user_id || u.attributes.id)));
+      if (!id) throw new Error('无法识别当前 Stud.IP 用户 id（/api.php/user 未返回 user_id/id）');
+      return fetch('/api.php/user/' + encodeURIComponent(id) + '/schedule', {credentials:'include'});
+    })
+    .then(function(r){
+      if (!r.ok) throw new Error('STUDIP_HTTP_' + r.status + '：课表接口拒绝访问，请重新登录后重试');
+      return r.json();
+    })
+    .then(function(schedule){
+      var payload = {sleepyStudIp: true, schedule: schedule};
+      window.__sleepyBridge.onWiseduResult(JSON.stringify({ok:true, data: JSON.stringify(payload)}));
+    })
+    .catch(function(e){
+      window.__sleepyBridge.onWiseduResult(JSON.stringify({ok:false, err:String(e)}));
+    });
+})();
+"""
 private const val CQU_FETCH_JS = """
 (function(){
   try {
