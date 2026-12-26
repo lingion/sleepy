@@ -1,6 +1,6 @@
 # 学校目录
 
-> 共 2890 个目录条目：已实现配置 357；待验证、需确认后尝试 2533；待适配 0。数据基准：2026-10-14。
+> 共 2892 个目录条目：已实现配置 357；待验证、需确认后尝试 2535；待适配 0。数据基准：2026-10-14。
 
 目录收录不等于教务导入支持。已实现配置沿用历史状态，也不保证每校当前登录均已实机验证；待验证条目仅有公开入口和候选协议证据，未登录测试；待适配条目没有可启用的导入配置。
 
@@ -1590,6 +1590,7 @@
 
 | 学校 | 状态 | 别名 / 检索词 | 教务入口 | 协议候选 | 来源 / 目录 ID |
 |---|---|---|---|---|---|
+| McGill University | 待验证·可尝试 | mcgill / minerva / mcgill university /  | https://horizon.mcgill.ca/pban1/twbkwbis.P_WWWLogin | banner | existing-baseline; M_McGill University |
 | 马鞍山师范高等专科学校 | 待验证·可尝试 | maanshanshifangaodengzhuankexuexiao | https://webvpn.massz.edu.cn/http/webvpnc6518501960a2cb772112dfaf9708770c45184baa5fb4f4bcce74bacd3248a13/cas/login | classic_eams | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134013760 |
 | 马鞍山学院 | 待验证·可尝试 | maanshanxueyuan | https://jwxt.masu.edu.cn/ | shuwei_m | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134013614 |
 | 马鞍山职业技术学院 | 待验证·可尝试 | maanshanzhiyejishuxueyuan | https://njwgl.mastc.edu.cn:8080/jwgl | zf_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4134014192 |
@@ -1882,6 +1883,7 @@
 
 | 学校 | 状态 | 别名 / 检索词 | 教务入口 | 协议候选 | 来源 / 目录 ID |
 |---|---|---|---|---|---|
+| Saint Mary's University (Halifax, Canada) | 待验证·可尝试 | smu / saint mary's university / self-service banner smu /  | https://www.smu.ca/selfservice/ | banner | existing-baseline; S_Saint Mary's University (Halifax, Canada) |
 | 三江学院 | 已实现配置 | sanjiangxueyuan | https://cas.sju.edu.cn/authserver/login?service=https%3A%2F%2Fjw.sju.edu.cn%2Fjwglxt%2Fxtgl%2Flogin_slogin.html | zf_new | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; S_三江学院 |
 | 三门峡社会管理职业学院 | 待验证·可尝试 | sanmenxiashehuiguanlizhiyexueyuan | https://authserver.smxcsa.edu.cn/authserver/login | jw_home | moe-2026-regular, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141014606 |
 | 三门峡职业技术学院 | 待验证·可尝试 | sanmenxiazhiyejishuxueyuan | https://jw.smxpt.edu.cn/cas/login.action | kingo_new | moe-2026-regular, wakeup-52.36-user-attachment, wakeup-6.1.06-asset, wakeup-6.6.2-official-asset; moe:4141010842 |
@@ -3056,6 +3058,7 @@
 | hrbeu_post | 3 |
 | qz_br | 3 |
 | qz_crazy | 3 |
+| banner | 2 |
 | gxnu | 2 |
 | hit | 2 |
 | nau | 2 |

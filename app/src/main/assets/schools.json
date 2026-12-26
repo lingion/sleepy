@@ -3325,6 +3325,34 @@
     "catalogId": "*_北京邮电大学新教务（WebVPN）"
   },
   {
+    "sortKey": "M",
+    "name": "McGill University",
+    "url": "https://horizon.mcgill.ca/pban1/twbkwbis.P_WWWLogin",
+    "type": "banner",
+    "status": "unverified",
+    "aliases": [
+      "mcgill",
+      "minerva",
+      "mcgill university"
+    ],
+    "sortKeyFull": "",
+    "catalogId": "M_McGill University"
+  },
+  {
+    "sortKey": "S",
+    "name": "Saint Mary's University (Halifax, Canada)",
+    "url": "https://www.smu.ca/selfservice/",
+    "type": "banner",
+    "status": "unverified",
+    "aliases": [
+      "smu",
+      "saint mary's university",
+      "self-service banner smu"
+    ],
+    "sortKeyFull": "",
+    "catalogId": "S_Saint Mary's University (Halifax, Canada)"
+  },
+  {
     "sortKey": "A",
     "name": "阿坝师范学院",
     "url": "https://jwcs.abtu.edu.cn/",
