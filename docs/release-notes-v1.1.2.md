@@ -1,107 +1,107 @@
 # Sleepy v1.1.2
 
-Timetable grid cards and the period column gained fine-grained text controls, the import flow recovered several features a recent rewrite had dropped, a large batch of UI styling was unified across the app, and the debug console was hardened.
+You can adjust the text on timetable cards, resume a school import from either Add screen, and open a file from another app to create a timetable or add courses to the one on your home screen.
 
 ## What's New
 
-### Adjustable grid card text and period column
+### Set the text size and position on grid cards
 
-Settings → Schedule Display → Grid now has a "Card Text" page with a live preview: course name and room/teacher each get their own font size, max line count, and vertical/horizontal position (stored as a 0–1 ratio of the card's remaining space, so it survives any card-size change). The period column on the left also gained its own font-size and column-width sliders (70%–150%, one-tap reset to default); width and font size are solved together so the column widens as text grows and shrinks text before truncating time labels when space is tight. All eight new preferences migrate with preference backups, and the settings preview now renders from the exact same sizing logic as the real grid, so what you see while adjusting matches what you get (PR #576).
+Open **Me**, then **Timetable settings**. Under **View settings**, choose **Card text** to preview the course name and the room or teacher separately. Set each font to 70%–160% and adjust its horizontal and vertical position. Set a limit of 1–10 lines for the name and 1–6 for the second field. The defaults are 6 and 2 lines. If you hide the second field, only the name controls appear. (PR #576)
+
+In **Period headers**, adjust the font size and column width independently from 70% to 150%, or reset both together. The preview uses the same sizing rules as the timetable. When you narrow the column, Sleepy uses the spare space before shrinking the text. Row height also limits how large the text can get. (PR #576)
+
+### Import from Banner and Stud.IP
+
+- **Banner** reads registered classes on the Student Detail Schedule page, including separate meetings with their own dates and times. Open that page and select the option to import the current page. The directory now lists McGill University and Saint Mary's University in Canada. (PR #579)
+- **Stud.IP** uses the teaching dates and weekly timetable for the semester you select. The directory now lists Leibniz Universität Hannover and the University of Oldenburg in Germany. (PR #580)
 
 ## Improvements and Fixes
 
-- **Import flow regressions from the recent rewrite were restored:** overwriting the current schedule from an imported file, appending an externally-opened file to the current schedule, and the warning when a day would stack more than two overlapping courses are all back, each re-verified against the current import pipeline (PR #571). The import-draft "resume or discard" entry is back on the add-schedule page's top-right icon, where it was before the rewrite moved it onto the schedule-management page (PR #568, #575).
-- **Import drafts are more reliable:** a draft with an incomplete period row (missing a start or end time) no longer fails to decode entirely; the draft now remembers which schedule it targets instead of always creating a new one, and a merge-restore also updates a paused draft's target schedule ID if that schedule's ID changed (PR #568); it's deleted immediately after a successful write instead of lingering and risking a duplicate import; and exiting after courses have been parsed now offers to keep the draft (PR #568).
-- **Restoring a backup from iOS no longer crashes** when an integer preference such as the pre-class reminder minutes or undo depth has the wrong type or is out of range — that setting is now skipped instead (PR #565).
-- **Restoring a backup is more robust:** a restore first decodes the backup's database and preference data, then restores the database inside a single transaction, with preferences written file by file after that transaction commits; overwrite-restore now skips courses missing their owning schedule and reports how many courses it actually restored, matching what merge-restore already did; and merge-restore remaps widget and current-schedule preferences to the new schedule IDs — preferring a choice already made on this device, carrying holiday-swap mappings along with the remapped schedule, and skipping any reference it can't resolve (PR #566).
-- **Backups cover more settings and report more clearly:** Android's own backup and device-transfer now also include today-widget appearance and wide-week-grid settings (custom themes were already included); a restore now tells you specifically when you picked the wrong file, the backup is from a newer app version, or the file is corrupted, and lists any modules it couldn't recognize after a successful restore (PR #566).
-- **Deleting the default schedule now hands off cleanly:** the most recently created of the remaining schedules becomes the new default; deleting the current schedule switches to the default, and undo/redo restore the right selection and holiday-swap mappings too (PR #566).
-- **Seasonal period schedules are preserved:** updating courses from your school keeps the shared period schedule's base times; adding or editing a pre- or post-class period only rewrites the period that changed, and a pre-class period now also works together with seasonal schedules (PR #566).
-- **Course counts are consistent:** import previews, school-sync setup, schedule editing, and export all count courses by name, merging multiple sessions of the same course; a course with some sessions in conflict and others not can count toward both (PR #566).
-- **Deleting or editing a schedule's undo history is more durable:** undoing a schedule deletion now restores its holiday-swap mappings too; deleting a nonexistent course, an empty course group, or a nonexistent course group no longer leaves a no-op step on the undo stack (deleting a schedule itself still takes its snapshot first); a failed undo or redo no longer silently drops that step; and when editing a schedule, its courses, or its period schedule, the database write and its undo snapshot now happen inside the same transaction (switching the default schedule and other operations keep their own path, and the undo manager keeps separate in-memory state) (PR #566).
-- **File import handles more encodings and sizes:** the file picker and Open-with now share the same reader, supporting UTF-8, BOM UTF-16, and GBK-compatible Chinese CSV files, with a 5 MB limit and a clear message for an oversized, empty, or unreadable file (PR #566).
-- **Export/import round-tripping is more accurate** for ICS calendar files — re-importing now restores odd/even-week events, generates a specified week's events from its actual date, looks up times by period number, and no longer misaligns the teacher name and custom times when the room is left blank (odd/even-week export itself already worked before this release) — WakeUp-compatible JSON and share text (remarks, alias, and color mode are preserved; a weekday outside 1–7, a duration under one period, or a non-positive period number with no valid basis is now rejected instead of silently stored), and CSV/HTML table imports (more Chinese weekday spellings are recognized, and rows that can't be parsed are reported) (PR #566).
-- **Native-format sharing and export are more reliable:** the native-format share option now actually produces a `.sleepy` file; export and sharing for a schedule bound to its own period schedule use whichever period schedule is in effect that day; a link that's too large now suggests sharing a file instead; and invalid filename characters are replaced and incomplete downloads are cleaned up after a failed save (PR #566).
-- **The native file format round-trips more completely:** a period 0 or a negative period with an explicit time now keeps its course and pre-class attributes; an undeclared period 0 is treated as period 1 with a warning; and a round trip no longer breaks lines on carriage returns or silently drops a repeated schedule header (PR #566).
-- **Writing to the system calendar keeps a file-imported course's custom start/end time** instead of falling back to the period default (PR #567).
-- **A large pass unified UI styling app-wide:** dialog action buttons, pill and rounded-corner shapes, glass card corners, the subpage top bar, bottom-sheet titles, and radio/checkbox controls now all go through shared components instead of each screen implementing its own; in-page feedback now uses an inline banner instead of a toast that doesn't follow the theme; the course-edit save button is pinned to the bottom instead of requiring a scroll; and several hardcoded Chinese strings in import, locale, and widget-naming screens now follow the app's language setting (PR #566, #569).
-- **General UI cleanup:** extra whitespace, line spacing, and inconsistent padding were cleaned up across the reminders page and others, for both the classic and Liquid Glass styles (PR #574); the Today widget's course-name text reverted to 11sp so it no longer crowds the card edge, a regression from an earlier appearance-settings change (PR #572).
-- **The in-app debug console was hardened:** turning debug mode off now actually resets the virtual clock, mock-response rules, and directory overrides instead of leaving them active; requests are now size-limited and rejected if they look like they came from a browser; failed unlock/enable attempts return a proper error instead of a fake success; the About-page debug panel can show and copy the current token; and a reset no longer wipes a user's saved schedules by name-keyword matching — it now requires an explicit confirmation and only ever touches its own internal tables (PR #567).
-- **The clock debug interface no longer reads system time twice per request**, which could return a response off by a millisecond across a boundary (PR #577).
-- README rewritten in English and Chinese with freshly captured cloud screenshots replacing every old image (PR #570); the screenshot pipeline is now PR-label-triggered and automatically retaken before each release (PR #573).
+### Import and export
 
-### Reminders, holidays, and widget data
+- Open **Import drafts** at the top right of either Add timetable or Add course to resume a school import or confirm deletion. You can keep a draft when leaving after courses load, even with a partially filled period. Resuming remembers the destination timetable, including after a backup merge. Saving the courses clears the draft. (PR #568, #575)
+- When opening a file from another app, choose a new timetable or append to the one on the home screen. For text, file and timetable imports into an existing timetable, you can also replace it after reviewing the name, start date and period times. Backing up the original is on by default. (PR #571)
+- Tap anywhere on a course row to select it, then confirm at the bottom of the screen. When updating from school, you can see when changes are being saved. Import dialogs show the result of exporting a diagnostic report. (PR #566)
+- The preview lists dates when more than two courses overlap. Appending shows only dates newly pushed over that limit. The preview, school setup, timetable editor and export count repeated meetings of the same course name once. (PR #566, #571)
+- The file picker and Open with accept up to 5 MiB of timetable text, including UTF-8, UTF-16 with a byte order mark and GBK-compatible CSV. CSV and HTML imports recognize more Chinese weekday names and report skipped rows. (PR #566)
+- Sharing in Sleepy's own format creates a `.sleepy` file. It preserves explicitly timed periods before period 1 and handles line breaks in fields. A course in period 0 or earlier needs a matching time entry. Otherwise, import moves it to period 1 and shows a warning. (PR #566)
+- Exports use the timetable’s active period times. Sleepy cleans up file names and removes incomplete downloads when a write fails. If a share link is too large, you can send a file instead. (PR #566)
+- ICS export uses the actual dates of selected weeks and looks up times by period number. Reimport preserves odd and even weeks, teacher names and custom times even when the room is blank. WakeUp-compatible JSON retains notes, aliases and color mode. System calendar entries keep custom start and end times. (PR #566, #567)
 
-- Overlapping pre-class reminders for different courses at the same time can now show separately: with the fluid-cloud (Dynamic Island–style) reminder, other schedules that also have reminders on fall back to a normal banner (PR #566).
-- Changing the system time or time zone now correctly reschedules course reminders, auto-DND, and widget refreshes; alarms are computed in the app's schedule time zone (currently `Asia/Shanghai`), and the daily digest reschedules the next reminder after it fires (PR #566).
-- The wide today and two-day widgets now also refresh when a class ends, and home-screen widgets gained a scheduled refresh across midnight; a database read failure keeps the widget's last content instead of blanking it, and removing a widget cleans up its saved instance settings (PR #566).
-- A failed automatic holiday-calendar fetch now backs off for five minutes before retrying for that year; manual refresh is unaffected (PR #566).
+### Backups, editing and undo
+
+- Older iOS backups now restore integer settings such as reminder minutes and undo depth using the types Android expects. Invalid values are skipped. Android system backup and device transfer include custom themes. Sleepy's widget backup also includes Today appearance and wide week grid settings. (PR #565, #566)
+- Restore distinguishes unrelated files, backups from a newer format and damaged archives. It checks the database and preferences before writing. Database changes commit together, then preferences are applied file by file. Restore skips courses whose timetable is missing, reports the restored count and identifies unrecognized modules. Merging reconnects timetable references while respecting local selections. (PR #566)
+- Deleting the default timetable makes the newest remaining one the default. Deleting the selected timetable switches to the default. Undo restores the selection and holiday swaps. A failed undo or redo keeps the step available to retry. (PR #566)
+- School updates preserve the shared base hours when a seasonal timetable is active. Editing a period before or after regular classes updates just that period. The course editor keeps Save at the bottom of the screen. Date pickers open on the selected date. You can tap the entire custom time row when rescheduling a class. (PR #566)
+
+### Reminders, widgets and appearance
+
+- Reminders use the timetable’s time zone. Simultaneous reminders can appear separately. When the current timetable uses the live notification, other enabled timetables use banners. Changing the system clock or time zone reschedules reminders, Do Not Disturb and widget updates. A failed automatic holiday refresh waits five minutes before retrying for the same year. (PR #566)
+- Wide Today and Two-Day widgets refresh at the end of class. Widgets refresh across midnight, keep their last content on database read errors and clear instance settings when removed. Tapping the footer or capsule opens the widget editor. Single-column Today rows use 11 sp for course names. The week grid distinguishes an empty week from a missing timetable. Widget previews reflect the theme and the size of the widget on your home screen. (PR #566, #572)
+- An empty timetable keeps its toolbar. Today and course details give long times and field labels more room. Screen readers announce the previous and next week buttons. (PR #566)
+- The custom theme editor opens on its own page and asks before discarding edits. Custom colors adjust for contrast. Classic and Liquid Glass now share more consistent spacing and text styles in reminders, settings and dialogs. Import, widget and language screens follow the app language more closely. (PR #566, #569, #574)
+- In About, you can view the debug console address, reveal the token and check when it expires. Turning it off asks for confirmation and resets the virtual clock, mock rules and directory overrides. The console checks request origins and includes open dialogs in screenshots. Session reset keeps import drafts by default. The clock response uses one time reading. (PR #567, #577)
 
 ## Known Limitations
 
-- `CourseEditScreenFlowTest`'s `filledCardsAndPickedColorAreCarriedIntoExistingCourse` case has intermittently timed out on CI (most recently on the #574 run). PR #566 and #576 each made changes to the scroll-into-view sequencing that are plausible fixes, and PR #577 added failure diagnostics, but as of this release the exact cause hasn't been confirmed fixed — it passed cleanly in this release's own test run, but watch for a recurrence.
-- PR #566 and #567 are very large squashed changes (116 and 35 sub-commits respectively) spanning dozens of files each. Beyond the full automated test suite, lint, and the attribution contract, these were not all individually re-verified by hand for this release.
-- The rewritten README's screenshots and the new grid card-text settings preview have not been checked across different screen densities or tablet layouts.
+The four new school entries have been checked against public pages and sample data. Student account imports are still unverified. For Banner, check the semester start date and add any classes with times marked TBA. Stud.IP requires access to the school's REST API and returns a typical week. Check alternating weeks, cancellations and holidays before saving.
 
 ## Verification
 
-- Mainline baseline for this release covers v1.1.1 (`02519867a`) through PR #565, #566, #567, #568, #569, #570, #571, #572, #573, #574, #575, #576, and #577.
-- Local pre-tag verification on the merge candidate: `./gradlew :app:testDebugUnitTest :app:lintDebug` (1835 tests, 0 failures, 0 errors; lint 0 errors / 395 warnings, within the project's accepted baseline), `scripts/test_attributions.py` (6/6 passed), and `./gradlew :app:assembleRelease` all succeeded.
-- The tag-triggered Release workflow reruns unit tests, builds production-signed APKs, verifies their signing certificates against the release keystore, and attaches `sha256sums.txt`.
-- Release version: `versionName 1.1.2`, `versionCode 10102`, derived from tag `v1.1.2`.
-- APK SHA-256 values are listed in `sha256sums.txt` attached to this release (the pre-tag local build above used placeholder version 1.1.1 and is not the shipped artifact).
-- All 13 pull requests in this release were authored by the maintainer (@lingion); no external contributors this round.
+- Before publishing, GitHub Actions runs the app and Liquid Glass runtime tests, runs Android lint and checks the version and signing certificate of each release APK.
+- Android version 1.1.2, version code 10102. The release includes arm64-v8a, armeabi-v7a, x86_64 and universal APKs. Check each download against `sha256sums.txt`.
 
 # Sleepy v1.1.2
 
-课表网格卡片和左侧节次栏新增了细粒度的文字控制，导入流程恢复了此前重写时漏掉的几项功能，全仓做了一轮界面样式统一，调试控制台也做了加固。
+这次可以单独调整网格卡片上的两段文字，在添加课表和添加课程时继续导入草稿，从其他应用打开文件时也可以新建课表或追加到首页当前课表。
 
 ## 新增功能
 
-### 网格卡片文字与节次栏可调
+### 调整网格卡片文字和节次栏
 
-设置 → 课表显示 → 网格现在有一个「卡片文字」页面，带实时预览：课程名和教室/教师各自有独立的字号、最多行数和上下/左右位置（存成卡片剩余空间的 0 到 1 比例，卡片大小变化也不会失效）。左侧节次栏同样新增了自己的字号和栏宽滑杆（70% 到 150%，一键恢复默认）；宽度和字号联动求解，文字变长时栏会变宽，空间不够时先缩字再避免时间被截断。新增的八项偏好随偏好备份迁移，设置页预览现在和真实网格用同一套尺寸逻辑，调整时看到的就是最终效果（PR #576）。
+打开「我的」里的「课表设置」，在「视图专属设置」中点「卡片文字」。课程名和下方的教室或教师信息可以分开预览，各自调整字号和上下、左右位置。字号范围为 70% 到 160%，课程名的行数上限可设为 1 到 10 行，默认 6 行。副信息可设为 1 到 6 行，默认 2 行。隐藏副信息后，页面只显示课程名的调节项。（PR #576）
+
+在「节次表头」里，字号和栏宽都能在 70% 到 150% 之间单独调整，也能一起恢复默认值。预览和实际课表共用一套尺寸规则。收窄节次栏时会先用掉留白，再按需缩小文字。字号能放大到什么程度也取决于行高。（PR #576）
+
+### 从 Banner 和 Stud.IP 导入课表
+
+- **Banner** 支持读取已注册课程及各个上课时段的日期和时间。打开 Student Detail Schedule，选择「导入此页」。目录新增加拿大麦吉尔大学和圣玛丽大学。（PR #579）
+- **Stud.IP** 按所选学期读取授课起止日期和每周课表。目录新增德国汉诺威莱布尼茨大学和奥尔登堡大学。（PR #580）
 
 ## 改进与修复
 
-- **恢复了导入流程在上次重写中丢失的几项功能：** 从文件导入时覆盖当前课表、把外部打开的文件追加到当前课表、以及某天课程叠加超过两层时的提示，三项都已恢复并对照当前导入流程重新核实（PR #571）。导入草稿「继续或放弃」的入口回到了添加课表页右上角的图标——重写时它曾被挪到课表管理页（PR #568、#575）。
-- **导入草稿更可靠：** 草稿里某一节只填了开始或结束时间时不再整份解码失败；草稿现在会记住自己原本要写入的课表，而不是总新建一张，合并恢复时若该课表编号发生变化，暂存的草稿也会同步更新目标编号（PR #568）；写入成功后立即删除草稿，不再滞留导致重复导入的风险；抓到课程后退出会询问是否保留草稿（PR #568）。
-- **恢复 iOS 备份不再崩溃：** 课前提醒分钟数、撤销深度等整数设置若类型不对或超出范围，现在会直接跳过该设置，而不是导致崩溃（PR #565）。
-- **课表备份与恢复更稳：** 恢复时先解析备份中的数据库和偏好数据，再把数据库恢复放进同一个事务；偏好则在该事务提交后逐文件写入。覆盖恢复现在会跳过缺少所属课表的课程，并按实际恢复的课程数给出提示，这与合并恢复原有的做法一致；合并恢复会把小组件和当前课表偏好重新映射到新的课表编号——优先沿用本机已有的选择，调休映射随课表一起迁移，无法对应的引用则直接跳过（PR #566）。
-- **备份覆盖的设置更多，提示也更明确：** Android 系统备份与换机迁移现在也包含今日小组件外观和宽版周视图设置（自定义主题此前已经包含）；恢复时会具体提示选错文件、备份版本过新或文件损坏，恢复成功后还会列出无法识别的模块（PR #566）。
-- **删除默认课表后的交接更顺畅：** 剩余课表中最新创建的一张会成为新的默认课表；删除当前课表时会切到默认表，撤销和重做也会一并恢复正确的选中状态和调休映射（PR #566）。
-- **季节作息得到保留：** 从教务更新课程时会保留共享作息表的基准时间；新增或修改课前、课后时段时只写回改过的那一节，课前时段现在也能和季节作息共同生效（PR #566）。
-- **课程门数统计更一致：** 导入预览、教务配置、课表编辑和导出现在都按课程名统计，同一门课的多个上课时段会合并计数；部分时段冲突、部分不冲突的课程可以同时计入两边（PR #566）。
-- **删除或编辑课表的撤回历史更耐用：** 撤回删除课表时会一并恢复调休映射；删除不存在的课程、空课程组或不存在的课程组不再在撤回栈上留一条空操作（删除课表本身仍会先拍快照）；撤回或重做失败时不再悄悄丢掉那一步；修改课表、课程或作息时，相关的数据库写入与撤销快照现在放进同一个事务（切换默认课表等操作走的是另一条路径，撤销管理器也保留独立的内存状态）（PR #566）。
-- **文件导入支持更多编码和大小：** 文件选择器与「用其他应用打开」现在共用同一套读取逻辑，支持带 BOM 的 UTF-8、UTF-16，兼容 GBK 的中文 CSV 文件；上限为 5 MB，文件过大、为空或读取失败都有明确提示（PR #566）。
-- **导入导出的格式往返更准确：** ICS 日历文件方面，重新导入现在能恢复单双周事件、按实际日期生成指定周次的事件、按节号查时间；教室留空时教师和自定义时间也不再错位（单双周导出本身在本版之前就已支持）；WakeUp 兼容 JSON 与分享文本方面，备注、别名和颜色模式得以保留，星期超出 1 至 7、持续节数小于 1、或缺少有效依据的非正节号现在会被拒绝而不是悄悄存入；CSV、HTML 表格导入方面，能识别更多星期写法，解析不了的行会被报告（PR #566）。
-- **原生格式的分享与导出更可靠：** 分享菜单里的原生格式选项现在真的会生成 `.sleepy` 文件；绑定了独立作息表的课表在导出和分享时统一使用当天实际生效的作息；链接容量超限时会提示改用文件分享；课表名中的非法文件名字符会被替换，保存失败时还会清理下载目录中的待定文件（PR #566）。
-- **原生文件格式的往返更完整：** 文件声明了具体时间的第 0 节或负数节次现在能保留课程和课前时段属性；未声明的第 0 节按第 1 节处理并提醒；往返时不再因回车符而断行，也不再静默忽略重复出现的课表表头（PR #566）。
-- **写入系统日历时会保留文件导入课程的自定义起止时间**，不再回退成该节次的默认时间（PR #567）。
-- **一轮大范围改动统一了全仓的界面样式：** 弹窗动作按钮、胶囊与圆角形状、玻璃卡片圆角、二级页面顶栏、底部弹层标题、单选与复选控件现在都走共享组件，不再各页各写一套；页面内反馈改用跟随主题的提示条，不再用不跟随主题的系统吐司；课程编辑页的保存按钮固定在底部，不用滑到底才能按；导入、多语言与小组件命名页面里的若干中文硬编码文案也改成跟随应用语言（PR #566、#569）。
-- **界面细节清理：** 清理了提醒页等多个页面里多余的空白、行距和不一致的内边距，经典和液态玻璃两种风格都包括（PR #574）；今日小组件的课名字号改回 11sp，不再贴住卡片边缘——这是此前外观设置改动带来的一处回归（PR #572）。
-- **应用内调试控制台做了加固：** 关闭调试模式现在会真正复位虚拟时钟、模拟响应规则和目录覆盖，而不是让它们继续生效；请求现在有大小限制，看起来像是浏览器发来的请求会被拒绝；解锁或开启失败时返回正确的错误而不是假装成功；关于页的调试面板可以查看并复制当前令牌；重置不会再按名称关键词误删用户自己的课表——现在需要显式确认，且只会动到控制台自己的内部表（PR #567）。
-- **时钟调试接口不再每次请求读两次系统时间**，此前这可能导致跨毫秒边界时返回的时间相差一毫秒（PR #577）。
-- README 中英文全文重写，全部配图换成云端重新拍摄的截图（PR #570）；截图流水线现在支持按 PR 标签触发，并会在每次发版前自动重拍（PR #573）。
+### 导入与导出
 
-### 提醒、节假日与小组件数据
+- 添加课表和添加课程时，点右上角的「导入草稿」就能继续教务导入，删除时会先请你确认。抓到课程后退出可以保留草稿，作息时间只填了一半也能重新打开。合并恢复备份后，草稿仍能找到对应课表。课程写入成功后会清除这份草稿。（PR #568、#575）
+- 从其他应用打开文件时，可以新建课表，也可以追加到首页正在显示的课表。向已有课表导入文本、文件或另一张课表时，还可以选择「覆盖当前课表」，核对名称、开学日期和作息后再写入。「备份原课表」默认开启。（PR #571）
+- 点课程所在行的任意位置就能勾选，在页面底部确认。从教务更新课表时，页面会显示写入进度。导出排查包后，可以直接在导入弹窗里看到结果。（PR #566）
+- 导入预览会列出课程重叠超过两层的日期。追加时只提示本次新增的超限日期。导入预览、教务配置、课表编辑和导出按课程名统计门数，同一门课的多个时段只算一门。（PR #566、#571）
+- 文件选择器和「用其他应用打开」都能读取最大 5 MiB 的课表文本，支持 UTF-8、带字节序标记的 UTF-16 和兼容 GBK 的中文 CSV。导入 CSV 和 HTML 时能识别更多中文星期写法，并提示跳过的行。（PR #566）
+- 选择原生格式分享会生成 `.sleepy` 文件，保留明确标注时间的课前节次和字段内换行。第 0 节及更早的课需要有对应的时间行，缺少时会按第 1 节导入并提示。（PR #566）
+- 导出使用课表当天生效的作息。保存时会处理文件名中的特殊字符，写入失败会清理未完成的下载项。课表超出链接容量时会提示改用文件分享。（PR #566）
+- 导出 ICS 时按指定周次的实际日期生成事件，按节号查找时间。重新导入时保留单双周，教室留空也能正确读取教师和自定义时间。兼容 WakeUp 的 JSON 保留备注、别名和颜色模式。写入系统日历时保留自定义起止时间。（PR #566、#567）
 
-- 同一时段多门课程的课前提醒现在可以分开显示：使用流体云提醒时，其他同样开启了提醒的课表会改用普通横幅提醒（PR #566）。
-- 更改系统时间或时区后，课程提醒、自动勿扰和小组件刷新现在都能正确重新安排；闹钟统一按应用课表所用的时区（目前为 `Asia/Shanghai`）换算，每日摘要触发后也会重新安排下一次提醒（PR #566）。
-- 宽版今日、双日小组件现在也会在课程结束时刷新，桌面小组件新增了跨日的刷新安排；数据库读取失败时会保留小组件原有内容而不是清空，删除小组件时也会清理对应的实例设置（PR #566）。
-- 节假日数据自动拉取失败后，同一年份会暂停重试五分钟；手动刷新不受影响（PR #566）。
+### 备份、编辑与撤回
+
+- 恢复旧版 iOS 备份时，课前提醒分钟数、撤回深度等整数设置按 Android 需要的类型写入，跳过无效值。Android 系统备份和换机迁移新增自定义主题。Sleepy 备份中的小组件模块新增今日小组件外观和宽版周网格设置。（PR #565、#566）
+- 恢复时会分别提示文件类型不符、备份格式版本过高和文件损坏。写入前先解析数据库和偏好数据。数据库写入在同一个事务中完成，随后逐文件写入偏好。恢复时会跳过缺少所属课表的课程，报告实际恢复数量，并列出未识别的模块。合并恢复会重新关联课表编号，优先保留本机已有选择。（PR #566）
+- 删除默认课表时，剩下的课表中最新创建的一张成为默认课表。删除当前课表会切换到默认课表，撤回时一并恢复选中状态和调休映射。撤回或重做失败后可以重试这一步。（PR #566）
+- 使用季节作息时，从教务更新课程会保留共享作息的基准时间。编辑课前或课后时段只改动对应节次。课程编辑页的保存按钮固定在屏幕底部。日期选择器会定位到已选日期，调课时点「自定义时间」整行都能切换。（PR #566）
+
+### 提醒、小组件与界面
+
+- 提醒按课表时区安排，同一时刻的多门课可以分别提醒。当前课表使用流体云时，其他开启提醒的课表使用横幅。修改系统时间或时区后，应用会重新安排提醒、上课勿扰和小组件刷新。节假日自动更新失败后，同一年份间隔五分钟再试。（PR #566）
+- 宽版今日和双日小组件会在下课时刷新。小组件支持跨日刷新，读取数据库失败时保留上次内容，移除时清理该实例的设置。点页脚或胶囊可进入编辑页。今日小组件单栏课名使用 11 sp。周网格会区分本周无课和还没创建课表，编辑预览会参考桌面上的实际尺寸和主题。（PR #566、#572）
+- 空课表保留顶栏。今日页的时间和课程详情里的字段名能按内容加宽。读屏时能听到上一周和下一周按钮的用途。（PR #566）
+- 自定义主题有了独立的编辑页，会按对比度调整配色，退出时会先确认是否放弃修改。经典和液态玻璃两种风格统一了提醒、设置和弹窗里的多处间距和文字样式。导入、小组件和语言页面补齐了跟随应用语言的文案。（PR #566、#569、#574）
+- 关于页可以查看调试控制台的地址、令牌及到期时间。关闭时会先请你确认，再复位虚拟时钟、模拟规则和目录覆盖。控制台会校验请求来源，截图也会包含打开的弹窗。重置会话默认保留导入草稿，时钟接口每次响应只读取一次时间。（PR #567、#577）
 
 ## 已知限制
 
-- `CourseEditScreenFlowTest` 的 `filledCardsAndPickedColorAreCarriedIntoExistingCourse` 用例在 CI 上偶发超时（最近一次是 #574 那次构建）。PR #566 和 #576 都对滚动定位的时序做了看起来合理的修正，#577 又补充了失败诊断，但截至本次发版，具体原因并未被确认修复——本次发版自己跑的测试里这个用例干净通过，但仍需留意是否复发。
-- PR #566 和 #567 都是体量很大的压缩提交（分别压缩了 116 条和 35 条子提交），各自涉及几十个文件。除了完整的自动化测试套件、lint 和致谢契约检查之外，本次发版没有对其中每一处改动逐一人工复核。
-- 重写后 README 的截图和网格卡片文字设置的新预览，尚未在不同屏幕密度或平板布局下验收。
+四所新增学校已核对公开入口并用样例测试，学生账号登录后的导入仍待验证。使用 Banner 时请核对开学日期，时间标为 TBA 的课程需另行补录。Stud.IP 需要学校开放相应的 REST 接口，返回的是典型周课表，保存前请核对隔周课、临时停课和节假日。
 
 ## 验证
 
-- 本次主线基线范围为 v1.1.1（`02519867a`）至 PR #565、#566、#567、#568、#569、#570、#571、#572、#573、#574、#575、#576 以及 #577。
-- 本地打标签前对合入候选的验证：`./gradlew :app:testDebugUnitTest :app:lintDebug`（1835 项测试、0 失败、0 错误；lint 0 错误 / 395 条警告，在项目既有基线之内）、`scripts/test_attributions.py`（6/6 通过）、`./gradlew :app:assembleRelease` 均成功。
-- 标签触发的 Release 工作流会重新运行单元测试、构建正式签名 APK、核对 APK 签名证书与发布密钥，并附带 `sha256sums.txt`。
-- 版本号：`versionName 1.1.2`，`versionCode 10102`，由标签 `v1.1.2` 派生。
-- 各 APK 的 SHA-256 写在随本版本附带的 `sha256sums.txt` 中（上面本地打标签前的构建用的是占位版本号 1.1.1，不是最终发布产物）。
-- 本次发版全部 13 个 PR 均由维护者本人（@lingion）提交，本轮没有外部贡献者。
+- 发布前，GitHub Actions 会运行应用单元测试、液态玻璃运行时测试和 Android lint，并核对每个正式 APK 的版本和签名证书。
+- Android 版本 1.1.2，版本码 10102。提供 arm64-v8a、armeabi-v7a、x86_64 和通用 APK，下载后可用 `sha256sums.txt` 核对文件。
