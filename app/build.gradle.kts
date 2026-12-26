@@ -75,7 +75,9 @@ val catalogTestResources = tasks.register<Sync>("catalogTestResources") {
 
 android {
     namespace = "com.lingion.sleepy"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "com.lingion.sleepy"
