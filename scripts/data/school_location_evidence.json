@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "generatedAt": "2026-10-15",
-  "catalogCount": 2890,
+  "catalogCount": 2892,
   "cityMappedCount": 2795,
-  "unresolvedCount": 95,
+  "unresolvedCount": 97,
   "coverageCounts": {
     "explicit-official-campus-or-rename-address": 3,
     "recorded-city-mapping": 2545,
-    "unresolved": 95,
+    "unresolved": 97,
     "verified-campus-address": 1,
     "verified-current-admissions-directory-address": 1,
     "verified-current-campus-or-successor-address": 96,
@@ -24,7 +24,7 @@
   "inputs": [
     {
       "path": "app/src/main/assets/schools.json",
-      "sha256": "88596c354d74e4b7253ad4b5f8e4af178626ccd1beb003f33075014d989ebdef"
+      "sha256": "b0f1ba76cd373eeac2b815db84449fe7a4dec42cefd76d6d3f86913ea9fe5498"
     },
     {
       "path": "app/src/main/assets/school_cities.json",
@@ -40,14 +40,14 @@
     },
     {
       "path": "scripts/data/school_location_research.json",
-      "sha256": "251fe2790e72e50e746ab447457adc24cc7ad5caa942248bb59dbcdcbc4c1260"
+      "sha256": "b6d8ed40c1c7f6009f29fc940b79af7ec537f660ccb5130f9ade9cf80eb118be"
     }
   ],
   "statusCounts": {
     "campus_or_import_unverified": 43,
     "graduate_relation_unverified": 4,
     "historical_or_alias_unverified": 3,
-    "legacy_unresolved": 14,
+    "legacy_unresolved": 16,
     "mapped": 2795,
     "official_no_city": 31
   },
@@ -78,6 +78,38 @@
         "香港": "Hong Kong SAR（官方双语地址）"
       },
       "reason": "existing city mapping; explicit source/override metadata retained"
+    },
+    {
+      "name": "Leibniz Universität Hannover",
+      "status": "legacy_unresolved",
+      "cities": null,
+      "precision": "none",
+      "sourceId": null,
+      "sourceUrl": null,
+      "sourceDate": null,
+      "reason": "no exact-name location source in the frozen research snapshot",
+      "researchEvidence": {
+        "path": "scripts/data/school_location_research.json",
+        "name": "Leibniz Universität Hannover",
+        "searchCount": 0,
+        "probeCount": 0
+      }
+    },
+    {
+      "name": "University of Oldenburg",
+      "status": "legacy_unresolved",
+      "cities": null,
+      "precision": "none",
+      "sourceId": null,
+      "sourceUrl": null,
+      "sourceDate": null,
+      "reason": "no exact-name location source in the frozen research snapshot",
+      "researchEvidence": {
+        "path": "scripts/data/school_location_research.json",
+        "name": "University of Oldenburg",
+        "searchCount": 0,
+        "probeCount": 0
+      }
     },
     {
       "name": "七台河职业学院",

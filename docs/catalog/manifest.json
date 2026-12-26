@@ -1,12 +1,12 @@
 {
   "generatedAsOf": "2026-10-14",
-  "baselineCount": 353,
-  "catalogCount": 2890,
+  "baselineCount": 355,
+  "catalogCount": 2892,
   "prunedNoEntryCount": 1250,
   "statusCounts": {
     "supported": 354,
     "grad_supported": 3,
-    "unverified": 2482,
+    "unverified": 2484,
     "grad_unverified": 51
   },
   "sourceCounts": {
@@ -21,7 +21,7 @@
   "sources": [
     {
       "path": "scripts/data/school_catalog_baseline.json",
-      "sha256": "e25b01e76cf4bab7b428c731d86e45d1b50778ce50eafed231f6f72188facc0e"
+      "sha256": "ee22dc8bcc35b6d1a0271b8c4efdb0e1fe4bea87ad8aa1b79fd8e083bcce8db2"
     },
     {
       "path": "scripts/data/official_schools.json",
@@ -45,7 +45,7 @@
     },
     {
       "path": "scripts/data/school_url_evidence.json",
-      "sha256": "91d19cd28cef11c4081fbb52f87933c973926962d2640fda029cd8db4e8e0602"
+      "sha256": "ec0b5972736588a4b1e6d60b15c9c88477e997e4698ff15a002ffce21b823980"
     },
     {
       "path": "scripts/data/school_catalog_domain_reference.json",
@@ -59,12 +59,12 @@
   "matchingPolicy": "Exact trimmed full names plus reviewed school_catalog_renames.json; no fuzzy aliases or graduate/campus suffix removal. Historical source rows remain independently traceable.",
   "ownershipAudit": {
     "evidenceCounts": {
-      "unknown": 2278,
+      "unknown": 2280,
       "verified": 746,
       "contradicted": 1
     },
     "actions": {
-      "retained-existing-config-ownership-unresolved": 142,
+      "retained-existing-config-ownership-unresolved": 144,
       "ownership-confirmed": 746,
       "retained-wakeup-declared-owner": 590,
       "retained-wakeup-662-declared-owner": 1304,
@@ -2897,6 +2897,22 @@
         "ownershipStatus": "unknown",
         "action": "retained-existing-config-ownership-unresolved",
         "operationalUrl": "https://webvpn.bupt.edu.cn/",
+        "authenticatedImportTested": false
+      },
+      {
+        "catalogId": "L_Leibniz Universität Hannover",
+        "name": "Leibniz Universität Hannover",
+        "ownershipStatus": "unknown",
+        "action": "retained-existing-config-ownership-unresolved",
+        "operationalUrl": "https://studip.uni-hannover.de/",
+        "authenticatedImportTested": false
+      },
+      {
+        "catalogId": "U_University of Oldenburg",
+        "name": "University of Oldenburg",
+        "ownershipStatus": "unknown",
+        "action": "retained-existing-config-ownership-unresolved",
+        "operationalUrl": "https://elearning.uni-oldenburg.de/",
         "authenticatedImportTested": false
       },
       {

@@ -76733,6 +76733,46 @@
       "defects": [
         "新增解析器注册使历史准入记录进入归属校验。这里只复用已保存的探测结果，没有重新联网，也没有认证导入证明。"
       ]
+    },
+    {
+      "catalogId": "L_Leibniz Universität Hannover",
+      "name": "Leibniz Universität Hannover",
+      "url": "https://studip.uni-hannover.de/",
+      "source": "baseline",
+      "checkedAt": "2026-12-26",
+      "http": null,
+      "finalUrl": null,
+      "status": "unknown",
+      "confidence": "low",
+      "sources": [],
+      "defects": [
+        "Overseas adapter candidate added 2026-12-26 (Banner/Stud.IP wiring round). URL taken directly from the official public login/portal page located via web search (see JwBannerParser/JwStudIpParser KDoc for the cross-verified protocol evidence); no independent HTML-hash ownership probe was run in this pass, and no real account login has been used to confirm the schedule page import end-to-end."
+      ],
+      "proposedCorrection": null,
+      "title": null,
+      "probeError": null,
+      "availability": "unverified",
+      "authenticatedImportTested": false
+    },
+    {
+      "catalogId": "U_University of Oldenburg",
+      "name": "University of Oldenburg",
+      "url": "https://elearning.uni-oldenburg.de/",
+      "source": "baseline",
+      "checkedAt": "2026-12-26",
+      "http": null,
+      "finalUrl": null,
+      "status": "unknown",
+      "confidence": "low",
+      "sources": [],
+      "defects": [
+        "Overseas adapter candidate added 2026-12-26 (Banner/Stud.IP wiring round). URL taken directly from the official public login/portal page located via web search (see JwBannerParser/JwStudIpParser KDoc for the cross-verified protocol evidence); no independent HTML-hash ownership probe was run in this pass, and no real account login has been used to confirm the schedule page import end-to-end."
+      ],
+      "proposedCorrection": null,
+      "title": null,
+      "probeError": null,
+      "availability": "unverified",
+      "authenticatedImportTested": false
     }
   ],
   "methodology": [
