@@ -2,7 +2,7 @@
 
 感谢为 Sleepy 提供源码、数据、协议资料、设计参考和反馈的作者、维护者与使用者。
 
-本次核对日期为 2026-11-03，代码基线为 `3751fddb`。下表补齐现有学校与教务协议致谢之外的 195 项来源，并保留已有致谢入口。每项分别记录用途、许可状态和本仓库中的依据；调研、历史原型和间接参考不等同于当前依赖。
+本次核对日期为 2026-11-03，代码基线为 `3751fddb`。下表补齐现有学校与教务协议致谢之外的 198 项来源，并保留已有致谢入口。每项分别记录用途、许可状态和本仓库中的依据；调研、历史原型和间接参考不等同于当前依赖。
 
 ## 源码来源声明
 
@@ -268,6 +268,9 @@ SleepDown 的历史获取修订没有记录；2026-11-14 已用逐字节比对�
 | [SE2020-TopUnderstanding/BUAA-Campus-Tools-Frontend](https://github.com/SE2020-TopUnderstanding/BUAA-Campus-Tools-Frontend)，SE2020-TopUnderstanding | Not verified | Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted. | [docs/history/buaa-cross-verify-2026-09-06/attribution-candidates.json](docs/history/buaa-cross-verify-2026-09-06/attribution-candidates.json) |
 | [LabiKyo/buaa-jwgl-evaluator](https://github.com/LabiKyo/buaa-jwgl-evaluator)，LabiKyo | Not verified | Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted. | [docs/history/buaa-cross-verify-2026-09-06/attribution-candidates.json](docs/history/buaa-cross-verify-2026-09-06/attribution-candidates.json) |
 | [wyx-1236/BUAA-Java-ACP](https://github.com/wyx-1236/BUAA-Java-ACP)，wyx-1236 | Not verified | Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted. | [docs/history/buaa-cross-verify-2026-09-06/attribution-candidates.json](docs/history/buaa-cross-verify-2026-09-06/attribution-candidates.json) |
+| [minervaclient/minervaclient](https://github.com/minervaclient/minervaclient)，minervaclient | BSD-2-Clause | Banner 个人课表与教务页面结构调研。 | [docs/overseas-adapt-survey-part1.md](docs/overseas-adapt-survey-part1.md) |
+| [Glavin001/Self-Service](https://github.com/Glavin001/Self-Service)，Glavin001 | MIT | Banner 个人课表与教务页面结构调研。 | [docs/overseas-adapt-survey-part1.md](docs/overseas-adapt-survey-part1.md) |
+| [ralacher/banner-notifications](https://github.com/ralacher/banner-notifications)，ralacher | MIT | Banner 个人课表与教务页面结构调研。 | [docs/overseas-adapt-survey-part1.md](docs/overseas-adapt-survey-part1.md) |
 
 ## 厂商与平台资料
 
