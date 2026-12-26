@@ -3,7 +3,9 @@ package com.lingion.sleepy.ui.screen.edit
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
@@ -126,10 +128,24 @@ class CourseEditScreenFlowTest {
         UndoManager.clear()
     }
 
-    private fun waitFor(predicate: () -> Boolean) = compose.waitUntil(20_000) {
-        shadowOf(android.os.Looper.getMainLooper()).idle()
-        compose.waitForIdle()
-        predicate()
+    private fun waitFor(predicate: () -> Boolean) = try {
+        compose.waitUntil(20_000) {
+            shadowOf(android.os.Looper.getMainLooper()).idle()
+            compose.waitForIdle()
+            predicate()
+        }
+    } catch (e: ComposeTimeoutException) {
+        throw AssertionError("等不到要的界面状态。${screenState()}", e)
+    }
+
+    /** 超时时留下的现场: 选中的课表、列表滚动位置、界面上的文字和各自的纵坐标。 */
+    private fun screenState(): String {
+        val scroll = compose.onAllNodes(hasScrollToNodeAction()).fetchSemanticsNodes()
+            .map { it.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) }
+            .map { "${it?.value?.invoke()}/${it?.maxValue?.invoke()}" }
+        val texts = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text)).fetchSemanticsNodes()
+            .map { node -> node.config[SemanticsProperties.Text].joinToString("") { it.text } + "@" + node.boundsInRoot.top.toInt() }
+        return "选中课表=${model.state.value.selectedTableId} 滚动=$scroll 界面=$texts"
     }
 
     private fun rows() = runBlocking { repo.getCourses(table.id) }
