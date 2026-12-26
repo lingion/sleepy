@@ -52,8 +52,6 @@ Settings → Schedule Display → Grid now has a "Card Text" page with a live pr
 - APK SHA-256 values are listed in `sha256sums.txt` attached to this release (the pre-tag local build above used placeholder version 1.1.1 and is not the shipped artifact).
 - All 13 pull requests in this release were authored by the maintainer (@lingion); no external contributors this round.
 
----
-
 # Sleepy v1.1.2
 
 课表网格卡片和左侧节次栏新增了细粒度的文字控制，导入流程恢复了此前重写时漏掉的几项功能，全仓做了一轮界面样式统一，调试控制台也做了加固。
