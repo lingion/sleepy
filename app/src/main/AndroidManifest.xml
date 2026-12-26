@@ -2,8 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Glasmio targets API 31 and its SFCompose icons require API 28; Sleepy guards all Glasmio entry points behind API 31+ at runtime. -->
-    <uses-sdk tools:overrideLibrary="io.github.neoruaa.glasmio.ui,io.github.neoruaa.glasmio.glass,io.github.neoruaa.glasmio.core,io.github.neoruaa.glasmio.icons,com.nevoit.sfcompose.library" />
+    <!-- Glasmio targets minSdk 31; Sleepy guards all Glasmio entry points behind API 31+ at runtime. -->
+    <uses-sdk tools:overrideLibrary="io.github.neoruaa.glasmio.ui,io.github.neoruaa.glasmio.glass,io.github.neoruaa.glasmio.core,io.github.neoruaa.glasmio.icons" />
 
     <!-- Permissions: 仅课程表所需 -->
     <uses-permission android:name="android.permission.INTERNET" />

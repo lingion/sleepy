@@ -75,9 +75,7 @@ val catalogTestResources = tasks.register<Sync>("catalogTestResources") {
 
 android {
     namespace = "com.lingion.sleepy"
-    compileSdk {
-        version = release(37) { minorApiLevel = 2 }
-    }
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.lingion.sleepy"
@@ -271,7 +269,7 @@ dependencies {
     implementation(project(":liquid-glass-runtime"))
     implementation("io.github.kyant0:shapes:1.2.1")
     // Glasmio iOS 27 Liquid Glass Dock & TopBar controls (guarded at runtime for API 31+)
-    implementation("io.github.neoruaa.glasmio:glasmio-ui:0.1.7")
+    implementation("io.github.neoruaa.glasmio:glasmio-ui:0.1.4")
 
     // Room
     implementation(libs.room.runtime)
