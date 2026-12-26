@@ -108,11 +108,14 @@ gh workflow run "iOS Build" -f ref=master -f config=Release
 
 - **PR 可选项**：给 PR 加 `screenshots` 标签，按加标签时的代码拍一次。之后再推送不会自动重拍，需要时移除标签再加回去。这项检查不影响合并。
 - **手动运行**：`gh workflow run "README Screenshots" --repo lingion/sleepy --ref main`
-- **发版**：推送 `v*.*.*` tag 后，`release.yml` 先拍完全部截图，再开始构建和发布。有页面拍不出来就不会发布，模拟器偶发故障可在运行页点 **Re-run failed jobs** 补跑。
+- **发版 PR** 的源分支以 `release/` 开头。CI 在 `android-assemble` 里同时验证 Release 和截图专用 Debug 能成功打包。`android-unit-test-results` 保存对应提交的单测报告。排查失败时按提交查看作业日志，修复后在原分支继续跑 CI。
+- **发版**时，推送版本标签触发 Release。先运行单元测试和 lint，再从同一提交构建签名 Release 包和截图用的 x86_64 Debug 包。流水线核对包名、版本号、架构及正式签名后，把已构建的 Debug 包交给四台模拟器。截图包保留独立的应用 ID，页面上显示正式版本号。
 
-截图打包为 `readme-screenshots`，保留 14 天，下载链接在运行页的摘要里。浅色图在根目录，深色图同名放在 `dark/`。流程本身不会自动改 README 用的图：逐张看过后，用浅色图替换 `docs/screenshots/`，再运行 `python3 scripts/validate_readme_assets.py`（只做文件存在/图片合法/尺寸/双语引用一致的自动检查，不再要求逐图人工验收记录）。
+标签运行的单测和 lint 报告保存在 `release-checks`，与截图产物 `readme-screenshots` 一起保留 14 天。浅色图和专用的深色网格图在根目录，深色套图放在 `dark/`。模拟器会检查目标页、重复图片和明暗模式。发布前，流程从本次产物逐一取出 README 所需图片并运行 `scripts/validate_readme_assets.py`，再用官网已有的 `scripts/import-shots.py` 检查并转换两套图。检查通过才用已核验的 APK、校验文件和双语发布说明创建 GitHub Release。模拟器故障可在运行页选择 **Re-run failed jobs** 补跑。
 
-官网截图同步分两种情况：**随 tag 发版时**（`release.yml` 调用本流水线），发布成功后 `sync-site-screenshots` 作业会自动用同一批产物在 `lingion/sleepy-site` 开分支、跑 `scripts/import-shots.py`、开 PR 并设置 auto-merge，不需要手动操作（需要 `SLEEPY_SITE_DISPATCH_TOKEN` 对 sleepy-site 有写权限、该仓库已开 Allow auto-merge，否则留 `::warning::` 和待合并的 PR）。**PR 标签或手动 `workflow_run` 触发时**（只是想重拍看看效果，不随正式发布），不会自动同步官网，需要自己下载产物后在 sleepy-site 本地运行 `python3 scripts/import-shots.py <解压目录>` 再开 PR。
+发布后，`sync-screenshots` 使用校验过的图片更新两个仓库。有图片变化才创建 `screenshots/vX.Y.Z` 分支和 PR。Android 仓库在全部 CI 成功后校验 PR 的来源、改动范围、最新版本和提交，再合并 `docs/screenshots/`。官网 PR 由 GitHub 自动合并，`build-deploy` 通过后更新 `src/assets/screenshots/` 并触发部署。单独手动运行和 PR 标签触发只生成截图产物。
+
+`SLEEPY_SITE_DISPATCH_TOKEN` 需属于维护者，在两个仓库有写入内容和操作 PR 的权限，并能向官网发送发布事件。官网仓库需要启用自动合并。发版说明由维护者一次确认，截图和官网同步均通过自动检查。
 
 ---
 
