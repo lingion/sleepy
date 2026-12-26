@@ -45,7 +45,11 @@ data class PeriodHeaderPlacement(
     val labelLeft: Float,
     /** 元素矩形总宽 (px) = 当前 u 的 [PeriodHeaderMetrics.inkWidth]。 */
     val contentWidth: Float,
-)
+) {
+    fun scaledBy(factor: Float): PeriodHeaderPlacement =
+        if (factor == 1f) this
+        else PeriodHeaderPlacement(timeBaseLeft * factor, labelLeft * factor, contentWidth * factor)
+}
 
 /** 元素矩形左缘归零的排布: 谁在最左谁贴 0, 卡片宽 = 矩形宽。 */
 internal fun PeriodHeaderMetrics.solvePlacement(u: Float): PeriodHeaderPlacement {
@@ -61,14 +65,13 @@ internal fun PeriodHeaderMetrics.solvePlacement(u: Float): PeriodHeaderPlacement
 
 /**
  * 整列统一排布 (用户定稿 2026-09-30):
- *   ① 卡片宽 = 最宽行的包络宽 — 全列一张宽, 不再逐行收口;
+ *   ① 卡片宽 = 对齐后全列文字的包络宽 — 全列一张宽, 不再逐行收口;
  *   ② 每行三元素以基准行 (最宽) 对应元素的 middle point 对齐 —
  *      时间中点对时间中点, 标签中点对标签中点, 行间固有错开保留。
  *
  * 实现: 每行先按自身 solvePlacement 解出元素中点 (相对各自元素矩形),
- * 再平移到基准行坐标系, 使对应中点重合; 卡片统一为基准 contentWidth。
- * 平移后矩形可能越出 [0, contentWidth] — 由调用方保证基准行是最宽行
- * (越出即说明存在更宽行, 本函数取的 max 自动吸收)。
+ * 再平移到基准行坐标系, 使对应中点重合。时间更宽而标签更窄的行平移后会越出基准行,
+ * 所以最后按全列并集归零: 每行都落在 [0, contentWidth] 内, contentWidth 全列相同。
  */
 internal fun solveColumnPlacement(
     rows: List<PeriodHeaderMetrics>,
@@ -86,7 +89,7 @@ internal fun solveColumnPlacement(
     // 基准行元素中点 (矩形内坐标)
     val baseTimeMid = base.timeBaseLeft + baseMetrics.timeMax / 2f
     val baseLabelMid = base.labelLeft + baseMetrics.labelWidth / 2f
-    return perRow.mapIndexed { i, p ->
+    val aligned = perRow.mapIndexed { i, p ->
         val m = rows[i]
         val timeMid = p.timeBaseLeft + m.timeMax / 2f
         val labelMid = p.labelLeft + m.labelWidth / 2f
@@ -98,6 +101,13 @@ internal fun solveColumnPlacement(
             labelLeft = baseLabelMid - m.labelWidth / 2f,
             contentWidth = base.contentWidth,
         )
+    }
+    val left = aligned.minOf { min(it.timeBaseLeft, it.labelLeft) }
+    val right = aligned.indices.maxOf { i ->
+        max(aligned[i].timeBaseLeft + rows[i].timeMax, aligned[i].labelLeft + rows[i].labelWidth)
+    }
+    return aligned.map {
+        PeriodHeaderPlacement(it.timeBaseLeft - left, it.labelLeft - left, contentWidth = right - left)
     }
 }
 
@@ -126,6 +136,10 @@ data class PeriodHeaderAdaptiveFont(val timeSize: Float, val labelSize: Float) {
     /** 总行高 = 行间距行高 + 内边距, 保留三行距总和 (sp). */
     val lineHeightSp: Float get() = max(timeSize * 1.25f, timeSize + 1f)
 
+    /** 按用户的字号系数整体缩放。 */
+    fun scaledBy(factor: Float): PeriodHeaderAdaptiveFont =
+        if (factor == 1f) this else PeriodHeaderAdaptiveFont(timeSize * factor, labelSize * factor)
+
     /** 单行的字号约束输入 — 整列取最紧约束统一字号 (用户 2026-09-29 令). */
     data class RowConstraint(
         val inkWidthSp: Float,
@@ -152,6 +166,17 @@ data class PeriodHeaderAdaptiveFont(val timeSize: Float, val labelSize: Float) {
         const val BASE_TIME_SP = 11f
 
         /**
+         * 卡片内容高 (dp) 折算成字号可用的高 (sp)。系统字体放大或网格放大时同一字号占更多高度,
+         * 先扣掉再定字号; 不足 1 的系数不回补, 默认外观不变。
+         */
+        fun heightForFont(contentHeightDp: Float, scale: Float, systemFontScale: Float): Float =
+            contentHeightDp / max(1f, scale * systemFontScale)
+
+        /** 三行行盒总高恰好等于 [cardHeightSp] 时的标签字号。 */
+        fun labelSpForHeight(cardHeightSp: Float): Float =
+            (cardHeightSp.coerceAtLeast(1f) + 2.5f) / HEIGHT_TO_LABEL_RATIO
+
+        /**
          * @param cardWidthSp   卡片内容宽 (sp, 已扣内边距)
          * @param cardHeightSp  卡片内容高 (sp)
          * @param inkWidthSp    当前 u 下的墨迹宽 (sp). 0 = 未测, 跳过最坏兜底.
@@ -172,7 +197,7 @@ data class PeriodHeaderAdaptiveFont(val timeSize: Float, val labelSize: Float) {
             // 宽度不做上限 — 宽度由上游按自适应字号实测后撑卡 (内容长→卡变宽, 禁缩字号迁就);
             // inkWidth 超卡宽仅在真装不下时兜底回缩 (见下)。
             // labelSize ≤ (cardHeightSp + 2.5) / 3.75 使三行行盒刚好贴齐卡高不越界。2.5sp 是 time=label-1 带出的补偿。
-            val heightCap = (cardHeightSp.coerceAtLeast(1f) + 2.5f) / HEIGHT_TO_LABEL_RATIO
+            val heightCap = labelSpForHeight(cardHeightSp)
             // 卡高装不下 MIN 时 (小组件极矮行), 按高度比例缩不硬钳 — 硬钳必竖向溢出
             val labelSize = if (heightCap >= MIN_LABEL_SP)
                 heightCap.coerceAtMost(MAX_LABEL_SP)

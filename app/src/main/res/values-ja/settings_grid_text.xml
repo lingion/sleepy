@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="grid_text_title">カードの文字</string>
+    <string name="grid_text_course_name">科目名</string>
+    <string name="grid_text_max_lines">最大行数</string>
+    <string name="grid_text_vertical">上下の位置</string>
+    <string name="grid_text_horizontal">左右の位置</string>
+    <string name="grid_text_top">上</string>
+    <string name="grid_text_middle">中央</string>
+    <string name="grid_text_bottom">下</string>
+    <string name="grid_text_left">左</string>
+    <string name="grid_text_right">右</string>
+    <string name="grid_text_sub_hidden">グリッドカードの補足情報が「なし」になっています。教室か教員を選ぶと、ここで表示を調整できます。</string>
+    <string name="grid_text_sample_course">微分積分学</string>
+    <string name="grid_text_sample_room">A棟 301</string>
+    <string name="grid_text_sample_teacher">李先生</string>
+    <string name="appearance_text_size">文字サイズ</string>
+    <string name="appearance_header_width">列の幅</string>
+    <string name="appearance_header_size_note">文字は行の高さいっぱいまで大きくできます。グリッドの行を高くすると、さらに大きくできます。列の幅に収まらない場合は自動的に縮小されます。</string>
+    <string name="appearance_reset_defaults">デフォルトに戻す</string>
+    <string name="appearance_reset_header_size">文字サイズと列の幅をデフォルトに戻す</string>
+</resources>

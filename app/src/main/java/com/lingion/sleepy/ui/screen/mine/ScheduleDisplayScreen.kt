@@ -171,6 +171,7 @@ fun ScheduleDisplayContent(
 fun ScheduleDisplayScreen(
     onBack: () -> Unit,
     onOpenPeriodHeaderSettings: () -> Unit = {},
+    onOpenGridTextSettings: () -> Unit = {},
 ) {
     val navExtra = com.lingion.sleepy.ui.component.LocalNavExtraBottomPadding.current
     var weekExpanded by rememberSaveable { mutableStateOf(false) }
@@ -216,6 +217,11 @@ fun ScheduleDisplayScreen(
                         GridDisplaySettings()
                     }
                     AppearanceNavigationRow(
+                        title = stringResource(R.string.grid_text_title),
+                        tag = "settings_grid_text",
+                        onClick = onOpenGridTextSettings,
+                    )
+                    AppearanceNavigationRow(
                         title = stringResource(R.string.appearance_period_header),
                         tag = "settings_period_header",
                         onClick = onOpenPeriodHeaderSettings,
@@ -252,7 +258,7 @@ fun ScheduleDisplayScreen(
  * 仍只在 onValueChangeFinished 走 onFinished (幽灵路径零 setter)。
  */
 @Composable
-private fun DisplaySlider(
+internal fun DisplaySlider(
     label: String,
     value: Float,
     valueText: String,

@@ -52,7 +52,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -66,6 +65,7 @@ import com.lingion.sleepy.ui.theme.SleepyTextStyle
 import com.lingion.sleepy.ui.theme.noRippleCombinedClickable
 import com.lingion.sleepy.ui.theme.noRippleClickable
 import com.lingion.sleepy.util.AppPrefs
+import com.lingion.sleepy.util.GridCardTextSpec
 import com.lingion.sleepy.util.ConflictCluster
 import com.lingion.sleepy.util.ConflictLayoutEngine
 import com.lingion.sleepy.util.ConflictVariant
@@ -464,6 +464,7 @@ fun ConflictClusterCard(
     useAlias: Boolean? = null,
     holidayStyle: String? = null,
     colorless: Boolean? = null,
+    cardText: GridCardTextSpec? = null,
 ) {
     val palette = SleepyTheme.palette
     val colors = MaterialTheme.colorScheme
@@ -471,6 +472,7 @@ fun ConflictClusterCard(
     val cardShape = SleepyTheme.shapes.medium
     val effectiveHueMap = hueMap ?: CourseHueStore.hueMapFlow.collectAsState().value
     val effectiveColorless = colorless ?: AppPrefs.isCourseColorless(context)
+    val effectiveCardText = cardText ?: AppPrefs.getGridCardText(context)
     val effectiveSubInfo = subInfo ?: AppPrefs.getGridSubInfo(context)
     val effectiveUseAlias = useAlias ?: AppPrefs.isGridUseAlias(context)
     val effectiveHolidayStyle = holidayStyle ?: AppPrefs.getHolidayStyle(context)
@@ -702,7 +704,8 @@ fun ConflictClusterCard(
                         .height(cardHOf(c.id)),
                     isGrey = isGrey,
                     shape = cardShape,
-                    groupRows = groupRowsForCard
+                    groupRows = groupRowsForCard,
+                    cardText = effectiveCardText
                 )
             }
         }
@@ -749,7 +752,8 @@ fun ConflictClusterCard(
                                 .height(topRect.height),
                             isGrey = isGrey,
                             shape = memberShape,
-                            groupRows = groupRowsForCard
+                            groupRows = groupRowsForCard,
+                            cardText = effectiveCardText
                         )
                     } else {
                         // ---- 沉底卡: 同一矩形函数(hidden 与否同待遇)——尺寸只跟课走,
@@ -793,7 +797,8 @@ fun ConflictClusterCard(
                                 subInfo = effectiveSubInfo,
                                 useAlias = effectiveUseAlias,
                                 holidayStyle = effectiveHolidayStyle,
-                                colorless = effectiveColorless
+                                colorless = effectiveColorless,
+                                cardText = effectiveCardText
                             )
                         }
                     }
@@ -1060,6 +1065,7 @@ private fun ConflictCourseCard(
     useAlias: Boolean? = null,
     holidayStyle: String? = null,
     colorless: Boolean? = null,
+    cardText: GridCardTextSpec? = null,
 ) {
     val palette = SleepyTheme.palette
     val colors = MaterialTheme.colorScheme
@@ -1100,51 +1106,21 @@ private fun ConflictCourseCard(
             .noRippleCombinedClickable(onClick, onLongClick)
             .padding(4.dp)
     ) {
-        if (subText.isBlank()) {
-            Text(
-                text = name,
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = SleepyTextStyle.smallMeta().fontSize,
-                    lineHeight = 13.sp,
-                    textDecoration = textDecoration
-                ),
-                color = effectiveFg,
-                textAlign = TextAlign.Center,
-                maxLines = 6,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.align(Alignment.Center)
-            )
-        } else {
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.SpaceBetween,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Text(
-                        text = name,
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = SleepyTextStyle.smallMeta().fontSize,
-                            lineHeight = 13.sp,
-                            textDecoration = textDecoration
-                        ),
-                        color = effectiveFg,
-                        maxLines = 6,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                Text(
-                    text = subText,
-                    style = SleepyTextStyle.micro().copy(textDecoration = textDecoration),
-                    color = effectiveFg.copy(alpha = SleepyTheme.Alpha.highContent),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center
-                )
-            }
-        }
+        GridCardText(
+            name = name,
+            sub = subText,
+            nameStyle = MaterialTheme.typography.labelSmall.copy(
+                fontWeight = FontWeight.SemiBold,
+                fontSize = SleepyTextStyle.smallMeta().fontSize,
+                lineHeight = 13.sp,
+                textDecoration = textDecoration
+            ),
+            subStyle = SleepyTextStyle.micro().copy(textDecoration = textDecoration),
+            color = effectiveFg,
+            spec = cardText ?: AppPrefs.getGridCardText(context),
+            // 冲突卡带副信息时, 换行的课程名一直是行首对齐
+            middleNameAlign = if (subText.isBlank()) TextAlign.Center else TextAlign.Start,
+        )
     }
 }
 

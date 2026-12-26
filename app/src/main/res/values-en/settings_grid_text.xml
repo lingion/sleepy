@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="grid_text_title">Card text</string>
+    <string name="grid_text_course_name">Course name</string>
+    <string name="grid_text_max_lines">Maximum lines</string>
+    <string name="grid_text_vertical">Vertical position</string>
+    <string name="grid_text_horizontal">Horizontal position</string>
+    <string name="grid_text_top">Top</string>
+    <string name="grid_text_middle">Center</string>
+    <string name="grid_text_bottom">Bottom</string>
+    <string name="grid_text_left">Left</string>
+    <string name="grid_text_right">Right</string>
+    <string name="grid_text_sub_hidden">Grid card details are set to None. Choose Room or Teacher to adjust their style here.</string>
+    <string name="grid_text_sample_course">Calculus</string>
+    <string name="grid_text_sample_room">Building A 301</string>
+    <string name="grid_text_sample_teacher">Ms. Li</string>
+    <string name="appearance_text_size">Text size</string>
+    <string name="appearance_header_width">Column width</string>
+    <string name="appearance_header_size_note">Text can grow until it fills the row height, so taller grid rows allow larger text. It shrinks automatically when the column is too narrow.</string>
+    <string name="appearance_reset_defaults">Reset to defaults</string>
+    <string name="appearance_reset_header_size">Reset text size and column width</string>
+</resources>

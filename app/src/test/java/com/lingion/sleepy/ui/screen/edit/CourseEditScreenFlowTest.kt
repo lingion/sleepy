@@ -52,6 +52,8 @@ import com.lingion.sleepy.util.CourseColorUtil
 import com.lingion.sleepy.util.DateUtils
 import com.lingion.sleepy.util.TimeTableUtils
 import com.lingion.sleepy.widget.notification.ReminderRescheduler
+import java.util.concurrent.Executor
+import java.util.concurrent.Executors
 import kotlin.math.abs
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
@@ -82,6 +84,7 @@ class CourseEditScreenFlowTest {
     @get:Rule val compose = createComposeRule()
     private lateinit var app: SleepyApp
     private lateinit var db: AppDatabase
+    private val queries = QueryExecutor()
     private lateinit var repo: ScheduleRepository
     private lateinit var model: ScheduleViewModel
     @Volatile private var saved = false
@@ -105,7 +108,8 @@ class CourseEditScreenFlowTest {
     @Before fun setup() {
         app = ApplicationProvider.getApplicationContext()
         SleepyApp::class.java.getDeclaredField("instance").apply { isAccessible = true }.set(null, app)
-        db = Room.inMemoryDatabaseBuilder(app, AppDatabase::class.java).allowMainThreadQueries().build()
+        db = Room.inMemoryDatabaseBuilder(app, AppDatabase::class.java).allowMainThreadQueries()
+            .setQueryExecutor(queries).setTransactionExecutor(queries.pool).build()
         repo = ScheduleRepository(db)
         SleepyApp::class.java.getDeclaredField("repository\$delegate").apply { isAccessible = true }.set(app, lazyOf(repo))
         ReminderRescheduler.resetForTest()
@@ -125,6 +129,7 @@ class CourseEditScreenFlowTest {
         }
         ReminderRescheduler.resetForTest()
         db.close()
+        queries.pool.shutdown()
         UndoManager.clear()
     }
 
@@ -171,12 +176,13 @@ class CourseEditScreenFlowTest {
     private fun shown(text: String) = compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
 
     /** 库里放好 [existing], 等 ViewModel 装进课程列表 (同名提示看的就是它) 再进页面。 */
-    private fun show(existing: List<CourseEntity>, editing: Boolean = false, initialSlot: InitialCourseSlot? = null) {
+    private fun show(existing: List<CourseEntity>, editing: Boolean = false, initialSlot: InitialCourseSlot? = null, queriesReturnAtOnce: Boolean = false) {
         runBlocking { db.courseDao().replaceAll(table.id, existing) }
         awaitOnMainLooper(20_000) {
             model.state.value.effectiveCurrentTable?.id == table.id &&
                 model.state.value.courses.map { it.id }.toSet() == existing.map { it.id }.toSet()
         }
+        queries.returnAtOnce = queriesReturnAtOnce
         compose.setContent {
             CompositionLocalProvider(LocalDockInputTimeNanos provides { compose.mainClock.currentTime * 1_000_000L }) {
                 SleepyThemeProvider(darkTheme = false, themeKey = "default") {
@@ -377,6 +383,17 @@ class CourseEditScreenFlowTest {
         assertExpanded(slotTitle(2))
     }
 
+    /** 本课时段的查询当场就返回时 (回填先于落地那一步写完), 页面照样落在点进来的那张卡上。 */
+    @Test fun landsOnTheOpenedSlotWhenTheGroupQueryReturnsAtOnce() {
+        val opened = row(9, day = 6, node = 1)
+        show(listOf(opened) + math, editing = true, queriesReturnAtOnce = true)
+        val title = slotTitle(math.size + 1)
+        waitFor { shown(title) }
+        compose.onNodeWithText(title).assertIsDisplayed()
+        assertExpanded(title)
+        assertCollapsed(slotTitle(1))
+    }
+
     // ── 新建课程 ──
 
     @Test fun createdCourseUsesPickedGroupColorExceptForSlotWithItsOwnColor() {
@@ -459,6 +476,21 @@ class CourseEditScreenFlowTest {
         compose.onNodeWithContentDescription(string(R.string.back)).performClick()
         assertTrue(backed)
         assertNothingWritten(math)
+    }
+
+    /** 转进已有的课时, 本课时段的查询当场就返回, 页面照样落在带过来的第一张卡上。 */
+    @Test fun landsOnTheCarriedCardWhenTheGroupQueryReturnsAtOnce() {
+        show(math)
+        typeName("Math")
+        tap(day(7))
+        queries.returnAtOnce = true
+        tap(modify)
+        val carried = slotTitle(math.size + 1)
+        waitFor { shown(carried) }
+        compose.onNodeWithText(carried).assertIsDisplayed()
+        assertExpanded(carried)
+        assertEquals(setOf(1, 7), cardDays(carried))
+        assertCollapsed(slotTitle(1))
     }
 
     /** 填过的卡按原顺序排在本课时段之后带过去, 新页选的组色也带过去; 没填的卡不带。保存前不写库。 */
@@ -564,6 +596,16 @@ class CourseEditScreenFlowTest {
         assertEquals("08:00" to "08:00", slot.start to slot.end)
         val carried = rows().single { it.day == 1 }
         assertEquals(listOf("math", 0, 1), listOf(carried.groupId, carried.startNode, carried.step))
+    }
+
+    /** 查询平时在后台线程跑。[returnAtOnce] 打开后在发起的线程上当场跑完, 发起查询的协程不会挂起。 */
+    private class QueryExecutor : Executor {
+        val pool = Executors.newFixedThreadPool(4)
+        @Volatile var returnAtOnce = false
+
+        override fun execute(command: Runnable) {
+            if (returnAtOnce) command.run() else pool.execute(command)
+        }
     }
 
     private companion object {

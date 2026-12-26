@@ -58,6 +58,10 @@ class AppearanceOrganizationContract(unittest.TestCase):
     def test_time_alignment_hidden_when_time_is_hidden(self):
         source = (MINE / 'PeriodHeaderSettingsScreen.kt').read_text()
         self.assertTrue(ordered(source, 'if (layout == "legacy")', 'if (!hideTime)', 'appearance_header_time_alignment'))
+    def test_grid_text_entry_sits_between_grid_card_and_period_header(self):
+        source = (MINE / 'ScheduleDisplayScreen.kt').read_text()
+        self.assertTrue(ordered(source, 'GridDisplaySettings(', 'tag = "settings_grid_text"',
+            'onClick = onOpenPeriodHeaderSettings'))
     def test_theme_editor_keeps_save_before_delete(self):
         source = (MINE / 'CustomThemeEditorScreen.kt').read_text()
         self.assertTrue(ordered(source, 'R.string.theme_editor_from_seed', 'R.string.theme_editor_random',

@@ -91,6 +91,7 @@ import com.lingion.sleepy.ui.screen.mine.AllTablesScreen
 import com.lingion.sleepy.ui.screen.mine.CourseListScreen
 import com.lingion.sleepy.ui.screen.mine.AppearanceScreen
 import com.lingion.sleepy.ui.screen.mine.PeriodHeaderSettingsScreen
+import com.lingion.sleepy.ui.screen.mine.GridTextSettingsScreen
 import com.lingion.sleepy.ui.screen.mine.EditTableScreen
 import com.lingion.sleepy.ui.screen.mine.BackupScreen
 import com.lingion.sleepy.ui.screen.mine.ScheduleDisplayScreen
@@ -418,6 +419,9 @@ internal fun SleepyNavHost(
         entry<SleepyRoute.PeriodHeaderSettings> {
             PeriodHeaderSettingsScreen(onBack = { navigator.pop() })
         }
+        entry<SleepyRoute.GridTextSettings> {
+            GridTextSettingsScreen(onBack = { navigator.pop() })
+        }
 
         // ----------------------------------------------------------------
         entry<SleepyRoute.General> {
@@ -427,6 +431,7 @@ internal fun SleepyNavHost(
             ScheduleDisplayScreen(
                 onBack = { navigator.pop() },
                 onOpenPeriodHeaderSettings = { navigator.openPeriodHeaderSettings() },
+                onOpenGridTextSettings = { navigator.openGridTextSettings() },
             )
         }
         entry<SleepyRoute.Backup> {

@@ -46,6 +46,8 @@ object MigrationPrefsCodec {
         "calendar_import_reminder_minutes",
         "calendar_import_first_alarm_minutes",
         "course_color_mode",
+        "grid_name_max_lines",
+        "grid_sub_max_lines",
     )
     private val LONG_KEYS = setOf("current_selected_table_id", "calendar_import_target_id")
     private val LONG_KEY_PREFIXES = listOf("app_widget_", "today_nav_sel_", "today_nav_anchor_")
