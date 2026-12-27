@@ -372,7 +372,7 @@ x86_64 模拟器换成 `app-x86_64-debug.apk`。调试包使用 `com.lingion.sle
 | 语言 | Kotlin 2.5.0；Java / Kotlin JVM 目标版本为 17 |
 | 界面 | Jetpack Compose（BOM 2026.09.00）+ Material 3 1.5.0，使用 Expressive 组件与动效 |
 | 液态玻璃与配色 | Glasmio 0.1.4（悬浮底栏与顶栏控件）、本地模块 `:kyant-backdrop` 和 `:liquid-glass-runtime`、Kyant Shapes 1.2.1、Material Color Utilities 1.10.0 |
-| 导航 | Navigation 3 1.1.7 + NavigationEvent 1.2.0；Lifecycle ViewModel Navigation 3 2.11.0 |
+| 导航 | Navigation 3 1.1.7；Lifecycle ViewModel Navigation 3 2.11.0 |
 | 数据存储 | Room 2.8.5；通过 KSP 2.3.15 生成代码 |
 | 偏好设置 | SharedPreferences（`AppPrefs`）；DataStore Preferences 1.3.0 已声明，尚未使用 |
 | 协程 | kotlinx-coroutines 1.11.0 |
