@@ -224,7 +224,7 @@ jobs:
         with:
           name: validated-screenshots
           path: ${{ runner.temp }}/validated
-      - name: Submit only the validated images for this version
+      - name: Commit only the validated images for this version straight to main
         env:
           GH_TOKEN: ${{ secrets.SLEEPY_SITE_DISPATCH_TOKEN }}
           GH_REPO: ${{ matrix.repo }}
@@ -244,29 +244,33 @@ jobs:
             exit 0
           fi
 
-          branch="screenshots/$GITHUB_REF_NAME"
-          title="chore(screenshots): 同步 Sleepy $GITHUB_REF_NAME 应用截图"
-          # 重跑时只复用内容相符的分支，避免覆盖其他提交或重复创建 PR。
-          if [[ -n "$(git ls-remote --heads origin "refs/heads/$branch")" ]]; then
-            git fetch origin "refs/heads/$branch"
-            head=$(git rev-parse FETCH_HEAD)
-            git diff --cached --exit-code "$head" -- "$TARGET"
-            git diff --exit-code "HEAD...$head" -- . ":(exclude,glob)$TARGET/*.png"
-          else
-            git config user.name lingion
-            git config user.email lingion@hrbeu.edu.cn
-            git commit -m "$title" -m "verify: Release $GITHUB_RUN_ID 已校验 README 图片并完成官网双主题导入"
-            head=$(git rev-parse HEAD)
-            git push origin "HEAD:refs/heads/$branch"
+          # 只允许提交本目录下的图片，其余改动一律拒绝。
+          staged=$(git diff --cached --name-only)
+          if grep -Ev "^$TARGET/[^/]+[.]png$" <<<"$staged"; then
+            echo "::error::截图同步只能改动 $TARGET 下的 png"
+            exit 1
           fi
-          pr=$(gh pr list --base main --head "$branch" --state open --json url,isCrossRepository \
-            --jq 'map(select(.isCrossRepository == false))[0].url // empty')
-          if [[ -z "$pr" ]]; then
-            pr=$(gh pr create --base main --head "$branch" --title "$title" \
-              --body "截图来自 https://github.com/lingion/sleepy/actions/runs/$GITHUB_RUN_ID ，已通过发布前检查。")
-          fi
-          echo "$pr" >> "$GITHUB_STEP_SUMMARY"
-          if [[ "$GH_REPO" == lingion/sleepy-site ]]; then
-            gh pr merge "$pr" --auto --squash --match-head-commit "$head"
-          fi
-          # Android 仓库关闭了 GitHub auto-merge，由 ci.yml 在全部检查成功后合并。
+          git config user.name lingion
+          git config user.email lingion@hrbeu.edu.cn
+          git commit -m "chore(screenshots): 同步 Sleepy $GITHUB_REF_NAME 应用截图" \
+            -m "verify: Release $GITHUB_RUN_ID 已校验 README 图片并完成官网双主题导入"
+          # 直接提交主线。主线在发版期间前进时接到最新提交之后重试，不强推。
+          for attempt in 1 2 3; do
+            if git push origin HEAD:refs/heads/main; then
+              echo "$GH_REPO main 已更新截图，提交 $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            latest=$(gh api repos/lingion/sleepy/releases/latest --jq .tag_name)
+            if [[ "$latest" != "$GITHUB_REF_NAME" ]]; then
+              echo "Skipping superseded screenshots for $GITHUB_REF_NAME (latest $latest)"
+              exit 0
+            fi
+            git fetch origin main
+            if ! git rebase FETCH_HEAD; then
+              git rebase --abort
+              echo "::error::$GH_REPO main 上的截图与 $GITHUB_REF_NAME 冲突，未提交"
+              exit 1
+            fi
+          done
+          echo "::error::三次尝试后仍未能把截图提交到 $GH_REPO main"
+          exit 1

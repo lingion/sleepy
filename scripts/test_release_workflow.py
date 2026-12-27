@@ -69,20 +69,38 @@ class ReleaseWorkflowTest(unittest.TestCase):
         self.assertIn('needs: release', sync)
         self.assertIn('docs/screenshots', sync)
         self.assertIn('src/assets/screenshots', sync)
-        self.assertIn('gh pr create', sync)
-        self.assertIn('--auto --squash', sync)
-        ci = jobs('ci.yml')
-        merge = ci.pop('merge-readme-screenshots')
-        for job in ci:
-            self.assertIn(job, merge.split('steps:', 1)[0])
-        self.assertIn('github.event.pull_request.head.repo.full_name == github.repository', merge)
-        self.assertIn('github.event.pull_request.base.ref', merge)
-        self.assertIn('github.actor == github.repository_owner', merge)
-        self.assertIn('--match-head-commit', merge)
+        self.assertIn('git push origin HEAD:refs/heads/main', sync)
 
-    def test_retry_reuses_only_an_identical_image_change_from_the_same_repo(self):
+    def test_images_reach_main_without_a_branch_or_pull_request(self):
         sync = self.release['sync-screenshots']
-        for guard in ('git diff --cached --exit-code "$head" -- "$TARGET"',
-                      'HEAD...$head', ':(exclude,glob)$TARGET/*.png', 'isCrossRepository == false'):
-            self.assertLess(sync.index(guard), sync.index('gh pr merge'))
-        self.assertIn('--match-head-commit "$head"', sync)
+        for leftover in ('gh pr ', 'screenshots/$GITHUB_REF_NAME', 'refs/heads/$branch'):
+            self.assertNotIn(leftover, sync)
+        self.assertNotIn('merge-readme-screenshots', jobs('ci.yml'))
+
+    def test_only_the_latest_release_commits_and_only_images_in_its_folder(self):
+        sync = self.release['sync-screenshots']
+        push = sync.index('git push origin HEAD:refs/heads/main')
+        for guard in ('releases/latest', 'git diff --cached --quiet',
+                      'grep -Ev "^$TARGET/[^/]+[.]png$"', 'git commit'):
+            self.assertLess(sync.index(guard), push)
+
+    def test_push_retries_on_top_of_a_main_that_moved(self):
+        sync = self.release['sync-screenshots']
+        push = sync.index('git push origin HEAD:refs/heads/main')
+        self.assertLess(push, sync.index('git fetch origin main'))
+        self.assertLess(sync.index('git fetch origin main'), sync.index('git rebase FETCH_HEAD'))
+        self.assertNotIn('--force', sync)
+
+    def test_retry_rechecks_latest_and_stops_cleanly_on_conflict(self):
+        sync = self.release['sync-screenshots']
+        push = sync.index('git push origin HEAD:refs/heads/main')
+        self.assertEqual(sync.count('releases/latest'), 2)
+        self.assertLess(push, sync.rindex('releases/latest'))
+        self.assertLess(sync.rindex('releases/latest'), sync.index('git fetch origin main'))
+        self.assertIn('if ! git rebase FETCH_HEAD; then', sync)
+        self.assertLess(sync.index('git rebase FETCH_HEAD'), sync.index('git rebase --abort'))
+
+    def test_image_scope_check_fails_when_listing_staged_files_fails(self):
+        sync = self.release['sync-screenshots']
+        self.assertIn('staged=$(git diff --cached --name-only)', sync)
+        self.assertIn('grep -Ev "^$TARGET/[^/]+[.]png$" <<<"$staged"', sync)
