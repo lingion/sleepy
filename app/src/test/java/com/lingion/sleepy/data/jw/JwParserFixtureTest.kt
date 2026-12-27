@@ -10,7 +10,7 @@ import org.junit.Test
  * 每种协议和页面形态的手写脱敏样本,逐字段核对九字段契约。
  *
  * 资源: app/src/test/resources/jw_fixtures/
- * oracle: 每个样本同名 *.expected.json 的 courses 数组 (九字段: name/day/startNode/
+ * oracle: 除显式空结果外，使用样本同名 *.expected.json 的 courses 数组 (九字段: name/day/startNode/
  *         endNode/startWeek/endWeek/type/teacher/room), 顺序敏感, 禁止自动重排或改写。
  * 失败分类见规格 §8; 任何字段不符必须修 parser, 禁止改 expected 迎合现状。
  */
@@ -20,6 +20,7 @@ class JwParserFixtureTest {
         val id: String,
         val source: String,
         val factory: (String) -> JwParser,
+        val expected: List<ExpectedCourse>? = null,
     )
 
     private val caseTable: List<Case> = listOf(
@@ -69,8 +70,8 @@ class JwParserFixtureTest {
         Case("cf-multi",    "cf-chengfang/multi_segment_weeks.html",     ::JwChengFangParser),
         Case("cf-escaped",  "cf-chengfang/escaped_quotes_multiline.html", ::JwChengFangParser),
         Case("cf-missing",  "cf-chengfang/missing_fields.html",          ::JwChengFangParser),
-        Case("cf-empty",    "cf-chengfang/empty_timetable.html",         ::JwChengFangParser),
-        Case("cf-login",    "cf-chengfang/login_page_no_kbxx.html",      ::JwChengFangParser),
+        Case("cf-empty",    "cf-chengfang/empty_timetable.html",         ::JwChengFangParser, expected = emptyList()),
+        Case("cf-login",    "cf-chengfang/login_page_no_kbxx.html",      ::JwChengFangParser, expected = emptyList()),
         // ---- 北大 (pku) / 北师珠 (bnuz) ----
         Case("pku-normal",  "pku-bnuz/pku_normal.html",             ::JwPekingParser),
         Case("pku-sd",      "pku-bnuz/pku_single_double_week.html", ::JwPekingParser),
@@ -100,7 +101,7 @@ class JwParserFixtureTest {
     @Test
     fun `every fixture matches its nine-field expected contract`() {
         val mismatches = caseTable.mapNotNull { case ->
-            val expected = expectedCourses(res(expectedPath(case.source)))
+            val expected = case.expected ?: expectedCourses(res(expectedPath(case.source)))
             val actual = runCatching { case.factory(res(case.source)).generateCourseList().map { it.nineFields() } }
             "${case.id}:\n  expected=$expected\n  actual=$actual".takeIf { actual.getOrNull() != expected }
         }

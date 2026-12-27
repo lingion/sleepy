@@ -370,7 +370,7 @@ On an x86_64 emulator, use `app-x86_64-debug.apk`. The debug build uses `com.lin
 | Language | Kotlin 2.5.0; Java / Kotlin JVM target 17 |
 | UI | Jetpack Compose (BOM 2026.09.00) + Material 3 1.5.0, with Expressive components and motion |
 | Liquid Glass and colors | Glasmio 0.1.4 (floating dock and top bar controls), local modules `:kyant-backdrop` and `:liquid-glass-runtime`, Kyant Shapes 1.2.1, Material Color Utilities 1.10.0 |
-| Navigation | Navigation 3 1.1.7 + NavigationEvent 1.2.0; Lifecycle ViewModel Navigation 3 2.11.0 |
+| Navigation | Navigation 3 1.1.7; Lifecycle ViewModel Navigation 3 2.11.0 |
 | Storage | Room 2.8.5; code generation with KSP 2.3.15 |
 | Preferences | SharedPreferences (`AppPrefs`); DataStore Preferences 1.3.0 is declared but not used yet |
 | Coroutines | kotlinx-coroutines 1.11.0 |

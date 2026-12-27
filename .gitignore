@@ -62,7 +62,6 @@ docs/sop/design/
 release-build/
 artifacts/
 *.idsig
-oppo-fluid-cloud-upk/build/
 
 # 本地调试截图与 dump (2026-10-10 清理: 根目录 34 个测试产物移除, 永久 ignore)
 # 模拟器/真机点测截图与 UI dump 只留本地, 禁止入库。

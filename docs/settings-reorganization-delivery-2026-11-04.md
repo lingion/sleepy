@@ -132,7 +132,7 @@
 - 原方案与交付表的编号集合一致，恰好 90 项，没有漏项或重复编号。
 - `./gradlew --offline :app:testDebugUnitTest --console=plain --max-workers=2` 成功结束。XML 报告共 437 个测试套件、3,691 项测试，其中 3,689 项通过、2 项跳过、零失败及错误。两项跳过均为 WakeUP 协议验证，分别需要 `SLEEPY_WAKEUP_XINPUT` 与 `SLEEPY_WAKEUP_LIVE` 环境条件，不属于本次设置迁移测试。
 - `:app:lintDebug` 完成，XML 报告统计为零错误、576 条警告、40 条提示。没有把仍存在的警告描述为全部清零；涉及本次修改文件的条目为默认语言环境、窗口尺寸读取、数值状态装箱和 KTX 写法提示。
-- `python3 scripts/test_settings_appearance_contract.py` 通过 8 项；`python3 scripts/check_reminder_settings_structure.py` 通过 8 项。
+- `python3 scripts/test_settings_appearance_contract.py` 通过 8 项。
 - 新增的四组设置资源共 45 个键，在六套语言目录中一致，XML 解析与重复键检查通过。
 - `EditTableDraftRestoreTest` 的三个 Compose 交互及保存恢复用例通过。共享作息用例曾临时禁用保存前同步，真实失败于缺少确认弹层；恢复修复后通过，并核验确认前数据库不变以及选择只修改当前课表后的结果。
 - 独立审查覆盖全部 90 项；发现的恢复草稿与共享作息策略不同步问题已经修复，定向复核关闭了该问题。

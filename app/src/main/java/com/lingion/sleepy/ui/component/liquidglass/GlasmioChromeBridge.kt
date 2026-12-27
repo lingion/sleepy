@@ -58,7 +58,6 @@ import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
 import com.lingion.sleepy.console.ui.dbgTag
-import io.github.neoruaa.glasmio.core.GlasmioMotion
 import io.github.neoruaa.glasmio.core.GlassAppearance
 import io.github.neoruaa.glasmio.core.GlassDimensions
 import io.github.neoruaa.glasmio.core.GlasmioShapes
@@ -95,8 +94,6 @@ import io.github.neoruaa.glasmio.ui.GlasmioTabItem
 @Composable
 internal fun glasmioChromeEnabled(): Boolean =
     Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && LocalUiStyle.current == UiStyle.LiquidGlass
-
-internal fun <T> glasmioSpring() = GlasmioMotion.spring<T>()
 
 private val LocalSleepyGlasmioHosted = staticCompositionLocalOf { false }
 
@@ -347,34 +344,6 @@ internal fun GlasmioPlainDisclosureButton(
             contentDescription = contentDescription,
             tint = if (enabled) tint else tint.copy(alpha = .38f),
             size = 20.dp,
-        )
-    }
-}
-
-/**
- * Apple-native "detail disclosure" info button: a plain outlined circle with an "i" glyph
- * (SF Symbol `info.circle`), no Glasmio liquid-glass chrome behind it. Matches the stock
- * iOS detail-disclosure accessory used in grouped settings rows.
- */
-@Composable
-internal fun GlasmioPlainInfoButton(
-    contentDescription: String?,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    tint: Color = MaterialTheme.colorScheme.primary,
-) {
-    Box(
-        modifier = modifier
-            .size(44.dp)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        SfIcon(
-            systemName = "info.circle",
-            contentDescription = contentDescription,
-            tint = if (enabled) tint else tint.copy(alpha = .38f),
-            size = 22.dp,
         )
     }
 }

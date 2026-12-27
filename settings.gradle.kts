@@ -36,8 +36,6 @@ dependencyResolutionManagement {
             }
         }
         mavenCentral()
-        // compose-markdown (com.github.jeziellago) 只在 JitPack 发布
-        maven { url = uri("https://jitpack.io") }
     }
 }
 

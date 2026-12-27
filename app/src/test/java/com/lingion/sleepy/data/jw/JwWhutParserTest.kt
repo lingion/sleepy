@@ -29,7 +29,7 @@ class JwWhutParserTest {
         }
     }
 
-    /** 真实响应与采集器两种输出（带动态节次表、带回退表）逐周逐节对照原始行。 */
+    /** 真实响应与动态节次表和回退表共用的采集结果逐周逐节对照原始行。 */
     @Test fun `live response and collector outputs match every source occurrence`() {
         val live = jwClasspathText("jw/whut-live/whut_cxxszhxqkb_live.json")
         val raw = JSONObject(live).getJSONObject("datas").getJSONObject("cxxszhxqkb").getJSONArray("rows")
@@ -42,7 +42,7 @@ class JwWhutParserTest {
                 }
             }
         }.sorted()
-        for ((label, source) in listOf("真实响应" to live) + listOf("dynamic", "fallback").map { it to jwClasspathText("jw/fixtures/whut-collector/$it.json") }) {
+        for ((label, source) in listOf("真实响应" to live, "采集结果" to jwClasspathText("jw/fixtures/whut-collector/collected.json"))) {
             val rows = JwImportViewModel.parseHtmlStatic(source, "whut").first
             assertEquals(label, 31, rows.size)
             assertEquals(label, expected, rows.flatMap { r ->

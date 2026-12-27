@@ -11,7 +11,7 @@ class JwHnustParserTest {
     private fun expect(source: String, vararg expected: JwCourse) = assertJwRoutes("hnust", source, expected.toList())
 
     @Test fun `隐藏课程样本保留全部字段与拆开的周次`() {
-        val source = jwResource("hnust-urp/hnust_kbtable_hidden_div.html")
+        val source = jwClasspathText("jw_fixtures/hnust-urp/hnust_kbtable_hidden_div.html")
         assertEquals(
             """
             高等数学|张老师|主楼A101|1|1-2|1-16|0
@@ -50,6 +50,6 @@ class JwHnustParserTest {
             one("0-1") + one("x2-1") + one("2147483647-1")), JwCourse("有效课", "C", "王", 1, 1, 2, 7, 7))
         val outside = one("1-1")
         expect("<table id='kbtable'><tr><td>$outside</td>${"<td></td>".repeat(7)}<td>$outside</td></tr></table>")
-        for (name in listOf("hnust_empty_kbtable", "hnust_login_page")) expect(jwResource("hnust-urp/$name.html"))
+        for (name in listOf("hnust_empty_kbtable", "hnust_login_page")) expect(jwClasspathText("jw_fixtures/hnust-urp/$name.html"))
     }
 }

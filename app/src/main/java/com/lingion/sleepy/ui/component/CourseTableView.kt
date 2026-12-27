@@ -1304,7 +1304,7 @@ fun CardsGridView(
                 AnimatedVisibility(
                     visible = floatState.active && if (floatState.dragging && floatState.overlayDragOwner != null)
                         floatState.overlayDragOwner === floatOverlayOwner else currentWeek == floatState.week,
-                    enter = if (false) sleepyPopupEnter() else EnterTransition.None,
+                    enter = EnterTransition.None,
                     exit = ExitTransition.None,
                     modifier = followShift
                         .floatOverlayPlacement(floatState, scrollState, headH + gapH),
