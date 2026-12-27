@@ -117,7 +117,7 @@ python3 scripts/generate_schools_list.py
 python3 scripts/generate_school_catalog.py --check
 ```
 
-检查生成结果的差异，确认目录、城市表、位置证据和学校列表一致。Windows 可用 `python` 代替 `python3`。Android 验证命令如下，macOS/Linux 使用 `./gradlew`。
+检查生成结果的差异，确认目录、城市表、位置证据和学校列表一致。Windows 用户请在 WSL 的 Linux 文件系统中检出仓库，以 LF 换行执行上述生成命令，避免默认文本编码和换行差异影响生成结果及位置证据摘要。Android 验证命令如下，macOS/Linux 使用 `./gradlew`。
 
 ```powershell
 .\gradlew.bat :app:testDebugUnitTest :app:assembleDebug :app:lintDebug

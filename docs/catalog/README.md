@@ -75,4 +75,4 @@ WakeUp 数据来自本机原版 APK 和先前用户附件，未定位到该专�
 
 [报告生成器](../../app/src/main/java/com/lingion/sleepy/data/jw/JwImportReport.kt)使用公开目录字段、课程数、版本和日期，不接收登录凭据或会话信息。[JwImportReportTest](../../app/src/test/java/com/lingion/sleepy/data/jw/JwImportReportTest.kt)核对报告格式及缺失、未知协议的显示。
 
-维护者可用 `catalogId` 定位条目，核对入口归属和实测证据，再更新准入记录。生成器检查 `authenticatedImportTested`、`status` 和 `verification` 后才提升基线以外条目的状态。
+维护者可用 `catalogId` 定位条目，核对入口归属和实测证据，再更新准入记录。生成器检查 `authenticatedImportTested`、`status` 和 `verification` 后才提升基线以外条目的状态。若该条目还列在 `scripts/data/school_recovery_accepts.json` 中，转入正常准入时须同时移除对应的恢复记录，否则生成器会断言失败。
