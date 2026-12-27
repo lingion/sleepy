@@ -68,7 +68,7 @@ prefs 不动。导入草稿默认保留, 请求体带 `includeDrafts:true` 才�
 
 [ConsoleAcceptanceAndroidTest](../../app/src/androidTest/java/com/lingion/sleepy/console/ConsoleAcceptanceAndroidTest.kt) 包含四项设备测试。
 
-1. 将时钟调到未来的周三，检查语义树变化并复位。
+1. 将虚拟时钟调到未来的周三，验证日期和星期，确认 `GET /v1/ui/tree` 能成功响应，再重置会话并检查时钟恢复。
 2. 确认会话重置只删除带 `console:` 前缀的课表。
 3. 确认注入和触发的课程写入实际数据库。
 4. 核对 HTTP 状态、响应头和 `hello` 返回的代表性端点。

@@ -61,7 +61,7 @@ gh workflow run "Debug APK Build" --repo lingion/sleepy \
 gh workflow run "Debug APK Build" --repo lingion/sleepy --ref main -f abi=all
 ```
 
-`abi` 可选 `all`、`arm64-v8a`、`armeabi-v7a`（V7A）、`x86_64` 或 `universal`。单选只构建指定的 APK。
+`abi` 可选 `all`、`arm64-v8a`、`armeabi-v7a`（V7A）、`x86_64` 或 `universal`。单选只构建指定的 APK。手动构建按仓库、目标引用和 ABI 分组，同组后续请求会取消仍在进行的 `assemble-debug` 作业，不同组可以并行。目标引用按字面区分，`ref` 留空时取运行工作流的完整 Git 引用，因此留空与显式填写 `main` 属于不同组。
 
 ### 1.3 下载、源码身份与签名
 
@@ -103,6 +103,8 @@ APK 构建成功只代表出了包，PR 的测试与 lint 结果需另看。现�
 - **发版**时，推送版本标签触发 Release。先运行单元测试和 lint，再从同一提交构建签名 Release 包和截图用的 x86_64 Debug 包。流水线核对包名、版本号、架构及正式签名后，把已构建的 Debug 包交给四台模拟器。截图包保留独立的应用 ID，页面上显示正式版本号。
 
 源分支以 `release/` 开头的 PR 会在 `android-assemble` 中额外构建截图专用 Debug 包。这个检查只验证打包，实际拍摄需要以上任一触发方式。
+
+排查 PR 单测失败时，可在对应 CI 运行页下载 `android-unit-test-results`，其中包含应用和液态玻璃模块生成的测试结果 XML，保留 7 天。
 
 标签运行的单测和 Lint 报告保存在 `release-checks`，与截图产物 `readme-screenshots` 一起保留 14 天。浅色图和专用的深色网格图在根目录，深色套图放在 `dark/`。发布前，流水线运行 `scripts/validate_readme_assets.py`，再用官网的 `scripts/import-shots.py` 检查并转换两套图。检查通过后才创建 GitHub Release。
 
