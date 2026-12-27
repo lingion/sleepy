@@ -113,9 +113,9 @@ gh workflow run "iOS Build" -f ref=master -f config=Release
 
 标签运行的单测和 lint 报告保存在 `release-checks`，与截图产物 `readme-screenshots` 一起保留 14 天。浅色图和专用的深色网格图在根目录，深色套图放在 `dark/`。模拟器会检查目标页、重复图片和明暗模式。发布前，流程从本次产物逐一取出 README 所需图片并运行 `scripts/validate_readme_assets.py`，再用官网已有的 `scripts/import-shots.py` 检查并转换两套图。检查通过才用已核验的 APK、校验文件和双语发布说明创建 GitHub Release。模拟器故障可在运行页选择 **Re-run failed jobs** 补跑。
 
-发布后，`sync-screenshots` 使用校验过的图片更新两个仓库。有图片变化才创建 `screenshots/vX.Y.Z` 分支和 PR。Android 仓库在全部 CI 成功后校验 PR 的来源、改动范围、最新版本和提交，再合并 `docs/screenshots/`。官网 PR 由 GitHub 自动合并，`build-deploy` 通过后更新 `src/assets/screenshots/` 并触发部署。单独手动运行和 PR 标签触发只生成截图产物。
+发布后，`sync-screenshots` 使用校验过的图片更新两个仓库。有图片变化才提交，直接进两个仓库的 main，不建分支也不开 PR。提交前确认本版仍是最新正式版，且改动只含 `docs/screenshots/` 或 `src/assets/screenshots/` 下的 png。主线在发版期间前进时，先再次确认本版仍是最新正式版，再接到最新提交之后重试，不强推；与主线上的图片冲突时不提交并报错。官网收到提交后由 `build-deploy` 部署。单独手动运行和 PR 标签触发只生成截图产物。
 
-`SLEEPY_SITE_DISPATCH_TOKEN` 需属于维护者，在两个仓库有写入内容和操作 PR 的权限，并能向官网发送发布事件。官网仓库需要启用自动合并。发版说明由维护者一次确认，截图和官网同步均通过自动检查。
+`SLEEPY_SITE_DISPATCH_TOKEN` 需属于维护者，在两个仓库有管理员角色和写入内容的权限，才能越过主线保护直接提交，并能向官网发送发布事件。发版说明由维护者一次确认，截图和官网同步均通过自动检查。
 
 ---
 
