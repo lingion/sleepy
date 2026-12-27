@@ -1,19 +1,20 @@
 # 学校目录来源与准入
 
-目录收录与教务导入是两个独立口径。旧 350 个导入配置保留其既有实测证据；若发现确证错配，所有配置均须纠正或停用；新增条目只有当前公开页面具备教务入口证据、且解析器候选合理时才列为“待验证，可尝试”。未进行账户登录或真实课表导入，新增条目均不标为已支持。计数以 manifest.json 为准。
+学校目录收录了可尝试的教务入口。查看[学校目录](../schools-list.md)可按学校查询，查看[生成清单](manifest.json)可核对条目数、状态分布和各来源行数。公开页面证据只能支持待验证状态。基线以外的条目要升级为已支持，还需要登录导入的实测记录。
 
 ## 来源范围
 
 - 教育部《全国高等学校名单》：2026-06-18 发布，截至 2026-06-17，大陆 3,196 所（普通 2,952、成人 244）。原名单不含港澳台；不据此宣称军事院校全量。
 - 香港教育局：22 所本地学位颁授高等院校；澳门教育及青年发展局：10 所高等院校；台湾地区官方 114 学年度地址资料：149 所。港澳页面未标日期，因此 source_date/data_as_of 为 null。具体地域口径见 scripts/data/official_regions_metadata.json，不能将此集合描述为包含所有特殊院校的“中国所有高校”。
 - WakeUp 6.1.06 原版 APK 内置资源：3,570 个原始记录，内部时间戳为 2025-11-13 07:13:06 UTC；不是 2026 最新在线库。22 个是通用协议/分享入口，不是高校。asset SHA-256：3b4441d4598ea2c07766a0cf5baf93786ba90a671afd20390d8adb984fb83349。
-- 用户先前提供的 WakeUp 52.36 差集附件：2,253 个记录。附件 metadata 称当时全库 2,440、与 Sleepy 匹配 187。此次将用户指定的 2,253 条完整保留追溯，其中 22 个通用入口单列排除。
+- WakeUp 52.36 历史差集附件含 2,253 条记录，其中 22 条通用入口单列排除。
+- WakeUp 6.6.2 的官方资源快照含 3,570 条记录，其中 22 条通用入口单列排除。
 
-两 WakeUp 源合计 5,779 条学校来源行、44 条通用入口来源行。重复、旧名、研究生与不同校区入口不能计成同等数量的独立高校。只做精确校名匹配及 school_catalog_renames.json 明确列出的更名；不做模糊匹配，不去掉研究生或校区后缀。旧名保留在 sourceName，原 URL/type 只作来源证据，不自动进入可导入配置。
+[三份来源数据](../../scripts/data/wakeup_school_sources.json)共包含 9,327 条学校来源行（3,548 + 2,231 + 3,548），另有 66 条通用入口。多个版本可重复收录同一所学校，研究生和不同校区也可能各有入口。跨来源只做精确校名匹配，或按 [更名表](../../scripts/data/school_catalog_renames.json) 中的明确记录关联。原名称保留在 `sourceName`，原 URL 与协议只作来源证据。
 
 ## 可复现文件
 
-- scripts/data/school_catalog_baseline.json：扩展前 350 个配置快照。
+- [school_catalog_baseline.json](../../scripts/data/school_catalog_baseline.json) 保留 353 条基线配置。
 - scripts/data/official_schools.json：3,377 条官方事实名录，逐条带来源 URL、日期、行号或官方代码。
 - scripts/data/wakeup_school_sources.json：学校名、原入口、协议标识、导入类型和来源行号；excludedTemplates 单列通用入口。
 - scripts/data/school_catalog_renames.json：明确更名白名单及证据，不复用仅用于城市定位的研究生/校区映射。
@@ -23,7 +24,9 @@
 - source-links.json：每个目录 ID 对应的全部官方/WakeUp 来源行，保留旧 sourceName。
 - import-admissions.json：最终可尝试名单及 HTTP/页面证据。
 
-运行 python3 scripts/generate_school_catalog.py 重建 main/test 两份资产及审计结果；运行 python3 scripts/generate_school_catalog.py --check 检查输出是否与固定输入完全一致。生成器只用 Python 标准库，不访问网络、不依赖 APK。城市索引独立由 scripts/enrich_school_cities.py 生成；人读目录由 scripts/generate_schools_list.py 生成。
+从仓库根目录运行 `python3 scripts/generate_school_catalog.py`，生成应用的 [schools.json](../../app/src/main/assets/schools.json) 和本目录的 `manifest.json`、`import-admissions.json`、`source-links.json`。加 `--check` 可只检查输出。生成器使用 Python 标准库和仓库内的固定输入。
+
+[Gradle 的 catalogTestResources 任务](../../app/build.gradle.kts)从应用资产生成单测资源 `jw/schools.json`。无需维护第二份测试目录。城市证据和学校列表的更新步骤见[新增学校与城市推荐数据规范](../adding-school-city.md)。
 
 ## 准入限制
 
@@ -66,13 +69,10 @@ WakeUp 数据来自本机原版 APK 和先前用户附件，未定位到该专�
 
 生成 `schools.json` 时会剔除缺少教务入口的待适配条目。学校选择页只展示有入口的学校，待验证项需确认后尝试导入。当前条目数和状态见[学校目录](../schools-list.md)。
 
-## 未验证学校的离线成功回路
+## 如何反馈待验证学校的导入结果
 
-Sleepy 不运营集中式课表云端备份服务；Android 用户可选的 WebDAV 备份由应用直接发送到用户自行配置的服务器。这里的学校目录探测仍不采集凭据、不登录，也不接收用户课表。导入失败有 issue 通道，成功却是静默的——维护者收不到任何信号，`school_url_evidence` 的翻档只能靠猜。2026-10-18 起以 QQ 群为带外通道闭合这个回路：
+待验证学校导入成功后，用户可选择「复制报告」并手动发到 QQ 群。复制只写入剪贴板，「加入 QQ 群」只打开群入口。已支持学校完成导入后不会显示该反馈提示。
 
-1. 列表侧静默：unverified/grad_unverified 不再渲染徽章（目录扩充后待验证占绝大多数，满屏 chip 淹没真正的 pending/研究生/旧版信号）。提示职责集中到两次弹窗——点进前确认（catalogNotice，保留）+ 导入成功后报告（新增）。
-2. 成功弹窗按 `JwImportReport.build()` 生成纯文本报告（app 版本/日期/校名/catalogId/status/协议/URL/课程数）。函数签名只接受学校公开目录字段，结构性地不接触账号、口令、session。两个按钮的副作用严格互斥：「复制报告」只写剪贴板；「加入 QQ 群」只拉起群卡片（QqJoin 降级链），绝不覆写剪贴板——报告此刻正装在剪贴板里，覆盖即回路断裂。
-3. 用户进群粘贴报告文本。维护者按报告中 catalogId 定位条目，完成归属/实测核验后把 `school_url_evidence` 翻 verified、status 改 supported——下个版本该校不再弹任何提示。
-4. supported 学校走原有静默完成路径，不弹窗、不打扰；报告弹窗只对 unverified 出现。
+[报告生成器](../../app/src/main/java/com/lingion/sleepy/data/jw/JwImportReport.kt)使用公开目录字段、课程数、版本和日期，不接收登录凭据或会话信息。[JwImportReportTest](../../app/src/test/java/com/lingion/sleepy/data/jw/JwImportReportTest.kt)核对报告格式及缺失、未知协议的显示。
 
-约束的测试锚点：`JwUnverifiedReportLoopContractTest`（徽章静默、finishOrReport 分流、剪贴板互斥）、`JwImportReportTest`（字段完整、无凭据词）、`StringsKeyParityTest`（六 locale 齐 + `jw_catalog_unverified` 禁复活）。
+维护者可用 `catalogId` 定位条目，核对入口归属和实测证据，再更新准入记录。生成器检查 `authenticatedImportTested`、`status` 和 `verification` 后才提升基线以外条目的状态。

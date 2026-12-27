@@ -43,7 +43,7 @@
 ## Features
 
 - **Three views**: week view, grid view and the Today page. Swipe to change weeks. Tablets in landscape show two panes.
-- **Connect to School**: sign in to your school's academic system inside the app and fetch your timetable. 357 schools are supported, and you can also try any portal URL.
+- **Connect to School**: sign in to your school's portal inside the app. The catalogue has 357 entries with import configured. You can also try a portal URL directly.
 - **Many import formats**: WakeUp share codes and files, ICS, CSV, HTML and plain text. You preview everything before it is saved.
 - **AI timetable conversion**: copy the prompt, give it to an AI of your choice with a photo or file of your timetable, and paste the reply.
 - **Home-screen widgets**: 5 types with 15 variants. They refresh when classes start and end, and each one can show a different timetable.
@@ -118,9 +118,9 @@ Open the Manage tab and tap Add Timetable. Every import waits for your confirmat
 | **AI timetable conversion** | Copy the prompt for an AI, then paste its reply |
 | **Import from File** | Pick a `.json`, `.ics`, `.csv` or `.html` file |
 
-**Add Timetable** creates a new timetable. Check the name, start date and period times before saving. **Add Course** appends imported courses to the current timetable. Select the courses you want, then choose whether to back up the original timetable and whether to include conflicting courses. By default, the app makes a backup and skips conflicts.
+**Add Timetable** creates a new timetable. In **Add Course**, select the courses to append. By default, Sleepy backs up the current timetable and skips conflicts. When importing from text, a file or another timetable, you can also choose **Replace current timetable**. Review the name, start date and period times before saving.
 
-If you leave after **Connect to School** has fetched the courses, you can choose **Keep draft**. Later, on the Manage page, tap **Restore draft** under **Import drafts** to pick up where you left off.
+If you leave after **Connect to School** has fetched your courses, choose **Keep draft**. To resume, open **Add Timetable** or **Add Course** and tap **Import drafts** at the top right. Sleepy clears the draft after saving the courses.
 
 ### School support
 
@@ -140,6 +140,7 @@ The repository maintains more than 180 protocol identifiers and more than 100 pa
 | Zhengfang | Including the new Zhengfang |
 | URP | Including the new URP |
 | Kingo, ChaoXing | Including the new Kingo and ChaoXing academic systems |
+| Banner and Stud.IP | Banner reads the Student Detail Schedule page. Stud.IP imports a typical week for the selected semester. The four newly listed universities still need verification. See the [FAQ](FAQ.md#banner-和-studip-支持哪些学校) (Chinese). |
 | School-built | One parser per school, such as Zhejiang University, USTC and Peking University |
 
 </details>
@@ -219,7 +220,7 @@ The top bar supports multiple levels of Undo and Redo. It keeps 5 steps by defau
 
 The images come straight from the app's widget renderer at common phone sizes. The actual size on your home screen depends on the launcher and the variant.
 
-- Add and manage them under Widgets on the Me tab. Each widget can stay on one timetable or follow the current one, and uses original names or aliases.
+- Add and manage widgets under Widgets on the Me tab. Each widget can follow the current timetable or show a specific one and has its own background color and opacity. The choice between original course names and aliases applies to all widgets.
 - They refresh when classes start and end, and follow the app's theme and light or dark mode.
 - On days without classes, they can skip ahead to the next day with classes.
 - Small list and week-view widgets switch to a 3-day window at their narrowest. You choose whether today comes first or second.
@@ -299,7 +300,7 @@ There are two ways to fill in a bell schedule. In Manual mode you set the start 
 - **Interface style**: Material Design or Liquid Glass (experimental). The refraction effect needs Android 13 or later. Older systems use a compatible rendering.
 - **Course colors**: a separate color per course, one uniform color, colors that follow the theme, or a base hue you pick.
 
-You can also fine-tune the timetable: period headers, course block size and corners, visible days, two-column layout and the start view. Set the app language and bottom bar style (Docked or Floating) under General on the Me tab.
+Under **Me → Timetable settings**, open **Card text** to adjust the font size, line limit and position of course names and secondary details separately. **Period headers** lets you adjust the font size and column width independently. Set the app language and bottom bar style (Docked or Floating) under General on the Me tab.
 
 <table>
   <tr>
@@ -319,7 +320,7 @@ You can also fine-tune the timetable: period headers, course block size and corn
 | **WakeUp-compatible JSON** | Import into WakeUp and similar apps |
 | **Share as Text** | Paste into a chat app. The recipient can copy and import it |
 | **ICS Calendar** | Import into Apple, Google, Outlook and other calendars |
-| **sleepy-v1** | Sleepy's native text format for editing or re-import. See the [format specification](docs/sleepy-v1.md) (Chinese) |
+| **sleepy-v1** | Sharing in Sleepy’s native format creates a `.sleepy` file you can edit or import again. See the [format specification](docs/sleepy-v1.md) (Chinese). |
 | **Share Web Preview Link** | Creates an encrypted link that opens the timetable in [Sleepy Web](https://sleepy.is-my.app/preview) |
 | **XiaoAI Schedule** | Hands the timetable to the XiaoAI app for preview. You confirm the import there |
 | **Add to system calendar** | Writes to the phone's calendar: Next 7 days, Next month or Rest of this semester |
@@ -371,7 +372,7 @@ On an x86_64 emulator, use `app-x86_64-debug.apk`. The debug build uses `com.lin
 | UI | Jetpack Compose (BOM 2026.09.00) + Material 3 1.5.0, with Expressive components and motion |
 | Liquid Glass and colors | Glasmio 0.1.4 (floating dock and top bar controls), local modules `:kyant-backdrop` and `:liquid-glass-runtime`, Kyant Shapes 1.2.1, Material Color Utilities 1.10.0 |
 | Navigation | Navigation 3 1.1.7; Lifecycle ViewModel Navigation 3 2.11.0 |
-| Storage | Room 2.8.5; code generation with KSP 2.3.15 |
+| Storage | Room 2.8.5 with KSP 2.3.16 for code generation |
 | Preferences | SharedPreferences (`AppPrefs`); DataStore Preferences 1.3.0 is declared but not used yet |
 | Coroutines | kotlinx-coroutines 1.11.0 |
 | Serialization | kotlinx-serialization-json 1.13.0 |
@@ -381,7 +382,7 @@ On an x86_64 emulator, use `app-x86_64-debug.apk`. The debug build uses `com.lin
 | Background tasks | WorkManager 2.12.0 |
 | Splash screen | Core Splash Screen 1.2.0 |
 | Local debug console | NanoHTTPD 2.3.1, listening on `127.0.0.1:3737` |
-| Android libraries | AndroidX Core 1.19.1; Activity Compose 1.13.0; Lifecycle 2.8.7 |
+| Android libraries | AndroidX Core 1.20.0, Activity Compose 1.13.0, Lifecycle 2.8.7 |
 | Build | JDK 25 + AGP 9.5.3 + Gradle 9.8.2 with Kotlin DSL; the app uses AGP's built-in Kotlin support |
 | Android SDK | `minSdk=26`; `compileSdk=37`; `targetSdk=37` |
 

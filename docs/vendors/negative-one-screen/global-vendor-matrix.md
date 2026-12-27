@@ -12,25 +12,20 @@
 | B — APK 自助 + 商务/审核加分 | 基础靠 APK 声明；扩展（原子组件、推荐位、SmartDock 等）需要厂商白名单或商店审核 | vivo、小米、OPPO（一部分 Pantanal UPK）、Honor（一部分 MagicOS 卡片）、Huawei EMUI/HarmonyOS NEXT 之前的 AppWidget |
 | C — 平台层，不能由 APK 替代 | 需厂商独立生态或 HAP/Snapdragon Spaces / HarmonyOS 元服务 | Huawei HarmonyOS NEXT 服务卡、Snapdragon Spaces 3D 入口、各厂商快应用 / 米卡 / MagiCard 等品牌卡片生态 |
 
-## 已实现（A 级全部 + B 级部分）
+## Sleepy 的标准 AppWidget 实现
 
-A 级对当前代码零额外动作：
+以下内容按 2026-12-27 的仓库源码核对。上表保留 2026 年 9 月的厂商调研口径。
 
-- AOSP `AppWidget` 标准接收器（13 个变体）
+- 标准 AppWidget 接收器共 15 个，分为今日、双日、周列表、周视图和周网格五个家族。
 - 三档尺寸 2×2 / 4×2 / 4×4
 - `targetCellWidth/Height` 与 `resizeMode="horizontal|vertical"`
 - `initialLayout` / `previewLayout` / `previewImage`
 - 完整本地化 description（values / values-en / values-es / values-ja / values-zh-rCN / values-zh-rTW）
 - 无数据状态引导页（`widget_create_schedule`）
-- 无配置白屏（不声明 `android:configure`）
+- 添加时不强制打开配置页（未声明 `android:configure`）
 - `updatePeriodMillis=0` + `WidgetUpdateWorker` 15 min 兜底
 
-B 级已落地：
-
-- vivo 原子组件三件套（`vivo_widget=true` / `vivoWidgetVersion` / `vivo.widget.description`）
-- 小米曝光刷新声明（`miuiWidget=true` / `miuiWidgetRefresh=exposure` / `miuiWidgetRefreshMinInterval=20000` / `miui.appwidget.action.APPWIDGET_UPDATE` / `miuiWidgetVersion=1`）
-- 小米根布局要求（`@android:id/background` 兜底）
-- 曝光广播复用到既有 `onUpdate`（`WidgetVendorActions.dispatchXiaomiUpdate`）
+小米与 vivo 也使用标准路径。[应用清单](../../../app/src/main/AndroidManifest.xml)未声明 `miuiWidget*`、`miui.appwidget.action.APPWIDGET_UPDATE` 或 vivo 原子组件元数据。应用内的小组件与实时通知使用不同的系统接口。
 
 ## 显式不做（B/C 级不能 APK 替代）
 
@@ -43,29 +38,13 @@ B 级已落地：
 - 魅族 Aicy 接入（无任何公开协议）
 - Snapdragon Spaces 3D 入口 / 各厂商快应用
 
-## APK 侧交叉验证边界
+## 如何核对实现
 
-这份矩阵不是把每个品牌都宣称为“已通过真机认证”。它把可由 APK 自助完成的共同契约与必须由厂商平台完成的准入分开：
+| 核对项 | 依据 |
+|---|---|
+| 注册的 15 个接收器、刷新范围、添加入口和图库分组 | [变体列表](../../../app/src/main/java/com/lingion/sleepy/widget/WidgetVariantInfo.kt)和 [WidgetRegistryTest](../../../app/src/test/java/com/lingion/sleepy/widget/WidgetRegistryTest.kt) |
+| 不声明 `android:configure`，保留 `reconfigurable`，仅用于主屏幕 | [WidgetInfoXmlContractTest](../../../app/src/test/java/com/lingion/sleepy/widget/WidgetInfoXmlContractTest.kt) |
+| 选择器预览布局和预览图显示相同内容 | [WidgetPreviewFacesContractTest](../../../app/src/test/java/com/lingion/sleepy/widget/WidgetPreviewFacesContractTest.kt) |
+| 变体尺寸、初始加载提示、RemoteViews 布局及小米和 vivo 私有声明限制 | [WidgetInfoXmlContractTest](../../../app/src/test/java/com/lingion/sleepy/widget/WidgetInfoXmlContractTest.kt) |
 
-- Provider 契约：`WidgetInfoXmlContractTest` 锁 13 个 provider 的 manifest、尺寸、预览、resize、重配置与多语言资源。
-- 官方共同依据：Android [AppWidget 概览](https://developer.android.com/develop/ui/views/appwidgets/overview)、[预览规范](https://developer.android.com/develop/ui/views/appwidgets/previews)、[AppWidgetProvider API](https://developer.android.com/reference/android/appwidget/AppWidgetProvider) 与 AOSP [Widgets and shortcuts](https://source.android.com/docs/core/display/widgets-shortcuts)。
-- 仍需设备级验证：不同厂商 launcher 的具体裁剪、刷新策略、后台限制、折叠屏尺寸和私有负一屏入口；JVM 契约不能冒充真机认证。
-
-## 公共兼容层契约
-
-| 约束 | 来源 | 测试 |
-|---|---|---|
-| 全部 13 个 receiver 不声明 `android:configure` | 荣耀 #31 实测 configure 回滚 | `WidgetInfoXmlContractTest` |
-| 全部 13 个 provider `widgetFeatures=reconfigurable` | 标准 launcher 长按编辑 | `WidgetInfoXmlContractTest` |
-| 全部 provider description 指向本地化完整描述 | AOSP picker / OEM picker | `WidgetInfoXmlContractTest` |
-| 全部 receiver 声明 miuiWidget 曝光刷新 | 小米 tech-spec §2 | `WidgetInfoXmlContractTest`（当前要求不声明） |
-| 全部 receiver 接收 `miui.appwidget.action.APPWIDGET_UPDATE` | 小米 tech-spec §2 | 同上 |
-| 初始布局根 `@android:id/background` | 小米 tech-spec §1 | `WidgetInfoXmlContractTest` |
-| `application` 级 `miuiWidgetVersion>0` | 小米 tech-spec | `WidgetInfoXmlContractTest`（当前要求不声明） |
-| vivo 三件套 | vivo 原子组件 SDK | `WidgetInfoXmlContractTest`（当前要求不声明） |
-| 同步 RemoteViews + `goAsync` | OPPO ColorOS Glance 冻结 / 全厂商 | `WidgetRegistryTest` |
-| 同步 Receiver 入口派生 `ALL_WIDGET_VARIANTS` | 全厂商刷新广播 | `WidgetRegistryTest` |
-| Pin 路由覆盖全部变体 | 全厂商 | `WidgetRegistryTest` |
-| 无数据引导页 `widget_create_schedule` | 小米 qa-faq §9 | `WidgetAppearanceRenderAndUiTest` |
-| RemoteViews 路径只依赖受支持 view/bitmap | AOSP RemoteViews 上限 | `WidgetAppearanceRenderAndUiTest` |
-| 多语言覆盖 5 个 locale | 全球 launcher | `WidgetInfoXmlContractTest` |
+平台通用规则见 Android 的 [AppWidget 概览](https://developer.android.com/develop/ui/views/appwidgets/overview)、[预览规范](https://developer.android.com/develop/ui/views/appwidgets/previews)和 [AppWidgetProvider API](https://developer.android.com/reference/android/appwidget/AppWidgetProvider)。启动器裁剪、后台刷新和厂商私有入口仍需[逐机验证](device-verification-matrix.md)。

@@ -14,7 +14,7 @@ cd sleepy
 
 需要 JDK 25 和 Android SDK Platform 37。Gradle 由仓库自带的 Wrapper 下载，不用另装；首次构建要联网下载 Gradle 和依赖。Android Studio 需支持 [AGP 9.5](https://developer.android.com/build/releases/agp-9-5-0-release-notes)。
 
-提交 PR 前先运行与改动相关的行为测试。完整单测、lint 和 Release 构建由 PR CI 执行。
+提交 PR 前先运行与改动相关的行为测试。PR 的 [CI 工作流](.github/workflows/ci.yml)会运行 Debug 单测、液态玻璃模块宿主测试、Release 控制台生命周期测试、Lint 和 Release 打包。完整 Release 单测由 [Nightly](docs/ci-automation.md#22-nightly-main-体检-githubworkflowsnightlyyml) 单独运行。
 
 ### JDK
 
@@ -66,16 +66,18 @@ PowerShell 和 CMD 都可以直接构建，不需要 WSL 或 Git Bash。JDK 按�
    - 新功能 `feat/<scope>-<topic>`
    - 修 bug `fix/<scope>-<topic>` 或 `fix/issue-<N>-<topic>`
    - 教务适配 `adapt/<school-slug>-<topic>`
+   - 文档 `docs/<topic>`
 
-   首次开始一个变更时，可以直接执行：
+   以下示例假设 `origin` 指向 `lingion/sleepy`，`fork` 指向你的派生仓库。先用 `git remote -v` 核对名称，按实际配置替换。
 
    ```bash
-   git fetch origin
-   git switch -c feat/your-topic origin/main
-   git push -u origin HEAD
+   git fetch origin main
+   git switch --no-track -c feat/your-topic origin/main
+   # 在个人分支完成修改并提交
+   git push -u fork HEAD
    ```
 
-   如果是修 bug 或教务适配，把 `feat/your-topic` 换成对应的 `fix/...` 或 `adapt/...`。后续只在这个个人分支上 commit 和 push，再发起目标为 `main` 的 Pull Request。
+   从 fork 的个人分支向 `lingion/sleepy:main` 发起 Pull Request。后续提交推到同一分支即可更新 PR。
 2. **一个分支一个主题**；小步 commit，格式 `<type>(<scope>): <subject>`，`<type>` ∈ {feat, fix, refactor, docs, test, chore, perf, build}。
 3. **验证改动对应的行为**。例如修改新版正方解析器时：
 
@@ -90,13 +92,13 @@ PowerShell 和 CMD 都可以直接构建，不需要 WSL 或 Git Bash。JDK 按�
    采集器改动在 `tools/sleepy-collector` 运行 `go test -p 1 -parallel 1 ./...`。默认测试不下载浏览器、不访问线上更新服务。需要验证真实浏览器采集时，运行 `SLEEPY_CFT_E2E=1 go test -p 1 -parallel 1 ./...`，可能下载约 180 MB 的 Chrome；CI 会启用这组集成测试。
 
 4. PR 描述写清动机和行为变化；关联 issue 用 `ref #N`（不用 `Fixes #N`，由维护者合并后统一关闭）。
-5. **合并走 PR + squash**(不要 merge / rebase 进 main)。main 受 ruleset 保护：禁直推、禁非 fast-forward、必需 CI 全绿（commit-lint / collector-test / android-unit-test / android-assemble）。PR 里的**每条 commit message** 都要符合上面的 `<type>(<scope>): <subject>` 格式——commit-lint job 逐条校验。
-6. 贡献者的 PR 分支推到 `origin` 不需要额外批准；**合入 main 由维护者 squash 合并**。
-7. 版本号 / Release 由维护者打 `v*.*.*` tag 触发（`scripts/bump-version.sh`），不需要在 PR 里手改 `build.gradle.kts`——版本构建时从 tag 派生，见 [VERSIONING.md](VERSIONING.md)。
+5. **合并走 PR + squash**。维护者在检查通过后合并到 `main`。`commit-lint` 会逐条校验 PR 中的提交信息。
+6. [CI 工作流](.github/workflows/ci.yml)包含八项检查，分别为 `commit-lint`、`release-notes-consumers`、`school-catalog-check`、`collector-test`、`jw-fetch-js-test`、`android-unit-test`、`android-lint` 和 `android-assemble`。
+7. 构建会比较最近可达标签和发布说明文件名中的最高版本，详见 [VERSIONING.md](VERSIONING.md)。维护者推送版本标签后触发正式发布。
 
-## 云端算力（不想本地编译也能干活）
+## 云端构建与测试
 
-本地环境跑不动的活都可以交给 GitHub Actions（public 仓库免费）：**云端打任意架构 debug APK**、**KVM 模拟器 instrumentation 测试**、**依赖自动升级 PR**、**main 每日体检**。贡献者提交 PR 后若要 self-check 产物，直接手动触发对应 workflow 即可，无需申请任何权限。命令速查与边界说明见 [docs/ci-automation.md](docs/ci-automation.md)。
+需要调试包时，可在启用 Actions 的 fork 推送分支，或由有权限的维护者手动构建 PR 的合并引用。PR 检查结果见 Checks。设备测试需另行运行，详细命令和产物说明见 [CI 自动化](docs/ci-automation.md)。
 
 ## 教务适配的特殊要求
 

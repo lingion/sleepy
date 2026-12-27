@@ -29,12 +29,11 @@
 | 小米 | [xiaomi.md](./xiaomi.md) |
 | 魅族 | [meizu.md](./meizu.md) |
 
-## Sleepy 代码侧支持边界（APK 内已完成）
+## Sleepy 的实现范围
 
-- **全部厂商**：同一套标准 Android AppWidget，13 个课表变体、2x2/4x2/4x4 三档尺寸、可调尺寸、预览图、无配置白屏、无数据引导页、深色主题资源和曝光/系统刷新后的标准重绘。
-- **vivo**：13 个 receiver 均声明原子组件三件套，继续走标准 AppWidget 渲染；原子组件平台审核和商店上架不由 APK 单方面完成。
-- **小米**：13 个 receiver 均声明 `miuiWidget` 曝光刷新字段并接收 `miui.appwidget.action.APPWIDGET_UPDATE`；初始布局使用 Xiaomi 兼容 background 根节点。独立进程和小米 Widget 商店审核暂不伪造，避免破坏 Room/渲染初始化。
-- **华为 / 荣耀 / OPPO / 魅族 / 三星**：没有可由 Android APK 单方面替代的公开负一屏私有卡片协议，使用标准 AppWidget 兼容路径；原生服务卡、商务白名单、UPK/主题生态或推荐位需另行平台准入。
+- **桌面小组件**使用标准 Android AppWidget，共 5 个家族、15 个变体，目标尺寸为 2×2、4×2 和 4×4。添加时不要求先打开配置页，后续可在应用内编辑。
+- **小米和 vivo** 也走标准路径。[应用清单](../../../app/src/main/AndroidManifest.xml)未声明小米曝光刷新广播、`miuiWidget` 元数据或 vivo 原子组件元数据。厂商接入资料只说明可选能力。
+- **厂商私有卡片**涉及各自的平台授权、商店审核或独立服务工程。详见[全球厂商能力矩阵](global-vendor-matrix.md)和[设备验证记录](device-verification-matrix.md)。
 
 ## 缺口账本(本域)
 - 荣耀/OPPO: 商务准入的实际通过率、周期、量级门槛无公开数据,只能邮件实测。

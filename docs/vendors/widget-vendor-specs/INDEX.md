@@ -110,30 +110,19 @@ Sleepy 是 Android App,只能运行 Android AppWidget 体系。下列“厂商�
 - **结论**: HarmonyOS 服务卡片是 HarmonyOS 原生应用生态,与 Android AppWidget 不互通。Sleepy 作为 Android APK 无法发布到 HarmonyOS 服务卡片目录;HarmonyOS NEXT 上对 Android App 的兼容由华为自己保障。
 - 后续如需支持 HarmonyOS 原生应用 (Stage 模型),需要新增独立的 HarmonyOS 工程 + ArkTS 卡片代码,与本仓库 Android 侧是两个仓库。这是单独的工作量,不在本次“跨厂商兼容 Android AppWidget”目标里。
 
-## 已落地公共层规则 vs 厂商平台专属能力（2026-09-11 对照）
+## Sleepy 已实现的公共兼容规则
 
-Sleepy 的适配原则：**一套 widget、一份 Android AppWidget 公共层代码，规则对全部厂商同时成立**。
-下表是逐条核对文档后落地的对照 — 左列已由代码实现并用测试锁死，右列明确不做伪装
-（接入厂商专属通道必须走该厂商的平台审核，代码层无法单方面实现）。
+以下内容于 2026-12-27 对照源码核对。上面的厂商资料保留原始采集日期。
 
-| 约束 | 来源厂商/文档 | Sleepy 实现 | 测试锚点 |
-|---|---|---|---|
-| 添加时不弹强制配置页（OEM 丢弃 configure Activity → 取消回滚） | 荣耀 MagicOS (#31 实测) | 全部 10 个 info XML 不声明 `android:configure`，保留 `reconfigurable` + 应用内编辑 | `WidgetInfoXmlContractTest` |
-| 同步刷新先于冻结窗口 | OPPO ColorOS（OplusHansManager 冻 Glance 异步 Session） | 全部变体走同步 RemoteViews AppWidgetProvider（`goAsync` + `updateAppWidget`），无 Glance | `WidgetRegistryTest` |
-| 刷新广播覆盖全部变体 | 全厂商 | `ALL_WIDGET_VARIANTS` 单一事实来源派生广播列表 | `WidgetRegistryTest` |
-| Pin 入口覆盖全部变体（含历史 adb key 兼容） | 全厂商（HyperOS 无审核时不弹商店走标准 pin） | `PinWidgetRouting.resolveClass` 派生自 `ALL_WIDGET_VARIANTS`，未知/null 回落 WeekGrid | `WidgetRegistryTest` |
-| 清数据/无数据 → 默认视图 | 小米 tech-spec §9（清数据广播时机） | 渲染器 `hasTable=false` 画 `widget_create_schedule` 引导页，不崩溃不空白 | `WidgetAppearanceRenderAndUiTest` / 各渲染单测 |
-| RemoteViews bitmap 上限（≤1.5× 屏幕） | vivo painpoints（Binder 传输上限实测） | 渲染按 `computeSizeDp` 真实 dp 画，条带 48dp 横切；长图高度=内容高度非屏幕整数倍叠加 | `WidgetAppearanceRenderAndUiTest` |
-| 曝光刷新声明 `miuiWidget*` + `miui.appwidget.action.APPWIDGET_UPDATE` | 小米 tech-spec §2 | **代码侧已声明**：application 级 `miuiWidgetVersion=1`；每个 receiver 增 `miuiWidget=true` / `miuiWidgetRefresh=exposure` / `miuiWidgetRefreshMinInterval=20s` / `miui.appwidget.action.APPWIDGET_UPDATE` action；`WidgetVendorActions.dispatchXiaomiUpdate` 把曝光广播转回标准 `onUpdate`，不引入第二套渲染管线。未上架小米商店时 HyperOS 走标准 Android widget 路径（WorkManager 15min 兜底），这些元数据被系统读取但不影响 widget 行为；上架后无需重新声明 | `WidgetInfoXmlContractTest`（当前要求不声明） + `WidgetInfoXmlContractTest`（当前要求不声明） + `WidgetVendorActionsTest` |
-| 初始布局根节点 `@android:id/background` + 非透明背景 | 小米 tech-spec §1 | **代码侧已落地**：`widget_bitmap_container.xml` 根改为 `@android:id/background` 的 `FrameLayout` + `splash_background` 兜底色 | `WidgetInfoXmlContractTest` |
-| `:widgetProvider` 独立进程 ≤35M、禁 fork | 小米 tech-spec §1 | **不做** — 独立进程会隔离 `SleepyApp.repository`（receiver 渲染链直读 Room），需要架构级拆分；且该规范是小米商店上架审核项，非公共层正确性问题；当前 receiver 渲染在主进程内，`miuiWidget=true` 仍能被识别 | — |
-| vivo 原子组件 meta-data / 华为服务卡片 | vivo / HarmonyOS | **平台层，不做伪装** — 必须接 vivo 原子组件 SDK + 平台审核；HarmonyOS 卡片是独立生态（见上）。vivo 三件套（`vivo_widget=true` / `vivoWidgetVersion` / `vivo.widget.description`）已在上一轮（commit `24ed1077`）落地 | `WidgetInfoXmlContractTest`（当前要求不声明） |
+| 场景 | 当前行为 |
+|---|---|
+| 添加与编辑 | 15 个小组件均未声明 `android:configure`，保留 `reconfigurable` 和应用内编辑。 |
+| 刷新与固定到桌面 | 刷新列表和固定入口共用 `ALL_WIDGET_VARIANTS`，使用标准 AppWidget 和 RemoteViews。 |
+| 初次加载 | `widget_initial_loading` 在不透明背景上显示加载提示。 |
+| 调整尺寸 | 横向、纵向两个固定网格的最小缩放尺寸为 300 × 160 dp，其余变体为 40 × 40 dp。 |
+| 小米与 vivo | 未声明小米曝光刷新广播、`miuiWidget*` 或 vivo 原子组件元数据。 |
 
-> 小米曝光刷新声明属「代码侧可单方面完成」的能力：meta-data 与 action 写入 manifest 后，
-> 在未上架状态下 HyperOS 读取但走标准 widget 路径，行为与纯原生 AppWidget 等价；上架后
-> 这些声明立即生效，无需改代码。独立进程 `:widgetProvider` 是商店上架审核项且涉及
-> `SleepyApp.repository` 进程隔离，属架构级拆分，单加 manifest 属性会造成 Room 直读链
-> 断裂，故不声明。
+[应用清单](../../../app/src/main/AndroidManifest.xml)列出实际接收器。[WidgetInfoXmlContractTest](../../../app/src/test/java/com/lingion/sleepy/widget/WidgetInfoXmlContractTest.kt)核对注册、尺寸、布局和私有声明，[WidgetRegistryTest](../../../app/src/test/java/com/lingion/sleepy/widget/WidgetRegistryTest.kt)核对刷新、固定入口和分组。设备实测范围见[设备验证矩阵](../negative-one-screen/device-verification-matrix.md)。
 
 ## 配套使用
 
