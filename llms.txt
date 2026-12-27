@@ -38,7 +38,7 @@ WebDAV capability (shipped since v1.0.65): Android users can configure their own
 - Single occurrence adjustment changes one dated session instead of the parent recurring course rule. Recurring edits remain separate.
 - Long-press dragging uses grid landing positions and preserves the gesture across intentional edge week turns. Returning to the same week, day and period range produces no database write, confirmation or undo entry. Actual moves require confirmation. Empty cells open quick-add with day/period prefilled.
 - Undo/redo uses an in-process history, default 5 steps. Laboratory settings support configurable depth: 0 disables history, a negative depth removes the step limit. New edits clear redo; process termination loses history. This is not a backup or a universal rollback for external/calendar/diagnostic writes.
-- Period schedules support manual entry, automatic calculation and date-based switching for seasonal schedules. When importing a combined schedule with date rules, create a new period table. Exports use the schedule effective on the day of export.
+- Period schedules support manual entry, automatic calculation and date-based switching for seasonal schedules. When importing a combined schedule with date rules, create a new period table. Timetable exports use the period times effective on the day of export. Standalone period table exports use the base period times.
 - Under Me → Timetable settings, Card text adjusts course names and secondary details separately (70–160% size, position and line limits). Course names allow 1–10 lines and secondary details 1–6. Period headers has separate font and column width controls (70–150%).
 - A ghost indicator preserves the original slider value or bounds for comparison while editing; it is not a second active course or range.
 
@@ -66,9 +66,9 @@ AI-assisted timetable conversion: the import sheet has an "AI timetable conversi
 
 Online WakeUP share tokens are a separate input path. Resolution makes two POST requests to api.wakeup.fun, using /pluto/app/antispam and /share_schedule/getv2. It requires internet and a valid token and depends on the third-party service; expiration or protocol changes can fail independently of offline import.
 
-Exports include WakeUp-compatible JSON, ICS and native sleepy-v1. Native file sharing produces a .sleepy file with a chk line. Share as Text sends copyable sleepy-v1 without that line. Period zero and earlier need explicit time rows. Period tables export as JSON or sleepy-v1. Android 10+ saves applicable downloads under Download/Sleepy. Android 8–9 uses the app cache and FileProvider.
+Exports include WakeUp-compatible JSON, ICS and native sleepy-v1. Native timetable file sharing produces a .sleepy file with a chk line. Share as Text sends copyable sleepy-v1 without that line. Period zero and earlier need explicit time rows. Standalone period tables export as JSON or as a .sleepy file containing a wrapped sleepy-v1 period block without a chk line. Android 10+ saves applicable downloads under Download/Sleepy. Android 8–9 uses the app cache and FileProvider.
 
-Since v1.1.0 the share sheet and export page can create a web preview link. The app compresses the timetable and encrypts it with AES-128-GCM. Anyone with the full https://sleepy.is-my.app/preview/#share link can view the schedule online. Use file sharing if the timetable exceeds the link size limit.
+Since v1.1.0 the share sheet and export page can create a web preview link. The app compresses the timetable and encrypts it with AES-128-GCM. The token is stored in the URL fragment, in the form `https://sleepy.is-my.app/preview/#share=<token>`. Anyone with the complete link can view the schedule online. Use file sharing if the timetable exceeds the link size limit.
 
 The export page also offers a Xiaomi/XiaoAi importer deep link; final acceptance depends on the receiving client. ICS can be consumed by calendar apps.
 
@@ -88,7 +88,7 @@ Widgets use synchronous RemoteViews and Canvas rendering. Each instance has its 
 
 OriginOS desktop widgets use standard Android AppWidget, not a certified native atomic-widget offering. Vendor atomic-island/live cards are notification surfaces, not these home-screen widgets. Earlier Glance SessionWorker freezing on ColorOS explains the move to synchronous rendering, not a guarantee that every launcher is unrestricted.
 
-Pre-class reminders accept 1–999 minutes and follow each timetable’s time zone. Simultaneous courses can trigger separate reminders. If the current timetable uses a live card, other enabled timetables use banners. Each daily summary combines selected timetables in time order. Expand Timetables to remind on the Reminders page to choose them. Before the first manual selection, reminders follow the current timetable. Once saved, the selection persists even if all are off.
+Pre-class reminders accept 1–999 minutes and use each timetable’s effective period times for the date, calculated in the Asia/Shanghai time zone. Simultaneous courses can trigger separate reminders. If the current timetable uses a live card, other enabled timetables use banners. Each daily summary combines selected timetables in time order. Expand Timetables to remind on the Reminders page to choose them. Before the first manual selection, reminders follow the current timetable. Once saved, the selection persists even if all are off.
 
 Banner and experimental live-card modes are mutually exclusive. Switching to banner stops live-card delivery. Android 16 Live Updates has a device-specific RMX6688/ColorOS16 record; Pantanal/Seedling SDK and UPK paths must not be presented as fully integrated. Delivery-service status does not prove the OS displayed a capsule. See docs/vendors/oppo-coloros-fluid-cloud.md.
 
