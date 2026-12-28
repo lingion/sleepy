@@ -773,7 +773,9 @@ fun JwWebViewLoginScreen(
                     return@CaptureBar
                 }
                 // 超星综合教务 (Powered by ChaoXing): getMenuList 取学期 →
-                // queryKbForGrdb 个人课表 (无参, session 态) → getZclistByXnxq 节次时间
+                // queryKbForGrdb 个人课表 (无参, session 态)；该接口缺失或拒绝学生时，
+                // 改走课表页 queryKbForXsd 取参数 + sdpkkbList（学生端路径带 /xsd）
+                // → getZclistByXnxq 节次时间
                 if (school.type == JwProtocol.TYPE_CHAOXING) {
                     evaluateFetchWithTimeout(wv, CHAOXING_FETCH_JS)
                     return@CaptureBar
@@ -1810,9 +1812,21 @@ private const val CHAOXING_FETCH_JS = """
     var text = await response.text();
     var finalUrl = response.url ? new URL(response.url, location.href) : target;
     if (finalUrl.origin !== location.origin || /\/(?:login|cas|sso)(?:\/|$)/i.test(finalUrl.pathname) ||
-        loginHtml(text) || response.status === 401 || response.status === 403) throw sessionError();
-    if (!response.ok && !(allowMissing && response.status === 404)) throw Error('教务请求失败 HTTP ' + response.status);
-    return {text:text,missing:response.status === 404};
+        loginHtml(text)) throw sessionError();
+    // Staff-only endpoints answer a logged-in student with HTTP 400 "Student Access Denied".
+    var denied = !response.ok && /student access denied/i.test(text);
+    if (!denied && (response.status === 401 || response.status === 403)) throw sessionError();
+    var missing = denied || response.status === 404;
+    if (!response.ok && !(allowMissing && missing)) throw Error('教务请求失败 HTTP ' + response.status);
+    return {text:text,missing:missing,denied:denied};
+  }
+  async function firstAvailable(paths, usable) {
+    var result;
+    for (var i = 0; i < paths.length; i++) {
+      result = await get(base + paths[i],i < paths.length - 1);
+      if (!result.missing && usable(result.text)) return result;
+    }
+    return result;
   }
   function json(result) {
     var value;
@@ -1832,7 +1846,9 @@ private const val CHAOXING_FETCH_JS = """
   }
   function context(doc, live) {
     function field(id) { var element = doc.querySelector(id); return element ? String(element.value || '') : ''; }
-    return {xhid:field('#xhid'),xqid:field('#xqdm'),xnxq:selectedTerm(doc.querySelector('#xnxq1'),live)};
+    var select = doc.querySelector('#xnxq1');
+    // The portal home reuses #xhid for the account id; only a timetable page also has the semester control.
+    return {xhid:select ? field('#xhid') : '',xqid:field('#xqdm'),xnxq:selectedTerm(select,live)};
   }
   function merge(primary, fallback) {
     return {xhid:primary.xhid || fallback.xhid || '',xqid:primary.xqid || fallback.xqid || '',
@@ -1898,19 +1914,21 @@ private const val CHAOXING_FETCH_JS = """
     var result = await get(base + '/pkgl/xskb/queryKbForGrdb?sf_request_type=ajax',true);
     var rows;
     if (result.missing || result.text.trim().startsWith('<')) {
+      // Students denied by the staff endpoint go straight to the student ones.
+      var roots = ['/pkgl/xskb','/xsd/pkgl/xskb'];
+      if (result.denied) roots.reverse();
       if (!selected.xhid || !selected.xnxq) {
-        var page = await get(base + '/pkgl/xskb/queryKbForXsd');
-        if (!page.text.trim().startsWith('<')) throw Error('旧版课表入口响应无效');
+        var page = await firstAvailable(roots.map(function(root){return root + '/queryKbForXsd';}),
+          function(text){return text.trim().startsWith('<');});
+        if (!page.text.trim().startsWith('<')) throw Error('课表入口响应无效');
         var doc = new DOMParser().parseFromString(page.text,'text/html');
         selected = merge(live,merge(context(doc,false),selected));
       }
       if (!selected.xhid || !selected.xnxq) throw Error('请先打开我的课表并明确选择学期后导入');
       var params = '?xnxq=' + encodeURIComponent(selected.xnxq) + '&xhid=' + encodeURIComponent(selected.xhid) +
         '&xqdm=' + encodeURIComponent(selected.xqid) + '&zdzc=&zxzc=&xskbxslx=0';
-      result = await get(base + '/pkgl/xskb/sdpkkbList' + params,true);
-      if (result.missing || result.text.trim().startsWith('<')) {
-        result = await get(base + '/xsd/pkgl/xskb/sdpkkbList' + params);
-      }
+      result = await firstAvailable(roots.map(function(root){return root + '/sdpkkbList' + params;}),
+        function(text){return !text.trim().startsWith('<');});
     }
     var payload = json(result);
     rows = Array.isArray(payload) ? payload : payload && (payload.data || payload.rows);
