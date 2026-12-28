@@ -2,7 +2,7 @@
 
 感谢为 Sleepy 提供源码、数据、协议资料、设计参考和反馈的作者、维护者与使用者。
 
-本次核对日期为 2026-11-03，代码基线为 `3751fddb`。下表补齐现有学校与教务协议致谢之外的 205 项来源，并保留已有致谢入口。每项分别记录用途、许可状态和本仓库中的依据；调研、历史原型和间接参考不等同于当前依赖。
+本次核对日期为 2026-11-03，代码基线为 `3751fddb`。下表补齐现有学校与教务协议致谢之外的 209 项来源，并保留已有致谢入口。每项分别记录用途、许可状态和本仓库中的依据；调研、历史原型和间接参考不等同于当前依赖。
 
 ## 源码来源声明
 
@@ -278,6 +278,10 @@ SleepDown 的历史获取修订没有记录；2026-11-14 已用逐字节比对�
 | [tareksander/Stud.IP-App](https://github.com/tareksander/Stud.IP-App)，tareksander | GPL-3.0 | Stud.IP 课程表接口及客户端调研。 | [docs/overseas-adapt-survey-part2.md](docs/overseas-adapt-survey-part2.md) |
 | [elan-ev/StudIPAndroidApp](https://github.com/elan-ev/StudIPAndroidApp)，elan-ev | GPL-3.0 | Stud.IP 课程表接口及客户端调研。 | [docs/overseas-adapt-survey-part2.md](docs/overseas-adapt-survey-part2.md) |
 | [RedstoneMedia/stud-ip-scraper](https://github.com/RedstoneMedia/stud-ip-scraper)，RedstoneMedia | GPL-3.0 | Stud.IP 课程表接口及客户端调研。 | [docs/overseas-adapt-survey-part2.md](docs/overseas-adapt-survey-part2.md) |
+| [Kelejun/XATUHelper](https://github.com/Kelejun/XATUHelper)，Kelejun | All rights reserved | 超星综合教务课表接口路径与参数核对，未复制代码。 | [docs/jw-chaoxing-student-endpoints-2026-12-28.md](docs/jw-chaoxing-student-endpoints-2026-12-28.md) |
+| [HaoZai000/edu-ai-dock](https://github.com/HaoZai000/edu-ai-dock)，HaoZai000 | No license declared | 超星综合教务课表接口路径与参数核对，未复制代码。 | [docs/jw-chaoxing-student-endpoints-2026-12-28.md](docs/jw-chaoxing-student-endpoints-2026-12-28.md) |
+| [tabew/hbut-jw-bot-plugin](https://github.com/tabew/hbut-jw-bot-plugin)，tabew | GPL-3.0 | 超星综合教务课表接口路径与参数核对，未复制代码。 | [docs/jw-chaoxing-student-endpoints-2026-12-28.md](docs/jw-chaoxing-student-endpoints-2026-12-28.md) |
+| [annoc/AISchedule](https://github.com/annoc/AISchedule)，annoc | Apache-2.0 | 超星综合教务课表接口路径与参数核对，未复制代码。 | [docs/jw-chaoxing-student-endpoints-2026-12-28.md](docs/jw-chaoxing-student-endpoints-2026-12-28.md) |
 
 ## 厂商与平台资料
 

@@ -3683,6 +3683,74 @@
         "status": "verified",
         "method": "GitHub repository API"
       }
+    },
+    {
+      "project": "Kelejun/XATUHelper",
+      "author": "Kelejun",
+      "url": "https://github.com/Kelejun/XATUHelper",
+      "license": "All rights reserved",
+      "group": "protocol-research",
+      "kind": "research",
+      "usage": "超星综合教务课表接口路径与参数核对，未复制代码。",
+      "evidence": [
+        "docs/jw-chaoxing-student-endpoints-2026-12-28.md"
+      ],
+      "verification": {
+        "checked": "2026-12-28",
+        "status": "verified",
+        "method": "GitHub repository API"
+      }
+    },
+    {
+      "project": "HaoZai000/edu-ai-dock",
+      "author": "HaoZai000",
+      "url": "https://github.com/HaoZai000/edu-ai-dock",
+      "license": "No license declared",
+      "group": "protocol-research",
+      "kind": "research",
+      "usage": "超星综合教务课表接口路径与参数核对，未复制代码。",
+      "evidence": [
+        "docs/jw-chaoxing-student-endpoints-2026-12-28.md"
+      ],
+      "verification": {
+        "checked": "2026-12-28",
+        "status": "verified",
+        "method": "GitHub repository API"
+      }
+    },
+    {
+      "project": "tabew/hbut-jw-bot-plugin",
+      "author": "tabew",
+      "url": "https://github.com/tabew/hbut-jw-bot-plugin",
+      "license": "GPL-3.0",
+      "group": "protocol-research",
+      "kind": "research",
+      "usage": "超星综合教务课表接口路径与参数核对，未复制代码。",
+      "evidence": [
+        "docs/jw-chaoxing-student-endpoints-2026-12-28.md"
+      ],
+      "verification": {
+        "checked": "2026-12-28",
+        "status": "verified",
+        "method": "GitHub repository API"
+      }
+    },
+    {
+      "project": "annoc/AISchedule",
+      "author": "annoc",
+      "url": "https://github.com/annoc/AISchedule",
+      "license": "Apache-2.0",
+      "group": "protocol-research",
+      "kind": "research",
+      "usage": "超星综合教务课表接口路径与参数核对，未复制代码。",
+      "evidence": [
+        "docs/jw-chaoxing-student-endpoints-2026-12-28.md"
+      ],
+      "verification": {
+        "checked": "2026-12-28",
+        "status": "verified",
+        "method": "GitHub repository API"
+      }
     }
   ],
   "notices": [
