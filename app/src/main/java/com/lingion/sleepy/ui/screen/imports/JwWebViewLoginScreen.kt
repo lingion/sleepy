@@ -1856,11 +1856,12 @@ private const val CHAOXING_FETCH_JS = """
     if (explicit.length > 1) throw Error('课表页存在多个已选学期');
     return options.length === 1 ? String(options[0].value) : '';
   }
-  function context(doc, live) {
+  function context(doc, live, timetable) {
     function field(id) { var element = doc.querySelector(id); return element ? String(element.value || '') : ''; }
     var select = doc.querySelector('#xnxq1');
-    // The portal home reuses #xhid for the account id; only a timetable page also has the semester control.
-    return {xhid:select ? field('#xhid') : '',xqid:field('#xqdm'),xnxq:selectedTerm(select,live)};
+    // The portal home reuses #xhid for the account id, so read it only from a timetable page:
+    // one known by its address, or one that has the semester control.
+    return {xhid:timetable || select ? field('#xhid') : '',xqid:field('#xqdm'),xnxq:selectedTerm(select,live)};
   }
   function merge(primary, fallback) {
     return {xhid:primary.xhid || fallback.xhid || '',xqid:primary.xqid || fallback.xqid || '',
@@ -1884,7 +1885,7 @@ private const val CHAOXING_FETCH_JS = """
       var source = sources[j], body = source.doc.body && source.doc.body.innerHTML || '';
       var address = new URL(source.url,location.href);
       if (/\/(?:login|cas|sso)(?:\/|$)/i.test(address.pathname) || loginHtml(body)) throw sessionError();
-      var current = context(source.doc,true);
+      var current = context(source.doc,true,/\/queryKbForXsd(?:\/|$)/i.test(address.pathname));
       if (!current.xhid) current.xhid = address.searchParams.get('xhid') || '';
       if (!current.xhid && source.doc === document) {
         var found = body.match(/xhid['":\s=]+['"]?([A-Za-z0-9_-]{60,})/);
@@ -1934,7 +1935,7 @@ private const val CHAOXING_FETCH_JS = """
           function(text){return text.trim().startsWith('<');});
         if (!page.text.trim().startsWith('<')) throw Error('课表入口响应无效');
         var doc = new DOMParser().parseFromString(page.text,'text/html');
-        selected = merge(live,merge(context(doc,false),selected));
+        selected = merge(live,merge(context(doc,false,true),selected));
       }
       if (!selected.xhid || !selected.xnxq) throw Error('请先打开我的课表并明确选择学期后导入');
       var params = '?xnxq=' + encodeURIComponent(selected.xnxq) + '&xhid=' + encodeURIComponent(selected.xhid) +

@@ -22,6 +22,10 @@ async function execute(o={}) {
   const loaded=doc({selected:o.selected!==false,multi:o.multi!==false});
   const location=new URL('https://example.edu'+(o.path||'/admin'));
   const frame={contentDocument:doc(o.frameContext),contentWindow:{location:new URL(o.frameUrl||'https://example.edu/admin/pkgl/xskb/queryKbForXsd')}};
+  // An unpublished or single-semester timetable page can omit the semester control and keep #xhid.
+  if(o.noSemesterControl)for(const page of [loaded,frame.contentDocument]){
+    const read=page.querySelector;page.querySelector=key=>key==='#xnxq1'?null:read(key);
+  }
   if(o.unreadableFrame)Object.defineProperty(frame,'contentDocument',{get(){throw Error('cross-origin frame');}});
   if(o.iframe)current.frames.push(frame);
   // The portal home exposes the account id as #xhid but has no semester control.
@@ -113,6 +117,12 @@ async function execute(o={}) {
     assert(!r.calls.some(call=>call.url.pathname.endsWith('queryKbForXsd')),'live timetable frame already has the parameters');
     assert(r.calls.some(call=>call.url.pathname===studentRows));
   });
+  for(const options of [{legacy:true},{staffDenied:400},{staffDenied:400,portalHome:true,iframe:true}])
+    await check('timetable page without a semester control still supplies the student id '+JSON.stringify(options),async()=>{
+      const r=await execute({noSemesterControl:true,...options});assert.equal(r.result.ok,true,r.result.err);
+      assert.deepEqual(JSON.parse(r.result.data).rows,[row]);
+      assert.equal(r.calls.some(call=>call.url.pathname.endsWith('queryKbForXsd')),!options.iframe);
+    });
   await check('denied staff timetable without a selected semester cannot guess',async()=>{
     const r=await execute({staffDenied:400,noMenuTerm:true,selected:false});assert.equal(r.result.ok,false);
     assert(r.calls.some(call=>call.url.pathname===studentPage));
