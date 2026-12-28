@@ -12,29 +12,30 @@
 
 预发布标签(`-rc.N`、`-beta.N`)用于灰度发布,优先推给测试用户。
 
-## 版本号真源
+## 构建时如何确定版本
 
-仓库内**不再手改 `versionCode` / `versionName`**。它们由 `app/build.gradle.kts` 在构建时派生:
+[应用构建脚本](app/build.gradle.kts)中的 `versionFromGit()` 会比较两个候选版本。无需手改 `versionName` 或 `versionCode`。
 
-1. 优先取最近 `v*.*.*` git tag(`git describe --tags --match 'v*.*.*' --abbrev=0`)。
-2. 无 tag 祖先时(刚打 tag 之前的日常 main),回退到 `docs/release-notes-v*.*.*.md` 文件名最大版本。
-3. 上述都无时(`fresh clone`,不应分发)fallback `0.0.0 / 1`。
+| 来源 | 取值方式 |
+|---|---|
+| Git 标签 | `git describe --tags --match 'v*.*.*' --abbrev=0` 找到的最近可达标签。去掉开头的 `v`，保留预发布后缀。 |
+| 发布说明 | 扫描 `docs/release-notes-v*.md` 文件名，取最大的三段数字版本。这里不保留预发布后缀。 |
 
-派生公式:
-- `versionName` = tag 去 `v` 前缀(如 `v1.2.3-rc.1` → `1.2.3-rc.1`)
-- `versionCode` = `MAJOR × 10000 + MINOR × 100 + PATCH`(单调递增、与 tag 一一对应、可重现)
+每个候选的 `versionCode` 都按 `MAJOR × 10000 + MINOR × 100 + PATCH` 计算。构建采用版本码较大的候选，相同时保留 Git 标签。只有一个候选时直接使用它。两者都缺失时回退到 `0.0.0` 和 `1`，不应分发该构建。
+
+例如，最近标签为 `v1.1.1` 时，加入 `docs/release-notes-v1.1.2.md` 就能在打标签前构建 `1.1.2`（`10102`）。预发布后缀不参与计算，`v1.1.2-rc.1` 和 `v1.1.2` 的版本码相同。
+
+普通 Debug 包在版本名后加 `-debug`。截图构建使用 `-Psleepy.screenshots=true` 省略该后缀，应用 ID 仍为 `com.lingion.sleepy.debug`。
 
 ## 支持策略
 
-- **当前 MAJOR 的最新 MINOR**:全功能支持,bug 修复 + 安全补丁。
-- **前一个 MAJOR**(若有):仅修高严重性问题,不接新功能。
-- **更早版本**:不维护,鼓励升级。
+项目以当前主版本的最新次版本为主要维护对象，不承诺长期支持（LTS）。安全修复范围以 [SECURITY.md](SECURITY.md) 为准。
 
-个人/双人项目无 LTS 承诺,单 MAJOR 长期滚动(`1.x` 持续加 MINOR)。需要严格兼容保证时升 MAJOR(目前未触发)。
+## 发布流程
 
-## 内部 SOP 与本文件的关系
+维护者先提交与目标标签同名的双语说明，例如 `docs/release-notes-v1.1.2.md`。[版本脚本](scripts/bump-version.sh)检查说明文件、工作区和已有标签，再在本地创建附注标签。推送标签后，[Release 工作流](.github/workflows/release.yml)会核对说明文件、APK 版本和签名。若仓库里已有更高版本的说明，构建版本可能高于本次标签，校验会失败。
 
-仓库的内部协作细则(commit 写法拆分哲学、release 发版门禁)由治理 skill `repo-governance-sop` 维护,本地 `.gitignore` 声明的内部路径(见根目录 `.gitignore` 中 `docs/sop/`、`BRANCHING.md` 等条目)永不入库。贡献者只需遵守本文件 + `CONTRIBUTING.md` + GitHub 仓库的 PR 门禁。
+贡献流程见 [CONTRIBUTING.md](CONTRIBUTING.md)，截图和发布产物见 [CI 自动化](docs/ci-automation.md)。
 
 ## 出处
 

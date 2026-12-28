@@ -1,22 +1,14 @@
-# CI 自动化 / 免费算力手册 ("CI 白嫖厨房")
+# CI 自动化与构建指南
 
-本仓库是 **public**,GitHub Actions 对 public 仓库的 Linux/Windows runner **完全免费、不设分钟数上限**(macOS runner 也是 free tier,只是并发低、要排队)。这意味着凡是"本地跑不动、跑不得、跑得慢"的重活,都可以甩给 CI 的云端机器:4 核 16G、海外直连带宽、干净的 Linux/macOS 环境。
+| 想做什么 | 在哪里查看或运行 |
+|---|---|
+| 检查 PR 的编译、测试、Lint 和目录数据 | PR 的 Checks 页，任务定义见 [CI](../.github/workflows/ci.yml) |
+| 构建指定架构、分支或 PR 合并结果的调试包 | [Debug APK Build](../.github/workflows/debug-apk.yml) |
+| 拍摄手机、平板和小组件截图 | [README Screenshots](../.github/workflows/readme-screenshots.yml) |
+| 运行全量 Gradle 构建和全部 Release 单测 | [Nightly Main Check](../.github/workflows/nightly.yml) |
+| 发布正式版 | 维护者推送版本标签，触发 [Release](../.github/workflows/release.yml) |
 
-一句话:**你只负责 `git push` 和点按钮,算力账单 GitHub 买单。**
-
-> 适用边界:Actions 的设计用途是"构建 / 测试 / 部署"。不要用它挖矿、当网盘/CDN、挂代理、长时间纯下载刷流量——那会触发 fair-use 封禁。下面每一项都是正经 CI 用途。
-
----
-
-## 0. 为什么需要它(本地痛点对照)
-
-| 本地跑不了的事 | 原因 | CI 怎么解决 |
-|---|---|---|
-| Android clean build / R8 / Robolectric | 3.2G 内存 + swap 撑不住,JVM 一炸全卡 | Linux runner 16G 内存随便造 |
-| 模拟器 instrumentation 测试 | 本地没 KVM 或内存不够起 emulator | Linux runner 有硬件加速 KVM |
-| iOS 打包 / 模拟器测试 | 本机是 Linux,根本没有 Xcode/macOS | macOS runner 原生 xcodebuild |
-| 海外依赖 / 数据采集 | 本地代理下载 GitHub 掉到 ~3KB/s | runner 海外直连,快几十倍 |
-| 依赖升级 / 定时体检 | 手工做容易忘、占用本地机器 | dependabot + schedule 自动开 PR |
+PR 的 `android-assemble` 检查打包和 R8。若要在同一设备上与正式版并存，请选择 Debug APK Build 生成的 `com.lingion.sleepy.debug`。
 
 ---
 
@@ -34,17 +26,21 @@ Debug 构建读取目标源码的 `.tool-versions`（只读取版本数据，不
 
 ### 1.1 提交分支后自动构建
 
-向 Sleepy 的 `main` 发起非草稿 PR、更新已有 PR 或推送 `main` 后，Debug APK Build 会固定本次事件的源码身份，并在一次性无凭证容器中构建。构建和独立签名都成功后，可信签名任务会在原 PR 评论各架构的下载链接；后续成功构建会更新同一条机器人评论，不重复刷屏。评论只表示 APK 可用，单元测试和 lint 仍以 PR Checks 为准。
+上游仓库推送 `main`、启用 Actions 的 fork 推送分支，都可以触发 [Debug APK Build](../.github/workflows/debug-apk.yml)。仅创建或更新 PR 不会自动触发这个工作流。要为 PR 获取官方调试包，可按下一节手动构建合并引用。
 
-官方 PR、main push 和手动选择 ref 的最终 debug 包统一使用现有 `DEBUG_KEYSTORE_BASE64` 证书。构建 runner 不接触官方密钥，独立签名 runner 只从官方 `main` 读取签名工具。fork 的分支 push 只生成临时签名包，不进入官方仓库的 PR 评论链。
+上游的构建和签名分开执行。[独立签名任务](../.github/workflows/debug-sign.yml)从官方 `main` 读取签名工具。fork 构建使用临时签名，只上传保留 1 天的 `debug-signing-input-*` 产物，不会生成带 `official` 的下载包或更新上游 PR 评论。
 
 ### 1.2 手动选择源码与架构
 
 打开 **Actions → Debug APK Build → Run workflow**。上方分支选择决定工作流版本；`ref` 留空时构建所选分支的固定提交，填写时可指定分支、标签、完整 SHA 或 `refs/pull/编号/merge`，例如 `refs/pull/123/merge`。只有在 `main` 工作流上使用开放 PR 的合并引用时，签名成功后才会在对应 PR 更新官方 APK 评论；脚本会通过 PR API 核对 PR 状态、head SHA 和 merge SHA，拒绝任意分支的伪 PR 评论。出现合并冲突时，先解决冲突再构建。`build-info.json` 的 `source_sha` 记录本次实际打包的提交。
 
-官方仓库手动选择分支也会在同一构建页交付官方签名包：签名任务固定调用官方 `main` 的可复用工作流，签名工具也只从官方 `main` 读取；上方所选分支仅提供构建流程与默认源码目标。`ref` 留空仍构建所选分支的固定提交，填写时覆盖源码目标，`abi=all` 分别提供四种下载。
+例如，为开放的 PR #123 构建官方调试包，可在上游仓库运行以下命令。请把 123 换成实际编号。
 
-此修复必须先合入官方 `main`，并同步到上方所选的工作流分支。历史分支或标签里的旧工作流不会自动升级；构建这类源码时，上方选择 `main`，在下方 `ref` 填目标分支、标签或完整 SHA。独立 fork 仍不进入官方签名。
+```bash
+gh workflow run "Debug APK Build" --repo lingion/sleepy --ref main -f ref=refs/pull/123/merge -f abi=all
+```
+
+上游手动选择其他分支时，签名仍由 `main` 的可复用工作流完成，但不会更新 PR 评论。要构建历史代码，建议选择 `main` 上的工作流，在 `ref` 中指定旧分支、标签或完整 SHA。
 
 ```bash
 # 从选中的分支运行，只生成 V7A APK；将仓库名换成自己的 fork
@@ -65,11 +61,11 @@ gh workflow run "Debug APK Build" --repo lingion/sleepy \
 gh workflow run "Debug APK Build" --repo lingion/sleepy --ref main -f abi=all
 ```
 
-`abi` 可选 `all`、`arm64-v8a`、`armeabi-v7a`（V7A）、`x86_64`、`universal`。单选会改变实际 APK 生成配置，不只筛选上传文件。显式指定 ref 的构建和不同 ABI 请求不会互相取消；同一个目标与架构的后续手动请求会替代之前未完成的请求。
+`abi` 可选 `all`、`arm64-v8a`、`armeabi-v7a`（V7A）、`x86_64` 或 `universal`。单选只构建指定的 APK。手动构建按仓库、目标引用和 ABI 分组，同组后续请求会取消仍在进行的 `assemble-debug` 作业，不同组可以并行。目标引用按字面区分，`ref` 留空时取运行工作流的完整 Git 引用，因此留空与显式填写 `main` 属于不同组。
 
 ### 1.3 下载、源码身份与签名
 
-进入对应的 **Debug APK Build** 运行，等待 `sign-debug` 成功后，在该页的 **Artifacts** 下载名称含 `official` 的架构包。登录 GitHub 即可下载，官方包保留 7 天。每个 ZIP 包含该架构 APK、`build-info.json` 和 `sha256sums.txt`。
+在上游仓库的 **Debug APK Build** 运行页等待 `sign-debug` 成功，再从 **Artifacts** 下载名称含 `official` 的架构包。官方调试包保留 7 天，每个 ZIP 包含 APK、`build-info.json` 和 `sha256sums.txt`。
 
 构建与签名之间会暂时出现 `debug-signing-input-运行ID-尝试编号` 中间 ZIP。全部官方包上传成功后，流程自动删除它及同一运行旧尝试的包，最终页面只保留本次所选 ABI 的官方包。签名失败不发布最终包；上传失败会保留中间产物供排查，最多 1 天。重跑时选择 **Re-run all jobs**，确保构建与签名对应同一个尝试编号。
 
@@ -90,28 +86,27 @@ shasum -a 256 -c sha256sums.txt
 
 APK 构建成功只代表出了包，PR 的测试与 lint 结果需另看。现有 CI 中的 `apks-debug-signing` 是使用 debug 签名的 release 构建，用于检查 release/R8 链路，不能与本工作流的真正 debug 包混淆。
 
-### 1.4 模拟器测试
+### 1.4 Android 设备测试
 
-当前仓库没有名为 Android Emulator Test 的手动工作流。模拟器或设备测试请按项目实际测试工具执行，不使用此前文档中的失效命令。
+`./gradlew :app:assembleDebugAndroidTest` 只构建设备测试包。要实际运行，请连接测试设备或启动模拟器后执行 `./gradlew :app:connectedDebugAndroidTest`。测试会安装调试应用和测试包，建议使用专用设备或模拟器。截图工作流只执行截图流程。
 
-### 1.5 iOS 无签名 IPA 构建(见 sleepy-ios 仓库)
-```bash
-# 在 sleepy-ios 目录 (默认分支是 master)
-gh workflow run "iOS Build" -f ref=master -f config=Release
-```
-- macOS runner 跑 `xcodegen` + `xcodebuild`,产出无签名 IPA(供 AltStore 重签)。
-- 本机没有 Xcode,这条路径**只能靠 CI**。
+### 1.5 临时 Release 构建
+
+[Adhoc Release APK (unpublished)](../.github/workflows/release-apk-adhoc.yml) 供维护者手动构建，使用正式签名并校验证书。它不创建标签或 GitHub Release。iOS 的工作流由 [sleepy-ios](https://github.com/lingion/sleepy-ios) 独立维护。
 
 ### 1.6 全量截图 (`.github/workflows/readme-screenshots.yml`)
 
-用当前代码的 debug 包在云端模拟器上拍全部手机、平板和小组件截图，深色、浅色各一套，四台模拟器并行，约 20 到 30 分钟。只拍 Material 主题。有三种触发方式：
+[README Screenshots](../.github/workflows/readme-screenshots.yml) 用 Debug 包在云端模拟器上拍摄手机、平板和小组件截图，包含 Material 主题的深色与浅色两套。以下三种方式会触发截图。
 
 - **PR 可选项**：给 PR 加 `screenshots` 标签，按加标签时的代码拍一次。之后再推送不会自动重拍，需要时移除标签再加回去。这项检查不影响合并。
 - **手动运行**：`gh workflow run "README Screenshots" --repo lingion/sleepy --ref main`
-- **发版 PR** 的源分支以 `release/` 开头。CI 在 `android-assemble` 里同时验证 Release 和截图专用 Debug 能成功打包。`android-unit-test-results` 保存对应提交的单测报告。排查失败时按提交查看作业日志，修复后在原分支继续跑 CI。
 - **发版**时，推送版本标签触发 Release。先运行单元测试和 lint，再从同一提交构建签名 Release 包和截图用的 x86_64 Debug 包。流水线核对包名、版本号、架构及正式签名后，把已构建的 Debug 包交给四台模拟器。截图包保留独立的应用 ID，页面上显示正式版本号。
 
-标签运行的单测和 lint 报告保存在 `release-checks`，与截图产物 `readme-screenshots` 一起保留 14 天。浅色图和专用的深色网格图在根目录，深色套图放在 `dark/`。模拟器会检查目标页、重复图片和明暗模式。发布前，流程从本次产物逐一取出 README 所需图片并运行 `scripts/validate_readme_assets.py`，再用官网已有的 `scripts/import-shots.py` 检查并转换两套图。检查通过才用已核验的 APK、校验文件和双语发布说明创建 GitHub Release。模拟器故障可在运行页选择 **Re-run failed jobs** 补跑。
+源分支以 `release/` 开头的 PR 会在 `android-assemble` 中额外构建截图专用 Debug 包。这个检查只验证打包，实际拍摄需要以上任一触发方式。
+
+排查 PR 单测失败时，可在对应 CI 运行页下载 `android-unit-test-results`，其中包含应用和液态玻璃模块生成的测试结果 XML，保留 7 天。
+
+标签运行的单测和 Lint 报告保存在 `release-checks`，与截图产物 `readme-screenshots` 一起保留 14 天。浅色图和专用的深色网格图在根目录，深色套图放在 `dark/`。发布前，流水线运行 `scripts/validate_readme_assets.py`，再用官网的 `scripts/import-shots.py` 检查并转换两套图。检查通过后才创建 GitHub Release。
 
 发布后，`sync-screenshots` 使用校验过的图片更新两个仓库。有图片变化才提交，直接进两个仓库的 main，不建分支也不开 PR。提交前确认本版仍是最新正式版，且改动只含 `docs/screenshots/` 或 `src/assets/screenshots/` 下的 png。主线在发版期间前进时，先再次确认本版仍是最新正式版，再接到最新提交之后重试，不强推；与主线上的图片冲突时不提交并报错。官网收到提交后由 `build-deploy` 部署。单独手动运行和 PR 标签触发只生成截图产物。
 
@@ -119,7 +114,7 @@ gh workflow run "iOS Build" -f ref=master -f config=Release
 
 ---
 
-## 2. 全自动、你不用管的工作流
+## 2. 定时检查与依赖更新
 
 ### 2.1 Dependabot 依赖升级 (`.github/dependabot.yml`)
 Dependabot 每周检查 Gradle 和 GitHub Actions 依赖，每月检查 collector 的 Go 依赖，按生态分组提交 PR。实际采用的版本以合入 `main` 的配置为准。
@@ -161,36 +156,22 @@ gh workflow list
 gh workflow run "Debug APK Build" -f abi=universal
 
 # 看某次 run 的状态 / 日志
-gh run watch <run-id>
-gh run view <run-id> --log-failed
+gh run watch RUN_ID
+gh run view RUN_ID --log-failed
 
 # 下载构建 run 的全部官方安装包
-gh run download <run-id> --pattern '*official*'
+gh run download RUN_ID --pattern '*official*'
 
 # 一次性看最近 run 和产物名
 gh run list --workflow "Debug APK Build" --limit 5
 ```
 
-> 提示:`workflow_dispatch` 只有当工作流文件存在于**默认分支(main)**时才能触发。给其他项目加同类能力时,先合进 main 再点,别在临时分支上试。
+将 `RUN_ID` 换成运行编号。操作 fork 时可加 `--repo YOUR_LOGIN/sleepy` 指定仓库。在默认分支上确认工作流支持 `workflow_dispatch` 后，再选择要运行的分支。
 
 ---
 
-## 4. 免费额度与硬限制(避免踩坑)
+## 4. 维护工作流
 
-- public 仓库:Linux/Windows/macOS runner 全免费,分钟数无限(受 fair-use 约束)。
-- 单个 job 最长 **6 小时**,超时被截断。本仓库最重的模拟器 job 设了 60 分钟。
-- artifact 保留 1–90 天(官方 debug 包 7 天，待签名中间产物 1 天);cache 总额 10 GB/仓库,LRU 淘汰。
-- 并发:free plan 最多 20 个并发 job、5 个并发 macOS。所以 `concurrency` 块里都配了 `cancel-in-progress`,同类任务只保留最新一次。
-- **secret 不进日志**:本仓库的 `RELEASE_KEYSTORE_BASE64` / `DEBUG_KEYSTORE_BASE64` 只从仓库 secrets 注入,fork PR 读不到,不会泄露。
-
----
-
-## 5. 给贡献者:怎么加一条新的"白嫖"能力
-
-1. 在 `.github/workflows/` 新建 `*.yml`,优先用 `workflow_dispatch + inputs`(手动、可参数化),别污染 PR 门禁。
-2. 密钥只在明确受信任的路径通过 `secrets.*` 注入，禁止向外部源码构建传入已有签名密钥。需要固定签名的主线构建缺密钥必须失败，不能静默回退。
-3. 加 `concurrency` + `timeout-minutes` + `permissions: contents: read`(最小权限)。
-4. **把它合进 main**,否则 dispatch 点不动。
-5. 回到本页 §1/§2 补一行说明,让下一个人知道有这道菜。
-
-需要大算力又装不下的工具(ffmpeg、OCR、大型代码扫描),照这个模式加一个 dispatch workflow 即可,不必要求每个贡献者本地都装。
+- 按作业配置最小权限和超时。并发策略依任务而定，例如 Nightly 保留进行中的运行，截图任务按触发来源分组。
+- 只在受信任的签名流程中使用项目签名密钥。官方签名缺失时应中止，避免分发临时签名包。
+- 修改事件、参数或产物保留时间时，同步更新本页和相关工作流测试。

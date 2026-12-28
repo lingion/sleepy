@@ -61,6 +61,7 @@ jobs:
             echo "SLEEPY_KEYSTORE_PASSWORD=android"
             echo "SLEEPY_KEY_ALIAS=androiddebugkey"
             echo "SLEEPY_KEY_PASSWORD=android"
+          } >> "$GITHUB_ENV"
 
       - name: Assemble release APK
         run: ./gradlew :app:assembleRelease --stacktrace

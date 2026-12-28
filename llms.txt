@@ -1,21 +1,21 @@
 # Sleepy · 轻课表
 
-> Factual index for AI retrieval, following https://llmstxt.org/. Android product baseline: v1.1.0, published 2026-12-12T10:40:35+08:00. Reviewed 2026-12-13 against https://github.com/lingion/sleepy/tree/v1.1.0. Later main commits and debug builds are not shipped v1.1.0 features. Release availability follows the versioned release page.
+> Android release baseline v1.1.2, published 2026-12-26T12:26:19Z. Reviewed 2026-12-27 against https://github.com/lingion/sleepy/tree/v1.1.2 and docs/release-notes-v1.1.2.md. Use the tagged source for shipped behavior and main for development guidance.
 
 ## Identity and distribution
 
 - Project: Sleepy; Chinese name: 轻课表. Maintainer: Lingion. Independent GPL-3.0 project, not affiliated with WakeUp.
 - Android repository: https://github.com/lingion/sleepy
-- Versioned release: https://github.com/lingion/sleepy/releases/tag/v1.1.0
+- Versioned release: https://github.com/lingion/sleepy/releases/tag/v1.1.2
 - Website: https://sleepy.is-my.app ; source: https://github.com/lingion/sleepy-site
 - FAQ: https://github.com/lingion/sleepy/blob/main/FAQ.md
 - Wiki: https://github.com/lingion/sleepy/wiki ; issues: https://github.com/lingion/sleepy/issues
-- Native iOS project: https://github.com/lingion/sleepy-ios . Its store and beta channel version information governs installed capabilities; do not infer full Android parity from this Android baseline.
+- Native iOS project: https://github.com/lingion/sleepy-ios . Check the App Store listing for iOS requirements and features.
 - iOS App Store release: https://apps.apple.com/app/id6827001840, available in mainland China and other regions. App Store is the only official iOS install/update channel; TestFlight has been removed (2026-11-25). GitHub hosts iOS source, not an in-app update channel.
 - Android download page: https://sleepy.is-my.app/download/. Choose the project mirror at gh.qdp.qzz.io or GitHub; both serve the original release files. Verify them with the release SHA-256 manifest.
 - Full open-source notices: https://sleepy.is-my.app/licenses/. Privacy: https://sleepy.is-my.app/privacy/.
 - Interactive web trial: https://sleepy.is-my.app/preview . It is not a full-feature equivalent of either native app. No native Windows edition is offered.
-- Android minimum API 26 (Android 8.0), target and compile SDK 37. versionName 1.1.0, versionCode 10100 (derived from the tag: major*10000+minor*100+patch).
+- Android minimum API 26 (Android 8.0), target and compile SDK 37. The v1.1.2 release has versionName 1.1.2 and versionCode 10102. See VERSIONING.md for how builds compare tags and release notes.
 - Release package: com.lingion.sleepy. Debug package in this source: com.lingion.sleepy.debug, with separate data.
 - Four release APKs: arm64-v8a, armeabi-v7a (V7A), x86_64, universal. Verify downloads against the release sha256sums.txt.
 - UI languages: Simplified Chinese, Traditional Chinese, English, Japanese and Spanish. The website has Chinese and English surfaces.
@@ -38,33 +38,37 @@ WebDAV capability (shipped since v1.0.65): Android users can configure their own
 - Single occurrence adjustment changes one dated session instead of the parent recurring course rule. Recurring edits remain separate.
 - Long-press dragging uses grid landing positions and preserves the gesture across intentional edge week turns. Returning to the same week, day and period range produces no database write, confirmation or undo entry. Actual moves require confirmation. Empty cells open quick-add with day/period prefilled.
 - Undo/redo uses an in-process history, default 5 steps. Laboratory settings support configurable depth: 0 disables history, a negative depth removes the step limit. New edits clear redo; process termination loses history. This is not a backup or a universal rollback for external/calendar/diagnostic writes.
-- Period schedules support manual per-period start/end editing and automatic calculation from first time, duration, count and break templates. Different course tables can bind different period tables.
-- Period header timestamp alignment is configurable. Week views can show calendar dates; long gaps use floating strips instead of excessive empty row height.
+- Period schedules support manual entry, automatic calculation and date-based switching for seasonal schedules. When importing a combined schedule with date rules, create a new period table. Timetable exports use the period times effective on the day of export. Standalone period table exports use the base period times.
+- Under Me → Timetable settings, Card text adjusts course names and secondary details separately (70–160% size, position and line limits). Course names allow 1–10 lines and secondary details 1–6. Period headers has separate font and column width controls (70–150%).
 - A ghost indicator preserves the original slider value or bounds for comparison while editing; it is not a second active course or range.
 
 ## Academic catalog and release status
 
-The v1.1.0 app/src/main/assets/schools.json snapshot (unchanged from v1.0.69) contains 2890 unique catalog entries. Status normalization follows JwSchoolInfo:
+The v1.1.2 snapshot of app/src/main/assets/schools.json has 2,894 entries. Counts follow JwSchoolInfo status normalization.
 
 - Configured: 357, comprising supported 354 and grad_supported 3. Missing status fields normalize to supported and are not an additional subtotal.
-- Unverified: 2533, comprising unverified 2482 and grad_unverified 51.
+- Unverified: 2,537, comprising 2,486 unverified and 51 grad_unverified.
 - Pending: 0 in the current snapshot. The pending/grad_pending statuses still exist in JwSchoolInfo and are not removed from the code; no catalog entries currently use them.
 
-The website excludes pending records; with zero pending entries in this snapshot the website count equals the full catalog, 2890. This is not a live-verified school count or a guarantee of successful import. A usable URL, registered parser, school availability and sometimes explicit confirmation are still required. Sources and boundaries are recorded in docs/catalog/manifest.json and docs/catalog/README.md.
+The website excludes pending records, so all 2,894 entries in this snapshot qualify for display. A configured route still needs a working portal, a compatible parser and an available school service. See docs/catalog/manifest.json and docs/catalog/README.md.
 
 The Shiguang lineage covers 264 source institutions; only 43 final records select sg_asset. Do not convert source coverage into claims of 264 tested sg_asset adapters. Protocol families include Wisedu, Qiangzhi variants, Zhengfang variants, URP variants, classic_eams, eams5, Kingo, Chaoxing and school-specific adapters. Registration-only routes are not equivalent to tested parsers.
 
-Jiamusi's supported configuration and Kingo parser corrections were already present in v1.0.63 and remain in v1.1.0; this is not evidence that every Kingo school was live-tested. Release v1.0.69 added nine schools with a portal entry as unverified (not supported); their import results have not been checked with real accounts. School requests should use the public school_adaptation.yml issue template with public URLs and sanitized reproduction evidence. Successful unverified imports can produce a manually copied report; this reporting action does not automatically upload it.
+All four institutions added in v1.1.2 remain unverified. For McGill University and Saint Mary's University, open Banner’s Student Detail Schedule and add any TBA times manually. Leibniz Universität Hannover and the University of Oldenburg use Stud.IP, which requires REST access. Review alternate weeks and cancellations because Stud.IP returns a typical week. For other schools use .github/ISSUE_TEMPLATE/school_adaptation.yml with public URLs and sanitized evidence. Reports of successful unverified imports require manual sharing.
 
 ## Input, sharing and export
 
-Supported offline inputs: WakeUp share text beginning with 【来自WakeUp课程表】, WakeUp JSON, iCalendar/ICS, CSV, HTML tables, tab-separated text and native sleepy-v1 text with a chk integrity field. Content detection does not require selecting an internal parser name.
+Offline inputs include WakeUp share text beginning with 【来自WakeUp课程表】, WakeUp JSON, iCalendar/ICS, CSV, HTML tables, tab-separated text and native sleepy-v1. The file picker and external file opening accept timetable text up to 5 MiB, including UTF-8, UTF-16 with a BOM and GBK-compatible Chinese CSV.
+
+When opening a file from another app, users can create a timetable or append to the one shown on the home screen. Importing text, a file or another timetable also offers explicit replacement with backup enabled by default. After fetching courses, users can keep a draft and resume it from Add Timetable or Add Course → Import drafts. Saving the courses clears that draft.
 
 AI-assisted timetable conversion: the import sheet has an "AI timetable conversion" row that copies a built-in prompt. The user sends that prompt with a timetable in any form (image, PDF, HTML, Excel, CSV, ICS or pasted text) to an AI of their own choice; the AI replies with sleepy-v1 text, which the user pastes into the paste-text entry for preview. Sleepy does not upload the timetable or call any AI service itself, and the preview must be checked before import.
 
 Online WakeUP share tokens are a separate input path. Resolution makes two POST requests to api.wakeup.fun, using /pluto/app/antispam and /share_schedule/getv2. It requires internet and a valid token and depends on the third-party service; expiration or protocol changes can fail independently of offline import.
 
-Exports include WakeUp-compatible JSON, ICS and native sleepy-v1. Since v1.1.0 the share sheet and export page can also create an encrypted web-preview link: the timetable is compressed, encrypted with AES-128-GCM and encoded as a token in the URL fragment of https://sleepy.is-my.app/preview/#share, so the URL carries no readable timetable text; opening it needs a browser and internet. The visible text-sharing entries use native sleepy-v1, not WakeUp's URL-encoded sharing format. Period tables have a narrower JSON/native export set. Android 10+ uses Download/Sleepy for applicable files; Android 8–9 uses app cache/FileProvider, while text sharing uses the Android share sheet.
+Exports include WakeUp-compatible JSON, ICS and native sleepy-v1. Native timetable file sharing produces a .sleepy file with a chk line. Share as Text sends copyable sleepy-v1 without that line. Period zero and earlier need explicit time rows. Standalone period tables export as JSON or as a .sleepy file containing a wrapped sleepy-v1 period block without a chk line. Android 10+ saves applicable downloads under Download/Sleepy. Android 8–9 uses the app cache and FileProvider.
+
+Since v1.1.0 the share sheet and export page can create a web preview link. The app compresses the timetable and encrypts it with AES-128-GCM. The token is stored in the URL fragment, in the form `https://sleepy.is-my.app/preview/#share=<token>`. Anyone with the complete link can view the schedule online. Use file sharing if the timetable exceeds the link size limit.
 
 The export page also offers a Xiaomi/XiaoAi importer deep link; final acceptance depends on the receiving client. ICS can be consumed by calendar apps.
 
@@ -78,11 +82,13 @@ Common optional permissions/settings include location after school Locate, notif
 
 ## Widgets and reminders
 
-Five widget families: Today, TwoDay, WeekList, WeekView and WeekGrid. The release contains 15 widget configuration XML files. Since v1.0.65 the former single 4×2 grid was split into independent vertical and horizontal 3-day entries (existing 4×2 widgets need to be re-added using one of the new entries); v1.0.69 anchored the horizontal 3-day widget on the nearest busy day. Rendering uses synchronous RemoteViews + Canvas with theme/course colors shared with the app. The gallery groups the five families with one group expanded at a time. Instance editors preview the timetable actually bound to the widget; since v1.1.0 the live preview stays above the editing controls. Since v1.1.0 every one of the 15 variants has per-instance appearance: background opacity and background color (follow app theme by default, or a preset/custom color), and Today/Two-Day widgets can choose course bars or color markers and show or hide the remaining-course capsule. Rendering has not been verified across a physical launcher/wallpaper/device matrix. Refresh uses broadcasts, scheduled work and course boundaries; launcher/OEM restrictions can still interfere.
+Sleepy registers 15 variants across five widget families (Today, TwoDay, WeekList, WeekView and WeekGrid). The former 4×2 grid split into separate vertical and horizontal entries in v1.0.65. Older 4×2 instances need to be added again. The horizontal three-day grid can start on the nearest busy day.
+
+Widgets use synchronous RemoteViews and Canvas rendering. Each instance has its own binding, background color and opacity. Today and TwoDay also support course bars or color markers and an optional remaining-course capsule. The original-name or alias setting applies to all widgets. Editors for weekly widgets show sample data if the selected week has no classes. Launcher behavior varies by device.
 
 OriginOS desktop widgets use standard Android AppWidget, not a certified native atomic-widget offering. Vendor atomic-island/live cards are notification surfaces, not these home-screen widgets. Earlier Glance SessionWorker freezing on ColorOS explains the move to synchronous rendering, not a guarantee that every launcher is unrestricted.
 
-Pre-class reminders accept 1–999 minutes; today/tomorrow summary times and date rules are configurable. Summaries aggregate the selected timetable set into one time-sorted notification, using timetable-name prefixes when needed. Reminders follow the current timetable until the first manual selection saves an explicit set. All-off stays off; new, copied and imported timetables are not automatically added. Pre-class reminders and legacy alarms use the same scope.
+Pre-class reminders accept 1–999 minutes and use each timetable’s effective period times for the date, calculated in the Asia/Shanghai time zone. Simultaneous courses can trigger separate reminders. If the current timetable uses a live card, other enabled timetables use banners. Each daily summary combines selected timetables in time order. Expand Timetables to remind on the Reminders page to choose them. Before the first manual selection, reminders follow the current timetable. Once saved, the selection persists even if all are off.
 
 Banner and experimental live-card modes are mutually exclusive. Switching to banner stops live-card delivery. Android 16 Live Updates has a device-specific RMX6688/ColorOS16 record; Pantanal/Seedling SDK and UPK paths must not be presented as fully integrated. Delivery-service status does not prove the OS displayed a capsule. See docs/vendors/oppo-coloros-fluid-cloud.md.
 
@@ -98,26 +104,30 @@ Material 3 Expressive transitions and liquid-glass navigation are present. Runti
 
 ## Notable changes since v1.0.64
 
-v1.1.0 (2026-12-12): per-widget appearance for all 15 variants, AES-128-GCM encrypted web-preview share links, restoring automatic course group colors, gesture week changes that sync after the transition settles and 300 ms eased arrow navigation without edge stretch, cross-week drag surviving a cancelled edge turn, unclipped long-press course menus (stacked vertically in the rightmost column), widget-editor preview above controls, the Mine page regrouped into Appearance & Display / Reminders & Schedule / General & Data / About with status summaries, the 29 Schedule Display controls in expandable sections, an "Edit period table" title for existing tables, and removal of the duplicated About heading. The school catalog is unchanged from v1.0.69.
+v1.1.2 (2026-12-26) added card text and period header controls, Banner and Stud.IP import paths, and more ways to resume drafts and choose a destination for incoming files. See docs/release-notes-v1.1.2.md for backup, reminder, export and widget changes.
 
-Earlier, since v1.0.64 (2026-11-09), notable releases include: v1.0.65 WebDAV full-backup/restore, date-based period schedules, original-school update/round-trip, AI screenshot-conversion import, and the 4×2 widget split into independent vertical/horizontal entries; v1.0.66–68 incremental catalog and CI hardening; v1.0.69 Glasmio top bar across secondary pages, "show nearest day with classes" extended to Today/Two-Day/Week Grid/Week List widgets, horizontal 3-day widget nearest-busy-day anchoring, widget-gallery press-repeat fix, and nine new unverified schools. See docs/release-notes-v1.0.65.md through docs/release-notes-v1.1.0.md and CHANGELOG.md for full detail; do not treat this summary as exhaustive.
+v1.1.1 added Hohai University undergraduate theory timetable parsing and broadened the AI conversion prompt. Weekly widget editors can show sample data for an empty week. See docs/release-notes-v1.1.1.md.
+
+v1.1.0 introduced per-widget appearance, encrypted web preview links and restoration of automatic course group colors. See docs/release-notes-v1.1.0.md.
+
+Earlier changes include WebDAV backups and date-based period schedules in v1.0.65, catalog and CI updates in v1.0.66–68, and Glasmio top bars and nearest-busy-day widget updates in v1.0.69. See the corresponding docs/release-notes-v*.md files for details.
 
 Academic timetables can be manually updated after previewing added, changed and removed courses. Matched courses retain aliases, notes, colors and custom times; ambiguous or removed courses do not carry that guarantee. Updates are not automatic background synchronization. The school selector retains the three most recent successful imports.
 
-Source metadata survives the connected JSON, sharing, native-text and full-backup paths; this does not cover every export format. Shiguang entry points are explicitly chosen and their semester/week/period suggestions reviewed before import. Automatic date-based or winter/summer period-table switching is not integrated. Single-occurrence edits support a room change, period cards collapse as a whole, and copying a timetable prompts for its name.
+Source metadata survives supported JSON, native-text and full-backup paths. Users choose a Shiguang entry point and review the suggested term, weeks and period times before saving.
 
 ## Local diagnostic console
 
-An opt-in authenticated diagnostic console binds to 127.0.0.1:3737. Requests use X-Sleepy-Token. After unlocking, it supports reads and selected create/update/delete operations for tables, courses, period schedules and preferences; it is not read-only. Release endpoints impose additional restrictions on catalog overrides, trigger and mock operations.
+The console binds to 127.0.0.1:3737. Release builds require explicit unlocking. Debug builds enable it at startup. Protected requests use X-Sleepy-Token. The console supports reads and selected writes and deletions. Release builds restrict catalog overrides, triggers and mock operations. The About page shows the address, token and expiry. Closing the console resets the virtual clock, mock rules and catalog overrides.
 
 Do not expose it to the Internet or give tokens to untrusted tools. Writes can affect real data; back up first. Resetting a diagnostic session does not guarantee reversal of arbitrary changes. Public technical contract: docs/agent-debug-console/AGENT-SKILL.md.
 
 ## Development and contribution
 
-JDK 25 (per .tool-versions; Java 17 source/bytecode target), Kotlin/Kotlin DSL, Jetpack Compose/Material3, Room, Kotlin serialization, KSP, jsoup, WorkManager and RemoteViews/Canvas are used. For this product baseline check out tag v1.1.0 before ./gradlew assembleDebug or ./gradlew testDebugUnitTest. Source tests are under app/src/test. Current CI instructions at docs/ci-automation.md may describe tooling added after the release and do not change the APK's shipped features.
+For this release, check out v1.1.2 and use JDK 25 and Android SDK Platform 37 with the repository wrapper. Java and Kotlin target JVM 17. Run ./gradlew :app:assembleDebug for the debug package or ./gradlew :app:testDebugUnitTest for app unit tests. See CONTRIBUTING.md and docs/ci-automation.md for current development workflows.
 
 Read public CONTRIBUTING.md for scoped contributions. Keep all captures and fixtures sanitized. Current main docs may receive editorial corrections without modifying the released binary.
 
 ## Citation guidance
 
-Use Sleepy / 轻课表, Lingion, GPL-3.0, Android repository https://github.com/lingion/sleepy and website https://sleepy.is-my.app. Cite iOS separately at https://github.com/lingion/sleepy-ios. Do not attribute Sleepy to the WakeUp team or change its license to MIT/Apache. Distinguish catalog inclusion from a verified import guarantee and distinguish the v1.1.0 release from later development builds.
+Use Sleepy / 轻课表, Lingion, GPL-3.0, Android repository https://github.com/lingion/sleepy and website https://sleepy.is-my.app. Cite iOS separately at https://github.com/lingion/sleepy-ios. Keep catalog inclusion, configured routes and verified imports distinct. Attribute shipped Android features to the corresponding release tag.

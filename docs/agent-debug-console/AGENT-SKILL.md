@@ -1,8 +1,6 @@
 # Sleepy Agent Debug Console — 端点速查（AGENT-SKILL）
 
-> 一致性由 `ConsoleDocContractTest`（JVM, 扫源码注册表）与
-> `ConsoleAcceptanceAndroidTest`（设备, CommandRouter 真表导出）双向互锁：
-> 每个注册 path+method 必须出现在本文, 反向亦然。改端点必须同批改本文。
+> 下表列出 21 组 HTTP 方法与路径。修改端点时，请对照 [ConsoleBootstrap](../../app/src/main/java/com/lingion/sleepy/console/ConsoleBootstrap.kt)、[通用处理器](../../app/src/main/java/com/lingion/sleepy/console/handlers/)和 [Debug 触发器](../../app/src/debug/java/com/lingion/sleepy/debug/console/TriggerHandler.kt)同步更新。`hello` 按路径去重，同一路径可能支持多种方法。
 
 **传输**：`adb forward tcp:3737 tcp:3737` → `curl http://127.0.0.1:3737/...`
 **来源校验**：`Host` 必须是 `127.0.0.1` 或 `localhost`；带 `Origin` 头一律拒绝（403）；带请求体时必须 `-H 'Content-Type: application/json'`（否则 415）
@@ -68,14 +66,14 @@ prefs 不动。导入草稿默认保留, 请求体带 `includeDrafts:true` 才�
 
 ## 验收清单（SPEC §8, 装 debug 包 `com.lingion.sleepy.debug`）
 
-自动化（ConsoleAcceptanceAndroidTest, 5 条）：
-1. hello 回能力清单且含全部 21 条路由 — 自动
-2. trigger add_soonest_course(delayMin=2) → 虚拟+2 分钟课入库 — 自动（DB 态；真机通知到达见下方人工）
-3. clock 设未来周三 → ui/tree 的指纹与今天课程跟随 → reset 复原 — 自动（JVM 时钟面+树注册面）
-4. ui/action 语义 tap `settings_theme` 系 selector → UI 状态变化 — 自动（UiSelectorUnitTest）
-5. jw-mock 注入 fixture HTML → 拦截点回放构造正确 — 自动（JwMockHandlerUnitTest）
-6. 文档一致性 — 自动（ConsoleDocContractTest）
-7. 全量测试 0 失败 + lint 0 警告 — 命令面
+[ConsoleAcceptanceAndroidTest](../../app/src/androidTest/java/com/lingion/sleepy/console/ConsoleAcceptanceAndroidTest.kt) 包含四项设备测试。
+
+1. 将虚拟时钟调到未来的周三，验证日期和星期，确认 `GET /v1/ui/tree` 能成功响应，再重置会话并检查时钟恢复。
+2. 确认会话重置只删除带 `console:` 前缀的课表。
+3. 确认注入和触发的课程写入实际数据库。
+4. 核对 HTTP 状态、响应头和 `hello` 返回的代表性端点。
+
+选择器与教务模拟另有 [JVM 测试](../../app/src/test/java/com/lingion/sleepy/console/)。设备测试没有逐行比对本文的端点表。
 
 人工（需真机与截图, 存 `docs/agent-debug-console/evidence/`）：
 - M1 = SPEC#2：注入课 2 分钟后真实收到课前通知并截图。

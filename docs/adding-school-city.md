@@ -4,7 +4,9 @@
 
 ## 1. 学校入口格式
 
-在 `app/src/main/assets/schools.json` 的顶层数组中增加一个对象。下面是**虚构模板**；学校名、网址、协议及城市都必须换成真实且已经验证的数据，不能把 `example.com` 提交为实际入口。
+先按[学校目录来源与准入](catalog/README.md)维护 `scripts/data/` 下的生成输入。独立调研的新入口可参考 [school_portal_candidates.json](../scripts/data/school_portal_candidates.json)，同时核对协议路由、入口归属、排序和城市证据。直接编辑生成的 `app/src/main/assets/schools.json` 会在下次生成时丢失。
+
+以下是**生成结果**的虚构示例。请勿提交示例学校或网址。
 
 ```json
 {
@@ -12,7 +14,9 @@
   "name": "示例大学",
   "url": "https://example.com/jw/",
   "type": "zf_new",
-  "status": "supported",
+  "status": "unverified",
+  "enableFetch": false,
+  "catalogId": "example:sample",
   "aliases": ["示大", "sldx"],
   "sortKeyFull": "shilidaxue"
 }
@@ -25,10 +29,12 @@
 | `sortKeyFull` | 校名完整拼音，小写；用于目录及同城学校排序。 |
 | `url` | 真实教务登录入口，不是学校介绍主页；填写可实际打开的 HTTP/HTTPS URL，优先 HTTPS。 |
 | `type` | 已实现且可路由的 `JwProtocol` 类型。这里的 `zf_new` 仅是例子，不能看到一个网址就猜它的协议。新增协议必须补解析器及相关测试。 |
-| `status` | 已验证本科入口用 `supported`，已验证研究生入口用 `grad_supported`。当前目录全量一致性测试要求 URL 非空；待适配状态虽被模型支持，不能照此模板把没有验证的入口标为已支持。 |
+| `status` | 公开入口待验证时使用 `unverified` 或 `grad_unverified`。仅有公开页面证据不能标为 `supported` 或 `grad_supported`。 |
+| `catalogId` | 稳定且唯一的目录标识，用于关联来源和核验记录。 |
+| `enableFetch` | 新增独立候选默认关闭自动抓取。 |
 | `aliases` | 学校简称、旧名、拼音缩写等搜索别名，字符串数组；只影响搜索，不会自动继承其他学校的城市。 |
 
-新增入口应按现有目录顺序插入；JSON 使用双引号，不允许注释或末尾逗号。不要在 `schools.json` 里额外加 `cities` 字段：当前应用从独立城市表读取城市。
+生成器保留基线顺序，再按排序键和校名排列新增入口。应用从独立城市表读取城市，无需在 `schools.json` 中添加 `cities` 字段。
 
 ## 2. 城市格式：运行时真正读取的内容
 
@@ -100,11 +106,24 @@ python scripts/generate-school-city-boundaries.py --source ChinaGeoJson/province
 
 ## 6. 提交前验证
 
+先完成入口和城市依据的更新，再从仓库根目录执行下列命令。新增学校时，城市补全脚本会检查位置证据是否覆盖全部校名，因此要先生成一次位置清单，补全城市后再刷新证据和输入文件摘要。
+
+```sh
+python3 scripts/generate_school_catalog.py
+python3 scripts/build_school_location_evidence.py
+python3 scripts/enrich_school_cities.py
+python3 scripts/build_school_location_evidence.py
+python3 scripts/generate_schools_list.py
+python3 scripts/generate_school_catalog.py --check
+```
+
+检查生成结果的差异，确认目录、城市表、位置证据和学校列表一致。Windows 用户请在 WSL 的 Linux 文件系统中检出仓库，以 LF 换行执行上述生成命令，避免默认文本编码和换行差异影响生成结果及位置证据摘要。Android 验证命令如下，macOS/Linux 使用 `./gradlew`。
+
 ```powershell
 .\gradlew.bat :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
 ```
 
-macOS/Linux 使用 `./gradlew`。必须看到 `BUILD SUCCESSFUL`，不能跳过或降低失败检查。新增或删除学校时，显式审查并更新 `Schools179CrossValidationTest` 的精确总量基准；涉及 hnust 时同步审查 `SchoolsJsonConsistencyTest` 的精确协议计数。定位测试动态检查完整目录，不能替代这些有意保留的精确基准。
+`Schools179CrossValidationTest` 核对具体学校的入口、协议、状态和已撤销名称。`SchoolsJsonConsistencyTest` 检查协议可路由、标识唯一、状态和准入一致，以及已支持学校数量下限。更新学校时请对照证据检查受影响的断言。
 
 自动检查包括目录与城市表一一对应、唯一名称、非空无重复城市、边界覆盖、全部配置城市参与推荐、核查元数据一致性、多城市校区、真实坐标、孔洞/岛屿、错误数据拒绝、超时与取消。它们不能证明格式正确的城市就是真实教学地点，仍需官网核查。
 

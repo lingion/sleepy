@@ -1,6 +1,6 @@
 # OPPO / ColorOS 流体云接入状态与官方资料
 
-实现复核：2026-10-29（当前仓库代码；本次未执行真机或 DevStudio 验证）
+2026-12-27 核对了仓库中的接入声明和测试引用。本次未执行真机或 DevStudio 验证。
 
 平台资料：2026-07-30 的 OPPO 开放平台官方文档 API 快照；下文 Pantanal / Seedling 规范不代表平台现行准入政策已重新核实。
 
@@ -29,8 +29,8 @@ Android 16 / API 36+ 设备可使用原生 promoted Live Updates。当前 `Notif
 
 ### 验证范围
 
-- [ColorOS 渲染契约测试](../../app/src/test/java/com/lingion/sleepy/widget/notification/VendorLiveCardRendererColorOsContractTest.kt)的注释记录了 RMX6688 / ColorOS 16 的胶囊短文本、卡片进度条和进度环行为；这些是仓库已有记录，本次未重新执行真机验收
-- [投放闸门契约测试](../../app/src/test/java/com/lingion/sleepy/widget/notification/FluidCastGateContractTest.kt)和[会话测试](../../app/src/test/java/com/lingion/sleepy/widget/notification/FluidNotificationSessionTest.kt)覆盖权限闸门、状态对账、首帖补发及生命周期等代码行为，不能代替厂商渲染验证
+- [历史真机记录](https://github.com/lingion/sleepy/blob/bd1eb6d7114e3aa761bb9b1212e9a8234776f27f/app/src/test/java/com/lingion/sleepy/widget/notification/VendorLiveCardRendererColorOsContractTest.kt)记载了 RMX6688 / ColorOS 16 的胶囊短文本、卡片进度条和进度环表现。对应测试文件已从主线移除，记录仅适用于当时的设备与版本。
+- 当前的[厂商通知测试](../../app/src/test/java/com/lingion/sleepy/widget/notification/VendorLiveNotificationTest.kt)检查厂商识别和设置页跳转。[会话测试](../../app/src/test/java/com/lingion/sleepy/widget/notification/FluidNotificationSessionTest.kt)检查 ColorOS 首次补发、定期更新、停止与会话替换。这些测试无法验证系统实际渲染。
 - 「投放中」来自进程内 `FluidCastState` 服务状态，不是通知可见性或系统胶囊展示成功信号；不据此承诺所有 OPPO / 一加 / realme 机型、系统版本及触点可用
 - 专用通道仍需独立完成开发与平台审核。
 
