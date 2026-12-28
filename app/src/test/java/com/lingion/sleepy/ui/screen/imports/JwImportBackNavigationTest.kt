@@ -10,6 +10,9 @@ import android.view.ViewGroup
 import android.webkit.WebView
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.room.Room
 import androidx.test.core.app.ActivityScenario
@@ -146,23 +149,45 @@ class JwImportBackNavigationTest {
         compose.onNodeWithTag("jw_back").assertDoesNotExist()
     }
 
+    @Test fun materialLoginPageStaysBelowTheStatusBar() = verifyBelowStatusBar(UiStyle.Classic)
+
+    @Test fun glassLoginPageStaysBelowTheStatusBar() = verifyBelowStatusBar(UiStyle.LiquidGlass)
+
+    /** 状态栏区域的触摸归系统, 应用控件和网页自己的顶部菜单都不能落在里面。 */
+    private fun verifyBelowStatusBar(style: UiStyle) {
+        openLogin(style)
+        // 边距可能晚于首帧到达, 也会在旋转后改变; 两次取值都要跟上。
+        for (statusBar in listOf(96, 60)) {
+            activity!!.onActivity {
+                val content = it.findViewById<ViewGroup>(android.R.id.content)
+                ViewCompat.dispatchApplyWindowInsets(
+                    content.getChildAt(0),
+                    WindowInsetsCompat.Builder()
+                        .setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, statusBar, 0, 0))
+                        .build(),
+                )
+            }
+            compose.waitForIdle()
+            fun top(tag: String) = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.top
+            assertTrue("$style 返回按钮避开 $statusBar px 状态栏, 实际 ${top("jw_back")}", top("jw_back") >= statusBar)
+            val pageTop = top("jw_webview")
+            if (style == UiStyle.LiquidGlass) {
+                assertEquals("玻璃主题的网页紧贴状态栏下沿", statusBar.toFloat(), pageTop, .5f)
+                assertTrue("玻璃工具栏仍悬浮在网页之上", top("jw_toolbar_collapse_toggle") >= pageTop)
+            } else {
+                assertTrue("经典主题的网页在顶栏之下, 实际 $pageTop", pageTop > statusBar)
+            }
+        }
+    }
+
     private fun verifyReturnToSchoolList(
         style: UiStyle,
         systemBack: Boolean,
         exitListWithSystemBack: Boolean = false,
     ) {
-        AppPrefs.setUiStyle(context, style)
-        val school = supportedSchool()
-        val scenario = ActivityScenario.launch<JwImportActivity>(Intent(context, JwImportActivity::class.java))
-        activity = scenario
-        awaitState { compose.onAllNodesWithTag("school_search").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("school_search").performTextInput(school.name)
+        val school = openLogin(style)
+        val scenario = activity!!
         val schoolRow = hasTestTag("school_item") and hasText(school.name)
-        // The search field can be composed before loadSchools finishes on Dispatchers.IO.
-        // Compose idleness alone does not wait for that external work or its filtered result.
-        awaitState { compose.onAllNodes(schoolRow).fetchSemanticsNodes().size == 1 }
-        compose.onNode(schoolRow).performScrollTo().performClick()
-        awaitState { compose.onAllNodesWithTag("jw_back").fetchSemanticsNodes().isNotEmpty() }
 
         // Robolectric's WebView shadow records loadUrl without fetching the school's network.
         // Assert the actual live View has no history, rather than forcing a production back hook.
@@ -196,6 +221,23 @@ class JwImportBackNavigationTest {
         scenario.onActivity {
             assertTrue("School-list back must finish the import Activity", it.isFinishing)
         }
+    }
+
+    /** 从选校列表搜索并进入一所学校的登录页。 */
+    private fun openLogin(style: UiStyle): JwSchoolInfo {
+        AppPrefs.setUiStyle(context, style)
+        val school = supportedSchool()
+        val scenario = ActivityScenario.launch<JwImportActivity>(Intent(context, JwImportActivity::class.java))
+        activity = scenario
+        awaitState { compose.onAllNodesWithTag("school_search").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("school_search").performTextInput(school.name)
+        val schoolRow = hasTestTag("school_item") and hasText(school.name)
+        // The search field can be composed before loadSchools finishes on Dispatchers.IO.
+        // Compose idleness alone does not wait for that external work or its filtered result.
+        awaitState { compose.onAllNodes(schoolRow).fetchSemanticsNodes().size == 1 }
+        compose.onNode(schoolRow).performScrollTo().performClick()
+        awaitState { compose.onAllNodesWithTag("jw_back").fetchSemanticsNodes().isNotEmpty() }
+        return school
     }
 
     private fun supportedSchool(): JwSchoolInfo {

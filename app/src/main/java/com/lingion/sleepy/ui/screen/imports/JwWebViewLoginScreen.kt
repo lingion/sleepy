@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -76,6 +77,8 @@ import com.lingion.sleepy.ui.theme.UiStyle
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import com.lingion.sleepy.R
 import com.lingion.sleepy.data.jw.EAMS5_PREFIX_PLACEHOLDER
 import com.lingion.sleepy.data.jw.JwImportViewModel
@@ -879,8 +882,16 @@ fun JwWebViewLoginScreen(
                 .fillMaxSize()
                 .padding(if (nativeGlass) PaddingValues(0.dp) else padding)
         ) {
-            GlassNativeViewBackdrop(webViewRef, Modifier.matchParentSize())
+            // 玻璃浮层悬在网页之上, 但网页不能伸进状态栏: 那里的触摸归系统, 网页自己的
+            // 顶部菜单会点不到, 也滚不下来。取样层与网页必须同一视口。
+            val webViewport = if (nativeGlass) {
+                Modifier.windowInsetsPadding(WindowInsets.statusBars)
+            } else {
+                Modifier
+            }
+            GlassNativeViewBackdrop(webViewRef, Modifier.matchParentSize().then(webViewport))
             JwWebView(
+                modifier = webViewport,
                 url = if (school.type == JwProtocol.TYPE_SG_ASSET && sgAdapters.isNotEmpty()) {
                     sgAdapterChoice?.importUrl ?: "about:blank"
                 } else school.url.ifBlank { "https://www.baidu.com" },
@@ -990,13 +1001,14 @@ private fun JwWebView(
     onPageStarted: () -> Unit = {},
     onWebViewReady: ((WebView) -> Unit)? = null,
     onWebViewDisposed: ((WebView) -> Unit)? = null,
+    modifier: Modifier = Modifier,
 ) {
     // key 含 recreateKey: UA 切换时销毁重建 WebView (userAgentString 仅创建期可靠,
     // 部分页面在 onPageStarted 后改 UA 不回读); CookieManager 全局共享, 登录态不丢
     var lastUrl by remember { mutableStateOf(url) }
     key(recreateKey) {
         AndroidView(
-        modifier = Modifier.fillMaxSize().dbgTag("jw_webview", text = lastUrl, role = "webview", clickable = false),
+        modifier = modifier.fillMaxSize().dbgTag("jw_webview", text = lastUrl, role = "webview", clickable = false),
         onRelease = { webView ->
             onWebViewDisposed?.invoke(webView)
             webView.stopLoading()
