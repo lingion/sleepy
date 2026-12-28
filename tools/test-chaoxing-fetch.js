@@ -22,24 +22,36 @@ async function execute(o={}) {
   const loaded=doc({selected:o.selected!==false,multi:o.multi!==false});
   const location=new URL('https://example.edu'+(o.path||'/admin'));
   const frame={contentDocument:doc(o.frameContext),contentWindow:{location:new URL(o.frameUrl||'https://example.edu/admin/pkgl/xskb/queryKbForXsd')}};
+  // An unpublished or single-semester timetable page can omit the semester control and keep #xhid.
+  if(o.noSemesterControl)for(const page of [loaded,frame.contentDocument]){
+    const read=page.querySelector;page.querySelector=key=>key==='#xnxq1'?null:read(key);
+  }
   if(o.unreadableFrame)Object.defineProperty(frame,'contentDocument',{get(){throw Error('cross-origin frame');}});
   if(o.iframe)current.frames.push(frame);
+  // The portal home exposes the account id as #xhid but has no semester control.
+  if(o.portalHome)current.querySelector=key=>key==='#xhid'?{value:'portal-account-id'}:null;
   const fetch=async (raw,init)=>{
     const url=new URL(raw,location);calls.push({url,init});
     let text, status=200;
     if(url.pathname.endsWith('getMenuList')) {
       if(o.menuFailure) throw Error('menu unavailable');
-      text=JSON.stringify({jsxq:{dataXnxq:term,xqid:'campus-a'}});
+      text=JSON.stringify(o.noMenuTerm?{menuList:[]}:{jsxq:{dataXnxq:term,xqid:'campus-a'}});
     } else if(url.pathname.endsWith('queryKbForGrdb')) {
       if(o.rowFailure)throw Error('course unavailable');
+      if(o.badRequest)status=400;
       if(o.login)text='<html><form><input type="password"></form></html>';
+      else if(o.badRequest)text='Missing parameter';
+      else if(o.staffDenied){text='Student Access Denied';status=o.staffDenied;}
       else if(o.legacy){text='<html>not found</html>';status=404;}
       else if(o.malformed)text='broken json';
       else text=JSON.stringify(o.array?[row]:{data:o.empty?[]:[row]});
     } else if(url.pathname.endsWith('queryKbForXsd')) {
-      text='<html><input id="xhid"></html>';
+      if(o.staffDenied&&!url.pathname.includes('/xsd/')){text='Student Access Denied';status=o.staffDenied;}
+      else if(o.studentPageLogin)text='<html><form><input type="password"></form></html>';
+      else text='<html><input id="xhid"></html>';
     } else if(url.pathname.endsWith('sdpkkbList')) {
-      if(o.xsd&&!url.pathname.includes('/xsd/')){status=404;text='<html>not found</html>';}
+      if(o.staffDenied&&!url.pathname.includes('/xsd/')){text='Student Access Denied';status=o.staffDenied;}
+      else if(o.xsd&&!url.pathname.includes('/xsd/')){status=404;text='<html>not found</html>';}
       else {assert.equal(url.searchParams.get('xhid'),'abc_student-id_123');
         assert.equal(url.searchParams.get('xnxq'),term);assert.equal(url.searchParams.get('xqdm'),'campus-a');
         text=JSON.stringify([row]);}
@@ -86,6 +98,43 @@ async function execute(o={}) {
     assert.deepEqual(JSON.parse(r.result.data).rows,[row]);
     assert(r.calls.some(call=>call.url.pathname==='/admin/pkgl/xskb/sdpkkbList'));
     if(options.xsd)assert(r.calls.some(call=>call.url.pathname==='/admin/xsd/pkgl/xskb/sdpkkbList'));
+  });
+  // 吉林工商学院 2026-12-28: the staff timetable answers students with HTTP 400 "Student Access Denied",
+  // getMenuList carries no current term, and the import starts from the portal home.
+  const studentPage='/admin/xsd/pkgl/xskb/queryKbForXsd',studentRows='/admin/xsd/pkgl/xskb/sdpkkbList';
+  for(const options of [{staffDenied:400},{staffDenied:403},{staffDenied:400,portalHome:true},
+      {staffDenied:400,path:'/admin/'}])await check('denied staff timetable uses the student one '+JSON.stringify(options),async()=>{
+    const r=await execute({noMenuTerm:true,...options});assert.equal(r.result.ok,true,r.result.err);
+    const data=JSON.parse(r.result.data);assert.deepEqual(data.rows,[row]);assert.equal(data.xnxq,term);
+    const paths=r.calls.map(call=>call.url.pathname);
+    assert(paths.includes(studentPage)&&paths.includes(studentRows),paths.join());
+    const clock=r.calls.find(call=>call.url.pathname.endsWith('getZclistByXnxq')).url.searchParams;
+    assert.equal(clock.get('xnxq'),term);assert.equal(clock.get('xqid'),'campus-a');
+  });
+  await check('denied staff timetable keeps the semester chosen in the open timetable frame',async()=>{
+    const r=await execute({staffDenied:400,noMenuTerm:true,portalHome:true,iframe:true});
+    assert.equal(r.result.ok,true,r.result.err);
+    assert(!r.calls.some(call=>call.url.pathname.endsWith('queryKbForXsd')),'live timetable frame already has the parameters');
+    assert(r.calls.some(call=>call.url.pathname===studentRows));
+  });
+  for(const options of [{legacy:true},{staffDenied:400},{staffDenied:400,portalHome:true,iframe:true}])
+    await check('timetable page without a semester control still supplies the student id '+JSON.stringify(options),async()=>{
+      const r=await execute({noSemesterControl:true,...options});assert.equal(r.result.ok,true,r.result.err);
+      assert.deepEqual(JSON.parse(r.result.data).rows,[row]);
+      assert.equal(r.calls.some(call=>call.url.pathname.endsWith('queryKbForXsd')),!options.iframe);
+    });
+  await check('denied staff timetable without a selected semester cannot guess',async()=>{
+    const r=await execute({staffDenied:400,noMenuTerm:true,selected:false});assert.equal(r.result.ok,false);
+    assert(r.calls.some(call=>call.url.pathname===studentPage));
+    assert(!r.calls.some(call=>call.url.pathname.endsWith('sdpkkbList')));
+  });
+  await check('student page login is reported as an expired session',async()=>{
+    const r=await execute({staffDenied:400,noMenuTerm:true,studentPageLogin:true});assert.equal(r.result.ok,false);
+    assert.match(r.result.err,/登录态已失效/);assert(!r.calls.some(call=>call.url.pathname.endsWith('sdpkkbList')));
+  });
+  await check('an ordinary HTTP 400 is still an error, not a reason to switch endpoints',async()=>{
+    const r=await execute({badRequest:true});assert.equal(r.result.ok,false);assert.match(r.result.err,/HTTP 400/);
+    assert.equal(r.calls.length,2);
   });
   await check('multiple server semesters without selection cannot guess',async()=>{
     const r=await execute({legacy:true,menuFailure:true,selected:false});assert.equal(r.result.ok,false);

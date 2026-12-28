@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -76,6 +77,8 @@ import com.lingion.sleepy.ui.theme.UiStyle
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import com.lingion.sleepy.R
 import com.lingion.sleepy.data.jw.EAMS5_PREFIX_PLACEHOLDER
 import com.lingion.sleepy.data.jw.JwImportViewModel
@@ -773,7 +776,9 @@ fun JwWebViewLoginScreen(
                     return@CaptureBar
                 }
                 // 超星综合教务 (Powered by ChaoXing): getMenuList 取学期 →
-                // queryKbForGrdb 个人课表 (无参, session 态) → getZclistByXnxq 节次时间
+                // queryKbForGrdb 个人课表 (无参, session 态)；该接口缺失或拒绝学生时，
+                // 改走课表页 queryKbForXsd 取参数 + sdpkkbList（学生端路径带 /xsd）
+                // → getZclistByXnxq 节次时间
                 if (school.type == JwProtocol.TYPE_CHAOXING) {
                     evaluateFetchWithTimeout(wv, CHAOXING_FETCH_JS)
                     return@CaptureBar
@@ -877,8 +882,16 @@ fun JwWebViewLoginScreen(
                 .fillMaxSize()
                 .padding(if (nativeGlass) PaddingValues(0.dp) else padding)
         ) {
-            GlassNativeViewBackdrop(webViewRef, Modifier.matchParentSize())
+            // 玻璃浮层悬在网页之上, 但网页不能伸进状态栏: 那里的触摸归系统, 网页自己的
+            // 顶部菜单会点不到, 也滚不下来。取样层与网页必须同一视口。
+            val webViewport = if (nativeGlass) {
+                Modifier.windowInsetsPadding(WindowInsets.statusBars)
+            } else {
+                Modifier
+            }
+            GlassNativeViewBackdrop(webViewRef, Modifier.matchParentSize().then(webViewport))
             JwWebView(
+                modifier = webViewport,
                 url = if (school.type == JwProtocol.TYPE_SG_ASSET && sgAdapters.isNotEmpty()) {
                     sgAdapterChoice?.importUrl ?: "about:blank"
                 } else school.url.ifBlank { "https://www.baidu.com" },
@@ -988,13 +1001,14 @@ private fun JwWebView(
     onPageStarted: () -> Unit = {},
     onWebViewReady: ((WebView) -> Unit)? = null,
     onWebViewDisposed: ((WebView) -> Unit)? = null,
+    modifier: Modifier = Modifier,
 ) {
     // key 含 recreateKey: UA 切换时销毁重建 WebView (userAgentString 仅创建期可靠,
     // 部分页面在 onPageStarted 后改 UA 不回读); CookieManager 全局共享, 登录态不丢
     var lastUrl by remember { mutableStateOf(url) }
     key(recreateKey) {
         AndroidView(
-        modifier = Modifier.fillMaxSize().dbgTag("jw_webview", text = lastUrl, role = "webview", clickable = false),
+        modifier = modifier.fillMaxSize().dbgTag("jw_webview", text = lastUrl, role = "webview", clickable = false),
         onRelease = { webView ->
             onWebViewDisposed?.invoke(webView)
             webView.stopLoading()
@@ -1810,9 +1824,21 @@ private const val CHAOXING_FETCH_JS = """
     var text = await response.text();
     var finalUrl = response.url ? new URL(response.url, location.href) : target;
     if (finalUrl.origin !== location.origin || /\/(?:login|cas|sso)(?:\/|$)/i.test(finalUrl.pathname) ||
-        loginHtml(text) || response.status === 401 || response.status === 403) throw sessionError();
-    if (!response.ok && !(allowMissing && response.status === 404)) throw Error('教务请求失败 HTTP ' + response.status);
-    return {text:text,missing:response.status === 404};
+        loginHtml(text)) throw sessionError();
+    // Staff-only endpoints answer a logged-in student with HTTP 400 "Student Access Denied".
+    var denied = !response.ok && /student access denied/i.test(text);
+    if (!denied && (response.status === 401 || response.status === 403)) throw sessionError();
+    var missing = denied || response.status === 404;
+    if (!response.ok && !(allowMissing && missing)) throw Error('教务请求失败 HTTP ' + response.status);
+    return {text:text,missing:missing,denied:denied};
+  }
+  async function firstAvailable(paths, usable) {
+    var result;
+    for (var i = 0; i < paths.length; i++) {
+      result = await get(base + paths[i],i < paths.length - 1);
+      if (!result.missing && usable(result.text)) return result;
+    }
+    return result;
   }
   function json(result) {
     var value;
@@ -1830,9 +1856,12 @@ private const val CHAOXING_FETCH_JS = """
     if (explicit.length > 1) throw Error('课表页存在多个已选学期');
     return options.length === 1 ? String(options[0].value) : '';
   }
-  function context(doc, live) {
+  function context(doc, live, timetable) {
     function field(id) { var element = doc.querySelector(id); return element ? String(element.value || '') : ''; }
-    return {xhid:field('#xhid'),xqid:field('#xqdm'),xnxq:selectedTerm(doc.querySelector('#xnxq1'),live)};
+    var select = doc.querySelector('#xnxq1');
+    // The portal home reuses #xhid for the account id, so read it only from a timetable page:
+    // one known by its address, or one that has the semester control.
+    return {xhid:timetable || select ? field('#xhid') : '',xqid:field('#xqdm'),xnxq:selectedTerm(select,live)};
   }
   function merge(primary, fallback) {
     return {xhid:primary.xhid || fallback.xhid || '',xqid:primary.xqid || fallback.xqid || '',
@@ -1856,7 +1885,7 @@ private const val CHAOXING_FETCH_JS = """
       var source = sources[j], body = source.doc.body && source.doc.body.innerHTML || '';
       var address = new URL(source.url,location.href);
       if (/\/(?:login|cas|sso)(?:\/|$)/i.test(address.pathname) || loginHtml(body)) throw sessionError();
-      var current = context(source.doc,true);
+      var current = context(source.doc,true,/\/queryKbForXsd(?:\/|$)/i.test(address.pathname));
       if (!current.xhid) current.xhid = address.searchParams.get('xhid') || '';
       if (!current.xhid && source.doc === document) {
         var found = body.match(/xhid['":\s=]+['"]?([A-Za-z0-9_-]{60,})/);
@@ -1898,19 +1927,21 @@ private const val CHAOXING_FETCH_JS = """
     var result = await get(base + '/pkgl/xskb/queryKbForGrdb?sf_request_type=ajax',true);
     var rows;
     if (result.missing || result.text.trim().startsWith('<')) {
+      // Students denied by the staff endpoint go straight to the student ones.
+      var roots = ['/pkgl/xskb','/xsd/pkgl/xskb'];
+      if (result.denied) roots.reverse();
       if (!selected.xhid || !selected.xnxq) {
-        var page = await get(base + '/pkgl/xskb/queryKbForXsd');
-        if (!page.text.trim().startsWith('<')) throw Error('旧版课表入口响应无效');
+        var page = await firstAvailable(roots.map(function(root){return root + '/queryKbForXsd';}),
+          function(text){return text.trim().startsWith('<');});
+        if (!page.text.trim().startsWith('<')) throw Error('课表入口响应无效');
         var doc = new DOMParser().parseFromString(page.text,'text/html');
-        selected = merge(live,merge(context(doc,false),selected));
+        selected = merge(live,merge(context(doc,false,true),selected));
       }
       if (!selected.xhid || !selected.xnxq) throw Error('请先打开我的课表并明确选择学期后导入');
       var params = '?xnxq=' + encodeURIComponent(selected.xnxq) + '&xhid=' + encodeURIComponent(selected.xhid) +
         '&xqdm=' + encodeURIComponent(selected.xqid) + '&zdzc=&zxzc=&xskbxslx=0';
-      result = await get(base + '/pkgl/xskb/sdpkkbList' + params,true);
-      if (result.missing || result.text.trim().startsWith('<')) {
-        result = await get(base + '/xsd/pkgl/xskb/sdpkkbList' + params);
-      }
+      result = await firstAvailable(roots.map(function(root){return root + '/sdpkkbList' + params;}),
+        function(text){return !text.trim().startsWith('<');});
     }
     var payload = json(result);
     rows = Array.isArray(payload) ? payload : payload && (payload.data || payload.rows);
