@@ -17,6 +17,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInputModeManager
@@ -152,6 +153,52 @@ class AccordionControlsTest {
             assertTrue("$current", expanded)
             compose.onNodeWithText("Section").performClick()
             compose.onNodeWithTag("body").assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun settingsCardHeightChangesGraduallyWithoutReboundingInEitherDirection() {
+        var style by mutableStateOf(UiStyle.Classic)
+        var expanded by mutableStateOf(false)
+        var height = 0
+        compose.setContent {
+            Fixture(style) {
+                Column(Modifier.onSizeChanged { height = it.height }) {
+                    SettingsCard("Section", expanded, { expanded = !expanded }) {
+                        Box(Modifier.size(300.dp, 360.dp))
+                    }
+                }
+            }
+        }
+        fun toggleAndMeasure(): List<Int> {
+            val heights = mutableListOf(height)
+            compose.onNodeWithText("Section").performClick()
+            repeat(40) {
+                advanceFrames(16)
+                heights += height
+            }
+            return heights
+        }
+
+        for (current in listOf(UiStyle.Classic, UiStyle.LiquidGlass)) {
+            compose.runOnIdle { style = current }
+            compose.waitForIdle()
+            compose.mainClock.autoAdvance = false
+            val opening = toggleAndMeasure()
+            val closing = toggleAndMeasure()
+            compose.mainClock.autoAdvance = true
+            assertEquals(opening.first() + 360, opening.last()) // 360dp body at mdpi
+            assertTrue(
+                "$current should reveal intermediate heights: $opening",
+                opening.any { it > opening.first() && it < opening.last() },
+            )
+            assertTrue(
+                "$current should collapse gradually: $closing",
+                closing.any { it < closing.first() && it > closing.last() },
+            )
+            assertTrue("$current bounced on open: $opening", opening.zipWithNext().all { (a, b) -> a <= b })
+            assertTrue("$current bounced on close: $closing", closing.zipWithNext().all { (a, b) -> a >= b })
+            assertEquals(opening.first(), closing.last())
         }
     }
 

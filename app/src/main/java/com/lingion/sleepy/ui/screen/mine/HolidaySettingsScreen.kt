@@ -2,6 +2,7 @@ package com.lingion.sleepy.ui.screen.mine
 
 import com.lingion.sleepy.ui.component.AccordionHeader
 import com.lingion.sleepy.ui.component.AccordionContent
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioDisclosureChevron
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -654,14 +655,7 @@ internal fun HolidayTransferCard(
                 title = title,
                 subtitle = subtitle,
                 onClick = onToggle,
-                trailing = {
-                    io.github.neoruaa.glasmio.icons.SfIcon(
-                        if (expanded) "chevron.up" else "chevron.down",
-                        contentDescription = null,
-                        size = 17.dp,
-                        tint = io.github.neoruaa.glasmio.core.LocalGlassColors.current.tertiaryContent,
-                    )
-                },
+                trailing = { GlasmioDisclosureChevron(expanded) },
                 showTopSeparator = false,
                 showDisclosure = false,
             )
