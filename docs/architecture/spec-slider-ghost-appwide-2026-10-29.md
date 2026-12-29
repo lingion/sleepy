@@ -1,6 +1,6 @@
 # Spec: 幽灵滑块全应用推广 与 单次课程节次滑杆化
 
-日期 2026-10-29 · 需求方 lingion · 状态: 待批准
+2026-10-29 的设计记录。当前实现与验证见 [IntRangeSlider.kt](../../app/src/main/java/com/lingion/sleepy/ui/component/IntRangeSlider.kt) 和 [DisplaySliderGhostPipelineTest.kt](../../app/src/test/java/com/lingion/sleepy/ui/screen/mine/DisplaySliderGhostPipelineTest.kt)。
 
 ## 1. Objective
 
@@ -54,59 +54,3 @@
 - 幽灵基线：打开弹层时的 startNode..startNode+step-1；拖离显示、拖回消失；保存后弹层关闭重开即初值刷新自然消失。
 - 键盘方向键微调、接触即冻结页面滚动（sliderFreezePageScroll）随组件白捡。
 - "自定义本次起止时间"勾出的两个 HH:mm 文本框维持文本输入不动（时刻不是整数域，不在射程）。
-
-## 4. 边界裁定（待用户拍板的一条）
-
-OccurrenceEditor 现在允许把单次课程改到边缘槽位（非常规节, startNode 超出 1..maxStd 的 edge 行——现行文本框无域限制, rows 存在性校验放行）。双头滑杆的域是 1..maxStd，标准滑杆表达不了边缘槽位。加课表单的处理原则正是"标准卡走滑杆、非常规节次走槽位选择不渲染滑杆"。
-
-我的建议方案（对齐加课表单原则）：弹层里当该课当前节次落在标准域 1..maxStd 内时显示双头滑杆（绝大多数场景）；落在标准域外（边缘槽位）时退回现有两个数字文本框。滑杆不新增"把课从标准域拖进/拖出边缘槽位"的能力——现行文本框也写不出 rows 里不存在的节次，能力面不缩。
-备择方案：永远滑杆、越界值夹进域内显示（会静默改掉边缘课的实际节次语义, 我不推荐）。
-
-## 5. Commands
-
-测试（聚焦）: `./gradlew :app:testDebugUnitTest --tests "*IntRangeSlider*" --tests "*Occurrence*"`
-测试（全量）: `./gradlew :app:testDebugUnitTest`
-构建: `./gradlew :app:assembleDebug`
-提交信息闸门: `npx commitlint --from origin/main --to HEAD --verbose`
-真机验证（用户自装）: hw-adb-install, 包名 com.lingion.sleepy.debug
-
-## 6. Project Structure
-
-改动面：
-- app/src/main/java/com/lingion/sleepy/ui/component/IntRangeSlider.kt — 新增单头幽灵判据纯函数与轨道细条渲染复用件
-- app/src/main/java/com/lingion/sleepy/ui/screen/mine/ScheduleDisplayScreen.kt — DisplaySlider 挂基线与幽灵（6 站点一次覆盖）
-- app/src/main/java/com/lingion/sleepy/ui/screen/mine/PeriodHeaderSettingsScreen.kt — 悬挂偏移滑杆挂基线与幽灵
-- app/src/main/java/com/lingion/sleepy/ui/component/ColorPickerDialog.kt — HueSlider 增基线参数与细条（两处复用点同获）
-- app/src/main/java/com/lingion/sleepy/ui/screen/edit/OccurrenceEditor.kt — 节次行改双头滑杆与幽灵
-- 测试: 上述模块对应的 *ContractTest / *PipelineTest / 纯函数测试新文件, 位置沿用 app/src/test/java 同包
-
-## 7. Code Style
-
-沿用 IntRangeSlider.kt 现行惯例：中文 KDoc 写明需求与裁决出处；纯判据函数 internal 与渲染解耦；Robolectric 管线测试存在性断言只用 testTag（locale 文案断言不可靠, 先例 TimeSlotEditorMotionPipelineTest）。
-
-## 8. Testing Strategy
-
-框架 JUnit4 + Robolectric，位置 app/src/test 同包。红绿先行：
-
-1. 纯函数测试：单头幽灵可见性判据（基线 null 不可见、相等不可见、不等可见、容差与步进对齐、脏值夹取后重合不可见）。
-2. 源码契约测试：六加一站点全部消费幽灵判据/渲染单点、禁手抄字面量（先例 NavHostMigrationContractTest 的 banned-literals 扫描口径）。
-3. Robolectric 管线测试：OccurrenceEditor 节次行渲染出 IntRangeSlider（testTag 存在性）、幽灵出现与排空终态；DisplaySlider 管线至少一条代表站点拖离与拖回。
-4. 全量回归：既有 IntRangeSliderGhost*、Occurrence* 系列全绿，全量 0 失败。
-
-## 9. Boundaries
-
-- 总是：commit 前全量测试；一个 commit 一个可独立回滚单元；verify 行只写真实执行；作者 lingion <lingion@hrbeu.edu.cn>；无 Co-Authored-By；引用 issue 只用 ref #N。
-- 先问：合并 main、push、真机装机、发版。
-- 绝不：自动关闭关键词；以性能为由预先降级观感；改课程数据层/落库校验/教务协议。
-
-## 10. Success Criteria
-
-1. 任务 A 九个渲染站点（6 显示参数 + 1 悬挂 + 2 色相复用点）拖离进页基线即见细条、拖回即消失、退出重进基线重算，且原落库节奏一克未动。
-2. 任务 B 弹层节次行为与加课表单每卡节次行为逐项一致（域、夹取、摘要、写回换算、冻结、键盘微调、幽灵判据）。
-3. 全量测试 0 失败、assembleDebug exit 0、commitlint 全区间绿。
-4. 交付报告含"用户原话 vs 实现行为"逐条对照表（设计规范四铁律之四）。
-
-## 11. Open Questions
-
-1. 第 4 节边缘槽位回退方案，按建议来还是永远滑杆？
-2. OccurrenceEditor 改造是否需要把"连续节数"文本框彻底删掉（我的方案是删——它被滑杆右端取代, 与加课表单一致），确认。

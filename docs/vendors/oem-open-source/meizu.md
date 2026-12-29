@@ -7,7 +7,7 @@
 
 ## 第三方小窗相关
 - `Live-Block/Flyme-FreeForm`(182★)
-- `Mangi-11/FlymeFreeform`(92★,把 Flyme 小窗带到 ColorOS)
+- `Mangi-11/Flyna`（原 Mangi-11/FlymeFreeform，把 Flyme 小窗带到 ColorOS）
 - `DtHnAme/Mi-FreeForm`(47★)
 - `coderstory/FlymeHelper`(39★,Xposed)
 

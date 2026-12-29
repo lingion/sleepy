@@ -9,4 +9,4 @@
 - **涉及代码**:
   - `app/src/main/java/com/lingion/sleepy/data/jw/JwWakeUpCompatParsers.kt` (`WakeUpCompat.parseKingoSuperHtml` 的 `emit` 与 `chain3 #kbDiv`)
   - `app/src/main/java/com/lingion/sleepy/ui/screen/imports/JwWebViewFrameCapture.kt` (`FrameTraversalTree.ANCHORS`)
-  - `app/src/test/java/com/lingion/sleepy/data/jw/JwKingoTeachingArrangementTest.kt`
+  - `app/src/test/java/com/lingion/sleepy/data/jw/JwKingoParserTest.kt`

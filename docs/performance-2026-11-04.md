@@ -21,15 +21,9 @@
 
 ## 验证记录
 
-原实现的 `TimetableDisplayCacheTest` 四项测试中两项失败，证实重复生成时间槽以及返回列表可被修改；原实现的已有性能测试三项通过。
+当时的测试复现了时间槽重复生成和返回列表可被修改的问题。现行构建环境见 [CI 指南](ci-automation.md#构建环境)，设备基准见[启动与导航性能基准](performance/nav-and-startup-benchmarks.md)。
 
-最终验证使用 Temurin 17 和本机 Android SDK，执行命令为：
-
-```sh
-./gradlew --offline :app:testDebugUnitTest :app:lintDebug --max-workers=2 --console=plain
-```
-
-全量测试共 3685 项，3683 项通过，2 项跳过，失败和错误均为零。跳过项为原有 `WakeUpLiveCrossVerifyTest` 的两个外部握手测试。今日页、课表网格、冲突卡片和学校列表的五项像素回归均通过；新增的显示缓存四项、页面投影缓存六项及空闲帧循环两项全部通过。修正过新增测试的 JSON 替换范围及已有性能测试的反射方法筛选，最终结果来自修正后的完整重跑。
+全量测试共 3685 项，3683 项通过，2 项跳过，失败和错误均为零。今日页、课表网格、冲突卡片和学校列表的五项像素回归均通过；新增的显示缓存四项、页面投影缓存六项及空闲帧循环两项全部通过。修正过新增测试的 JSON 替换范围及已有性能测试的反射方法筛选，最终结果来自修正后的完整重跑。
 
 完整命令最终以退出码 0 完成，Gradle 输出 `BUILD SUCCESSFUL in 23m 15s`。lint 为零错误、594 条警告；这不是零告警结果。本轮没有修改 lint 配置或新增检查豁免。HTML 和 SARIF 报告位于 `app/build/reports/lint-results-debug.html` 和 `app/build/reports/lint-results-debug.sarif`。
 

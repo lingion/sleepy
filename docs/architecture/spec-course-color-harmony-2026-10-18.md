@@ -1,6 +1,6 @@
 # Spec: 课程配色主题和谐化 + 色相持久化
 
-> 状态：已批准方案（2026-10-18 对话定稿）。分支 `feat/theme-course-color-harmony`。
+> 本文记录 2026-10-18 的配色设计。验收清单对应当时的实现。
 > 调研依据：M3 dynamic color 主题派生回避 180° 补色区；Tableau/d3 策展色板明暗变体只调明度不动色相；Google Calendar 固定色板路线（本方案取"派生"路线，另设"经典"档保留固定行为）。
 
 ## 1. Objective
@@ -144,7 +144,7 @@ DAO/migration 层（Robolectric 或 Room 测试先例目录）：
 5. 11→12 升级后表存在、旧数据无损（沿用本仓既有 migration 测试模式）。
 6. upsert 幂等：同 (gid,hue) 写两次无变化。
 
-认亲层（ViewModel bridge 测试先例，如 `JwImportViewModelBridgeTest`）：
+导入时的课程分组匹配
 
 7. 二次导入同名课 → groupId 继承 → hue 不变；新课只增不改。
 
@@ -161,18 +161,3 @@ DAO/migration 层（Robolectric 或 Room 测试先例目录）：
 - [ ] 切深浅模式：课色色相稳定，只明度饱和度变（测试 3）。
 - [ ] 外观页三档 + 滑条 + 预览 + 重排按钮可用，6 语文案齐。
 - [ ] `./gradlew :app:testDebugUnitTest` 全绿；assembleRelease 三 ABI 通过。
-
-## 8. Boundaries
-
-- **Always**：迁移先登记再升 version；schema JSON 提交；写表只在 ViewModel/导入层，渲染纯读；双语 strings 同步。
-- **Ask first**：禁区角度若实测区分度不足需收窄（改常量前问）；未来按课表独立配色启用 tableKey 语义。
-- **Never**：`fallbackToDestructiveMigration`；渲染路径写 DB；覆盖用户未提交的主 checkout 工作区。
-
-## 9. 实施顺序（依赖序）
-
-1. Entity/DAO/Migration 11→12 + 测试 5/6（地基，独立可测）
-2. 纯函数 `safeArcHue/resolveAnchor` + 测试 1/2/3/4/8（不依赖 DB）
-3. AppPrefs 两键 + 渲染入口改造（四入口接 persistedHue）
-4. 认亲：导入两处 + AddCourseScreen + 测试 7
-5. 重算触发：AppearanceScreen 三档 UI + 预览 + 重排 + 主题切换挂钩
-6. 6 语文案 + 全量测试 + assembleRelease + APK 真机核验

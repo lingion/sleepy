@@ -5,7 +5,7 @@
 ## LSPosed / Hook 类(最活跃)
 - `ReChronoRain/HyperCeiler`(5.4k★,HyperOS 增强)
 - `qqlittleice/MiuiHome`(30★,MiuiHome Hook)
-- `Mods-Center/Miui_Launcher_Mod`(198★)
+- `Mods-Center/Miui_Launcher_Mod`（历史记录，2026-12-29 未能直接访问仓库页面）
 
 ## 实时形态相关
 - `1812z/HyperIsland`(518★,HyperOS 灵动岛模拟)

@@ -1,13 +1,13 @@
 # 课程提醒后台可靠性与耗电优化迁移方案
 
-- **状态**：调查完成，待用户审阅；本文件不授权修改产品代码
+- **状态**　2026 年 9 月的调研存档。正文中的现状和规划均以当时为准。当前使用说明见 [FAQ](../../FAQ.md)，引用项目见[调研清单](../../ACKNOWLEDGEMENTS.md#后台提醒可靠性调研)。
 - **日期**：2026-09-22
 - **范围**：课程课前提醒、每日/明日摘要、AlarmManager、BroadcastReceiver、FluidCloudService、WorkManager、小米 HyperOS、vivo OriginOS、OPPO/一加/realme、魅族及标准 Android
 - **明确排除**：错过提醒补发、无证据的刷新频率改动、常驻保活进程、绕过厂商准入、未经批准的产品代码变更
 
 ## 1. 决策摘要
 
-Sleepy 当前问题必须拆成两个独立问题：
+当时的提醒问题必须拆成两个独立问题：
 
 1. **时间可靠性**：App 没有打开、进程不在前台时，系统是否按时触发课程闹钟，Receiver 是否开始执行。
 2. **展示可靠性**：Receiver 已执行后，标准通知、前台服务通知和厂商增强卡片是否被系统接受并展示。
@@ -363,7 +363,7 @@ OPPO 正式流体云属于 Pantanal/UPK/Seedling 等平台及审核、服务 ID�
 | 47 | `jd1378/otphelper` | 低频提醒实践 | B |
 | 48 | `AndroidCSOfficial/android-code-studio` | Android service/notification | B |
 | 49 | `IReaderorg/IReader` | 后台/通知 | B |
-| 50 | `DimensionDev/Flare` | service/notification | B |
+| 50 | `flaresocialapp/Flare`（原 DimensionDev/Flare） | service/notification | B |
 | 51 | `appdevforall/CodeOnTheGo` | Android background path | B |
 | 52 | `Pool-Of-Tears/Myne` | notification/background | B |
 | 53 | `Fankes` | Android background/notification | B |
@@ -373,15 +373,15 @@ OPPO 正式流体云属于 Pantanal/UPK/Seedling 等平台及审核、服务 ID�
 | 57 | `syncthing/syncthing-android` | persistent/service 行为 | B |
 | 58 | `NewPipe` | media service/notification | B |
 | 59 | `InstallerX Revived` | channel/update/fallback | B |
-| 60 | `vodafone/vlc-android` | media FGS 生命周期 | B |
+| 60 | `videolan/vlc-android` | media FGS 生命周期 | B |
 | 61 | `bitfireAT/davx5-ose` | background sync | B |
 | 62 | `signalapp/Signal-Android` | notification/channel/隐私日志 | B |
 | 63 | `tusky` | notification/sync | B |
 | 64 | `kdeconnect` | 跨设备服务生命周期 | B |
 | 65 | `osmand` | alarms/notifications/设置引导 | B |
 | 66 | `organicmaps` | 功耗约束 | B |
-| 67 | `signalapp/Signal-Chat-Backup` | service/notification | B |
-| 68 | `mifosio/mifos-mobile` | 标准通知 | B |
+| 67 | `signalapp/Signal-Chat-Backup` | 历史记录，地址未确认 | — |
+| 68 | `openMF/mifos-mobile` | 标准通知 | B |
 | 69 | `libretorrent` | background service | B |
 | 70 | `droid-ify` | 后台更新通知 | B |
 | 71 | `HMS-Core/hms-push-clientdemo-android` | Huawei Push SDK | A/B |
@@ -394,7 +394,7 @@ OPPO 正式流体云属于 Pantanal/UPK/Seedling 等平台及审核、服务 ID�
 | 78 | `Luomingbear/Push` | vendor push demo | B |
 | 79 | `Marafon228/Push` | vendor push demo | B |
 | 80 | `ahmedelfateh/huawei_pushkit` | Huawei PushKit | B |
-| 81 | `miosegit/MiPushSDK` | MiPush SDK | B |
+| 81 | `miosegit/MiPushSDK` | 历史记录，地址未确认 | — |
 | 82 | `nextcloud/talk-android` | push/background | B |
 
 ## 附录 B：固定来源
@@ -411,7 +411,3 @@ OPPO 正式流体云属于 Pantanal/UPK/Seedling 等平台及审核、服务 ID�
 - Knowmad 课程进度：`https://github.com/xfqwdsj/Knowmad/blob/3c4f7a060d2aecdbc24f37f1c1f2aaeff7b2830f/app/src/main/kotlin/top/ltfan/knowmad/notification/ClassProgress.kt`
 - EverythingDone 可靠性检查：`https://github.com/ywwynm/EverythingDone/blob/76eff8a808b1a4ea6d0b267e7bb476bc0d71502e/app/src/main/java/com/ywwynm/everythingdone/helpers/NotificationReliabilityHelper.kt`
 - LiteTask 权限检查：`https://github.com/cdz-hy/LiteTask/blob/83ff4e0a6007f903ee4692075d016a25608587c4/app/src/main/java/com/litetask/app/reminder/PermissionHelper.kt`
-
-## 附录 C：执行边界
-
-本文件完成后，下一步只能是用户审阅和选择阶段。用户明确批准产品代码改动后，才可以按阶段 0/1/2 顺序建立测试和实现。任何 commit、push、tag、release、部署或厂商平台申请仍需分别获得相应明确授权；本迁移方案本身不构成这些授权。

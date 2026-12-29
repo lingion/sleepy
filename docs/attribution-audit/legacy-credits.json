@@ -59,6 +59,18 @@
       "title": "z2bguoguo",
       "meta": "GitHub @z2bguoguo",
       "usage": "感谢青岛城市学院课表导入修复（PR #479）。全部提交与讨论记录见 github.com/z2bguoguo"
+    },
+    {
+      "id": "contributor-Passtar44",
+      "title": "Passtar44",
+      "meta": "GitHub @Passtar44",
+      "usage": "感谢河海大学本科理论课表解析及 WebVPN 隐藏登录页识别（PR #542）。"
+    },
+    {
+      "id": "contributor-xiao-chenghui",
+      "title": "xiao-chenghui",
+      "meta": "Git 提交 95dd2e43",
+      "usage": "感谢新青果 NTSS 教务协议解析和江西中医药大学适配。"
     }
   ],
   "foundational": [

@@ -46,4 +46,4 @@ ziyan 型默认非路由（app 内无通用教务通用解析器）, 其中 majo
 
 ## 6. 边界交叉验证（源 E LumaSchedule, Apache-2.0）
 
-检索矩阵触达 Junyxor/LumaSchedule（https://github.com/Junyxor/LumaSchedule，Apache-2.0，未归档，2026-10-27 仍活跃），触达理由与 2026-10-07 新 URP 超级解析器战役同仓（docs/history/new-urp-super-parser-cross-verify-2026-10-07/candidates.json:16443 已登记 html_url）。其 scripts/convert-wakeup-school-info.mjs 与 docs/wakeup-compat.md（本地调研副本存 /tmp/wakeup_catalog/luma/）属 WakeUp 兼容层证据: 只做 profile 与登录元数据迁移, 不复制 WakeUp 服务端解析器。结论: 与 Sleepy 管线边界一致——吸收的是事实性目录元数据（URL/名称/类型声明）, 不搬运任何一方应用代码。按「凡触达必致谢」纪律, 致谢已落 LicenseScreen.kt + 6 语 strings.xml + AboutLicenseAttributionTest（Step 5.5, 先于数据写入完成）。
+检索矩阵触达 Junyxor/LumaSchedule（https://github.com/Junyxor/LumaSchedule，Apache-2.0，未归档，2026-10-27 仍活跃），触达理由与 2026-10-07 新 URP 超级解析器战役同仓（docs/history/new-urp-super-parser-cross-verify-2026-10-07/candidates.json:16443 已登记 html_url）。其 scripts/convert-wakeup-school-info.mjs 与 docs/wakeup-compat.md（本地调研副本存 /tmp/wakeup_catalog/luma/）属 WakeUp 兼容层证据: 只做 profile 与登录元数据迁移, 不复制 WakeUp 服务端解析器。结论: 与 Sleepy 管线边界一致——吸收的是事实性目录元数据（URL/名称/类型声明）, 不搬运任何一方应用代码。署名见[历史教务致谢](../attribution-audit/legacy-credits.json)。

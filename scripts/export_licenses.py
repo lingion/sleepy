@@ -10,8 +10,8 @@ from generate_attributions import LOCALES, ROOT
 
 def export(site, check=False):
     assets = ROOT / 'app/src/main/assets'
-    manifest = json.loads((assets / 'ATTRIBUTIONS.json').read_text())
-    legacy = json.loads((ROOT / 'docs/attribution-audit/legacy-credits.json').read_text())
+    manifest = json.loads((assets / 'ATTRIBUTIONS.json').read_text(encoding='utf-8'))
+    legacy = json.loads((ROOT / 'docs/attribution-audit/legacy-credits.json').read_text(encoding='utf-8'))
     data = {
         'manifest': manifest,
         'legacy': legacy,

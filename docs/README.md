@@ -10,6 +10,8 @@
 | [适配采集工具](adapt-kit/README.md) | 教务页面与网络数据采集说明 |
 | [新增学校与城市数据](adding-school-city.md) | 学校和城市数据的维护要求 |
 | [CI 自动化](ci-automation.md) | 构建、测试和依赖更新工作流 |
+| [引用与致谢](../ACKNOWLEDGEMENTS.md) | 源码、数据、依赖和调研出处，另见[清单维护与核对方法](attribution-audit/verification.md) |
+| [调试控制台](agent-debug-console/AGENT-SKILL.md) | 当前端点与验收方法 |
 | [架构与设计](architecture/) | 迁移方案与[课程配色规格](architecture/spec-course-color-harmony-2026-10-18.md)；以各文件标注的日期和状态为准 |
 | [厂商适配资料](vendors/README.md) | 小组件、实时卡片、负一屏、桌面形态与厂商规范 |
 | [历史核验资料](history/README.md) | 按日期归档的学校适配、协议核验与证据记录 |

@@ -38,8 +38,8 @@ APK 资产(用户自有 6.6.2, 离线)
 ## 4. fixture 与测试面
 
 - scripts/test_catalog_ownership.py — 51 tests 全绿;本战役新增三用例: 662 声明无活性全 retained / 安全闸五反例 withheld / grad 身份保 grad_unverified(红绿闭环:先写失败用例再落谓词)。
-- app/src/test/resources/jw/schools.json — 与 assets 同步再生成(生成器落点之一)。
-- app/src/test/java/com/lingion/sleepy/AboutLicenseAttributionTest.kt — FOUNDATIONAL_ATTRIBUTIONS 增 LumaSchedule 条目,ALL_RELEASED_LOCALES 六语(values, values-zh-rCN, values-zh-rTW, values-en, values-ja, values-es)断言致谢 token 齐备。
+- 现由 [Gradle](../../app/build.gradle.kts) 从应用资源生成测试用学校目录。
+- LumaSchedule 归属记录见[历史教务致谢](../attribution-audit/legacy-credits.json)中的 `foundational-lumaschedule`。
 
 ## 5. 既有惯例对照(先验证再抄,不凭印象)
 

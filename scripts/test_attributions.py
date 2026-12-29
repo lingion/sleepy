@@ -17,7 +17,7 @@ LOCALES = ('values', 'values-zh-rCN', 'values-zh-rTW', 'values-en', 'values-ja',
 class AttributionCoverageTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.data = json.loads((ASSETS / 'ATTRIBUTIONS.json').read_text())
+        cls.data = json.loads((ASSETS / 'ATTRIBUTIONS.json').read_text(encoding='utf-8'))
         cls.entries = cls.data['entries']
 
     def test_each_source_has_traceable_evidence(self):
@@ -49,6 +49,32 @@ class AttributionCoverageTest(unittest.TestCase):
                                  (site / 'public/licenses/notices' / notice['path']).read_bytes())
             export(site, check=True)
 
+    def test_every_bundled_third_party_notice_is_exported(self):
+        files = {p.relative_to(ASSETS).as_posix() for p in (ASSETS / 'third_party').rglob('*')
+                 if p.is_file() and p.suffix in {'.md', '.txt'}
+                 and ('notices' in p.parts or 'LICENSE' in p.name or 'NOTICE' in p.name)}
+        paths = [notice['path'] for notice in self.data['notices']]
+        self.assertCountEqual(files, paths)
+        for entry in self.entries:
+            if 'license_file' in entry:
+                self.assertIn(entry['license_file'], paths, entry['project'])
+
+    def test_platform_index_points_to_the_original_references(self):
+        index = ROOT / 'docs/attribution-audit/platform-sources.md'
+        seen = set()
+        for row in index.read_text(encoding='utf-8').splitlines():
+            if not row.startswith('| http'):
+                continue
+            _, url, evidence, _ = row.split('|')
+            url = url.strip()
+            self.assertNotIn(url, seen)
+            seen.add(url)
+            paths = re.findall(r'\]\(([^)]+)\)', evidence)
+            self.assertTrue(paths, url)
+            for path in paths:
+                self.assertIn(url, (index.parent / path).read_text(encoding='utf-8'), path)
+        self.assertTrue(seen)
+
     def test_original_license_texts_have_not_been_truncated(self):
         for notice in self.data['notices']:
             data = (ASSETS / notice['path']).read_bytes()
@@ -60,18 +86,20 @@ class AttributionCoverageTest(unittest.TestCase):
         for project, license_name in required.items():
             self.assertEqual(license_name, by_name[project]['license'])
             self.assertTrue((ASSETS / by_name[project]['license_file']).is_file())
-        self.assertIn('Copyright 2013 The Flutter Authors.', (ASSETS / by_name['flutter/flutter']['license_file']).read_text())
+        self.assertIn('Copyright 2013 The Flutter Authors.', (ASSETS / by_name['flutter/flutter']['license_file']).read_text(encoding='utf-8'))
 
     def test_local_document_links_resolve(self):
         for name in ('ACKNOWLEDGEMENTS.md', 'docs/attribution-audit/glass-research-sources.md',
                      'docs/attribution-audit/platform-sources.md'):
             file = ROOT / name
-            for link in re.findall(r'\]\(([^)]+)\)', file.read_text()):
+            for link in re.findall(r'\]\(([^)]+)\)', file.read_text(encoding='utf-8')):
                 if '://' not in link and not link.startswith('#'):
                     self.assertTrue((file.parent / link.split('#')[0]).exists(), (name, link))
 
     def test_research_does_not_silently_become_a_dependency(self):
         by_name = {x['project']: x for x in self.entries}
+        self.assertEqual('port', by_name['LawnchairLauncher/lawnchair']['kind'])
+        self.assertEqual('vendored', by_name['ShiGuangSchedule/shiguang_warehouse']['kind'])
         self.assertEqual('historical', by_name['chrisbanes/haze']['kind'])
         self.assertEqual('glass-research', by_name['chrisbanes/haze']['group'])
         self.assertEqual('behavior', by_name['HaoZai000/NexioSchedule']['kind'])

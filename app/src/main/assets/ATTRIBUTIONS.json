@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "audited_at": "2026-11-03",
-  "baseline": "3751fddb",
-  "scope": "Supplement to the existing school/protocol attribution cards. Includes current source imports and dependencies plus documented research references. Historical references are not assertions of code reuse.",
+  "audited_at": "2026-12-29",
+  "baseline": "f0c0a615",
+  "scope": "Current source ports, direct Android and collector dependencies, build and test tools, data sources and documented research. Repository audit date and baseline refer to local evidence. Individual verification dates describe upstream checks.",
   "groups": [
     "sources",
     "libraries",
@@ -18,7 +18,7 @@
     {
       "project": "NEORUAA/Glasmio",
       "group": "dependencies",
-      "usage": "Runtime UI dependency for Liquid Glass navigation chrome and controls; UI components ported onto Glasmio in PR #496 via GlasmioChromeBridge and 7 source files importing io.github.neoruaa.glasmio.",
+      "usage": "悬浮底栏、顶栏和玻璃控件通过 GlasmioChromeBridge 等组件使用 glasmio-ui 0.1.4。",
       "evidence": [
         "app/build.gradle.kts",
         "docs/attribution-audit/glasmio.md",
@@ -38,7 +38,7 @@
     {
       "project": "appsfolder/livebridge",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "普通通知与 Android 16 Live Updates 的桥接调研。",
       "evidence": [
         "docs/vendors/live-cards/_cross-vendor/community-design-notes.md",
         "docs/vendors/live-cards/_cross-vendor/opensource-replicas.md"
@@ -57,7 +57,7 @@
     {
       "project": "1812z/HyperIsland",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "HyperOS 超级岛和焦点通知调研。",
       "evidence": [
         "docs/vendors/live-cards/_cross-vendor/community-design-notes.md",
         "docs/vendors/live-cards/_cross-vendor/opensource-replicas.md",
@@ -78,7 +78,7 @@
     {
       "project": "HMS-Core/hms-push-clientdemo-android",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "华为推送官方示例调研。",
       "evidence": [
         "docs/vendors/live-cards/_cross-vendor/official-sample-repos.md",
         "docs/architecture/migration-cource-reminder-reliability.md"
@@ -97,7 +97,7 @@
     {
       "project": "HMS-Core/hms-pushkit-ohos-demo",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "华为推送官方示例调研。",
       "evidence": [
         "docs/vendors/live-cards/_cross-vendor/official-sample-repos.md"
       ],
@@ -115,7 +115,7 @@
     {
       "project": "D4vidDf/HyperBridge",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "小米通知桥接调研。",
       "evidence": [
         "docs/vendors/live-cards/_cross-vendor/opensource-replicas.md",
         "docs/vendors/live-cards/xiaomi/REUSE.md",
@@ -135,7 +135,7 @@
     {
       "project": "abh80/smart-edge",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "早期悬浮通知边缘条调研。",
       "evidence": [
         "docs/vendors/live-cards/_cross-vendor/opensource-replicas.md"
       ],
@@ -153,7 +153,7 @@
     {
       "project": "cengiztoru/JetIsland_Dynamic-Island-Jetpack-Compose",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations. The archived review used the inaccurate shorthand cengiztoru/JetIsland; the project link was corrected after repository search and metadata verification.",
+      "usage": "通知浮窗与交互动效调研。原调研记录误写为 cengiztoru/JetIsland。",
       "evidence": [
         "docs/vendors/live-cards/_cross-vendor/opensource-replicas.md"
       ],
@@ -172,7 +172,7 @@
     {
       "project": "Angel-Studio/MaterialYou-Dynamic-Island",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "通知浮窗与交互动效调研。",
       "evidence": [
         "docs/vendors/live-cards/_cross-vendor/opensource-replicas.md"
       ],
@@ -190,7 +190,7 @@
     {
       "project": "agupta07505/SmartIsland",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "通知浮窗与交互动效调研。",
       "evidence": [
         "docs/vendors/live-cards/_cross-vendor/opensource-replicas.md"
       ],
@@ -208,7 +208,7 @@
     {
       "project": "EvanKoe/expressive-cutout",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "通知浮窗与交互动效调研。",
       "evidence": [
         "docs/vendors/live-cards/_cross-vendor/opensource-replicas.md"
       ],
@@ -226,7 +226,7 @@
     {
       "project": "TheSerphh/NothingLand",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "通知浮窗与交互动效调研。",
       "evidence": [
         "docs/vendors/live-cards/_cross-vendor/opensource-replicas.md"
       ],
@@ -244,7 +244,7 @@
     {
       "project": "clearw5/Dynamic-Island.js",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "网页通知动效对照。",
       "evidence": [
         "docs/vendors/live-cards/_cross-vendor/opensource-replicas.md"
       ],
@@ -262,7 +262,7 @@
     {
       "project": "NoobDigital/react-native-dynamic-island",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "React Native 通知组件对照。",
       "evidence": [
         "docs/vendors/live-cards/_cross-vendor/opensource-replicas.md"
       ],
@@ -280,7 +280,7 @@
     {
       "project": "MarcoZorn/lost-island",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "桌面通知界面对照。",
       "evidence": [
         "docs/vendors/live-cards/_cross-vendor/opensource-replicas.md"
       ],
@@ -298,7 +298,7 @@
     {
       "project": "HONORDevelopers/suggestionskit-demo",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "荣耀建议服务调研。",
       "evidence": [
         "docs/vendors/live-cards/honor/REUSE.md"
       ],
@@ -316,7 +316,7 @@
     {
       "project": "liasica/harmonyos-skills",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "华为实时服务与推送调研。",
       "evidence": [
         "docs/vendors/live-cards/huawei/REUSE.md"
       ],
@@ -334,7 +334,7 @@
     {
       "project": "HMS-Core/hms-push-serverdemo-java",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "华为实时服务与推送调研。",
       "evidence": [
         "docs/vendors/live-cards/huawei/REUSE.md",
         "docs/architecture/migration-cource-reminder-reliability.md"
@@ -353,7 +353,7 @@
     {
       "project": "yonglunyao/harmonyos-docs-fetcher",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "华为实时服务与推送调研。",
       "evidence": [
         "docs/vendors/live-cards/huawei/REUSE.md"
       ],
@@ -371,7 +371,7 @@
     {
       "project": "Ruyue-Kinsenka/Flyme-Live-Notification-Demo",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "魅族 Flyme 实时通知调研。",
       "evidence": [
         "docs/vendors/live-cards/meizu/REUSE.md",
         "docs/vendors/live-cards/meizu/community-notes.md",
@@ -391,7 +391,7 @@
     {
       "project": "BryceWG/Pinme",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "魅族 Flyme 实时通知调研。",
       "evidence": [
         "docs/vendors/live-cards/meizu/REUSE.md"
       ],
@@ -409,7 +409,7 @@
     {
       "project": "SoilZhu/ChillEast",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "魅族 Flyme 实时通知调研。",
       "evidence": [
         "docs/vendors/live-cards/meizu/REUSE.md"
       ],
@@ -427,7 +427,7 @@
     {
       "project": "photometro/guanji-app",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "魅族 Flyme 实时通知调研。",
       "evidence": [
         "docs/vendors/live-cards/meizu/REUSE.md"
       ],
@@ -445,7 +445,7 @@
     {
       "project": "AIXINJUELUOAI/Will-do",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "魅族 Flyme 实时通知调研。",
       "evidence": [
         "docs/vendors/live-cards/meizu/REUSE.md"
       ],
@@ -463,7 +463,7 @@
     {
       "project": "YXMAX/OrderAgents",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "魅族 Flyme 实时通知调研。",
       "evidence": [
         "docs/vendors/live-cards/meizu/REUSE.md"
       ],
@@ -481,7 +481,7 @@
     {
       "project": "Relianttt/lightxin",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "魅族 Flyme 实时通知调研。",
       "evidence": [
         "docs/vendors/live-cards/meizu/REUSE.md"
       ],
@@ -499,7 +499,7 @@
     {
       "project": "lightStarrr/starSchedule",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "魅族 Flyme 实时通知调研。",
       "evidence": [
         "docs/vendors/live-cards/meizu/REUSE.md"
       ],
@@ -517,7 +517,7 @@
     {
       "project": "chuk-development/Besser-Bahn",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "三星 Now Bar调研。",
       "evidence": [
         "docs/vendors/live-cards/samsung/REUSE.md"
       ],
@@ -535,7 +535,7 @@
     {
       "project": "MukulBolt9/NowBrief",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "三星 Now Bar调研。",
       "evidence": [
         "docs/vendors/live-cards/samsung/REUSE.md"
       ],
@@ -553,7 +553,7 @@
     {
       "project": "YetAnotherBusDeveloper/yetanotherbusapp",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "三星 Now Bar调研。",
       "evidence": [
         "docs/vendors/live-cards/samsung/REUSE.md"
       ],
@@ -571,7 +571,7 @@
     {
       "project": "JoshAtticus/CompressorEdge",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "三星 Now Bar调研。",
       "evidence": [
         "docs/vendors/live-cards/samsung/REUSE.md"
       ],
@@ -589,7 +589,7 @@
     {
       "project": "Myxoz/SamsungNowbarProxy",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "三星 Now Bar调研。",
       "evidence": [
         "docs/vendors/live-cards/samsung/REUSE.md"
       ],
@@ -607,7 +607,7 @@
     {
       "project": "488315/samsung_framework",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "三星 Now Bar调研。",
       "evidence": [
         "docs/vendors/live-cards/samsung/REUSE.md"
       ],
@@ -625,7 +625,7 @@
     {
       "project": "488315/android_samsung_frameworks_base",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "三星 Now Bar调研。",
       "evidence": [
         "docs/vendors/live-cards/samsung/REUSE.md"
       ],
@@ -643,7 +643,7 @@
     {
       "project": "cameleonnbss/originos-toolkit",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "vivo 原子岛调研。",
       "evidence": [
         "docs/vendors/live-cards/vivo/REUSE.md"
       ],
@@ -661,7 +661,7 @@
     {
       "project": "lladlam/MeloX-Android",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "vivo 原子岛调研。",
       "evidence": [
         "docs/vendors/live-cards/vivo/REUSE.md"
       ],
@@ -679,7 +679,7 @@
     {
       "project": "imwangwang/vivo-service",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "vivo 原子岛调研。",
       "evidence": [
         "docs/vendors/live-cards/vivo/REUSE.md",
         "docs/vendors/live-cards/vivo/community-notes.md",
@@ -699,7 +699,7 @@
     {
       "project": "imwangwang/vivo-apps",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "vivo 原子岛调研。",
       "evidence": [
         "docs/vendors/live-cards/vivo/REUSE.md"
       ],
@@ -717,7 +717,7 @@
     {
       "project": "fvhde/origin-isle",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "vivo 原子岛调研。",
       "evidence": [
         "docs/vendors/live-cards/vivo/REUSE.md"
       ],
@@ -735,7 +735,7 @@
     {
       "project": "death34018-hue/AionsHome",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "vivo 原子岛调研。",
       "evidence": [
         "docs/vendors/live-cards/vivo/REUSE.md"
       ],
@@ -753,7 +753,7 @@
     {
       "project": "STAR-10086/ShuiKeBang",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "vivo 原子岛调研。",
       "evidence": [
         "docs/vendors/live-cards/vivo/REUSE.md"
       ],
@@ -771,7 +771,7 @@
     {
       "project": "2756826865/android-sms-forwarder",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "vivo 原子岛调研。",
       "evidence": [
         "docs/vendors/live-cards/vivo/REUSE.md"
       ],
@@ -789,7 +789,7 @@
     {
       "project": "D4vidDf/HyperIsland-ToolKit",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "小米焦点通知与超级岛调研。",
       "evidence": [
         "docs/vendors/live-cards/xiaomi/REUSE.md"
       ],
@@ -807,7 +807,7 @@
     {
       "project": "Mercury000/xiaoaiisland",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "小米焦点通知与超级岛调研。",
       "evidence": [
         "docs/vendors/live-cards/xiaomi/REUSE.md"
       ],
@@ -825,7 +825,7 @@
     {
       "project": "kmod-midori/WearFocus",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "小米焦点通知与超级岛调研。",
       "evidence": [
         "docs/vendors/live-cards/xiaomi/REUSE.md"
       ],
@@ -843,7 +843,7 @@
     {
       "project": "wxxsfxyzm/IslandRecorder",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "小米焦点通知与超级岛调研。",
       "evidence": [
         "docs/vendors/live-cards/xiaomi/REUSE.md"
       ],
@@ -861,7 +861,7 @@
     {
       "project": "FrancoGiudans/Capsulyric",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "小米焦点通知与超级岛调研。",
       "evidence": [
         "docs/vendors/live-cards/xiaomi/REUSE.md"
       ],
@@ -879,7 +879,7 @@
     {
       "project": "C4RL-DANIEL/HyperNotify-Lab",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "小米焦点通知与超级岛调研。",
       "evidence": [
         "docs/vendors/live-cards/xiaomi/REUSE.md"
       ],
@@ -897,7 +897,7 @@
     {
       "project": "cxxsheng/TiktokSource",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "OPPO 系统与泛在服务调研候选。",
       "evidence": [
         "docs/vendors/oem-open-source/oppo.md"
       ],
@@ -915,7 +915,7 @@
     {
       "project": "meltingscales/com.snapchat.android",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "OPPO 系统与泛在服务调研候选。",
       "evidence": [
         "docs/vendors/oem-open-source/oppo.md"
       ],
@@ -933,7 +933,7 @@
     {
       "project": "DroidDumps/oplus_ossi_dump",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "OPPO 系统与泛在服务调研候选。",
       "evidence": [
         "docs/vendors/oem-open-source/oppo.md"
       ],
@@ -951,7 +951,7 @@
     {
       "project": "OPPO-OpenPlatform/physray_mp_sdk",
       "group": "vendor",
-      "usage": "Research reference; see the cited review for scope and limitations.",
+      "usage": "OPPO 主题组件技术路线调研。",
       "evidence": [
         "docs/vendors/widget-vendor-specs/oppo/coloros-theme-component-dev.md"
       ],
@@ -969,7 +969,7 @@
     {
       "project": "xzakota/HyperNotification",
       "group": "background",
-      "usage": "Reviewed for `FocusUtils.kt`，protocol/property/provider. This is a research reference; no integration is asserted.",
+      "usage": "`FocusUtils.kt`，协议、系统属性与内容提供者。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -987,7 +987,7 @@
     {
       "project": "wxxsfxyzm/InstallerX-Revived",
       "group": "background",
-      "usage": "Reviewed for `MiIslandNotificationBuilder.kt`，V3 DSL. This is a research reference; no integration is asserted.",
+      "usage": "`MiIslandNotificationBuilder.kt`，V3 通知描述方式。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1005,7 +1005,7 @@
     {
       "project": "Aliothmoon/MAA-Meow",
       "group": "background",
-      "usage": "Reviewed for `HyperOsFocusPublisher.kt`，V3 progress/result. This is a research reference; no integration is asserted.",
+      "usage": "`HyperOsFocusPublisher.kt`，V3 进度与结果显示。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1023,7 +1023,7 @@
     {
       "project": "yusufyorunc/IslandKit",
       "group": "background",
-      "usage": "Reviewed for root/KernelSU/Termux + focus extras. This is a research reference; no integration is asserted.",
+      "usage": "不同运行环境下的焦点通知字段。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1041,7 +1041,7 @@
     {
       "project": "1812z/HyperCopy",
       "group": "background",
-      "usage": "Reviewed for `MiuiSuperIslandNotification.kt`，V3 extras/actions. This is a research reference; no integration is asserted.",
+      "usage": "`MiuiSuperIslandNotification.kt`，V3 通知附加字段与操作。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1059,7 +1059,7 @@
     {
       "project": "FoedusProgramme/Gramophone",
       "group": "background",
-      "usage": "Reviewed for `IsLandHelp.kt`，media-only Island. This is a research reference; no integration is asserted.",
+      "usage": "`IsLandHelp.kt`，媒体通知的岛形展示。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1077,7 +1077,7 @@
     {
       "project": "cwuom/NeriPlayer",
       "group": "background",
-      "usage": "Reviewed for `IsLandHelp.kt`，media-only focus. This is a research reference; no integration is asserted.",
+      "usage": "`IsLandHelp.kt`，媒体焦点通知。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1095,7 +1095,7 @@
     {
       "project": "xfqwdsj/Knowmad",
       "group": "background",
-      "usage": "Reviewed for `ClassProgress.kt`，课程状态/地点/进度. This is a research reference; no integration is asserted.",
+      "usage": "`ClassProgress.kt`，课程状态、地点与进度。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1113,7 +1113,7 @@
     {
       "project": "ybhgl/Reminder",
       "group": "background",
-      "usage": "Reviewed for standard/live/island fallback. This is a research reference; no integration is asserted.",
+      "usage": "普通通知、实时通知与岛形展示的回退策略。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1131,7 +1131,7 @@
     {
       "project": "XomaDev/MIUI-Autostart",
       "group": "background",
-      "usage": "Reviewed for 旧 MIUI 属性检测. This is a research reference; no integration is asserted.",
+      "usage": "旧 MIUI 属性检测。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1149,7 +1149,7 @@
     {
       "project": "judemanutd/AutoStarter",
       "group": "background",
-      "usage": "Reviewed for 自启动设置页 fallback. This is a research reference; no integration is asserted.",
+      "usage": "自启动设置页跳转失败时的回退策略。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1167,7 +1167,7 @@
     {
       "project": "ankidroid/Anki-Android",
       "group": "background",
-      "usage": "Reviewed for 多 MIUI Intent fallback. This is a research reference; no integration is asserted.",
+      "usage": "MIUI 设置页的多种跳转方式。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1185,7 +1185,7 @@
     {
       "project": "ywwynm/EverythingDone",
       "group": "background",
-      "usage": "Reviewed for 通知/channel/Alarm/电池/自启动诊断. This is a research reference; no integration is asserted.",
+      "usage": "通知渠道、闹钟、电池和自启动诊断。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1203,7 +1203,7 @@
     {
       "project": "cdz-hy/LiteTask",
       "group": "background",
-      "usage": "Reviewed for exact alarm、通知、MIUI AppOps 线索. This is a research reference; no integration is asserted.",
+      "usage": "精确闹钟、通知与 MIUI AppOps。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1221,7 +1221,7 @@
     {
       "project": "easychen/PushDeer",
       "group": "background",
-      "usage": "Reviewed for MiPush 注册/RegID. This is a research reference; no integration is asserted.",
+      "usage": "MiPush 注册与注册标识。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1239,7 +1239,7 @@
     {
       "project": "GetStream/stream-android-push",
       "group": "background",
-      "usage": "Reviewed for Xiaomi token/register/delegate. This is a research reference; no integration is asserted.",
+      "usage": "小米推送令牌注册与委托。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1257,7 +1257,7 @@
     {
       "project": "aliyun/alicloud-android-demo",
       "group": "background",
-      "usage": "Reviewed for MiPush RegID demo. This is a research reference; no integration is asserted.",
+      "usage": "MiPush 注册标识示例。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1275,7 +1275,7 @@
     {
       "project": "michaelbel/LiveUpdateNotifications",
       "group": "background",
-      "usage": "Reviewed for Live Update API 示例. This is a research reference; no integration is asserted.",
+      "usage": "Live Update API 示例。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1293,7 +1293,7 @@
     {
       "project": "iVamsi/Live-Notifications-Demo",
       "group": "background",
-      "usage": "Reviewed for live notification 示例. This is a research reference; no integration is asserted.",
+      "usage": "实时通知示例。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1311,7 +1311,7 @@
     {
       "project": "NicosNicolaou16/Live_Update_Notifcation_Android",
       "group": "background",
-      "usage": "Reviewed for live update 示例. This is a research reference; no integration is asserted.",
+      "usage": "实时更新示例。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1329,7 +1329,7 @@
     {
       "project": "gkhnakbs/GALiveNotification",
       "group": "background",
-      "usage": "Reviewed for live notification 示例. This is a research reference; no integration is asserted.",
+      "usage": "实时通知示例。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1347,7 +1347,7 @@
     {
       "project": "KaushalVasava/LiveUpdateNotification",
       "group": "background",
-      "usage": "Reviewed for progress/live 示例. This is a research reference; no integration is asserted.",
+      "usage": "进度与实时通知示例。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1364,26 +1364,31 @@
     },
     {
       "project": "LawnchairLauncher/lawnchair",
-      "group": "background",
-      "usage": "Reviewed for launcher/通知生命周期. This is a research reference; no integration is asserted.",
+      "group": "sources",
+      "usage": "课表拖拽移植了落点吸附与跳格动画时长，翻页边界参考 Launcher3。另曾调研启动器的通知生命周期。",
       "evidence": [
-        "docs/architecture/migration-cource-reminder-reliability.md"
+        "app/src/main/java/com/lingion/sleepy/ui/component/FloatOccurrence.kt",
+        "app/src/main/java/com/lingion/sleepy/ui/component/EdgePeek.kt",
+        "app/src/main/java/com/lingion/sleepy/ui/component/CourseTableView.kt",
+        "app/src/main/java/com/lingion/sleepy/ui/component/FloatDragGeometry.kt",
+        "docs/architecture/migration-cource-reminder-reliability.md",
+        "docs/attribution-audit/verification.md"
       ],
       "url": "https://github.com/LawnchairLauncher/lawnchair",
-      "author": "LawnchairLauncher",
+      "author": "LawnchairLauncher / Android Open Source Project",
       "verification": {
-        "checked": "2026-11-03",
+        "checked": "2026-12-29",
         "status": "verified",
-        "method": "GitHub repository API and cited local evidence",
+        "method": "Lawnchair 16-dev CellLayout.java and Workspace.java file headers. Original imported revision not recorded.",
         "canonical": "LawnchairLauncher/lawnchair"
       },
-      "license": "Not verified",
-      "kind": "research"
+      "license": "Apache-2.0（所核对的两个 Launcher3 文件，原移植修订未记录）",
+      "kind": "port"
     },
     {
       "project": "tiann/KernelSU",
       "group": "background",
-      "usage": "Reviewed for root/service 边界. This is a research reference; no integration is asserted.",
+      "usage": "系统权限与服务的边界。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1401,7 +1406,7 @@
     {
       "project": "oasisfeng/island",
       "group": "background",
-      "usage": "Reviewed for profile/background 管理. This is a research reference; no integration is asserted.",
+      "usage": "配置与后台管理。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1419,7 +1424,7 @@
     {
       "project": "guolindev/giffun",
       "group": "background",
-      "usage": "Reviewed for Android 生命周期/通知. This is a research reference; no integration is asserted.",
+      "usage": "Android 生命周期与通知。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1437,7 +1442,7 @@
     {
       "project": "nekomangaorg/Neko",
       "group": "background",
-      "usage": "Reviewed for 后台通知路径. This is a research reference; no integration is asserted.",
+      "usage": "后台通知路径。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1455,7 +1460,7 @@
     {
       "project": "SuperMonster003/AutoJs6",
       "group": "background",
-      "usage": "Reviewed for 自动化/后台路径. This is a research reference; no integration is asserted.",
+      "usage": "后台自动化流程。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1473,7 +1478,7 @@
     {
       "project": "SagerNet/sing-box-for-android",
       "group": "background",
-      "usage": "Reviewed for FGS/通知生命周期. This is a research reference; no integration is asserted.",
+      "usage": "前台服务与通知生命周期。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1491,7 +1496,7 @@
     {
       "project": "princekin-f/EasyFloat",
       "group": "background",
-      "usage": "Reviewed for overlay/服务边界. This is a research reference; no integration is asserted.",
+      "usage": "悬浮窗与服务的边界。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1509,7 +1514,7 @@
     {
       "project": "Zackratos/UltimateBarX",
       "group": "background",
-      "usage": "Reviewed for System UI 集成参考. This is a research reference; no integration is asserted.",
+      "usage": "System UI 集成参考。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1527,7 +1532,7 @@
     {
       "project": "caiyonglong/MusicLake",
       "group": "background",
-      "usage": "Reviewed for media progress 通知. This is a research reference; no integration is asserted.",
+      "usage": "媒体进度通知。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1545,7 +1550,7 @@
     {
       "project": "DSAppTeam/PanelSwitchHelper",
       "group": "background",
-      "usage": "Reviewed for Android UI/lifecycle. This is a research reference; no integration is asserted.",
+      "usage": "Android 界面与生命周期。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1563,7 +1568,7 @@
     {
       "project": "jd1378/otphelper",
       "group": "background",
-      "usage": "Reviewed for 低频提醒实践. This is a research reference; no integration is asserted.",
+      "usage": "低频提醒实践。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1581,7 +1586,7 @@
     {
       "project": "AndroidCSOfficial/android-code-studio",
       "group": "background",
-      "usage": "Reviewed for Android service/notification. This is a research reference; no integration is asserted.",
+      "usage": "Android 服务与通知。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1599,7 +1604,7 @@
     {
       "project": "IReaderorg/IReader",
       "group": "background",
-      "usage": "Reviewed for 后台/通知. This is a research reference; no integration is asserted.",
+      "usage": "后台通知。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1617,17 +1622,17 @@
     {
       "project": "DimensionDev/Flare",
       "group": "background",
-      "usage": "Reviewed for service/notification. This is a research reference; no integration is asserted.",
+      "usage": "后台服务与通知。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
-      "url": "https://github.com/DimensionDev/Flare",
+      "url": "https://github.com/flaresocialapp/Flare",
       "author": "DimensionDev",
       "verification": {
-        "checked": "2026-11-03",
+        "checked": "2026-12-29",
         "status": "verified",
-        "method": "GitHub repository API and cited local evidence",
-        "canonical": "DimensionDev/Flare"
+        "method": "GitHub repository redirect and destination checked. License record retained from the original attribution.",
+        "canonical": "flaresocialapp/Flare"
       },
       "license": "AGPL-3.0",
       "kind": "research"
@@ -1635,7 +1640,7 @@
     {
       "project": "appdevforall/CodeOnTheGo",
       "group": "background",
-      "usage": "Reviewed for Android background path. This is a research reference; no integration is asserted.",
+      "usage": "Android 后台执行流程。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1653,7 +1658,7 @@
     {
       "project": "Pool-Of-Tears/Myne",
       "group": "background",
-      "usage": "Reviewed for notification/background. This is a research reference; no integration is asserted.",
+      "usage": "通知与后台执行。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1671,7 +1676,7 @@
     {
       "project": "easybangumiorg/EasyBangumi",
       "group": "background",
-      "usage": "Reviewed for notification scheduling. This is a research reference; no integration is asserted.",
+      "usage": "通知调度。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1689,7 +1694,7 @@
     {
       "project": "xiaowine/Lyric-Getter",
       "group": "background",
-      "usage": "Reviewed for Xiaomi/live 字段线索. This is a research reference; no integration is asserted.",
+      "usage": "小米实时通知字段。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1707,7 +1712,7 @@
     {
       "project": "xfqwdsj/IAmNotADeveloper",
       "group": "background",
-      "usage": "Reviewed for vendor notification 字段线索. This is a research reference; no integration is asserted.",
+      "usage": "厂商通知字段。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1725,7 +1730,7 @@
     {
       "project": "syncthing/syncthing-android",
       "group": "background",
-      "usage": "Reviewed for persistent/service 行为. This is a research reference; no integration is asserted.",
+      "usage": "常驻服务行为。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1743,7 +1748,7 @@
     {
       "project": "videolan/vlc-android",
       "group": "background",
-      "usage": "Reviewed for media FGS 生命周期. This is a research reference; no integration is asserted. The archived review used the inaccurate shorthand vodafone/vlc-android; the project link was corrected after repository search and metadata verification.",
+      "usage": "媒体前台服务生命周期。原调研记录误写为 vodafone/vlc-android。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1762,7 +1767,7 @@
     {
       "project": "bitfireAT/davx5-ose",
       "group": "background",
-      "usage": "Reviewed for background sync. This is a research reference; no integration is asserted.",
+      "usage": "后台同步。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1780,7 +1785,7 @@
     {
       "project": "signalapp/Signal-Android",
       "group": "background",
-      "usage": "Reviewed for notification/channel/隐私日志. This is a research reference; no integration is asserted.",
+      "usage": "通知渠道与日志隐私。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1798,7 +1803,7 @@
     {
       "project": "signalapp/Signal-Chat-Backup",
       "group": "background",
-      "usage": "Reviewed for service/notification. This is a research reference; no integration is asserted.",
+      "usage": "后台服务与通知。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1816,7 +1821,7 @@
     {
       "project": "openMF/mifos-mobile",
       "group": "background",
-      "usage": "Reviewed for 标准通知. This is a research reference; no integration is asserted. The archived review used the inaccurate shorthand mifosio/mifos-mobile; the project link was corrected after repository search and metadata verification.",
+      "usage": "标准通知。原调研记录误写为 mifosio/mifos-mobile。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1835,7 +1840,7 @@
     {
       "project": "HMS-Core/hms-push-serverdemo-go",
       "group": "background",
-      "usage": "Reviewed for Push server credentials. This is a research reference; no integration is asserted.",
+      "usage": "服务端推送配置。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1853,7 +1858,7 @@
     {
       "project": "HMS-Core/hms-push-serverdemo-php",
       "group": "background",
-      "usage": "Reviewed for Push server credentials. This is a research reference; no integration is asserted.",
+      "usage": "服务端推送配置。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1871,7 +1876,7 @@
     {
       "project": "HMS-Core/hms-push-serverdemo-python",
       "group": "background",
-      "usage": "Reviewed for Push server credentials. This is a research reference; no integration is asserted.",
+      "usage": "服务端推送配置。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1889,7 +1894,7 @@
     {
       "project": "MEIZUPUSH/PushDemo",
       "group": "background",
-      "usage": "Reviewed for Meizu Push SDK. This is a research reference; no integration is asserted.",
+      "usage": "Meizu Push SDK。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1907,7 +1912,7 @@
     {
       "project": "Luomingbear/Push",
       "group": "background",
-      "usage": "Reviewed for vendor push demo. This is a research reference; no integration is asserted.",
+      "usage": "厂商推送示例。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1925,7 +1930,7 @@
     {
       "project": "Marafon228/Push",
       "group": "background",
-      "usage": "Reviewed for vendor push demo. This is a research reference; no integration is asserted.",
+      "usage": "厂商推送示例。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1943,7 +1948,7 @@
     {
       "project": "ahmedelfateh/huawei_pushkit",
       "group": "background",
-      "usage": "Reviewed for Huawei PushKit. This is a research reference; no integration is asserted.",
+      "usage": "Huawei PushKit。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1961,7 +1966,7 @@
     {
       "project": "miosegit/MiPushSDK",
       "group": "background",
-      "usage": "Reviewed for MiPush SDK. This is a research reference; no integration is asserted.",
+      "usage": "MiPush SDK。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1979,7 +1984,7 @@
     {
       "project": "nextcloud/talk-android",
       "group": "background",
-      "usage": "Reviewed for push/background. This is a research reference; no integration is asserted.",
+      "usage": "推送与后台任务。",
       "evidence": [
         "docs/architecture/migration-cource-reminder-reliability.md"
       ],
@@ -1997,7 +2002,7 @@
     {
       "project": "Kyant0/AndroidLiquidGlass",
       "group": "sources",
-      "usage": "Backdrop source module based on 2.0.0, bebb11a91bd97bf1dabde479f3b332ad9898731f, with local changes.",
+      "usage": "背景采样模块的上游，基线为 2.0.0（bebb11a9），含本地修改。",
       "evidence": [
         "docs/attribution-audit/glass-research-sources.md",
         "third-party/kyant-backdrop/UPSTREAM.json"
@@ -2017,7 +2022,7 @@
     {
       "project": "QWEA0/Liquid-Glass-Android",
       "group": "glass-research",
-      "usage": "Liquid glass implementation survey; not a claim of code reuse.",
+      "usage": "液态玻璃实现调研。",
       "evidence": [
         "docs/attribution-audit/glass-research-sources.md"
       ],
@@ -2035,7 +2040,7 @@
     {
       "project": "QmDeve/AndroidLiquidGlassView",
       "group": "glass-research",
-      "usage": "Liquid glass implementation survey; not a claim of code reuse.",
+      "usage": "液态玻璃实现调研。",
       "evidence": [
         "docs/attribution-audit/glass-research-sources.md"
       ],
@@ -2053,7 +2058,7 @@
     {
       "project": "skydoves/Cloudy",
       "group": "glass-research",
-      "usage": "Liquid glass implementation survey; not a claim of code reuse.",
+      "usage": "液态玻璃实现调研。",
       "evidence": [
         "docs/attribution-audit/glass-research-sources.md"
       ],
@@ -2071,7 +2076,7 @@
     {
       "project": "FletchMcKee/liquid",
       "group": "glass-research",
-      "usage": "Liquid glass implementation survey; not a claim of code reuse.",
+      "usage": "液态玻璃实现调研。",
       "evidence": [
         "docs/attribution-audit/glass-research-sources.md"
       ],
@@ -2089,7 +2094,7 @@
     {
       "project": "Kashif-E/KMPLiquidGlass",
       "group": "glass-research",
-      "usage": "Liquid glass implementation survey; not a claim of code reuse.",
+      "usage": "液态玻璃实现调研。",
       "evidence": [
         "docs/attribution-audit/glass-research-sources.md"
       ],
@@ -2107,7 +2112,7 @@
     {
       "project": "Mortd3kay/liquid-glass-android",
       "group": "glass-research",
-      "usage": "Liquid glass implementation survey; not a claim of code reuse.",
+      "usage": "液态玻璃实现调研。",
       "evidence": [
         "docs/attribution-audit/glass-research-sources.md"
       ],
@@ -2125,7 +2130,7 @@
     {
       "project": "styropyr0/Prismal",
       "group": "glass-research",
-      "usage": "Liquid glass implementation survey; not a claim of code reuse.",
+      "usage": "液态玻璃实现调研。",
       "evidence": [
         "docs/attribution-audit/glass-research-sources.md"
       ],
@@ -2143,17 +2148,17 @@
     {
       "project": "anixitea/GlassDock",
       "group": "glass-research",
-      "usage": "Liquid glass implementation survey; not a claim of code reuse.",
+      "usage": "液态玻璃实现调研。",
       "evidence": [
         "docs/attribution-audit/glass-research-sources.md"
       ],
-      "url": "https://github.com/anixitea/GlassDock",
+      "url": "https://github.com/theglassmaker/GlassDock",
       "author": "anixitea",
       "verification": {
-        "checked": "2026-11-03",
+        "checked": "2026-12-29",
         "status": "verified",
-        "method": "GitHub repository API and cited local evidence",
-        "canonical": "anixitea/GlassDock"
+        "method": "GitHub repository redirect and destination checked. License record retained from the original attribution.",
+        "canonical": "theglassmaker/GlassDock"
       },
       "license": "Not verified",
       "kind": "research"
@@ -2161,7 +2166,7 @@
     {
       "project": "lesnolie/Tigris",
       "group": "glass-research",
-      "usage": "Liquid glass implementation survey; not a claim of code reuse.",
+      "usage": "液态玻璃实现调研。",
       "evidence": [
         "docs/attribution-audit/glass-research-sources.md"
       ],
@@ -2179,7 +2184,7 @@
     {
       "project": "sjtt2/HeyBox-LiquidGlass",
       "group": "glass-research",
-      "usage": "Liquid glass implementation survey; not a claim of code reuse.",
+      "usage": "液态玻璃实现调研。",
       "evidence": [
         "docs/attribution-audit/glass-research-sources.md"
       ],
@@ -2197,7 +2202,7 @@
     {
       "project": "suqi8/OShin",
       "group": "glass-research",
-      "usage": "Liquid glass implementation survey; not a claim of code reuse.",
+      "usage": "液态玻璃实现调研。",
       "evidence": [
         "docs/attribution-audit/glass-research-sources.md"
       ],
@@ -2215,7 +2220,7 @@
     {
       "project": "tranquilitysmile/pixel_launcher_glass_dock",
       "group": "glass-research",
-      "usage": "Liquid glass implementation survey; not a claim of code reuse.",
+      "usage": "液态玻璃实现调研。",
       "evidence": [
         "docs/attribution-audit/glass-research-sources.md"
       ],
@@ -2233,7 +2238,7 @@
     {
       "project": "callstack/liquid-glass",
       "group": "glass-research",
-      "usage": "Excluded or alternate-platform candidate in the liquid glass survey; not shipped.",
+      "usage": "液态玻璃备选方案或跨平台对照，未随应用分发。",
       "evidence": [
         "docs/attribution-audit/glass-research-sources.md"
       ],
@@ -2251,7 +2256,7 @@
     {
       "project": "himanshu-lal4/react-native-liquid-glassmorphism",
       "group": "glass-research",
-      "usage": "Excluded or alternate-platform candidate in the liquid glass survey; not shipped.",
+      "usage": "液态玻璃备选方案或跨平台对照，未随应用分发。",
       "evidence": [
         "docs/attribution-audit/glass-research-sources.md"
       ],
@@ -2269,7 +2274,7 @@
     {
       "project": "sssajjad007/react-native-liquid-glass-android",
       "group": "glass-research",
-      "usage": "Excluded or alternate-platform candidate in the liquid glass survey; not shipped.",
+      "usage": "液态玻璃备选方案或跨平台对照，未随应用分发。",
       "evidence": [
         "docs/attribution-audit/glass-research-sources.md"
       ],
@@ -2287,7 +2292,7 @@
     {
       "project": "ryohsuke1231/liquid-glass",
       "group": "glass-research",
-      "usage": "Excluded or alternate-platform candidate in the liquid glass survey; not shipped.",
+      "usage": "液态玻璃备选方案或跨平台对照，未随应用分发。",
       "evidence": [
         "docs/attribution-audit/glass-research-sources.md"
       ],
@@ -2305,7 +2310,7 @@
     {
       "project": "vladmdgolam/dock-ui",
       "group": "glass-research",
-      "usage": "Excluded or alternate-platform candidate in the liquid glass survey; not shipped.",
+      "usage": "液态玻璃备选方案或跨平台对照，未随应用分发。",
       "evidence": [
         "docs/attribution-audit/glass-research-sources.md"
       ],
@@ -2323,7 +2328,7 @@
     {
       "project": "sdegenaar/liquid_glass_widgets",
       "group": "glass-research",
-      "usage": "Excluded or alternate-platform candidate in the liquid glass survey; not shipped.",
+      "usage": "液态玻璃备选方案或跨平台对照，未随应用分发。",
       "evidence": [
         "docs/attribution-audit/glass-research-sources.md"
       ],
@@ -2341,7 +2346,7 @@
     {
       "project": "GuoMie-OvO/liquid-glass-tapper",
       "group": "glass-research",
-      "usage": "Excluded or alternate-platform candidate in the liquid glass survey; not shipped.",
+      "usage": "液态玻璃备选方案或跨平台对照，未随应用分发。",
       "evidence": [
         "docs/attribution-audit/glass-research-sources.md"
       ],
@@ -2359,7 +2364,7 @@
     {
       "project": "admin0330/liquid-music-android",
       "group": "glass-research",
-      "usage": "Excluded or alternate-platform candidate in the liquid glass survey; not shipped.",
+      "usage": "液态玻璃备选方案或跨平台对照，未随应用分发。",
       "evidence": [
         "docs/attribution-audit/glass-research-sources.md"
       ],
@@ -2377,26 +2382,26 @@
     {
       "project": "chen08209/FlClash",
       "group": "sources",
-      "usage": "Liquid glass shader, optics, geometry, style parameters and navigation dock behavior ported to Kotlin/AGSL.",
+      "usage": "将液态玻璃着色器、光学计算、几何、样式和底栏交互移植到 Kotlin 与 AGSL。",
       "evidence": [
         "libraries/liquid-glass/runtime/src/androidMain/assets/shaders/liquid_glass.agsl"
       ],
       "license": "GPL-3.0",
       "kind": "port",
-      "url": "https://github.com/chen08209/FlClash",
+      "url": "https://github.com/concord-net/FlClash",
       "author": "chen08209",
       "verification": {
-        "checked": "2026-11-03",
+        "checked": "2026-12-29",
         "status": "verified",
-        "method": "GitHub repository API and cited local evidence",
-        "canonical": "chen08209/FlClash"
+        "method": "GitHub repository redirect and destination checked. License record retained from the original attribution.",
+        "canonical": "concord-net/FlClash"
       },
       "license_file": "third_party/notices/FLClash-GPL-3.0.txt"
     },
     {
       "project": "flutter/flutter",
       "group": "sources",
-      "usage": "Rounded superellipse geometry and Dart interpolation semantics ported to Kotlin; engine revision adc901062556672b4138e18a4dc62a4be8f4b3c2.",
+      "usage": "移植圆角超椭圆几何与 Dart 插值逻辑，引擎修订为 adc901062556672b4138e18a4dc62a4be8f4b3c2。",
       "evidence": [
         "libraries/liquid-glass/runtime/src/androidMain/kotlin/com/lingion/sleepy/ui/component/liquidglass/LiquidGlassSuperellipse.kt"
       ],
@@ -2415,7 +2420,7 @@
     {
       "project": "xiaomanjun233/SleepDown-Schedule",
       "group": "sources",
-      "usage": "Source of the customized Kyant module imported into Sleepy. Third-party Kyant code retains Apache-2.0; SleepDown-owned changes are separately attributed under its source-available notice. The historical acquisition revision is unrecorded; a byte-for-byte equivalent source revision d02898140327796946f2b140cb3ca87390595810 was verified on 2026-11-14 (42 runtime files plus README, see UPSTREAM.json). This entry does not certify redistribution compatibility.",
+      "usage": "定制 Kyant 背景模块的来源。上游原始代码保留 Apache-2.0，定制部分单独署名。等价修订与分发许可限制见上方源码声明。",
       "evidence": [
         "third-party/kyant-backdrop/README.md",
         "third-party/kyant-backdrop/UPSTREAM.json"
@@ -2435,7 +2440,7 @@
     {
       "project": "HaoZai000/NexioSchedule",
       "group": "sources",
-      "usage": "Behavioral reference recorded by the imported module, revision 99f14cbcadd6d2e6cbfba4e73c2d001f83673264; not a claim of importing Nexio customized source.",
+      "usage": "背景模块引用的行为参考，修订为 99f14cbcadd6d2e6cbfba4e73c2d001f83673264。未认定引入该项目的定制源码。",
       "evidence": [
         "third-party/kyant-backdrop/README.md"
       ],
@@ -2452,11 +2457,54 @@
       "license_file": "third_party/notices/NexioSchedule-AGPL-3.0.txt"
     },
     {
+      "project": "dIT8Zv/WakeupSchedule_BUPT",
+      "author": "dIT8Zv / YZune",
+      "url": "https://github.com/dIT8Zv/WakeupSchedule_BUPT",
+      "license": "Apache-2.0",
+      "group": "sources",
+      "kind": "port",
+      "usage": "教务课表解析算法、课程中间结构和学校入口表的上游。改动范围见解析器声明。",
+      "evidence": [
+        "app/src/main/assets/PARSERS_NOTICE.json",
+        "app/src/main/java/com/lingion/sleepy/data/jw/JwParser.kt",
+        "app/src/main/java/com/lingion/sleepy/data/jw/JwQzBrParser.kt"
+      ],
+      "verification": {
+        "checked": "2026-12-29",
+        "status": "verified",
+        "method": "Repository page and local parser notice",
+        "canonical": "dIT8Zv/WakeupSchedule_BUPT"
+      }
+    },
+    {
+      "project": "ShiGuangSchedule/shiguang_warehouse",
+      "author": "星河欲转及各校脚本维护者",
+      "url": "https://github.com/ShiGuangSchedule/shiguang_warehouse",
+      "license": "MIT",
+      "group": "sources",
+      "kind": "vendored",
+      "usage": "随包分发教务适配脚本。清单按学校记录脚本路径和维护者，固定上游修订 7c9e1907。另参考了 WakeUp 分享导入实现。",
+      "evidence": [
+        "app/src/main/assets/third_party/shiguang/manifest.json",
+        "app/src/main/assets/third_party/shiguang/LICENSE-MIT.txt",
+        "app/src/main/java/com/lingion/sleepy/data/jw/WakeUpShareProtocol.kt"
+      ],
+      "verification": {
+        "checked": "2026-12-29",
+        "status": "verified",
+        "method": "Repository page, bundled MIT license and pinned asset manifest",
+        "canonical": "ShiGuangSchedule/shiguang_warehouse"
+      },
+      "license_file": "third_party/shiguang/LICENSE-MIT.txt"
+    },
+    {
       "project": "Kyant0/Shapes",
       "group": "libraries",
-      "usage": "Shape primitives, io.github.kyant0:shapes:1.2.1.",
+      "usage": "应用和两个本地渲染模块使用 io.github.kyant0:shapes:1.2.1 绘制形状。",
       "evidence": [
-        "app/build.gradle.kts"
+        "app/build.gradle.kts",
+        "third-party/kyant-backdrop/build.gradle.kts",
+        "libraries/liquid-glass/runtime/build.gradle.kts"
       ],
       "license": "Apache-2.0",
       "kind": "dependency",
@@ -2472,9 +2520,11 @@
     {
       "project": "LunabeeStudio/Lunabee_Compose_Android",
       "group": "libraries",
-      "usage": "Kotlin Material Color Utilities distribution, studio.lunabee.compose:material-color-utilities:1.7.0.",
+      "usage": "提供 Kotlin 版 Material Color Utilities，坐标为 studio.lunabee.compose:material-color-utilities:1.10.0。",
       "evidence": [
-        "gradle/libs.versions.toml"
+        "gradle/libs.versions.toml",
+        "app/build.gradle.kts",
+        "libraries/liquid-glass/runtime/build.gradle.kts"
       ],
       "license": "Apache-2.0",
       "kind": "dependency",
@@ -2490,7 +2540,7 @@
     {
       "project": "material-foundation/material-color-utilities",
       "group": "libraries",
-      "usage": "Original HCT color algorithms behind the Material Color Utilities distribution.",
+      "usage": "HCT 色彩算法的原始实现。",
       "evidence": [
         "libraries/liquid-glass/runtime/src/androidMain/kotlin/com/lingion/sleepy/ui/component/liquidglass/LiquidGlassStyle.kt"
       ],
@@ -2508,9 +2558,11 @@
     {
       "project": "JetBrains/kotlin",
       "group": "libraries",
-      "usage": "Kotlin language and build plugins.",
+      "usage": "Kotlin 多平台、Compose 编译器插件、序列化插件及 kotlin.test。",
       "evidence": [
-        "gradle/libs.versions.toml"
+        "build.gradle.kts",
+        "gradle/libs.versions.toml",
+        "third-party/kyant-backdrop/build.gradle.kts"
       ],
       "license": "Apache-2.0",
       "kind": "dependency",
@@ -2526,9 +2578,10 @@
     {
       "project": "Kotlin/kotlinx.coroutines",
       "group": "libraries",
-      "usage": "Coroutine runtime.",
+      "usage": "协程运行时和 Android 调度器。",
       "evidence": [
-        "gradle/libs.versions.toml"
+        "gradle/libs.versions.toml",
+        "app/build.gradle.kts"
       ],
       "license": "Apache-2.0",
       "kind": "dependency",
@@ -2544,9 +2597,10 @@
     {
       "project": "Kotlin/kotlinx.serialization",
       "group": "libraries",
-      "usage": "JSON serialization.",
+      "usage": "JSON 序列化。",
       "evidence": [
-        "gradle/libs.versions.toml"
+        "gradle/libs.versions.toml",
+        "app/build.gradle.kts"
       ],
       "license": "Apache-2.0",
       "kind": "dependency",
@@ -2562,9 +2616,11 @@
     {
       "project": "androidx/androidx",
       "group": "libraries",
-      "usage": "Compose, Material 3, Activity, Lifecycle, Navigation, Room, DataStore, WorkManager, Core and SplashScreen.",
+      "usage": "Compose、Material 3、Activity、Lifecycle、Navigation 3、Room、DataStore、WorkManager、Core、SplashScreen、ProfileInstaller、Baseline Profile、Macrobenchmark 和 UI Automator。",
       "evidence": [
-        "gradle/libs.versions.toml"
+        "gradle/libs.versions.toml",
+        "app/build.gradle.kts",
+        "baselineprofile/build.gradle.kts"
       ],
       "license": "Apache-2.0",
       "kind": "dependency",
@@ -2580,9 +2636,10 @@
     {
       "project": "google/ksp",
       "group": "libraries",
-      "usage": "Kotlin Symbol Processing for Room.",
+      "usage": "为 Room 执行 Kotlin 符号处理。",
       "evidence": [
-        "gradle/libs.versions.toml"
+        "gradle/libs.versions.toml",
+        "app/build.gradle.kts"
       ],
       "license": "Apache-2.0",
       "kind": "build",
@@ -2598,9 +2655,10 @@
     {
       "project": "jhy/jsoup",
       "group": "libraries",
-      "usage": "HTML parsing for timetable import.",
+      "usage": "解析教务课表 HTML。",
       "evidence": [
-        "gradle/libs.versions.toml"
+        "gradle/libs.versions.toml",
+        "app/build.gradle.kts"
       ],
       "license": "MIT",
       "kind": "dependency",
@@ -2614,27 +2672,9 @@
       }
     },
     {
-      "project": "coil-kt/coil",
-      "group": "libraries",
-      "usage": "Image loading and Compose integration.",
-      "evidence": [
-        "gradle/libs.versions.toml"
-      ],
-      "license": "Apache-2.0",
-      "kind": "dependency",
-      "url": "https://github.com/coil-kt/coil",
-      "author": "coil-kt",
-      "verification": {
-        "checked": "2026-11-03",
-        "status": "verified",
-        "method": "GitHub repository API and cited local evidence",
-        "canonical": "coil-kt/coil"
-      }
-    },
-    {
       "project": "NanoHttpd/nanohttpd",
       "group": "libraries",
-      "usage": "Local agent debug console HTTP server, 2.3.1.",
+      "usage": "本机调试控制台使用 NanoHTTPD 2.3.1。",
       "evidence": [
         "app/build.gradle.kts"
       ],
@@ -2652,48 +2692,50 @@
     {
       "project": "square/okhttp",
       "group": "libraries",
-      "usage": "WebDAV backup HTTP client, com.squareup.okhttp3:okhttp:5.5.1; mockwebserver3 and okhttp-tls in tests.",
+      "usage": "WebDAV 备份使用 com.squareup.okhttp3:okhttp:5.5.1。设备测试也使用 OkHttp，JVM 测试使用 MockWebServer 和 okhttp-tls。",
       "evidence": [
         "app/build.gradle.kts",
         "gradle/libs.versions.toml",
-        "app/src/main/java/com/lingion/sleepy/data/backup/WebDavClient.kt"
+        "app/src/main/java/com/lingion/sleepy/data/backup/WebDavClient.kt",
+        "app/src/androidTest/java/com/lingion/sleepy/console/ConsoleAcceptanceAndroidTest.kt"
       ],
       "license": "Apache-2.0",
       "kind": "dependency",
-      "url": "https://github.com/square/okhttp",
+      "url": "https://github.com/lysine-dev/okhttp",
       "author": "Square, Inc.",
       "verification": {
-        "checked": "2026-12-12",
+        "checked": "2026-12-29",
         "status": "verified",
-        "method": "GitHub repository API and upstream LICENSE; API resolves square/okhttp to renamed owner lysine-dev/okhttp, Maven coordinate remains com.squareup.okhttp3",
-        "canonical": "square/okhttp"
+        "method": "GitHub repository redirect and destination checked. License record retained from the original attribution.",
+        "canonical": "lysine-dev/okhttp"
       }
     },
     {
       "project": "square/okio",
       "group": "libraries",
-      "usage": "Transitive I/O library of OkHttp; okio.Buffer used directly in WebDAV client tests.",
+      "usage": "OkHttp 的传递依赖。WebDAV 客户端测试直接使用 okio.Buffer。",
       "evidence": [
         "app/src/test/java/com/lingion/sleepy/data/backup/WebDavClientTest.kt",
         "gradle/libs.versions.toml"
       ],
       "license": "Apache-2.0",
       "kind": "dependency",
-      "url": "https://github.com/square/okio",
+      "url": "https://github.com/lysine-dev/okio",
       "author": "Square, Inc.",
       "verification": {
-        "checked": "2026-12-12",
+        "checked": "2026-12-29",
         "status": "verified",
-        "method": "GitHub repository API and upstream LICENSE; API resolves square/okio to renamed owner lysine-dev/okio",
-        "canonical": "square/okio"
+        "method": "GitHub repository redirect and destination checked. License record retained from the original attribution.",
+        "canonical": "lysine-dev/okio"
       }
     },
     {
       "project": "junit-team/junit4",
       "group": "libraries",
-      "usage": "JUnit 4 test framework.",
+      "usage": "JVM 单元测试框架。",
       "evidence": [
-        "gradle/libs.versions.toml"
+        "gradle/libs.versions.toml",
+        "app/build.gradle.kts"
       ],
       "license": "EPL-1.0",
       "kind": "test",
@@ -2707,29 +2749,12 @@
       }
     },
     {
-      "project": "junit-team/junit5",
-      "group": "libraries",
-      "usage": "JUnit Jupiter parameterized test support.",
-      "evidence": [
-        "gradle/libs.versions.toml"
-      ],
-      "license": "EPL-2.0",
-      "kind": "test",
-      "url": "https://github.com/junit-team/junit-framework",
-      "author": "junit-team",
-      "verification": {
-        "checked": "2026-11-03",
-        "status": "verified",
-        "method": "GitHub repository API and cited local evidence",
-        "canonical": "junit-team/junit-framework"
-      }
-    },
-    {
       "project": "stleary/JSON-java",
       "group": "libraries",
-      "usage": "JVM JSON implementation for tests.",
+      "usage": "JVM 测试使用的 JSON 实现。",
       "evidence": [
-        "gradle/libs.versions.toml"
+        "gradle/libs.versions.toml",
+        "app/build.gradle.kts"
       ],
       "license": "Public Domain",
       "kind": "test",
@@ -2745,9 +2770,10 @@
     {
       "project": "xerial/sqlite-jdbc",
       "group": "libraries",
-      "usage": "SQLite JDBC for database tests.",
+      "usage": "数据库测试使用的 SQLite JDBC 驱动。",
       "evidence": [
-        "gradle/libs.versions.toml"
+        "gradle/libs.versions.toml",
+        "app/build.gradle.kts"
       ],
       "license": "Apache-2.0",
       "kind": "test",
@@ -2763,9 +2789,10 @@
     {
       "project": "robolectric/robolectric",
       "group": "libraries",
-      "usage": "Android JVM and rendering tests.",
+      "usage": "在 JVM 上运行 Android 组件和渲染测试。",
       "evidence": [
-        "gradle/libs.versions.toml"
+        "gradle/libs.versions.toml",
+        "app/build.gradle.kts"
       ],
       "license": "MIT",
       "kind": "test",
@@ -2781,7 +2808,7 @@
     {
       "project": "chromedp/chromedp",
       "group": "libraries",
-      "usage": "Browser-driven collector tool.",
+      "usage": "桌面采集器的浏览器自动化。",
       "evidence": [
         "tools/sleepy-collector/go.mod"
       ],
@@ -2799,7 +2826,7 @@
     {
       "project": "chromedp/cdproto",
       "group": "libraries",
-      "usage": "Chrome DevTools Protocol bindings.",
+      "usage": "采集器使用的 Chrome DevTools Protocol 绑定。",
       "evidence": [
         "tools/sleepy-collector/go.mod"
       ],
@@ -2817,7 +2844,7 @@
     {
       "project": "go-json-experiment/json",
       "group": "libraries",
-      "usage": "Indirect JSON dependency of the collector.",
+      "usage": "桌面采集器间接依赖的 JSON 库。",
       "evidence": [
         "tools/sleepy-collector/go.mod"
       ],
@@ -2833,11 +2860,129 @@
       }
     },
     {
+      "project": "gradle/gradle",
+      "author": "Gradle",
+      "url": "https://github.com/gradle/gradle",
+      "license": "Apache-2.0",
+      "group": "libraries",
+      "kind": "build",
+      "usage": "Gradle Wrapper 下载并校验项目使用的构建工具。",
+      "evidence": [
+        "gradle/wrapper/gradle-wrapper.properties",
+        "build.gradle.kts"
+      ],
+      "verification": {
+        "checked": "2026-12-29",
+        "status": "verified",
+        "method": "Upstream repository license and local declarations",
+        "canonical": "gradle/gradle"
+      }
+    },
+    {
+      "project": "Android Gradle Plugin",
+      "author": "Android Open Source Project",
+      "url": "https://android.googlesource.com/platform/tools/base/",
+      "license": "Apache-2.0",
+      "group": "libraries",
+      "kind": "build",
+      "usage": "构建 Android 应用、多平台库和基准测试模块。",
+      "evidence": [
+        "build.gradle.kts",
+        "app/build.gradle.kts",
+        "baselineprofile/build.gradle.kts",
+        "libraries/liquid-glass/runtime/build.gradle.kts"
+      ],
+      "verification": {
+        "checked": "2026-12-29",
+        "status": "verified",
+        "method": "Android tools repository and com.android.tools.build:gradle:9.5.3 POM"
+      }
+    },
+    {
+      "project": "android/android-test",
+      "author": "AndroidX Test",
+      "url": "https://github.com/android/android-test",
+      "license": "Apache-2.0",
+      "group": "libraries",
+      "kind": "test",
+      "usage": "AndroidX Test Core、JUnit 扩展与 Espresso 测试支持。",
+      "evidence": [
+        "gradle/libs.versions.toml",
+        "app/build.gradle.kts",
+        "baselineprofile/build.gradle.kts"
+      ],
+      "verification": {
+        "checked": "2026-12-29",
+        "status": "verified",
+        "method": "Upstream repository license and local declarations",
+        "canonical": "android/android-test"
+      }
+    },
+    {
+      "project": "python-pillow/Pillow",
+      "author": "Pillow contributors",
+      "url": "https://github.com/python-pillow/Pillow",
+      "license": "MIT-CMU",
+      "group": "libraries",
+      "kind": "tool",
+      "usage": "生成启动图标、拼接截图并验证 README 图片。",
+      "evidence": [
+        "scripts/gen_launcher_icons.py",
+        "scripts/readme_shots.py",
+        "scripts/validate_readme_assets.py"
+      ],
+      "verification": {
+        "checked": "2026-12-29",
+        "status": "verified",
+        "method": "Upstream repository license and local declarations",
+        "canonical": "python-pillow/Pillow"
+      }
+    },
+    {
+      "project": "numpy/numpy",
+      "author": "NumPy Developers",
+      "url": "https://github.com/numpy/numpy",
+      "license": "BSD-3-Clause",
+      "group": "libraries",
+      "kind": "tool",
+      "usage": "处理图标像素和滚动截图的图像数组。",
+      "evidence": [
+        "scripts/gen_launcher_icons.py",
+        "scripts/scroll_stitch.py"
+      ],
+      "verification": {
+        "checked": "2026-12-29",
+        "status": "verified",
+        "method": "Upstream repository license and local declarations",
+        "canonical": "numpy/numpy"
+      }
+    },
+    {
+      "project": "yaml/pyyaml",
+      "author": "PyYAML contributors",
+      "url": "https://github.com/yaml/pyyaml",
+      "license": "MIT",
+      "group": "libraries",
+      "kind": "tool",
+      "usage": "导入拾光适配脚本时读取 YAML 配置。",
+      "evidence": [
+        "scripts/vendor_shiguang_assets.py"
+      ],
+      "verification": {
+        "checked": "2026-12-29",
+        "status": "verified",
+        "method": "Upstream repository license and local declarations",
+        "canonical": "yaml/pyyaml"
+      }
+    },
+    {
       "project": "zhChuXiao/ChinaGeoJson",
       "group": "data",
-      "usage": "City boundary preprocessing source. Repository code license does not establish a license for the upstream DataV data.",
+      "usage": "城市边界预处理使用该仓库的快照。代码许可与上游 DataV 数据授权分别记录。",
       "evidence": [
-        "scripts/generate-school-city-boundaries.py"
+        "scripts/generate-school-city-boundaries.py",
+        "app/src/main/assets/school_city_boundaries.source.json",
+        "app/src/main/assets/third_party/ChinaGeoJson-LICENSE.txt"
       ],
       "license": "MIT",
       "kind": "data",
@@ -2848,12 +2993,13 @@
         "status": "verified",
         "method": "GitHub repository API and cited local evidence",
         "canonical": "zhChuXiao/ChinaGeoJson"
-      }
+      },
+      "license_file": "third_party/ChinaGeoJson-LICENSE.txt"
     },
     {
       "project": "chrisbanes/haze",
       "group": "glass-research",
-      "usage": "Earlier glass prototype dependency; removed from current app dependencies.",
+      "usage": "早期玻璃原型使用过，已从构建移除。",
       "evidence": [
         "docs/attribution-audit/glass-research-sources.md"
       ],
@@ -2869,20 +3015,21 @@
       }
     },
     {
-      "project": "publicHoliday / holiday-calendar",
-      "author": "zy-mayong",
-      "url": "https://gitcode.com/zy-mayong/publicHoliday",
-      "license": "MIT (source comment; not independently reverified)",
+      "project": "cg-zhou/holiday-calendar",
+      "author": "cg-zhou / holiday-calendar",
+      "url": "https://github.com/cg-zhou/holiday-calendar",
+      "license": "MIT",
       "group": "data",
       "kind": "data",
-      "usage": "Calendar data served through holiday-calendar on unpkg; holiday and adjusted workday handling.",
+      "usage": "HolidayManager 按年份从 unpkg 的 holiday-calendar/data/CN/ 读取节假日和调休数据。",
       "evidence": [
         "app/src/main/java/com/lingion/sleepy/util/HolidayManager.kt"
       ],
       "verification": {
-        "checked": "2026-11-03",
-        "status": "archived-evidence",
-        "method": "Existing source annotation and archived research; live availability not asserted"
+        "checked": "2026-12-29",
+        "status": "verified",
+        "canonical": "cg-zhou/holiday-calendar",
+        "method": "Matched HolidayManager URL to upstream README, package.json and LICENSE."
       }
     },
     {
@@ -2892,7 +3039,7 @@
       "license": "Data redistribution authorization not confirmed",
       "group": "data",
       "kind": "data",
-      "usage": "Ultimate source of the ChinaGeoJson boundary snapshot; retain the existing source metadata and its data-license limitation.",
+      "usage": "ChinaGeoJson 边界快照的原始数据来源。再分发授权尚未确认。",
       "evidence": [
         "app/src/main/assets/school_city_boundaries.source.json"
       ],
@@ -2909,7 +3056,7 @@
       "license": "Open Government Data License 1.0",
       "group": "data",
       "kind": "data",
-      "usage": "2025 county boundaries. Credit also covers the Maderaojen WGS84 mirror recorded in the bundled notice.",
+      "usage": "2025 年县市边界。随包声明同时注明 Maderaojen 的 WGS84 镜像。",
       "evidence": [
         "app/src/main/assets/third_party/NLSC-NOTICE.txt"
       ],
@@ -2917,7 +3064,8 @@
         "checked": "2026-11-03",
         "status": "archived-evidence",
         "method": "Existing source annotation and archived research; live availability not asserted"
-      }
+      },
+      "license_file": "third_party/NLSC-NOTICE.txt"
     },
     {
       "project": "Apple Liquid Glass design guidance",
@@ -2926,7 +3074,7 @@
       "license": "Official documentation; no code license claimed",
       "group": "design",
       "kind": "documentation",
-      "usage": "Meet Liquid Glass, Human Interface Guidelines Materials and Color, SwiftUI Glass and Adopting Liquid Glass informed the visual survey.",
+      "usage": "液态玻璃视觉调研参考了 WWDC25、界面设计指南和 SwiftUI 文档。",
       "evidence": [
         "docs/attribution-audit/glass-research-sources.md"
       ],
@@ -2943,7 +3091,7 @@
       "license": "Official documentation; no code license claimed",
       "group": "design",
       "kind": "documentation",
-      "usage": "Window blur API and cross-window versus in-app rendering boundaries.",
+      "usage": "核对窗口模糊 API、跨窗口模糊和应用内绘制的适用范围。",
       "evidence": [
         "docs/attribution-audit/glass-research-sources.md"
       ],
@@ -2956,11 +3104,11 @@
     {
       "project": "Material Design 3 and Compose animation",
       "author": "Google / AndroidX",
-      "url": "https://developer.android.com/develop/ui/compose/animation",
+      "url": "https://developer.android.com/develop/ui/compose/animation/introduction",
       "license": "Official documentation; no code license claimed",
       "group": "design",
       "kind": "documentation",
-      "usage": "Motion and animation API guidance used by SleepyMotion and material navigation transitions.",
+      "usage": "SleepyMotion 与导航转场的动画设计和 API 参考。",
       "evidence": [
         "app/src/main/java/com/lingion/sleepy/ui/component/SleepyMotion.kt"
       ],
@@ -2977,7 +3125,7 @@
       "license": "Not verified",
       "group": "protocol-research",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "江苏海洋大学教务协议调研候选，含间接或否定性证据。",
       "evidence": [
         "docs/history/jou-cross-verify-2026-09-09/attribution-candidates.json"
       ],
@@ -2994,7 +3142,7 @@
       "license": "Not verified",
       "group": "protocol-research",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "安徽大学教务协议调研候选，含间接或否定性证据。",
       "evidence": [
         "docs/history/ahu-cross-verify-2026-09-06/attribution-candidates.json"
       ],
@@ -3011,7 +3159,7 @@
       "license": "Not verified",
       "group": "protocol-research",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "安徽大学教务协议调研候选，含间接或否定性证据。",
       "evidence": [
         "docs/history/ahu-cross-verify-2026-09-06/attribution-candidates.json"
       ],
@@ -3028,7 +3176,7 @@
       "license": "Not verified",
       "group": "protocol-research",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "安徽大学教务协议调研候选，含间接或否定性证据。",
       "evidence": [
         "docs/history/ahu-cross-verify-2026-09-06/attribution-candidates.json"
       ],
@@ -3045,7 +3193,7 @@
       "license": "Not verified",
       "group": "protocol-research",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "安徽大学教务协议调研候选，含间接或否定性证据。",
       "evidence": [
         "docs/history/ahu-cross-verify-2026-09-06/attribution-candidates.json"
       ],
@@ -3062,7 +3210,7 @@
       "license": "Not verified",
       "group": "protocol-research",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "清华大学教务协议调研候选，含间接或否定性证据。",
       "evidence": [
         "docs/history/wakeup-parity-thu-2026-10-06/attribution-candidates.json"
       ],
@@ -3079,7 +3227,7 @@
       "license": "Not verified",
       "group": "protocol-research",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "江西中医药大学教务协议调研候选，含间接或否定性证据。",
       "evidence": [
         "docs/history/jxutcm-cross-verify-2026-09-19/attribution-candidates.json"
       ],
@@ -3096,7 +3244,7 @@
       "license": "Not verified",
       "group": "protocol-research",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "江西中医药大学教务协议调研候选，含间接或否定性证据。",
       "evidence": [
         "docs/history/jxutcm-cross-verify-2026-09-19/attribution-candidates.json"
       ],
@@ -3113,7 +3261,7 @@
       "license": "Not verified",
       "group": "protocol-research",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "江西中医药大学教务协议调研候选，含间接或否定性证据。",
       "evidence": [
         "docs/history/jxutcm-cross-verify-2026-09-19/attribution-candidates.json"
       ],
@@ -3130,7 +3278,7 @@
       "license": "Not verified",
       "group": "protocol-research",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "江西中医药大学教务协议调研候选，含间接或否定性证据。",
       "evidence": [
         "docs/history/jxutcm-cross-verify-2026-09-19/attribution-candidates.json"
       ],
@@ -3147,7 +3295,7 @@
       "license": "GPL-3.0",
       "group": "protocol-research",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "北京航空航天大学教务协议调研候选，含间接或否定性证据。",
       "evidence": [
         "docs/history/buaa-cross-verify-2026-09-06/attribution-candidates.json"
       ],
@@ -3164,7 +3312,7 @@
       "license": "Not verified",
       "group": "protocol-research",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "北京航空航天大学教务协议调研候选，含间接或否定性证据。",
       "evidence": [
         "docs/history/buaa-cross-verify-2026-09-06/attribution-candidates.json"
       ],
@@ -3181,7 +3329,7 @@
       "license": "Not verified",
       "group": "protocol-research",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "北京航空航天大学教务协议调研候选，含间接或否定性证据。",
       "evidence": [
         "docs/history/buaa-cross-verify-2026-09-06/attribution-candidates.json"
       ],
@@ -3198,7 +3346,7 @@
       "license": "Not verified",
       "group": "protocol-research",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "北京航空航天大学教务协议调研候选，含间接或否定性证据。",
       "evidence": [
         "docs/history/buaa-cross-verify-2026-09-06/attribution-candidates.json"
       ],
@@ -3215,7 +3363,7 @@
       "license": "Not verified",
       "group": "protocol-research",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "北京航空航天大学教务协议调研候选，含间接或否定性证据。",
       "evidence": [
         "docs/history/buaa-cross-verify-2026-09-06/attribution-candidates.json"
       ],
@@ -3232,7 +3380,7 @@
       "license": "Not verified",
       "group": "vendor",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "魅族系统与多窗口调研候选。",
       "evidence": [
         "docs/vendors/oem-open-source/meizu.md"
       ],
@@ -3249,7 +3397,7 @@
       "license": "GPL-3.0",
       "group": "vendor",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "魅族系统与多窗口调研候选。",
       "evidence": [
         "docs/vendors/oem-open-source/meizu.md"
       ],
@@ -3262,18 +3410,19 @@
     {
       "project": "Mangi-11/FlymeFreeform",
       "author": "Mangi-11",
-      "url": "https://github.com/Mangi-11/FlymeFreeform",
+      "url": "https://github.com/Mangi-11/Flyna",
       "license": "GPL-3.0",
       "group": "vendor",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "魅族系统与多窗口调研候选。",
       "evidence": [
         "docs/vendors/oem-open-source/meizu.md"
       ],
       "verification": {
-        "checked": "2026-11-03",
+        "checked": "2026-12-29",
         "status": "verified",
-        "method": "GitHub repository API and archived attribution candidates"
+        "method": "GitHub repository redirect and destination checked. License record retained from the original attribution.",
+        "canonical": "Mangi-11/Flyna"
       }
     },
     {
@@ -3283,7 +3432,7 @@
       "license": "Not verified",
       "group": "vendor",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "魅族系统与多窗口调研候选。",
       "evidence": [
         "docs/vendors/oem-open-source/meizu.md"
       ],
@@ -3300,7 +3449,7 @@
       "license": "Not verified",
       "group": "vendor",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "魅族系统与多窗口调研候选。",
       "evidence": [
         "docs/vendors/oem-open-source/meizu.md"
       ],
@@ -3317,7 +3466,7 @@
       "license": "AGPL-3.0",
       "group": "vendor",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "小米桌面及焦点通知调研候选。",
       "evidence": [
         "docs/vendors/oem-open-source/xiaomi.md"
       ],
@@ -3334,7 +3483,7 @@
       "license": "GPL-3.0",
       "group": "vendor",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "小米桌面及焦点通知调研候选。",
       "evidence": [
         "docs/vendors/oem-open-source/xiaomi.md"
       ],
@@ -3351,14 +3500,14 @@
       "license": "GPL-3.0",
       "group": "vendor",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "小米桌面及焦点通知调研候选。",
       "evidence": [
         "docs/vendors/oem-open-source/xiaomi.md"
       ],
       "verification": {
-        "checked": "2026-11-03",
-        "status": "verified",
-        "method": "GitHub repository API and archived attribution candidates"
+        "checked": "2026-12-29",
+        "status": "archived-evidence",
+        "method": "Indexed GitHub page and local research record. Direct page retrieval not confirmed."
       }
     },
     {
@@ -3368,7 +3517,7 @@
       "license": "Not verified",
       "group": "vendor",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "小米桌面及焦点通知调研候选。",
       "evidence": [
         "docs/vendors/oem-open-source/xiaomi.md"
       ],
@@ -3385,7 +3534,7 @@
       "license": "Apache-2.0",
       "group": "vendor",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "小米桌面及焦点通知调研候选。",
       "evidence": [
         "docs/vendors/oem-open-source/xiaomi.md"
       ],
@@ -3402,7 +3551,7 @@
       "license": "MIT",
       "group": "vendor",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "小米桌面及焦点通知调研候选。",
       "evidence": [
         "docs/vendors/oem-open-source/xiaomi.md"
       ],
@@ -3419,7 +3568,7 @@
       "license": "Not verified",
       "group": "vendor",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "小米桌面及焦点通知调研候选。",
       "evidence": [
         "docs/vendors/oem-open-source/xiaomi.md"
       ],
@@ -3436,7 +3585,7 @@
       "license": "MIT",
       "group": "vendor",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "小米桌面及焦点通知调研候选。",
       "evidence": [
         "docs/vendors/oem-open-source/xiaomi.md"
       ],
@@ -3453,7 +3602,7 @@
       "license": "GPL-3.0",
       "group": "vendor",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "小米桌面及焦点通知调研候选。",
       "evidence": [
         "docs/vendors/oem-open-source/xiaomi.md"
       ],
@@ -3470,7 +3619,7 @@
       "license": "Apache-2.0",
       "group": "vendor",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "华为服务卡片与示例调研候选。",
       "evidence": [
         "docs/vendors/oem-open-source/huawei.md"
       ],
@@ -3487,7 +3636,7 @@
       "license": "Not verified",
       "group": "vendor",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "华为服务卡片与示例调研候选。",
       "evidence": [
         "docs/vendors/oem-open-source/huawei.md"
       ],
@@ -3504,7 +3653,7 @@
       "license": "Not verified",
       "group": "vendor",
       "kind": "research",
-      "usage": "Historical research candidate; retained for attribution, including negative and indirect findings. See the cited review for the actual evidence; no code reuse is asserted.",
+      "usage": "华为服务卡片与示例调研候选。",
       "evidence": [
         "docs/vendors/oem-open-source/huawei.md"
       ],
@@ -3777,6 +3926,18 @@
     {
       "path": "third_party/notices/SleepDown-THIRD_PARTY_NOTICES.md",
       "sha256": "a24cd028cbc6677d941b59891809cf13e4d9f1f9b604cf7350e7dbd2d007ae68"
+    },
+    {
+      "path": "third_party/ChinaGeoJson-LICENSE.txt",
+      "sha256": "a6389ee4eb9a6f2fc34e3c062c7341dfa96d0640f2a5d264354984f10bb63bd9"
+    },
+    {
+      "path": "third_party/NLSC-NOTICE.txt",
+      "sha256": "e0984e983702a71bf6438c86a6118803a0630d8d8c8fc489430ebe7d2e8037ee"
+    },
+    {
+      "path": "third_party/shiguang/LICENSE-MIT.txt",
+      "sha256": "6cfef739debb4762a22e9c29693175988674f36177646c8d6ec3206c9c6384c9"
     }
   ],
   "unresolved_names": [

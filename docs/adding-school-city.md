@@ -89,7 +89,7 @@
 ## 5. 边界来源、授权和可复现更新
 
 - 最终数据来源：[阿里云 DataV.GeoAtlas](https://datav.aliyun.com/portal/school/atlas/area_selector)。采集快照来自 [zhChuXiao/ChinaGeoJson](https://github.com/zhChuXiao/ChinaGeoJson)，当前固定提交 `7aa2c5fabc6a892015625898c3482874b233f9de`。
-- ChinaGeoJson 的 MIT 是仓库作者的软件许可，不能代替 DataV 地理数据的再分发授权。保留原 MIT 文本与最终来源说明于 `app/src/main/assets/third_party/ChinaGeoJson-LICENSE.txt`；原文件哈希、版本和数据来源保存于 `school_city_boundaries.source.json`，关于页也明确区分两者。
+- ChinaGeoJson 的 MIT 是仓库作者的软件许可，不能代替 DataV 地理数据的再分发授权。保留原 MIT 文本与最终来源说明于 `app/src/main/assets/third_party/ChinaGeoJson-LICENSE.txt`；原文件哈希、版本和数据来源保存于 `school_city_boundaries.source.json`，[引用来源与致谢](../ACKNOWLEDGEMENTS.md#日历与地理数据)分别列出代码和数据来源。
 - **尚未确认允许把该 DataV 数据打包进 APK 的明确条款。** [DataV 服务协议](https://www.alibabacloud.com/help/zh/doc-detail/2591895.html)第 5.3 条涉及资料等资源的知识产权和明示同意，并非 GeoAtlas 数据的再分发许可。公开可下载不等于可再分发，发布前需获得明确依据或改用已取得适当授权的数据。
 
 具备数据使用授权后，从固定提交的 `province/` 原文件生成：
