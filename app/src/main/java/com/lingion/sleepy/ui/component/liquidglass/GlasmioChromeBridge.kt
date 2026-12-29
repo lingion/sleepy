@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.ui.component.LocalNavExtraBottomPadding
 import com.lingion.sleepy.ui.component.NavDockSpec
+import com.lingion.sleepy.ui.component.accordionChevronRotation
 import com.lingion.sleepy.ui.theme.LocalDarkTheme
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.theme.LocalUiStyle
@@ -323,6 +324,23 @@ internal fun GlasmioScheduleIconButton(
     }
 }
 
+@Composable
+internal fun GlasmioDisclosureChevron(
+    expanded: Boolean,
+    modifier: Modifier = Modifier,
+    size: Dp = 17.dp,
+    tint: Color = LocalGlassColors.current.tertiaryContent,
+    contentDescription: String? = null,
+) {
+    SfIcon(
+        systemName = "chevron.down",
+        contentDescription = contentDescription,
+        modifier = modifier.accordionChevronRotation(expanded),
+        size = size,
+        tint = tint,
+    )
+}
+
 /** The disclosure control stays a plain native chevron; surrounding actions keep Glasmio glass. */
 @Composable
 internal fun GlasmioPlainDisclosureButton(
@@ -339,8 +357,8 @@ internal fun GlasmioPlainDisclosureButton(
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        SfIcon(
-            systemName = if (expanded) "chevron.up" else "chevron.down",
+        GlasmioDisclosureChevron(
+            expanded = expanded,
             contentDescription = contentDescription,
             tint = if (enabled) tint else tint.copy(alpha = .38f),
             size = 20.dp,

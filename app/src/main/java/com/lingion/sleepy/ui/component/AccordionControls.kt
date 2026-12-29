@@ -35,9 +35,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -55,7 +55,7 @@ import com.lingion.sleepy.ui.theme.UiStyle
 
 internal const val AccordionHeaderChevronTag = "accordion-header-chevron"
 
-/** Business accordions share interaction and geometry, while each style owns its motion. */
+/** Placement and resizing of partial lists retain the theme's spatial motion. */
 @Composable
 internal fun <T> accordionSpatialSpec(): FiniteAnimationSpec<T> =
     if (LocalUiStyle.current == UiStyle.LiquidGlass) {
@@ -70,22 +70,32 @@ internal fun accordionEffectsSpec(): FiniteAnimationSpec<Float> =
     if (LocalUiStyle.current == UiStyle.LiquidGlass) tween(180)
     else MaterialTheme.motionScheme.fastEffectsSpec()
 
+// Overshooting the measured height moves every row below the header twice.
+// Keep the reveal and its chevron on the same bounded easing curve.
+private fun <T> accordionRevealSpec(expanding: Boolean) =
+    tween<T>(durationMillis = if (expanding) 260 else 210)
+
+@Composable
+internal fun Modifier.accordionChevronRotation(expanded: Boolean): Modifier {
+    val rotation by animateFloatAsState(
+        targetValue = if (expanded) 180f else 0f,
+        animationSpec = accordionRevealSpec(expanded),
+        label = "accordion-chevron",
+    )
+    return graphicsLayer { rotationZ = rotation }
+}
+
 @Composable
 fun AccordionChevron(
     expanded: Boolean,
     modifier: Modifier = Modifier,
     tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
-    val rotation by animateFloatAsState(
-        targetValue = if (expanded) 180f else 0f,
-        animationSpec = accordionSpatialSpec(),
-        label = "accordion-chevron",
-    )
     Icon(
         imageVector = Icons.Outlined.ExpandMore,
         contentDescription = null,
         tint = tint,
-        modifier = modifier.size(24.dp).rotate(rotation),
+        modifier = modifier.size(24.dp).accordionChevronRotation(expanded),
     )
 }
 
@@ -214,13 +224,12 @@ fun AccordionContent(
     modifier: Modifier = Modifier,
     content: @Composable AnimatedVisibilityScope.() -> Unit,
 ) {
-    val spatial = accordionSpatialSpec<androidx.compose.ui.unit.IntSize>()
     val effects = accordionEffectsSpec()
     AnimatedVisibility(
         visible = expanded,
         modifier = modifier,
-        enter = expandVertically(spatial, expandFrom = Alignment.Top) + fadeIn(effects),
-        exit = shrinkVertically(spatial, shrinkTowards = Alignment.Top) + fadeOut(effects),
+        enter = expandVertically(accordionRevealSpec(expanding = true), expandFrom = Alignment.Top) + fadeIn(effects),
+        exit = shrinkVertically(accordionRevealSpec(expanding = false), shrinkTowards = Alignment.Top) + fadeOut(effects),
         content = content,
     )
 }

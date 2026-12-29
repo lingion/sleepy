@@ -51,6 +51,7 @@ import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
 import com.lingion.sleepy.ui.component.AccordionHeader
 import com.lingion.sleepy.ui.component.AccordionContent
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioDisclosureChevron
 import com.lingion.sleepy.ui.component.settingsSection
 import com.lingion.sleepy.R
 import com.lingion.sleepy.data.CustomTheme
@@ -418,14 +419,7 @@ private fun ActionEntry(
             subtitle = desc,
             leading = icon,
             trailing = if (expanded != null) {
-                {
-                    io.github.neoruaa.glasmio.icons.SfIcon(
-                        if (expanded) "chevron.up" else "chevron.down",
-                        contentDescription = null,
-                        size = 17.dp,
-                        tint = io.github.neoruaa.glasmio.core.LocalGlassColors.current.tertiaryContent,
-                    )
-                }
+                { GlasmioDisclosureChevron(expanded) }
             } else null,
             onClick = onClick,
             showDisclosure = expanded == null,

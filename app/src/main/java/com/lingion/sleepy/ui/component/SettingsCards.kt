@@ -47,6 +47,7 @@ import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
 import com.lingion.sleepy.ui.component.liquidglass.glassSurfaceBackground
 import com.lingion.sleepy.ui.component.liquidglass.GlassMaterialContent
+import com.lingion.sleepy.ui.component.liquidglass.GlasmioDisclosureChevron
 import com.lingion.sleepy.ui.component.liquidglass.rememberGlassMaterialScope
 import io.github.neoruaa.glasmio.core.LocalGlassColors
 import io.github.neoruaa.glasmio.icons.SfIcon
@@ -81,15 +82,7 @@ fun SettingsCard(
                 modifier = (dbg?.let { Modifier.dbgTag(it, text = title, role = "button") } ?: Modifier)
                     .semantics { this.stateDescription = stateDescription },
                 onClick = onToggle,
-                trailing = {
-                    SfIcon(
-                        if (expanded) "chevron.up" else "chevron.down",
-                        contentDescription = null,
-                        modifier = Modifier.size(22.dp),
-                        size = 17.dp,
-                        tint = LocalGlassColors.current.tertiaryContent,
-                    )
-                },
+                trailing = { GlasmioDisclosureChevron(expanded, Modifier.size(22.dp)) },
                 showTopSeparator = false,
             )
             // AnimatedVisibility's content is measured as a single Layout; multiple
