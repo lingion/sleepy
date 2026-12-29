@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.neoruaa.glasmio.glass.GlassSurface
@@ -307,6 +308,16 @@ fun SettingsGroupedContent(
     }
 }
 
+/** Custom rows inside padded content already start at the text edge. */
+@Composable
+internal fun SettingsRowDivider(horizontalInset: Dp = 0.dp) {
+    HorizontalDivider(
+        modifier = Modifier.padding(horizontal = horizontalInset),
+        thickness = if (SettingsLayout.isGlasmioSettings) Dp.Hairline else 1.dp,
+        color = SettingsLayout.separatorColor(),
+    )
+}
+
 /** Standard settings row. In Liquid Glass mode Glasmio owns row height and separator geometry. */
 @Composable
 fun SettingsListRow(
@@ -369,12 +380,7 @@ fun SettingsListRow(
         )
     } else {
         Column(modifier = modifier.fillMaxWidth()) {
-            if (showTopSeparator) {
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = SettingsLayout.dividerInset),
-                    color = SettingsLayout.separatorColor(),
-                )
-            }
+            if (showTopSeparator) SettingsRowDivider(SettingsLayout.dividerInset)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()

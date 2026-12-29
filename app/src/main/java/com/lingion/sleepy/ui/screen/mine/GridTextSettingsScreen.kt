@@ -36,6 +36,7 @@ import com.lingion.sleepy.ui.component.GridHeaderSpec
 import com.lingion.sleepy.ui.component.LocalNavExtraBottomPadding
 import com.lingion.sleepy.ui.component.SettingsFooter
 import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.SettingsRowDivider
 import com.lingion.sleepy.ui.component.SettingsSection
 import com.lingion.sleepy.ui.component.SleepySubpageScaffold
 import com.lingion.sleepy.ui.component.rememberGridPreviewMetrics
@@ -145,18 +146,21 @@ private fun GridTextSliders(draft: GridTextDraft, baseline: GridTextSpec, lines:
                 valueText = { percent(it) },
                 range = AppPrefs.GRID_CARD_TEXT_SCALE_RANGE, step = SCALE_STEP, initial = baseline.scale,
             )
+            SettingsRowDivider()
             SteppedDisplaySlider(
                 label = stringResource(R.string.grid_text_max_lines),
                 read = { draft.lines }, write = { draft.lines = it }, commit = commit,
                 valueText = { it.roundToInt().toString() },
                 range = lines.first.toFloat()..lines.last.toFloat(), step = 1f, initial = baseline.maxLines.toFloat(),
             )
+            SettingsRowDivider()
             SteppedDisplaySlider(
                 label = stringResource(R.string.grid_text_vertical),
                 read = { draft.y }, write = { draft.y = it }, commit = commit,
                 valueText = { positionText(it, R.string.grid_text_top, R.string.grid_text_bottom) },
                 range = 0f..1f, step = POSITION_STEP, initial = baseline.y,
             )
+            SettingsRowDivider()
             SteppedDisplaySlider(
                 label = stringResource(R.string.grid_text_horizontal),
                 read = { draft.x }, write = { draft.x = it }, commit = commit,

@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SettingsGroupedList
+import com.lingion.sleepy.ui.component.SettingsRowDivider
 import com.lingion.sleepy.ui.component.SettingsGroupedContent
 import com.lingion.sleepy.ui.component.SettingToggleRow
 import com.lingion.sleepy.R
@@ -141,6 +142,7 @@ fun GeneralSettingsScreen(onBack: () -> Unit) {
                         },
                     )
                     if (undoDepth > 0) {
+                        SettingsRowDivider()
                         TextField(
                             value = customDepth,
                             onValueChange = { value ->

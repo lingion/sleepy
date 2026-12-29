@@ -63,6 +63,7 @@ import com.lingion.sleepy.ui.component.settingsSection
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SettingsGroupedList
 import com.lingion.sleepy.ui.component.SettingsListRow
+import com.lingion.sleepy.ui.component.SettingsRowDivider
 import com.lingion.sleepy.R
 import com.lingion.sleepy.data.parser.ExportSource
 import com.lingion.sleepy.data.parser.ScheduleExporter
@@ -568,6 +569,7 @@ internal fun ExportItem(
         )
         return
     }
+    if (showTopSeparator) SettingsRowDivider(SettingsLayout.dividerInset)
     val colors = MaterialTheme.colorScheme
     Row(
         modifier = Modifier

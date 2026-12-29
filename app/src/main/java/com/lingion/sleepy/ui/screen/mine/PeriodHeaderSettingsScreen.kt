@@ -41,6 +41,7 @@ import com.lingion.sleepy.ui.component.SettingsFlatCard
 import com.lingion.sleepy.ui.component.SettingsFooter
 import com.lingion.sleepy.ui.component.SettingToggleRow
 import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.SettingsRowDivider
 import com.lingion.sleepy.ui.component.periodHeaderCardShape
 import com.lingion.sleepy.ui.component.rememberGridPreviewMetrics
 import com.lingion.sleepy.ui.theme.SleepyTheme
@@ -119,6 +120,7 @@ fun PeriodHeaderSettingsScreen(onBack: () -> Unit) {
                                 valueText = { percent(it) },
                                 range = AppPrefs.PERIOD_HEADER_SIZE_RANGE, step = 0.05f, initial = fontScaleBaseline,
                             )
+                            SettingsRowDivider()
                             SteppedDisplaySlider(
                                 label = stringResource(R.string.appearance_header_width),
                                 read = { widthScale }, write = { widthScale = it },
@@ -149,7 +151,7 @@ fun PeriodHeaderSettingsScreen(onBack: () -> Unit) {
                         )
                     }
                     if (layout == "three_line") {
-                        DisplayBlock {
+                        DisplayBlock(showTopSeparator = true) {
                             Text(
                                 stringResource(R.string.appearance_header_hanging, String.format("%+.1f", hangingUnits)),
                                 style = SettingsLayout.itemStyle,

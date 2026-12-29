@@ -29,6 +29,7 @@ import com.lingion.sleepy.ui.component.SettingsFooter
 import com.lingion.sleepy.ui.component.SleepySubpageScaffold
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.SettingsRowDivider
 import com.lingion.sleepy.ui.component.SettingsSection
 import com.lingion.sleepy.ui.component.SettingsChoiceControl
 import com.lingion.sleepy.util.AppPrefs
@@ -78,6 +79,7 @@ fun ScheduleDisplayContent(
             )
         }
         if (section == DisplayStyleSection.ALL || section == DisplayStyleSection.WEEK) {
+            if (section == DisplayStyleSection.ALL) SettingsRowDivider()
             DisplaySlider(
                 label = stringResource(R.string.settings_pill_week_scale), value = weekScale,
                 valueText = "${(weekScale * 100).toInt()}%", range = 0.7f..1.3f,
@@ -90,6 +92,7 @@ fun ScheduleDisplayContent(
             )
         }
         if (section == DisplayStyleSection.ALL || section == DisplayStyleSection.GRID) {
+            SettingsRowDivider()
             DisplaySlider(
                 label = stringResource(R.string.settings_pill_corner), value = cornerRatio,
                 valueText = "${(cornerRatio * 100).toInt()}%", range = 0f..2f,
@@ -103,6 +106,7 @@ fun ScheduleDisplayContent(
         }
         if (section == DisplayStyleSection.ALL || section == DisplayStyleSection.CONFLICT) {
             if (section == DisplayStyleSection.ALL) {
+                SettingsRowDivider()
                 // 冲突课程样式 — 课表显示 Section 的下级分组: 子标题降级为 labelMedium/
                 // onSurfaceVariant, 与上面三个滑杆区分开, 三档分段+参数滑杆都从属于它。
                 Text(
@@ -127,6 +131,7 @@ fun ScheduleDisplayContent(
                     },
                 )
             }
+            SettingsRowDivider()
             when (conflictStyle) {
                 "stack" -> DisplaySlider(
                     label = stringResource(R.string.settings_conflict_stack_inset), value = conflictStackInset,
@@ -231,7 +236,7 @@ fun ScheduleDisplayScreen(
                         expanded = conflictExpanded,
                         onToggle = { conflictExpanded = !conflictExpanded },
                     ) {
-                        DisplayBlock {
+                        DisplayBlock(showTopSeparator = true) {
                             ScheduleDisplayContent(
                                 section = DisplayStyleSection.CONFLICT,
                             )

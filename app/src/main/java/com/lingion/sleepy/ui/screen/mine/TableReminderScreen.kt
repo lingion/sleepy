@@ -47,6 +47,7 @@ import com.lingion.sleepy.ui.component.SettingsCard
 import com.lingion.sleepy.ui.component.SettingsGroupedList
 import com.lingion.sleepy.ui.component.SettingsGroupedContent
 import com.lingion.sleepy.ui.component.SettingsListRow
+import com.lingion.sleepy.ui.component.SettingsRowDivider
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.R
 import com.lingion.sleepy.SleepyApp
@@ -168,6 +169,7 @@ internal fun TableReminderContent(
     val classicContent: @Composable ColumnScope.() -> Unit = {
         Text(
             stringResource(if (masterEnabled) R.string.table_reminder_subtitle else R.string.table_reminder_master_off),
+            modifier = if (embeddedInGroup) Modifier.padding(bottom = SettingsLayout.controlGap) else Modifier,
             style = SettingsLayout.descriptionStyle,
             color = colors.onSurfaceVariant,
         )
@@ -181,6 +183,7 @@ internal fun TableReminderContent(
         }
         tables.orEmpty().forEach { table ->
             key(table.id) {
+                if (embeddedInGroup) SettingsRowDivider()
                 val enabled = table.id !in pending
                 val interactions = remember { MutableInteractionSource() }
                 Row(

@@ -69,6 +69,7 @@ import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SettingsGroupedList
 import com.lingion.sleepy.ui.component.SettingsGroupedContent
 import com.lingion.sleepy.ui.component.SettingsListRow
+import com.lingion.sleepy.ui.component.SettingsRowDivider
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
@@ -626,7 +627,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                         )
 
                         if (beforeClassEnabled) {
-                            SubDivider(beforeListRow = false)
+                            SettingsRowDivider()
                             // Free-input minutes field
                             Row(
                                 modifier = Modifier
@@ -671,7 +672,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                                 color = colors.onSurfaceVariant,
                                 modifier = Modifier.padding(bottom = SettingsLayout.rowInset)
                             )
-                            SubDivider(beforeListRow = false)
+                            SettingsRowDivider()
                             // 形态互斥 tab (用户 2026-10-17 指令: 旧双开关下 banner 被 fluid
                             // 静默吞掉, 改分段二选一): 横幅 = 普通可划通知, 天然兼容手环同步;
                             // 流体云 = Android 16 promoted 实况卡片, 带实验标签, 用户自选即
@@ -730,7 +731,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                                 )
                             }
                             if (fluidEnabled) {
-                                SubDivider(beforeListRow = false)
+                                SettingsRowDivider()
                                 Column(
                                     // 末尾是文字按钮时, 按钮的触控占位已经留出下边距。
                                     modifier = Modifier.fillMaxWidth().padding(
@@ -774,6 +775,8 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                                     // 让用户当场验证岛/胶囊是否出现, 不用等课前窗口。
                                     // testing 状态提升到 composable 顶层 fluidTesting —
                                     // 授权 launcher 回调 (composable 作用域) 也要置它。
+                                    Spacer(Modifier.height(SettingsLayout.controlGap))
+                                    SettingsRowDivider()
                                     Text(
                                         stringResource(R.string.settings_reminder_test_compatibility),
                                         style = SettingsLayout.itemStyle,
@@ -965,7 +968,6 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                         )
 
                         if (dailyEnabled) {
-                            SubDivider()
                             ReminderToggleRow(
                                 title = stringResource(R.string.reminder_daily_today_toggle_title),
                                 subtitle = stringResource(R.string.reminder_daily_today_toggle_sub),
@@ -982,7 +984,6 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                                 example = todayPreviewText,
                                 onClick = { timePickerTarget = DailyReminderTimeTarget.Today }
                             )
-                            SubDivider()
                             ReminderToggleRow(
                                 title = stringResource(R.string.reminder_tomorrow_toggle_title),
                                 subtitle = stringResource(R.string.reminder_tomorrow_toggle_sub),
@@ -1018,7 +1019,6 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                             },
                         )
                         if (dateRulesEnabled) {
-                            SubDivider()
                             ReminderToggleRow(
                                 title = stringResource(R.string.reminder_date_rules_public_holiday),
                                 subtitle = "",
@@ -1064,6 +1064,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                                 }
                             )
                             // 假期规则仍是二级设置页入口；共享包装器按当前样式呈现。
+                            SettingsRowDivider()
                             SleepyGlassActionButton(
                                 onClick = onOpenHoliday,
                                 tonal = true,
@@ -1245,6 +1246,7 @@ internal fun ReminderTimeRow(label: String, time: String, example: String, onCli
         )
         return
     }
+    SettingsRowDivider()
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1297,6 +1299,7 @@ private fun ReminderToggleRow(
         )
         return
     }
+    if (showTopSeparator) SettingsRowDivider()
     ReminderHeaderRow(title, subtitle, checked, onCheckedChange, enabled = enabled)
 }
 
@@ -1387,17 +1390,6 @@ private fun IconBox(icon: ImageVector, color: androidx.compose.ui.graphics.Color
             modifier = Modifier.size(18.dp)
         )
     }
-}
-
-@Composable
-private fun SubDivider(beforeListRow: Boolean = true) {
-    val glass = SettingsLayout.isGlasmioSettings
-    // Glass list rows draw their own top separator; other sections still need one.
-    if (glass && beforeListRow) return
-    androidx.compose.material3.HorizontalDivider(
-        color = if (glass) SettingsLayout.separatorColor()
-            else MaterialTheme.colorScheme.outline.copy(alpha = SleepyTheme.Alpha.hairline)
-    )
 }
 
 @Composable

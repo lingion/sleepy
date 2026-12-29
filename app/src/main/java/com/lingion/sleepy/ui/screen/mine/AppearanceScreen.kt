@@ -61,6 +61,7 @@ import com.lingion.sleepy.console.ui.dbgTag
 import com.lingion.sleepy.ui.component.HueSlider
 import com.lingion.sleepy.ui.component.SettingsFlatCard
 import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.SettingsRowDivider
 import com.lingion.sleepy.ui.component.SettingsGroupedList
 import com.lingion.sleepy.ui.component.SettingsListRow
 import com.lingion.sleepy.ui.component.settingsSection
@@ -641,6 +642,7 @@ internal fun CourseColorSection(
                 dbgTagPrefix = "course_color_segment",
             )
             if (!colorless && mode == AppPrefs.COURSE_COLOR_MODE_CUSTOM) {
+                SettingsRowDivider()
                 // 幽灵基线 (spec §3.1 色相变体): remember 落在 if 块内 = CUSTOM 编辑区
                 // 首次进组合时刻的 seed; 离开再进 (块销毁重建) 基线重算 — 同"进页时刻"语义。
                 val hueBaseline = remember { seed.coerceAtLeast(0f) }
