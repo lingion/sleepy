@@ -67,7 +67,7 @@ jobs:
           python-version: '3.12'
       - run: pip install --disable-pip-version-check Pillow numpy
       - run: python3 -m unittest discover -s scripts -p test_scroll_stitch.py
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: ${{ inputs.apk_artifact || 'readme-apk' }}
           path: apk
@@ -118,7 +118,7 @@ jobs:
           python-version: '3.12'
       - run: pip install --disable-pip-version-check Pillow
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           pattern: shots-*
           path: shots
