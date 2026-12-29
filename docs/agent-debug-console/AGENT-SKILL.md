@@ -64,7 +64,7 @@ mock 清空 + catalog 覆盖层清空；其余课表（含触发器产物"流体
 prefs 不动。导入草稿默认保留, 请求体带 `includeDrafts:true` 才全清。
 撤回栈: 只动 `console:` 表的 data-ops 写入与复位删表不拍撤回快照; 改动其他课表照常可在应用内撤回。
 
-## 验收清单（SPEC §8, 装 debug 包 `com.lingion.sleepy.debug`）
+## 验收清单（安装 debug 包 `com.lingion.sleepy.debug`）
 
 [ConsoleAcceptanceAndroidTest](../../app/src/androidTest/java/com/lingion/sleepy/console/ConsoleAcceptanceAndroidTest.kt) 包含四项设备测试。
 
@@ -76,5 +76,5 @@ prefs 不动。导入草稿默认保留, 请求体带 `includeDrafts:true` 才�
 选择器与教务模拟另有 [JVM 测试](../../app/src/test/java/com/lingion/sleepy/console/)。设备测试没有逐行比对本文的端点表。
 
 人工（需真机与截图, 存 `docs/agent-debug-console/evidence/`）：
-- M1 = SPEC#2：注入课 2 分钟后真实收到课前通知并截图。
-- M2 = SPEC#6：release 包未解锁 `nc -z` 拒连 → 连点+enable 解锁 → tap 可用 → 杀进程重启又拒连。
+- M1：注入课 2 分钟后真实收到课前通知并截图。
+- M2：release 包未解锁 `nc -z` 拒连 → 连点+enable 解锁 → tap 可用 → 杀进程重启又拒连。

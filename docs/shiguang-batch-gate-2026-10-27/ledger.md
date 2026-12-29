@@ -175,14 +175,12 @@ jw.dlutci.edu.cn/jwapp/sys/emaphome 同 host。SchoolDomainMatch 按域名
 fail-closed 拦回 pending 是正确裁决。转设承接关系若需开闸, 走
 school_catalog_renames 显式映射 + 官方证据批, 不走批量探针。
 
-## 复现命令
+## 现行检查
 
-```
-python3 -I scripts/shiguang_batch_promote.py --dry-run
-python3 -I scripts/shiguang_batch_promote.py
-python3 scripts/generate_school_catalog.py && python3 scripts/generate_school_catalog.py --check
-python3 -m unittest test_catalog_ownership   # scripts/, 45 tests OK
-./gradlew :app:testDebugUnitTest --tests Schools179CrossValidationTest \
-  --tests SchoolsJsonConsistencyTest --tests XjuPostgraduateAdmissionTest \
-  --tests AboutLicenseAttributionTest
+本台账保存 2026-10-27 的批次结果。当前适配状态见[学校目录](../schools-list.md)，生成规则见[目录维护说明](../catalog/README.md)。
+
+```sh
+python scripts/generate_school_catalog.py --check
+python -m unittest discover -s scripts -p test_catalog_ownership.py
+python scripts/test_attributions.py
 ```

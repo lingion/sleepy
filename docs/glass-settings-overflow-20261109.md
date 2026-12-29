@@ -19,17 +19,11 @@ SettingsFlatCard 的整棵内容树原来被 clip 裁剪。分段镜片在横拖
 
 ## 验证记录
 
-SettingsFlatCardOverflowTest 使用真实卡片、真实分段器和实际按住横拖手势。
+当时的回归测试使用真实卡片、分段器和横拖手势。
 测试必须先观察到镜片越过卡片至少 2dp，再比较未裁剪边界与可见边界，避免未触发溢出时误通过。
 旧实现运行一项测试，实际失败于裁剪断言：镜片完整右边界为 306.6455dp，可见右边界为 304dp，卡片右边界也为 304dp。
 这次运行复现了约 2.65dp 的裁切，不是只比较源码或复算弹簧公式。
-修复后运行以下定向命令，六项测试通过，零失败、零错误、零跳过。
-
-```sh
-./gradlew :app:testDebugUnitTest --tests com.lingion.sleepy.ui.component.SettingsFlatCardOverflowTest --tests com.lingion.sleepy.ui.component.SettingsLayoutTest --tests com.lingion.sleepy.ui.component.SegmentedSwitcherDragTest.classicModeDoesNotTakeOverDraggingOrFloatTheThumb --offline --max-workers=2 --console=plain
-```
-
-新增一项测试验证真实卡片的横拖镜片完整可见。已有四项设置布局测试和一项经典模式手势测试继续通过。
+修复后，横拖镜片、设置布局与经典模式手势共六项测试通过。
 没有运行全量测试、模拟器或设备测试。未验证设备像素与真机表现。
 
 ## 用户要求与实现核对

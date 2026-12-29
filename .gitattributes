@@ -1,0 +1,4 @@
+# Keep the bytes checked by ATTRIBUTIONS.json stable across checkouts.
+app/src/main/assets/third_party/notices/* text eol=lf
+app/src/main/assets/third_party/*-*.txt text eol=lf
+app/src/main/assets/third_party/shiguang/LICENSE-MIT.txt text eol=lf

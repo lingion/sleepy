@@ -21,29 +21,7 @@
 - 主标签滚动状态探针：页面完成退出并被移除后，两页各自的滚动位置仍可恢复；快速切回也不丢失。
 - 首版快速反向切换的 4 个像素用例均失败，补充透明度处理后通过。不是只检查动画结束后的截图或源码字符串。
 
-相关回归和构建命令（PowerShell）：
-
-```powershell
-.\gradlew.bat :app:testDebugUnitTest `
-  --tests '*TabContentTransitionPixelTest' `
-  --tests '*MainTabsTransitionContractTest' `
-  --tests '*BackRestoreSaveableContractTest' `
-  --tests '*TabletMasterDetailContractTest' `
-  --tests '*NavHostMigrationContractTest' `
-  --tests '*ScheduleViewModeSessionContractTest' `
-  --tests '*ScheduleReturnRestoreRaceContractTest' `
-  --tests '*SleepyMotionTest' `
-  --tests '*StateSwapMotionContractTest' `
-  --tests '*ScheduleMotionContractTest' `
-  :app:assembleDebug --console=plain
-```
-
-结果：**80 tests，0 failures，0 errors，0 skipped；BUILD SUCCESSFUL**。
-
-- 日志：`build/tab-transition-verification.log`
-- 测试报告：`app/build/reports/tests/testDebugUnitTest/index.html`
-- 通用 Debug 包：`app/build/outputs/apk/debug/app-universal-debug.apk`
-- `git diff --check` 通过。本阶段只运行相关测试，提交前的全量单测和 lint 结果见[整体验证](float-origin-drop-verification.md#提交前整体验证)。
+当时的 80 项测试全部通过，Debug 构建成功。现有像素回归可用 `./gradlew :app:testDebugUnitTest --tests '*TabContentTransitionPixelTest'` 运行。完整构建记录见[整体验证](float-origin-drop-verification.md#提交前整体验证)。
 
 ## 尚未完成的真机验收
 

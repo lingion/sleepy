@@ -14,7 +14,7 @@
 | OPPO | ❌ 无官方开源 demo | Gitee"原子组件"检索空 | TikTok(cxxsheng), Snapchat(meltingscales), oplus 权限(DroidDumps) | oplus_ossi_dump |
 | vivo | ❌ 无官方 demo | com.vivo.atomiccomponent/OriginOS demo 检索空 | — | 社区: bbs 38782885;图标拉长考据 wenku |
 | **小米** | dev.mi.com 文档 codelabs | ghhccghk/HyperFocusNotifDemo(接入 demo) | — | **HyperCeiler 5.4k★, MiuiHome, Mods-Center 198★** |
-| **魅族** | **FlymeOS/flyme-release 172★(官方)** | Live-Block/Flyme-FreeForm 182★, FlymeHelper 39★ | — | FlymeFreeform 92★(移植 ColorOS) |
+| **魅族** | **FlymeOS/flyme-release 172★(官方)** | Live-Block/Flyme-FreeForm 182★, FlymeHelper 39★ | — | Flyna（原 FlymeFreeform，移植 ColorOS） |
 
 ## 文件索引
 

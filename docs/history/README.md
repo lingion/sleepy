@@ -1,6 +1,8 @@
 # 历史核验资料
 
-本目录集中保存 36 组学校适配与协议核验记录、ECUPL 协议审计补充，以及 [WakeUp 私有协议逆向工程总结](WAKEUP_REVERSE_ENGINEERING_SUMMARY.md)和[完成报告](FINAL_SUMMARY.md)。各子目录保留原日期和文件结构，便于从解析器、测试样本和来源归属记录追溯证据。
+本目录保留各批次核验当天的源码路径和测试记录。维护现行署名请使用[致谢清单与官网导出流程](../attribution-audit/verification.md)。
+
+本目录集中保存学校适配与协议核验记录、ECUPL 协议审计补充，以及 [WakeUp 私有协议逆向工程总结](WAKEUP_REVERSE_ENGINEERING_SUMMARY.md)和[完成报告](FINAL_SUMMARY.md)。各子目录保留原日期和文件结构，便于从解析器、测试样本和来源归属记录追溯证据。
 
 这些文件记录核验当时的代码、入口和结论，包括名为 `current-code-state.md` 的快照。当前学校状态以[学校目录](../schools-list.md)和[目录生成清单](../catalog/manifest.json)为准；仍在维护的厂商资料见[厂商适配导航](../vendors/README.md)。
 
@@ -42,3 +44,6 @@
 | 2026-10-13 | [旧强智协议](old-qz-super-cross-verify-2026-10-13/) |
 | 2026-10-13 | [华南农业大学](scau-cross-verify-2026-10-13/) |
 | 2026-10-13 | [华东政法大学协议核验](wakeup-parity-ecupl-2026-10-13/)与[审计补充](ecupl-protocol-audit-2026-10-13.md) |
+| 2026-10-27 | [南开大学](nankai-cross-verify-2026-10-27/) |
+| 2026-11-27 | [WakeUp 协议审计](wakeup-protocol-audit-2026-11-27/) |
+| 2026-12-03 | [v1.0.69 教务交叉核验](jw-v1069-cross-verify-2026-12-03/) |

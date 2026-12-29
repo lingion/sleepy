@@ -2,7 +2,7 @@
 
 整理日期为 2026 年 11 月 3 日。原始本地调研为 2026 年 10 月 21 日的《安卓端液态玻璃开源实现仓库》、`liquid-glass-dock-android-research.md` 与 `ios26-liquid-glass-android-spec.md`。这里保留引用来源及边界；历史星数、评分和性能判断不作为当前事实重新发布。
 
-完整仓库名称见 [致谢清单](../../ACKNOWLEDGEMENTS.md) 的液态玻璃调研部分。原调查也涉及 React Native、Flutter、GNOME、网页及注入模块路线；这些候选保留调研致谢，不表示 Sleepy 分发了其实现。Haze 曾用于早期原型，提交 ab3ef704 记录了移除，当前构建没有这项依赖。
+候选仓库见[液态玻璃调研](../../ACKNOWLEDGEMENTS.md#液态玻璃调研)。原调查也涉及 React Native、Flutter、GNOME、网页及注入模块路线；这些候选保留调研致谢，不表示 Sleepy 分发了其实现。Haze 曾用于早期原型，提交 ab3ef704 记录了移除，当前构建没有这项依赖。
 
 ## 官方设计与 API 资料
 
@@ -22,6 +22,6 @@ FLClash 的几何、样式、着色器和底栏交互移植在提交 c2490785 �
 
 SleepDown 当前许可与第三方声明于 2026 年 11 月 3 日通过 GitHub API 读取。保留的上游声明描述的是 SleepDown 的内容，不能据此宣称 Sleepy 使用了其中的 Shizuku、Miuix 或 WebDAV 依赖。
 
-## 本次来源复核
+## 当前界面依赖
 
-GitHub 仓库元数据与本仓库引用记录交叉核对后，保留了 192 项补充来源。历史记录中的 JetIsland 链接已修正为 cengiztoru/JetIsland_Dynamic-Island-Jetpack-Compose，VLC 项目链接已修正为 videolan/vlc-android，Mifos Mobile 链接已修正为 openMF/mifos-mobile；原始拼写保存在清单的 historical_name 字段。Signal-Chat-Backup、miosegit/MiPushSDK 与 ECSA-Thu 的历史地址本次未确认，不将搜索到的同名或相似项目替换为原来源。
+悬浮底栏、顶栏与玻璃控件使用 [Glasmio](glasmio.md)。[GlasmioChromeBridge.kt](../../app/src/main/java/com/lingion/sleepy/ui/component/liquidglass/GlasmioChromeBridge.kt) 连接界面与渲染模块。来源分类和许可文件见[核对记录](verification.md)。

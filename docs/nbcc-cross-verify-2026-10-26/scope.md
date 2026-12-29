@@ -29,7 +29,7 @@
 - [ ] Step 2 检索矩阵全跑,candidates.json 全量纳入(唯一否决: archived ∧ pushed>10y)
 - [ ] 每个候选一份 schema 化 verdict(findings.json 与 candidates 1:1)
 - [ ] protocol-matrix.md ≥1 form(WebVPN 登录链横向对比)
-- [ ] Step 5.5 致谢前置: 触达仓库全部进 LicenseScreen + 6 语 strings + AboutLicenseAttributionTest(动手改代码之前)
+- 研究仓库的署名见[历史教务致谢](../attribution-audit/legacy-credits.json)和[来源清单](../../ACKNOWLEDGEMENTS.md)。
 - [ ] 修复方案有证据支撑: NBCC 学生实际路径(PC 直连 / 门户+换票注入 / 密码传递器)三选一或如实 pending
 - [ ] fixture N form × 反例 + 回归测试;跨语言 invariant(Kotlin pattern ≡ JS literal 逐字符)
 - [ ] `./gradlew :app:testDebugUnitTest` 全绿 + lint 0 新增 warning

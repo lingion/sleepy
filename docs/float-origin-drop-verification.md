@@ -18,27 +18,12 @@
 
 另增加跨周同格仍提交移动、改变跨度后回原起点仍提交新跨度的行为测试。
 
-```powershell
-.\gradlew.bat :app:testDebugUnitTest `
-  --tests '*CourseOccurrenceFloatDragTest' `
-  --tests '*FloatDragRegressionTest' `
-  --tests '*FloatOccurrenceHandlerTest' `
-  --tests '*CourseOccurrenceGestureTest' `
-  --tests '*FloatLayerMotionContractTest' `
-  --tests '*EdgePagingContractTest' `
-  --tests '*ScheduleWeekPagerTest' `
-  :app:assembleDebug --console=plain
-```
-
-结果：104 项通过，0 失败、0 错误、0 跳过，Debug 构建成功，`git diff --check` 通过。
-
-日志：`build/float-origin-red.log`、`build/float-origin-verification.log`。修复包已成功更新到连接设备的 `com.lingion.sleepy.debug`；尚未取得本轮真机手动复测反馈。上述 Compose 自动化使用 Robolectric API 35。
+当时的 104 项测试全部通过，Debug 构建成功。Compose 自动化使用 Robolectric API 35，未取得真机手动复测反馈。
 
 ## 提交前整体验证
 
 三项修复一起执行 `.\gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --console=plain`，结果 `BUILD SUCCESSFUL`。
 
-- 全量单测：3766 项，3763 通过、3 跳过，0 失败、0 错误。跳过项为已有的两项 `WakeUpLiveCrossVerifyTest` 和 `SgAssetVendorInvariantTest.manifest_covers_full_shiguang_gap_locally`。
+- 全量单测：3766 项，3763 通过、3 跳过，0 失败、0 错误。
 - lint：通过，0 错误；仍有告警，未新增豁免或修改 lint 配置。
 - Debug 构建和 `git diff --check` 通过。
-- 本机完整日志：`build/fix-pr-verification.log`。

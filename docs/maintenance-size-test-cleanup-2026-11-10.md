@@ -1,6 +1,6 @@
 # Sleepy 测试与安装包精简记录
 
-本次工作以 Android 提交 `77b878fd5c8903a3f201ea938b3b152de4c4fbc0` 和 sleepy-site 提交 `256f42194592656b93b64c7e1e19240ae9c2f5ea` 为固定基线。全程使用一个执行链，没有并行代理、并行构建或并行测试。
+本次工作以 Android 提交 `77b878fd5c8903a3f201ea938b3b152de4c4fbc0` 和 sleepy-site 提交 `256f42194592656b93b64c7e1e19240ae9c2f5ea` 为固定基线。
 
 ## 验收条件
 
@@ -28,33 +28,7 @@ Release 开启资源裁剪，收紧 Serialization 和 WorkManager 的全包保�
 
 应用关于页的开源声明入口打开 `https://sleepy.is-my.app/licenses/`。保留旧版保存的 License 路由类型，恢复旧导航状态时显示关于页，避免序列化恢复失败。
 
-网站承接 192 项来源、7 位贡献者、17 组跨校参考、51 组学校致谢，以及原来的六语言完整声明。许可原文继续随应用分发，并可从官网读取。历史链接的未确认状态继续显示。原始历史数据保存在 `docs/attribution-audit/legacy-credits.json`。
-
-页面位置和顺序如下：
-
-```text
-应用关于页
-  开源声明链接
-
-官网开源页
-  页面标题与区块导航
-  许可证及声明原文
-  贡献者
-  当前来源与研究参考
-  历史跨校参考、学校致谢、完整声明
-  页脚及语言切换
-```
-
-维护来源清单后，在 Android 仓库依次执行：
-
-```sh
-python3 scripts/generate_attributions.py
-python3 scripts/export_licenses.py --site /path/to/sleepy-site
-python3 scripts/generate_attributions.py --check
-python3 scripts/export_licenses.py --site /path/to/sleepy-site --check
-```
-
-网站的中文页面为 `/licenses/`，英文页面为 `/en/licenses/`。先部署网站，再发布带新入口的应用。初次检查仅准备源码。后续按用户部署指令，官网许可迁移 PR48 和 Material 打磨 PR50 已合并；生产部署 732f8e9bd24ab0a882c4fc15885628360857cea7 于2026年11月10日11:21 UTC成功。
+当前来源、贡献者和许可文件见[引用来源与致谢](../ACKNOWLEDGEMENTS.md)。维护、验证与网站导出步骤见[核对记录](attribution-audit/verification.md)。
 
 ## 实测体积和解析速度
 
@@ -93,22 +67,6 @@ Go 测试函数从 44 个减至 39 个。删除普通测试中下载浏览器后
 
 网站最终 `npm run check` 零错误、零警告、2 条提示，`npm run build` 构建 11 页成功；`npm test -- --maxWorkers=1 --no-file-parallelism` 共 31 文件、487 项通过。Cloudflare 本地预渲染首次失败原因是 IPv6 回环请求未匹配现有代理绕过规则，仅在构建命令的 `NO_PROXY` 与 `no_proxy` 补入 `[::1]` 后通过，没有修改系统配置。
 
-浏览器实查中英文页面在 320 像素及桌面宽度无横向溢出，192 项来源、7 位贡献者、折叠展开、语言切换和 GPL 原文入口均通过。全部 7 份许可原文的静态文件存在且与来源字节相等。
+迁移时检查了中英文页面在 320 像素及桌面宽度下的显示、分组折叠、语言切换和 GPL 原文入口。导出的许可文件与当时的来源逐字节一致。
 
 模拟器先确认没有正式包名的数据，保留既有 Debug 包。安装本轮基线 Release 包创建测试课表，再覆盖安装优化包，课表仍在，关于页成功发出指向官网许可页的 `ACTION_VIEW`。两个包的本地证书相同。没有清数据或卸载。该冒烟不代替真机登录、全部小组件行为或正式签名验证。
-
-## 用户原话与实现行为核验
-
-| 用户要求 | 实现与验证 |
-| --- | --- |
-| 单并发 | 单一执行链，构建、测试串行，没有子代理。 |
-| 删除无效、重复、错误及妨碍贡献的测试 | JVM 净删除 628 项和 88 个文件，另删除 12 项旧文档测试和 5 项 Go 测试，保留真实解析、数据和交互覆盖。清理复制目录、默认下载浏览器和自替换测试文件的贡献障碍。 |
-| 精简体积和优化速度 | 四种 APK 减少约 31%，14 张预览逐像素相等；城市映射保持相等，真实解析的本机 JVM 耗时下降。 |
-| 开源声明挪到 sleepy-site，应用给超链接 | 双语官网页与页脚入口已实现，192 项来源和六语历史声明完整归档，原始许可仍随包分发，模拟器确认打开新链接。 |
-
-Android 源码位于 `/Users/lingion_k/.codex/worktrees/sleepy-size-test-cleanup-20261110/sleepy`，网站源码位于 `/Users/lingion_k/.codex/worktrees/sleepy-site-licenses-20261110/sleepy-site`。原本的主检出没有用于本轮编辑。证据目录为 `/Users/lingion_k/.codex/reports/sleepy-size-test-cleanup-20261110`，机器记录见 `final-verification.json`。网站必须先部署，再发布带新链接的 App；用户随后授权开PR合并。官网PR48、PR50及生产部署已经完成，本应用分支按该授权提交并等待CI后合并；未创建Android Release。
-
-
-## 后续官网部署验收
-
-官网PR50保留主线新增的应用到官网主题同步，固定402乘874视口和1206乘2622比例。最终35个测试文件520项通过，15页构建成功。生产15个页面320像素无横向溢出，完整应用在同源预览正常加载；8份清单和原文文件与本地逐字节相等。Android后续主线79d6f503d仅增加发布后触发官网更新的工作流，不改变本轮已验证的应用源码。

@@ -27,13 +27,7 @@
 
 最终版本已安装到连接设备。自动切页测试停止后，用户手动体验反馈：**“已经基本感觉不到”**。
 
-原始资料（本机 build 目录）：
-
-- `build/schedule-tab-perf/baseline/`：修改前九次 framestats 与 summary.json。
-- `build/schedule-tab-perf/selected-week-only/`：仅分页调整的对照。
-- `build/schedule-tab-perf/shared-text-cache/`：最终版本对照。
-- `build/schedule-tab-perf/sample.trace`：主线程方法采样。
-- `build/measure_schedule_tab.py`：测量脚本，从设备 UI 层级定位主标签后执行往返；仅用于该次已连接设备。
+现行测量步骤见[启动与导航性能基准](performance/nav-and-startup-benchmarks.md)。
 
 ## 自动化验证
 
@@ -41,22 +35,6 @@
 
 - `ScheduleWeekPagerTest`：运行真实分页容器和两种课表视图；首次进入及返回仅组合当前周，双向滑动正常，拖课状态下左右邻页存在。
 - `TimetableTextMeasurerTest`：超过默认缓存容量的实际文字测量跨标签销毁复用；字体缩放与布局方向变化后不复用旧几何。
-- `FloatDragRegressionTest` 改为使用生产分页容器，原始拖课和重新抓取浮动课程跨周测试均通过。
-- 网格浅／深色像素基线、表头布局、边缘翻页、课表状态恢复及标签转场中间帧回归均通过。
+- 跨周拖课、网格浅深色像素基线、表头布局、边缘翻页、课表状态恢复及转场中间帧回归当时均通过。
 
-```powershell
-.\gradlew.bat :app:testDebugUnitTest `
-  --tests '*ScheduleWeekPagerTest' `
-  --tests '*TimetableTextMeasurerTest' `
-  --tests '*FloatDragRegressionTest' `
-  --tests '*EdgePagingContractTest' `
-  --tests '*ScheduleReturnRestoreRaceContractTest' `
-  --tests '*ScheduleViewModeSessionContractTest' `
-  --tests '*TabContentTransitionPixelTest' `
-  --tests '*MainTabsTransitionContractTest' `
-  --tests '*PeriodHeader*Test' `
-  --tests '*CardsGridViewGoldenTest' --console=plain
-.\gradlew.bat :app:assembleDebug --console=plain
-```
-
-日志：`build/schedule-tab-verification.log`、`build/schedule-tab-build.log`。本阶段只运行相关测试，提交前的全量单测和 lint 结果见[整体验证](float-origin-drop-verification.md#提交前整体验证)。未单独测量普通翻周／上下滚动的帧时间。真机数据来自网格视图，两种视图的行为覆盖来自 Compose 测试。
+本阶段只运行相关测试，提交前的全量单测和 lint 结果见[整体验证](float-origin-drop-verification.md#提交前整体验证)。未单独测量普通翻周／上下滚动的帧时间。真机数据来自网格视图，两种视图的行为覆盖来自 Compose 测试。

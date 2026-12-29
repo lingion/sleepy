@@ -6,7 +6,7 @@ import java.util.Base64
 /**
  * WakeUp 分享口令协议的底层字节原语 — 拾光 GLOBAL_TOOLS/wake_up.js v6.1.70 的 Kotlin 等价实现。
  *
- * 出处: shiguang_warehouse `schools/resources/GLOBAL_TOOLS/wake_up.js`（致谢见 LicenseScreen）。
+ * 出处: shiguang_warehouse `schools/resources/GLOBAL_TOOLS/wake_up.js`（许可与署名见 ACKNOWLEDGEMENTS.md）。
  * 每个函数的输出与 vendor JS 逐字节相等，由 app/src/test/resources/jw/wakeup/vectors.json
  * （直接跑 vendor JS 生成的金标向量）锁定 — 教务跨仓验证 SOP 跨语言 invariant 铁律。
  *

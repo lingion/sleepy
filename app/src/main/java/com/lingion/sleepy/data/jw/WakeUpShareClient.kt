@@ -20,7 +20,7 @@ import java.net.URL
  * WakeUp 课程表分享口令在线客户端 — 拾光 GLOBAL_TOOLS/wake_up.js v6.1.70
  * wakeupDecodeShareCode / fetchAndParseData 的 Kotlin 等价实现。
  *
- * 出处: shiguang_warehouse `schools/resources/GLOBAL_TOOLS/wake_up.js`（致谢见 LicenseScreen）。
+ * 出处: shiguang_warehouse `schools/resources/GLOBAL_TOOLS/wake_up.js`（许可与署名见 ACKNOWLEDGEMENTS.md）。
  * 协议细节(两段 POST、头部、超时 15s、错误文案)与 vendor 逐条对齐;
  * 纯函数层在 WakeUpShareProtocol / WakeUpV6170Crypto, 金标向量锁定。
  * 口令、签名与 token 不落日志。

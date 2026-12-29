@@ -16,7 +16,7 @@ import com.lingion.sleepy.util.AppClock
  * API: https://unpkg.com/holiday-calendar/data/CN/{year}.json
  * 格式: {"year":2025,"region":"CN","dates":[{"date":"2025-01-01","name":"元旦","type":"public_holiday"}]}
  *
- * 数据源：https://gitcode.com/zy-mayong/publicHoliday (MIT, 商用 OK)
+ * 数据源为 cg-zhou/holiday-calendar 的 CN 数据集（https://github.com/cg-zhou/holiday-calendar，MIT）。
  */
 
 /** 带名称的节假日/补班日条目 */

@@ -59,7 +59,7 @@
       "verdict": "其 WakeUp 兼容层只做 profile 与登录元数据迁移, 不复制服务端解析器; 与 Sleepy 吸收管线边界一致",
       "code_carryover": false,
       "attribution_required": true,
-      "attribution_landed": ["app/src/main/java/com/lingion/sleepy/ui/screen/mine/LicenseScreen.kt (foundational-lumaschedule)", "app/src/main/res/values*/strings.xml x6 (about_license_body)", "app/src/test/java/com/lingion/sleepy/AboutLicenseAttributionTest.kt (FOUNDATIONAL_ATTRIBUTIONS)"],
+      "attribution_landed": ["docs/attribution-audit/legacy-credits.json (foundational-lumaschedule)", "scripts/test_attributions.py"],
       "prior_registration": "docs/history/new-urp-super-parser-cross-verify-2026-10-07/candidates.json:16443(同仓此前战役已登记 html_url)"
     }
   ],

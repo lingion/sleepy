@@ -1,4 +1,4 @@
-[evidence=B] https://github.com/appsfolder/livebridge · https://github.com/1812z/HyperIsland · https://github.com/D4vidDf/HyperBridge · https://github.com/abh80/smart-edge · https://github.com/cengiztoru/JetIsland 等(GitHub API 检索 2026-09-18, 星数/活跃度为当日快照)
+[evidence=B] https://github.com/appsfolder/livebridge · https://github.com/1812z/HyperIsland · https://github.com/D4vidDf/HyperBridge · https://github.com/abh80/smart-edge · https://github.com/cengiztoru/JetIsland_Dynamic-Island-Jetpack-Compose 等(GitHub API 检索 2026-09-18, 星数/活跃度为当日快照)
 
 # 跨厂商 · opensource-replicas.md
 
@@ -15,8 +15,8 @@
 | abh80/smart-edge | 234 | Kotlin | 2022(停更) | ① 悬浮窗 | 早期代表, NotificationListener+边缘条 |
 | agupta07505/SmartIsland | 179 | — | — | ① 悬浮窗 | 通用复刻 |
 | EvanKoe/expressive-cutout | 144 | — | 2025+ | ③ | Material Expressive 打孔屏岛 |
-| cengiztoru/JetIsland | 118 | Kotlin | 2022(停更) | ① 悬浮窗 | Jetpack Compose 教学级实现 |
-| TheSerphh/NothingLand | 87 | — | — | ① | Nothing OS 风格 |
+| cengiztoru/JetIsland_Dynamic-Island-Jetpack-Compose | 118 | Kotlin | 2022(停更) | ① 悬浮窗 | Jetpack Compose 教学级实现 |
+| sginit/NothingLand（原 TheSerphh/NothingLand） | 87 | — | — | ① | Nothing OS 风格 |
 | clearw5/Dynamic-Island.js | 15 | JS | — | Web | 网页模拟 |
 | NoobDigital/react-native-dynamic-island | 4 | RN | — | ① | RN 组件 |
 | MarcoZorn/lost-island | 2 | — | — | 桌面 | 跨桌面环境 |

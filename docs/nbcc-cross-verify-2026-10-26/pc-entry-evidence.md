@@ -74,7 +74,7 @@ final SchoolConfig nbccSchool = SchoolConfig(
 | 仓库 | License | 触达内容 |
 |---|---|---|
 | Wangxiaolu0716/class-schedule | 待查(README 自述个人自用去服务器版) | NBCC 入口/端点/参数体/成功判据 头号证据 |
-| LonelyMarch/OpenWakeUp | 待查(本仓既有致谢?需核 LicenseScreen) | xatu_shuwei 猜配源头证据(错误定性用) |
+| LonelyMarch/OpenWakeUp | [历史教务致谢](../attribution-audit/legacy-credits.json) | xatu_shuwei 猜配源头证据(错误定性用) |
 
 ## 6. 证据采集方法记录(可复用)
 

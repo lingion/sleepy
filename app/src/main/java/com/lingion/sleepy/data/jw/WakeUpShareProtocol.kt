@@ -19,7 +19,7 @@ import com.lingion.sleepy.util.AppClock
 /**
  * WakeUp 课程表分享口令协议 v6.1.70 — 拾光 GLOBAL_TOOLS/wake_up.js 的 Kotlin 等价实现。
  *
- * 出处: shiguang_warehouse `schools/resources/GLOBAL_TOOLS/wake_up.js`（致谢见 LicenseScreen）。
+ * 出处: shiguang_warehouse `schools/resources/GLOBAL_TOOLS/wake_up.js`（许可与署名见 ACKNOWLEDGEMENTS.md）。
  * 常量冻结自 WakeUP v6.1.70 官渠 APK 提取的公开协议参数（厂商公开常量, 非用户凭证）。
  * 口令、签名与 token 不落日志。
  *
