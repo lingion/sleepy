@@ -130,6 +130,8 @@ jobs:
           docker run --rm --cap-drop=ALL --security-opt=no-new-privileges \
             --user "$(id -u):$(id -g)" --workdir /workspace \
             -e HOME=/tmp -e GRADLE_USER_HOME=/tmp/gradle \
+            -e GITHUB_ACTIONS=true \
+            -e 'GRADLE_OPTS=-Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"' \
             -e JAVA_HOME=/opt/java -e ANDROID_HOME=/opt/android-sdk \
             -e JAVA_TOOL_OPTIONS=-Djavax.net.ssl.trustStore=/opt/java-cacerts \
             -e ANDROID_SDK_ROOT=/opt/android-sdk -e SLEEPY_DEBUG_KEYSTORE=/opt/debug.keystore \

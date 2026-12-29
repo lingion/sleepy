@@ -24,6 +24,9 @@ concurrency:
   group: release-apk-adhoc-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  GRADLE_OPTS: '-Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"'
+
 jobs:
   build:
     runs-on: ubuntu-latest
