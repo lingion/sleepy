@@ -24,6 +24,9 @@ concurrency:
   group: readme-screenshots-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.label.name != 'screenshots' && github.run_id || github.ref }}
   cancel-in-progress: true
 
+env:
+  GRADLE_OPTS: '-Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"'
+
 jobs:
   build:
     if: ${{ !inputs.apk_artifact && (github.event_name != 'pull_request' || github.event.label.name == 'screenshots') }}

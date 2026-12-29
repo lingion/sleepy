@@ -39,6 +39,12 @@ sdkmanager "platforms;android-37.0" "build-tools;36.0.0"
 3. 让 IDE、`ANDROID_HOME` 和 `local.properties` 的 `sdk.dir` 指向同一个 SDK。
 4. 命令行使用该 SDK 的 `cmdline-tools/latest/bin/sdkmanager`，避免 `PATH` 命中旧的 `tools/bin/sdkmanager`。参见 [sdkmanager 官方文档](https://developer.android.com/tools/sdkmanager)。
 
+### 构建内存
+
+本地 Gradle 和 Kotlin 守护进程的堆上限分别为 4 GiB 和 6 GiB。全量构建会同时编译多个变体，进程总内存还包括堆外开销和测试进程。要临时调整 Kotlin 堆，可运行 `./gradlew build -Pkotlin.daemon.jvmargs=-Xmx8g`。
+
+GitHub Actions 使用 3 GiB 的 Gradle 堆和 2 GiB 的 Kotlin 堆。新增构建工作流时，请沿用 [CI](.github/workflows/ci.yml) 的 `GRADLE_OPTS`。若在独立容器中运行 Gradle，还需将 `GRADLE_OPTS` 和 `GITHUB_ACTIONS=true` 传入容器。
+
 ### Windows
 
 PowerShell 和 CMD 都可以直接构建，不需要 WSL 或 Git Bash。JDK 按上文配置，再将 `ANDROID_HOME` 指向 SDK 根目录，或在项目根目录的 `local.properties` 里写 `sdk.dir=C:/Users/your-name/AppData/Local/Android/Sdk`（用正斜杠，换成实际路径，此文件已被 Git 忽略）。然后在项目根目录运行：
