@@ -1,6 +1,5 @@
 package com.lingion.sleepy.ui.component
 
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.selection.toggleable
 import com.lingion.sleepy.ui.theme.noRippleGlassClickable
 import androidx.compose.animation.AnimatedVisibility
@@ -306,12 +305,7 @@ private fun <T> SettingsChoiceRows(
             )
         } else {
             val glassColors = LocalGlassColors.current
-            if (index > 0) {
-                androidx.compose.foundation.layout.Box(
-                    Modifier.fillMaxWidth().height(1.dp)
-                        .background(glassColors.separator.copy(alpha = SleepyTheme.Alpha.inactive)),
-                )
-            }
+            if (index > 0) SettingsRowDivider()
             Row(
                 modifier = Modifier.fillMaxWidth()
                     .heightIn(min = SettingsLayout.minRowHeight)
@@ -379,7 +373,7 @@ fun DisplayModeOption(
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "displayModeOptionLabel",
     )
-    if (showTopSeparator) MaterialRowSeparator()
+    if (showTopSeparator) SettingsRowDivider(LocalMaterialOptionRowInset.current)
     Row(
         modifier = Modifier.fillMaxWidth().noRippleGlassClickable(onClick)
             .then(dbg?.let { Modifier.dbgTag(it, text = label, role = "radio") } ?: Modifier)
@@ -439,7 +433,7 @@ fun SettingToggleRow(
     }
     val colors = MaterialTheme.colorScheme
     val isLiquidGlass = LocalUiStyle.current == UiStyle.LiquidGlass
-    if (showTopSeparator) MaterialRowSeparator()
+    if (showTopSeparator) SettingsRowDivider(LocalMaterialOptionRowInset.current)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -458,15 +452,6 @@ fun SettingToggleRow(
         Switch(checked = checked, onCheckedChange = onCheckedChange,
             modifier = Modifier.then(dbg?.let { Modifier.dbgTag(it, text = label, role = "switch") } ?: Modifier))
     }
-}
-
-/** 经典样式下设置行之间的分隔线, 与 SettingsListRow 同一画法。 */
-@Composable
-private fun MaterialRowSeparator() {
-    HorizontalDivider(
-        modifier = Modifier.padding(horizontal = LocalMaterialOptionRowInset.current),
-        color = SettingsLayout.separatorColor(),
-    )
 }
 
 /** Form card: one bold title, optional description, then its fields. Not clipped, so a lifted glass lens may overflow. */

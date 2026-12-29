@@ -38,7 +38,6 @@ import com.lingion.sleepy.ui.component.liquidglass.glassButtonShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
@@ -67,6 +66,7 @@ import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SettingsGroupedList
 import com.lingion.sleepy.ui.component.SettingsListRow
+import com.lingion.sleepy.ui.component.SettingsRowDivider
 import com.lingion.sleepy.console.ui.dbgTag
 import com.lingion.sleepy.R
 import com.lingion.sleepy.ui.component.DatePickerField
@@ -661,10 +661,11 @@ internal fun HolidayTransferCard(
             )
             AccordionContent(expanded = expanded) {
                 Column(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    modifier = Modifier.padding(horizontal = SettingsLayout.cardInset).padding(bottom = SettingsLayout.rowInset),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     dates.forEach { date ->
+                        SettingsRowDivider()
                         HolidayTransferRow(
                             date = date,
                             targetDate = transfers.lastOrNull { it.sourceDate == date }?.targetDate,
@@ -691,6 +692,7 @@ internal fun HolidayTransferCard(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 dates.forEach { date ->
+                    SettingsRowDivider()
                     HolidayTransferRow(
                         date = date,
                         targetDate = transfers.lastOrNull { it.sourceDate == date }?.targetDate,
@@ -753,6 +755,7 @@ private fun HolidayOrphanCard(
             color = colors.onSurfaceVariant
         )
         entries.forEach { entry ->
+            SettingsRowDivider()
             Row(
                 modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -905,7 +908,7 @@ private fun HolidayRemovedCard(
                     )
                 ) { Text(stringResource(R.string.holiday_restore)) }
             }
-            if (index != segments.lastIndex) HorizontalDivider(color = colors.outlineVariant.copy(alpha = SleepyTheme.Alpha.hairline))
+            if (index != segments.lastIndex) SettingsRowDivider()
         }
     }
 }

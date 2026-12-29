@@ -43,6 +43,7 @@ import com.lingion.sleepy.ui.screen.mine.ReminderCard
 import com.lingion.sleepy.ui.screen.mine.ReminderHeaderRow
 import com.lingion.sleepy.ui.screen.mine.ReminderTimeRow
 import com.lingion.sleepy.ui.screen.mine.ReminderReliabilityCard
+import com.lingion.sleepy.ui.screen.mine.WeekDisplaySettings
 import com.lingion.sleepy.ui.screen.mine.WidgetSettingsScreen
 import com.lingion.sleepy.ui.screen.widget.WidgetEditAliasSection
 import com.lingion.sleepy.ui.screen.widget.WidgetEditScope
@@ -272,6 +273,40 @@ class SettingsLayoutTest {
         }
         for (label in listOf("课程名显示", "原名", "高级选项", "开启强制滚动（实验）？", "内嵌开关")) {
             assertEquals(label, box("page").left + px(16), bounds(label).left, 1f)
+        }
+    }
+
+    @Test fun week_settings_keep_one_inset_divider_between_visible_rows() {
+        for (style in UiStyle.entries) {
+            show(style) {
+                SettingsCard("周视图", expanded = true, onToggle = {}) { WeekDisplaySettings() }
+            }
+            for (step in 0..2) {
+                if (step > 0) compose.onNodeWithText("周视图两栏显示").performClick()
+                val labels = buildList {
+                    add("周视图")
+                    add("周视图缩放")
+                    add("周视图两栏显示")
+                    if (step == 1) {
+                        add("按天对半分")
+                        add("按课程数平衡")
+                    }
+                    add("周视图隐藏无课日")
+                    add("周视图显示别名")
+                }
+                val pixels = compose.onNodeWithTag("page").captureToImage().toPixelMap()
+                val inset = px(16).toInt()
+                labels.zipWithNext { above, below ->
+                    val start = (bounds(above).bottom - box("page").top).toInt()
+                    val end = (bounds(below).top - box("page").top).toInt()
+                    val lines = (start until end).filter { y ->
+                        val color = pixels[inset, y]
+                        pixels[inset - 1, y] != color && pixels[pixels.width - inset, y] != color &&
+                            (inset until pixels.width - inset).all { pixels[it, y] == color }
+                    }
+                    assertEquals("$style $above → $below", 1, lines.count { it - 1 !in lines })
+                }
+            }
         }
     }
 
