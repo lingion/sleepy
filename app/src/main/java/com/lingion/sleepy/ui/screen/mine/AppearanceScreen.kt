@@ -395,7 +395,7 @@ private fun SystemThemeCard(selected: Boolean, onClick: () -> Unit) {
                 Spacer(Modifier.height(4.dp))
                 Text(stringResource(R.string.theme_system_desc), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             }
-            if (selected) Icon(Icons.Outlined.Check, stringResource(R.string.selected), tint = colors.primary, modifier = Modifier.size(24.dp))
+            if (selected) Icon(Icons.Outlined.Check, stringResource(R.string.sleepy_selected), tint = colors.primary, modifier = Modifier.size(24.dp))
         }
     }
 }
@@ -432,7 +432,7 @@ internal fun PresetThemeCard(preset: ThemePreset, selected: Boolean, onClick: ()
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(preset.nameRes), style = SettingsLayout.itemStyle, color = colors.onSurface, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
-                    if (selected) Icon(Icons.Outlined.Check, stringResource(R.string.selected), tint = colors.primary, modifier = Modifier.size(20.dp))
+                    if (selected) Icon(Icons.Outlined.Check, stringResource(R.string.sleepy_selected), tint = colors.primary, modifier = Modifier.size(20.dp))
                 }
             }
         }
@@ -569,7 +569,7 @@ internal fun CustomThemeCard(
                         if (selected) {
                             Icon(
                                 Icons.Outlined.Check,
-                                stringResource(R.string.selected),
+                                stringResource(R.string.sleepy_selected),
                                 tint = colors.primary,
                                 modifier = Modifier.size(20.dp)
                             )

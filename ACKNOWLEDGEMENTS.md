@@ -2,13 +2,13 @@
 
 感谢为 Sleepy 提供源码、数据、协议资料、设计参考和反馈的作者、维护者与使用者。
 
-按 2026-12-29 的仓库基线 [`f0c0a615`](https://github.com/lingion/sleepy/commit/f0c0a615) 核对了 215 项来源。表格区分源码移植、构建与运行依赖、工具、数据和调研资料。调研记录包括未采用的方案。上游核验日期及方法见清单中各项的 `verification` 字段。
+按 2026-12-29 的仓库基线 [`f0c0a615`](https://github.com/lingion/sleepy/commit/f0c0a615) 核对了 217 项来源。表格区分源码移植、构建与运行依赖、工具、数据和调研资料。调研记录包括未采用的方案。上游核验日期及方法见清单中各项的 `verification` 字段。
 
 [源码与素材](#源码移植与素材来源) · [依赖与工具](#运行构建与测试依赖) · [运行时依赖](#运行时依赖) · [数据](#日历与地理数据) · [教务调研](#教务协议调研补充) · [随包声明](#随包保留的许可与声明)
 
 ## 源码来源声明
 
-液态玻璃的背景模块（:kyant-backdrop）基于 SleepDown课程表 修改；原作者：xiaomanjun233；原项目：https://github.com/xiaomanjun233/SleepDown-Schedule 。SleepDown 自有内容采用非商业、源码可见许可 1.1，Kyant 原始代码（2.0.0 基线 bebb11a9）保留 Apache-2.0，本地修改包括 Android 构建配置与 Compose 版本适配。渲染模块（:liquid-glass-runtime）移植 FLClash 的着色器、光学、几何与底栏交互，Kotlin 与 AGSL 移植保留 GPL-3.0。Flutter 超椭圆算法移植保留 BSD-3-Clause。悬浮底栏、顶栏与玻璃控件自 2026-12 起运行于 NEORUAA/Glasmio 0.1.4（Apache-2.0，io.github.neoruaa.glasmio:glasmio-ui），通过 GlasmioChromeBridge 与背景、渲染模块配合。许可与第三方声明原文随应用分发。
+液态玻璃的背景模块（:kyant-backdrop）基于 SleepDown课程表 修改；原作者：xiaomanjun233；原项目：https://github.com/xiaomanjun233/SleepDown-Schedule 。SleepDown 自有内容采用非商业、源码可见许可 1.1，Kyant 原始代码（2.0.0 基线 bebb11a9）保留 Apache-2.0，本地修改包括 Android 构建配置与 Compose 版本适配。渲染模块（:liquid-glass-runtime）移植 FLClash 的着色器、光学、几何与底栏交互，Kotlin 与 AGSL 移植保留 GPL-3.0。Flutter 超椭圆算法移植保留 BSD-3-Clause。悬浮底栏、顶栏与玻璃控件自 2026-12 起运行于 NEORUAA/Glasmio（Apache-2.0，io.github.neoruaa.glasmio:glasmio-ui），通过 GlasmioChromeBridge 与背景、渲染模块配合。许可与第三方声明原文随应用分发。
 
 SleepDown 的历史获取修订未记录。2026-11-14 比对的 42 个运行时文件与 README 均与修订 `d02898140327796946f2b140cb3ca87390595810` 一致，详见 [UPSTREAM.json](third-party/kyant-backdrop/UPSTREAM.json)。定制部分的分发许可兼容性仍未确认。ChinaGeoJson 的 MIT 许可适用于仓库代码，DataV 数据的再分发授权仍待确认。
 
@@ -50,6 +50,7 @@ SleepDown 的历史获取修订未记录。2026-11-14 比对的 42 个运行时�
 
 | 项目与作者 | 许可记录 | 用途 | 本仓库依据 |
 | --- | --- | --- | --- |
+| [XiaoTong6666/uihelper](https://github.com/XiaoTong6666/uihelper)，XiaoTong6666 | Apache-2.0 | 构建时使用修订 74d039b 的 SFCompose 图标裁剪脚本、测试及保留清单。 | [uihelper-sfcompose/README.md](third-party/uihelper-sfcompose/README.md)、[shrink.py](third-party/uihelper-sfcompose/shrink.py)、[app/build.gradle.kts](app/build.gradle.kts) |
 | [Kyant0/Shapes](https://github.com/Kyant0/Shapes)，Kyant0 | Apache-2.0 | 应用和两个本地渲染模块使用 io.github.kyant0:shapes:1.2.1 绘制形状。 | [app/build.gradle.kts](app/build.gradle.kts)、[kyant-backdrop/build.gradle.kts](third-party/kyant-backdrop/build.gradle.kts)、[runtime/build.gradle.kts](libraries/liquid-glass/runtime/build.gradle.kts) |
 | [LunabeeStudio/Lunabee_Compose_Android](https://github.com/LunabeeStudio/LBAndroid)，LunabeeStudio | Apache-2.0 | 提供 Kotlin 版 Material Color Utilities，坐标为 studio.lunabee.compose:material-color-utilities:1.10.0。 | [libs.versions.toml](gradle/libs.versions.toml)、[app/build.gradle.kts](app/build.gradle.kts)、[runtime/build.gradle.kts](libraries/liquid-glass/runtime/build.gradle.kts) |
 | [material-foundation/material-color-utilities](https://github.com/material-foundation/material-color-utilities)，material-foundation | Apache-2.0 | HCT 色彩算法的原始实现。 | [LiquidGlassStyle.kt](libraries/liquid-glass/runtime/src/androidMain/kotlin/com/lingion/sleepy/ui/component/liquidglass/LiquidGlassStyle.kt) |
@@ -80,7 +81,8 @@ SleepDown 的历史获取修订未记录。2026-11-14 比对的 42 个运行时�
 
 | 项目与作者 | 许可记录 | 用途 | 本仓库依据 |
 | --- | --- | --- | --- |
-| [NEORUAA/Glasmio](https://github.com/NEORUAA/Glasmio)，NEORUAA | Apache-2.0 | 悬浮底栏、顶栏和玻璃控件通过 GlasmioChromeBridge 等组件使用 glasmio-ui 0.1.4。 | [app/build.gradle.kts](app/build.gradle.kts)、[glasmio.md](docs/attribution-audit/glasmio.md)、[GlasmioChromeBridge.kt](app/src/main/java/com/lingion/sleepy/ui/component/liquidglass/GlasmioChromeBridge.kt) |
+| [NEORUAA/Glasmio](https://github.com/NEORUAA/Glasmio)，NEORUAA | Apache-2.0 | 悬浮底栏、顶栏和玻璃控件通过 GlasmioChromeBridge 等组件使用 glasmio-ui 0.1.7。 | [libs.versions.toml](gradle/libs.versions.toml)、[app/build.gradle.kts](app/build.gradle.kts)、[glasmio.md](docs/attribution-audit/glasmio.md)、[GlasmioChromeBridge.kt](app/src/main/java/com/lingion/sleepy/ui/component/liquidglass/GlasmioChromeBridge.kt) |
+| [Nevodev/SFCompose](https://github.com/Nevodev/SFCompose)，Bill Heitbrink | Apache-2.0 | Glasmio 图标使用的 SFCompose 渲染库。许可记录仅指渲染器代码。 | [glasmio.md](docs/attribution-audit/glasmio.md)、[AndroidManifest.xml](app/src/main/AndroidManifest.xml) |
 
 ## 日历与地理数据
 

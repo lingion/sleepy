@@ -147,7 +147,14 @@ class GlassGestureOwnershipTest {
         show("switch")
         control.performTouchInput { down(center); advanceEventTime(300); moveBy(Offset(0f, -100f)) }
         compose.runOnIdle { assertTrue("a vertical-first movement must scroll the page", scroll.value > 0) }
-        control.performTouchInput { moveBy(Offset(width * .65f, -80f)); moveBy(Offset(0f, 40f)); up() }
+        control.performTouchInput {
+            moveBy(Offset(width * .65f, -80f))
+            moveBy(Offset(0f, 40f))
+            // Hold after reversing direction so a return fling does not erase the scroll.
+            advanceEventTime(200)
+            move()
+            up()
+        }
         compose.runOnIdle {
             assertTrue(scroll.value > 0)
             assertFalse("a yielded scroll gesture must not toggle the switch", checked.value)

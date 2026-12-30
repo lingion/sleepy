@@ -30,7 +30,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -114,8 +117,13 @@ class GlassSwitchTest {
     }
 
     @Test fun keyboardActivationCommitsOnce() {
-        content { Control() }
-        control.performSemanticsAction(SemanticsActions.RequestFocus) { it() }
+        lateinit var inputMode: InputModeManager
+        content {
+            inputMode = LocalInputModeManager.current
+            Control()
+        }
+        compose.runOnIdle { assertTrue(inputMode.requestInputMode(InputMode.Keyboard)) }
+        control.performSemanticsAction(SemanticsActions.RequestFocus) { it() }.assertIsFocused()
         control.performKeyInput { pressKey(Key.Spacebar) }.assertIsOn()
         compose.runOnIdle { assertEquals(listOf(true), changes) }
     }
@@ -183,7 +191,7 @@ class GlassSwitchTest {
         }
     }
 
-    @Test fun quickTapStopsFlingAndTogglesWithTheSamePress() {
+    private fun pressDuringFling() {
         showInPage()
         compose.runOnIdle {
             scope.launch { scroll.scroll(MutatePriority.Default) { with(fling) { performFling(800f) } } }
@@ -195,6 +203,18 @@ class GlassSwitchTest {
         }
         control.performTouchInput { down(Offset(width * .2f, centerY)) }
         compose.mainClock.advanceTimeByFrame()
+    }
+
+    @Test fun cancelledPressDuringFlingDoesNotToggle() {
+        pressDuringFling()
+        control.performTouchInput { cancel() }
+        compose.mainClock.advanceTimeBy(32)
+        control.assertIsOff()
+        compose.runOnIdle { assertTrue(changes.isEmpty()) }
+    }
+
+    @Test fun quickTapStopsFlingAndTogglesWithTheSamePress() {
+        pressDuringFling()
         val frozen = compose.runOnIdle { scroll.value }
         control.performTouchInput { advanceEventTime(16); up() }
         compose.mainClock.advanceTimeBy(32)

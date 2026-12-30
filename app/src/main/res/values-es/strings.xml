@@ -422,7 +422,7 @@
     <string name="delete">Eliminar</string>
     <string name="back">Atrás</string>
     <string name="action_settings">Ajustes</string>
-    <string name="selected">Seleccionado</string>
+    <string name="sleepy_selected">Seleccionado</string>
     <string name="confirm_delete">Confirmar eliminación</string>
     <string name="no_course">Libre</string>
     <string name="action_close">Cerrar</string>

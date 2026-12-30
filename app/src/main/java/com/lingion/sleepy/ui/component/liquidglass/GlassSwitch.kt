@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.component.liquidglass
 
+import android.view.MotionEvent
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -86,6 +87,9 @@ fun GlassSwitch(
             if (!enabled) return@pointerInput
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                // A flinging scrollable consumes the whole sequence in Initial as of
+                // Compose 1.13. Snapshot this before toggleable handles the Main pass.
+                val interceptedDown = down.isConsumed
                 val downReceipt = inputTimeNanos()
                 val checkedAtStart = driver.requestedPosition >= .5f
                 val start = if (checkedAtStart) 1f else 0f
@@ -112,7 +116,14 @@ fun GlassSwitch(
                         cancelSample = pointer?.uptimeMillis
                         if (pointer == null || !driver.isCurrent(epoch)) break
                         if (!pointer.pressed) {
-                            if (pointer.isConsumed) break
+                            // Only recover a stationary, real tap. Compose also sends
+                            // consumed synthetic releases for cancellation.
+                            if (pointer.isConsumed) {
+                                val stoppedFlingTap = interceptedDown && ownsGesture == null &&
+                                    event.motionEvent?.actionMasked == MotionEvent.ACTION_UP &&
+                                    (pointer.position - down.position).getDistance() <= viewConfiguration.touchSlop
+                                if (!stoppedFlingTap) break
+                            }
                             pointer.consume()
                             val target = if (moved) position >= .5f else !checkedAtStart
                             released = driver.release(epoch, if (target) 1f else 0f, activate = true,

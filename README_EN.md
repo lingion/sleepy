@@ -353,7 +353,7 @@ You can also enter your own WebDAV server to upload a backup or restore from the
 
 ### Build and install
 
-You need JDK 25 and Android SDK Platform 37. The bundled Wrapper downloads Gradle.
+You need JDK 25 and Android SDK Platform 37.2. The bundled Wrapper downloads Gradle. Release and benchmark builds also use Python 3 to trim the icon archive.
 
 ```bash
 git clone https://github.com/lingion/sleepy.git
@@ -369,9 +369,9 @@ On an x86_64 emulator, use `app-x86_64-debug.apk`. The debug build uses `com.lin
 | Category | Technology and version |
 |---|---|
 | Language | Kotlin 2.5.0; Java / Kotlin JVM target 17 |
-| UI | Jetpack Compose (BOM 2026.09.00) + Material 3 1.5.0, with Expressive components and motion |
-| Liquid Glass and colors | Glasmio 0.1.4 (floating dock and top bar controls), local modules `:kyant-backdrop` and `:liquid-glass-runtime`, Kyant Shapes 1.2.1, Material Color Utilities 1.10.0 |
-| Navigation | Navigation 3 1.1.7; Lifecycle ViewModel Navigation 3 2.11.0 |
+| UI | Jetpack Compose (BOM 2026.12.00) + Material 3 1.5.0, with Expressive components and motion |
+| Liquid Glass and colors | Glasmio 0.1.7 (floating dock and top bar controls), local modules `:kyant-backdrop` and `:liquid-glass-runtime`, Kyant Shapes 1.2.1, Material Color Utilities 1.10.0 |
+| Navigation | Navigation 3 1.2.2; Lifecycle ViewModel Navigation 3 2.11.1 |
 | Storage | Room 2.8.5 with KSP 2.3.16 for code generation |
 | Preferences | SharedPreferences (`AppPrefs`); DataStore Preferences 1.3.0 is declared but not used yet |
 | Coroutines | kotlinx-coroutines 1.11.0 |
@@ -382,9 +382,9 @@ On an x86_64 emulator, use `app-x86_64-debug.apk`. The debug build uses `com.lin
 | Background tasks | WorkManager 2.12.0 |
 | Splash screen | Core Splash Screen 1.2.0 |
 | Local debug console | NanoHTTPD 2.3.1, listening on `127.0.0.1:3737` |
-| Android libraries | AndroidX Core 1.20.0, Activity Compose 1.13.0, Lifecycle 2.8.7 |
+| Android libraries | AndroidX Core 1.20.0, Activity Compose 1.13.1, Lifecycle 2.11.1 |
 | Build | JDK 25 + AGP 9.5.3 + Gradle 9.8.2 with Kotlin DSL; the app uses AGP's built-in Kotlin support |
-| Android SDK | `minSdk=26`; `compileSdk=37`; `targetSdk=37` |
+| Android SDK | `minSdk=26`; `compileSdk=37.2`; `targetSdk=37` |
 
 The [version catalog](gradle/libs.versions.toml), [app build configuration](app/build.gradle.kts) and [Gradle Wrapper configuration](gradle/wrapper/gradle-wrapper.properties) are the source of truth for versions. The [module notes](third-party/kyant-backdrop/README.md) record the source baseline of the Liquid Glass module.
 
@@ -436,7 +436,7 @@ Liquid Glass in this project comes from three source chains:
 
 - The backdrop source module (`:kyant-backdrop`) is modified from [SleepDown Schedule](https://github.com/xiaomanjun233/SleepDown-Schedule) by **xiaomanjun233**. SleepDown's own content uses its source-available non-commercial license 1.1. The original Kyant code (2.0.0 baseline `bebb11a9`) stays under Apache-2.0. Local changes include Android build wiring and Compose version adaptation.
 - The production rendering runtime (`:liquid-glass-runtime`) ports the shaders, optics, geometry and dock interaction of FLClash. The Kotlin and AGSL ports stay under GPL-3.0, and the port of Flutter's superellipse algorithm stays under BSD-3-Clause.
-- Since December 2026, the floating dock, top bar and glass controls have run on [NEORUAA/Glasmio](https://github.com/NEORUAA/Glasmio) 0.1.4 (Apache-2.0). Glasmio is integrated through GlasmioChromeBridge and still uses the backdrop module and runtime described above.
+- Since December 2026, the floating dock, top bar and glass controls have run on [NEORUAA/Glasmio](https://github.com/NEORUAA/Glasmio) 0.1.7 (Apache-2.0). Glasmio is integrated through GlasmioChromeBridge and still uses the backdrop module and runtime described above.
 
 The [original notices and source scope](ACKNOWLEDGEMENTS.md#源码来源声明) ship with the repository and the app.
 

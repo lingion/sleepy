@@ -91,6 +91,8 @@ class GlasmioSubpageNavigationTest {
         compose.onNodeWithContentDescription(backLabel).assertExists()
     }
 
+    // API 31–33 needs the Android-only PathIterator JNI library (GlasmioSettingsDeviceTest).
+    @Config(sdk = [26, 28, 35])
     @Test
     fun mainTabRowsKeepSettingsTypeScaleWithAttachedBar() = assertMineRowTypeScale(navDock = false)
 

@@ -9,7 +9,11 @@ plugins {
 kotlin {
     android {
         namespace = "com.kyant.backdrop"
-        compileSdk = 37
+        compileSdk {
+            version = release(libs.versions.compileSdk.get().toInt()) {
+                minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
+            }
+        }
         minSdk = 26
         compilerOptions { jvmTarget = JvmTarget.JVM_17 }
         withHostTestBuilder {}.configure {}
@@ -17,9 +21,10 @@ kotlin {
     sourceSets {
         commonTest.dependencies { implementation(kotlin("test")) }
         commonMain.dependencies {
-            implementation("androidx.compose.foundation:foundation:1.12.1")
-            api("androidx.compose.ui:ui:1.12.1")
-            implementation("io.github.kyant0:shapes:1.2.1")
+            api(project.dependencies.platform(libs.compose.bom))
+            implementation(libs.compose.foundation)
+            api(libs.compose.ui.core)
+            implementation(libs.kyant.shapes)
         }
     }
 }

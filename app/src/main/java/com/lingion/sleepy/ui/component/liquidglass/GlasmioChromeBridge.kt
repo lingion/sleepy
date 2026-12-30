@@ -138,7 +138,7 @@ internal fun ProvideSleepyGlasmioTheme(
  */
 @Composable
 internal fun SleepyGlasmioTypeScale(content: @Composable () -> Unit) {
-    if (LocalUiStyle.current == UiStyle.LiquidGlass) {
+    if (glasmioChromeEnabled()) {
         ProvideSleepyGlasmioTheme(content = content)
     } else {
         content()
