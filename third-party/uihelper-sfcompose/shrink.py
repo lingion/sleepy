@@ -176,6 +176,10 @@ def write_archive(archive, directory, selected, payloads, catalog):
 
 
 def shrink(input_dir, output_dir, manifest, sources, keep):
+    input_dir = input_dir.resolve()
+    output_dir = output_dir.resolve()
+    if input_dir == output_dir or output_dir in input_dir.parents or input_dir in output_dir.parents:
+        raise ValueError("Input and output asset directories must not overlap")
     archive = Archive(input_dir / DIRECTORY)
     lines = manifest.read_text().splitlines()
     fingerprint = next(line.split(": ", 1)[1] for line in lines if line.startswith("# GSFC1 index SHA-256: "))
@@ -214,7 +218,7 @@ def main():
     parser.add_argument("--sources-list", type=Path, required=True)
     parser.add_argument("--keep", action="append", default=[])
     args = parser.parse_args()
-    shrink(args.input.resolve(), args.output.resolve(), args.manifest,
+    shrink(args.input, args.output, args.manifest,
            [Path(line) for line in args.sources_list.read_text().splitlines()], args.keep)
 
 

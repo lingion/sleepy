@@ -3,6 +3,7 @@ import gzip
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from shrink import Archive, CANDIDATE_DIRECTORY, CATALOG, DIRECTORY, KEEP_DIRECTORY, SELECTION, encode, shrink
 
@@ -70,6 +71,15 @@ class SymbolShrinkerTest(unittest.TestCase):
         self.assertEqual((self.output / "other.txt").read_text(), "unchanged")
         self.assertEqual(set(result.document(CATALOG)["symbols"]), {"house", "house.ar", "house.rtl", "star"})
         self.assertIn("unused", self.archive.names)
+
+    def test_overlapping_paths_fail_before_deleting_or_copying_assets(self):
+        for output in (self.assets, self.root, self.assets / "out", self.assets / "out" / ".."):
+            with self.subTest(output=output), patch("shrink.shutil.rmtree") as delete, \
+                    patch("shrink.shutil.copytree") as copy:
+                with self.assertRaisesRegex(ValueError, "must not overlap"):
+                    shrink(self.assets, output, self.manifest, [], [])
+                delete.assert_not_called()
+                copy.assert_not_called()
 
     def test_explicit_keep_for_dynamic_name(self):
         shrink(self.assets, self.output, self.manifest, [], ["unused"])
