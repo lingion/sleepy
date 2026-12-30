@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.cancelSettingsRowSwipe
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -44,7 +45,7 @@ internal fun AppearanceNavigationRow(
         modifier = Modifier
             .fillMaxWidth()
             .background(colors.surfaceContainer, SleepyTheme.shapes.medium)
-            .noRippleClickable(onClick)
+            .cancelSettingsRowSwipe().noRippleClickable(onClick)
             .dbgTag(tag, text = title, role = "button")
             .heightIn(min = SettingsLayout.minRowHeight)
             .padding(horizontal = 16.dp, vertical = 12.dp),

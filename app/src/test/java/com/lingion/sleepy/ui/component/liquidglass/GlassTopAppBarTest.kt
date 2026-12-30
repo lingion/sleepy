@@ -9,6 +9,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -68,6 +70,29 @@ class GlassTopAppBarTest {
             }
         }
         compose.waitForIdle()
+    }
+
+    @Test fun restoredContentIsHiddenUnderTitleAndVisibleAtFadedEdge() {
+        compose.setContent {
+            MaterialTheme {
+                CompositionLocalProvider(LocalUiStyle provides UiStyle.LiquidGlass) {
+                    GlassHost(Modifier.size(240.dp, 200.dp)) {
+                        Box(Modifier.fillMaxSize().background(Color.Black))
+                        GlassTopAppBar(
+                            title = { Text("Page") },
+                            expandedHeight = 64.dp,
+                            windowInsets = WindowInsets(0, 0, 0, 0),
+                            colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White),
+                            scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(),
+                        )
+                    }
+                }
+            }
+        }
+        val image = compose.onRoot().captureToImage().asAndroidBitmap()
+        assertEquals(android.graphics.Color.WHITE, image.getPixel(180, 32))
+        assertTrue(android.graphics.Color.red(image.getPixel(180, 60)) in 1..254)
+        assertEquals(android.graphics.Color.BLACK, image.getPixel(180, 66))
     }
 
     @Test fun navigationDragPaintsOutsideToolbarAndSettlesBack() = dragPaintsOutsideToolbarAndSettlesBack(inActions = false)

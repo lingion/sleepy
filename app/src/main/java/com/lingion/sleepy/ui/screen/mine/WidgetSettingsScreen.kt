@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.liquidglass.glassSwitchScrollParent
 import com.lingion.sleepy.ui.component.SleepySubpageScaffold
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Spacer
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -106,8 +108,10 @@ fun WidgetSettingsScreen(
         // 页尾余量含 LocalNavExtraBottomPadding(同「我的」页约定):
         // overlay 页 default≈0 无害; 若 Dock 形态下渲染,悬浮栏不压按钮
         val navExtra = LocalNavExtraBottomPadding.current
+        val listState = rememberLazyListState()
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            state = listState,
+            modifier = Modifier.fillMaxSize().glassSwitchScrollParent(listState),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
                 start = SettingsLayout.pageInset,
                 end = SettingsLayout.pageInset,

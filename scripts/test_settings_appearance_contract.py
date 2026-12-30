@@ -25,7 +25,8 @@ class AppearanceOrganizationContract(unittest.TestCase):
         self.assertTrue(ordered(body, 'CommonDisplaySettings(', 'WeekDisplaySettings(',
             'GridDisplaySettings(', 'onClick = onOpenPeriodHeaderSettings',
             'DisplayStyleSection.CONFLICT', 'HolidayDisplaySettings('))
-        self.assertIn('verticalScroll(rememberScrollState())', body)
+        self.assertIn('val scrollState = rememberScrollState()', body)
+        self.assertIn('.verticalScroll(scrollState)', body)
         self.assertIn('LocalNavExtraBottomPadding', source)
     def test_common_controls_are_ordered(self):
         source = (MINE / 'ScheduleDisplayGroups.kt').read_text()

@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.liquidglass.glassSwitchScrollParent
 import com.lingion.sleepy.ui.theme.noRippleGlassClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -70,8 +72,10 @@ fun PeriodHeaderSettingsScreen(onBack: () -> Unit) {
         title = stringResource(R.string.appearance_period_header),
         onBack = onBack,
     ) { padding ->
+        val listState = rememberLazyListState()
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            state = listState,
+            modifier = Modifier.fillMaxSize().glassSwitchScrollParent(listState),
             contentPadding = PaddingValues(
                 start = SettingsLayout.pageInset,
                 end = SettingsLayout.pageInset,

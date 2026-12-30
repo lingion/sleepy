@@ -37,7 +37,6 @@ import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.round
-import com.lingion.sleepy.ui.theme.LocalDarkTheme
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
 
@@ -68,23 +67,10 @@ fun GlassTopAppBar(
     }
     val effectiveScrollBehavior = scrollBehavior ?: LocalGlasmioPageScrollBehavior.current
     val isGlasmio = glasmioChromeEnabled()
-    val isDark = LocalDarkTheme.current
-    val targetColor by remember(colors, effectiveScrollBehavior, isGlasmio, isDark) {
+    val targetColor by remember(colors, effectiveScrollBehavior) {
         derivedStateOf {
             val overlapped = (effectiveScrollBehavior?.state?.overlappedFraction ?: 0f) > 0.01f
-            if (isGlasmio) {
-                if (overlapped) {
-                    val base = if (colors.scrolledContainerColor == Color.Unspecified) {
-                        colors.containerColor
-                    } else {
-                        colors.scrolledContainerColor
-                    }
-                    if (base == Color.Unspecified) Color.Transparent
-                    else base.copy(alpha = if (isDark) 0.72f else 0.65f)
-                } else {
-                    Color.Transparent
-                }
-            } else if (overlapped) {
+            if (overlapped && colors.scrolledContainerColor != Color.Unspecified) {
                 colors.scrolledContainerColor
             } else {
                 colors.containerColor
@@ -99,12 +85,14 @@ fun GlassTopAppBar(
     val material = rememberGlassMaterialScope(RectangleShape)
     val positions = remember { ToolbarPositions() }
     val resolvedBacking = if (backingColor == Color.Unspecified) Color.Transparent else backingColor
+    // A restored list can already be under the title before the first nested scroll event.
+    // Keep the title legible in both states and fade only the lower edge of the bar.
     val glasmioTopFadeModifier = if (isGlasmio && resolvedBacking.alpha > 0.001f) {
         Modifier.background(
             Brush.verticalGradient(
                 0f to resolvedBacking,
-                0.72f to resolvedBacking.copy(alpha = resolvedBacking.alpha * 0.78f),
-                1f to Color.Transparent,
+                0.82f to resolvedBacking,
+                1f to resolvedBacking.copy(alpha = 0f),
             ),
         )
     } else {

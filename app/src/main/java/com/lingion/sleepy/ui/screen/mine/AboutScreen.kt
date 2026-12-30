@@ -1,5 +1,7 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.cancelSettingsRowSwipe
+import com.lingion.sleepy.ui.component.liquidglass.glassSwitchScrollParent
 import com.lingion.sleepy.ui.component.SleepySubpageScaffold
 import android.content.Intent
 import android.net.Uri
@@ -265,11 +267,12 @@ fun AboutScreen(
         // 远端有新版可用且未被关闭时: 整页底色轻刷主题色(alpha 5%) + 顶部 banner 提示,
         // 横幅叉掉 / 关 Toggle 后两者一起消失, 主导航小圆点与 Mine 行高亮同状态
         val highlightColor = colors.primary.copy(alpha = SleepyTheme.Alpha.tintedFaint)
+        val scrollState = rememberScrollState()
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .background(if (updateNoticeVisible) highlightColor else colors.background)
-                .verticalScroll(rememberScrollState())
+                .glassSwitchScrollParent(scrollState).verticalScroll(scrollState)
                 .padding(
                     start = SettingsLayout.pageInset,
                     end = SettingsLayout.pageInset,
@@ -744,7 +747,7 @@ private fun UpdateBanner(
         Row(
             modifier = Modifier
                 .weight(1f)
-                .noRippleClickable(onClick)
+                .cancelSettingsRowSwipe().noRippleClickable(onClick)
                 .dbgTag("about_update_banner", role = "button"),
             verticalAlignment = Alignment.CenterVertically,
         ) {

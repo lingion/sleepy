@@ -2,6 +2,11 @@ package com.lingion.sleepy.ui.component
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
+import androidx.compose.ui.input.pointer.pointerInput
+import kotlin.math.abs
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -317,6 +322,22 @@ internal fun SettingsRowDivider(horizontalInset: Dp = 0.dp) {
     )
 }
 
+/** Wide rows can otherwise accept an entire horizontal swipe as a click.
+ * Observe after children in Main, and leave vertical drags to the scrollable. */
+internal fun Modifier.cancelSettingsRowSwipe(): Modifier = pointerInput(Unit) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false)
+        awaitTouchSlopOrCancellation(down.id) { change, overSlop ->
+            if (abs(overSlop.x) > abs(overSlop.y)) change.consume()
+        }
+    }
+}
+
+private fun Modifier.settingsRowClick(enabled: Boolean, role: Role, onClick: () -> Unit): Modifier {
+    val row = if (enabled && (role == Role.Button || role == Role.RadioButton)) cancelSettingsRowSwipe() else this
+    return row.clickable(enabled = enabled, role = role, onClick = onClick)
+}
+
 /** Standard settings row. In Liquid Glass mode Glasmio owns row height and separator geometry. */
 @Composable
 fun SettingsListRow(
@@ -386,7 +407,7 @@ fun SettingsListRow(
                     .then(if (toggleableState != null) Modifier.semantics {
                         this.toggleableState = toggleableState
                     } else Modifier)
-                    .then(if (onClick != null) Modifier.clickable(enabled = enabled, role = onClickRole, onClick = onClick) else Modifier)
+                    .then(if (onClick != null) Modifier.settingsRowClick(enabled, onClickRole, onClick) else Modifier)
                     .heightIn(min = SettingsLayout.minRowHeight)
                     .alpha(if (enabled) 1f else SleepyTheme.Alpha.disabled)
                     .padding(horizontal = SettingsLayout.cardInset, vertical = 12.dp),
@@ -462,7 +483,7 @@ fun SettingsPreferenceEntry(
                     this.toggleableState = toggleableState
                 } else Modifier)
                 // 内嵌控件的行自己不可点: 挂上 clickable 会把控件文字并进一个「已停用的按钮」, 读屏分不出选项。
-                .then(if (onClick != null || content == null) Modifier.clickable(
+                .then(if (onClick != null || content == null) Modifier.settingsRowClick(
                     enabled = enabled && onClick != null,
                     role = onClickRole,
                     onClick = onClick ?: {},
@@ -519,6 +540,8 @@ fun SettingsPreferenceEntry(
             enabled = enabled,
             showTopSeparator = showTopSeparator,
             titleColor = titleColor,
+            onClickRole = onClickRole,
+            toggleableState = toggleableState,
             modifier = modifier,
         )
         content?.invoke()
