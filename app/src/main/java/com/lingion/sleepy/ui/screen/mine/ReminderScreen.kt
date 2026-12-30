@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.liquidglass.GlassTextField
 import com.lingion.sleepy.ui.component.rememberSleepyMessages
 import com.lingion.sleepy.ui.theme.noRippleGlassClickable
 import com.lingion.sleepy.ui.component.liquidglass.GlassControlLayout
@@ -36,7 +37,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TextField
 import com.lingion.sleepy.ui.component.liquidglass.GlassSwitch as Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimePicker
@@ -641,7 +641,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
                                     style = SettingsLayout.itemStyle,
                                     color = colors.onSurface
                                 )
-                                TextField(
+                                GlassTextField(
                                     value = minutesInput,
                                     onValueChange = { txt ->
                                         val digits = txt.filter { it.isDigit() }

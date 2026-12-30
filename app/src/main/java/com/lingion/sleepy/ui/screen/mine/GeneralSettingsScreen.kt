@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.liquidglass.GlassTextField
 import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,7 +13,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
@@ -143,7 +143,7 @@ fun GeneralSettingsScreen(onBack: () -> Unit) {
                     )
                     if (undoDepth > 0) {
                         SettingsRowDivider()
-                        TextField(
+                        GlassTextField(
                             value = customDepth,
                             onValueChange = { value ->
                                 if (value.length <= 6 && value.all { it.isDigit() }) {

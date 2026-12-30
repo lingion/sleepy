@@ -423,6 +423,7 @@
     <string name="back">戻る</string>
     <string name="action_settings">設定</string>
     <string name="sleepy_selected">選択済み</string>
+    <string name="field_invalid_input">入力内容を確認してください</string>
     <string name="confirm_delete">削除の確認</string>
     <string name="no_course">空き</string>
     <string name="action_close">閉じる</string>

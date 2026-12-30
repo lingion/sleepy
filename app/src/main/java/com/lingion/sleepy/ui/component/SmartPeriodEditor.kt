@@ -1,5 +1,7 @@
 package com.lingion.sleepy.ui.component
 
+import com.lingion.sleepy.ui.component.liquidglass.GlassTextField
+import com.lingion.sleepy.ui.component.liquidglass.glassFieldBackground
 import com.lingion.sleepy.ui.theme.noRippleGlassClickable
 import com.lingion.sleepy.ui.component.liquidglass.glassControl
 import com.lingion.sleepy.ui.component.liquidglass.controlFill
@@ -26,7 +28,6 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -587,8 +589,9 @@ private fun NumberField(
     BoxWithConstraints(modifier) {
         if (label.isNotBlank() && maxWidth < (160 * LocalDensity.current.fontScale).dp) {
             val colors = MaterialTheme.colorScheme
+            var focused by remember { mutableStateOf(false) }
             Column(
-                Modifier.fillMaxWidth().heightIn(min = 56.dp).background(colors.surfaceContainerHighest, SleepyTheme.fieldShape)
+                Modifier.fillMaxWidth().heightIn(min = 56.dp).glassFieldBackground(focused)
                     .padding(horizontal = 8.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
@@ -596,7 +599,8 @@ private fun NumberField(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     BasicTextField(
                         value = text, onValueChange = updateText,
-                        modifier = Modifier.weight(1f).then(inputIdentity).semantics { contentDescription = label }, singleLine = true,
+                        modifier = Modifier.weight(1f).then(inputIdentity).onFocusChanged { focused = it.isFocused }
+                            .semantics { contentDescription = label }, singleLine = true,
                         textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface),
                         cursorBrush = SolidColor(colors.primary),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
@@ -605,7 +609,7 @@ private fun NumberField(
                 }
             }
         } else {
-            TextField(
+            GlassTextField(
                 value = text,
                 onValueChange = updateText,
                 label = if (label.isNotBlank()) {

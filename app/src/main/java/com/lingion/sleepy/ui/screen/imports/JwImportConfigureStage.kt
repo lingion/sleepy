@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.imports
 
+import com.lingion.sleepy.ui.component.liquidglass.GlassTextField
 import com.lingion.sleepy.ui.component.DialogActionButtons
 import android.util.Log
 import androidx.compose.foundation.background
@@ -14,7 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -91,7 +91,7 @@ internal fun JwImportSession.ConfigureStage(
                 if (parsedDatedCourseOrigin.isNotEmpty()) {
                     Text(activity.getString(R.string.jw_dated_calendar_rebase_hint), style = MaterialTheme.typography.bodySmall)
                 }
-                TextField(
+                GlassTextField(
                     value = configTermWeekText,
                     onValueChange = {
                         configTermWeekText = it
@@ -107,7 +107,7 @@ internal fun JwImportSession.ConfigureStage(
                 // 用户可改的导入课表名 — 教务直连此前无任何命名入口,
                 // 硬编码成 "教务导入 - {学校名}" 后用户改名要进课表管理.
                 // 此次把命名入口放到导入前, 落库前最后一次修改机会.
-                TextField(
+                GlassTextField(
                     value = configTableName,
                     onValueChange = { configTableName = it; checkpointDraft() },
                     label = { Text(activity.getString(R.string.import_table_name)) },

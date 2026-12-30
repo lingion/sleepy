@@ -1,5 +1,7 @@
 package com.lingion.sleepy.ui.component
 
+import com.lingion.sleepy.ui.component.liquidglass.GlassTextField
+import com.lingion.sleepy.ui.component.liquidglass.glassFieldBackground
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.BorderStroke
@@ -58,7 +60,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ProvideTextStyle
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
 import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton as TextButton
-import androidx.compose.material3.TextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
@@ -448,7 +449,7 @@ fun DatePickerField(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        TextField(
+        GlassTextField(
             value = value,
             onValueChange = onValueChange,
             label = { Text(label) },
@@ -550,7 +551,7 @@ fun TimePickerField(
             val timeStyle = if (regularTimeWidth + horizontalPadding * 2 > maxWidth) MaterialTheme.typography.bodySmall else regularTime
             Column(
                 Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                    .background(colors.surfaceContainerHighest, shape)
+                    .glassFieldBackground(focused = false, fallbackShape = shape)
                     .padding(horizontal = horizontalPadding, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -558,7 +559,7 @@ fun TimePickerField(
                 Text(label, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant, maxLines = 1)
                 Text(value, style = timeStyle, color = colors.onSurface, maxLines = 1)
             }
-        } else TextField(
+        } else GlassTextField(
             value = value,
             onValueChange = {},
             label = { Text(label) },
