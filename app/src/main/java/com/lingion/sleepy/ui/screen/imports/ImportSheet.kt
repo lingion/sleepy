@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.imports
 
+import com.lingion.sleepy.ui.component.liquidglass.glassSwitchScrollParent
 import com.lingion.sleepy.ui.component.liquidglass.GlassTextField
 import com.lingion.sleepy.ui.component.SettingsSectionTitle
 import com.lingion.sleepy.ui.component.SleepySubpageScaffold
@@ -1419,8 +1420,9 @@ internal fun ImportPreviewDialog(
             }
         },
         text = {
+            val scrollState = rememberScrollState()
             Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
+                modifier = Modifier.glassSwitchScrollParent(scrollState).verticalScroll(scrollState),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 if (parserWarning != null) {

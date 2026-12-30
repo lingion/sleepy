@@ -63,9 +63,8 @@ import com.lingion.sleepy.ui.component.SettingsFlatCard
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SettingsRowDivider
 import com.lingion.sleepy.ui.component.SettingsGroupedList
-import com.lingion.sleepy.ui.component.SettingsListRow
+import com.lingion.sleepy.ui.component.DisplayModeOption
 import com.lingion.sleepy.ui.component.settingsSection
-import com.lingion.sleepy.ui.component.SegmentOption
 import com.lingion.sleepy.ui.component.SettingsChoiceControl
 import com.lingion.sleepy.ui.theme.CustomSchemeDeriver
 import com.lingion.sleepy.ui.theme.SleepyTheme
@@ -108,7 +107,6 @@ fun AppearanceScreen(
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
     val currentKey by AppPrefs.themeKeyFlow(context).collectAsState(initial = AppPrefs.getThemeKey(context))
-    val dockTheme by AppPrefs.dockThemeFlow(context).collectAsState(initial = AppPrefs.getDockTheme(context))
     val selectedMode = themeMode
     // 选主题/模式后立即刷小组件: 之前只写 SP 不刷 widget → 小组件不跟主题变
     val widgetScope = remember { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
@@ -272,45 +270,20 @@ fun AppearanceScreen(
                 )
             }
             settingsSection(R.string.appearance_section_dock_theme) {
-                if (SettingsLayout.isGlasmioSettings) {
-                    SettingsGroupedList {
-                        listOf(
-                            AppPrefs.DOCK_THEME_CLASSIC to stringResource(R.string.dock_theme_classic),
-                            AppPrefs.DOCK_THEME_LIQUID_GLASS to stringResource(R.string.dock_theme_liquid_glass),
-                        ).forEachIndexed { index, (key, label) ->
-                            SettingsListRow(
-                                title = label,
-                                onClick = { if (key != dockTheme) AppPrefs.setDockTheme(context, key) },
-                                titleColor = if (key == dockTheme) io.github.neoruaa.glasmio.core.LocalGlassColors.current.accent else androidx.compose.ui.graphics.Color.Unspecified,
-                                showTopSeparator = index > 0,
-                                showDisclosure = false,
-                                trailing = if (key == dockTheme) {
-                                    { io.github.neoruaa.glasmio.icons.SfIcon("checkmark", null, size = 17.dp, tint = io.github.neoruaa.glasmio.core.LocalGlassColors.current.accent) }
-                                } else null,
-                            )
-                        }
-                    }
-                } else {
-                    val dockOptions = listOf(
-                        SegmentOption(
-                            value = AppPrefs.DOCK_THEME_CLASSIC,
-                            label = stringResource(R.string.dock_theme_classic)
-                        ),
-                        SegmentOption(
-                            value = AppPrefs.DOCK_THEME_LIQUID_GLASS,
-                            label = stringResource(R.string.dock_theme_liquid_glass),
-                            badge = stringResource(R.string.dock_theme_experimental)
-                        )
+                val uiStyle = LocalUiStyle.current
+                SettingsGroupedList {
+                    DisplayModeOption(
+                        label = stringResource(R.string.dock_theme_classic),
+                        subtitle = "",
+                        selected = uiStyle == UiStyle.Classic,
+                        onClick = { if (uiStyle != UiStyle.Classic) AppPrefs.setUiStyle(context, UiStyle.Classic) },
+                        showTopSeparator = false,
                     )
-                    SettingsChoiceControl(
-                        options = dockOptions,
-                        selected = dockTheme,
-                        onSelect = { newTheme ->
-                            if (newTheme != dockTheme) {
-                                AppPrefs.setDockTheme(context, newTheme)
-                            }
-                        },
-                        onPage = true,
+                    DisplayModeOption(
+                        label = stringResource(R.string.dock_theme_liquid_glass),
+                        subtitle = stringResource(R.string.dock_theme_experimental),
+                        selected = uiStyle == UiStyle.LiquidGlass,
+                        onClick = { if (uiStyle != UiStyle.LiquidGlass) AppPrefs.setUiStyle(context, UiStyle.LiquidGlass) },
                     )
                 }
             }

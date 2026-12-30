@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.cancelSettingsRowSwipe
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.component.DialogActionButtons
 import com.lingion.sleepy.ui.theme.noRippleGlassClickable
@@ -503,7 +504,7 @@ private fun PickerRow(title: String, subtitle: String?, isSelected: Boolean, onC
             .fillMaxWidth()
             .clip(SleepyTheme.shapes.small)
             .background(if (isSelected) colors.primaryContainer else colors.surfaceContainer)
-            .noRippleGlassClickable(onClick)
+            .cancelSettingsRowSwipe().noRippleGlassClickable(onClick)
             .heightIn(min = 48.dp)
             .padding(vertical = 8.dp, horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -574,7 +575,7 @@ internal fun ExportItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .noRippleGlassClickable(onClick)
+            .cancelSettingsRowSwipe().noRippleGlassClickable(onClick)
             .padding(horizontal = SettingsLayout.cardInset, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

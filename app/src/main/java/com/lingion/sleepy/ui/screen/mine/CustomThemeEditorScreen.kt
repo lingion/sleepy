@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.cancelSettingsRowSwipe
 import com.lingion.sleepy.ui.component.liquidglass.GlassTextField
 import com.lingion.sleepy.ui.component.SleepySubpageScaffold
 import androidx.activity.compose.BackHandler
@@ -429,7 +430,7 @@ private fun ActionEntry(
     }
     Surface(
         modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
-            .then(if (expanded == null) Modifier.noRippleClickable(onClick) else Modifier),
+            .then(if (expanded == null) Modifier.cancelSettingsRowSwipe().noRippleClickable(onClick) else Modifier),
         color = colors.surfaceContainer, shape = SleepyTheme.shapes.large
     ) {
         val label: @Composable () -> Unit = {
@@ -477,7 +478,7 @@ private fun RoleRow(
     }
     Row(
         modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) FlClashGlassShape(12f) else SleepyTheme.shapes.medium)
-            .background(colors.surfaceContainer).noRippleClickable(onClick).padding(horizontal = 16.dp, vertical = 12.dp),
+            .background(colors.surfaceContainer).cancelSettingsRowSwipe().noRippleClickable(onClick).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)) {

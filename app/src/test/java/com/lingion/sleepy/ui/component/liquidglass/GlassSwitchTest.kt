@@ -1,9 +1,9 @@
 package com.lingion.sleepy.ui.component.liquidglass
 
 import androidx.compose.foundation.MutatePriority
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.ScrollableDefaults
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Box
@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
@@ -33,6 +35,8 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -160,22 +164,58 @@ class GlassSwitchTest {
         assertEquals("settled thumb restores the original opaque fill", rest, whiteness())
     }
 
-    private lateinit var scroll: ScrollState
+    private lateinit var scroll: ScrollableState
+    private lateinit var scrollOffset: () -> Int
     private lateinit var scope: CoroutineScope
     private lateinit var fling: FlingBehavior
 
-    private fun showInPage() {
+    private fun showInPage(parent: Modifier = Modifier, lazy: Boolean = false) {
         content {
-            scroll = rememberScrollState(initial = 300)
             scope = rememberCoroutineScope()
             fling = ScrollableDefaults.flingBehavior()
-            Column(Modifier.size(320.dp, 400.dp).verticalScroll(scroll)) {
-                Spacer(Modifier.height(400.dp))
-                Control()
-                Spacer(Modifier.height(1200.dp))
+            val page = parent.size(320.dp, 400.dp)
+            if (lazy) {
+                val list = rememberLazyListState(initialFirstVisibleItemScrollOffset = 300)
+                scroll = list
+                scrollOffset = { list.firstVisibleItemScrollOffset }
+                LazyColumn(page.glassSwitchScrollParent(list), state = list) {
+                    item { Spacer(Modifier.height(400.dp)) }
+                    item { Control() }
+                    item { Spacer(Modifier.height(1200.dp)) }
+                }
+            } else {
+                val state = rememberScrollState(initial = 300)
+                scroll = state
+                scrollOffset = { state.value }
+                Column(page.glassSwitchScrollParent(state).verticalScroll(state)) {
+                    Spacer(Modifier.height(400.dp))
+                    Control()
+                    Spacer(Modifier.height(1200.dp))
+                }
             }
         }
         compose.mainClock.autoAdvance = false
+    }
+
+    @Test fun parentInterceptingTheWholeSequencePreventsToggle() {
+        var consumed = 0
+        showInPage(Modifier.pointerInput(Unit) {
+            awaitPointerEventScope {
+                while (true) {
+                    awaitPointerEvent(PointerEventPass.Initial).changes.forEach {
+                        it.consume()
+                        consumed++
+                    }
+                }
+            }
+        })
+        control.performTouchInput { click() }
+        compose.mainClock.advanceTimeBy(32)
+        control.assertIsOff()
+        compose.runOnIdle {
+            assertTrue(consumed >= 2)
+            assertTrue(changes.isEmpty())
+        }
     }
 
     @Test fun repeatedQuickTapsToggleWithoutWaitingForTheLens() {
@@ -186,23 +226,37 @@ class GlassSwitchTest {
             compose.runOnIdle {
                 assertEquals("quick tap $index must toggle once", index % 2 == 0, checked.value)
                 assertEquals(index + 1, changes.size)
-                assertEquals(300, scroll.value)
+                assertEquals(300, scrollOffset())
             }
         }
     }
 
-    private fun pressDuringFling() {
-        showInPage()
+    private fun pressDuringFling(lazy: Boolean = false) {
+        showInPage(lazy = lazy)
         compose.runOnIdle {
             scope.launch { scroll.scroll(MutatePriority.Default) { with(fling) { performFling(800f) } } }
         }
         compose.mainClock.advanceTimeBy(64)
         compose.runOnIdle {
-            assertTrue("fixture must have moved", scroll.value > 300)
+            assertTrue("fixture must have moved", scrollOffset() > 300)
             assertTrue("press must arrive during an active fling", scroll.isScrollInProgress)
         }
         control.performTouchInput { down(Offset(width * .2f, centerY)) }
         compose.mainClock.advanceTimeByFrame()
+    }
+
+    @Test fun quickTapDuringLazyListFlingTogglesOnce() {
+        pressDuringFling(lazy = true)
+        control.performTouchInput { advanceEventTime(16); up() }
+        compose.mainClock.advanceTimeBy(32)
+        compose.runOnIdle { assertEquals(listOf(true), changes) }
+    }
+
+    @Test fun heldPressDuringFlingDoesNotToggle() {
+        pressDuringFling()
+        control.performTouchInput { advanceEventTime(1000); up() }
+        compose.mainClock.advanceTimeBy(32)
+        compose.runOnIdle { assertTrue(changes.isEmpty()) }
     }
 
     @Test fun cancelledPressDuringFlingDoesNotToggle() {
@@ -213,14 +267,26 @@ class GlassSwitchTest {
         compose.runOnIdle { assertTrue(changes.isEmpty()) }
     }
 
+    @Test fun dragDuringFlingCannotBecomeATapWhenItReturnsToTheStart() {
+        pressDuringFling()
+        control.performTouchInput {
+            moveBy(Offset(width * .6f, 0f))
+            moveBy(Offset(-width * .6f, 0f))
+            up()
+        }
+        compose.mainClock.advanceTimeBy(32)
+        control.assertIsOff()
+        compose.runOnIdle { assertTrue(changes.isEmpty()) }
+    }
+
     @Test fun quickTapStopsFlingAndTogglesWithTheSamePress() {
         pressDuringFling()
-        val frozen = compose.runOnIdle { scroll.value }
+        val frozen = compose.runOnIdle { scrollOffset() }
         control.performTouchInput { advanceEventTime(16); up() }
         compose.mainClock.advanceTimeBy(32)
         compose.runOnIdle {
             assertEquals("the press that stops the fling also operates the switch once", listOf(true), changes)
-            assertEquals("the page must remain where the press stopped it", frozen, scroll.value)
+            assertEquals("the page must remain where the press stopped it", frozen, scrollOffset())
         }
     }
 

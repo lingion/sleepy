@@ -1,5 +1,7 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.cancelSettingsRowSwipe
+import com.lingion.sleepy.ui.component.liquidglass.glassSwitchScrollParent
 import com.lingion.sleepy.ui.component.liquidglass.GlassTextField
 import com.lingion.sleepy.ui.component.rememberSleepyMessages
 import com.lingion.sleepy.ui.theme.noRippleGlassClickable
@@ -572,7 +574,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
     ) { padding ->
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().glassSwitchScrollParent(listState),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
                 start = SettingsLayout.pageInset,
                 end = SettingsLayout.pageInset,
@@ -1250,7 +1252,7 @@ internal fun ReminderTimeRow(label: String, time: String, example: String, onCli
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .noRippleGlassClickable(onClick = onClick)
+            .cancelSettingsRowSwipe().noRippleGlassClickable(onClick = onClick)
             .heightIn(min = SettingsLayout.minRowHeight)
             .padding(vertical = SettingsLayout.rowInset),
         horizontalArrangement = Arrangement.spacedBy(SettingsLayout.controlGap),
