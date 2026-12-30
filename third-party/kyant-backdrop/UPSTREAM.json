@@ -46,6 +46,11 @@
     },
     "runtimeChangesAfterImport": [
       {
+        "changeId": "compose-1.13-native-paint",
+        "files": ["src/androidMain/kotlin/com/kyant/backdrop/internal/Paint.kt"],
+        "purpose": "Use Compose's Android nativePaint extension for mask filters and runtime shaders."
+      },
+      {
         "commit": "ff6672a7314f8c1ea498f706e39e8bfb4f22464a",
         "files": [
           "src/commonMain/kotlin/com/kyant/backdrop/BackdropEffectScope.kt",

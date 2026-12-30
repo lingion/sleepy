@@ -1,3 +1,4 @@
+import com.android.build.api.artifact.SingleArtifact
 import org.gradle.api.tasks.testing.Test
 import groovy.json.JsonGenerator
 import groovy.json.JsonSlurper
@@ -75,7 +76,8 @@ val catalogTestResources = tasks.register<Sync>("catalogTestResources") {
 
 android {
     namespace = "com.lingion.sleepy"
-    compileSdk = 37
+    compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.compileSdkMinor.get().toInt()
 
     defaultConfig {
         applicationId = "com.lingion.sleepy"
@@ -231,6 +233,57 @@ tasks.withType<Test>().configureEach {
 }
 
 tasks.named("preBuild") { dependsOn(prepareRuntimeAssets) }
+
+// Glasmio 0.1.7 ships the entire symbol archive as assets, outside R8's resource graph.
+@CacheableTask
+abstract class ShrinkGlassSymbols : DefaultTask() {
+    @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val mergedAssets: DirectoryProperty
+    @get:OutputDirectory abstract val result: DirectoryProperty
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sources: ConfigurableFileCollection
+    @get:InputFile @get:PathSensitive(PathSensitivity.NONE)
+    abstract val script: RegularFileProperty
+    @get:InputFile @get:PathSensitive(PathSensitivity.NONE)
+    abstract val keepManifest: RegularFileProperty
+    @get:Input abstract val python: Property<String>
+    @get:Inject abstract val runner: ExecOperations
+
+    @TaskAction
+    fun shrink() {
+        val paths = temporaryDir.resolve("sources.txt")
+        paths.writeText(sources.files.joinToString("\n") { it.absolutePath })
+        runner.exec {
+            commandLine(
+                python.get(), "-X", "utf8", script.get().asFile,
+                "--manifest", keepManifest.get().asFile,
+                "--input", mergedAssets.get().asFile,
+                "--output", result.get().asFile,
+                "--sources-list", paths,
+            )
+        }
+    }
+}
+
+androidComponents.onVariants { variant ->
+    if (variant.buildType !in setOf("release", "benchmark")) return@onVariants
+    val tools = rootProject.layout.projectDirectory.dir("third-party/uihelper-sfcompose")
+    val interpreter = providers.gradleProperty("sleepy.python").orElse(
+        if (System.getProperty("os.name").startsWith("Windows")) "python" else "python3"
+    )
+    val inputs = fileTree("src") {
+        include("main/**", "${variant.buildType}/**")
+    }.matching { include("**/*.kt", "**/*.java", "**/*.xml") }
+    val task = tasks.register<ShrinkGlassSymbols>("shrink${variant.name.replaceFirstChar { it.uppercase() }}GlassSymbols") {
+        sources.from(inputs)
+        script.set(tools.file("shrink.py"))
+        keepManifest.set(tools.file("glasmio-0.1.6.txt"))
+        python.set(interpreter)
+    }
+    variant.artifacts.use(task)
+        .wiredWithDirectories(ShrinkGlassSymbols::mergedAssets, ShrinkGlassSymbols::result)
+        .toTransform(SingleArtifact.ASSETS)
+}
 tasks.matching { it.name.endsWith("UnitTestJavaRes") }.configureEach {
     dependsOn(catalogTestResources)
 }
@@ -268,9 +321,9 @@ dependencies {
     // 液态玻璃引擎 (Kyant0/AndroidLiquidGlass 2.0.0, third-party/kyant-backdrop)
     implementation(project(":kyant-backdrop"))
     implementation(project(":liquid-glass-runtime"))
-    implementation("io.github.kyant0:shapes:1.2.1")
+    implementation(libs.kyant.shapes)
     // Glasmio iOS 27 Liquid Glass Dock & TopBar controls (guarded at runtime for API 31+)
-    implementation("io.github.neoruaa.glasmio:glasmio-ui:0.1.4")
+    implementation(libs.glasmio.ui)
 
     // Room
     implementation(libs.room.runtime)
@@ -284,7 +337,7 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.work.runtime)
     // Agent Debug Console HTTP 服务器 (SPEC §4 用户预授权的唯一新增依赖)
-    implementation("org.nanohttpd:nanohttpd:2.3.1")
+    implementation(libs.nanohttpd)
     implementation(libs.core.splashscreen)
     implementation(libs.profile.installer)
 
@@ -309,7 +362,7 @@ dependencies {
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.compose.ui.test.junit4)
     // ConsoleAcceptanceAndroidTest makes real HTTP requests to the debug server.
-    androidTestImplementation("com.squareup.okhttp3:okhttp:5.5.1")
+    androidTestImplementation(libs.okhttp)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
 }

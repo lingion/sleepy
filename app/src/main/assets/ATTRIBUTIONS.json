@@ -18,8 +18,9 @@
     {
       "project": "NEORUAA/Glasmio",
       "group": "dependencies",
-      "usage": "悬浮底栏、顶栏和玻璃控件通过 GlasmioChromeBridge 等组件使用 glasmio-ui 0.1.4。",
+      "usage": "悬浮底栏、顶栏和玻璃控件通过 GlasmioChromeBridge 等组件使用 glasmio-ui 0.1.7。",
       "evidence": [
+        "gradle/libs.versions.toml",
         "app/build.gradle.kts",
         "docs/attribution-audit/glasmio.md",
         "app/src/main/java/com/lingion/sleepy/ui/component/liquidglass/GlasmioChromeBridge.kt"
@@ -31,6 +32,45 @@
         "status": "verified",
         "method": "GitHub repository API, dependency declaration, and upstream LICENSE",
         "canonical": "NEORUAA/Glasmio"
+      },
+      "license": "Apache-2.0",
+      "kind": "dependency"
+    },
+    {
+      "project": "XiaoTong6666/uihelper",
+      "group": "libraries",
+      "usage": "构建时使用修订 74d039b 的 SFCompose 图标裁剪脚本、测试及保留清单。",
+      "evidence": [
+        "third-party/uihelper-sfcompose/README.md",
+        "third-party/uihelper-sfcompose/shrink.py",
+        "app/build.gradle.kts"
+      ],
+      "url": "https://github.com/XiaoTong6666/uihelper",
+      "author": "XiaoTong6666",
+      "verification": {
+        "checked": "2026-12-30",
+        "status": "verified",
+        "method": "Pinned Git checkout, script SPDX headers and publication metadata",
+        "canonical": "XiaoTong6666/uihelper"
+      },
+      "license": "Apache-2.0",
+      "kind": "vendored"
+    },
+    {
+      "project": "Nevodev/SFCompose",
+      "group": "dependencies",
+      "usage": "Glasmio 图标使用的 SFCompose 渲染库。许可记录仅指渲染器代码。",
+      "evidence": [
+        "docs/attribution-audit/glasmio.md",
+        "app/src/main/AndroidManifest.xml"
+      ],
+      "url": "https://github.com/Nevodev/SFCompose",
+      "author": "Bill Heitbrink",
+      "verification": {
+        "checked": "2026-12-30",
+        "status": "verified",
+        "method": "Published io.github.nevodev:sfcompose:0.1.2 POM",
+        "canonical": "Nevodev/SFCompose"
       },
       "license": "Apache-2.0",
       "kind": "dependency"

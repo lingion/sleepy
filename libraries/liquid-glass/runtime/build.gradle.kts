@@ -9,7 +9,11 @@ plugins {
 kotlin {
     android {
         namespace = "com.lingion.liquidglass"
-        compileSdk = 37
+        compileSdk {
+            version = release(libs.versions.compileSdk.get().toInt()) {
+                minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
+            }
+        }
         minSdk = 26
         androidResources { enable = true }
         compilerOptions { jvmTarget = JvmTarget.JVM_17 }
@@ -17,14 +21,14 @@ kotlin {
     }
     sourceSets {
         androidMain.dependencies {
-            // Same runtime resolved by Sleepy's existing Compose BOM.
-            api("androidx.compose.runtime:runtime:1.12.1")
-            api("androidx.compose.ui:ui:1.12.1")
+            api(project.dependencies.platform(libs.compose.bom))
+            api(libs.compose.runtime)
+            api(libs.compose.ui.core)
             implementation(libs.coroutines.core)
-            implementation("io.github.kyant0:shapes:1.2.1")
+            implementation(libs.kyant.shapes)
             api(project(":kyant-backdrop"))
             api(libs.compose.material3.core)
-            implementation("androidx.compose.foundation:foundation:1.12.1")
+            implementation(libs.compose.foundation)
             implementation(libs.material.color.utilities)
         }
         val androidHostTest by getting {

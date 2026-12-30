@@ -46,9 +46,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.neoruaa.glasmio.glass.GlassSurface
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
-import com.lingion.sleepy.ui.theme.LocalUiStyle
+import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 import com.lingion.sleepy.ui.theme.SleepyTheme
-import com.lingion.sleepy.ui.theme.UiStyle
 import io.github.neoruaa.glasmio.core.LocalGlassColors
 import io.github.neoruaa.glasmio.core.LocalGlasmioTextStyles
 import io.github.neoruaa.glasmio.ui.GlasmioGroupedList
@@ -72,7 +71,7 @@ object SettingsLayout {
     val dividerInset = SleepyTheme.Spacing.md
 
     val isGlasmioSettings @Composable get() =
-        LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
+        glasmioChromeEnabled() && LocalGlassHost.current != null
 
     /** Row padding above and below the text; a trailing Switch must not add to it. */
     val rowInset = SleepyTheme.Spacing.sm

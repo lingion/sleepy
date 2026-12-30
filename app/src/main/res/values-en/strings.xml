@@ -434,7 +434,7 @@
     <string name="save">Save</string>
     <string name="delete">Delete</string>
     <string name="back">Back</string>
-    <string name="selected">Selected</string>
+    <string name="sleepy_selected">Selected</string>
     <string name="action_settings">Settings</string>
     <string name="confirm_delete">Confirm Delete</string>
     <string name="no_course">Free</string>

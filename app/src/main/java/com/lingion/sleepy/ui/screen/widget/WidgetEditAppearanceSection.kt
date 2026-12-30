@@ -453,7 +453,7 @@ private fun ColorSwatchCircle(
         if (selected) {
             Icon(
                 imageVector = Icons.Outlined.Check,
-                contentDescription = stringResource(R.string.selected),
+                contentDescription = stringResource(R.string.sleepy_selected),
                 tint = checkTint,
                 modifier = Modifier.size(18.dp)
             )

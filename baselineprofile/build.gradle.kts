@@ -7,7 +7,8 @@ val benchmarkSuppressErrors = providers.gradleProperty("androidx.benchmark.suppr
 
 android {
     namespace = "com.lingion.sleepy.baselineprofile"
-    compileSdk = 37
+    compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.compileSdkMinor.get().toInt()
 
     defaultConfig {
         minSdk = 28

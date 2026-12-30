@@ -355,7 +355,7 @@ Sleepy 不会自动上传课表，也不调用任何 AI 服务。AI 可能认错
 
 ### 构建 & 安装
 
-需要 JDK 25 和 Android SDK Platform 37，Gradle 由仓库自带的 Wrapper 下载。
+需要 JDK 25 和 Android SDK Platform 37.2，Gradle 由仓库自带的 Wrapper 下载。Release 和 Benchmark 打包还需要 Python 3 裁剪图标资源，详见[构建环境](CONTRIBUTING.md#构建环境)。
 
 ```bash
 git clone https://github.com/lingion/sleepy.git
@@ -371,9 +371,9 @@ x86_64 模拟器换成 `app-x86_64-debug.apk`。调试包使用 `com.lingion.sle
 | 类别 | 技术与版本 |
 |---|---|
 | 语言 | Kotlin 2.5.0；Java / Kotlin JVM 目标版本为 17 |
-| 界面 | Jetpack Compose（BOM 2026.09.00）+ Material 3 1.5.0，使用 Expressive 组件与动效 |
-| 液态玻璃与配色 | Glasmio 0.1.4（悬浮底栏与顶栏控件）、本地模块 `:kyant-backdrop` 和 `:liquid-glass-runtime`、Kyant Shapes 1.2.1、Material Color Utilities 1.10.0 |
-| 导航 | Navigation 3 1.1.7；Lifecycle ViewModel Navigation 3 2.11.0 |
+| 界面 | Jetpack Compose（BOM 2026.12.00）+ Material 3 1.5.0，使用 Expressive 组件与动效 |
+| 液态玻璃与配色 | Glasmio 0.1.7（悬浮底栏与顶栏控件）、本地模块 `:kyant-backdrop` 和 `:liquid-glass-runtime`、Kyant Shapes 1.2.1、Material Color Utilities 1.10.0 |
+| 导航 | Navigation 3 1.2.2；Lifecycle ViewModel Navigation 3 2.11.1 |
 | 数据存储 | Room 2.8.5，通过 KSP 2.3.16 生成代码 |
 | 偏好设置 | SharedPreferences（`AppPrefs`）；DataStore Preferences 1.3.0 已声明，尚未使用 |
 | 协程 | kotlinx-coroutines 1.11.0 |
@@ -384,9 +384,9 @@ x86_64 模拟器换成 `app-x86_64-debug.apk`。调试包使用 `com.lingion.sle
 | 后台任务 | WorkManager 2.12.0 |
 | 启动页 | Core Splash Screen 1.2.0 |
 | 本地调试控制台 | NanoHTTPD 2.3.1，监听 `127.0.0.1:3737` |
-| Android 基础库 | AndroidX Core 1.20.0、Activity Compose 1.13.0、Lifecycle 2.8.7 |
+| Android 基础库 | AndroidX Core 1.20.0、Activity Compose 1.13.1、Lifecycle 2.11.1 |
 | 构建 | JDK 25 + AGP 9.5.3 + Gradle 9.8.2，使用 Kotlin DSL；应用使用 AGP 内置 Kotlin 支持 |
-| Android SDK | `minSdk=26`；`compileSdk=37`；`targetSdk=37` |
+| Android SDK | `minSdk=26`；`compileSdk=37.2`；`targetSdk=37` |
 
 版本以[依赖版本目录](gradle/libs.versions.toml)、[应用构建配置](app/build.gradle.kts)和 [Gradle Wrapper 配置](gradle/wrapper/gradle-wrapper.properties)为准。液态玻璃模块的源码基线见[模块说明](third-party/kyant-backdrop/README.md)。
 
@@ -438,7 +438,7 @@ Sleepy 自有代码使用 GPL-3.0 发布；第三方内容保留各自的许可�
 
 - 背景源码模块（`:kyant-backdrop`）基于 [SleepDown课程表](https://github.com/xiaomanjun233/SleepDown-Schedule) 修改，原作者为 **xiaomanjun233**。SleepDown 自有内容采用非商业、源码可见许可 1.1；Kyant 原始代码（2.0.0 基线 `bebb11a9`）保留 Apache-2.0。本地修改包括 Android 构建接线与 Compose 版本适配。
 - 生产渲染 runtime（`:liquid-glass-runtime`）移植了 FLClash 的着色器、光学、几何与底栏交互。Kotlin 与 AGSL 移植保留 GPL-3.0，Flutter 超椭圆算法移植保留 BSD-3-Clause。
-- 自 2026-12 起，悬浮底栏、顶栏与玻璃控件运行于 [NEORUAA/Glasmio](https://github.com/NEORUAA/Glasmio) 0.1.4（Apache-2.0），由 GlasmioChromeBridge 接入，并继续使用上述 backdrop 模块与 runtime。
+- 自 2026-12 起，悬浮底栏、顶栏与玻璃控件运行于 [NEORUAA/Glasmio](https://github.com/NEORUAA/Glasmio) 0.1.7（Apache-2.0），由 GlasmioChromeBridge 接入，并继续使用上述 backdrop 模块与 runtime。
 
 [许可原文与来源范围](ACKNOWLEDGEMENTS.md#源码来源声明)随仓库和应用保留。
 
