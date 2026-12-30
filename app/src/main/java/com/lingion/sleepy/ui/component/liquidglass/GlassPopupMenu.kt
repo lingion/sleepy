@@ -78,7 +78,6 @@ internal fun GlassPopupMenu(
     expanded: Boolean,
     onDismissRequest: () -> Unit,
     modifier: Modifier,
-    materialModifier: Modifier,
     offset: DpOffset,
     scrollState: ScrollState,
     properties: PopupProperties,
@@ -147,30 +146,48 @@ internal fun GlassPopupMenu(
             }
         }
     }
-    Popup(popupPositionProvider = position, onDismissRequest = onDismissRequest, properties = properties) {
-        CompositionLocalProvider(LocalGlassMenuAcceptsInput provides expanded) {
-        Column(modifier
-            .widthIn(min = 112.dp, max = 280.dp)
-            .heightIn(max = maxHeight)
-            .width(IntrinsicSize.Max)
-            // Apply the transform outside the optical node and foreground so
-            // the pane, clip, border and rows all leave on the same frame.
-            .graphicsLayer {
-                transformOrigin = origin
-                val scale = .1f + .9f * progress.value
-                scaleX = scale
-                scaleY = scale
-                alpha = progress.value.coerceIn(0f, 1f)
-                clip = false
-            }
-            .then(materialModifier)
-            .clip(shape)
-            .then(if (containerColor == Color.Unspecified) Modifier else Modifier.background(containerColor, shape))
-            .then(if (border == null) Modifier else Modifier.border(border, shape))
-            .verticalScroll(scrollState)
-            .padding(vertical = 10.dp),
-            content = content,
+    // The early return above must also cover the optical resources. Keep them
+    // through the exit animation, but never for a collapsed menu in a list.
+    val parentScene = LocalGlassPopupScene.current ?: LocalGlassHost.current
+    val popupScene = rememberGlassHostState()
+    val materialScope = rememberGlassMaterialScope(shape, parentScene?.overlayBackdrop)
+    CompositionLocalProvider(
+        LocalGlassOverlay provides true,
+        LocalGlassOverlaySamplingHost provides parentScene,
+        LocalGlassPopupScene provides popupScene,
+        LocalGlassPlacementLayer provides false,
+        LocalGlassMaterialBackdrop provides null,
+        LocalGlassMenuAcceptsInput provides expanded,
+    ) {
+        val materialModifier = Modifier.recordGlassPopupScene(popupScene).trackGlassMaterial(materialScope).glassControl(
+            shape = shape, enabled = false, registerPane = false, role = GlassMaterialRole.Menu,
+            placementLayer = false, exportedBackdrop = materialScope?.exported,
         )
+        GlassMaterialContent(materialScope) {
+            Popup(popupPositionProvider = position, onDismissRequest = onDismissRequest, properties = properties) {
+                Column(modifier
+                    .widthIn(min = 112.dp, max = 280.dp)
+                    .heightIn(max = maxHeight)
+                    .width(IntrinsicSize.Max)
+                    // Apply the transform outside the optical node and foreground so
+                    // the pane, clip, border and rows all leave on the same frame.
+                    .graphicsLayer {
+                        transformOrigin = origin
+                        val scale = .1f + .9f * progress.value
+                        scaleX = scale
+                        scaleY = scale
+                        alpha = progress.value.coerceIn(0f, 1f)
+                        clip = false
+                    }
+                    .then(materialModifier)
+                    .clip(shape)
+                    .then(if (containerColor == Color.Unspecified) Modifier else Modifier.background(containerColor, shape))
+                    .then(if (border == null) Modifier else Modifier.border(border, shape))
+                    .verticalScroll(scrollState)
+                    .padding(vertical = 10.dp),
+                    content = content,
+                )
+            }
         }
     }
 }

@@ -156,7 +156,7 @@ fun Modifier.glassControl(
         material.rimBlur < 0.0
     val minimumBlurDp = (material.blur + min(material.rimBlur, 0.0)).coerceAtLeast(0.0).toFloat()
     val filterBand = if (backdropOverride == null && inheritedMaterial == null) {
-        samplingHost?.filterBand(consumerDepth, isOverlay, minimumBlurDp)
+        samplingHost?.rememberFilterBand(consumerDepth, isOverlay, minimumBlurDp)
     } else null
     val scene = if (backdropOverride == null) rememberGlassSamplingBackdrop() else null
     val backdrop = remember(samplingHost, scene, filterBand, backdropOverride) {
@@ -166,46 +166,14 @@ fun Modifier.glassControl(
     val renderOptions = remember(contentPlacementLayer) {
         if (contentPlacementLayer) BackdropRenderOptions.Default else BackdropRenderOptions(placementLayer = false)
     }
-    val prominent = tint != null || selected
-    val interaction = sharedInteraction ?: remember(prominent) { GlassControlInteraction(prominent) }
-    val motion = interaction.motion
-    val density = LocalDensity.current.density
-    val pressed = interactionSource?.collectIsPressedAsState()?.value == true
-    LaunchedEffect(motion, enabled, pressed) {
-        if (!enabled) {
-            interaction.accepted = false
-            motion.reset()
-        } else if (pressed) {
-            // A shared pane only lifts for an enabled child. Once accepted, a
-            // click cancellation must not end the raw pointer's optical drag.
-            if (interaction.pointerId != null) interaction.accepted = true
-            motion.press()
-        } else if (interaction.pointerId == null || !interaction.accepted) {
-            motion.release()
-        }
-    }
-    LaunchedEffect(motion) {
-        val durationScale = coroutineContext[MotionDurationScale]
-        runActiveFrameLoop({ motion.isRunning }) { dt ->
-            val scale = durationScale?.scaleFactor ?: 1f
-            if (scale <= 0f) motion.finish() else motion.tick(dt / scale)
-        }
-    }
-    return this
-        // Observe in the fixed layout coordinates, before the painted layer
-        // moves. Leave click/scroll ownership to the existing gesture handlers.
-        .then(if (sharedInteraction == null) Modifier.observeGlassControlPointers(
-            interaction, enabled, grouped, interactionSource, pointerGestureFilter,
-        ) else Modifier)
-        .graphicsLayer {
-            val growth = 16f * density / size.maxDimension.coerceAtLeast(1f)
-            val swell = 1f + motion.lift.value * growth
-            val pull = Offset(motion.pullX.value, motion.pullY.value)
-            scaleX = swell * (1f + abs(pull.x) / size.width.coerceAtLeast(1f) * 0.5f)
-            scaleY = swell * (1f + abs(pull.y) / size.height.coerceAtLeast(1f) * 0.5f)
-            translationX = pull.x
-            translationY = pull.y
-        }
+    // Static carriers (fields, sheets, menus) have no pointer or spring work.
+    val interaction = sharedInteraction ?: if (enabled) {
+        remember(tint != null || selected) { GlassControlInteraction(tint != null || selected) }
+    } else null
+    val pane = if (interaction == null) this else withGlassPressMotion(
+        interaction, enabled, grouped, sharedInteraction != null, interactionSource, pointerGestureFilter,
+    )
+    return pane
         .drawPlainBackdrop(
             renderOptions = renderOptions,
             backdrop = backdrop,
@@ -237,11 +205,11 @@ fun Modifier.glassControl(
                         inDp(contours.first) to inDp(contours.second)
                     } else null,
                     rim = rim,
-                    glow = LiquidGlassGlow(
+                    glow = if (interaction == null) LiquidGlassGlow.None else LiquidGlassGlow(
                         center = interaction.origin / density,
-                        reach = (28f + 3f * motion.lift.value.coerceIn(0f, 1f)).toDouble(),
-                        strength = (0.06f * motion.lift.value.coerceIn(0f, 1f)).toDouble(),
-                        wash = (0.7f * motion.lift.value.coerceIn(0f, 1f)).toDouble(),
+                        reach = (28f + 3f * interaction.motion.lift.value.coerceIn(0f, 1f)).toDouble(),
+                        strength = (0.06f * interaction.motion.lift.value.coerceIn(0f, 1f)).toDouble(),
+                        wash = (0.7f * interaction.motion.lift.value.coerceIn(0f, 1f)).toDouble(),
                     ),
                 )
             },
@@ -280,9 +248,58 @@ fun Modifier.glassControl(
         )
         // This layer follows the optical draw node, so only the foreground fades.
         // Menus, sheets and grouped panes retain the default fully opaque content.
-        .then(if (pressedContentAlpha < 1f) Modifier.graphicsLayer {
-            alpha = glassPressedContentAlpha(pressedContentAlpha, motion.lift.value)
+        .then(if (interaction != null && pressedContentAlpha < 1f) Modifier.graphicsLayer {
+            alpha = glassPressedContentAlpha(pressedContentAlpha, interaction.motion.lift.value)
         } else Modifier)
+}
+
+@Composable
+private fun Modifier.withGlassPressMotion(
+    interaction: GlassControlInteraction,
+    enabled: Boolean,
+    grouped: Boolean,
+    shared: Boolean,
+    interactionSource: MutableInteractionSource?,
+    pointerGestureFilter: (Offset, IntSize) -> Boolean,
+): Modifier {
+    val motion = interaction.motion
+    val density = LocalDensity.current.density
+    val pressed = interactionSource?.collectIsPressedAsState()?.value == true
+    LaunchedEffect(motion, enabled, pressed) {
+        if (!enabled) {
+            interaction.accepted = false
+            motion.reset()
+        } else if (pressed) {
+            // A shared pane only lifts for an enabled child. Once accepted, a
+            // click cancellation must not end the raw pointer's optical drag.
+            if (interaction.pointerId != null) interaction.accepted = true
+            motion.press()
+        } else if (interaction.pointerId == null || !interaction.accepted) {
+            motion.release()
+        }
+    }
+    LaunchedEffect(motion) {
+        val durationScale = coroutineContext[MotionDurationScale]
+        runActiveFrameLoop({ motion.isRunning }) { dt ->
+            val scale = durationScale?.scaleFactor ?: 1f
+            if (scale <= 0f) motion.finish() else motion.tick(dt / scale)
+        }
+    }
+    return this
+        // Observe in the fixed layout coordinates, before the painted layer
+        // moves. Leave click/scroll ownership to the existing gesture handlers.
+        .then(if (!shared) Modifier.observeGlassControlPointers(
+            interaction, enabled, grouped, interactionSource, pointerGestureFilter,
+        ) else Modifier)
+        .graphicsLayer {
+            val growth = 16f * density / size.maxDimension.coerceAtLeast(1f)
+            val swell = 1f + motion.lift.value * growth
+            val pull = Offset(motion.pullX.value, motion.pullY.value)
+            scaleX = swell * (1f + abs(pull.x) / size.width.coerceAtLeast(1f) * 0.5f)
+            scaleY = swell * (1f + abs(pull.y) / size.height.coerceAtLeast(1f) * 0.5f)
+            translationX = pull.x
+            translationY = pull.y
+        }
 }
 
 /** Visual contrast fit to captured iOS 26.5 button glyphs, not an Apple opacity constant. */

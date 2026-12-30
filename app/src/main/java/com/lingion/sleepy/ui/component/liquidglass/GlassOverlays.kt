@@ -226,35 +226,12 @@ fun GlassDropdownMenu(
         )
         return
     }
-    val parentScene = LocalGlassPopupScene.current ?: LocalGlassHost.current
-    val popupScene = rememberGlassHostState()
-    // Menu-only visible-corner fit against iOS 26.5. Alert, language and
-    // sheet carriers have their own independently measured contours.
-    val carrierShape = shape ?: FlClashGlassShape(32f)
-    val materialScope = rememberGlassMaterialScope(carrierShape, parentScene?.overlayBackdrop)
-    CompositionLocalProvider(
-        LocalGlassOverlay provides glass,
-        LocalGlassOverlaySamplingHost provides parentScene,
-        LocalGlassPopupScene provides popupScene,
-        LocalGlassPlacementLayer provides false,
-        LocalGlassMaterialBackdrop provides null,
-    ) {
-        // Capture the shell's prefix before publishing its material to children.
-        val opticalModifier = Modifier.recordGlassPopupScene(popupScene).trackGlassMaterial(materialScope).glassControl(
-            shape = carrierShape, enabled = false, registerPane = false,
-            role = GlassMaterialRole.Menu, placementLayer = false,
-            exportedBackdrop = materialScope?.exported,
-        )
-        GlassMaterialContent(materialScope) {
-            GlassPopupMenu(
-                expanded = expanded, onDismissRequest = onDismissRequest,
-                modifier = modifier, materialModifier = opticalModifier,
-                offset = offset, scrollState = scrollState, properties = properties,
-                shape = carrierShape, containerColor = containerColor, border = border,
-                content = content,
-            )
-        }
-    }
+    GlassPopupMenu(
+        expanded = expanded, onDismissRequest = onDismissRequest, modifier = modifier,
+        offset = offset, scrollState = scrollState, properties = properties,
+        shape = shape ?: FlClashGlassShape(32f), containerColor = containerColor, border = border,
+        content = content,
+    )
 }
 
 @Composable

@@ -78,8 +78,7 @@ import io.github.neoruaa.glasmio.glass.GlassEmphasis
 import io.github.neoruaa.glasmio.glass.GlassSurface
 import io.github.neoruaa.glasmio.glass.GlasmioBackdropHost
 import io.github.neoruaa.glasmio.glass.GlasmioBackdropProvider
-import io.github.neoruaa.glasmio.glass.render.backdrops.layerBackdrop
-import io.github.neoruaa.glasmio.glass.render.backdrops.rememberLayerBackdrop
+import io.github.neoruaa.glasmio.glass.render.backdrops.rememberCanvasBackdrop
 import io.github.neoruaa.glasmio.icons.GlasmioIconProvider
 import io.github.neoruaa.glasmio.icons.GlasmioIconResolver
 import io.github.neoruaa.glasmio.icons.MaterialGlasmioIconResolver
@@ -261,8 +260,8 @@ internal fun SleepyGlasmioPageHost(
         page(content)
         return
     }
-    val backdrop = rememberLayerBackdrop()
     val surfaceColor = MaterialTheme.colorScheme.background
+    val backdrop = rememberCanvasBackdrop(surfaceColor)
     val scrollBehavior = androidx.compose.material3.TopAppBarDefaults.pinnedScrollBehavior()
     ProvideSleepyGlasmioTheme {
         CompositionLocalProvider(
@@ -273,14 +272,9 @@ internal fun SleepyGlasmioPageHost(
                 Box(
                     Modifier
                         .fillMaxSize()
+                        .background(surfaceColor)
                         .nestedScroll(scrollBehavior.nestedScrollConnection)
                 ) {
-                    Box(
-                        Modifier
-                            .matchParentSize()
-                            .layerBackdrop(backdrop)
-                            .background(surfaceColor),
-                    )
                     page(content)
                 }
             }
@@ -289,7 +283,7 @@ internal fun SleepyGlasmioPageHost(
 }
 
 /**
- * Supplies an isolated Glasmio backdrop recording [surfaceColor] for the schedule TopBar so
+ * Supplies a coordinate-independent Glasmio fill of [surfaceColor] for the schedule TopBar so
  * Glasmio controls render consistently both in-app and in standalone layout tests.
  */
 @Composable
@@ -297,19 +291,11 @@ internal fun SleepyGlasmioTopBarHost(
     surfaceColor: Color,
     content: @Composable () -> Unit,
 ) {
-    val backdrop = rememberLayerBackdrop()
+    val backdrop = rememberCanvasBackdrop(surfaceColor)
     ProvideSleepyGlasmioTheme {
         CompositionLocalProvider(LocalSleepyGlasmioHosted provides true) {
             GlasmioBackdropProvider(backdrop = backdrop) {
-                Box {
-                    Box(
-                        Modifier
-                            .matchParentSize()
-                            .layerBackdrop(backdrop)
-                            .background(surfaceColor),
-                    )
-                    content()
-                }
+                Box(Modifier.background(surfaceColor)) { content() }
             }
         }
     }

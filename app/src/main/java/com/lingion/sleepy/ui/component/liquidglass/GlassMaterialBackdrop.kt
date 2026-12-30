@@ -37,7 +37,7 @@ internal fun rememberGlassSamplingBackdrop(): Backdrop? {
     val host = LocalGlassHost.current ?: return null
     val overlay = LocalGlassOverlay.current
     val samplingHost = if (overlay) LocalGlassOverlaySamplingHost.current ?: host else host
-    return if (overlay) samplingHost.overlayBackdrop else samplingHost.backdropAt(LocalGlassDepth.current)
+    return if (overlay) samplingHost.rememberOverlayBackdrop() else samplingHost.backdropAt(LocalGlassDepth.current)
 }
 
 /**

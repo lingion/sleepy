@@ -60,10 +60,10 @@ fun GlassNativeViewBackdrop(view: View?, modifier: Modifier = Modifier, depth: F
     val segment = remember(host, layer, depth) { GlassSourceSegment(depth, layer) }
     DisposableEffect(host, scene, segment) {
         host.nativeScenes.add(scene)
-        host.sources.add(segment)
+        host.addSource(segment)
         host.changed()
         onDispose {
-            host.sources.remove(segment)
+            host.removeSource(segment)
             host.nativeScenes.remove(scene)
             scene.clear()
             host.changed()
@@ -101,6 +101,7 @@ internal data class GlassNativeWindowFrame(
 )
 
 internal class GlassNativeWindowScene(private val host: GlassHostState) {
+    val needsWindow get() = host.needsScene
     private var windowFrame by mutableStateOf<GlassNativeWindowFrame?>(null)
     private var viewportFrame by mutableStateOf<GlassNativeWindowFrame?>(null)
 
@@ -110,14 +111,14 @@ internal class GlassNativeWindowScene(private val host: GlassHostState) {
         host.changed()
     }
 
+    // Only drawWindow observes this state. Window readbacks must not invalidate
+    // the independent viewport prefix used by the floating toolbar.
     fun clearWindow() {
         windowFrame = null
-        host.changed()
     }
 
     fun publishWindow(next: GlassNativeWindowFrame) {
         windowFrame = next
-        host.changed()
     }
 
     fun publishViewport(next: GlassNativeWindowFrame) {
@@ -129,7 +130,9 @@ internal class GlassNativeWindowScene(private val host: GlassHostState) {
     }
 
     fun drawWindow(scope: DrawScope, coordinates: LayoutCoordinates) {
-        val current = windowFrame ?: return
+        // PixelCopy is asynchronous. The current viewport already contains safe
+        // webpage pixels for the first frame of a newly opened dialog.
+        val current = windowFrame ?: return drawViewport(scope, coordinates)
         scope.inWindowCoordinates(coordinates) {
             drawImage(image = current.image, dstSize = current.geometry.windowSize)
         }
@@ -205,7 +208,21 @@ private class NativeWindowCapture(view: View, private val scene: GlassNativeWind
         if (viewportDirty && view != null && target != null) captureViewport(view, target.geometry)
         true
     }
-    private val onDraw = ViewTreeObserver.OnDrawListener { if (windowDirty) schedule() }
+    private var capturingWindow = false
+    private val onDraw = ViewTreeObserver.OnDrawListener {
+        if (scene.needsWindow) {
+            capturingWindow = true
+            schedule()
+        } else if (capturingWindow) {
+            capturingWindow = false
+            generation++
+            handler.removeCallbacks(copy)
+            scheduled = false
+            windowDirty = true
+            noDataRetries = 0
+            scene.clearWindow()
+        }
+    }
     private val onScroll = ViewTreeObserver.OnScrollChangedListener {
         viewportDirty = true
         windowDirty = true
@@ -264,7 +281,7 @@ private class NativeWindowCapture(view: View, private val scene: GlassNativeWind
     }
 
     private fun schedule() {
-        if (disposed || scheduled || inFlight || !windowDirty) return
+        if (disposed || scheduled || inFlight || !windowDirty || !scene.needsWindow) return
         scheduled = true
         // A bitmap publication redraws Compose, but must not itself request another readback.
         val delay = max(0L, 16L - (SystemClock.uptimeMillis() - lastRequestAt))
@@ -298,7 +315,7 @@ private class NativeWindowCapture(view: View, private val scene: GlassNativeWind
     }
 
     private fun copyWindow() {
-        if (disposed || inFlight || !windowDirty) return
+        if (disposed || inFlight || !windowDirty || !scene.needsWindow) return
         val view = nativeView.get() ?: return
         val target = captureTarget(view) ?: run {
             scene.clear()
