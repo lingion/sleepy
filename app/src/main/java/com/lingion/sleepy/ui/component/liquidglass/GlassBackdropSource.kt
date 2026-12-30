@@ -37,17 +37,17 @@ private class GlassSourceNode(private var host: GlassHostState, private var dept
 
     fun updateSource(next: GlassHostState, nextDepth: Float) {
         if (next === host && nextDepth == depth) return
-        segment?.let { host.sources.remove(it) }
+        segment?.let { host.removeSource(it) }
         host.changed()
         host = next; depth = nextDepth
-        segment = segment?.let { GlassSourceSegment(depth, it.layer).also { fresh -> fresh.coordinates = it.coordinates; host.sources.add(fresh) } }
+        segment = segment?.let { GlassSourceSegment(depth, it.layer).also { fresh -> fresh.coordinates = it.coordinates; host.addSource(fresh) } }
         host.changed()
     }
 
     override fun ContentDrawScope.draw() {
         val current = segment ?: GlassSourceSegment(depth, requireGraphicsContext().createGraphicsLayer()).also {
             it.coordinates = coordinates
-            segment = it; host.sources.add(it)
+            segment = it; host.addSource(it)
         }
         recordGlassLayer(current.layer) { this@draw.drawContent() }
         drawLayer(current.layer)
@@ -62,7 +62,7 @@ private class GlassSourceNode(private var host: GlassHostState, private var dept
 
     override fun onDetach() {
         segment?.let {
-            host.sources.remove(it)
+            host.removeSource(it)
             requireGraphicsContext().releaseGraphicsLayer(it.layer)
         }
         segment = null

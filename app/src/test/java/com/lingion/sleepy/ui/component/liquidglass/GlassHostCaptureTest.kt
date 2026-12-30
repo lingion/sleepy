@@ -1,19 +1,28 @@
 package com.lingion.sleepy.ui.component.liquidglass
 
+import android.os.Binder
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.GraphicsContext
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.platform.LocalGraphicsContext
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -38,7 +47,7 @@ class GlassHostCaptureTest {
     private lateinit var state: GlassHostState
 
     private fun show(background: Color = Color.White, content: @Composable BoxScope.() -> Unit) = compose.setContent {
-        state = rememberGlassHostState()
+        state = rememberGlassHostState(captureLayers = true)
         GlassHost(Modifier.size(120.dp), state, background = background, content = content)
     }
 
@@ -54,19 +63,162 @@ class GlassHostCaptureTest {
             android.graphics.Color.RED, state.sceneLayer.bitmap().getPixel(30, 30))
     }
 
-    @Test fun lateFilterRequestWakesAStaticHostAndMatchingMaterialsShareItsResource() {
-        show { Box(Modifier.size(120.dp).background(Color.Red)) }
+    private class CountingContext(private val original: GraphicsContext) : GraphicsContext by original {
+        var live = 0
+        var created = 0
+        override fun createGraphicsLayer(): GraphicsLayer {
+            live++
+            created++
+            return original.createGraphicsLayer()
+        }
+
+        override fun releaseGraphicsLayer(layer: GraphicsLayer) {
+            live--
+            original.releaseGraphicsLayer(layer)
+        }
+    }
+
+    @Test fun disabledHostKeepsContentButAllocatesNoLayers() {
+        val enabled = mutableStateOf(false)
+        lateinit var counter: CountingContext
+        var mounts = 0
+        compose.setContent {
+            val graphics = LocalGraphicsContext.current
+            counter = remember(graphics) { CountingContext(graphics) }
+            CompositionLocalProvider(LocalGraphicsContext provides counter) {
+                GlassHost(Modifier.size(120.dp), enabled = enabled.value) {
+                    remember { ++mounts }
+                    Box(Modifier.size(120.dp).background(Color.Red))
+                }
+            }
+        }
+        assertEquals(android.graphics.Color.RED, display().getPixel(30, 30))
+        assertEquals(0, counter.created)
+        compose.runOnIdle { enabled.value = true }
         display()
-        var band: GlassFilterBand? = null
-        compose.runOnIdle {
-            band = state.filterBand(1f, true, 16f)
-            assertNotNull(band)
-            assertSame(band, state.filterBand(1f, true, 16f))
-            assertNotSame(band, state.filterBand(1f, false, 16f))
-            assertNull("a different prefix cannot reuse the default prefix", state.filterBand(3f, false, 16f))
+        assertEquals(2, counter.live)
+        compose.runOnIdle { enabled.value = false }
+        display()
+        assertEquals(0, counter.live)
+        assertEquals(1, mounts)
+    }
+
+    @Test fun inlineBlurFollowsTheFirstAndLastSourceWithoutRecordingAnOverlay() {
+        val visible = mutableStateOf(false)
+        lateinit var counter: CountingContext
+        lateinit var band: GlassFilterBand
+        compose.setContent {
+            val graphics = LocalGraphicsContext.current
+            counter = remember(graphics) { CountingContext(graphics) }
+            CompositionLocalProvider(LocalGraphicsContext provides counter) {
+                state = rememberGlassHostState()
+                GlassHost(Modifier.size(120.dp), state, background = Color.White) {
+                    band = checkNotNull(state.rememberFilterBand(1f, false, 2.5f))
+                    if (visible.value) {
+                        GlassBackground(0f, Modifier.size(120.dp)) { Box(Modifier.size(120.dp).background(Color.Green)) }
+                    }
+                }
+            }
         }
         display()
-        compose.runOnIdle { assertTrue("a popup's first request cannot remain on the raw source", band?.ready == true) }
+        assertEquals(2, counter.live)
+        assertTrue(band.ready && !band.hasLayers)
+        repeat(2) {
+            compose.runOnIdle { visible.value = true }
+            display()
+            assertEquals(5, counter.live) // Host pair, a source, one shared blur pair.
+            assertEquals(android.graphics.Color.GREEN, state.sourceLayer.bitmap().getPixel(30, 30))
+            val created = counter.created
+            display()
+            assertEquals(created, counter.created)
+            compose.runOnIdle { visible.value = false }
+            display()
+            assertEquals(2, counter.live)
+            assertEquals(0, state.sceneVersion)
+        }
+    }
+
+    @Test fun lateFilterRequestWakesAStaticHostAndMatchingMaterialsShareItsResource() {
+        val count = mutableStateOf(0)
+        var band: GlassFilterBand? = null
+        var second: GlassFilterBand? = null
+        var inline: GlassFilterBand? = null
+        var otherDepth: GlassFilterBand? = null
+        compose.setContent {
+            state = rememberGlassHostState()
+            GlassHost(Modifier.size(120.dp), state) {
+                Box(Modifier.size(120.dp).background(Color.Red))
+                if (count.value > 0) band = state.rememberFilterBand(1f, true, 16f)
+                if (count.value > 1) {
+                    second = state.rememberFilterBand(1f, true, 16f)
+                    inline = state.rememberFilterBand(1f, false, 16f)
+                    otherDepth = state.rememberFilterBand(3f, false, 16f)
+                }
+            }
+        }
+        display()
+        assertEquals(0, state.sceneVersion)
+        compose.runOnIdle { count.value = 2 }
+        display()
+        compose.runOnIdle {
+            assertNotNull(band)
+            assertSame(band, second)
+            assertNotSame(band, inline)
+            assertNull("a different prefix cannot reuse the default prefix", otherDepth)
+            assertTrue("late demand must wake a static page", band!!.ready && band!!.hasLayers)
+            assertTrue("a solid prefix needs no blur layers", inline!!.ready && !inline!!.hasLayers)
+            count.value = 1
+        }
+        display()
+        compose.runOnIdle {
+            assertTrue("another reader still uses the band", band!!.hasLayers)
+            count.value = 0
+        }
+        display()
+        val stopped = state.sceneVersion
+        display()
+        assertEquals(stopped, state.sceneVersion)
+        assertTrue(state.activeBands.isEmpty())
+        assertTrue(!band!!.ready && !band!!.hasLayers)
+    }
+
+    @Test fun nativeWindowUsesViewportUntilReadbackAndStopsWithItsLastReader() {
+        val visible = mutableStateOf(false)
+        compose.setContent {
+            state = rememberGlassHostState()
+            GlassHost(Modifier.size(120.dp), state) {
+                GlassNativeViewBackdrop(view = null, modifier = Modifier.size(120.dp))
+                if (visible.value) state.rememberOverlayBackdrop()
+            }
+        }
+        display()
+        val scene = state.nativeScenes.single()
+        val geometry = GlassNativeWindowGeometry(
+            IntSize(120, 120), IntRect(0, 0, 120, 120), IntOffset.Zero, IntSize(120, 120), Binder(),
+        )
+        fun frame(color: Color): GlassNativeWindowFrame {
+            val bitmap = ImageBitmap(60, 60)
+            androidx.compose.ui.graphics.Canvas(bitmap).drawRect(
+                0f, 0f, 60f, 60f, androidx.compose.ui.graphics.Paint().apply { this.color = color },
+            )
+            return GlassNativeWindowFrame(bitmap, geometry)
+        }
+        compose.runOnIdle {
+            assertTrue(!scene.needsWindow)
+            scene.publishViewport(frame(Color.Red))
+            visible.value = true
+        }
+        display()
+        assertTrue(scene.needsWindow)
+        assertEquals(android.graphics.Color.RED, state.sceneLayer.bitmap().getPixel(30, 30))
+        val before = state.version
+        compose.runOnIdle { scene.publishWindow(frame(Color.Green)) }
+        display()
+        assertEquals(android.graphics.Color.GREEN, state.sceneLayer.bitmap().getPixel(30, 30))
+        assertEquals("Window pixels must not invalidate toolbar sources", before, state.version)
+        compose.runOnIdle { visible.value = false }
+        display()
+        assertTrue(!scene.needsWindow)
     }
 
     @Test fun paneSourceDoesNotIncludeLaterOrdinaryDrawing() {

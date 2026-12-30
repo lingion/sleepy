@@ -45,12 +45,14 @@ class GlassDropdownMenuTest {
     private val expanded = mutableStateOf(true)
     private var selections = 0
     private var dismissals = 0
+    private lateinit var host: GlassHostState
 
     private fun showMenu() {
         compose.setContent {
             MaterialTheme {
                 CompositionLocalProvider(LocalUiStyle provides UiStyle.LiquidGlass) {
-                    GlassHost {
+                    host = rememberGlassHostState()
+                    GlassHost(state = host) {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Box(Modifier.size(120.dp, 48.dp)) {
                                 GlassDropdownMenu(expanded.value, {
@@ -68,7 +70,26 @@ class GlassDropdownMenuTest {
                 }
             }
         }
+        if (expanded.value) compose.onNodeWithTag("choice").assertIsDisplayed()
+    }
+
+    @Test fun collapsedMenuOnlyCapturesItsParentDuringPresentationAndExit() {
+        expanded.value = false
+        showMenu()
+        compose.runOnIdle {
+            assertTrue(!host.needsScene && host.activeBands.isEmpty())
+            expanded.value = true
+        }
         compose.onNodeWithTag("choice").assertIsDisplayed()
+        compose.runOnIdle { assertTrue(host.needsScene && host.sceneVersion > 0) }
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithTag("choice").performClick()
+        compose.mainClock.advanceTimeBy(100)
+        compose.runOnIdle { assertTrue(host.needsScene) }
+        compose.mainClock.advanceTimeBy(1_500)
+        compose.mainClock.autoAdvance = true
+        compose.onNodeWithTag("menu").assertDoesNotExist()
+        compose.runOnIdle { assertTrue(!host.needsScene && host.activeBands.isEmpty()) }
     }
 
     private fun popup(): View = WindowInspector.getGlobalWindowViews()
@@ -145,7 +166,8 @@ class GlassDropdownMenuTest {
         compose.setContent {
             MaterialTheme {
                 CompositionLocalProvider(LocalUiStyle provides UiStyle.LiquidGlass) {
-                    GlassHost {
+                    host = rememberGlassHostState()
+                    GlassHost(state = host) {
                         GlassAlertDialog(
                             onDismissRequest = {}, confirmButton = { Text("Confirm") },
                             text = {

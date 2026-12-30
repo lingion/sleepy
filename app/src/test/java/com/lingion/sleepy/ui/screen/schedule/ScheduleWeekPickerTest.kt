@@ -58,7 +58,7 @@ class ScheduleWeekPickerTest {
         compose.setContent {
             MaterialTheme {
                 CompositionLocalProvider(LocalUiStyle provides style) {
-                    host = rememberGlassHostState()
+                    host = rememberGlassHostState(captureLayers = style == UiStyle.Classic)
                     GlassHost(Modifier.fillMaxSize(), state = host, background = backing.value) {
                         GlassBackground(depth = 0f, modifier = Modifier.fillMaxSize()) {
                             Box(Modifier.fillMaxSize().background(backing.value))

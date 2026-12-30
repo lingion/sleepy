@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.component.liquidglass
 
+import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
@@ -22,19 +23,19 @@ import androidx.compose.ui.layout.onGloballyPositioned
 internal fun Modifier.glassSurfaceBackground(color: Color, shape: Shape, depth: Float = -1f, materialScope: GlassMaterialScope? = null): Modifier {
     require(depth.isFinite()) { "Source depth must be finite" }
     val host = LocalGlassHost.current
-    val fallbackLayer = rememberGraphicsLayer()
-    val layer = materialScope?.exported?.graphicsLayer ?: fallbackLayer
+    if (host == null) return background(color, shape)
+    val layer = materialScope?.exported?.graphicsLayer ?: rememberGraphicsLayer()
     val segment = remember(host, layer, depth) { GlassSourceSegment(depth, layer) }
     DisposableEffect(host, segment, materialScope) {
         // A scoped backing is consumed through its explicit parent chain. If it
         // also entered the global prefix, that prefix would reference the very
         // exported layer being recorded, and translucent fills would be doubled.
         if (materialScope == null) {
-            host?.sources?.add(segment)
-            host?.changed()
+            host.addSource(segment)
+            host.changed()
         }
         onDispose {
-            if (materialScope == null) { host?.sources?.remove(segment); host?.changed() }
+            if (materialScope == null) { host.removeSource(segment); host.changed() }
         }
     }
     return this.onGloballyPositioned { segment.coordinates = it; materialScope?.coordinates = it }.drawWithContent {
@@ -45,13 +46,9 @@ internal fun Modifier.glassSurfaceBackground(color: Color, shape: Shape, depth: 
                 is Outline.Generic -> drawPath(outline.path, color)
             }
         }
-        if (host != null) {
-            recordGlassLayer(layer) { paintBacking() }
-            drawLayer(layer)
-            host.changed()
-        } else {
-            paintBacking()
-        }
+        recordGlassLayer(layer) { paintBacking() }
+        drawLayer(layer)
+        host.changed()
         drawContent()
     }
 }
