@@ -4,8 +4,11 @@ import android.content.Context
 import android.os.Looper
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasStateDescription
@@ -16,6 +19,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.sp
 import androidx.test.core.app.ApplicationProvider
@@ -61,17 +66,39 @@ class GlasmioSubpageNavigationTest {
         }
     }
 
+    @Config(sdk = [26, 35])
     @Test fun switchingStyleKeepsAppearanceListAtTheStyleSelector() {
         compose.setContent { SleepyThemeProvider { AppRoot() } }
         compose.onNodeWithText(context.getString(R.string.tab_mine)).performClick()
         compose.onNodeWithText(context.getString(R.string.mine_appearance)).performClick()
         val classic = context.getString(R.string.dock_theme_classic)
         val glass = context.getString(R.string.dock_theme_liquid_glass)
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(classic))
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(glass))
+        fun assertStyleRows(selected: UiStyle) {
+            val materialRow = compose.onNodeWithText(classic)
+            val glassRow = compose.onNodeWithText(glass)
+            val materialBounds = materialRow.getUnclippedBoundsInRoot()
+            val glassBounds = glassRow.getUnclippedBoundsInRoot()
+            assertTrue("Style rows overlap: $materialBounds, $glassBounds", materialBounds.bottom <= glassBounds.top)
+            if (selected == UiStyle.Classic) {
+                materialRow.assertIsSelected()
+                glassRow.assertIsNotSelected()
+            } else {
+                materialRow.assertIsNotSelected()
+                glassRow.assertIsSelected()
+            }
+        }
+        assertStyleRows(UiStyle.LiquidGlass)
+        compose.onNodeWithText(classic).performTouchInput { swipeRight() }
+        compose.runOnIdle { assertEquals(UiStyle.LiquidGlass, AppPrefs.getUiStyle(context)) }
         compose.onNodeWithText(classic).performClick()
         compose.waitUntil { AppPrefs.getUiStyle(context) == UiStyle.Classic }
+        assertStyleRows(UiStyle.Classic)
+        compose.onNodeWithText(glass).performTouchInput { swipeRight() }
+        compose.runOnIdle { assertEquals(UiStyle.Classic, AppPrefs.getUiStyle(context)) }
         compose.onNodeWithText(glass).assertIsDisplayed().performClick()
         compose.waitUntil { AppPrefs.getUiStyle(context) == UiStyle.LiquidGlass }
+        assertStyleRows(UiStyle.LiquidGlass)
         compose.onNodeWithText(classic).assertIsDisplayed()
     }
 

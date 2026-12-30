@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.cancelSettingsRowSwipe
 import com.lingion.sleepy.ui.component.liquidglass.GlassTextField
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.background
@@ -112,7 +113,7 @@ internal fun WebDavBackupCard(
     ) {
         Row(
             modifier = Modifier.fillMaxWidth()
-                .noRippleClickable(onConfigure)
+                .cancelSettingsRowSwipe().noRippleClickable(onConfigure)
                 .heightIn(min = SettingsLayout.minRowHeight)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,

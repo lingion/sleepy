@@ -1,10 +1,12 @@
 package com.lingion.sleepy.ui.screen.widget
 
+import com.lingion.sleepy.ui.component.liquidglass.glassSwitchScrollParent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -87,9 +89,11 @@ fun WidgetEditScreen(
             modifier = Modifier
                 .fillMaxSize()
         ) {
+            val listState = rememberLazyListState()
             LazyColumn(
+                state = listState,
                 modifier = Modifier
-                    .fillMaxSize(),
+                    .fillMaxSize().glassSwitchScrollParent(listState),
                 contentPadding = PaddingValues(
                     start = SettingsLayout.pageInset,
                     end = SettingsLayout.pageInset,

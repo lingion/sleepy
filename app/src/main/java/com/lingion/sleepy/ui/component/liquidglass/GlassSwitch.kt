@@ -4,6 +4,7 @@ import android.view.MotionEvent
 import com.lingion.sleepy.ui.theme.SleepyTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -24,7 +25,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.modifier.modifierLocalConsumer
+import androidx.compose.ui.modifier.modifierLocalOf
+import androidx.compose.ui.modifier.modifierLocalProvider
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -40,6 +45,26 @@ import com.kyant.backdrop.drawBackdrop
 import com.lingion.sleepy.ui.theme.LocalDarkTheme
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
+
+private class ScrollInterruption {
+    var pointer: PointerId? = null
+}
+
+private val LocalScrollInterruption = modifierLocalOf<ScrollInterruption?> { null }
+
+/** Place immediately before the scrollable so an already intercepted DOWN is never a switch tap. */
+@Composable
+internal fun Modifier.glassSwitchScrollParent(state: ScrollableState): Modifier {
+    if (!liquidGlassControlsEnabled()) return this
+    val interruption = remember(state) { ScrollInterruption() }
+    return modifierLocalProvider(LocalScrollInterruption) { interruption }
+        .pointerInput(state) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                interruption.pointer = down.id.takeIf { !down.isConsumed && state.isScrollInProgress }
+            }
+        }
+}
 
 /**
  * 实心轨道，按住时滑片渐变为采样轨道和宿主背景的玻璃镜片。
@@ -74,7 +99,9 @@ fun GlassSwitch(
     val motion = driver.motion
     val lift = motion.lift
     val geometryLift = motion.geometryLift
+    var interruption by remember { mutableStateOf<ScrollInterruption?>(null) }
     val input = if (onCheckedChange == null) Modifier else Modifier
+        .modifierLocalConsumer { interruption = LocalScrollInterruption.current }
         .toggleable(
             value = checked, enabled = enabled, role = Role.Switch,
             interactionSource = interactions, indication = null,
@@ -87,9 +114,9 @@ fun GlassSwitch(
             if (!enabled) return@pointerInput
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                // A flinging scrollable consumes the whole sequence in Initial as of
-                // Compose 1.13. Snapshot this before toggleable handles the Main pass.
-                val interceptedDown = down.isConsumed
+                // Compose 1.13 consumes the entire gesture when a tap stops a fling.
+                val stoppedScroll = down.isConsumed && interruption?.pointer == down.id
+                if (down.isConsumed && !stoppedScroll) return@awaitEachGesture
                 val downReceipt = inputTimeNanos()
                 val checkedAtStart = driver.requestedPosition >= .5f
                 val start = if (checkedAtStart) 1f else 0f
@@ -115,15 +142,19 @@ fun GlassSwitch(
                         cancelReceipt = receivedNanos
                         cancelSample = pointer?.uptimeMillis
                         if (pointer == null || !driver.isCurrent(epoch)) break
+                        if (stoppedScroll) {
+                            // Only a short, single-finger tap can also operate the switch.
+                            // Compose delivers a synthetic release when a gesture is cancelled.
+                            if (event.changes.size != 1 ||
+                                pointer.uptimeMillis - down.uptimeMillis >= viewConfiguration.longPressTimeoutMillis ||
+                                (pointer.position - down.position).getDistance() > viewConfiguration.touchSlop
+                            ) break
+                            if (pointer.pressed) continue
+                            if (event.motionEvent?.actionMasked != MotionEvent.ACTION_UP) break
+                        } else if (pointer.isConsumed) {
+                            break
+                        }
                         if (!pointer.pressed) {
-                            // Only recover a stationary, real tap. Compose also sends
-                            // consumed synthetic releases for cancellation.
-                            if (pointer.isConsumed) {
-                                val stoppedFlingTap = interceptedDown && ownsGesture == null &&
-                                    event.motionEvent?.actionMasked == MotionEvent.ACTION_UP &&
-                                    (pointer.position - down.position).getDistance() <= viewConfiguration.touchSlop
-                                if (!stoppedFlingTap) break
-                            }
                             pointer.consume()
                             val target = if (moved) position >= .5f else !checkedAtStart
                             released = driver.release(epoch, if (target) 1f else 0f, activate = true,

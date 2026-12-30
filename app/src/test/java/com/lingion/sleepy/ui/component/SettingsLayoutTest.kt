@@ -2,6 +2,10 @@ package com.lingion.sleepy.ui.component
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -34,6 +38,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.ui.component.liquidglass.GlassHost
@@ -108,6 +116,40 @@ class SettingsLayoutTest {
     private fun bounds(text: String) = compose.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
     private fun box(tag: String) = compose.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
     private fun px(dp: Int) = with(compose.density) { dp.dp.toPx() }
+
+    @Test fun horizontalSwipesCancelNavigationAndSelectionWithoutBlockingScroll() {
+        for (style in UiStyle.entries) {
+            var opens = 0
+            var selections = 0
+            lateinit var scroll: androidx.compose.foundation.ScrollState
+            show(style) {
+                scroll = rememberScrollState()
+                Column(Modifier.height(240.dp).verticalScroll(scroll)) {
+                    SettingsGroupedList {
+                        SettingsListRow("Open page", onClick = { opens++ }, showTopSeparator = false)
+                        DisplayModeOption("Choose style", "", false, { selections++ })
+                    }
+                    Spacer(Modifier.height(600.dp))
+                }
+            }
+            val row = compose.onNodeWithText("Open page")
+            val choice = compose.onNodeWithText("Choose style")
+            row.performTouchInput { swipeRight() }
+            choice.performTouchInput { swipeLeft() }
+            compose.runOnIdle {
+                assertEquals("$style navigation swipe", 0, opens)
+                assertEquals("$style option swipe", 0, selections)
+            }
+            row.performTouchInput { click() }
+            choice.performTouchInput { click() }
+            choice.performTouchInput { swipeUp() }
+            compose.runOnIdle {
+                assertEquals(1, opens)
+                assertEquals(1, selections)
+                assertTrue("$style vertical scroll", scroll.value > 0)
+            }
+        }
+    }
 
     @Test fun flat_card_stacks_title_description_and_full_width_choices() {
         for (style in UiStyle.entries) {

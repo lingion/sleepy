@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.edit
 
+import com.lingion.sleepy.ui.component.liquidglass.glassSwitchScrollParent
 import com.lingion.sleepy.ui.component.liquidglass.GlassTextField
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.imePadding
@@ -733,11 +734,11 @@ private fun CourseEditor(
         val glassScrollBehind = glasmioChromeEnabled()
         LazyColumn(
             state = listState,
-            modifier = if (glassScrollBehind) {
+            modifier = (if (glassScrollBehind) {
                 Modifier.fillMaxSize()
             } else {
                 Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)
-            },
+            }).glassSwitchScrollParent(listState),
             contentPadding = if (glassScrollBehind) {
                 androidx.compose.foundation.layout.PaddingValues(
                     start = 16.dp,

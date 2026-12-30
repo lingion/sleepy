@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.cancelSettingsRowSwipe
 import com.lingion.sleepy.ui.component.liquidglass.GlassTextField
 import com.lingion.sleepy.ui.component.AccordionHeader
 import com.lingion.sleepy.ui.component.AccordionContent
@@ -1004,7 +1005,7 @@ internal fun HolidayRangeEditDialog(
                         ).forEach { (value, label) ->
                             Row(
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                                    .selectable(selected = type == value, role = Role.RadioButton, onClick = { type = value }),
+                                    .cancelSettingsRowSwipe().selectable(selected = type == value, role = Role.RadioButton, onClick = { type = value }),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 RadioButton(selected = type == value, onClick = null)

@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.liquidglass.glassSwitchScrollParent
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxSize
@@ -189,10 +190,11 @@ fun ScheduleDisplayScreen(
         onBack = onBack,
     ) { padding ->
         // A single scroll container keeps each slider baseline alive while other groups scroll off screen.
+        val scrollState = rememberScrollState()
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .glassSwitchScrollParent(scrollState).verticalScroll(scrollState)
                 .padding(
                     start = SettingsLayout.pageInset,
                     end = SettingsLayout.pageInset,

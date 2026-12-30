@@ -309,6 +309,7 @@ private fun <T> SettingsChoiceRows(
             Row(
                 modifier = Modifier.fillMaxWidth()
                     .heightIn(min = SettingsLayout.minRowHeight)
+                    .cancelSettingsRowSwipe()
                     .selectable(
                         selected = isSelected,
                         role = Role.RadioButton,
@@ -353,6 +354,7 @@ fun DisplayModeOption(
         val colors = LocalGlassColors.current
         SettingsPreferenceEntry(
             title = label,
+            onClickRole = Role.RadioButton,
             description = subtitle.takeIf { it.isNotBlank() },
             modifier = (dbg?.let { Modifier.dbgTag(it, text = label, role = "radio") } ?: Modifier)
                 .semantics { this.selected = selected },
@@ -375,7 +377,7 @@ fun DisplayModeOption(
     )
     if (showTopSeparator) SettingsRowDivider(LocalMaterialOptionRowInset.current)
     Row(
-        modifier = Modifier.fillMaxWidth().noRippleGlassClickable(onClick)
+        modifier = Modifier.fillMaxWidth().cancelSettingsRowSwipe().noRippleGlassClickable(onClick)
             .then(dbg?.let { Modifier.dbgTag(it, text = label, role = "radio") } ?: Modifier)
             .semantics { this.selected = selected }
             .heightIn(min = SettingsLayout.minRowHeight)
