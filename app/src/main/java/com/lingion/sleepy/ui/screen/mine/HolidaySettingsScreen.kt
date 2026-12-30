@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.liquidglass.GlassTextField
 import com.lingion.sleepy.ui.component.AccordionHeader
 import com.lingion.sleepy.ui.component.AccordionContent
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioDisclosureChevron
@@ -42,7 +43,6 @@ import androidx.compose.material3.Icon
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
 import com.lingion.sleepy.ui.component.liquidglass.GlassRadioButton as RadioButton
-import androidx.compose.material3.TextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -988,7 +988,7 @@ internal fun HolidayRangeEditDialog(
                         modifier = Modifier.fillMaxWidth(),
                         isError = endText.isNotBlank() && (endDate == null || (startDate != null && endDate.isBefore(startDate)))
                     )
-                    TextField(
+                    GlassTextField(
                         value = name,
                         onValueChange = { name = it },
                         label = { Text(stringResource(R.string.holiday_name_label)) },

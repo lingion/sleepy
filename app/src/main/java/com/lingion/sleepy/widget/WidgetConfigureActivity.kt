@@ -9,6 +9,7 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
+import com.lingion.sleepy.ui.component.liquidglass.SleepyGlasmioPageHost
 import com.lingion.sleepy.ui.screen.widget.WidgetEditScreen
 import com.lingion.sleepy.ui.theme.SleepyThemeProvider
 import com.lingion.sleepy.util.AppPrefs
@@ -81,10 +82,12 @@ class WidgetConfigureActivity : ComponentActivity() {
             val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
             val dark = AppPrefs.isDarkMode(this@WidgetConfigureActivity, systemDark)
             SleepyThemeProvider(darkTheme = dark, themeKey = themeKey) {
-                WidgetEditScreen(
-                    widgetId = appWidgetId,
-                    onBack = { finishWithResult(Activity.RESULT_OK) }
-                )
+                SleepyGlasmioPageHost {
+                    WidgetEditScreen(
+                        widgetId = appWidgetId,
+                        onBack = { finishWithResult(Activity.RESULT_OK) }
+                    )
+                }
             }
         }
     }

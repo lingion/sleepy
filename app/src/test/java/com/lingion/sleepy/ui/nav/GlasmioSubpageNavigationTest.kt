@@ -3,11 +3,19 @@ package com.lingion.sleepy.ui.nav
 import android.content.Context
 import android.os.Looper
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasStateDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.sp
 import androidx.test.core.app.ApplicationProvider
@@ -16,6 +24,7 @@ import com.lingion.sleepy.R
 import com.lingion.sleepy.ui.theme.SleepyThemeProvider
 import com.lingion.sleepy.ui.theme.UiStyle
 import com.lingion.sleepy.util.AppPrefs
+import com.lingion.sleepy.util.UpdateNotifier
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -49,6 +58,43 @@ class GlasmioSubpageNavigationTest {
         if (::context.isInitialized && ::previousUiStyle.isInitialized) {
             AppPrefs.setUiStyle(context, previousUiStyle)
             AppPrefs.setNavDock(context, previousNavDock)
+        }
+    }
+
+    @Test fun switchingStyleKeepsAppearanceListAtTheStyleSelector() {
+        compose.setContent { SleepyThemeProvider { AppRoot() } }
+        compose.onNodeWithText(context.getString(R.string.tab_mine)).performClick()
+        compose.onNodeWithText(context.getString(R.string.mine_appearance)).performClick()
+        val classic = context.getString(R.string.dock_theme_classic)
+        val glass = context.getString(R.string.dock_theme_liquid_glass)
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(classic))
+        compose.onNodeWithText(classic).performClick()
+        compose.waitUntil { AppPrefs.getUiStyle(context) == UiStyle.Classic }
+        compose.onNodeWithText(glass).assertIsDisplayed().performClick()
+        compose.waitUntil { AppPrefs.getUiStyle(context) == UiStyle.LiquidGlass }
+        compose.onNodeWithText(classic).assertIsDisplayed()
+    }
+
+    @Test fun floatingDockAnnouncesUpdatesOnlyOnMineAndClearsOnDismissal() {
+        AppPrefs.setNavDock(context, true)
+        val notice = hasStateDescription(context.getString(R.string.settings_update_available_short))
+        val inDock = hasAnyAncestor(hasTestTag("app_navigation_dock"))
+        val mine = inDock and hasText(context.getString(R.string.tab_mine))
+        val previous = AppPrefs.getUpdateNoticeDismissedVersion(context)
+        try {
+            UpdateNotifier.showMockUpdate()
+            compose.waitUntil { UpdateNotifier.noticeVisible.value }
+            compose.setContent { SleepyThemeProvider { AppRoot() } }
+            compose.onAllNodes(inDock and notice).assertCountEquals(1)
+            compose.onNode(mine).assert(notice).performClick()
+            compose.onNode(mine).assert(notice)
+            UpdateNotifier.dismiss(requireNotNull(UpdateNotifier.updateAvailable.value).version, context)
+            compose.waitUntil { !UpdateNotifier.noticeVisible.value }
+            compose.onNode(mine).assert(!notice)
+        } finally {
+            UpdateNotifier.clearCache()
+            AppPrefs.setUpdateNoticeDismissedVersion(context, previous)
+            UpdateNotifier.loadDismissedVersion(context)
         }
     }
 

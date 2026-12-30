@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.edit
 
+import com.lingion.sleepy.ui.component.liquidglass.GlassTextField
 import com.lingion.sleepy.ui.component.SleepySubpageScaffold
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -122,7 +123,7 @@ private fun SingleOccurrenceField(
     value: String, onValueChange: (String) -> Unit, label: String, tag: String,
     enabled: Boolean, multiline: Boolean = false, modifier: Modifier = Modifier,
 ) {
-    TextField(value, onValueChange, label = { Text(label) }, enabled = enabled,
+    GlassTextField(value, onValueChange, label = { Text(label) }, enabled = enabled,
         singleLine = !multiline, minLines = if (multiline) 2 else 1,
         modifier = modifier.fillMaxWidth().testTag(tag),
         shape = SleepyTheme.fieldShape, colors = SleepyTheme.fieldColors())

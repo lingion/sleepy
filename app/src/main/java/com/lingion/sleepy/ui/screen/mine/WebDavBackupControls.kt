@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.liquidglass.GlassTextField
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -248,7 +249,7 @@ internal fun WebDavSettingsDialog(
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    androidx.compose.material3.TextField(
+                    GlassTextField(
                         value = serverUrl,
                         onValueChange = { serverUrl = it },
                         modifier = Modifier.fillMaxWidth(),
@@ -258,7 +259,7 @@ internal fun WebDavSettingsDialog(
                         colors = SleepyTheme.fieldColors(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                     )
-                    androidx.compose.material3.TextField(
+                    GlassTextField(
                         value = directory,
                         onValueChange = { directory = it },
                         modifier = Modifier.fillMaxWidth(),
@@ -268,7 +269,7 @@ internal fun WebDavSettingsDialog(
                         shape = SleepyTheme.fieldShape,
                         colors = SleepyTheme.fieldColors(),
                     )
-                    androidx.compose.material3.TextField(
+                    GlassTextField(
                         value = username,
                         onValueChange = { username = it },
                         modifier = Modifier.fillMaxWidth(),
@@ -278,7 +279,7 @@ internal fun WebDavSettingsDialog(
                         colors = SleepyTheme.fieldColors(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                     )
-                    androidx.compose.material3.TextField(
+                    GlassTextField(
                         value = password,
                         onValueChange = { password = it },
                         modifier = Modifier.fillMaxWidth(),

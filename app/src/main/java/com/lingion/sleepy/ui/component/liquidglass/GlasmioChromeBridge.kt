@@ -32,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -85,6 +86,7 @@ import io.github.neoruaa.glasmio.icons.MaterialGlasmioIconResolver
 import io.github.neoruaa.glasmio.icons.SfIcon
 import io.github.neoruaa.glasmio.icons.SfSymbol
 import io.github.neoruaa.glasmio.ui.GlasmioButton
+import io.github.neoruaa.glasmio.ui.GlasmioBarButtonItemBadge
 import io.github.neoruaa.glasmio.ui.GlasmioButtonDefaults
 import io.github.neoruaa.glasmio.ui.GlasmioButtonSize
 import io.github.neoruaa.glasmio.ui.GlasmioIconButton
@@ -149,6 +151,7 @@ internal data class GlasmioDockTabEntry<T>(
     val key: T,
     val label: String,
     val icon: ImageVector,
+    val badgeDescription: String? = null,
 )
 
 private val DockSymbolSlots = listOf(
@@ -175,13 +178,17 @@ internal fun <T> SleepyGlasmioDockHost(
             DockSymbolSlots[index % DockSymbolSlots.size].systemName to entry.icon
         }.toMap()
     }
-    val glasmioItems = remember(tabs) {
+    val badgeColor = MaterialTheme.colorScheme.primary
+    val glasmioItems = remember(tabs, badgeColor) {
         tabs.mapIndexed { index, entry ->
             GlasmioTabItem(
                 key = entry.key,
                 label = entry.label,
                 symbol = DockSymbolSlots[index % DockSymbolSlots.size],
                 contentDescription = entry.label,
+                badge = entry.badgeDescription?.let { label ->
+                    GlasmioBarButtonItemBadge.indicatorBadge(label, backgroundColor = badgeColor)
+                },
             )
         }
     }
@@ -247,8 +254,11 @@ internal fun <T> SleepyGlasmioDockHost(
 internal fun SleepyGlasmioPageHost(
     content: @Composable () -> Unit,
 ) {
+    // The same page moves into or out of the backdrop host when the style changes.
+    // Pass the current lambda so navigation callbacks and arguments stay up to date.
+    val page = remember { movableContentOf<@Composable () -> Unit> { it() } }
     if (!glasmioChromeEnabled()) {
-        content()
+        page(content)
         return
     }
     val backdrop = rememberLayerBackdrop()
@@ -271,7 +281,7 @@ internal fun SleepyGlasmioPageHost(
                             .layerBackdrop(backdrop)
                             .background(surfaceColor),
                     )
-                    content()
+                    page(content)
                 }
             }
         }

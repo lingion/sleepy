@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.liquidglass.GlassTextField
 import com.lingion.sleepy.ui.component.SleepySubpageScaffold
 import androidx.activity.compose.BackHandler
 import androidx.core.graphics.toColorInt
@@ -31,7 +32,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -128,7 +128,7 @@ fun CustomThemeEditorScreen(
         ) {
             // ── 命名 ──
             item {
-                TextField(
+                GlassTextField(
                     value = draft.name,
                     onValueChange = { draft = draft.copy(name = it) },
                     label = { Text(stringResource(R.string.theme_custom_name_label)) },

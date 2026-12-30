@@ -195,12 +195,10 @@ internal fun SleepyNavHost(
                             com.lingion.sleepy.ui.component.liquidglass.GlassHost(
                                 enabled = com.lingion.sleepy.ui.theme.LocalUiStyle.current == com.lingion.sleepy.ui.theme.UiStyle.LiquidGlass,
                             ) {
-                                SleepyGlasmioTypeScale {
-                                    if (route == SleepyRoute.Main) {
-                                        entry.Content()
-                                    } else {
-                                        SleepyGlasmioPageHost { entry.Content() }
-                                    }
+                                if (route == SleepyRoute.Main) {
+                                    SleepyGlasmioTypeScale { entry.Content() }
+                                } else {
+                                    SleepyGlasmioPageHost { entry.Content() }
                                 }
                             }
                         }
@@ -828,8 +826,9 @@ private fun MainRoute(
         }
     } else if (navDock) {
         if (glasmioChromeEnabled()) {
-            val dockTabs = orderedTabs.map { tab ->
-                GlasmioDockTabEntry(tab, stringResource(tab.labelRes), tab.icon)
+            val updateLabel = stringResource(R.string.settings_update_available_short)
+            val dockTabs = orderedTabs.zip(navItems) { tab, item ->
+                GlasmioDockTabEntry(tab, item.label, item.icon, if (item.badge) updateLabel else null)
             }
             SleepyGlasmioDockHost(
                 tabs = dockTabs,

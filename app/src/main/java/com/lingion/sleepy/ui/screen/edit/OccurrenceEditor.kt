@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.edit
 
+import com.lingion.sleepy.ui.component.liquidglass.GlassTextField
 import android.util.Log
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
@@ -212,8 +213,8 @@ internal fun OccurrenceEditor(occurrence: CourseOccurrence, table: TimeTableEnti
                     )
                 } else {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        androidx.compose.material3.TextField(node, { node = it }, label = { Text(context.getString(R.string.occurrence_node)) }, enabled = !busy, singleLine = true, shape = com.lingion.sleepy.ui.theme.SleepyTheme.fieldShape, colors = com.lingion.sleepy.ui.theme.SleepyTheme.fieldColors(), modifier = Modifier.weight(1f))
-                        androidx.compose.material3.TextField(step, { step = it }, label = { Text(context.getString(R.string.occurrence_step)) }, enabled = !busy, singleLine = true, shape = com.lingion.sleepy.ui.theme.SleepyTheme.fieldShape, colors = com.lingion.sleepy.ui.theme.SleepyTheme.fieldColors(), modifier = Modifier.weight(1f))
+                        GlassTextField(node, { node = it }, label = { Text(context.getString(R.string.occurrence_node)) }, enabled = !busy, singleLine = true, shape = com.lingion.sleepy.ui.theme.SleepyTheme.fieldShape, colors = com.lingion.sleepy.ui.theme.SleepyTheme.fieldColors(), modifier = Modifier.weight(1f))
+                        GlassTextField(step, { step = it }, label = { Text(context.getString(R.string.occurrence_step)) }, enabled = !busy, singleLine = true, shape = com.lingion.sleepy.ui.theme.SleepyTheme.fieldShape, colors = com.lingion.sleepy.ui.theme.SleepyTheme.fieldColors(), modifier = Modifier.weight(1f))
                     }
                 }
                 Row(
@@ -231,11 +232,11 @@ internal fun OccurrenceEditor(occurrence: CourseOccurrence, table: TimeTableEnti
                     com.lingion.sleepy.ui.component.liquidglass.GlassSwitch(checked = custom, onCheckedChange = null, enabled = !busy)
                 }
                 if (custom) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    androidx.compose.material3.TextField(start, { start = it }, label = { Text(context.getString(R.string.occurrence_start)) }, enabled = !busy, singleLine = true, shape = com.lingion.sleepy.ui.theme.SleepyTheme.fieldShape, colors = com.lingion.sleepy.ui.theme.SleepyTheme.fieldColors(), modifier = Modifier.weight(1f))
-                    androidx.compose.material3.TextField(end, { end = it }, label = { Text(context.getString(R.string.occurrence_end)) }, enabled = !busy, singleLine = true, shape = com.lingion.sleepy.ui.theme.SleepyTheme.fieldShape, colors = com.lingion.sleepy.ui.theme.SleepyTheme.fieldColors(), modifier = Modifier.weight(1f))
+                    GlassTextField(start, { start = it }, label = { Text(context.getString(R.string.occurrence_start)) }, enabled = !busy, singleLine = true, shape = com.lingion.sleepy.ui.theme.SleepyTheme.fieldShape, colors = com.lingion.sleepy.ui.theme.SleepyTheme.fieldColors(), modifier = Modifier.weight(1f))
+                    GlassTextField(end, { end = it }, label = { Text(context.getString(R.string.occurrence_end)) }, enabled = !busy, singleLine = true, shape = com.lingion.sleepy.ui.theme.SleepyTheme.fieldShape, colors = com.lingion.sleepy.ui.theme.SleepyTheme.fieldColors(), modifier = Modifier.weight(1f))
                 }
                 // 标签复用整组编辑器/添加单次课同一字段键 (course_room), 同功能同措辞。
-                androidx.compose.material3.TextField(room, { room = it }, label = { Text(context.getString(R.string.course_room)) },
+                GlassTextField(room, { room = it }, label = { Text(context.getString(R.string.course_room)) },
                     enabled = !busy, singleLine = true, shape = com.lingion.sleepy.ui.theme.SleepyTheme.fieldShape, colors = com.lingion.sleepy.ui.theme.SleepyTheme.fieldColors(), modifier = Modifier.fillMaxWidth().testTag("occurrence-room"))
                 if (glass) {
                     DialogActionButtons(

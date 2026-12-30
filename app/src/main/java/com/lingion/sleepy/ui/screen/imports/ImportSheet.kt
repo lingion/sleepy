@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.imports
 
+import com.lingion.sleepy.ui.component.liquidglass.GlassTextField
 import com.lingion.sleepy.ui.component.SettingsSectionTitle
 import com.lingion.sleepy.ui.component.SleepySubpageScaffold
 import com.lingion.sleepy.ui.component.DialogActionButtons
@@ -60,7 +61,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TextField
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton as TextButton
@@ -476,7 +476,7 @@ fun AddTableScreen(
                         .padding(start = 52.dp, top = 4.dp, bottom = 4.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    TextField(
+                    GlassTextField(
                         value = inputText,
                         onValueChange = { inputText = it },
                         modifier = Modifier
@@ -631,7 +631,7 @@ fun AddTableScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.onSurfaceVariant
                         )
-                        TextField(
+                        GlassTextField(
                             value = purePeriodName,
                             onValueChange = { purePeriodName = it },
                             label = { Text(stringResource(R.string.period_table_name_label)) },
@@ -905,7 +905,7 @@ private fun ImportMethodsGrouped(
             )
             if (textExpanded) {
                 SettingsGroupedContent(horizontalInset = SettingsLayout.cardInset, verticalInset = 12.dp) {
-                    TextField(
+                    GlassTextField(
                         value = inputText,
                         onValueChange = onInputTextChange,
                         modifier = Modifier
@@ -1904,7 +1904,7 @@ private fun ImportConfirmDialog(
                     color = colors.onSurfaceVariant
                 )
                 if (showTableName) {
-                    TextField(
+                    GlassTextField(
                         value = tableName,
                         onValueChange = onTableNameChange,
                         label = { Text(stringResource(R.string.import_table_name)) },

@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.liquidglass.GlassTextField
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -220,7 +221,7 @@ fun CalendarImportDialog(
                         }
                     )
                     if (reminderEnabled) {
-                        androidx.compose.material3.TextField(
+                        GlassTextField(
                             value = reminderMinutes,
                             onValueChange = { value ->
                                 reminderMinutes = value.filter(Char::isDigit).take(3)
@@ -250,7 +251,7 @@ fun CalendarImportDialog(
                         Text(stringResource(R.string.calendar_first_period_scope),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        androidx.compose.material3.TextField(
+                        GlassTextField(
                             value = alarmMinutes,
                             onValueChange = { value ->
                                 alarmMinutes = value.filter(Char::isDigit).take(3)

@@ -423,6 +423,7 @@
     <string name="back">返回</string>
     <string name="action_settings">設定</string>
     <string name="sleepy_selected">已選中</string>
+    <string name="field_invalid_input">輸入內容有誤，請檢查</string>
     <string name="confirm_delete">確認刪除</string>
     <string name="no_course">無課</string>
     <string name="action_close">關閉</string>

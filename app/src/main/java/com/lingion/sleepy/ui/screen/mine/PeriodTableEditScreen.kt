@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.liquidglass.GlassTextField
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -220,7 +221,7 @@ fun PeriodTableEditScreen(
                         .padding(horizontal = SettingsLayout.cardInset, vertical = SettingsLayout.rowInset),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    androidx.compose.material3.TextField(
+                    GlassTextField(
                         value = name,
                         onValueChange = { name = it },
                         label = { Text(stringResource(R.string.period_table_name_label)) },

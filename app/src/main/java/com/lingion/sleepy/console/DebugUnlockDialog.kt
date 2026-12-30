@@ -1,5 +1,6 @@
 package com.lingion.sleepy.console
 
+import com.lingion.sleepy.ui.component.liquidglass.GlassTextField
 import android.app.Application
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -143,7 +144,7 @@ fun DebugUnlockDialog(
                 verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
             ) {
                 Text(stringResource(R.string.debug_unlock_description), style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
-                androidx.compose.material3.TextField(
+                GlassTextField(
                     modifier = Modifier.fillMaxWidth().testTag("debug_unlock_key"),
                     value = passphrase,
                     onValueChange = { passphrase = it; error = null },

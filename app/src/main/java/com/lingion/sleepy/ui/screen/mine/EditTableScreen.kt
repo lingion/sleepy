@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.liquidglass.GlassTextField
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,7 +28,6 @@ import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.SideEffect
@@ -245,7 +245,7 @@ fun EditTableScreen(
             item {
                 SettingsFormCard(stringResource(R.string.edit_table_basic_info), "") {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        TextField(
+                        GlassTextField(
                             value = name,
                             onValueChange = { name = it },
                             label = { Text(stringResource(R.string.edit_table_name)) },
@@ -263,7 +263,7 @@ fun EditTableScreen(
                             modifier = Modifier.fillMaxWidth(),
                             isError = error != null && error != weekCountErrorMessage
                         )
-                        TextField(
+                        GlassTextField(
                             value = maxWeekText,
                             onValueChange = { maxWeekText = it.filter { ch -> ch.isDigit() } },
                             label = { Text(stringResource(R.string.edit_table_max_week)) },

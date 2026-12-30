@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.edit
 
+import com.lingion.sleepy.ui.component.liquidglass.GlassTextField
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.imePadding
 import com.lingion.sleepy.ui.component.SettingsFormCard
@@ -50,7 +51,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TextField
 import com.lingion.sleepy.ui.component.liquidglass.GlassSwitch as Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
@@ -764,7 +764,7 @@ private fun CourseEditor(
                     subtitle = stringResource(R.string.course_basic_info_sub)
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        TextField(
+                        GlassTextField(
                             value = courseName,
                             onValueChange = { courseName = it },
                             label = { Text(stringResource(R.string.course_name_required)) },
@@ -781,7 +781,7 @@ private fun CourseEditor(
                             )
                         }
                         // issue#26: 别名输入(可选) — 空 = 原名; 语义是"展示名", 不参与身份/匹配
-                        TextField(
+                        GlassTextField(
                             value = courseAlias,
                             onValueChange = { courseAlias = it },
                             label = { Text(stringResource(R.string.course_alias)) },
@@ -1576,7 +1576,7 @@ internal fun MeetingBlockEditor(
                 }
 
                 // issue#22: 老师/地点/备注下沉到每时段独立编辑 — 同名同周次不同地点时不再相互覆盖
-                TextField(
+                GlassTextField(
                     value = block.teacherState,
                     onValueChange = { block.teacherState = it },
                     label = { Text(stringResource(R.string.course_teacher)) },
@@ -1585,7 +1585,7 @@ internal fun MeetingBlockEditor(
                     shape = fieldShape,
                     colors = fieldColors
                 )
-                TextField(
+                GlassTextField(
                     value = block.roomState,
                     onValueChange = { block.roomState = it },
                     label = { Text(stringResource(R.string.course_room)) },
@@ -1594,7 +1594,7 @@ internal fun MeetingBlockEditor(
                     shape = fieldShape,
                     colors = fieldColors
                 )
-                TextField(
+                GlassTextField(
                     value = block.noteState,
                     onValueChange = { block.noteState = it },
                     label = { Text(stringResource(R.string.course_note)) },
@@ -2403,7 +2403,7 @@ private fun NumberField(
         }
     }
 
-    TextField(
+    GlassTextField(
         value = text,
         onValueChange = { txt ->
             text = txt
