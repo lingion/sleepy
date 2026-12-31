@@ -21,7 +21,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
+import com.lingion.sleepy.ui.component.liquidglass.GlassSnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -244,7 +244,7 @@ fun WidgetGalleryScreen(onBack: () -> Unit) {
     SleepySubpageScaffold(
         title = stringResource(R.string.widget_gallery_title),
         onBack = onBack,
-        snackbarHost = { SnackbarHost(snackbar) }
+        snackbarHost = { GlassSnackbarHost(snackbar) }
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),

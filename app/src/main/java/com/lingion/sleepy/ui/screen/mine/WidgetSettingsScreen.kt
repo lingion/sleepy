@@ -19,7 +19,7 @@ import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
+import com.lingion.sleepy.ui.component.liquidglass.GlassSnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -103,7 +103,7 @@ fun WidgetSettingsScreen(
     SleepySubpageScaffold(
         title = stringResource(R.string.mine_widget),
         onBack = onBack,
-        snackbarHost = { SnackbarHost(snackbar) }
+        snackbarHost = { GlassSnackbarHost(snackbar) }
     ) { padding ->
         // 页尾余量含 LocalNavExtraBottomPadding(同「我的」页约定):
         // overlay 页 default≈0 无害; 若 Dock 形态下渲染,悬浮栏不压按钮

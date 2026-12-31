@@ -3,9 +3,10 @@ package com.lingion.sleepy.ui.component
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.SnackbarHost
+import com.lingion.sleepy.ui.component.liquidglass.GlassSnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -14,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.window.Popup
+import com.lingion.sleepy.ui.component.liquidglass.LocalGlassOverlay
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -57,6 +59,8 @@ fun SleepyMessagesPopup(messages: SleepyMessages) {
     if (messages.host.currentSnackbarData == null) return
     val bottom = LocalNavExtraBottomPadding.current
     Popup(alignment = Alignment.BottomCenter) {
-        SnackbarHost(messages.host, Modifier.padding(bottom = bottom))
+        CompositionLocalProvider(LocalGlassOverlay provides true) {
+            GlassSnackbarHost(messages.host, Modifier.padding(bottom = bottom))
+        }
     }
 }

@@ -40,7 +40,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
+import com.lingion.sleepy.ui.component.liquidglass.GlassSnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -262,7 +262,7 @@ fun AboutScreen(
         title = stringResource(R.string.about_title),
         onBack = onBack,
         backDbgTag = "about_back",
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+        snackbarHost = { GlassSnackbarHost(hostState = snackbarHostState) }
     ) { innerPadding ->
         // 远端有新版可用且未被关闭时: 整页底色轻刷主题色(alpha 5%) + 顶部 banner 提示,
         // 横幅叉掉 / 关 Toggle 后两者一起消失, 主导航小圆点与 Mine 行高亮同状态

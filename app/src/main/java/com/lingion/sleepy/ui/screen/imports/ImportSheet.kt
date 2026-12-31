@@ -62,7 +62,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
+import com.lingion.sleepy.ui.component.liquidglass.GlassSnackbarHost
 import androidx.compose.material3.Text
 import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton as TextButton
 import com.lingion.sleepy.ui.component.liquidglass.GlassSwitch as Switch
@@ -365,7 +365,7 @@ fun AddTableScreen(
         onBack = onBack,
         backDbgTag = "import_back",
         modifier = Modifier.fillMaxSize().imePadding(),
-        snackbarHost = { SnackbarHost(hostState = snackbar) },
+        snackbarHost = { GlassSnackbarHost(hostState = snackbar) },
         actions = { ImportDraftsButton(onClick = { showDrafts = true }) },
     ) { padding ->
         Column(

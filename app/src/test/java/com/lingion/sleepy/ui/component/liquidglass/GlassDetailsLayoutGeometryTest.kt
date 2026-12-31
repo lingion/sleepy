@@ -4,7 +4,9 @@ import android.content.Context
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.*
@@ -33,6 +35,33 @@ import org.robolectric.annotation.GraphicsMode
 class GlassDetailsLayoutGeometryTest {
     @get:Rule val compose = createComposeRule()
     private val context: Context get() = ApplicationProvider.getApplicationContext()
+
+    @Test fun themeCardsRejectHorizontalSwipesButAcceptTapsInBothStyles() {
+        var selections = 0
+        val style = mutableStateOf(UiStyle.Classic)
+        compose.setContent {
+            MaterialTheme {
+                CompositionLocalProvider(LocalUiStyle provides style.value) {
+                    GlassHost {
+                        SleepyGlasmioPageHost {
+                            Box(Modifier.width(160.dp).testTag("card")) {
+                                PresetThemeCard(ThemePresets.Default, false) { selections++ }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        UiStyle.entries.forEachIndexed { index, mode ->
+            compose.runOnIdle { style.value = mode }
+            val card = compose.onNodeWithTag("card")
+            card.performTouchInput { swipe(Offset(width * .2f, centerY), center) }
+            compose.runOnIdle { assertEquals(index, selections) }
+            card.performTouchInput { click() }
+            compose.runOnIdle { assertEquals(index + 1, selections) }
+        }
+    }
+
     @Test fun realThemeCardsFit320DpPhoneColumnsAtLargeFont() {
         var edits = 0
         compose.setContent {

@@ -1,7 +1,7 @@
 package com.lingion.sleepy.ui.component
 
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.material3.SnackbarHost
+import com.lingion.sleepy.ui.component.liquidglass.GlassSnackbarHost
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -67,7 +67,7 @@ fun SleepySubpageScaffold(
         containerColor = colors.background,
         snackbarHost = {
             snackbarHost()
-            SnackbarHost(messages.host)
+            GlassSnackbarHost(messages.host)
         },
         bottomBar = bottomBar,
         topBar = {
