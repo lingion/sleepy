@@ -41,7 +41,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import com.lingion.sleepy.ui.component.liquidglass.GlassSwitch as Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TimePicker
+import com.lingion.sleepy.ui.component.liquidglass.GlassTimePicker
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDialog
 import com.lingion.sleepy.ui.component.liquidglass.SingleChoiceDropdown
 import androidx.compose.material3.rememberTimePickerState
@@ -1218,8 +1218,7 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
             title = { Text(stringResource(R.string.reminder_pick_time)) },
             text = {
                 androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
-                    // 默认 TimePicker 配色 — 与 TimePickerField 弹窗一致, 不再单独覆写表盘色
-                    TimePicker(state = timeState)
+                    GlassTimePicker(state = timeState)
                     if (!nativeDialogActions) {
                         // 2026-09-16 用户: 裸 TextButton 无边界无色块 — 统一色块按钮行
                         actions()

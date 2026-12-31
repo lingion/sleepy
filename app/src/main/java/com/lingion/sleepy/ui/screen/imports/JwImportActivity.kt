@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.SnackbarHost
+import com.lingion.sleepy.ui.component.liquidglass.GlassSnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -257,7 +257,7 @@ private fun JwImportSession.ImportStatus() {
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.BottomCenter
     ) {
-        SnackbarHost(
+        GlassSnackbarHost(
             hostState = statusSnackbarHostState,
             modifier = Modifier.navigationBarsPadding().imePadding().padding(16.dp)
         )

@@ -45,7 +45,7 @@ import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
+import com.lingion.sleepy.ui.component.liquidglass.GlassSnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import com.lingion.sleepy.ui.component.liquidglass.GlassTopAppBar as TopAppBar
@@ -612,8 +612,7 @@ fun JwWebViewLoginScreen(
             )
         },
         snackbarHost = {
-            // 默认 Snackbar 配色 — 与其余 4 处 SnackbarHost 一致, 不再单独覆写容器色
-            SnackbarHost(snackbar)
+            GlassSnackbarHost(snackbar)
         },
         bottomBar = {
             val onCapturePage: () -> Unit = CaptureBar@{

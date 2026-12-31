@@ -61,7 +61,7 @@ import androidx.compose.material3.ProvideTextStyle
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
 import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton as TextButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TimePicker
+import com.lingion.sleepy.ui.component.liquidglass.GlassTimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -525,11 +525,6 @@ fun TimePickerField(
 ) {
     val colors = MaterialTheme.colorScheme
     var showPicker by remember { mutableStateOf(false) }
-    val timePickerState = rememberTimePickerState(
-        initialHour = value.substringBefore(":").toIntOrNull() ?: 8,
-        initialMinute = value.substringAfter(":").toIntOrNull() ?: 0,
-        is24Hour = true
-    )
     val fieldColors = SleepyTheme.fieldColors()
 
     // Box + clickable 包装：OutlinedTextField 内部设 enabled=false
@@ -572,6 +567,12 @@ fun TimePickerField(
     }
 
     if (showPicker) {
+        // A cancelled edit must not seed the next dialog or follow a recycled slot.
+        val timePickerState = rememberTimePickerState(
+            initialHour = value.substringBefore(":").toIntOrNull() ?: 8,
+            initialMinute = value.substringAfter(":").toIntOrNull() ?: 0,
+            is24Hour = true
+        )
         val nativeActions = LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
         val actions: @Composable () -> Unit = {
             DialogActionButtons(
@@ -592,8 +593,7 @@ fun TimePickerField(
             title = { Text(stringResource(R.string.select_time), color = colors.onSurface) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    // 默认 TimePicker 配色 — 与 ReminderScreen 时间弹窗一致, 不再单独覆写表盘色
-                    TimePicker(state = timePickerState)
+                    GlassTimePicker(state = timePickerState)
                     if (!nativeActions) {
                         Spacer(modifier = Modifier.height(12.dp))
                         actions()

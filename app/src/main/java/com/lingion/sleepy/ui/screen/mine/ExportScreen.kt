@@ -43,7 +43,7 @@ import com.lingion.sleepy.SleepyApp
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
+import com.lingion.sleepy.ui.component.liquidglass.GlassSnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -167,7 +167,7 @@ fun ExportScreen(
     com.lingion.sleepy.ui.component.SleepySubpageScaffold(
         title = stringResource(R.string.export_title),
         onBack = onBack,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { GlassSnackbarHost(snackbarHostState) },
     ) { padding ->
         // 空态只在课表与作息表都不存在时成立; 无课表但有作息表时正常渲染,
         // 用户经顶部展开框选作息表导出(原生 + JSON) — 用户反馈 bug, 见契约测试。

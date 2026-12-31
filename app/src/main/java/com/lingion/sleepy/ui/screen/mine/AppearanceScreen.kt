@@ -33,9 +33,6 @@ import androidx.compose.material3.IconButtonDefaults
 import com.lingion.sleepy.ui.component.liquidglass.GlassIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import com.lingion.sleepy.ui.component.liquidglass.GlassMaterialContent
-import com.lingion.sleepy.ui.component.liquidglass.glassSurfaceBackground
-import com.lingion.sleepy.ui.component.liquidglass.rememberGlassMaterialScope
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -53,6 +50,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.R
@@ -60,6 +59,7 @@ import com.lingion.sleepy.SleepyApp
 import com.lingion.sleepy.console.ui.dbgTag
 import com.lingion.sleepy.ui.component.HueSlider
 import com.lingion.sleepy.ui.component.SettingsFlatCard
+import com.lingion.sleepy.ui.component.cancelSettingsRowSwipe
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.SettingsRowDivider
 import com.lingion.sleepy.ui.component.SettingsGroupedList
@@ -349,15 +349,33 @@ private sealed interface ThemeGridCell {
 // ── 以下复制自 ThemeColorScreen ──
 
 @Composable
+private fun ThemeOptionCard(
+    name: String,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val glass = liquidGlassControlsEnabled()
+    val shape = if (glass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large
+    val background = if (isSelected) colors.primaryContainer else colors.surfaceContainer
+    // Use the page's shared filter and one press handler. Swatches keep their exact colors.
+    Surface(
+        modifier = Modifier.fillMaxWidth().clip(shape)
+            .cancelSettingsRowSwipe().noRippleClickable(onClick)
+            .semantics { selected = isSelected }
+            .dbgTag("settings_theme", text = name, role = "button")
+            .glassControl(shape = shape, enabled = false),
+        color = if (glass) background.copy(alpha = if (isSelected) .78f else .42f) else background,
+        shape = shape,
+        content = content,
+    )
+}
+
+@Composable
 private fun SystemThemeCard(selected: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    // 2026-08-25 用户指令: 全 app 纯色块禁描线 — 选中态只用色块层级+对勾表达
-    val bgColor = if (selected) colors.primaryContainer else colors.surfaceContainer
-    Surface(
-        modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large).noRippleClickable(onClick)
-            .dbgTag("settings_theme", text = "system", role = "button"),
-        color = bgColor, shape = SleepyTheme.shapes.large
-    ) {
+    ThemeOptionCard("system", selected, onClick) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(56.dp).clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large).background(colors.primaryContainer), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.AutoAwesome, null, tint = colors.onPrimaryContainer, modifier = Modifier.size(28.dp))
@@ -377,13 +395,7 @@ private fun SystemThemeCard(selected: Boolean, onClick: () -> Unit) {
 internal fun PresetThemeCard(preset: ThemePreset, selected: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val scheme = if (colors.background.red < 0.5f) preset.light else preset.dark
-    // 2026-08-25 用户指令: 全 app 纯色块禁描线 — 选中态只用色块层级+对勾表达
-    val bgColor = if (selected) colors.primaryContainer else colors.surfaceContainer
-    Surface(
-        modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large).noRippleClickable(onClick)
-            .dbgTag("settings_theme", text = stringResource(preset.nameRes), role = "button"),
-        color = bgColor, shape = SleepyTheme.shapes.large
-    ) {
+    ThemeOptionCard(stringResource(preset.nameRes), selected, onClick) {
         Column(Modifier.padding(16.dp)) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -425,7 +437,7 @@ private fun NewThemeCard(onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .height(92.dp)
-            .noRippleClickable(onClick)
+            .cancelSettingsRowSwipe().noRippleClickable(onClick)
             .dbgTag("settings_theme_new", role = "button"),
         contentAlignment = Alignment.Center
     ) {
@@ -480,73 +492,64 @@ internal fun CustomThemeCard(
     // 卡片色板预览按当前深浅模式派生(与 PresetThemeCard 的探针逻辑一致)
     val isDark = colors.background.red < 0.5f
     val scheme = remember(theme, isDark) { CustomSchemeDeriver.derive(theme, isDark) }
-    val bgColor = if (selected) colors.primaryContainer else colors.surfaceContainer
-    val backing = rememberGlassMaterialScope(SleepyTheme.shapes.large)
-    Surface(
-        modifier = Modifier.fillMaxWidth().clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large).noRippleClickable(onClick)
-            .then(if (backing == null) Modifier else Modifier.glassSurfaceBackground(bgColor, SleepyTheme.shapes.large, materialScope = backing))
-            .dbgTag("settings_theme", text = theme.name, role = "button"),
-        color = bgColor, shape = SleepyTheme.shapes.large
-    ) {
-        GlassMaterialContent(backing) {
-            Column(Modifier.padding(16.dp)) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        ColorSwatch(scheme.primary, Modifier.weight(1f, fill = false))
-                        ColorSwatch(scheme.secondary, Modifier.weight(1f, fill = false))
-                        ColorSwatch(scheme.tertiary, Modifier.weight(1f, fill = false))
-                    }
-                    // 48dp 触控区只占色块的高度，不撑高卡片。
-                    Box(Modifier.size(GlassControlLayout.touchTarget, 28.dp), contentAlignment = Alignment.Center) {
-                        if (glasmioChromeEnabled()) {
-                            GlasmioIsolatedIconButton(
-                                icon = Icons.Rounded.Edit,
+    ThemeOptionCard(theme.name, selected, onClick) {
+        Column(Modifier.padding(16.dp)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    ColorSwatch(scheme.primary, Modifier.weight(1f, fill = false))
+                    ColorSwatch(scheme.secondary, Modifier.weight(1f, fill = false))
+                    ColorSwatch(scheme.tertiary, Modifier.weight(1f, fill = false))
+                }
+                // 48dp 触控区只占色块的高度，不撑高卡片。
+                Box(Modifier.size(GlassControlLayout.touchTarget, 28.dp), contentAlignment = Alignment.Center) {
+                    if (glasmioChromeEnabled()) {
+                        GlasmioIsolatedIconButton(
+                            icon = Icons.Rounded.Edit,
+                            contentDescription = stringResource(R.string.theme_custom_edit),
+                            onClick = onEdit,
+                            modifier = Modifier.requiredSize(GlassControlLayout.touchTarget).dbgTag("settings_theme_edit", text = theme.name, role = "button"),
+                            tint = colors.onSurfaceVariant,
+                            iconSize = 18.dp,
+                            size = 48.dp,
+                        )
+                    } else {
+                        IconButton(
+                            onClick = onEdit,
+                            colors = IconButtonDefaults.iconButtonColors(containerColor = colors.surfaceContainerHighest),
+                            modifier = Modifier.requiredSize(GlassControlLayout.touchTarget).dbgTag("settings_theme_edit", text = theme.name, role = "button")
+                        ) {
+                            Icon(
+                                Icons.Outlined.Edit,
                                 contentDescription = stringResource(R.string.theme_custom_edit),
-                                onClick = onEdit,
-                                modifier = Modifier.requiredSize(GlassControlLayout.touchTarget).dbgTag("settings_theme_edit", text = theme.name, role = "button"),
                                 tint = colors.onSurfaceVariant,
-                                iconSize = 18.dp,
-                                size = 48.dp,
+                                modifier = Modifier.size(18.dp)
                             )
-                        } else {
-                            IconButton(
-                                onClick = onEdit,
-                                colors = IconButtonDefaults.iconButtonColors(containerColor = colors.surfaceContainerHighest),
-                                modifier = Modifier.requiredSize(GlassControlLayout.touchTarget).dbgTag("settings_theme_edit", text = theme.name, role = "button")
-                            ) {
-                                Icon(
-                                    Icons.Outlined.Edit,
-                                    contentDescription = stringResource(R.string.theme_custom_edit),
-                                    tint = colors.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
                         }
                     }
                 }
-                Spacer(Modifier.height(12.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        theme.name.ifBlank { stringResource(R.string.theme_new) },
-                        style = SettingsLayout.itemStyle,
-                        color = colors.onSurface,
-                        maxLines = 1,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                    // 与预设卡相同:固定 20dp 槽位,避免选中态改变标题行高度。
-                    Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
-                        if (selected) {
-                            Icon(
-                                Icons.Outlined.Check,
-                                stringResource(R.string.sleepy_selected),
-                                tint = colors.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
+            }
+            Spacer(Modifier.height(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    theme.name.ifBlank { stringResource(R.string.theme_new) },
+                    style = SettingsLayout.itemStyle,
+                    color = colors.onSurface,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                // 与预设卡相同:固定 20dp 槽位,避免选中态改变标题行高度。
+                Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
+                    if (selected) {
+                        Icon(
+                            Icons.Outlined.Check,
+                            stringResource(R.string.sleepy_selected),
+                            tint = colors.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
                     }
                 }
             }
