@@ -57,7 +57,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -153,7 +155,7 @@ fun HolidaySettingsScreen(
 
     fun reload() { overrides = AppPrefs.getHolidayRanges(context) }
 
-    /** 设/清某放假日的"调到哪天上课"; 表 id 为空不落盘(卡已隐藏, 此为双保险) */
+    /** 设/清某放假日的"调到哪天上课"; 没有课表时不落盘 */
     fun saveTransfer(sourceDate: LocalDate, targetDate: LocalDate?, segmentId: String) {
         val id = activeTableId ?: return
         AppPrefs.updateHolidayTransfer(context, id, sourceDate, targetDate, segmentId)
@@ -261,160 +263,87 @@ fun HolidaySettingsScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(SettingsLayout.cardGap)
         ) {
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
-                        .background(colors.surfaceContainer)
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (glasmioChromeEnabled() && (year > MIN_YEAR)) {
-                        GlasmioIsolatedIconButton(icon = Icons.Rounded.ChevronLeft, contentDescription = stringResource(R.string.holiday_year_prev), onClick = { year-- }, modifier = Modifier)
-                    } else {
-                    IconButton(
-                        onClick = { year-- },
-                        enabled = year > MIN_YEAR
-                    ) {
-                        Icon(Icons.Outlined.ChevronLeft, contentDescription = stringResource(R.string.holiday_year_prev))
-                    }
-                    }
-                    Text(
-                        text = year.toString(),
-                        style = SettingsLayout.cardTitleStyle,
-                        color = colors.onSurface,
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                    )
-                    if (glasmioChromeEnabled() && (year < MAX_YEAR)) {
-                        GlasmioIsolatedIconButton(icon = Icons.Rounded.ChevronRight, contentDescription = stringResource(R.string.holiday_year_next), onClick = { year++ }, modifier = Modifier)
-                    } else {
-                    IconButton(
-                        onClick = { year++ },
-                        enabled = year < MAX_YEAR
-                    ) {
-                        Icon(Icons.Outlined.ChevronRight, contentDescription = stringResource(R.string.holiday_year_next))
-                    }
-                    }
-                }
-            }
-
-            item {
-                // 单行卡(用户 2026-09-04): 标题+URL 同行, 刷新=图标(语言无关, 不随文案伸缩)。
-                // Loading 态图标位转圈占位(行高稳定); Failed 提示行单独挂卡底(信息行不可省)。
+            // 上下文卡: 年份与课表决定下面所有内容, 固定在最上方
+            item(key = "holiday_context") {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
                         .background(colors.surfaceContainer)
-                        .padding(horizontal = 16.dp, vertical = 4.dp)
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = stringResource(R.string.holiday_data_source),
-                            style = SettingsLayout.cardTitleStyle,
-                            color = colors.onSurface
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(R.string.holiday_source_label),
-                            style = SettingsLayout.descriptionStyle,
-                            color = colors.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f)
-                        )
-                        HolidayDataSourceAction(
-                            isLoading = isLoading,
-                            onRefresh = { load(year, force = true) },
-                        )
-                    }
-                    if (state is HolidayUiState.Failed) {
-                        Text(
-                            stringResource(R.string.holiday_data_failed),
-                            style = SettingsLayout.descriptionStyle,
-                            color = colors.error,
-                            modifier = Modifier.padding(bottom = 8.dp)
-                        )
-                    } else if (state is HolidayUiState.Empty) {
-                        Text(
-                            stringResource(R.string.holiday_data_empty),
-                            style = SettingsLayout.descriptionStyle,
-                            color = colors.onSurfaceVariant,
-                            modifier = Modifier.padding(bottom = 8.dp)
-                        )
-                    }
-                }
-            }
-
-
-            item {
-                // issue#44 调休说明卡: 说明 + 卡内课表切换(局部 activeTableId, 不动全局选中)
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
-                        .background(colors.surfaceContainer)
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.holiday_makeup_title),
-                        style = SettingsLayout.cardTitleStyle,
-                        color = colors.onSurface
+                    HolidayYearHeader(
+                        year = year,
+                        minYear = MIN_YEAR,
+                        maxYear = MAX_YEAR,
+                        onYearChange = { year = it },
+                        modifier = Modifier.padding(start = 16.dp, top = 4.dp, end = 4.dp, bottom = 4.dp),
                     )
-                    Text(
-                        text = if (activeTableId == null) stringResource(R.string.holiday_makeup_no_table)
-                        else stringResource(R.string.holiday_makeup_subtitle),
-                        style = SettingsLayout.descriptionStyle,
-                        color = colors.onSurfaceVariant
-                    )
-                    Text(
-                        text = stringResource(R.string.holiday_mapping_explanation),
-                        style = SettingsLayout.descriptionStyle,
-                        color = colors.onSurfaceVariant
-                    )
+                    // 课表切换只改局部 activeTableId, 不动全局选中
                     val currentTableId = activeTableId
                     if (currentTableId != null && vmState.tables.size > 1) {
-                        Spacer(Modifier.height(4.dp))
-                        SingleChoiceDropdown(
-                            title = stringResource(R.string.schedule_switch_table),
-                            selectedId = currentTableId.toString(),
-                            options = vmState.tables.map { it.id.toString() to it.name },
-                            onSelect = { activeTableId = it.toLong() },
-                            modifier = Modifier.fillMaxWidth(),
-                            tagPrefix = "holiday_table",
-                        )
-                    }
-                }
-            }
-
-
-            // Loaded holiday data: per-table mappings precede shared date maintenance.
-            if (merged != null) {
-                // 覆盖变化时基于原始网络数据即时重合并, 不重新走网络
-                val userRangeIds = overrides.map { it.id }.toSet()
-                val holidaySegments = merged.active.filter { it.type == HolidayManager.TYPE_PUBLIC_HOLIDAY }
-
-                if (holidaySegments.isNotEmpty()) {
-                    // 映射只设置所选课表的补课日期，共享日期编辑统一放在日期管理区。
-                    holidaySegments.forEach { seg ->
-                        // Network aggregation regenerates ids after edits; use its stable source key.
-                        val groupKey = "transfer:${seg.sourceKey ?: if (seg.id in userRangeIds) seg.id else networkKeyOf(seg.type, seg.startDate)}"
-                        item(key = groupKey) {
-                            HolidayTransferCard(
-                                segment = seg,
-                                transfers = transfers,
-                                workdayDates = workdayDates,
-                                dayNames = dayNames,
-                                expanded = groupKey in expandedGroups,
-                                onToggle = { toggleGroup(groupKey) },
-                                onPick = { source, target -> saveTransfer(source, target, seg.id) }
+                        Box(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
+                            SingleChoiceDropdown(
+                                title = stringResource(R.string.schedule_switch_table),
+                                selectedId = currentTableId.toString(),
+                                options = vmState.tables.map { it.id.toString() to it.name },
+                                onSelect = { activeTableId = it.toLong() },
+                                modifier = Modifier.fillMaxWidth(),
+                                tagPrefix = "holiday_table",
                             )
                         }
                     }
                 }
+            }
+
+            // 覆盖变化时基于原始网络数据即时重合并, 不重新走网络
+            val holidaySegments = merged?.active.orEmpty().filter { it.type == HolidayManager.TYPE_PUBLIC_HOLIDAY }
+
+            // 没有可列的放假段时不留空标题; 无课表提示例外, 它与数据是否加载无关
+            if (activeTableId == null || holidaySegments.isNotEmpty()) {
+                item(key = "holiday_makeup_header") {
+                    Column {
+                        SettingsSectionTitle(stringResource(R.string.holiday_makeup_title))
+                        Text(
+                            text = if (activeTableId == null) stringResource(R.string.holiday_makeup_no_table)
+                            else stringResource(R.string.holiday_makeup_subtitle),
+                            style = SettingsLayout.descriptionStyle,
+                            color = colors.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = SettingsLayout.cardInset),
+                        )
+                    }
+                }
+            }
+
+            // 映射只设置所选课表的补课日期，共享日期编辑统一放在日期管理区。
+            val userRangeIds = overrides.map { it.id }.toSet()
+            holidaySegments.forEach { seg ->
+                // Network aggregation regenerates ids after edits; use its stable source key.
+                val groupKey = "transfer:${seg.sourceKey ?: if (seg.id in userRangeIds) seg.id else networkKeyOf(seg.type, seg.startDate)}"
+                item(key = groupKey) {
+                    HolidayTransferCard(
+                        segment = seg,
+                        transfers = transfers,
+                        workdayDates = workdayDates,
+                        dayNames = dayNames,
+                        expanded = groupKey in expandedGroups,
+                        onToggle = { toggleGroup(groupKey) },
+                        onPick = { source, target -> saveTransfer(source, target, seg.id) }
+                    )
+                }
+            }
+            if (holidaySegments.isNotEmpty()) {
+                item(key = "holiday_makeup_footnote") {
+                    Text(
+                        text = stringResource(R.string.holiday_mapping_explanation),
+                        style = SettingsLayout.descriptionStyle,
+                        color = colors.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = SettingsLayout.cardInset),
+                    )
+                }
+            }
+
+            // Loaded holiday data: per-table mappings precede shared date maintenance.
+            if (merged != null) {
                 item(key = "holiday_dates_header") {
                     Column {
                         HolidayGroupHeader(
@@ -500,6 +429,54 @@ fun HolidaySettingsScreen(
                 }
 
             }
+
+            item(key = "holiday_data_source") {
+                // 单行卡: 标题+URL 同行, 刷新=图标(语言无关, 不随文案伸缩)。
+                // Loading 态图标位转圈占位(行高稳定); Failed 提示行单独挂卡底(信息行不可省)。
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large)
+                        .background(colors.surfaceContainer)
+                        .padding(horizontal = 16.dp, vertical = 4.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = stringResource(R.string.holiday_data_source),
+                            style = SettingsLayout.cardTitleStyle,
+                            color = colors.onSurface
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.holiday_source_label),
+                            style = SettingsLayout.descriptionStyle,
+                            color = colors.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                        HolidayDataSourceAction(
+                            isLoading = isLoading,
+                            onRefresh = { load(year, force = true) },
+                        )
+                    }
+                    if (state is HolidayUiState.Failed) {
+                        Text(
+                            stringResource(R.string.holiday_data_failed),
+                            style = SettingsLayout.descriptionStyle,
+                            color = colors.error,
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        )
+                    } else if (state is HolidayUiState.Empty) {
+                        Text(
+                            stringResource(R.string.holiday_data_empty),
+                            style = SettingsLayout.descriptionStyle,
+                            color = colors.onSurfaceVariant,
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        )
+                    }
+                }
+            }
         }
     }
 
@@ -517,6 +494,70 @@ fun HolidaySettingsScreen(
                 editing = null
             }
         )
+    }
+}
+
+/**
+ * 年份行: 年份固定在行首, 上一年与下一年成组固定在行尾, 各占 48dp 方槽。
+ * 边界年只置灰, 不换控件种类和尺寸, 否则年份和按钮会跟着挪位。
+ */
+@Composable
+internal fun HolidayYearHeader(
+    year: Int,
+    minYear: Int,
+    maxYear: Int,
+    onYearChange: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = year.toString(),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f).testTag("holiday_year_value"),
+        )
+        HolidayYearStepButton(
+            glassIcon = Icons.Rounded.ChevronLeft,
+            classicIcon = Icons.Outlined.ChevronLeft,
+            contentDescription = stringResource(R.string.holiday_year_prev),
+            tag = "holiday_year_prev",
+            enabled = year > minYear,
+            onClick = { onYearChange(year - 1) },
+        )
+        HolidayYearStepButton(
+            glassIcon = Icons.Rounded.ChevronRight,
+            classicIcon = Icons.Outlined.ChevronRight,
+            contentDescription = stringResource(R.string.holiday_year_next),
+            tag = "holiday_year_next",
+            enabled = year < maxYear,
+            onClick = { onYearChange(year + 1) },
+        )
+    }
+}
+
+@Composable
+private fun HolidayYearStepButton(
+    glassIcon: ImageVector,
+    classicIcon: ImageVector,
+    contentDescription: String,
+    tag: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+        if (glasmioChromeEnabled()) {
+            GlasmioIsolatedIconButton(
+                icon = glassIcon,
+                contentDescription = contentDescription,
+                onClick = onClick,
+                modifier = Modifier.testTag(tag),
+                enabled = enabled,
+            )
+        } else {
+            IconButton(onClick = onClick, modifier = Modifier.testTag(tag), enabled = enabled) {
+                Icon(classicIcon, contentDescription = contentDescription)
+            }
+        }
     }
 }
 
