@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.schedule
 
+import com.lingion.sleepy.ui.component.cancelSettingsRowSwipe
 import com.lingion.sleepy.ui.component.SleepyMessagesPopup
 import com.lingion.sleepy.ui.component.rememberSleepyMessages
 import com.lingion.sleepy.ui.theme.noRippleGlassClickable
@@ -599,7 +600,7 @@ internal fun TableSwitcherDialog(
                             .fillMaxWidth()
                             .clip(SleepyTheme.shapes.small)
                             .background(if (isCurrent) colors.primaryContainer else colors.surfaceContainer)
-                            .noRippleClickable { onSelect(table.id) }
+                            .cancelSettingsRowSwipe().noRippleClickable { onSelect(table.id) }
                             .dbgTag("schedule_table_item", text = table.name, role = "button")
                             .heightIn(min = 48.dp)
                             .padding(vertical = 12.dp, horizontal = 12.dp),

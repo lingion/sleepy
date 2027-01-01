@@ -121,8 +121,10 @@ class SettingsLayoutTest {
         for (style in UiStyle.entries) {
             var opens = 0
             var selections = 0
+            var slop = 0f
             lateinit var scroll: androidx.compose.foundation.ScrollState
             show(style) {
+                slop = androidx.compose.ui.platform.LocalViewConfiguration.current.touchSlop
                 scroll = rememberScrollState()
                 Column(Modifier.height(240.dp).verticalScroll(scroll)) {
                     SettingsGroupedList {
@@ -136,12 +138,28 @@ class SettingsLayoutTest {
             val choice = compose.onNodeWithText("Choose style")
             row.performTouchInput { swipeRight() }
             choice.performTouchInput { swipeLeft() }
+            row.performTouchInput {
+                down(center)
+                moveTo(Offset(width * .75f, centerY))
+                moveTo(center)
+                up()
+            }
+            compose.runOnIdle { assertEquals("horizontal selection", 0, selections) }
+            choice.performTouchInput {
+                down(center)
+                moveTo(Offset(centerX, centerY + slop + 2f))
+                up()
+            }
             compose.runOnIdle {
                 assertEquals("$style navigation swipe", 0, opens)
                 assertEquals("$style option swipe", 0, selections)
             }
             row.performTouchInput { click() }
-            choice.performTouchInput { click() }
+            choice.performTouchInput {
+                down(center)
+                moveTo(Offset(centerX, centerY + slop / 2))
+                up()
+            }
             choice.performTouchInput { swipeUp() }
             compose.runOnIdle {
                 assertEquals(1, opens)

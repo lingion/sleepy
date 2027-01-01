@@ -44,7 +44,7 @@ import androidx.compose.material3.Text
 import com.lingion.sleepy.ui.component.liquidglass.GlassTimePicker
 import com.lingion.sleepy.ui.component.liquidglass.GlassAlertDialog as AlertDialog
 import com.lingion.sleepy.ui.component.liquidglass.SingleChoiceDropdown
-import androidx.compose.material3.rememberTimePickerState
+import com.lingion.sleepy.ui.component.liquidglass.rememberSleepyTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -1183,31 +1183,30 @@ fun ReminderScreen(onBack: () -> Unit, onOpenHoliday: () -> Unit = {}, onOpenTab
             DailyReminderTimeTarget.Tomorrow -> tomorrowTime
         }
         val parts = selectedTime.split(":")
-        val timeState = rememberTimePickerState(
-            initialHour = parts.getOrNull(0)?.toIntOrNull() ?: if (target == DailyReminderTimeTarget.Today) 7 else 22,
-            initialMinute = parts.getOrNull(1)?.toIntOrNull() ?: 0,
-            is24Hour = true
+        val timeState = rememberSleepyTimePickerState(
+            initialHour = parts.getOrNull(0)?.toIntOrNull()?.takeIf { it in 0..23 } ?: if (target == DailyReminderTimeTarget.Today) 7 else 22,
+            initialMinute = parts.getOrNull(1)?.toIntOrNull()?.takeIf { it in 0..59 } ?: 0,
         )
         val nativeDialogActions = LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
         val actions: @Composable () -> Unit = {
             com.lingion.sleepy.ui.component.DialogActionButtons(
                 confirmText = stringResource(R.string.ok),
+                confirmEnabled = timeState.canConfirm,
                 onConfirm = {
-                    val h = String.format("%02d", timeState.hour)
-                    val m = String.format("%02d", timeState.minute)
-                    val newTime = "$h:$m"
-                    when (target) {
-                        DailyReminderTimeTarget.Today -> {
-                            dailyTime = newTime
-                            AppPrefs.setDailyReminderTime(context, newTime)
+                    timeState.confirm { newTime ->
+                        when (target) {
+                            DailyReminderTimeTarget.Today -> {
+                                dailyTime = newTime
+                                AppPrefs.setDailyReminderTime(context, newTime)
+                            }
+                            DailyReminderTimeTarget.Tomorrow -> {
+                                tomorrowTime = newTime
+                                AppPrefs.setTomorrowReminderTime(context, newTime)
+                            }
                         }
-                        DailyReminderTimeTarget.Tomorrow -> {
-                            tomorrowTime = newTime
-                            AppPrefs.setTomorrowReminderTime(context, newTime)
-                        }
+                        ReminderRescheduler.request()
+                        timePickerTarget = null
                     }
-                    ReminderRescheduler.request()
-                    timePickerTarget = null
                 },
                 dismissText = stringResource(R.string.action_cancel),
                 onDismiss = { timePickerTarget = null }
@@ -1453,7 +1452,7 @@ private fun ReliabilityLine(label: Int, status: Int, onFix: (() -> Unit)? = null
     val colors = MaterialTheme.colorScheme
     Text(
         text = stringResource(label, stringResource(status)),
-        modifier = if (onFix == null) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().noRippleClickable(onFix),
+        modifier = if (onFix == null) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().cancelSettingsRowSwipe().noRippleClickable(onFix),
         style = SettingsLayout.descriptionStyle,
         color = if (onFix == null) colors.onSurfaceVariant else colors.primary,
     )

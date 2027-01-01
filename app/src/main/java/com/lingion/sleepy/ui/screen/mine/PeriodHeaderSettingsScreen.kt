@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.cancelSettingsRowSwipe
 import com.lingion.sleepy.ui.component.liquidglass.glassSwitchScrollParent
 import com.lingion.sleepy.ui.theme.noRippleGlassClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -240,7 +241,7 @@ private fun HeaderStylePreviews(spec: GridHeaderSpec, onStyleSelected: (String) 
                 Surface(
                     modifier = Modifier
                         .testTag("header-style-$value")
-                        .noRippleGlassClickable { onStyleSelected(value) },
+                        .cancelSettingsRowSwipe().noRippleGlassClickable { onStyleSelected(value) },
                     color = if (selected) colors.primaryContainer else colors.surfaceContainer,
                     shape = SleepyTheme.shapes.medium,
                 ) {

@@ -168,7 +168,7 @@ fun Modifier.accordionToggle(
     val action = stringResource(if (expanded) R.string.collapse else R.string.expand)
     val state = stringResource(if (expanded) R.string.accordion_expanded else R.string.accordion_collapsed)
     val indication = if (LocalUiStyle.current == UiStyle.LiquidGlass) null else LocalIndication.current
-    return semantics { stateDescription = state }.clickable(
+    return semantics { stateDescription = state }.cancelSettingsRowSwipe().clickable(
         interactionSource = source,
         indication = indication,
         enabled = enabled,

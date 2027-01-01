@@ -313,14 +313,14 @@ fun AboutScreen(
                     style = SettingsLayout.descriptionStyle,
                     color = colors.onSurfaceVariant,
                     modifier = Modifier
-                        .noRippleClickable { tapVersion() }
+                        .cancelSettingsRowSwipe().noRippleClickable { tapVersion() }
                         .dbgTag("about_version", text = "v${BuildConfig.VERSION_NAME}", role = "button")
                 )
             }
             Spacer(modifier = Modifier.height(24.dp))
             InfoCard {
                 Row(
-                    modifier = Modifier.fillMaxWidth().noRippleClickable { tapVersion() }
+                    modifier = Modifier.fillMaxWidth().cancelSettingsRowSwipe().noRippleClickable { tapVersion() }
                         .dbgTag("about_version_card", role = "button")
                         .heightIn(min = 28.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -481,7 +481,7 @@ fun AboutScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .noRippleClickable { joinQqGroup() }
+                        .cancelSettingsRowSwipe().noRippleClickable { joinQqGroup() }
                         .dbgTag("about_qq_group", role = "button")
                 ) {
                     Icon(

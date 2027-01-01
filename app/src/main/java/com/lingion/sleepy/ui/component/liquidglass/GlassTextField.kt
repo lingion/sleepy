@@ -97,7 +97,7 @@ internal fun GlassTextField(
     }
 }
 
-private val FieldShape = FlClashGlassShape(16f)
+internal val GlassFieldShape = FlClashGlassShape(16f)
 
 /** A stationary pane keeps the caret and selection handles under the finger while dragging. */
 @Composable
@@ -119,5 +119,5 @@ internal fun Modifier.glassFieldBackground(
         label = "GlassFieldTint",
     )
     // Disable the pane's press motion only. BasicTextField owns all input and selection.
-    return glassControl(shape = FieldShape, enabled = false).background(tint, FieldShape)
+    return glassControl(shape = GlassFieldShape, enabled = false).background(tint, GlassFieldShape)
 }

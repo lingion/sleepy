@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.cancelSettingsRowSwipe
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -134,7 +135,7 @@ fun AllTablesScreen(
                         .fillMaxWidth()
                         .clip(SettingsLayout.groupShape())
                         .background(if (isCurrent) colors.primaryContainer else colors.surfaceContainer)
-                        .noRippleClickable {
+                        .cancelSettingsRowSwipe().noRippleClickable {
                             if (!isCurrent) {
                                 // v7.10.16w 用户 2026-09-10: 选表后留在本页(选中态就地高亮),
                                 // 不再强制弹回 — 用户可能还要复制/编辑其他副本。返回键/← 离开。
