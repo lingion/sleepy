@@ -49,6 +49,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -372,7 +374,11 @@ internal fun GlasmioIsolatedIconButton(
     iconSize: Dp = 20.dp,
     tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     iconModifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
+    // 图标颜色是显式传入的, 库的禁用配色盖不到它, 置灰和禁用语义要在这里补上
+    val iconTint = if (enabled) tint else tint.copy(alpha = .38f)
+    val buttonModifier = if (enabled) modifier else modifier.semantics { disabled() }
     // Reuse the page's shared Glasmio backdrop. Creating a per-button source here and
     // painting MaterialTheme.background into its bounds produced a visible square tile
     // behind every icon, especially obvious in dark mode.
@@ -380,22 +386,24 @@ internal fun GlasmioIsolatedIconButton(
         SleepyGlasmioTopBarHost(surfaceColor = MaterialTheme.colorScheme.surfaceContainer) {
             GlasmioIconButton(
                 onClick = onClick,
-                modifier = modifier,
+                modifier = buttonModifier,
                 size = size,
+                enabled = enabled,
                 groupSurfaceSeparation = { 0f },
             ) {
-                Icon(icon, contentDescription, iconModifier.size(iconSize), tint = tint)
+                Icon(icon, contentDescription, iconModifier.size(iconSize), tint = iconTint)
             }
         }
         return
     }
     GlasmioIconButton(
         onClick = onClick,
-        modifier = modifier,
+        modifier = buttonModifier,
         size = size,
+        enabled = enabled,
         groupSurfaceSeparation = { 0f },
     ) {
-        Icon(icon, contentDescription, iconModifier.size(iconSize), tint = tint)
+        Icon(icon, contentDescription, iconModifier.size(iconSize), tint = iconTint)
     }
 }
 
