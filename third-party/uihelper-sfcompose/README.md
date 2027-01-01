@@ -7,7 +7,7 @@ Sleepy 在脚本和测试中增加了输入、输出目录重叠检查。输出�
 构建无需检出 Duck 或载入 uihelper 运行库。
 
 Glasmio 0.1.7 的 SFCompose 图标归档与上游保留清单中记录的 0.1.6 索引指纹一致。
-Debug、Release 和 Benchmark 都会扫描应用源码和资源，在合并后的 assets 中保留库内符号、应用引用的符号以及对应的语言和 RTL 变体。
+所有构建类型都会扫描应用源码和资源，在合并后的 assets 中保留库内符号、应用引用的符号以及对应的语言和 RTL 变体。
 动态生成的名称需在 `app/src/main/assets/glasmio/sfcompose-keep/sleepy.txt` 中每行声明一个名称或匹配模式。
 
 升级 Glasmio 时运行 `python third-party/uihelper-sfcompose/test_shrink.py` 和

@@ -14,7 +14,7 @@ cd sleepy
 
 需要 JDK 25 和 Android SDK Platform 37.2。Gradle 由仓库自带的 Wrapper 下载，不用另装。首次构建要联网下载 Gradle 和依赖。Android Studio 需支持 [AGP 9.5](https://developer.android.com/build/releases/agp-9-5-0-release-notes)。
 
-Debug、Release 和 Benchmark 构建都会用 Python 3 裁剪 [Glasmio 图标资源](third-party/uihelper-sfcompose/README.md)。默认命令在 Windows 上是 `python`，其他系统上是 `python3`。可用 `-Psleepy.python=解释器路径` 指定。
+所有构建类型都会用 Python 3 裁剪 [Glasmio 图标资源](third-party/uihelper-sfcompose/README.md)，运行 `:app` 单测时也需要。默认命令在 Windows 上是 `python`，其他系统上是 `python3`。可用 `-Psleepy.python=解释器路径` 指定。
 
 提交 PR 前先运行与改动相关的行为测试。PR 的 [CI 工作流](.github/workflows/ci.yml)会运行 Debug 单测、液态玻璃模块宿主测试、Release 控制台生命周期测试、Lint 和 Release 打包。完整 Release 单测由 [Nightly](docs/ci-automation.md#22-nightly-main-体检-githubworkflowsnightlyyml) 单独运行。
 
