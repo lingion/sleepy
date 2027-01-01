@@ -57,6 +57,7 @@ import com.lingion.sleepy.R
 import com.lingion.sleepy.console.ui.dbgTag
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.SleepyTheme
+import com.lingion.sleepy.ui.component.liquidglass.liquidGlassControlsEnabled
 import com.lingion.sleepy.ui.theme.UiStyle
 import com.lingion.sleepy.ui.theme.noRippleClickable
 import com.lingion.sleepy.ui.component.liquidglass.GlassControlLayout
@@ -485,6 +486,7 @@ private fun PositionCard(
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
+    val shape = if (liquidGlassControlsEnabled()) SleepyTheme.glassControlShape else SleepyTheme.shapes.small
     val bg = if (selected) groupColor else colors.surfaceContainerHigh
     val fg = if (selected) {
         if (groupColor == colors.tertiary) colors.onTertiary else colors.onPrimary
@@ -492,8 +494,8 @@ private fun PositionCard(
     Box(
         modifier = modifier
             .heightIn(min = GlassControlLayout.touchTarget)
-            .glassControl(shape = SleepyTheme.shapes.small, tint = if (selected) groupColor else null)
-            .background(if (selected) bg else controlFill(bg), SleepyTheme.shapes.small)
+            .glassControl(shape = shape, tint = if (selected) groupColor else null)
+            .background(if (selected) bg else controlFill(bg), shape)
             .noRippleGlassClickable(onClick)
             .padding(horizontal = 4.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center

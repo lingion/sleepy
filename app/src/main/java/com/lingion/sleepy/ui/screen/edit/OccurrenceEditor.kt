@@ -13,7 +13,7 @@ import androidx.compose.material3.*
 import com.lingion.sleepy.ui.component.SettingsLayout
 import com.lingion.sleepy.ui.component.cancelSettingsRowSwipe
 import com.lingion.sleepy.ui.component.liquidglass.glassFieldBackground
-import com.lingion.sleepy.ui.component.liquidglass.GlassFieldShape
+import com.lingion.sleepy.ui.theme.SleepyTheme
 import com.lingion.sleepy.ui.component.TimePickerField
 import androidx.compose.ui.graphics.Color
 import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
@@ -181,7 +181,7 @@ internal fun OccurrenceEditor(occurrence: CourseOccurrence, table: TimeTableEnti
                 Surface(
                     onClick = { showDatePicker = true },
                     enabled = !busy,
-                    shape = if (glass) GlassFieldShape else SettingsLayout.groupShape(),
+                    shape = if (glass) SleepyTheme.glassControlShape else SettingsLayout.groupShape(),
                     color = if (glass) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
                     modifier = Modifier.fillMaxWidth().testTag("occurrence-date")
                         .cancelSettingsRowSwipe()

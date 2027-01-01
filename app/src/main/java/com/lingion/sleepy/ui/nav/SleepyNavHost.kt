@@ -649,6 +649,7 @@ private fun MainRoute(
         }
         val onTabletManualAdd: () -> Unit = { navigator.openAddCourse() }
         val colors = MaterialTheme.colorScheme
+        val paneShape = if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large
         Row(
             modifier = Modifier
                 .fillMaxSize()
@@ -674,7 +675,7 @@ private fun MainRoute(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxSize()
-                        .clip(SleepyTheme.shapes.large)
+                        .clip(paneShape)
                         .background(colors.surfaceContainerLow)
                 ) {
                     ScheduleScreen(
@@ -700,7 +701,7 @@ private fun MainRoute(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxSize()
-                        .clip(SleepyTheme.shapes.large)
+                        .clip(paneShape)
                         .background(colors.surfaceContainerLow)
                 ) {
                     RightHalfContent(

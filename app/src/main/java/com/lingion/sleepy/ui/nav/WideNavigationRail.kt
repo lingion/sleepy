@@ -54,10 +54,10 @@ internal fun WideNavigationRail(
                     animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(), label = "railSelection",
                 )
                 Column(
-                    modifier.fillMaxWidth().heightIn(min = 64.dp)
-                        .clip(SleepyTheme.shapes.large).background(tint)
+                    modifier.fillMaxWidth().heightIn(min = 72.dp)
+                        .clip(SleepyTheme.pillShape).background(tint)
                         .selectable(selected = active, role = Role.Tab, onClick = { onSelect(tab) })
-                        .padding(vertical = 6.dp),
+                        .padding(vertical = 13.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
                 ) {
@@ -66,7 +66,8 @@ internal fun WideNavigationRail(
                             if (active) Icon(Tab.Schedule.icon, contentDescription = null, modifier = Modifier.size(20.dp))
                             NavigationTabIcon(tab, dot, motion)
                         }
-                        Text(stringResource(tab.labelRes), style = MaterialTheme.typography.labelMedium,
+                        Text(stringResource(tab.labelRes), modifier = Modifier.padding(horizontal = 5.dp),
+                            style = MaterialTheme.typography.labelMedium,
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
@@ -104,8 +105,8 @@ internal fun WideNavigationRail(
             contentAlignment = Alignment.Center) {
             Column(
                 Modifier.fillMaxWidth().testTag("glass-rail")
-                    .glassControl(shape = SleepyTheme.glassCardShape, enabled = false)
-                    .clip(SleepyTheme.glassCardShape).background(colors.surfaceContainer.copy(alpha = .48f))
+                    .glassControl(shape = SleepyTheme.pillShape, enabled = false)
+                    .clip(SleepyTheme.pillShape).background(colors.surfaceContainer.copy(alpha = .48f))
                     .selectableGroup().verticalScroll(rememberScrollState()).padding(6.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) { items() }

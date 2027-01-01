@@ -98,6 +98,7 @@ import com.lingion.sleepy.console.ui.dbgTag
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.SleepyTheme
+import com.lingion.sleepy.ui.component.liquidglass.liquidGlassControlsEnabled
 import com.lingion.sleepy.ui.theme.UiStyle
 import com.lingion.sleepy.ui.theme.noRippleClickable
 import java.time.Instant
@@ -534,7 +535,7 @@ fun TimePickerField(
     val textMeasurer = rememberTextMeasurer()
     BoxWithConstraints(
         modifier = modifier
-            .clip(shape)
+            .clip(if (liquidGlassControlsEnabled()) SleepyTheme.glassControlShape else shape)
             .cancelSettingsRowSwipe().noRippleClickable(enabled) { showPicker = true }
             .then(dbgTag?.let { Modifier.dbgTag(it, text = label, role = "textbox") } ?: Modifier)
     ) {

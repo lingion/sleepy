@@ -1,6 +1,7 @@
 package com.lingion.sleepy.ui.component
 
 import com.lingion.sleepy.ui.theme.SleepyTheme
+import com.lingion.sleepy.ui.component.liquidglass.liquidGlassControlsEnabled
 import com.lingion.sleepy.ui.theme.noRippleGlassClickable
 import com.lingion.sleepy.ui.component.liquidglass.glassControl
 import com.lingion.sleepy.ui.component.liquidglass.controlFill
@@ -546,7 +547,7 @@ internal fun FloatActionPopup(
     stackedEdgeColumn: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape((10 * scale).dp)
+    val shape = if (liquidGlassControlsEnabled()) SleepyTheme.pillShape else RoundedCornerShape((10 * scale).dp)
     val acceptsInput by rememberUpdatedState(enabled)
     val edit by rememberUpdatedState(onEdit)
     val delete by rememberUpdatedState(onDelete)

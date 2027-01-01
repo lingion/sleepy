@@ -7,7 +7,7 @@ import androidx.compose.foundation.pager.PagerSnapDistance
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.lingion.sleepy.ui.theme.SleepyTheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.R as MaterialR
@@ -93,7 +93,7 @@ internal fun GlassTimePicker(state: SleepyTimePickerState) {
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("glass-time-wheels"), contentAlignment = Alignment.Center) {
         val rows = if (maxHeight >= rowHeight * 5) 5 else 3
         val height = minOf(rowHeight, maxHeight / rows)
-        Box(Modifier.fillMaxWidth().height(height).background(colors.onSurface.copy(alpha = .07f), RoundedCornerShape(10.dp)))
+        Box(Modifier.fillMaxWidth().height(height).background(colors.onSurface.copy(alpha = .07f), SleepyTheme.pillShape))
         val inset = height * (rows / 2)
         Row(Modifier.height(height * rows)) {
             TimeWheel(state, state.hours, stringResource(MaterialR.string.m3c_time_picker_hour), inset, Modifier.weight(1f))
