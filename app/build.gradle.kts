@@ -266,7 +266,7 @@ abstract class ShrinkGlassSymbols : DefaultTask() {
 }
 
 androidComponents.onVariants { variant ->
-    if (variant.buildType !in setOf("release", "benchmark")) return@onVariants
+    if (variant.buildType !in setOf("debug", "release", "benchmark")) return@onVariants
     val tools = rootProject.layout.projectDirectory.dir("third-party/uihelper-sfcompose")
     val interpreter = providers.gradleProperty("sleepy.python").orElse(
         if (System.getProperty("os.name").startsWith("Windows")) "python" else "python3"
