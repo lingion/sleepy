@@ -1,41 +1,29 @@
 package com.lingion.sleepy.ui.nav
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.NavigationRailItemDefaults
-import com.lingion.sleepy.ui.component.liquidglass.glassControl
 import com.lingion.sleepy.ui.component.liquidglass.GlasmioDockTabEntry
 import com.lingion.sleepy.ui.component.liquidglass.SleepyGlasmioDockHost
 import com.lingion.sleepy.ui.component.liquidglass.SleepyGlasmioPageHost
 import com.lingion.sleepy.ui.component.liquidglass.SleepyGlasmioTypeScale
 import com.lingion.sleepy.ui.component.liquidglass.glasmioChromeEnabled
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
@@ -52,7 +40,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.saveable.SaveableStateHolder
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -61,11 +48,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import android.widget.Toast
 import androidx.navigation3.runtime.NavKey
@@ -631,7 +618,7 @@ private fun MainRoute(
         }
     }
 
-    // issue#45 ③横屏/平板: 自研 PillNavigationBar 无此形态,官方 NavigationRail 有 → 用官方。
+    // 宽屏横向布局使用侧栏，左半屏固定显示课表。
     // 官方没有悬浮药丸 Dock → Compact 且 navDock=true 时保留自研 PillNavigationBar(dock=true)。
     val activity = ctxForExit as? android.app.Activity
     val sizeClass = activity?.let { calculateWindowSizeClass(it) }
@@ -643,8 +630,8 @@ private fun MainRoute(
 
     if (!isCompact && !portrait) {
         // 平板宽屏 Master-Detail (PLAN:wide-merged):
-        // 左 50% = ScheduleScreen 永久固定;右 50% = Today/Manage/Mine (跟用户切 rail 项);
-        // Rail: 当前选中的 tab 跟 Schedule 组合成跑道胶囊(高亮),其它两个普通单图标。
+        // 左半屏固定显示课表，右半屏在今日、课表管理和我的之间切换。
+        // 侧栏高亮当前右侧页面，并在选中项中同时显示固定的课表图标。
         // 默认 currentTab = Tab.Schedule (Compact 分支默认),宽屏派生为 Tab.Today
         // 让右半默认显示今日、slot 1 胶囊默认高亮,两侧一致。
         // 红点显示条件 = 真实 updateNoticeVisible (云端有新 release + 用户未 dismiss)。
@@ -662,6 +649,7 @@ private fun MainRoute(
         }
         val onTabletManualAdd: () -> Unit = { navigator.openAddCourse() }
         val colors = MaterialTheme.colorScheme
+        val paneShape = if (LocalUiStyle.current == UiStyle.LiquidGlass) SleepyTheme.glassCardShape else SleepyTheme.shapes.large
         Row(
             modifier = Modifier
                 .fillMaxSize()
@@ -669,110 +657,12 @@ private fun MainRoute(
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .consumeWindowInsets(WindowInsets.safeDrawing)
         ) {
-            NavigationRail {
-                // 当前选中的 tab 跟 Schedule 组合成跑道胶囊(强高亮 primaryContainer);
-                // 其它两个 tab 是普通 NavigationRailItem 单图标(标准 selected 态)。
-                when (effectiveRightTab) {
-                    Tab.Today -> {
-                        CombinedRailItem(
-                            selected = true,
-                            scheduleIcon = Tab.Schedule.icon,
-                            tabIcon = Tab.Today.icon,
-                            tabShowUpdateDot = false,
-                            onClick = { setCurrentTab(Tab.Today) },
-                            tab = Tab.Today,
-                            motion = officialMotion,
-                        )
-                        PlainRailItem(
-                            selected = false,
-                            tab = Tab.Manage,
-                            showUpdateDot = false,
-                            onClick = { setCurrentTab(Tab.Manage) },
-                            motion = officialMotion,
-                        )
-                        PlainRailItem(
-                            selected = false,
-                            tab = Tab.Mine,
-                            showUpdateDot = updateNoticeVisible,
-                            onClick = { setCurrentTab(Tab.Mine) },
-                            motion = officialMotion,
-                        )
-                    }
-                    Tab.Manage -> {
-                        PlainRailItem(
-                            selected = false,
-                            tab = Tab.Today,
-                            showUpdateDot = false,
-                            onClick = { setCurrentTab(Tab.Today) },
-                            motion = officialMotion,
-                        )
-                        CombinedRailItem(
-                            selected = true,
-                            scheduleIcon = Tab.Schedule.icon,
-                            tabIcon = Tab.Manage.icon,
-                            tabShowUpdateDot = false,
-                            onClick = { setCurrentTab(Tab.Manage) },
-                            tab = Tab.Manage,
-                            motion = officialMotion,
-                        )
-                        PlainRailItem(
-                            selected = false,
-                            tab = Tab.Mine,
-                            showUpdateDot = updateNoticeVisible,
-                            onClick = { setCurrentTab(Tab.Mine) },
-                            motion = officialMotion,
-                        )
-                    }
-                    Tab.Mine -> {
-                        PlainRailItem(
-                            selected = false,
-                            tab = Tab.Today,
-                            showUpdateDot = false,
-                            onClick = { setCurrentTab(Tab.Today) },
-                            motion = officialMotion,
-                        )
-                        PlainRailItem(
-                            selected = false,
-                            tab = Tab.Manage,
-                            showUpdateDot = false,
-                            onClick = { setCurrentTab(Tab.Manage) },
-                            motion = officialMotion,
-                        )
-                        CombinedRailItem(
-                            selected = true,
-                            scheduleIcon = Tab.Schedule.icon,
-                            tabIcon = Tab.Mine.icon,
-                            tabShowUpdateDot = updateNoticeVisible,
-                            onClick = { setCurrentTab(Tab.Mine) },
-                            tab = Tab.Mine,
-                            motion = officialMotion,
-                        )
-                    }
-                    else -> {
-                        PlainRailItem(
-                            selected = false,
-                            tab = Tab.Today,
-                            showUpdateDot = false,
-                            onClick = { setCurrentTab(Tab.Today) },
-                            motion = officialMotion,
-                        )
-                        PlainRailItem(
-                            selected = false,
-                            tab = Tab.Manage,
-                            showUpdateDot = false,
-                            onClick = { setCurrentTab(Tab.Manage) },
-                            motion = officialMotion,
-                        )
-                        PlainRailItem(
-                            selected = false,
-                            tab = Tab.Mine,
-                            showUpdateDot = updateNoticeVisible,
-                            onClick = { setCurrentTab(Tab.Mine) },
-                            motion = officialMotion,
-                        )
-                    }
-                }
-            }
+            WideNavigationRail(
+                selected = effectiveRightTab,
+                showUpdateDot = updateNoticeVisible,
+                motion = officialMotion,
+                onSelect = setCurrentTab,
+            )
             Row(
                 modifier = Modifier
                     .fillMaxSize()
@@ -785,7 +675,7 @@ private fun MainRoute(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxSize()
-                        .clip(SleepyTheme.shapes.large)
+                        .clip(paneShape)
                         .background(colors.surfaceContainerLow)
                 ) {
                     ScheduleScreen(
@@ -811,7 +701,7 @@ private fun MainRoute(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxSize()
-                        .clip(SleepyTheme.shapes.large)
+                        .clip(paneShape)
                         .background(colors.surfaceContainerLow)
                 ) {
                     RightHalfContent(
@@ -1011,141 +901,25 @@ private fun MainRoute(
  * 红点画在变换层之外 —— 只动图标, 红点位置不受影响。
  */
 @Composable
-private fun GlassNavigationIcon(
+internal fun NavigationTabIcon(
     tab: Tab,
-    selected: Boolean,
     showUpdateDot: Boolean,
     motion: OfficialNavIconMotion? = null,
+    motionSlot: Int = tab.ordinal,
+    contentDescription: String? = null,
+    iconSize: Dp = 24.dp,
 ) {
-    if (LocalUiStyle.current == UiStyle.LiquidGlass) {
-        Box(
-            Modifier.size(width = 64.dp, height = 32.dp)
-                .glassControl(shape = SleepyTheme.pillShape)
-                .then(if (selected) Modifier.background(MaterialTheme.colorScheme.secondaryContainer, SleepyTheme.pillShape) else Modifier),
-            contentAlignment = Alignment.Center,
-        ) { NavigationTabIcon(tab, showUpdateDot, motion) }
-    } else {
-        NavigationTabIcon(tab, showUpdateDot, motion)
-    }
-}
-
-@Composable
-internal fun NavigationTabIcon(tab: Tab, showUpdateDot: Boolean, motion: OfficialNavIconMotion? = null, motionSlot: Int = tab.ordinal) {
     val colors = MaterialTheme.colorScheme
     val driver = motion?.driverFor(motionSlot)
-    if (!showUpdateDot) {
-        NavPartIcon(driver = driver, fallback = tab.icon, iconSize = 24.dp)
-        return
-    }
     Box {
-        NavPartIcon(driver = driver, fallback = tab.icon, iconSize = 24.dp)
-        Box(
+        NavPartIcon(driver = driver, fallback = tab.icon, iconSize = iconSize, contentDescription = contentDescription)
+        if (showUpdateDot) Box(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .size(7.dp)
                 .background(colors.primary, androidx.compose.foundation.shape.CircleShape)
         )
     }
-}
-
-/**
- * Master-Detail 跑道胶囊导航项 — Schedule + 任意 tab 图标组合,无 label。
- * 56dp 宽 × 64dp 高;上下两半各塞图标,中线分隔;选中整组**强高亮**(primaryContainer)。
- * 自研容器,绕开 NavigationRailItem 默认 24dp 图标槽位。
- * `tabShowUpdateDot` = true 时在"从 tab"图标右上角画 7dp 红点(原 NavigationTabIcon 风格)。
- */
-@Composable
-private fun CombinedRailItem(
-    selected: Boolean,
-    scheduleIcon: androidx.compose.ui.graphics.vector.ImageVector,
-    tabIcon: androidx.compose.ui.graphics.vector.ImageVector,
-    tabShowUpdateDot: Boolean = false,
-    onClick: () -> Unit,
-    tab: Tab? = null,
-    motion: OfficialNavIconMotion? = null,
-) {
-    val colors = MaterialTheme.colorScheme
-    // MD3E (Task 7b): 跑道胶囊选中进/出色走 fastEffects 缓动, 禁瞬时硬切。
-    val containerColor by animateColorAsState(
-        targetValue = if (selected) colors.primaryContainer else androidx.compose.ui.graphics.Color.Transparent,
-        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-        label = "combinedRailContainer",
-    )
-    val iconColor by animateColorAsState(
-        targetValue = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
-        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-        label = "combinedRailIcon",
-    )
-    // 上半"课表"永久固定(宽屏 currentTab 恒为右侧 tab), 只下半"从 tab"接专属动效。
-    val tabDriver = tab?.let { motion?.driverFor(it.ordinal) }
-    val tracker = tab?.let { motion?.pressTrackerFor(it.ordinal) }
-    Column(
-        modifier = Modifier
-            .padding(horizontal = 8.dp, vertical = 4.dp)
-            .then(if (tracker != null) Modifier.observePressTracker(tracker) else Modifier)
-            .clickable(onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Column(
-            modifier = Modifier
-                .width(56.dp)
-                .glassControl(shape = SleepyTheme.pillShape, tint = containerColor)
-                .clip(SleepyTheme.pillShape)
-                .background(containerColor)
-                .padding(vertical = 4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Box(
-                modifier = Modifier.size(28.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(scheduleIcon, contentDescription = stringResource(Tab.Schedule.labelRes), tint = iconColor, modifier = Modifier.size(22.dp))
-            }
-            HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 10.dp),
-                thickness = 0.5.dp,
-                color = colors.onSurfaceVariant.copy(alpha = SleepyTheme.Alpha.hairline),
-            )
-            Box(
-                modifier = Modifier.size(28.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                NavPartIcon(driver = tabDriver, fallback = tabIcon, iconSize = 22.dp, tint = iconColor, contentDescription = tab?.let { stringResource(it.labelRes) })
-                if (tabShowUpdateDot) {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .size(7.dp)
-                            .background(colors.primary, androidx.compose.foundation.shape.CircleShape)
-                    )
-                }
-            }
-        }
-    }
-}
-
-/**
- * Master-Detail 普通 rail 项 — 单图标 + 标准 NavigationRailItem 风格。
- * 用于"当前选中胶囊"以外的另两个 tab。
- */
-@Composable
-private fun PlainRailItem(
-    selected: Boolean,
-    tab: Tab,
-    showUpdateDot: Boolean,
-    onClick: () -> Unit,
-    motion: OfficialNavIconMotion? = null,
-) {
-    // 按压跟踪挂整项，让图标与文字区域都能触发按住动效。
-    val tracker = motion?.pressTrackerFor(tab.ordinal)
-    NavigationRailItem(
-        colors = NavigationRailItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.secondaryContainer),
-        modifier = if (tracker != null) Modifier.observePressTracker(tracker) else Modifier,
-        selected = selected,
-        onClick = onClick,
-        icon = { GlassNavigationIcon(tab, selected = selected, showUpdateDot = showUpdateDot, motion = motion) },
-        label = { Text(stringResource(tab.labelRes)) },
-    )
 }
 
 /**

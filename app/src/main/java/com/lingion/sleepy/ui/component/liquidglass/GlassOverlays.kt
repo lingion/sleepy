@@ -382,13 +382,13 @@ fun GlassModalBottomSheet(
 
 /**
  * Contour fit, not an Apple API constant: the 750 x 1334 native sheet reference has
- * bounds x=16..734, y=635.4..1318. At y=656 its left edge is x=37 (top radius ~36pt);
- * at y=1314 it is x=38 (bottom radius ~20pt). Reference:
+ * bounds x=16..734, y=635.4..1318. Keep the measured 36dp top corners and round
+ * the floating bottom edge to 32dp to follow the inset action buttons. Reference:
  * native-static-optics/rest/optics-fine_grid-light-presentations-sheet-rest.png.
  */
 internal val NativeGlassSheetShape: CornerBasedShape = NativeGlassSheetContour(
     topStart = CornerSize(36.dp), topEnd = CornerSize(36.dp),
-    bottomEnd = CornerSize(20.dp), bottomStart = CornerSize(20.dp),
+    bottomEnd = CornerSize(32.dp), bottomStart = CornerSize(32.dp),
 )
 
 /** The visible upper section of the Sheet: preserve its top rim and corners, crop below. */

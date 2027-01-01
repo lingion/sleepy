@@ -321,7 +321,7 @@ private fun BindChoiceRow(title: String, selected: Boolean, onClick: () -> Unit,
             .fillMaxWidth()
             .clip(SleepyTheme.shapes.medium)
             .background(if (selected) colors.primaryContainer else colors.surface)
-            .noRippleGlassClickable(onClick)
+            .cancelSettingsRowSwipe().noRippleGlassClickable(onClick)
             .then(tag?.let { Modifier.dbgTag(it, text = title, role = "radio") } ?: Modifier)
             .heightIn(min = 48.dp)
             .padding(horizontal = 12.dp, vertical = 12.dp),

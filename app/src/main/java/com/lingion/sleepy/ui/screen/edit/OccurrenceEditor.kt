@@ -11,6 +11,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material3.*
 import com.lingion.sleepy.ui.component.SettingsLayout
+import com.lingion.sleepy.ui.component.cancelSettingsRowSwipe
+import com.lingion.sleepy.ui.component.liquidglass.glassFieldBackground
+import com.lingion.sleepy.ui.theme.SleepyTheme
+import com.lingion.sleepy.ui.component.TimePickerField
+import androidx.compose.ui.graphics.Color
 import com.lingion.sleepy.ui.component.liquidglass.SleepyGlassActionButton
 import com.lingion.sleepy.ui.component.liquidglass.GlassModalBottomSheet as ModalBottomSheet
 import com.lingion.sleepy.ui.component.liquidglass.GlassDatePickerDialog as DatePickerDialog
@@ -39,6 +44,10 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
+// Restore seconds only when returning to the starting minute of this custom-time draft.
+private fun occurrenceTimeAfterPick(baseline: String, picked: String): String =
+    if (baseline.startsWith("$picked:")) baseline else picked
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun OccurrenceEditor(occurrence: CourseOccurrence, table: TimeTableEntity, onDismiss: () -> Unit, startInEdit: Boolean = false) {
@@ -59,10 +68,16 @@ internal fun OccurrenceEditor(occurrence: CourseOccurrence, table: TimeTableEnti
     var step by remember { mutableStateOf(course.step.toString()) }
     // 单次调课地点: 只改这一次的教室/地点, 其余周次保持原地点。
     var room by remember { mutableStateOf(course.room) }
-    var custom by remember { mutableStateOf(course.ownTime || course.isIrregularTime) }
-    val range = TimeTableUtils.effectiveCourseTime(custom, course.startTime, course.endTime, course.startNode, course.step, table.timeJson)
-    var start by remember { mutableStateOf(range?.first ?: "08:00") }
-    var end by remember { mutableStateOf(range?.second ?: "09:40") }
+    val originallyCustom = course.ownTime || course.isIrregularTime
+    var custom by remember { mutableStateOf(originallyCustom) }
+    var timeBaseline by remember(course, table.timeJson) {
+        val initial = TimeTableUtils.effectiveCourseTime(
+            originallyCustom, course.startTime, course.endTime, course.startNode, course.step, table.timeJson,
+        ) ?: ("08:00" to "09:40")
+        mutableStateOf(initial)
+    }
+    var start by remember(course, table.timeJson) { mutableStateOf(timeBaseline.first) }
+    var end by remember(course, table.timeJson) { mutableStateOf(timeBaseline.second) }
     // 节次行双头滑杆 (需求 2026-10-29 用户裁决「跟编辑节次完全对齐」「连续节数当然
     // 删掉」, spec §3.2 第八站点): 标准区间卡 = 起始节次在 1..maxStd 连续标准域内
     // 且非非常规节次卡; 非常规/越界落回文本框 (用户原话: 一旦使用非常规截词了,
@@ -166,9 +181,11 @@ internal fun OccurrenceEditor(occurrence: CourseOccurrence, table: TimeTableEnti
                 Surface(
                     onClick = { showDatePicker = true },
                     enabled = !busy,
-                    shape = com.lingion.sleepy.ui.component.SettingsLayout.groupShape(),
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    modifier = Modifier.fillMaxWidth().testTag("occurrence-date"),
+                    shape = if (glass) SleepyTheme.glassControlShape else SettingsLayout.groupShape(),
+                    color = if (glass) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
+                    modifier = Modifier.fillMaxWidth().testTag("occurrence-date")
+                        .cancelSettingsRowSwipe()
+                        .then(if (glass) Modifier.glassFieldBackground(focused = false) else Modifier),
                 ) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -222,8 +239,16 @@ internal fun OccurrenceEditor(occurrence: CourseOccurrence, table: TimeTableEnti
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                         .toggleable(value = custom, enabled = !busy, role = Role.Switch) { enabled ->
-                            if (enabled) TimeTableUtils.effectiveCourseTime(false, "", "", node.toIntOrNull() ?: course.startNode,
-                                step.toIntOrNull() ?: course.step, table.timeJson)?.let { start = it.first; end = it.second }
+                            if (enabled) {
+                                TimeTableUtils.effectiveCourseTime(
+                                    false, "", "", node.toIntOrNull() ?: course.startNode,
+                                    step.toIntOrNull() ?: course.step, table.timeJson,
+                                )?.let { defaults ->
+                                    timeBaseline = defaults
+                                    start = defaults.first
+                                    end = defaults.second
+                                }
+                            }
                             custom = enabled
                         },
                 ) {
@@ -232,8 +257,19 @@ internal fun OccurrenceEditor(occurrence: CourseOccurrence, table: TimeTableEnti
                     com.lingion.sleepy.ui.component.liquidglass.GlassSwitch(checked = custom, onCheckedChange = null, enabled = !busy)
                 }
                 if (custom) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    GlassTextField(start, { start = it }, label = { Text(context.getString(R.string.occurrence_start)) }, enabled = !busy, singleLine = true, shape = com.lingion.sleepy.ui.theme.SleepyTheme.fieldShape, colors = com.lingion.sleepy.ui.theme.SleepyTheme.fieldColors(), modifier = Modifier.weight(1f))
-                    GlassTextField(end, { end = it }, label = { Text(context.getString(R.string.occurrence_end)) }, enabled = !busy, singleLine = true, shape = com.lingion.sleepy.ui.theme.SleepyTheme.fieldShape, colors = com.lingion.sleepy.ui.theme.SleepyTheme.fieldColors(), modifier = Modifier.weight(1f))
+                    val startLabel = context.getString(R.string.occurrence_start)
+                    val endLabel = context.getString(R.string.occurrence_end)
+                    if (glass) {
+                        TimePickerField(start, { start = occurrenceTimeAfterPick(timeBaseline.first, it) }, startLabel,
+                            Modifier.weight(1f).testTag("occurrence-start"), enabled = !busy)
+                        TimePickerField(end, { end = occurrenceTimeAfterPick(timeBaseline.second, it) }, endLabel,
+                            Modifier.weight(1f).testTag("occurrence-end"), enabled = !busy)
+                    } else {
+                        GlassTextField(start, { start = it }, label = { Text(startLabel) },
+                            enabled = !busy, singleLine = true, modifier = Modifier.weight(1f))
+                        GlassTextField(end, { end = it }, label = { Text(endLabel) },
+                            enabled = !busy, singleLine = true, modifier = Modifier.weight(1f))
+                    }
                 }
                 // 标签复用整组编辑器/添加单次课同一字段键 (course_room), 同功能同措辞。
                 GlassTextField(room, { room = it }, label = { Text(context.getString(R.string.course_room)) },

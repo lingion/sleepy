@@ -61,6 +61,7 @@ import androidx.compose.ui.res.stringResource
 import com.lingion.sleepy.R
 import com.lingion.sleepy.data.entity.CourseEntity
 import com.lingion.sleepy.ui.theme.SleepyTheme
+import com.lingion.sleepy.ui.component.liquidglass.liquidGlassControlsEnabled
 import com.lingion.sleepy.ui.theme.SleepyTextStyle
 import com.lingion.sleepy.ui.theme.noRippleCombinedClickable
 import com.lingion.sleepy.ui.theme.noRippleClickable
@@ -1153,6 +1154,7 @@ private fun ConflictCoursePickerDialog(
     onPick: (Long) -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
+    val rowShape = if (liquidGlassControlsEnabled()) SleepyTheme.glassControlShape else SleepyTheme.shapes.small
     AlertDialog(
         onDismissRequest = onDismiss,
         titleContentColor = colors.onSurface,
@@ -1172,8 +1174,8 @@ private fun ConflictCoursePickerDialog(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .glassControl(shape = SleepyTheme.shapes.small, tint = if (isTopLayer) colors.primaryContainer else null)
-                            .clip(SleepyTheme.shapes.small)
+                            .glassControl(shape = rowShape, tint = if (isTopLayer) colors.primaryContainer else null)
+                            .clip(rowShape)
                             .background(if (isTopLayer) colors.primaryContainer else controlFill(colors.surfaceContainer))
                             .noRippleGlassClickable { onPick(course.id) }
                             .heightIn(min = 48.dp)

@@ -1,13 +1,14 @@
 package com.lingion.sleepy.ui.component.liquidglass
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.TimePickerState
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
@@ -24,6 +25,10 @@ import com.lingion.sleepy.ui.component.TimePickerField
 import com.lingion.sleepy.ui.component.rememberSleepyMessages
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.UiStyle
+import java.util.concurrent.Executor
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.cancel
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -99,6 +104,109 @@ class GlassFeedbackTest {
         }
     }
 
+    @Test fun messageBlocksTheControlBelowWhileItsActionStillWorks() {
+        var taps = 0
+        val host = SnackbarHostState()
+        var result: SnackbarResult? = null
+        compose.setContent {
+            MaterialTheme {
+                CompositionLocalProvider(LocalUiStyle provides UiStyle.LiquidGlass) {
+                    GlassHost {
+                        Box(Modifier.fillMaxSize().clickable { taps++ })
+                        GlassSnackbarHost(host)
+                        LaunchedEffect(host) {
+                            result = host.showSnackbar("Saved", "Undo", duration = SnackbarDuration.Indefinite)
+                        }
+                    }
+                }
+            }
+        }
+        compose.onNodeWithText("Saved").performTouchInput { click() }
+        compose.runOnIdle {
+            assertEquals(0, taps)
+            assertNull(result)
+        }
+        compose.onNodeWithText("Undo").performTouchInput { click() }
+        compose.runOnIdle {
+            assertEquals(0, taps)
+            assertEquals(SnackbarResult.ActionPerformed, result)
+        }
+    }
+
+    @Test fun queuedWheelTapsBlockConfirmationEvenBeforeScrollingStarts() {
+        lateinit var state: SleepyTimePickerState
+        compose.setContent {
+            MaterialTheme {
+                CompositionLocalProvider(LocalUiStyle provides UiStyle.LiquidGlass) {
+                    GlassHost {
+                        state = rememberSleepyTimePickerState(12, 37)
+                        GlassTimePicker(state)
+                    }
+                }
+            }
+        }
+        val picked = mutableListOf<String>()
+        compose.runOnIdle {
+            // Hold the dispatch queue so the check runs in the gap between tap and animation.
+            val queue = ArrayDeque<Runnable>()
+            val dispatcher = Executor { queue.addLast(it) }.asCoroutineDispatcher()
+            val hourScope = CoroutineScope(dispatcher)
+            val minuteScope = CoroutineScope(dispatcher)
+            state.selectPage(hourScope, checkNotNull(state.hours), 13)
+            state.selectPage(minuteScope, checkNotNull(state.minutes), 38)
+            assertFalse(state.canConfirm)
+            state.confirm { picked += it }
+            assertTrue(picked.isEmpty())
+            hourScope.cancel()
+            queue.removeFirst().run()
+            assertFalse(state.canConfirm)
+            minuteScope.cancel()
+            while (queue.isNotEmpty()) queue.removeFirst().run()
+            assertTrue(state.canConfirm)
+        }
+        compose.onNodeWithText("13").performClick()
+        compose.runOnIdle {
+            state.confirm { picked += it }
+            assertEquals(listOf("13:37"), picked)
+        }
+    }
+
+    @Test fun immediateConfirmationDuringOverlappingFlingsCannotSaveAnOldOrPartialTime() {
+        val app = RuntimeEnvironment.getApplication()
+        val picked = mutableListOf<String>()
+        compose.setContent {
+            MaterialTheme {
+                CompositionLocalProvider(LocalUiStyle provides UiStyle.LiquidGlass) {
+                    GlassHost {
+                        TimePickerField("03:07", { picked += it }, "Time", Modifier.testTag("field"))
+                    }
+                }
+            }
+        }
+        val field = compose.onNodeWithTag("field")
+        field.performTouchInput { swipeRight() }
+        compose.onNodeWithTag("glass-time-wheels").assertDoesNotExist()
+        field.performTouchInput { click() }
+        val wheels = compose.onNodeWithTag("glass-time-wheels").assertIsDisplayed()
+        val ok = compose.onNodeWithText(app.getString(R.string.ok))
+        compose.mainClock.autoAdvance = false
+        wheels.performTouchInput {
+            swipe(Offset(width * .25f, height * .85f), Offset(width * .25f, height * .25f), 100L)
+            swipe(Offset(width * .75f, height * .85f), Offset(width * .75f, height * .25f), 100L)
+        }
+        ok.performTouchInput { click() }
+        compose.mainClock.advanceTimeByFrame()
+        compose.runOnIdle { assertTrue(picked.isEmpty()) }
+        ok.assertIsNotEnabled()
+        compose.mainClock.autoAdvance = true
+        ok.assertIsEnabled().performClick()
+        compose.runOnIdle {
+            val (h, m) = picked.single().split(":").map { it.toInt() }
+            assertTrue("hour was lost", h in 4..23)
+            assertTrue("minute was lost", m in 8..59)
+        }
+    }
+
     @Test fun cancellingTimeEditDiscardsDraftAndReopeningUsesCurrentValue() {
         val app = RuntimeEnvironment.getApplication()
         val picked = mutableListOf<String>()
@@ -132,13 +240,13 @@ class GlassFeedbackTest {
 
     @OptIn(ExperimentalMaterial3Api::class)
     @Test fun eachTimeWheelChangesOnlyItsOwnFieldAndPreservesMinutePrecision() {
-        lateinit var state: TimePickerState
+        lateinit var state: SleepyTimePickerState
         compose.setContent {
             MaterialTheme {
                 CompositionLocalProvider(LocalUiStyle provides UiStyle.LiquidGlass) {
                     GlassHost {
                         SleepyGlasmioPageHost {
-                            state = rememberTimePickerState(initialHour = 12, initialMinute = 37, is24Hour = true)
+                            state = rememberSleepyTimePickerState(initialHour = 12, initialMinute = 37)
                             GlassTimePicker(state)
                         }
                     }

@@ -63,7 +63,7 @@ import com.lingion.sleepy.ui.component.liquidglass.GlassTextButton as TextButton
 import androidx.compose.material3.Text
 import com.lingion.sleepy.ui.component.liquidglass.GlassTimePicker
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberTimePickerState
+import com.lingion.sleepy.ui.component.liquidglass.rememberSleepyTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -98,6 +98,7 @@ import com.lingion.sleepy.console.ui.dbgTag
 import com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost
 import com.lingion.sleepy.ui.theme.LocalUiStyle
 import com.lingion.sleepy.ui.theme.SleepyTheme
+import com.lingion.sleepy.ui.component.liquidglass.liquidGlassControlsEnabled
 import com.lingion.sleepy.ui.theme.UiStyle
 import com.lingion.sleepy.ui.theme.noRippleClickable
 import java.time.Instant
@@ -522,6 +523,7 @@ fun TimePickerField(
     // 调试台语义身份: 传 tag → 字段=<tag>、弹窗 确定/取消=<tag>_pick_confirm/_dismiss
     dbgTag: String? = null,
     compact: Boolean = false,
+    enabled: Boolean = true,
 ) {
     val colors = MaterialTheme.colorScheme
     var showPicker by remember { mutableStateOf(false) }
@@ -533,8 +535,8 @@ fun TimePickerField(
     val textMeasurer = rememberTextMeasurer()
     BoxWithConstraints(
         modifier = modifier
-            .clip(shape)
-            .noRippleClickable { showPicker = true }
+            .clip(if (liquidGlassControlsEnabled()) SleepyTheme.glassControlShape else shape)
+            .cancelSettingsRowSwipe().noRippleClickable(enabled) { showPicker = true }
             .then(dbgTag?.let { Modifier.dbgTag(it, text = label, role = "textbox") } ?: Modifier)
     ) {
         if (compact) {
@@ -568,20 +570,20 @@ fun TimePickerField(
 
     if (showPicker) {
         // A cancelled edit must not seed the next dialog or follow a recycled slot.
-        val timePickerState = rememberTimePickerState(
-            initialHour = value.substringBefore(":").toIntOrNull() ?: 8,
-            initialMinute = value.substringAfter(":").toIntOrNull() ?: 0,
-            is24Hour = true
+        val timePickerState = rememberSleepyTimePickerState(
+            initialHour = value.substringBefore(":").toIntOrNull()?.takeIf { it in 0..23 } ?: 8,
+            initialMinute = value.substringAfter(":").substringBefore(":").toIntOrNull()?.takeIf { it in 0..59 } ?: 0,
         )
         val nativeActions = LocalUiStyle.current == UiStyle.LiquidGlass && LocalGlassHost.current != null
         val actions: @Composable () -> Unit = {
             DialogActionButtons(
                 confirmText = stringResource(R.string.ok),
+                confirmEnabled = timePickerState.canConfirm,
                 onConfirm = {
-                    val h = timePickerState.hour.toString().padStart(2, '0')
-                    val m = timePickerState.minute.toString().padStart(2, '0')
-                    onValueChange("$h:$m")
-                    showPicker = false
+                    timePickerState.confirm { time ->
+                        onValueChange(time)
+                        showPicker = false
+                    }
                 },
                 dismissText = stringResource(R.string.cancel),
                 onDismiss = { showPicker = false },

@@ -4,9 +4,8 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
-import kotlin.math.abs
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -322,13 +321,24 @@ internal fun SettingsRowDivider(horizontalInset: Dp = 0.dp) {
     )
 }
 
-/** Wide rows can otherwise accept an entire horizontal swipe as a click.
- * Observe after children in Main, and leave vertical drags to the scrollable. */
+/** For tap-only rows, reject a drag even if it returns to its origin or only moves on up.
+ * Leave all movement to scrolling parents and draggable children. */
 internal fun Modifier.cancelSettingsRowSwipe(): Modifier = pointerInput(Unit) {
     awaitEachGesture {
-        val down = awaitFirstDown(requireUnconsumed = false)
-        awaitTouchSlopOrCancellation(down.id) { change, overSlop ->
-            if (abs(overSlop.x) > abs(overSlop.y)) change.consume()
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        val slop = viewConfiguration.touchSlop
+        var dragged = false
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+            if ((change.position - down.position).getDistance() > slop) dragged = true
+            if (!change.pressed) {
+                if (dragged) change.consume()
+                break
+            }
+            // A scroll or drag already claimed this gesture and cancelled the click.
+            awaitPointerEvent(PointerEventPass.Final)
+            if (change.isConsumed) break
         }
     }
 }

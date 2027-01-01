@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.mine
 
+import com.lingion.sleepy.ui.component.cancelSettingsRowSwipe
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -275,7 +276,7 @@ private fun StatItem(value: String, label: String, onClick: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(SleepyTheme.Spacing.xxs),
         modifier = Modifier
             .clip(SleepyTheme.shapes.medium)
-            .noRippleClickable(onClick)
+            .cancelSettingsRowSwipe().noRippleClickable(onClick)
             .padding(horizontal = SleepyTheme.Spacing.sm, vertical = SleepyTheme.Spacing.xxs),
     ) {
         Text(

@@ -1,6 +1,7 @@
 package com.lingion.sleepy.ui.component
 
 import com.lingion.sleepy.ui.theme.SleepyTheme
+import com.lingion.sleepy.ui.component.liquidglass.liquidGlassControlsEnabled
 import com.lingion.sleepy.ui.theme.noRippleGlassClickable
 import com.lingion.sleepy.ui.component.liquidglass.glassControl
 import com.lingion.sleepy.ui.component.liquidglass.controlFill
@@ -72,9 +73,8 @@ internal fun QuickAddCourseCapsule(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    val shape = com.lingion.sleepy.ui.theme.SleepyTheme.shapes.medium
-    val isGlass = com.lingion.sleepy.ui.theme.LocalUiStyle.current == com.lingion.sleepy.ui.theme.UiStyle.LiquidGlass &&
-        com.lingion.sleepy.ui.component.liquidglass.LocalGlassHost.current != null
+    val isGlass = liquidGlassControlsEnabled()
+    val shape = if (isGlass) SleepyTheme.glassControlShape else SleepyTheme.shapes.medium
     val label = stringResource(R.string.occurrence_quick_add, selection.startNode, selection.endNode)
     val handleHeight = with(LocalDensity.current) { QuickAddResizeHandleHeight.toPx() }
     val pointerGestureFilter = remember(handleHeight) {

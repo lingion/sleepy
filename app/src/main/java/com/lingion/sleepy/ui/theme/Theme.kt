@@ -448,6 +448,9 @@ object SleepyTheme {
     /** 胶囊/圆点形状 — 两端全圆角的控件统一用它 */
     val pillShape = RoundedCornerShape(percent = 50)
 
+    /** 输入框与可换行的选项共享连续圆角，较矮的控件自动限制到短边的一半。 */
+    val glassControlShape = FlClashGlassShape(24f)
+
     /** 玻璃样式的卡片圆角 — 设置卡与各页同级卡片统一用它 */
     val glassCardShape = FlClashGlassShape(26f)
 

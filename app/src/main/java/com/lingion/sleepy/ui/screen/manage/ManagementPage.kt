@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.manage
 
+import com.lingion.sleepy.ui.component.cancelSettingsRowSwipe
 import com.lingion.sleepy.ui.component.MainTabTitle
 import com.lingion.sleepy.ui.component.SettingsLayout
 import androidx.compose.foundation.background
@@ -96,7 +97,7 @@ fun ManagementPage(
                     Column(
                         modifier = Modifier
                             .weight(1f)
-                            .noRippleClickable(enabled = table != null, onClick = onEditCurrentTable)
+                            .cancelSettingsRowSwipe().noRippleClickable(enabled = table != null, onClick = onEditCurrentTable)
                             .padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(SettingsLayout.descriptionGap)
                     ) {
@@ -184,7 +185,7 @@ private fun ManageCard(
             .fillMaxWidth()
             .clip(cardShape)
             .background(colors.surfaceContainer)
-            .noRippleClickable(onClick)
+            .cancelSettingsRowSwipe().noRippleClickable(onClick)
             .padding(horizontal = 16.dp, vertical = SettingsLayout.rowInset),
         verticalAlignment = Alignment.CenterVertically
     ) {

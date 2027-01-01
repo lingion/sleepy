@@ -15,6 +15,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.test.click
+import com.lingion.sleepy.ui.theme.UiStyle
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.lingion.sleepy.R
@@ -123,6 +126,51 @@ class OccurrenceEditorTest {
         waitFor { compose.onAllNodesWithText(app.getString(R.string.occurrence_stale)).fetchSemanticsNodes().isNotEmpty() }
         assertEquals("C303", repo.getCourses(1).single().room)
         assertTrue("被拒绝时弹窗不关", editing != null)
+    }
+
+    @Test fun confirmingUnchangedGlassTimesPreservesSecondsAndTheRecurringCourse() = runBlocking {
+        val previous = AppPrefs.getUiStyle(app)
+        AppPrefs.setUiStyle(app, UiStyle.LiquidGlass)
+        try {
+            val timed = course.copy(
+                ownTime = true, isIrregularTime = true, startTime = "08:30:45", endTime = "09:40:15",
+            ).normalizeNode(table.timeJson)
+            db.courseDao().update(timed)
+            open(timed)
+            for (tag in listOf("occurrence-start", "occurrence-end")) {
+                compose.onNodeWithTag(tag).performScrollTo().performTouchInput { click() }
+                compose.onNodeWithTag("glass-time-wheels").assertExists()
+                compose.onNodeWithText(app.getString(R.string.ok)).performClick()
+            }
+            save()
+            waitFor { editing == null }
+            assertEquals(listOf(timed), repo.getCourses(table.id))
+        } finally {
+            AppPrefs.setUiStyle(app, previous)
+        }
+    }
+
+    @Test fun glassDateFieldRejectsSwipesAndOpensOnTap() {
+        val previous = AppPrefs.getUiStyle(app)
+        AppPrefs.setUiStyle(app, UiStyle.LiquidGlass)
+        try {
+            open()
+            val field = compose.onNodeWithTag("occurrence-date").performScrollTo()
+            field.performTouchInput { swipeRight() }
+            compose.onNodeWithText(app.getString(R.string.ok)).assertDoesNotExist()
+            field.performTouchInput { click() }
+            compose.onNodeWithText(app.getString(R.string.ok)).assertExists()
+            compose.onNodeWithText(app.getString(R.string.cancel)).performClick()
+            field.assertExists()
+            compose.onNodeWithText(app.getString(R.string.occurrence_custom_time)).performScrollTo().performClick()
+            for (tag in listOf("occurrence-start", "occurrence-end")) {
+                compose.onNodeWithTag(tag).performScrollTo().performTouchInput { click() }
+                compose.onNodeWithTag("glass-time-wheels").assertExists()
+                compose.onNodeWithText(app.getString(R.string.cancel)).performClick()
+            }
+        } finally {
+            AppPrefs.setUiStyle(app, previous)
+        }
     }
 
     private fun rangeSummary(end: Int) = app.getString(R.string.slot_summary_period_range, 3, end, end - 2)

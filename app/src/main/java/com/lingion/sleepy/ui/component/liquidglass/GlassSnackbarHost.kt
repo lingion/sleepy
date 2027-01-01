@@ -18,6 +18,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.lingion.sleepy.R
@@ -39,6 +40,8 @@ internal fun GlassSnackbarHost(hostState: SnackbarHostState, modifier: Modifier 
             Modifier.padding(12.dp).widthIn(max = 560.dp)
                 .glassControl(shape = shape, enabled = false, role = GlassMaterialRole.Menu)
                 .background(colors.inverseSurface.copy(alpha = .82f), shape)
+                // Like a non-clickable Surface, take the hit without consuming child button events.
+                .pointerInput(Unit) {}
                 .heightIn(min = 48.dp)
                 .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,

@@ -1,5 +1,6 @@
 package com.lingion.sleepy.ui.screen.schedule
 
+import com.lingion.sleepy.ui.component.cancelSettingsRowSwipe
 import com.lingion.sleepy.ui.component.SleepyMessagesPopup
 import com.lingion.sleepy.ui.component.rememberSleepyMessages
 import com.lingion.sleepy.ui.theme.noRippleGlassClickable
@@ -577,6 +578,7 @@ internal fun TableSwitcherDialog(
     onDismiss: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
+    val rowShape = if (liquidGlassControlsEnabled()) SleepyTheme.glassControlShape else SleepyTheme.shapes.small
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.dbgTag("schedule_table_dialog", clickable = false),
@@ -597,9 +599,9 @@ internal fun TableSwitcherDialog(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(SleepyTheme.shapes.small)
+                            .clip(rowShape)
                             .background(if (isCurrent) colors.primaryContainer else colors.surfaceContainer)
-                            .noRippleClickable { onSelect(table.id) }
+                            .cancelSettingsRowSwipe().noRippleClickable { onSelect(table.id) }
                             .dbgTag("schedule_table_item", text = table.name, role = "button")
                             .heightIn(min = 48.dp)
                             .padding(vertical = 12.dp, horizontal = 12.dp),
@@ -697,6 +699,7 @@ internal fun TopBar(
     val fullTextWidth = with(density) { measurer.measure(weekLabel, labelStyle, softWrap = false).size.width.toDp() }
     val numberTextWidth = with(density) { measurer.measure(numberLabel, labelStyle, softWrap = false).size.width.toDp() }
     val groupedLabelWidth = maxOf(32.dp, numberTextWidth + 8.dp)
+    val weekShape = if (liquidGlassControlsEnabled()) SleepyTheme.pillShape else SleepyTheme.shapes.medium
     val actionSize = if (liquidGlassControlsEnabled()) 36.dp else 48.dp
     // Material 按钮的触摸位是 48dp，可见圆只有 32dp；大字号下周次胶囊可能更高。
     val labelHeight = with(density) { measurer.measure(weekLabel, labelStyle, softWrap = false).size.height.toDp() } + 8.dp
@@ -805,8 +808,8 @@ internal fun TopBar(
                                 .size(groupedLabelWidth, 32.dp)
                                 .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = openWeek)
                             else Modifier
-                                .glassControl(shape = SleepyTheme.shapes.medium)
-                                .clip(SleepyTheme.shapes.medium)
+                                .glassControl(shape = weekShape)
+                                .clip(weekShape)
                                 .background(if (isOnActual) colors.primaryContainer else colors.primaryContainer.copy(alpha = SleepyTheme.Alpha.inactive))
                                 .noRippleGlassClickable(onClick = openWeek)
                             Box(
