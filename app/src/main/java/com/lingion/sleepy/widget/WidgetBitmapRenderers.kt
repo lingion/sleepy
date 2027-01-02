@@ -49,7 +49,11 @@ object WidgetBitmapRenderers {
         val minimal: Boolean = false,
         val courseColorMarker: Boolean = false,
         val courseFillAlpha: Int? = null
-    )
+    ) {
+        /** 课程底色的最终 alpha：在原有灰显或主题 alpha 上叠加外观透明度，未调透明度时原样返回。 */
+        fun courseAlpha(alpha: Int): Int =
+            courseFillAlpha?.let { (it * alpha + 127) / 255 } ?: alpha
+    }
 
     /**
      * 主题色 — 走 resolveSchemePublic (WidgetContent.kt, 全部 widget 渲染共用)
@@ -902,6 +906,8 @@ object WidgetBitmapRenderers {
         val w = (wDp * density).toInt()
         val h = (hDp * density).toInt()
         val s = weekScheme(context, data)
+        // 列背景不随外观变透明，课名改按主题原本的文字色取对比色。
+        val themeOnSurface = schemeForAppearance(context, data.themeKey, data.isDark).onSurface
         val colorless = AppPrefs.isWidgetColorless(context)
         // issue#26: widget 场景别名 — 渲染时读全局 widget 开关
         val useAlias = AppPrefs.isWidgetUseAlias(context)
@@ -1011,15 +1017,19 @@ object WidgetBitmapRenderers {
                         s.isDark, s.secondaryContainer, colorless,
                         persistedHue = CourseHueStore.hueFor(course.groupId)
                     )
-                    p.color = applyAlpha(bgColor, if (day.isGrey) 153 else 255)
+                    p.color = applyAlpha(bgColor, s.courseAlpha(if (day.isGrey) 153 else 255))
                     canvas.drawRoundRect(
                         RectF(x + coursePad, cy, x + colW - coursePad, cy + courseRowH),
                         4f * density, 4f * density, p)
                     // 课程名 — FontMetrics 垂直居中 + 亮度自适应文字色 (决策 D5-13, 对齐 drawCourse 同入口)
-                    p.color = applyAlpha(
-                        CourseColorUtil.textColorOn(bgColor, s.isDark, s.onSurface),
-                        if (day.isGrey) 153 else 255
-                    )
+                    // 底色变透明后文字实际落在「课程色叠列背景」上，按叠出来的颜色取对比色。
+                    val textColor = s.courseFillAlpha?.let { fillAlpha ->
+                        CourseColorUtil.textColorOn(
+                            TodayWidgetAppearanceCore.blendRgb(cardBg, bgColor, fillAlpha / 255f),
+                            data.isDark, themeOnSurface
+                        )
+                    } ?: CourseColorUtil.textColorOn(bgColor, s.isDark, s.onSurface)
+                    p.color = applyAlpha(textColor, if (day.isGrey) 153 else 255)
                     if (day.isGrey && AppPrefs.getHolidayStyle(SleepyApp.get()) == "strikethrough") {
                         p.flags = p.flags or Paint.STRIKE_THRU_TEXT_FLAG
                     }

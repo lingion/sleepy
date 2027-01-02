@@ -749,9 +749,10 @@ open class WeekGridWidgetProvider : AppWidgetProvider() {
                         persistedHue = CourseHueStore.hueFor(course.groupId)
                     )
                     p.color = baseColor
-                    p.alpha = if (colorless) {
+                    val cardAlpha = if (colorless) {
                         if (dayData.isGrey) 153 else 255
                     } else if (dayData.isGrey) 120 else 200
+                    p.alpha = appearanceScheme?.courseAlpha(cardAlpha) ?: cardAlpha
                     c.drawRoundRect(cardRect, dp(10f).toFloat(), dp(10f).toFloat(), p)
                     p.alpha = 255
 
@@ -759,15 +760,21 @@ open class WeekGridWidgetProvider : AppWidgetProvider() {
                     p.style = Paint.Style.STROKE
                     p.strokeWidth = dp(0.5f).toFloat()
                     p.color = baseColor
-                    p.alpha = 80
+                    p.alpha = appearanceScheme?.courseAlpha(80) ?: 80
                     c.drawRoundRect(cardRect, dp(10f).toFloat(), dp(10f).toFloat(), p)
                     p.style = Paint.Style.FILL
                     p.alpha = 255
 
                     // v19k: 课名居中独占主体, 教室做底部小字角标
                     // 卡片窄(~40dp), 双列并排挤死 → 改成: 课名竖排居中 + 教室缩到 0.6× 字号横排在底部
-                    val textColor = if (isDarkOn(baseColor)) Color.WHITE else 0xFF1D1B20.toInt()
+                    // 背景 0% 时卡底全透明, 文字直接压在壁纸上: 用外观墨色加阴影, 与今日小组件一致
+                    val minimalInk = appearanceScheme?.takeIf { it.minimal }?.onSurface
+                    val textColor = minimalInk
+                        ?: if (isDarkOn(baseColor)) Color.WHITE else 0xFF1D1B20.toInt()
                     p.color = textColor
+                    if (minimalInk != null) {
+                        p.setShadowLayer(dp(1.25f).toFloat(), 0f, dp(1f).toFloat(), 0x80000000.toInt())
+                    }
                     p.alpha = if (dayData.isGrey) 153 else 255
                     if (dayData.isGrey && AppPrefs.getHolidayStyle(context) == "strikethrough") {
                         p.flags = p.flags or Paint.STRIKE_THRU_TEXT_FLAG
@@ -914,6 +921,7 @@ open class WeekGridWidgetProvider : AppWidgetProvider() {
                         p.alpha = 255
                     }
                     p.flags = p.flags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
+                    p.clearShadowLayer()
                     p.alpha = 255
                     // 循环内 Log.d 渲染调试日志已删（每张课程卡都求值字符串模板, Release 也无法被 R8 消除）
                 }
