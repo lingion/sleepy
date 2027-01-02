@@ -34,6 +34,8 @@ class WidgetAppearanceTest {
         val half = resolve(TodayWidgetAppearance(opacity = 50, courseColorMarker = true))
         assertEquals(0x80FEF7FF.toInt(), half.bg)
         assertEquals(0x80E7E0EC.toInt(), half.surfaceVariant)
+        assertEquals("周列表和周视图的列背景同步变淡",
+            0x80EADDFF.toInt() to 0x80F3EDF7.toInt(), half.primaryContainer to half.surfaceContainer)
         assertEquals(base.primary to base.onSurface, half.primary to half.onSurface)
         assertEquals(0x80, half.courseFillAlpha)
         assertTrue(half.courseColorMarker)
@@ -43,6 +45,8 @@ class WidgetAppearanceTest {
         assertTrue(clear.minimal)
         assertEquals(0, clear.bg ushr 24)
         assertEquals(Color.TRANSPARENT, clear.surfaceVariant)
+        assertEquals("列背景全透明", 0 to 0, (clear.primaryContainer ushr 24) to (clear.surfaceContainer ushr 24))
+        assertEquals("今天列标题也用暖白字", 0xFFFFF8EB.toInt(), clear.onPrimaryContainer)
         assertEquals("透明底上用暖白字", 0xFFFFF8EB.toInt() to 0xFFFFF8EB.toInt(), clear.onSurface to clear.primary)
         assertEquals(0, clear.courseFillAlpha)
         assertTrue(clear.courseColorMarker)
@@ -56,12 +60,20 @@ class WidgetAppearanceTest {
         assertFalse(dark.minimal)
         assertTrue(CourseColorUtil.luminance(dark.onSurface) > 0.7f)
         assertTrue(CourseColorUtil.luminance(dark.primary) > 0.7f)
+        for (column in listOf(dark.primaryContainer, dark.surfaceContainer)) {
+            assertEquals(0xCC, column ushr 24)
+            assertTrue("列背景随自定义深色底走，亮字才看得清", CourseColorUtil.luminance(column) < 0.35f)
+        }
 
         val light = resolve(TodayWidgetAppearance(opacity = 100, backgroundColorHex = "#FFF6EC"), base.copy(isDark = true))
         assertEquals(0xFFFFF6EC.toInt(), light.bg)
         assertFalse(light.isDark)
         assertNull(light.courseFillAlpha)
         assertTrue(CourseColorUtil.luminance(light.onSurface) < 0.3f)
+        for (column in listOf(light.primaryContainer, light.surfaceContainer)) {
+            assertEquals(0xFF, column ushr 24)
+            assertTrue(CourseColorUtil.luminance(column) > 0.75f)
+        }
     }
 
     @Test

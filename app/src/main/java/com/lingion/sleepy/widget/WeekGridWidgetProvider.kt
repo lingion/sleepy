@@ -770,7 +770,8 @@ open class WeekGridWidgetProvider : AppWidgetProvider() {
                     // 背景 0% 时卡底全透明, 文字直接压在壁纸上: 用外观墨色加阴影, 与今日小组件一致
                     val minimalInk = appearanceScheme?.takeIf { it.minimal }?.onSurface
                     val textColor = minimalInk
-                        ?: if (isDarkOn(baseColor)) Color.WHITE else 0xFF1D1B20.toInt()
+                        ?: if (isDarkOn(appearanceScheme?.courseTextBackdrop(baseColor, bgContainer) ?: baseColor)) Color.WHITE
+                        else 0xFF1D1B20.toInt()
                     p.color = textColor
                     if (minimalInk != null) {
                         p.setShadowLayer(dp(1.25f).toFloat(), 0f, dp(1f).toFloat(), 0x80000000.toInt())

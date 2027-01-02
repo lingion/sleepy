@@ -213,7 +213,8 @@ internal object WeekGridWideRenderer {
                 if (grey) 153 else 255
             } else if (grey) 120 else 220)
             canvas.drawRoundRect(card.bounds, minOf(6f * d, card.bounds.height() / 4), minOf(6f * d, card.bounds.height() / 4), paint)
-            val luminance = Color.red(base) * .299 + Color.green(base) * .587 + Color.blue(base) * .114
+            val backdrop = appearanceScheme.courseTextBackdrop(base, appearanceScheme.bg)
+            val luminance = Color.red(backdrop) * .299 + Color.green(backdrop) * .587 + Color.blue(backdrop) * .114
             paint.color = when {
                 appearanceScheme.minimal -> appearanceScheme.onSurface
                 luminance < 145 -> Color.WHITE

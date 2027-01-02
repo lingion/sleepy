@@ -53,6 +53,10 @@ object WidgetBitmapRenderers {
         /** 课程底色的最终 alpha：在原有灰显或主题 alpha 上叠加外观透明度，未调透明度时原样返回。 */
         fun courseAlpha(alpha: Int): Int =
             courseFillAlpha?.let { (it * alpha + 127) / 255 } ?: alpha
+
+        /** 课名实际压着的颜色：底色半透明时是课程色叠在 [background] 上的结果，用它选深字或浅字。 */
+        fun courseTextBackdrop(courseColor: Int, background: Int): Int =
+            courseFillAlpha?.let { TodayWidgetAppearanceCore.blendRgb(background, courseColor, it / 255f) } ?: courseColor
     }
 
     /**
@@ -84,7 +88,8 @@ object WidgetBitmapRenderers {
     // 之前用 resolveCourseColorKey 关键词分类 → 与首页/WeekGrid 色系不一致, 已废弃。
 
     /**
-     * 纯 Kotlin 解析 Today/TwoDay 外观配色，保留原主题底色并在设置自定义底色时自适应对比度。
+     * 纯 Kotlin 解析小组件外观配色，保留原主题底色并在设置自定义底色时自适应对比度。
+     * primaryContainer / surfaceContainer 是周列表、周视图的列背景，与整体背景同步变透明。
      */
     internal fun resolveTodayScheme(base: Scheme, appearance: TodayWidgetAppearance?): Scheme {
         if (appearance == null) return base
@@ -94,8 +99,11 @@ object WidgetBitmapRenderers {
             return base.copy(
                 bg = applyAlpha(base.bg, 0),
                 primary = ink,
+                primaryContainer = applyAlpha(base.primaryContainer, 0),
+                onPrimaryContainer = ink,
                 onSurface = ink,
                 onSurfaceVariant = ink,
+                surfaceContainer = applyAlpha(base.surfaceContainer, 0),
                 surfaceVariant = Color.TRANSPARENT,
                 minimal = true,
                 courseColorMarker = appearance.courseColorMarker,
@@ -107,6 +115,8 @@ object WidgetBitmapRenderers {
         if (customRgb == null) {
             return base.copy(
                 bg = applyAlpha(base.bg, alpha),
+                primaryContainer = applyAlpha(base.primaryContainer, alpha),
+                surfaceContainer = applyAlpha(base.surfaceContainer, alpha),
                 surfaceVariant = applyAlpha(base.surfaceVariant, alpha),
                 minimal = false,
                 courseColorMarker = appearance.courseColorMarker,
@@ -119,12 +129,17 @@ object WidgetBitmapRenderers {
         val inkVariant = TodayWidgetAppearanceCore.blendRgb(customRgb, target, if (isCustomDark) 0.72f else 0.62f)
         val accent = TodayWidgetAppearanceCore.blendRgb(customRgb, target, if (isCustomDark) 0.88f else 0.78f)
         val btnBg = TodayWidgetAppearanceCore.blendRgb(customRgb, target, if (isCustomDark) 0.16f else 0.10f)
+        // 列背景也由自定义底色派生，否则按底色选的文字会压在主题色列上看不清。
+        val todayColumn = TodayWidgetAppearanceCore.blendRgb(customRgb, target, if (isCustomDark) 0.20f else 0.14f)
+        val column = TodayWidgetAppearanceCore.blendRgb(customRgb, target, if (isCustomDark) 0.08f else 0.05f)
         return base.copy(
             bg = applyAlpha(customRgb, alpha),
             primary = accent,
+            primaryContainer = applyAlpha(todayColumn, alpha),
             onPrimaryContainer = ink,
             onSurface = ink,
             onSurfaceVariant = inkVariant,
+            surfaceContainer = applyAlpha(column, alpha),
             surfaceVariant = applyAlpha(btnBg, alpha),
             isDark = isCustomDark,
             minimal = false,
@@ -145,6 +160,15 @@ object WidgetBitmapRenderers {
 
     private fun weekScheme(context: Context, data: WeekData): Scheme =
         todayScheme(context, data.themeKey, data.isDark, data.appearance)
+
+    /** 周列表和周视图的文字：背景 0% 时直接压在壁纸上，加阴影保证可读；色块不带阴影。 */
+    private fun drawWeekText(
+        canvas: Canvas, text: String, x: Float, y: Float, p: Paint, scheme: Scheme, density: Float
+    ) {
+        if (scheme.minimal) p.setShadowLayer(density, 0f, density, 0x80000000.toInt())
+        canvas.drawText(text, x, y, p)
+        p.clearShadowLayer()
+    }
 
     private fun drawCourse(
         c: Canvas, p: Paint, course: CourseEntity, timeJson: String, x: Float, y: Float, w: Float, h: Float,
@@ -267,6 +291,10 @@ object WidgetBitmapRenderers {
 
     private fun applyAlpha(color: Int, alpha: Int): Int =
         (alpha shl 24) or (color and 0x00FFFFFF)
+
+    /** 在颜色原有 alpha 上叠加淡化；[applyAlpha] 是直接替换，会把已经透明的颜色变回不透明。 */
+    private fun fade(color: Int, alpha: Int): Int =
+        applyAlpha(color, (Color.alpha(color) * alpha + 127) / 255)
 
     /**
      * Today widget 渲染 — 今日课程列表
@@ -906,8 +934,6 @@ object WidgetBitmapRenderers {
         val w = (wDp * density).toInt()
         val h = (hDp * density).toInt()
         val s = weekScheme(context, data)
-        // 列背景不随外观变透明，课名改按主题原本的文字色取对比色。
-        val themeOnSurface = schemeForAppearance(context, data.themeKey, data.isDark).onSurface
         val colorless = AppPrefs.isWidgetColorless(context)
         // issue#26: widget 场景别名 — 渲染时读全局 widget 开关
         val useAlias = AppPrefs.isWidgetUseAlias(context)
@@ -935,8 +961,8 @@ object WidgetBitmapRenderers {
         if (!data.hasTable || shownDays.isEmpty()) {
             p.color = s.onSurface
             p.textSize = 15f * density
-            canvas.drawText(SleepyApp.get().getString(R.string.widget_create_schedule),
-                outerPad, outerPad + 15f * density, p)
+            drawWeekText(canvas, SleepyApp.get().getString(R.string.widget_create_schedule),
+                outerPad, outerPad + 15f * density, p, s, density)
             return bmp.apply { eraseColor(Color.TRANSPARENT); Canvas(this).drawBitmap(c, 0f, 0f, null) }
         }
 
@@ -955,7 +981,7 @@ object WidgetBitmapRenderers {
             p.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             val statusText = SleepyApp.get().getString(statusRes)
             val stw = p.measureText(statusText)
-            canvas.drawText(statusText, (w - stw) / 2f, outerPad + 10f * density, p)
+            drawWeekText(canvas, statusText, (w - stw) / 2f, outerPad + 10f * density, p, s, density)
             colTop = outerPad + 16f * density
         }
 
@@ -980,14 +1006,14 @@ object WidgetBitmapRenderers {
             p.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             val title = DateUtils.localizedDay(day.dayOfWeek, context)
             val tw = p.measureText(title)
-            canvas.drawText(title, x + (colW - tw) / 2, cy, p)
+            drawWeekText(canvas, title, x + (colW - tw) / 2, cy, p, s, density)
             p.alpha = 255
             cy += 14f * density
 
             // 课程数量 chip
             if (day.courses.isNotEmpty()) {
                 val chipText = "${day.courses.size} 门"
-                p.color = applyAlpha(s.surfaceVariant, if (day.isGrey) 153 else 255)
+                p.color = if (day.isGrey) fade(s.surfaceVariant, 153) else s.surfaceVariant
                 val chipW = (chipText.length * 6f + 12f) * density
                 val chipH = 14f * density
                 canvas.drawRoundRect(RectF(x + (colW - chipW) / 2, cy, x + (colW - chipW) / 2 + chipW, cy + chipH),
@@ -997,7 +1023,7 @@ object WidgetBitmapRenderers {
                 val ctw = p.measureText(chipText)
                 val chipFm = p.fontMetrics
                 val chipBaseline = cy + (chipH - (chipFm.descent - chipFm.ascent)) / 2f - chipFm.ascent
-                canvas.drawText(chipText, x + (colW - ctw) / 2, chipBaseline, p)
+                drawWeekText(canvas, chipText, x + (colW - ctw) / 2, chipBaseline, p, s, density)
                 cy += chipH + 6f * density
 
                 // 课程列表 — 每门课带颜色胶囊背景
@@ -1022,13 +1048,9 @@ object WidgetBitmapRenderers {
                         RectF(x + coursePad, cy, x + colW - coursePad, cy + courseRowH),
                         4f * density, 4f * density, p)
                     // 课程名 — FontMetrics 垂直居中 + 亮度自适应文字色 (决策 D5-13, 对齐 drawCourse 同入口)
-                    // 底色变透明后文字实际落在「课程色叠列背景」上，按叠出来的颜色取对比色。
-                    val textColor = s.courseFillAlpha?.let { fillAlpha ->
-                        CourseColorUtil.textColorOn(
-                            TodayWidgetAppearanceCore.blendRgb(cardBg, bgColor, fillAlpha / 255f),
-                            data.isDark, themeOnSurface
-                        )
-                    } ?: CourseColorUtil.textColorOn(bgColor, s.isDark, s.onSurface)
+                    // 底色半透明时文字实际落在「课程色叠列背景」上，按叠出来的颜色取对比色；0% 用外观墨色。
+                    val textColor = if (s.minimal) s.onSurface else CourseColorUtil.textColorOn(
+                        s.courseTextBackdrop(bgColor, cardBg), s.isDark, s.onSurface)
                     p.color = applyAlpha(textColor, if (day.isGrey) 153 else 255)
                     if (day.isGrey && AppPrefs.getHolidayStyle(SleepyApp.get()) == "strikethrough") {
                         p.flags = p.flags or Paint.STRIKE_THRU_TEXT_FLAG
@@ -1041,7 +1063,7 @@ object WidgetBitmapRenderers {
                     } else name
                     val fm = p.fontMetrics
                     val textBaseline = cy + (courseRowH - (fm.descent - fm.ascent)) / 2f - fm.ascent
-                    canvas.drawText(displayName, x + coursePad + 2f * density, textBaseline, p)
+                    drawWeekText(canvas, displayName, x + coursePad + 2f * density, textBaseline, p, s, density)
                     p.typeface = Typeface.DEFAULT
                     p.flags = p.flags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
                     cy += courseRowH + courseGap
@@ -1052,7 +1074,7 @@ object WidgetBitmapRenderers {
                     p.textSize = 9f * density
                     p.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
                     val mw = p.measureText(more)
-                    canvas.drawText(more, x + (colW - mw) / 2f, cy + 11f * density, p)
+                    drawWeekText(canvas, more, x + (colW - mw) / 2f, cy + 11f * density, p, s, density)
                     p.typeface = Typeface.DEFAULT
                 }
             }
@@ -1263,8 +1285,8 @@ object WidgetBitmapRenderers {
         if (!data.hasTable || shownDays.isEmpty()) {
             p.color = s.onSurface
             p.textSize = 15f * density
-            canvas.drawText(SleepyApp.get().getString(R.string.widget_create_schedule),
-                outerPad, outerPad + 15f * density, p)
+            drawWeekText(canvas, SleepyApp.get().getString(R.string.widget_create_schedule),
+                outerPad, outerPad + 15f * density, p, s, density)
             return bmp.apply { eraseColor(Color.TRANSPARENT); Canvas(this).drawBitmap(c, 0f, 0f, null) }
         }
 
@@ -1283,7 +1305,7 @@ object WidgetBitmapRenderers {
             p.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             val statusText = SleepyApp.get().getString(statusRes)
             val stw = p.measureText(statusText)
-            canvas.drawText(statusText, (w - stw) / 2f, outerPad + 10f * density, p)
+            drawWeekText(canvas, statusText, (w - stw) / 2f, outerPad + 10f * density, p, s, density)
             colTop = outerPad + 16f * density
         }
 
@@ -1308,14 +1330,14 @@ object WidgetBitmapRenderers {
             p.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             val title = DateUtils.localizedDay(day.dayOfWeek, context)
             val tw = p.measureText(title)
-            canvas.drawText(title, x + (colW - tw) / 2, cy, p)
+            drawWeekText(canvas, title, x + (colW - tw) / 2, cy, p, s, density)
             p.alpha = 255
             cy += 14f * density
 
             // 课程数量 chip
             if (day.courses.isNotEmpty()) {
                 val chipText = "${day.courses.size} 门"
-                p.color = applyAlpha(s.surfaceVariant, if (day.isGrey) 153 else 255)
+                p.color = if (day.isGrey) fade(s.surfaceVariant, 153) else s.surfaceVariant
                 val chipW = (chipText.length * 6f + 12f) * density
                 val chipH = 14f * density
                 canvas.drawRoundRect(RectF(x + (colW - chipW) / 2, cy, x + (colW - chipW) / 2 + chipW, cy + chipH),
@@ -1325,7 +1347,7 @@ object WidgetBitmapRenderers {
                 val ctw = p.measureText(chipText)
                 val chipFm = p.fontMetrics
                 val chipBaseline = cy + (chipH - (chipFm.descent - chipFm.ascent)) / 2f - chipFm.ascent
-                canvas.drawText(chipText, x + (colW - ctw) / 2, chipBaseline, p)
+                drawWeekText(canvas, chipText, x + (colW - ctw) / 2, chipBaseline, p, s, density)
                 cy += chipH + 4f * density  // 4dp gap (DaySummaryCell L624)
 
                 // 课程 mini-list — 最多2行换行 + 课程间分隔线(可选)
@@ -1349,7 +1371,7 @@ object WidgetBitmapRenderers {
 
                     val lines = wrapMax2Lines(name, p, maxTextWidth)
                     lines.forEach { line ->
-                        canvas.drawText(line, x + textPad, cy - fm.ascent, p)
+                        drawWeekText(canvas, line, x + textPad, cy - fm.ascent, p, s, density)
                         cy += lineH
                     }
 
@@ -1377,7 +1399,7 @@ object WidgetBitmapRenderers {
                     p.textSize = 9f * density
                     p.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
                     val mw = p.measureText(more)
-                    canvas.drawText(more, x + (colW - mw) / 2f, cy - fm.ascent, p)
+                    drawWeekText(canvas, more, x + (colW - mw) / 2f, cy - fm.ascent, p, s, density)
                     p.typeface = Typeface.DEFAULT
                 }
             }
