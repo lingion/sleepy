@@ -209,12 +209,18 @@ internal object WeekGridWideRenderer {
                 data.isDark, scheme.secondaryContainer.toArgb(), colorless, persistedHue = CourseHueStore.hueFor(card.course.groupId))
             val grey = data.days.firstOrNull { it.date == card.date }?.isGrey == true
             paint.color = base
-            paint.alpha = if (colorless) {
+            paint.alpha = appearanceScheme.courseAlpha(if (colorless) {
                 if (grey) 153 else 255
-            } else if (grey) 120 else 220
+            } else if (grey) 120 else 220)
             canvas.drawRoundRect(card.bounds, minOf(6f * d, card.bounds.height() / 4), minOf(6f * d, card.bounds.height() / 4), paint)
-            val luminance = Color.red(base) * .299 + Color.green(base) * .587 + Color.blue(base) * .114
-            paint.color = if (luminance < 145) Color.WHITE else Color.rgb(29, 27, 32)
+            val backdrop = appearanceScheme.courseTextBackdrop(base, appearanceScheme.bg)
+            val luminance = Color.red(backdrop) * .299 + Color.green(backdrop) * .587 + Color.blue(backdrop) * .114
+            paint.color = when {
+                appearanceScheme.minimal -> appearanceScheme.onSurface
+                luminance < 145 -> Color.WHITE
+                else -> Color.rgb(29, 27, 32)
+            }
+            if (appearanceScheme.minimal) paint.setShadowLayer(1.25f * d, 0f, d, 0x80000000.toInt())
             paint.alpha = if (grey) 153 else 255
             if (grey && AppPrefs.getHolidayStyle(context) == "strikethrough") paint.flags = paint.flags or Paint.STRIKE_THRU_TEXT_FLAG
             for (line in listOf(card.title, card.room)) {
@@ -227,6 +233,7 @@ internal object WeekGridWideRenderer {
                 canvas.restore()
             }
             paint.flags = paint.flags and Paint.STRIKE_THRU_TEXT_FLAG.inv(); paint.alpha = 255
+            paint.clearShadowLayer()
         }
         emptyMessageRes(data, settings.mode)?.let { message ->
             paint.color = appearanceScheme.onSurface; paint.textSize = 12f * d
